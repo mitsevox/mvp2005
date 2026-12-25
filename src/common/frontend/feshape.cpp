@@ -56,7 +56,7 @@ void cFEShape::Init()
 void cFEShape::Update()
 {
     if (mFound && mInArchive)
-        lbl_8061E978->StampArchiveGroup(mImage, cFEManager::sFrameCount);
+        gAssetManager->StampArchiveGroup(mImage, cFEManager::sFrameCount);
     cFEElement::Update();
     if (mAnimated) {
         bool loops = mLoops;
@@ -150,7 +150,7 @@ void cFEShape::Draw()
             area.w = bottom - top;
             unsigned int color = 0xFFFFFF00 | (unsigned int)(mAlpha * 255.0f);
             if (mFound && mInArchive)
-                lbl_8061E978->StampArchiveGroup(mImage, cFEManager::sFrameCount);
+                gAssetManager->StampArchiveGroup(mImage, cFEManager::sFrameCount);
             bool rotated = mRotated;
             if (rotated)
                 lbl_8061FEDC->DrawStamp(mImage, &area, mLayer, color, x, y, width, height, mAngle,
@@ -209,7 +209,7 @@ void cFEShape::Draw()
                 textureCorners[3].y = bottom;
             }
             if (mFound && mInArchive)
-                lbl_8061E978->StampArchiveGroup(mImage, cFEManager::sFrameCount);
+                gAssetManager->StampArchiveGroup(mImage, cFEManager::sFrameCount);
             cFloatColor color(255, 255, 255, (unsigned int)(mAlpha * 255.0f));
             lbl_8061FEDC->DrawStamp(mImage, corners, textureCorners, mLayer, color, mUnkBit8,
                                     mUnkBit9);
@@ -270,7 +270,7 @@ void cFEShape::SetSelected(bool selected)
 // Looks up the texture, and which part of it is the picture.
 void cFEShape::FindImage()
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     mImage = assets->FindShape(mTexture, &mInArchive);
     mImageArea = assets->GetShapeCoordinates(mTexture);
 }

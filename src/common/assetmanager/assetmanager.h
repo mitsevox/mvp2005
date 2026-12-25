@@ -135,6 +135,7 @@ private:
     void RemoveRegion(Region& region);
     void OpenRegion(Region& region);
     void RestoreRegion(Region& region);
+    static const int sRegionOfPool[2]; // the region that each pool is in
     Region mRegions[2];
 };
 
@@ -154,6 +155,9 @@ private:
     Geom* mGeometry;
     GeomFileHeader* mGeometryFile;
 };
+
+// The one that the game makes when it starts and frees when it ends.
+extern cCollisionResource* gGameCollisionResource;
 
 // In progress. Each two-byte class record provides a texture layer flag byte.
 struct TextureSetClass {
@@ -254,6 +258,7 @@ struct AssetTextureKey {
 };
 
 // Write the name of the file that holds the texture a key asks for.
+const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
 char* FormatTextureVariantFileName(char* name, const AssetTextureKey* key);
 void FormatPackedTextureName(char* name, const AssetTextureKey* key);
 
@@ -724,6 +729,12 @@ extern int gScaledNodes[NUM_SCALED_BONES];
 // In progress. Retains the loaded Skeleton object and per-entry cache values.
 class cAssetSkeletonCache {
 public:
+    // The two directions in which a profile makes a bone thicker.
+    enum eBoneScaleAxis {
+        kScaleY,
+        kScaleZ
+    };
+
     // How much thicker each bone is than the skeleton's own, in its y and its z direction.
     struct BoneProfile {
         float mScales[NUM_SCALED_BONES * 2];
@@ -740,15 +751,9 @@ public:
     virtual ~cAssetSkeletonCache();
     void LoadBoneProfiles();
     void LoadCreatedPlayerProfiles();
-    void SetScaleY(int profile, int bone, float scale)
+    void SetScale(int profile, int bone, eBoneScaleAxis axis, float scale)
     {
-        mProfiles[profile].mScales[bone * 2] = scale;
-        if (scale != 1.0f)
-            mProfiles[profile].mIsScaled[bone] = 1;
-    }
-    void SetScaleZ(int profile, int bone, float scale)
-    {
-        mProfiles[profile].mScales[bone * 2 + 1] = scale;
+        mProfiles[profile].mScales[bone * 2 + axis] = scale;
         if (scale != 1.0f)
             mProfiles[profile].mIsScaled[bone] = 1;
     }
@@ -1315,8 +1320,10 @@ public:
     EAGL::TAR* GetJumbotronTexture() const { return mJumbotronTexture; }
     ResourceArchiveCache* GetArchiveCache() { return &mArchiveCache; }
     cAssetSkeletonCache* GetSkeletonCache() { return &mSkeletonCache; }
-    void SetBoneScaleY(int profile, int bone, float scale) { mSkeletonCache.SetScaleY(profile, bone, scale); }
-    void SetBoneScaleZ(int profile, int bone, float scale) { mSkeletonCache.SetScaleZ(profile, bone, scale); }
+    void SetBoneScale(int profile, int bone, cAssetSkeletonCache::eBoneScaleAxis axis, float scale)
+    {
+        mSkeletonCache.SetScale(profile, bone, axis, scale);
+    }
     // The big screen shows the game: the texture for it, and a copy of the picture into it.
     void CreateJumbotronTexture();
     void ReleaseJumbotronTexture();
@@ -1443,7 +1450,16 @@ private:
     SHAPE* mJumbotronShape;
 };
 
-extern cAssetManager* lbl_8061E978;
+extern cAssetManager* gAssetManager;
+// The one store of tags, and the one poller of the stadium's files and moving textures.
+extern ResourceTagStore* gResourceTags;
+extern ResourcePoller* gResourcePoller;
+// The frames drawn so far.
+extern int gFrameCount;
+// How many bones have a shape.
+extern int gNumShapedNodes;
+// Gives every player long sleeves when set. The debug menu sets it.
+extern bool gForceLongSleeves;
 
 // The screen where a player is created calls these two when it opens and closes. They do nothing.
 void LoadCreatePlayerBuffer();
@@ -1454,15 +1470,15 @@ bool ProfileLacksClassFlag08(int sourceKey, int variantKey);
 
 // A list of up to 25 entries, which nothing fills or reads in this build.
 enum { kUnk8061EA00Count = 25 };
-extern int lbl_8061EA00[kUnk8061EA00Count];
-extern int lbl_8061EA64;
+extern int gUnk8061EA00[kUnk8061EA00Count];
+extern int gUnk8061EA64;
 
 // Forgets the list.
 inline void ClearUnk8061EA00List()
 {
-    lbl_8061EA64 = 0;
+    gUnk8061EA64 = 0;
     for (int i = 0; i < kUnk8061EA00Count; ++i)
-        lbl_8061EA00[i] = 0;
+        gUnk8061EA00[i] = 0;
 }
 
 #endif

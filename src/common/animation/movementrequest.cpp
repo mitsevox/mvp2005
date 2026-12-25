@@ -18,7 +18,7 @@ extern unsigned int lbl_806242B0;
 extern float gGoalOptionOne;
 extern float gGoalOptionTwo;
 extern float gGoalOptionThree;
-extern signed char lbl_8061EC9C[];  // the nodes a move is measured by
+extern signed char gNoNode;  // the nodes a move is measured by
 
 // The larger of a and b.
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -935,7 +935,7 @@ int cPlayerAction::PredictEvent(int event, float* time, COORD3* hips, COORD3* po
     cChooseTarget target(player);
     if (hips) {
         COORD3 points[2];
-        int selection[2] = { gHipsNode, lbl_8061EC9C[0] };
+        int selection[2] = { gHipsNode, gNoNode };
         Predict(event, &target, -1.0f, points, selection, 2);
         *hips = points[1];
     } else {

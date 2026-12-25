@@ -102,7 +102,7 @@ void cAnimationPreview::UpdateSeeking()
     cPlaybackList* playbacks = mPlayer->mNodes618[0]->GetSavedPlaybacks();
     float rate = playbacks->mEntries[0].mInfo->GetDataRate();
     float frame = playbacks->mEntries[0].mFraction
-                  * (lbl_8061E978->GetAnimationDuration(playbacks->mEntries[0].mAnimName) - 1.0f);
+                  * (gAssetManager->GetAnimationDuration(playbacks->mEntries[0].mAnimName) - 1.0f);
     float left = (mSeekFrame - frame) / rate;
     float time = mPlayerScene->GetTime();
     time += left;
@@ -193,7 +193,7 @@ void cAnimationPreview::UpdatePlaying()
     camera->SetPoleLength(length);
 
     float frame = playbacks->mEntries[0].mFraction
-                  * (lbl_8061E978->GetAnimationDuration(playbacks->mEntries[0].mAnimName) - 1.0f);
+                  * (gAssetManager->GetAnimationDuration(playbacks->mEntries[0].mAnimName) - 1.0f);
     float wanted = frame;
     if (IsControllerControlActive(0, CONTROL_PREVIEW_PREVIOUS))
         wanted = FindEvent(frame, -1.0f);
@@ -221,7 +221,7 @@ float cAnimationPreview::FindEvent(float frame, float direction)
     cWarpPlayback* playback = &mPlayer->mNodes618[0]->GetSavedPlaybacks()->mEntries[0];
     int count = playback->mInfo->GetEvents().GetCount();
     float before = 0.0f;
-    float after = lbl_8061E978->GetAnimationDuration(playback->mAnimName) - 1.0f;
+    float after = gAssetManager->GetAnimationDuration(playback->mAnimName) - 1.0f;
     for (int i = 0; i < count; ++i) {
         const float same = 0.01f;
         float event = playback->mInfo->GetEvents().GetEventTime(i);

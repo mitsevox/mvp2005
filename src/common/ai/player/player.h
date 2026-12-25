@@ -1494,7 +1494,7 @@ struct cBallReaction {
     int mAlternate;   // 0xC use the alternate delays
 };
 
-extern signed char lbl_8061EC9C[];
+extern signed char gNoNode;
 
 class cThrowMeterTunables;
 
@@ -1590,7 +1590,7 @@ public:
     // The chooser gets back the value it gave.
     virtual int Unk80256B98(int value) { return value; }
     // Returns the signed index at the start of the chooser record.
-    virtual int Unk80256BA0() { return lbl_8061EC9C[0]; }
+    virtual int Unk80256BA0() { return gNoNode; }
     // Gives the animation chooser the best detail level the tracks show.
     virtual int Unk80256BB0() { return GetBestChoicePriority(); }
     // Tests the signed halfword of player state that the chooser reads.

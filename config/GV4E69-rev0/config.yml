@@ -354,11 +354,11 @@ add_relocations:
 - source: .text:0x801B2590
   type: ha
   target: gStarterRelief
-# cStadiumAssets::Load loads the high half of lbl_8061E978 here in one branch, and the low half comes
+# cStadiumAssets::Load loads the high half of gAssetManager here in one branch, and the low half comes
 # after the branches meet; dtk does not follow it.
 - source: .text:0x802B6694
   type: ha
-  target: lbl_8061E978
+  target: gAssetManager
 # The rookie award's plate appearances load the high half of 1.0's address before a branch to the
 # code that reads it (RankPlayers); dtk follows only the path that falls into it.
 - source: .text:0x80541808
@@ -410,7 +410,7 @@ add_relocations:
   target: _10cFEManager.sManager
 - source: .text:0x80141568
   type: ha
-  target: lbl_8061E978
+  target: gAssetManager
 # The 0 that the help with a ground ball takes for the height of the meeting point (GetHelp).
 - source: .text:0x802A2464
   type: ha

@@ -290,7 +290,7 @@ cBatActor::cBatActor(cTPScene* scene)
     Init();
     new (0) cBatRenderClient(kPartBat, this, scene);
     cBatShadowRenderClient* shadow = new (0) cBatShadowRenderClient(kPartBatShadow, this, scene);
-    shadow->SetModel(lbl_8061E978->CopyBatShadowModel());
+    shadow->SetModel(gAssetManager->CopyBatShadowModel());
 }
 
 cBatActor::~cBatActor()
@@ -664,12 +664,12 @@ void cBatActor::ShowPart(RenderModelGroupSlots* groups)
 void cBatActor::SetUpModels()
 {
     cActorRenderClient* bat = (cActorRenderClient*)mModel.FindPart(kPartBat);
-    bat->SetModel(lbl_8061E978->CopyBatModel(mDrawnBatColour));
+    bat->SetModel(gAssetManager->CopyBatModel(mDrawnBatColour));
     cActorRenderClient* shadow = (cActorRenderClient*)mModel.FindPart(kPartBatShadow);
     if (mDrawnBatKind == BAT_WHOLE)
-        bat->SetModel(lbl_8061E978->CopyBatModel(mDrawnBatColour));
+        bat->SetModel(gAssetManager->CopyBatModel(mDrawnBatColour));
     else
-        bat->SetModel(lbl_8061E978->CopyBrokenBatModel(mDrawnBatColour));
+        bat->SetModel(gAssetManager->CopyBrokenBatModel(mDrawnBatColour));
     COORD4 white;
     white.x = 1.0f;
     white.y = 1.0f;

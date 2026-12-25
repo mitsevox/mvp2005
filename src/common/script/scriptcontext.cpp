@@ -155,7 +155,7 @@ void cScriptCommandContext::ClearAnimationBanks()
 {
     for (int bank = 0; bank < 4; ++bank) {
         if (strlen(mAnimationBanks[bank])) {
-            lbl_8061E978->ReleaseAnimationBank(mAnimationBanks[bank]);
+            gAssetManager->ReleaseAnimationBank(mAnimationBanks[bank]);
             mAnimationBanks[bank][0] = 0;
         }
     }
@@ -1082,7 +1082,7 @@ void cScriptCommandContext::QueueAnimationBank(char* name)
             break;
         }
     }
-    lbl_8061E978->LoadAnimationBank(name);
+    gAssetManager->LoadAnimationBank(name);
 }
 
 // Writes the hash of the current script on the screen and moves down a line.

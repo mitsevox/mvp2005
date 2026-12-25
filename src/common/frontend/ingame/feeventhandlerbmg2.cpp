@@ -24,8 +24,6 @@
 
 #include <stdlib.h>
 
-extern ResourcePoller* lbl_8061EAE4;
-
 // A pitch the pitcher of the minigame can have, and how good it is.
 struct cMiniGamePitch {
     int mType;
@@ -374,31 +372,31 @@ void cFEEventHandlerBMG2::ShowGoalField() {
     int goal = mHit.GetGoal();
     int leftHanded = mScene->GetCurrentBatter()->SceneSlot4();
     int field = 3;
-    if (lbl_8061EAE4) {
-        lbl_8061EAE4->mTracks[0].mFlags &= ~(ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT);
-        lbl_8061EAE4->mTracks[2].mFlags &= ~(ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT);
-        lbl_8061EAE4->mTracks[1].mFlags &= ~(ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT);
+    if (gResourcePoller) {
+        gResourcePoller->mTracks[0].mFlags &= ~(ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT);
+        gResourcePoller->mTracks[2].mFlags &= ~(ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT);
+        gResourcePoller->mTracks[1].mFlags &= ~(ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT);
         if (goal == HIT_GOAL_PULL || goal == HIT_GOAL_PULL_GROUNDER || goal == HIT_GOAL_PULL_FLY
             || goal == HIT_GOAL_PULL_LINE) {
             if (leftHanded) {
                 field = 2;
-                lbl_8061EAE4->mTracks[1].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
+                gResourcePoller->mTracks[1].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
             } else {
                 field = 0;
-                lbl_8061EAE4->mTracks[0].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
+                gResourcePoller->mTracks[0].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
             }
         } else if (goal == HIT_GOAL_MIDDLE || goal == HIT_GOAL_MIDDLE_GROUNDER
                    || goal == HIT_GOAL_MIDDLE_FLY) {
             field = 1;
-            lbl_8061EAE4->mTracks[2].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
+            gResourcePoller->mTracks[2].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
         } else if (goal == HIT_GOAL_OPPOSITE || goal == HIT_GOAL_OPPOSITE_GROUNDER
                    || goal == HIT_GOAL_OPPOSITE_FLY || goal == HIT_GOAL_OPPOSITE_LINE) {
             if (!leftHanded) {
                 field = 2;
-                lbl_8061EAE4->mTracks[1].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
+                gResourcePoller->mTracks[1].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
             } else {
                 field = 0;
-                lbl_8061EAE4->mTracks[0].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
+                gResourcePoller->mTracks[0].mFlags |= ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT;
             }
         }
     }

@@ -330,7 +330,7 @@ cParticleEmitter::~cParticleEmitter()
 // next one starts.
 void cParticleEmitter::LoadTexture()
 {
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     ReleaseTexture();
     if (assetManager && assetManager->HasStadiumShapes()) {
         int name = mTextureName;

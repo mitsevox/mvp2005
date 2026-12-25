@@ -11,71 +11,62 @@
 // The place of a foul pole that the ballpark does not have.
 const float kNoFoulPole = 999999.0f;
 
-extern const char lbl_805E0138[];
-extern const char lbl_805E0EAC[];
-extern const char lbl_805E0EBC[];
-extern const char lbl_805E0ECC[];
-extern const char lbl_805E0EDC[];
-extern const char lbl_805E0EEC[];
-extern const char lbl_805E0F04[];
-extern const char lbl_805E0F1C[];
-extern const char lbl_805E0F34[];
-extern const char lbl_805E0F48[];
-
-extern void* lbl_8061EAB4;
-extern void* lbl_8061EAB8;
-extern void* lbl_8061EABC;
-extern void* lbl_8061EAC0;
-extern void* lbl_8061EAC4;
-extern void* lbl_8061EAC8;
-extern void* lbl_8061EACC;
-extern void* lbl_8061EAD0;
-extern char* lbl_8061EAD4;
-extern void* lbl_8061EAD8;
-extern void* lbl_8061EADC;
-extern void* lbl_8061EAE0;
+// The archives that are held in memory, by what is in them. The numbers that ResolveResourceArchive
+// knows them by are in the same order.
+void* gStartupArchive = 0;
+void* gPurgeArchive = 0;
+void* gDatabaseArchive = 0;
+void* gScheduleArchive = 0;
+void* gProgressArchive = 0;
+void* gRookieArchive = 0;
+void* gStadiumArchive = 0;
+void* gUnk8061EAD0 = 0; // Nothing loads it.
+char* gFrontendMiscArchive = 0;
+void* gCrowdSoundArchive = 0;
+void* gSpeechArchive = 0;
+void* gTemporaryArchive = 0;
 
 // The startup archive is needed only while the nested archive is read.
 void LoadStartupArchiveBuffer()
 {
-    if (ResourceFileExists(lbl_805E0EAC, 0)) {
+    if (ResourceFileExists("initstaz.big", 0)) {
         HANDLE_def* archive = 0;
-        FILESYS_addbigsync(lbl_805E0EAC, 0x100, 0, &archive);
-        lbl_8061EAB4 = LoadPackedResourceFile(lbl_805E0EBC, 0x400);
+        FILESYS_addbigsync("initstaz.big", 0x100, 0, &archive);
+        gStartupArchive = LoadPackedResourceFile("initstay.big", 0x400);
         FILESYS_delbigsync(archive, 0);
     } else {
-        lbl_8061EAB4 = 0;
+        gStartupArchive = 0;
     }
 }
 
 // Release the buffer selected by the startup archive loader.
 void ReleaseStartupArchiveBuffer()
 {
-    if (lbl_8061EAB4) {
-        MEM_free(lbl_8061EAB4);
-        lbl_8061EAB4 = 0;
+    if (gStartupArchive) {
+        MEM_free(gStartupArchive);
+        gStartupArchive = 0;
     }
 }
 
 // The purge buffer is kept after its temporary containing archive is closed.
 void LoadPurgeArchiveBuffer()
 {
-    if (ResourceFileExists(lbl_805E0ECC, 0)) {
+    if (ResourceFileExists("initprgz.big", 0)) {
         HANDLE_def* archive = 0;
-        FILESYS_addbigsync(lbl_805E0ECC, 0x100, 0, &archive);
-        lbl_8061EAB8 = LoadPackedResourceFile(lbl_805E0EDC, 0x500);
+        FILESYS_addbigsync("initprgz.big", 0x100, 0, &archive);
+        gPurgeArchive = LoadPackedResourceFile("initpurge.big", 0x500);
         FILESYS_delbigsync(archive, 0);
     } else {
-        lbl_8061EAB8 = 0;
+        gPurgeArchive = 0;
     }
 }
 
 // Release the buffer selected by the purge archive loader.
 void ReleasePurgeArchiveBuffer()
 {
-    if (lbl_8061EAB8) {
-        MEM_free(lbl_8061EAB8);
-        lbl_8061EAB8 = 0;
+    if (gPurgeArchive) {
+        MEM_free(gPurgeArchive);
+        gPurgeArchive = 0;
     }
 }
 
@@ -91,72 +82,72 @@ void ReleaseCreatePlayerBuffer()
 // Cache the database archive once its path can be resolved.
 void LoadDatabaseBuffer()
 {
-    if (ResourceFileExists(lbl_805E0EEC, 0) == 1)
-        lbl_8061EABC = LoadResource(lbl_805E0EEC, 0x500, 14, 0);
+    if (ResourceFileExists("database\\database.big", 0) == 1)
+        gDatabaseArchive = LoadResource("database\\database.big", 0x500, 14, 0);
     else
-        lbl_8061EABC = 0;
+        gDatabaseArchive = 0;
 }
 
 // Discard the buffered database archive.
 void ReleaseDatabaseBuffer()
 {
-    if (lbl_8061EABC) {
-        MEM_free(lbl_8061EABC);
-        lbl_8061EABC = 0;
+    if (gDatabaseArchive) {
+        MEM_free(gDatabaseArchive);
+        gDatabaseArchive = 0;
     }
 }
 
 // Cache the schedule archive once its path can be resolved.
 void LoadScheduleBuffer()
 {
-    if (ResourceFileExists(lbl_805E0F04, 0) == 1)
-        lbl_8061EAC0 = LoadResource(lbl_805E0F04, 0x500, 14, 0);
+    if (ResourceFileExists("database\\schedule.big", 0) == 1)
+        gScheduleArchive = LoadResource("database\\schedule.big", 0x500, 14, 0);
     else
-        lbl_8061EAC0 = 0;
+        gScheduleArchive = 0;
 }
 
 // Discard the buffered schedule archive.
 void ReleaseScheduleBuffer()
 {
-    if (lbl_8061EAC0) {
-        MEM_free(lbl_8061EAC0);
-        lbl_8061EAC0 = 0;
+    if (gScheduleArchive) {
+        MEM_free(gScheduleArchive);
+        gScheduleArchive = 0;
     }
 }
 
 // Cache the progress archive once its path can be resolved.
 void LoadProgressBuffer()
 {
-    if (ResourceFileExists(lbl_805E0F1C, 0) == 1)
-        lbl_8061EAC4 = LoadResource(lbl_805E0F1C, 0x500, 14, 0);
+    if (ResourceFileExists("database\\progress.big", 0) == 1)
+        gProgressArchive = LoadResource("database\\progress.big", 0x500, 14, 0);
     else
-        lbl_8061EAC4 = 0;
+        gProgressArchive = 0;
 }
 
 // Discard the buffered progress archive.
 void ReleaseProgressBuffer()
 {
-    if (lbl_8061EAC4) {
-        MEM_free(lbl_8061EAC4);
-        lbl_8061EAC4 = 0;
+    if (gProgressArchive) {
+        MEM_free(gProgressArchive);
+        gProgressArchive = 0;
     }
 }
 
 // The rookie archive uses the same allocation class as the startup buffer.
 void LoadRookieBuffer()
 {
-    if (ResourceFileExists(lbl_805E0F34, 0) == 1)
-        lbl_8061EAC8 = LoadResource(lbl_805E0F34, 0x400, 14, 0);
+    if (ResourceFileExists("database\\rookie.big", 0) == 1)
+        gRookieArchive = LoadResource("database\\rookie.big", 0x400, 14, 0);
     else
-        lbl_8061EAC8 = 0;
+        gRookieArchive = 0;
 }
 
 // Discard the buffered rookie archive.
 void ReleaseRookieBuffer()
 {
-    if (lbl_8061EAC8) {
-        MEM_free(lbl_8061EAC8);
-        lbl_8061EAC8 = 0;
+    if (gRookieArchive) {
+        MEM_free(gRookieArchive);
+        gRookieArchive = 0;
     }
 }
 
@@ -164,35 +155,35 @@ void ReleaseRookieBuffer()
 void LoadUnk802B8F6C(const char* path)
 {
     if (ResourceFileExists(path, 0))
-        lbl_8061EACC = LoadResource(path, 0x500, 14, 0);
+        gStadiumArchive = LoadResource(path, 0x500, 14, 0);
     else
-        lbl_8061EACC = 0;
+        gStadiumArchive = 0;
 }
 
 // Release the buffer cached by the path-based loader at 0x802B8F6C.
 void ReleaseUnk802B8FC0()
 {
-    if (lbl_8061EACC) {
-        MEM_free(lbl_8061EACC);
-        lbl_8061EACC = 0;
+    if (gStadiumArchive) {
+        MEM_free(gStadiumArchive);
+        gStadiumArchive = 0;
     }
 }
 
 // Cache the front-end archive buffer while its resources are active.
 void LoadFrontendMiscBuffer()
 {
-    if (ResourceFileExists(lbl_805E0F48, 0))
-        lbl_8061EAD4 = (char*)LoadResource(lbl_805E0F48, 0x500, 14, 0);
+    if (ResourceFileExists("frontend/misc.big", 0))
+        gFrontendMiscArchive = (char*)LoadResource("frontend/misc.big", 0x500, 14, 0);
     else
-        lbl_8061EAD4 = 0;
+        gFrontendMiscArchive = 0;
 }
 
 // This buffer is owned by the front-end resource loader.
 void ReleaseFrontendMiscBuffer()
 {
-    if (lbl_8061EAD4) {
-        ::operator delete(lbl_8061EAD4);
-        lbl_8061EAD4 = 0;
+    if (gFrontendMiscArchive) {
+        ::operator delete(gFrontendMiscArchive);
+        gFrontendMiscArchive = 0;
     }
 }
 
@@ -200,17 +191,17 @@ void ReleaseFrontendMiscBuffer()
 void LoadUnk802B9098(const char* path)
 {
     if (ResourceFileExists(path, 0))
-        lbl_8061EAD8 = LoadResource(path, 0x500, 14, 0);
+        gCrowdSoundArchive = LoadResource(path, 0x500, 14, 0);
     else
-        lbl_8061EAD8 = 0;
+        gCrowdSoundArchive = 0;
 }
 
 // Release the buffer cached by the path-based loader at 0x802B9098.
 void ReleaseUnk802B90EC()
 {
-    if (lbl_8061EAD8) {
-        MEM_free(lbl_8061EAD8);
-        lbl_8061EAD8 = 0;
+    if (gCrowdSoundArchive) {
+        MEM_free(gCrowdSoundArchive);
+        gCrowdSoundArchive = 0;
     }
 }
 
@@ -218,43 +209,38 @@ void ReleaseUnk802B90EC()
 void LoadUnk802B912C(const char* path)
 {
     if (ResourceFileExists(path, 0))
-        lbl_8061EADC = LoadResource(path, 0x500, 14, 0);
+        gSpeechArchive = LoadResource(path, 0x500, 14, 0);
     else
-        lbl_8061EADC = 0;
+        gSpeechArchive = 0;
 }
 
 // Release the buffer cached by the path-based loader at 0x802B912C.
 void ReleaseUnk802B9180()
 {
-    if (lbl_8061EADC) {
-        MEM_free(lbl_8061EADC);
-        lbl_8061EADC = 0;
+    if (gSpeechArchive) {
+        MEM_free(gSpeechArchive);
+        gSpeechArchive = 0;
     }
 }
 
 // Cache the temporary logo archive used by the resource reader.
 void LoadTemporaryArchiveBuffer()
 {
-    if (ResourceFileExists(lbl_805E0138, 0))
-        lbl_8061EAE0 = LoadResource(lbl_805E0138, 0x100, 14, 0);
+    if (ResourceFileExists("frontend/logos_a.big", 0))
+        gTemporaryArchive = LoadResource("frontend/logos_a.big", 0x100, 14, 0);
     else
-        lbl_8061EAE0 = 0;
+        gTemporaryArchive = 0;
 }
 
 // Clear the temporary archive allocation after the reader closes it.
 void ReleaseTemporaryArchiveBuffer()
 {
-    MEM_free(lbl_8061EAE0);
-    lbl_8061EAE0 = 0;
-}
-
-// Submit a read into caller-provided storage and return the request token.
-int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
-{
-    return ASYNCFILE_loadat(path, buffer, length);
+    MEM_free(gTemporaryArchive);
+    gTemporaryArchive = 0;
 }
 
 extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group);
+
 // How the contents of an archive are read (our names).
 enum eResourceReadMode {
     RESOURCE_READ_NOTHING,  // no archive, or one that is not known
@@ -267,13 +253,31 @@ extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
 extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
 extern "C" void PollMediaAfterResourceError(const char* path);
 
-extern ResourceReadStatus lbl_8068B4F8;
-extern ResourcePoller* lbl_8061EAE4;
-extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length);
+extern ResourceReadStatus gResourceReadStatus;
 extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, int flags);
-extern const int lbl_805E101C[2];
-extern cResourceMemoryPools* lbl_8061EAEC;
-extern const char lbl_805E10B8[];
+
+ResourcePoller* gResourcePoller = 0;
+int gUnk8061EAE8 = 0; // Nothing reads it.
+
+// Reads into the caller's fixed buffer and discards the result after a media error.
+extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length)
+{
+    int result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&gResourceReadStatus, 0);
+        result = FILE_loadat(path, buffer, length);
+        error = gResourceReadStatus.GetError();
+    } while (error && --tries > 0);
+
+    error = gResourceReadStatus.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
 
 // Load a resource and tell its size. A resource in a mounted archive can be used where it is, or is unpacked or
 // copied into memory of its own; anything else is read from its own file.
@@ -400,24 +404,10 @@ extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive)
     }
 }
 
-// Reads into the caller's fixed buffer and discards the result after a media error.
-extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length)
+// Submit a read into caller-provided storage and return the request token.
+int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
 {
-    int result;
-    int tries = 1;
-    int error;
-    do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
-        result = FILE_loadat(path, buffer, length);
-        error = lbl_8068B4F8.GetError();
-    } while (error && --tries > 0);
-
-    error = lbl_8068B4F8.GetError();
-    if (error) {
-        PollMediaAfterResourceError(path);
-        return 0;
-    }
-    return result;
+    return ASYNCFILE_loadat(path, buffer, length);
 }
 
 // Check whether a resource file exists and discard the result after a media error.
@@ -427,12 +417,12 @@ extern "C" int ResourceFileExists(const char* path, int)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_exists(path);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -447,12 +437,12 @@ extern "C" int GetResourceFileSize(const char* path)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_size(path);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -467,12 +457,12 @@ extern "C" void* LoadResourceArchiveHeader(const char* path, int flags)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_loadbigheader(path, flags);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -487,12 +477,12 @@ extern "C" void* LoadPackedResourceFile(const char* path, int flags)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_loadpacked(path, flags);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -507,12 +497,12 @@ extern "C" int LoadPackedResourceIntoBuffer(const char* path, void* buffer, int 
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_loadpackedat(path, buffer, length);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -527,12 +517,12 @@ extern "C" int GetPackedResourceSize(const char* path)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_sizepackz(path);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -581,12 +571,12 @@ extern "C" void* LoadResourceFile(const char* path, int* length, int flags)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = ReadResourceFile(path, length, flags);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -601,12 +591,12 @@ extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, in
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = ReadResourceFileWithExtraFlag(path, length, flags);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -621,54 +611,54 @@ extern "C" void ResolveResourceArchive(int archive, void** image, int* mode)
     case 0:
         return;
     case 1:
-        *image = lbl_8061EAB4;
+        *image = gStartupArchive;
         *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 2:
-        *image = lbl_8061EAB8;
+        *image = gPurgeArchive;
         *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 3:
         *mode = RESOURCE_READ_COPY;
         return;
     case 4:
-        *image = lbl_8061EABC;
+        *image = gDatabaseArchive;
         *mode = RESOURCE_READ_COPY;
         return;
     case 5:
-        *image = lbl_8061EAC0;
+        *image = gScheduleArchive;
         *mode = RESOURCE_READ_COPY;
         return;
     case 6:
-        *image = lbl_8061EAC8;
+        *image = gRookieArchive;
         *mode = RESOURCE_READ_COPY;
         return;
     case 7:
-        *image = lbl_8061EAC4;
+        *image = gProgressArchive;
         *mode = RESOURCE_READ_COPY;
         return;
     case 8:
-        *image = lbl_8061EACC;
+        *image = gStadiumArchive;
         *mode = RESOURCE_READ_COPY;
         return;
     case 9:
-        *image = lbl_8061EAD0;
+        *image = gUnk8061EAD0;
         *mode = RESOURCE_READ_COPY;
         return;
     case 10:
-        *image = lbl_8061EAD4;
+        *image = gFrontendMiscArchive;
         *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 11:
-        *image = lbl_8061EAD8;
+        *image = gCrowdSoundArchive;
         *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 12:
-        *image = lbl_8061EADC;
+        *image = gSpeechArchive;
         *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 13:
-        *image = lbl_8061EAE0;
+        *image = gTemporaryArchive;
         *mode = RESOURCE_READ_IN_PLACE;
         return;
     case 14:
@@ -677,6 +667,22 @@ extern "C" void ResolveResourceArchive(int archive, void** image, int* mode)
         return;
     }
 }
+
+// Enter the drive and reset polling routine after a resource read fails.
+extern "C" void PollMediaAfterResourceError(const char*)
+{
+    PollPlatformResetAndDrive(1, 0);
+}
+
+// Set the shared resource error while holding its lock.
+extern "C" void SetResourceReadError(ResourceReadStatus* status, int error)
+{
+    MUTEX_lock(&status->mutex);
+    status->error = error;
+    MUTEX_unlock(&status->mutex);
+}
+
+const int gLogoFileSize = 103000;
 
 // Enter an empty cache before acquiring its backing buffers.
 ResourceArchiveCache::ResourceArchiveCache()
@@ -700,20 +706,6 @@ ResourceArchiveCache::ResourceArchiveCache()
     }
 }
 
-// Enter the drive and reset polling routine after a resource read fails.
-extern "C" void PollMediaAfterResourceError(const char*)
-{
-    PollPlatformResetAndDrive(1, 0);
-}
-
-// Set the shared resource error while holding its lock.
-extern "C" void SetResourceReadError(ResourceReadStatus* status, int error)
-{
-    MUTEX_lock(&status->mutex);
-    status->error = error;
-    MUTEX_unlock(&status->mutex);
-}
-
 // Expand the opaque RGB555 or translucent ARGB3444 form into ARGB channels.
 extern "C" unsigned int ExpandRGB5A3(unsigned short color)
 {
@@ -725,227 +717,6 @@ extern "C" unsigned int ExpandRGB5A3(unsigned short color)
     }
     return ((color & 0x7000) << 17) | ((color & 0x0f00) << 12) |
         ((color & 0x00f0) << 8) | ((color & 0x000f) << 4);
-}
-
-// Allocate one backing buffer per load group before marking the pool ready.
-extern "C" void AllocateResourceLoadGroupBuffers(ResourceArchiveCache* cache)
-{
-    for (int i = 0; i < 20; ++i)
-        cache->groups[i].buffer = new ((cMemHeap*)0x400) char[0x19260];
-    cache->bufferPoolReady = 1;
-}
-
-// Find the first active group containing the requested texture.
-extern "C" ResourceLoadGroup* FindResourceLoadGroup(ResourceArchiveCache* cache, EAGL::TAR* texture)
-{
-    for (int i = 0; i < 20; ++i) {
-        ResourceLoadGroup& group = cache->groups[i];
-        if (group.id == -1)
-            continue;
-        for (int j = 0; j < group.count; ++j) {
-            if (group.entries[j] == texture)
-                return &group;
-        }
-    }
-    return 0;
-}
-
-// Append a texture to the group's assigned list.
-extern "C" void AddResourceLoadGroupEntry(ResourceLoadGroup* group, EAGL::TAR* texture)
-{
-    group->entries[group->count++] = texture;
-}
-
-// Reuse a free group first, or recycle the group with the oldest stamp.
-extern "C" ResourceLoadGroup* AcquireResourceLoadGroup(ResourceArchiveCache* cache)
-{
-    ResourceLoadGroup* oldest = 0;
-    for (int i = 0; i < 20; ++i) {
-        ResourceLoadGroup* group = &cache->groups[i];
-        if (group->id != -1) {
-            if (!oldest || group->stamp < oldest->stamp)
-                oldest = group;
-        } else {
-            ResetResourceLoadGroup(cache, group);
-            return group;
-        }
-    }
-    ResetResourceLoadGroup(cache, oldest);
-    return oldest;
-}
-
-// Release the active resource association and reset the group's assigned entries.
-extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group)
-{
-    if (group->id != -1)
-        lbl_8061E978->ReleaseShapeFile(group->path, 0);
-    group->id = -1;
-    group->count = 0;
-    group->path[0] = 0;
-    for (int i = 0; i < 7; ++i)
-        group->entries[i] = 0;
-    group->stamp = cache->stamp + 1;
-}
-
-// Reset all twenty load groups through the same single-group operation.
-extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache)
-{
-    for (int i = 0; i < 20; ++i)
-        ResetResourceLoadGroup(cache, &cache->groups[i]);
-}
-
-// A record is vacant once both of its storage pointers have been cleared.
-int IsResourceArchiveRecordEmpty(ResourceArchiveCache*, const ResourceArchiveRecord* record)
-{
-    int empty = 0;
-    if (!record->data)
-        empty = record->buffer == 0;
-    return empty;
-}
-
-// Releases the cache storage and marks the backing-buffer pool unavailable.
-void ReleaseResourceArchiveCache(ResourceArchiveCache* cache)
-{
-    cache->bufferPoolReady = 0;
-    for (int i = 0; i < 132; ++i) {
-        if (!IsResourceArchiveRecordEmpty(cache, &cache->records[i])) {
-            if (cache->records[i].data) {
-                delete[] cache->records[i].data;
-                cache->records[i].data = 0;
-            }
-            if (cache->records[i].buffer) {
-                delete[] cache->records[i].buffer;
-                cache->records[i].buffer = 0;
-            }
-        }
-    }
-    for (int i = 0; i < 20; ++i) {
-        ResetResourceLoadGroup(cache, &cache->groups[i]);
-        if (cache->groups[i].buffer) {
-            delete[] cache->groups[i].buffer;
-            cache->groups[i].buffer = 0;
-        }
-    }
-}
-
-// Set the value used to stamp a reset load group.
-extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int stamp)
-{
-    cache->stamp = stamp;
-}
-
-// Copies both buffers, allocating the backing storage for an empty record.
-void CopyArchiveRecordStorage(ResourceArchiveCache* cache, ResourceArchiveRecord* record,
-                              const char* data, int dataSize, const char* buffer, int bufferSize)
-{
-    if (IsResourceArchiveRecordEmpty(cache, record)) {
-        record->data = new ((cMemHeap*)GetArchiveMemoryClassId(GetArchiveMemoryClass())) char[dataSize];
-        record->buffer = new ((cMemHeap*)GetArchiveMemoryClassId(GetArchiveMemoryClass())) char[bufferSize];
-    }
-    memcpy(record->data, data, dataSize);
-    memcpy(record->buffer, buffer, bufferSize);
-}
-
-// Returns the first record whose two storage slots are available.
-ResourceArchiveRecord* FindFreeArchiveRecord(ResourceArchiveCache* cache)
-{
-    for (int index = 0; index < 132; ++index) {
-        ResourceArchiveRecord* record = &cache->records[index];
-        if (IsResourceArchiveRecordEmpty(cache, record))
-            return record;
-    }
-    return 0;
-}
-
-// Searches populated records for the archived entry name.
-ResourceArchiveRecord* FindArchiveRecordByEntryName(ResourceArchiveCache* cache, const char* name)
-{
-    for (int index = 0; index < 132; ++index) {
-        ResourceArchiveRecord* record = &cache->records[index];
-        if (!IsResourceArchiveRecordEmpty(cache, record)) {
-            int count = record->count;
-            int entry = 0;
-            if (entry < count) {
-                const char (*entryName)[5] = record->entryNames;
-                do {
-                    if (strcmp(*entryName, name) == 0)
-                        return record;
-                    ++entry;
-                    ++entryName;
-                } while (entry < count);
-            }
-        }
-    }
-    return 0;
-}
-
-// Initializes all three tracks and marks the previous time as unsampled.
-ResourcePoller::ResourcePoller(cTPScene* owner)
-{
-    mTracks[0].mFlags = 0;
-    mTracks[1].mFlags = 0;
-    mTracks[2].mFlags = 0;
-    mTracks[0].mOffsetU = 0.0f;
-    mTracks[0].mOffsetV = 0.0f;
-    mTracks[1].mOffsetU = 0.0f;
-    mTracks[1].mOffsetV = 0.0f;
-    mTracks[2].mOffsetU = 0.0f;
-    mTracks[2].mOffsetV = 0.0f;
-    previousTime = -1.0f;
-    elapsedTime = 0.0f;
-    scene = owner;
-}
-
-// Creates the poller on the first request and retains it for subsequent requests.
-ResourcePoller* GetResourcePoller(cTPScene* scene)
-{
-    if (!lbl_8061EAE4)
-        lbl_8061EAE4 = new ((cMemHeap*)0x400) ResourcePoller(scene);
-    return lbl_8061EAE4;
-}
-
-// Release the cached resource poller and clear its pointer.
-extern "C" void ReleaseResourcePoller()
-{
-    if (lbl_8061EAE4) {
-        ::operator delete(lbl_8061EAE4);
-        lbl_8061EAE4 = 0;
-    }
-}
-
-// Records zero while the previous scene time is negative, otherwise the elapsed time.
-void UpdateResourcePollerTime(ResourcePoller* poller)
-{
-    float time = poller->scene->GetTime();
-    poller->elapsedTime = poller->previousTime < 0.0f ? 0.0f : time - poller->previousTime;
-    poller->previousTime = time;
-}
-
-// Moves the texture of one of the boards of the batting minigame. The picture on the board of a ramp in
-// use runs on with the time since the last update, and is from the lower half of the texture.
-void ResourcePoller::MoveRampTexture(int event, cTextureAnimRecord* record, float time, cTextureAnims*)
-{
-    if (event == saRAMPLEFT)
-        mActiveTrack = &mTracks[0];
-    if (event == saRAMPRIGHT)
-        mActiveTrack = &mTracks[1];
-    if (event == saRAMPCENTER)
-        mActiveTrack = &mTracks[2];
-    if (mActiveTrack->mFlags & RAMP_MOVES) {
-        mActiveTrack->mOffsetU += elapsedTime * record->mSpeedU;
-        mActiveTrack->mOffsetV += elapsedTime * record->mSpeedV;
-        if (mActiveTrack->mOffsetU > 1.0f)
-            mActiveTrack->mOffsetU -= 1.0f;
-        if (mActiveTrack->mOffsetV > 1.0f)
-            mActiveTrack->mOffsetV -= 1.0f;
-        // Without effect: one of the calls below sets the offset again, with the same U and a fixed V, so the picture
-        // never moves in V.
-        record->SetOffset(mActiveTrack->mOffsetU, mActiveTrack->mOffsetV);
-    }
-    if (mActiveTrack->mFlags & RAMP_LIT)
-        record->SetOffset(mActiveTrack->mOffsetU, 0.5f);
-    else
-        record->SetOffset(mActiveTrack->mOffsetU, 0.0f);
 }
 
 // Puts together the two halves of each picture: the destination has the transparency, and the source
@@ -1003,6 +774,29 @@ extern "C" void CopyArchiveEntryNames(ResourceArchiveRecord* record, SHAPEFILE* 
     }
 }
 
+// Allocate one backing buffer per load group before marking the pool ready.
+extern "C" void AllocateResourceLoadGroupBuffers(ResourceArchiveCache* cache)
+{
+    for (int i = 0; i < 20; ++i)
+        cache->groups[i].buffer = new ((cMemHeap*)0x400) char[(gLogoFileSize + 31) & ~31];
+    cache->bufferPoolReady = 1;
+}
+
+int IsResourceArchiveRecordEmpty(ResourceArchiveCache* cache, const ResourceArchiveRecord* record);
+ResourceArchiveRecord* FindFreeArchiveRecord(ResourceArchiveCache* cache);
+
+// Copies both buffers, allocating the backing storage for an empty record.
+void CopyArchiveRecordStorage(ResourceArchiveCache* cache, ResourceArchiveRecord* record,
+                              const char* data, int dataSize, const char* buffer, int bufferSize)
+{
+    if (IsResourceArchiveRecordEmpty(cache, record)) {
+        record->data = new ((cMemHeap*)GetArchiveMemoryClassId(GetArchiveMemoryClass())) char[dataSize];
+        record->buffer = new ((cMemHeap*)GetArchiveMemoryClassId(GetArchiveMemoryClass())) char[bufferSize];
+    }
+    memcpy(record->data, data, dataSize);
+    memcpy(record->buffer, buffer, bufferSize);
+}
+
 // Keeps both companion buffers in a vacant archive cache record.
 extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const char* name)
 {
@@ -1028,6 +822,207 @@ extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const ch
         strcpy(record->path, name);
         delete[] data;
     }
+}
+
+// A record is vacant once both of its storage pointers have been cleared.
+int IsResourceArchiveRecordEmpty(ResourceArchiveCache*, const ResourceArchiveRecord* record)
+{
+    int empty = 0;
+    if (!record->data)
+        empty = record->buffer == 0;
+    return empty;
+}
+
+// Returns the first record whose two storage slots are available.
+ResourceArchiveRecord* FindFreeArchiveRecord(ResourceArchiveCache* cache)
+{
+    for (int index = 0; index < 132; ++index) {
+        ResourceArchiveRecord* record = &cache->records[index];
+        if (IsResourceArchiveRecordEmpty(cache, record))
+            return record;
+    }
+    return 0;
+}
+
+// Find the first active group containing the requested texture.
+extern "C" ResourceLoadGroup* FindResourceLoadGroup(ResourceArchiveCache* cache, EAGL::TAR* texture)
+{
+    for (int i = 0; i < 20; ++i) {
+        ResourceLoadGroup& group = cache->groups[i];
+        if (group.id == -1)
+            continue;
+        for (int j = 0; j < group.count; ++j) {
+            if (group.entries[j] == texture)
+                return &group;
+        }
+    }
+    return 0;
+}
+
+// Append a texture to the group's assigned list.
+extern "C" void AddResourceLoadGroupEntry(ResourceLoadGroup* group, EAGL::TAR* texture)
+{
+    group->entries[group->count++] = texture;
+}
+
+// Searches populated records for the archived entry name.
+ResourceArchiveRecord* FindArchiveRecordByEntryName(ResourceArchiveCache* cache, const char* name)
+{
+    for (int index = 0; index < 132; ++index) {
+        ResourceArchiveRecord* record = &cache->records[index];
+        if (!IsResourceArchiveRecordEmpty(cache, record)) {
+            int count = record->count;
+            int entry = 0;
+            if (entry < count) {
+                const char (*entryName)[5] = record->entryNames;
+                do {
+                    if (strcmp(*entryName, name) == 0)
+                        return record;
+                    ++entry;
+                    ++entryName;
+                } while (entry < count);
+            }
+        }
+    }
+    return 0;
+}
+
+// Reuse a free group first, or recycle the group with the oldest stamp.
+extern "C" ResourceLoadGroup* AcquireResourceLoadGroup(ResourceArchiveCache* cache)
+{
+    ResourceLoadGroup* oldest = 0;
+    for (int i = 0; i < 20; ++i) {
+        ResourceLoadGroup* group = &cache->groups[i];
+        if (group->id != -1) {
+            if (!oldest || group->stamp < oldest->stamp)
+                oldest = group;
+        } else {
+            ResetResourceLoadGroup(cache, group);
+            return group;
+        }
+    }
+    ResetResourceLoadGroup(cache, oldest);
+    return oldest;
+}
+
+// Release the active resource association and reset the group's assigned entries.
+extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group)
+{
+    if (group->id != -1)
+        gAssetManager->ReleaseShapeFile(group->path, 0);
+    group->id = -1;
+    group->count = 0;
+    group->path[0] = 0;
+    for (int i = 0; i < 7; ++i)
+        group->entries[i] = 0;
+    group->stamp = cache->stamp + 1;
+}
+
+// Reset all twenty load groups through the same single-group operation.
+extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache)
+{
+    for (int i = 0; i < 20; ++i)
+        ResetResourceLoadGroup(cache, &cache->groups[i]);
+}
+
+// Releases the cache storage and marks the backing-buffer pool unavailable.
+void ReleaseResourceArchiveCache(ResourceArchiveCache* cache)
+{
+    cache->bufferPoolReady = 0;
+    for (int i = 0; i < 132; ++i) {
+        if (!IsResourceArchiveRecordEmpty(cache, &cache->records[i])) {
+            if (cache->records[i].data) {
+                delete[] cache->records[i].data;
+                cache->records[i].data = 0;
+            }
+            if (cache->records[i].buffer) {
+                delete[] cache->records[i].buffer;
+                cache->records[i].buffer = 0;
+            }
+        }
+    }
+    for (int i = 0; i < 20; ++i) {
+        ResetResourceLoadGroup(cache, &cache->groups[i]);
+        if (cache->groups[i].buffer) {
+            delete[] cache->groups[i].buffer;
+            cache->groups[i].buffer = 0;
+        }
+    }
+}
+
+// Set the value used to stamp a reset load group.
+extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int stamp)
+{
+    cache->stamp = stamp;
+}
+
+// Initializes all three tracks and marks the previous time as unsampled.
+ResourcePoller::ResourcePoller(cTPScene* owner)
+{
+    mTracks[0].mFlags = 0;
+    mTracks[1].mFlags = 0;
+    mTracks[2].mFlags = 0;
+    mTracks[0].mOffsetU = 0.0f;
+    mTracks[0].mOffsetV = 0.0f;
+    mTracks[1].mOffsetU = 0.0f;
+    mTracks[1].mOffsetV = 0.0f;
+    mTracks[2].mOffsetU = 0.0f;
+    mTracks[2].mOffsetV = 0.0f;
+    previousTime = -1.0f;
+    elapsedTime = 0.0f;
+    scene = owner;
+}
+
+// Creates the poller on the first request and retains it for subsequent requests.
+ResourcePoller* GetResourcePoller(cTPScene* scene)
+{
+    if (!gResourcePoller)
+        gResourcePoller = new ((cMemHeap*)0x400) ResourcePoller(scene);
+    return gResourcePoller;
+}
+
+// Release the cached resource poller and clear its pointer.
+extern "C" void ReleaseResourcePoller()
+{
+    if (gResourcePoller) {
+        ::operator delete(gResourcePoller);
+        gResourcePoller = 0;
+    }
+}
+
+// Records zero while the previous scene time is negative, otherwise the elapsed time.
+void UpdateResourcePollerTime(ResourcePoller* poller)
+{
+    float time = poller->scene->GetTime();
+    poller->elapsedTime = poller->previousTime < 0.0f ? 0.0f : time - poller->previousTime;
+    poller->previousTime = time;
+}
+
+// Moves the texture of one of the boards of the batting minigame. The picture on the board of a ramp in
+// use runs on with the time since the last update, and is from the lower half of the texture.
+void ResourcePoller::MoveRampTexture(int event, cTextureAnimRecord* record, float time, cTextureAnims*)
+{
+    if (event == saRAMPLEFT)
+        mActiveTrack = &mTracks[0];
+    if (event == saRAMPRIGHT)
+        mActiveTrack = &mTracks[1];
+    if (event == saRAMPCENTER)
+        mActiveTrack = &mTracks[2];
+    if (mActiveTrack->mFlags & RAMP_MOVES) {
+        mActiveTrack->mOffsetU += elapsedTime * record->mSpeedU;
+        mActiveTrack->mOffsetV += elapsedTime * record->mSpeedV;
+        if (mActiveTrack->mOffsetU > 1.0f)
+            mActiveTrack->mOffsetU -= 1.0f;
+        if (mActiveTrack->mOffsetV > 1.0f)
+            mActiveTrack->mOffsetV -= 1.0f;
+        // Without effect: one of the calls below sets the offset again, with the same U and a fixed V, so the picture
+        // never moves in V.
+        record->SetOffset(mActiveTrack->mOffsetU, mActiveTrack->mOffsetV);
+    }
+    if (mActiveTrack->mFlags & RAMP_LIT)
+        record->SetOffset(mActiveTrack->mOffsetU, 0.5f);
+    else
+        record->SetOffset(mActiveTrack->mOffsetU, 0.0f);
 }
 
 // Nothing is loaded yet.
@@ -1121,18 +1116,16 @@ void cBatModels::LightModels()
         LightModel(mBrokenBats[i].GetModel());
 }
 
-// Return the usable capacity established when the pool was created.
-int cResourceMemoryPools::GetCapacity(int pool)
-{
-    return mRegions[pool].mUsableCapacity;
-}
-
 extern "C" void fn_8043FDC0();
 extern "C" void fn_8052A220();
 extern char lbl_8052A208[];
 extern char lbl_805A2BB0[];
-extern const char lbl_805E1024[];
-extern const char lbl_805E1040[];
+
+// The one set of memory regions.
+cResourceMemoryPools* gResourceMemoryPools = 0;
+
+// The region that each pool is in.
+const int cResourceMemoryPools::sRegionOfPool[2] = { 1, 0 };
 
 // Describes each backing span and records its original checksum before any reuse.
 cResourceMemoryPools::cResourceMemoryPools()
@@ -1145,7 +1138,7 @@ cResourceMemoryPools::cResourceMemoryPools()
     mRegions[0].mUsableCapacity = 0;
     mRegions[0].mActive = 0;
     mRegions[0].mChecksum = MEM_crc32(first, mRegions[0].mBackingSize);
-    mRegions[0].mArchivePath = lbl_805E1024;
+    mRegions[0].mArchivePath = "frontend_codeoverlay.bin";
 
     unsigned int secondAddress = reinterpret_cast<unsigned int>(fn_8052A220);
     char* second = reinterpret_cast<char*>(secondAddress);
@@ -1155,91 +1148,15 @@ cResourceMemoryPools::cResourceMemoryPools()
     mRegions[1].mUsableCapacity = 0;
     mRegions[1].mActive = 0;
     mRegions[1].mChecksum = MEM_crc32(second, mRegions[1].mBackingSize);
-    mRegions[1].mArchivePath = lbl_805E1040;
+    mRegions[1].mArchivePath = "database_codeoverlay.bin";
 }
 
 // Retains one set of memory regions for callers to share.
 cResourceMemoryPools* GetResourceMemoryPools()
 {
-    if (!lbl_8061EAEC)
-        lbl_8061EAEC = new cResourceMemoryPools;
-    return lbl_8061EAEC;
-}
-
-// Converts an external pool selector to the registered memory class.
-int cResourceMemoryPools::GetMappedMemoryClass(int index) const
-{
-    return mRegions[lbl_805E101C[index]].mMemoryClass;
-}
-
-// Leave space at the ends of the backing region before registering its memory class.
-void cResourceMemoryPools::RegisterRegion(Region& region)
-{
-    region.mMemoryClass = MEMCLASS_findunused();
-    int capacity = region.mBackingSize - 32;
-    char* regionBase = (char*)region.mBase + 16;
-    region.mUsableCapacity = MEMCLASS_create(region.mMemoryClass, lbl_805E10B8,
-        regionBase, capacity, 32, 32, 0, 0, 0, 1);
-}
-
-// The free space counter is maintained by the memory class for this arena.
-int cResourceMemoryPools::GetUnusedBytes(int pool)
-{
-    return MEM_totalunused(mRegions[pool].mMemoryClass);
-}
-
-// Drop the arena's memory class and reset its usable capacity.
-void cResourceMemoryPools::RemoveRegion(Region& region)
-{
-    MEMCLASS_purge(region.mMemoryClass);
-    MEMCLASS_remove(region.mMemoryClass);
-    region.mMemoryClass = 0;
-    region.mUsableCapacity = 0;
-}
-
-// Called with a region that is cleared and about to be registered. Does nothing.
-void cResourceMemoryPools::OnRegionCleared(Region&)
-{
-}
-
-// Called around every change of the regions. Does nothing.
-void cResourceMemoryPools::OnRegionsChange()
-{
-}
-
-extern const char lbl_805E105C[];
-extern const char lbl_805E108C[];
-extern const char lbl_805E1B78[];
-
-// Checks the original contents before clearing the backing region for use as a pool.
-void cResourceMemoryPools::OpenRegion(Region& region)
-{
-    cExceptionHandler* report = cExceptionHandler::Get();
-    unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
-    report->RelAssert(checksum == region.mChecksum, lbl_805E105C);
-    region.mActive = 1;
-    memset(region.mBase, 0, region.mBackingSize);
-    OnRegionCleared(region);
-    RegisterRegion(region);
-    OnRegionsChange();
-}
-
-// Drops the pool, reloads its original backing bytes, and checks their checksum.
-void cResourceMemoryPools::RestoreRegion(Region& region)
-{
-    OnRegionsChange();
-    region.mActive = 0;
-    RemoveRegion(region);
-    memset(region.mBase, 0, region.mBackingSize);
-    HANDLE_def* archive = 0;
-    FILESYS_addbigsync(lbl_805E1B78, 0x100, 0, &archive);
-    int length = GetPackedResourceSize(region.mArchivePath);
-    LoadPackedResourceIntoBuffer(region.mArchivePath, region.mBase, length);
-    FILESYS_delbigsync(archive, 0);
-    archive = 0;
-    cExceptionHandler* report = cExceptionHandler::Get();
-    unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
-    report->RelAssert(checksum == region.mChecksum, lbl_805E108C);
+    if (!gResourceMemoryPools)
+        gResourceMemoryPools = new cResourceMemoryPools;
+    return gResourceMemoryPools;
 }
 
 // Restores both regions, opens both regions, or opens just the first.
@@ -1261,6 +1178,240 @@ void cResourceMemoryPools::SetPoolMode(int mode)
     }
 }
 
+// Converts an external pool selector to the registered memory class.
+int cResourceMemoryPools::GetMappedMemoryClass(int index) const
+{
+    return mRegions[sRegionOfPool[index]].mMemoryClass;
+}
+
+// The archive that the code comes back from.
+static const char gOverlayArchiveName[] = "ovlay.big";
+
+// Checks the original contents before clearing the backing region for use as a pool.
+void cResourceMemoryPools::OpenRegion(Region& region)
+{
+    cExceptionHandler* report = cExceptionHandler::Get();
+    unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
+    report->RelAssert(checksum == region.mChecksum, "PrepareForDataUsage(): Code section corrupted.");
+    region.mActive = 1;
+    memset(region.mBase, 0, region.mBackingSize);
+    OnRegionCleared(region);
+    RegisterRegion(region);
+    OnRegionsChange();
+}
+
+// Drops the pool, reloads its original backing bytes, and checks their checksum.
+void cResourceMemoryPools::RestoreRegion(Region& region)
+{
+    OnRegionsChange();
+    region.mActive = 0;
+    RemoveRegion(region);
+    memset(region.mBase, 0, region.mBackingSize);
+    HANDLE_def* archive = 0;
+    FILESYS_addbigsync(gOverlayArchiveName, 0x100, 0, &archive);
+    int length = GetPackedResourceSize(region.mArchivePath);
+    LoadPackedResourceIntoBuffer(region.mArchivePath, region.mBase, length);
+    FILESYS_delbigsync(archive, 0);
+    archive = 0;
+    cExceptionHandler* report = cExceptionHandler::Get();
+    unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
+    report->RelAssert(checksum == region.mChecksum, "RestoreOverlay(): Code section corrupted.");
+}
+
+// Leave space at the ends of the backing region before registering its memory class.
+void cResourceMemoryPools::RegisterRegion(Region& region)
+{
+    region.mMemoryClass = MEMCLASS_findunused();
+    int capacity = region.mBackingSize - 32;
+    char* regionBase = (char*)region.mBase + 16;
+    region.mUsableCapacity = MEMCLASS_create(region.mMemoryClass, "overlay",
+        regionBase, capacity, 32, 32, 0, 0, 0, 1);
+}
+
+// Drop the arena's memory class and reset its usable capacity.
+void cResourceMemoryPools::RemoveRegion(Region& region)
+{
+    MEMCLASS_purge(region.mMemoryClass);
+    MEMCLASS_remove(region.mMemoryClass);
+    region.mMemoryClass = 0;
+    region.mUsableCapacity = 0;
+}
+
+// Called with a region that is cleared and about to be registered. Does nothing.
+void cResourceMemoryPools::OnRegionCleared(Region&)
+{
+}
+
+// Called around every change of the regions. Does nothing.
+void cResourceMemoryPools::OnRegionsChange()
+{
+}
+
+// Return the usable capacity established when the pool was created.
+int cResourceMemoryPools::GetCapacity(int pool)
+{
+    return mRegions[pool].mUsableCapacity;
+}
+
+// The free space counter is maintained by the memory class for this arena.
+int cResourceMemoryPools::GetUnusedBytes(int pool)
+{
+    return MEM_totalunused(mRegions[pool].mMemoryClass);
+}
+
+// The shapes of the bodies, of which there is one set.
+cCollisionResource* gCollisionResource = 0;
+
+// What GeomLib does through the game: it takes its memory from the game's heap. A failed check and a message go nowhere.
+class cGeomHost : public GeomLibHost {
+public:
+    virtual void Assert(bool, const char*, int) {}
+    virtual void Print(const char*) {}
+    virtual void* Alloc(unsigned int size, const char*) { return MEM_allocsize(size); }
+    virtual void Free(void* block) { MEM_free(block); }
+    virtual int GetSize(void* block) { return MEM_getblocksize(block); }
+};
+
+static cGeomHost gGeomHost;
+
+// What the shapes of the players' bodies are made of. The first is used for a name that isn't here.
+enum { kBodyMaterials = 3 };
+static GeomMaterial gBodyMaterials[kBodyMaterials] = {
+    GeomMaterial("Helmet", 0.1f, 0.1f, 0.001f, 0.2f, 0.48f),
+    GeomMaterial("MediumPadding", 0.5f, 0.2f, 0.001f, 0.7f, 0.75f),
+    GeomMaterial("Skeleton", 0.1f, 0.1f, 0.001f, 0.7f, 0.2f),
+};
+
+cCollisionResource* gGameCollisionResource;
+
+// Register the collision resource before the geometry is loaded.
+cCollisionResource::cCollisionResource()
+    : mGeometry(0), mGeometryFile(0)
+{
+    gCollisionResource = this;
+}
+
+// Free the loaded geometry and discard the separate file reference.
+cCollisionResource::~cCollisionResource()
+{
+    if (mGeometry) {
+        MEM_free(mGeometry);
+        mGeometry = 0;
+    }
+    if (mGeometryFile)
+        mGeometryFile = 0;
+}
+
+// Return the collision resource whose geometry is shared by the runtime.
+cCollisionResource* GetCollisionResource()
+{
+    return gCollisionResource;
+}
+
+// The bones that have a shape, in the order they were asked for.
+int gNumShapedNodes = 0;
+extern int gShapedNodes[];
+
+// The names of the parts of a body in a shape file, in the order of eBodyPart.
+const char* sBodyPartNames[BODYPART_NONE + 1] = {
+    "_head", "_ruarm", "_luarm", "_torso", "_belly", "_rfoot", "_lfoot", "_rshin", "_lshin", "_ruleg",
+    "_luleg", "_helmet", "skeleton", "_rforarm", "_lforarm", "",
+};
+
+// Answers GeomLib's questions about the names in the shape file of the players' bodies: the number of a bone, the
+// material of a shape, or the part of the body that a shape stands for.
+static bool FindShapeName(int kind, const char* name, int* number, int* material)
+{
+    bool found = false;
+    int i;
+    switch (kind) {
+    case GEOM_NAME_BONE:
+        if (strcasecmp(name, "Head") == 0)
+            *number = gHeadNode;
+        else if (strcasecmp(name, "UpperSpine") == 0)
+            *number = gUpperSpineNode;
+        else if (strcasecmp(name, "LowerSpine") == 0)
+            *number = gLowerSpineNode;
+        else if (strcasecmp(name, "RFoot") == 0)
+            *number = gRFootNode;
+        else if (strcasecmp(name, "RShin") == 0)
+            *number = gRShinNode;
+        else if (strcasecmp(name, "RLeg") == 0)
+            *number = gRLegNode;
+        else if (strcasecmp(name, "LFoot") == 0)
+            *number = gLFootNode;
+        else if (strcasecmp(name, "LShin") == 0)
+            *number = gLShinNode;
+        else if (strcasecmp(name, "LLeg") == 0)
+            *number = gLLegNode;
+        // The twist bones have numbers of their own, but their shapes go on the forearms.
+        else if (strcasecmp(name, "RForearmTwist") == 0)
+            *number = gRForearmNode;
+        else if (strcasecmp(name, "LForearmTwist") == 0)
+            *number = gLForearmNode;
+        else if (strcasecmp(name, "RArm") == 0)
+            *number = gRArmNode;
+        else if (strcasecmp(name, "LArm") == 0)
+            *number = gLArmNode;
+        // EA's mistake: a name that isn't above leaves *number as it was, and GeomLib has not set it.
+        found = *number >= 0;
+        if (found)
+            gShapedNodes[gNumShapedNodes++] = *number;
+        break;
+    case GEOM_NAME_MATERIAL: {
+        GeomMaterial* candidate = gBodyMaterials;
+        for (i = 0; i < kBodyMaterials; candidate++, i++) {
+            if (strcasecmp(candidate->mName, name) == 0) {
+                *material = (int)candidate;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            *material = (int)gBodyMaterials;
+            found = true;
+        }
+        break;
+    }
+    case GEOM_NAME_PART:
+        *number = -1;
+        for (i = 0; i <= BODYPART_NONE; i++) {
+            if (strcasecmp(sBodyPartNames[i], name) == 0) {
+                *number = i;
+                found = true;
+                break;
+            }
+        }
+        break;
+    }
+    return found;
+}
+
+// Starts GeomLib and loads the shapes that the ball can hit a player on.
+void cCollisionResource::Load()
+{
+    new ((cMemHeap*)0) GeomLib;
+    gGeomLib->Init(&gGeomHost, 100);
+    mGeometryFile = (GeomFileHeader*)LoadResource("models/collbody.gld", 0, 1, 0);
+    mGeometry = gGeomLib->Load(mGeometryFile, true, FindShapeName);
+}
+
+// The head and the arms up to the elbow, the chest and the helmet are high; the belly and all below it, and the forearms,
+// are not.
+bool IsHighBodyPart(int part)
+{
+    switch (part) {
+    case BODYPART_HEAD:
+    case BODYPART_RIGHT_UPPER_ARM:
+    case BODYPART_LEFT_UPPER_ARM:
+    case BODYPART_TORSO:
+    case BODYPART_HELMET:
+        return true;
+    default:
+        return false;
+    }
+}
+
 // The loader releases its runtime objects before the mounted image is released.
 extern "C" void ReleaseResourceLoaderHandle(ResourceLoaderHandle* handle)
 {
@@ -1272,23 +1423,6 @@ extern "C" void ReleaseResourceLoaderHandle(ResourceLoaderHandle* handle)
         ReleaseResourceArchiveBuffer(handle->mImage, handle->mArchive);
         handle->mImage = 0;
     }
-}
-
-// Orders the two bounds along the shorter interval in a power-of-two period.
-extern "C" void OrderWrappedInterval(int first, int second, int period, int* lower, int* upper)
-{
-    int mask = period - 1;
-    int forward = (second - first) & mask;
-    int reverse = (first - second) & mask;
-    if (reverse < forward) {
-        int temporary = first;
-        first = second;
-        second = temporary;
-    }
-    if (second < first)
-        second += period;
-    *lower = first;
-    *upper = second;
 }
 
 // Starts the entry with no references and its state cleared.
@@ -1334,8 +1468,25 @@ void ResourceLoaderRecord::ReleaseReference()
     --mReferenceCount;
     if (mReleasePending && mReferenceCount == 0) {
         mReleasePending = 0;
-        lbl_8061E978->UnloadAnimationBankFile(mName, 0);
+        gAssetManager->UnloadAnimationBankFile(mName, 0);
     }
+}
+
+// Orders the two bounds along the shorter interval in a power-of-two period.
+extern "C" void OrderWrappedInterval(int first, int second, int period, int* lower, int* upper)
+{
+    int mask = period - 1;
+    int forward = (second - first) & mask;
+    int reverse = (first - second) & mask;
+    if (reverse < forward) {
+        int temporary = first;
+        first = second;
+        second = temporary;
+    }
+    if (second < first)
+        second += period;
+    *lower = first;
+    *upper = second;
 }
 
 // Reads wall.dat. It holds the walls once for each value of one of the game's tags, and only the ones
@@ -1354,7 +1505,7 @@ StadiumWalls* ReadStadiumWalls(const char* text)
         ReadDelimitedToken(&text, &token, &remaining, ',');
         strcpy(tag, token);
         ReadDelimitedIntInRange(&text, &remaining, &value, 0, 0x7FFFFFFF, '\n');
-        if (value == GetResourceTagValue(lbl_8061EA68, tag) || strcmp(tag, lbl_805E02C0) == 0) {
+        if (value == GetResourceTagValue(gResourceTags, tag) || strcmp(tag, "NoTag") == 0) {
             int count = 0;
             ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
             walls = (StadiumWalls*)new ((cMemHeap*)0x100) char[sizeof(int) + count * sizeof(StadiumWalls::Triangle)];
@@ -1396,9 +1547,9 @@ int CountStadiumColliders(const char* text)
         ReadDelimitedToken(&text, &token, &remaining, ',');
         strcpy(tag, token);
         ReadDelimitedIntInRange(&text, &remaining, &value, 0, 0x7FFFFFFF, '\n');
-        int current = GetResourceTagValue(lbl_8061EA68, tag);
+        int current = GetResourceTagValue(gResourceTags, tag);
         ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
-        if (value <= current || strcmp(tag, lbl_805E02C0) == 0)
+        if (value <= current || strcmp(tag, "NoTag") == 0)
             total += count;
         for (int i = 0; i < count; ++i) {
             int kind = 0;
@@ -1434,7 +1585,7 @@ StadiumColliders* ReadStadiumColliders(const char* text)
         ReadDelimitedToken(&text, &token, &remaining, ',');
         strcpy(tag, token);
         ReadDelimitedIntInRange(&text, &remaining, &value, 0, 0x7FFFFFFF, '\n');
-        if (value <= GetResourceTagValue(lbl_8061EA68, tag) || strcmp(tag, lbl_805E02C0) == 0) {
+        if (value <= GetResourceTagValue(gResourceTags, tag) || strcmp(tag, "NoTag") == 0) {
             ReadDelimitedIntInRange(&text, &remaining, &count, 0, 100000, '\n');
             for (int i = 0; i < count; ++i) {
                 ReadDelimitedIntInRange(&text, &remaining, &colliders->mTriangles[read].mKind, 0x80000000,
@@ -2324,155 +2475,103 @@ cShadowMap::~cShadowMap()
     DELETE_ARRAY_AND_CLEAR(mShadow);
 }
 
-extern cCollisionResource* lbl_8061EAF0;
-
-// What GeomLib does through the game: it takes its memory from the game's heap. A failed check and a message go nowhere.
-class cGeomHost : public GeomLibHost {
-public:
-    virtual void Assert(bool, const char*, int) {}
-    virtual void Print(const char*) {}
-    virtual void* Alloc(unsigned int size, const char*) { return MEM_allocsize(size); }
-    virtual void Free(void* block) { MEM_free(block); }
-    virtual int GetSize(void* block) { return MEM_getblocksize(block); }
+// The names of the pictures in a uniform's file. The mirrored ones are made here.
+const char* sPictureNames[cAssetTextureSet::kPictureCount] = {
+    "aslv", "hat", "hlm1", "jerk", "jers", "jert", "jerf", "lace", "legb", "lega", "legc", "legd",
+    "msk1", "msk2", "msk3", "hhlm", "shn1", "shoe", "slvl", "slvr", "wrbn", "chst", "llod", "bglt",
+    "bglb", "merf", "merk", "mslv", "", "", "", "", "", "",
 };
-
-static cGeomHost gGeomHost;
-
-// What the shapes of the players' bodies are made of. The first is used for a name that isn't here.
-enum { kBodyMaterials = 3 };
-static GeomMaterial gBodyMaterials[kBodyMaterials] = {
-    GeomMaterial("Helmet", 0.1f, 0.1f, 0.001f, 0.2f, 0.48f),
-    GeomMaterial("MediumPadding", 0.5f, 0.2f, 0.001f, 0.7f, 0.75f),
-    GeomMaterial("Skeleton", 0.1f, 0.1f, 0.001f, 0.7f, 0.2f),
+static const TextureSetClass gTextureSetClasses[12] = {
+    { 0x40, 0x00 }, { 0x0C, 0x00 }, { 0x80, 0x00 }, { 0x20, 0x00 }, { 0x82, 0x00 }, { 0x88, 0x00 },
+    { 0x48, 0x00 }, { 0x00, 0x00 }, { 0x08, 0x00 }, { 0x10, 0x00 }, { 0x28, 0x00 }, { 0x98, 0x00 },
 };
-
-// Register the collision resource before the geometry is loaded.
-cCollisionResource::cCollisionResource()
-    : mGeometry(0), mGeometryFile(0)
-{
-    lbl_8061EAF0 = this;
-}
-
-// Free the loaded geometry and discard the separate file reference.
-cCollisionResource::~cCollisionResource()
-{
-    if (mGeometry) {
-        MEM_free(mGeometry);
-        mGeometry = 0;
-    }
-    if (mGeometryFile)
-        mGeometryFile = 0;
-}
-
-// Return the collision resource whose geometry is shared by the runtime.
-cCollisionResource* GetCollisionResource()
-{
-    return lbl_8061EAF0;
-}
-
-// The names of the parts of a body in a shape file, in the order of eBodyPart.
-extern const char* sBodyPartNames[BODYPART_NONE + 1];
-// The bones that have a shape, in the order they were asked for.
-extern int gNumShapedNodes;
-extern int gShapedNodes[];
-
-// Answers GeomLib's questions about the names in the shape file of the players' bodies: the number of a bone, the
-// material of a shape, or the part of the body that a shape stands for.
-static bool FindShapeName(int kind, const char* name, int* number, int* material)
-{
-    bool found = false;
-    int i;
-    switch (kind) {
-    case GEOM_NAME_BONE:
-        if (strcasecmp(name, "Head") == 0)
-            *number = gHeadNode;
-        else if (strcasecmp(name, "UpperSpine") == 0)
-            *number = gUpperSpineNode;
-        else if (strcasecmp(name, "LowerSpine") == 0)
-            *number = gLowerSpineNode;
-        else if (strcasecmp(name, "RFoot") == 0)
-            *number = gRFootNode;
-        else if (strcasecmp(name, "RShin") == 0)
-            *number = gRShinNode;
-        else if (strcasecmp(name, "RLeg") == 0)
-            *number = gRLegNode;
-        else if (strcasecmp(name, "LFoot") == 0)
-            *number = gLFootNode;
-        else if (strcasecmp(name, "LShin") == 0)
-            *number = gLShinNode;
-        else if (strcasecmp(name, "LLeg") == 0)
-            *number = gLLegNode;
-        // The twist bones have numbers of their own, but their shapes go on the forearms.
-        else if (strcasecmp(name, "RForearmTwist") == 0)
-            *number = gRForearmNode;
-        else if (strcasecmp(name, "LForearmTwist") == 0)
-            *number = gLForearmNode;
-        else if (strcasecmp(name, "RArm") == 0)
-            *number = gRArmNode;
-        else if (strcasecmp(name, "LArm") == 0)
-            *number = gLArmNode;
-        // EA's mistake: a name that isn't above leaves *number as it was, and GeomLib has not set it.
-        found = *number >= 0;
-        if (found)
-            gShapedNodes[gNumShapedNodes++] = *number;
-        break;
-    case GEOM_NAME_MATERIAL: {
-        GeomMaterial* candidate = gBodyMaterials;
-        for (i = 0; i < kBodyMaterials; candidate++, i++) {
-            if (strcasecmp(candidate->mName, name) == 0) {
-                *material = (int)candidate;
-                found = true;
-                break;
-            }
-        }
-        if (!found) {
-            *material = (int)gBodyMaterials;
-            found = true;
-        }
-        break;
-    }
-    case GEOM_NAME_PART:
-        *number = -1;
-        for (i = 0; i <= BODYPART_NONE; i++) {
-            if (strcasecmp(sBodyPartNames[i], name) == 0) {
-                *number = i;
-                found = true;
-                break;
-            }
-        }
-        break;
-    }
-    return found;
-}
-
-// Starts GeomLib and loads the shapes that the ball can hit a player on.
-void cCollisionResource::Load()
-{
-    new ((cMemHeap*)0) GeomLib;
-    gGeomLib->Init(&gGeomHost, 100);
-    mGeometryFile = (GeomFileHeader*)LoadResource("models/collbody.gld", 0, 1, 0);
-    mGeometry = gGeomLib->Load(mGeometryFile, true, FindShapeName);
-}
-
-// The head and the arms up to the elbow, the chest and the helmet are high; the belly and all below it, and the forearms,
-// are not.
-bool IsHighBodyPart(int part)
-{
-    switch (part) {
-    case BODYPART_HEAD:
-    case BODYPART_RIGHT_UPPER_ARM:
-    case BODYPART_LEFT_UPPER_ARM:
-    case BODYPART_TORSO:
-    case BODYPART_HELMET:
-        return true;
-    default:
-        return false;
-    }
-}
-
-extern const char* sPictureNames[cAssetTextureSet::kPictureCount];
-extern const TextureSetClass lbl_805E1B82[12];
-extern const TextureSetProfile lbl_805E1B9A[431];
+static const TextureSetProfile gTextureSetProfiles[431] = {
+    { 0, 0, 1, 0 }, { 0, 1, 1, 0 }, { 0, 2, 1, 0 }, { 0, 6, 2, 0 }, { 0, 7, 2, 0 }, { 0, 8, 128, 0 },
+    { 0, 9, 128, 0 }, { 0, 10, 129, 2 }, { 0, 14, 0, 5 }, { 19, 0, 3, 0 }, { 19, 1, 3, 0 },
+    { 19, 2, 3, 0 }, { 19, 3, 4, 0 }, { 19, 6, 5, 1 }, { 19, 7, 5, 1 }, { 19, 8, 6, 2 }, { 19, 9, 7, 2 },
+    { 19, 10, 129, 5 }, { 19, 11, 129, 5 }, { 19, 14, 142, 5 }, { 24, 0, 8, 2 }, { 24, 1, 8, 2 },
+    { 24, 2, 8, 0 }, { 24, 6, 9, 0 }, { 24, 7, 9, 0 }, { 24, 14, 129, 2 }, { 27, 0, 10, 0 },
+    { 27, 1, 10, 2 }, { 27, 2, 11, 3 }, { 27, 3, 10, 2 }, { 27, 6, 12, 2 }, { 27, 7, 12, 2 },
+    { 27, 8, 130, 5 }, { 27, 9, 130, 5 }, { 27, 14, 143, 5 }, { 6, 0, 13, 3 }, { 6, 1, 13, 0 },
+    { 6, 2, 13, 3 }, { 6, 3, 13, 3 }, { 6, 6, 5, 1 }, { 6, 7, 14, 1 }, { 6, 8, 15, 4 }, { 6, 9, 15, 4 },
+    { 6, 10, 129, 5 }, { 6, 14, 15, 5 }, { 8, 0, 16, 2 }, { 8, 1, 16, 2 }, { 8, 2, 16, 3 },
+    { 8, 3, 16, 2 }, { 8, 6, 17, 5 }, { 8, 7, 17, 5 }, { 8, 8, 128, 0 }, { 8, 9, 128, 0 },
+    { 8, 14, 144, 5 }, { 10, 0, 18, 2 }, { 10, 1, 18, 0 }, { 10, 6, 19, 1 }, { 10, 7, 19, 1 },
+    { 10, 9, 132, 5 }, { 10, 14, 145, 5 }, { 13, 0, 20, 0 }, { 13, 1, 21, 0 }, { 13, 2, 20, 0 },
+    { 13, 3, 22, 0 }, { 13, 6, 23, 0 }, { 13, 7, 23, 0 }, { 13, 8, 133, 5 }, { 13, 9, 133, 5 },
+    { 13, 14, 144, 0 }, { 16, 0, 24, 0 }, { 16, 1, 24, 0 }, { 16, 2, 24, 0 }, { 16, 3, 25, 0 },
+    { 16, 6, 26, 1 }, { 16, 7, 26, 1 }, { 16, 8, 27, 6 }, { 16, 9, 27, 6 }, { 16, 10, 131, 5 },
+    { 16, 11, 131, 5 }, { 16, 14, 0, 5 }, { 3, 0, 28, 0 }, { 3, 1, 28, 0 }, { 3, 2, 28, 0 },
+    { 3, 6, 4, 0 }, { 3, 7, 29, 0 }, { 3, 10, 134, 5 }, { 3, 14, 144, 5 }, { 4, 0, 30, 5 },
+    { 4, 1, 30, 2 }, { 4, 2, 31, 5 }, { 4, 6, 19, 1 }, { 4, 7, 32, 1 }, { 4, 8, 129, 1 },
+    { 4, 9, 135, 1 }, { 4, 10, 129, 1 }, { 4, 14, 146, 2 }, { 4, 15, 155, 2 }, { 18, 0, 33, 5 },
+    { 18, 1, 33, 5 }, { 18, 6, 26, 1 }, { 18, 7, 26, 1 }, { 18, 8, 129, 1 }, { 18, 9, 129, 1 },
+    { 18, 14, 0, 5 }, { 26, 0, 34, 0 }, { 26, 1, 34, 0 }, { 26, 2, 34, 3 }, { 26, 3, 35, 0 },
+    { 26, 6, 136, 2 }, { 26, 7, 136, 2 }, { 26, 14, 0, 2 }, { 28, 0, 35, 2 }, { 28, 1, 36, 2 },
+    { 28, 2, 37, 2 }, { 28, 6, 39, 2 }, { 28, 7, 39, 2 }, { 28, 10, 129, 6 }, { 28, 14, 0, 5 },
+    { 1, 0, 40, 2 }, { 1, 1, 36, 2 }, { 1, 2, 41, 2 }, { 1, 3, 42, 2 }, { 1, 6, 136, 0 },
+    { 1, 7, 130, 0 }, { 1, 14, 147, 2 }, { 9, 0, 43, 0 }, { 9, 1, 44, 0 }, { 9, 2, 43, 3 },
+    { 9, 3, 43, 0 }, { 9, 6, 81, 2 }, { 9, 7, 81, 2 }, { 9, 10, 81, 2 }, { 9, 14, 148, 2 },
+    { 14, 0, 45, 6 }, { 14, 1, 45, 6 }, { 14, 2, 45, 6 }, { 14, 8, 137, 5 }, { 14, 9, 137, 5 },
+    { 14, 10, 137, 5 }, { 14, 14, 149, 6 }, { 22, 0, 48, 2 }, { 22, 1, 48, 2 }, { 22, 2, 48, 2 },
+    { 22, 6, 49, 5 }, { 22, 7, 49, 2 }, { 22, 10, 138, 0 }, { 22, 14, 4, 2 }, { 23, 0, 44, 5 },
+    { 23, 1, 14, 2 }, { 23, 6, 50, 5 }, { 23, 7, 51, 5 }, { 23, 8, 129, 1 }, { 23, 9, 129, 1 },
+    { 23, 10, 129, 1 }, { 23, 11, 81, 0 }, { 23, 14, 150, 2 }, { 5, 0, 52, 2 }, { 5, 1, 53, 0 },
+    { 5, 2, 52, 2 }, { 5, 6, 54, 8 }, { 5, 7, 54, 8 }, { 5, 8, 139, 2 }, { 5, 9, 139, 0 },
+    { 5, 14, 0, 2 }, { 7, 0, 55, 3 }, { 7, 1, 56, 0 }, { 7, 2, 57, 3 }, { 7, 6, 58, 3 }, { 7, 7, 58, 0 },
+    { 7, 10, 129, 0 }, { 7, 14, 0, 2 }, { 12, 0, 22, 0 }, { 12, 1, 22, 0 }, { 12, 2, 22, 0 },
+    { 12, 3, 22, 0 }, { 12, 6, 59, 2 }, { 12, 7, 60, 2 }, { 12, 8, 129, 5 }, { 12, 9, 129, 5 },
+    { 12, 14, 150, 2 }, { 15, 0, 61, 0 }, { 15, 1, 61, 0 }, { 15, 2, 62, 0 }, { 15, 6, 9, 6 },
+    { 15, 7, 9, 6 }, { 15, 8, 128, 2 }, { 15, 9, 128, 2 }, { 15, 10, 129, 5 }, { 15, 11, 129, 10 },
+    { 15, 12, 129, 5 }, { 15, 13, 128, 5 }, { 15, 14, 0, 2 }, { 21, 0, 63, 0 }, { 21, 1, 63, 0 },
+    { 21, 2, 63, 0 }, { 21, 3, 63, 0 }, { 21, 6, 19, 1 }, { 21, 7, 19, 1 }, { 21, 8, 64, 0 },
+    { 21, 9, 65, 0 }, { 21, 10, 140, 0 }, { 21, 14, 150, 2 }, { 25, 0, 66, 0 }, { 25, 1, 66, 0 },
+    { 25, 6, 67, 5 }, { 25, 7, 68, 5 }, { 25, 9, 141, 9 }, { 25, 14, 0, 2 }, { 2, 0, 69, 2 },
+    { 2, 1, 70, 2 }, { 2, 2, 0, 2 }, { 2, 6, 71, 6 }, { 2, 7, 71, 6 }, { 2, 8, 129, 1 },
+    { 2, 9, 129, 1 }, { 2, 10, 151, 6 }, { 2, 14, 152, 2 }, { 11, 0, 72, 0 }, { 11, 1, 73, 0 },
+    { 11, 2, 74, 2 }, { 11, 3, 22, 2 }, { 11, 8, 81, 0 }, { 11, 9, 81, 0 }, { 11, 10, 81, 0 },
+    { 11, 11, 81, 2 }, { 11, 14, 0, 2 }, { 29, 0, 75, 0 }, { 29, 1, 75, 0 }, { 29, 6, 76, 3 },
+    { 29, 7, 76, 3 }, { 29, 8, 75, 0 }, { 29, 9, 75, 0 }, { 29, 14, 153, 2 }, { 17, 0, 77, 0 },
+    { 17, 1, 44, 0 }, { 17, 2, 78, 0 }, { 17, 3, 44, 0 }, { 17, 6, 10, 0 }, { 17, 7, 10, 0 },
+    { 17, 10, 156, 0 }, { 17, 14, 4, 0 }, { 20, 0, 79, 9 }, { 20, 1, 79, 9 }, { 20, 6, 80, 3 },
+    { 20, 7, 80, 3 }, { 20, 10, 129, 3 }, { 20, 14, 154, 2 }, { 30, 0, 14, 0 }, { 31, 0, 81, 0 },
+    { 56, 0, 82, 5 }, { 56, 1, 82, 5 }, { 61, 0, 83, 5 }, { 61, 1, 83, 5 }, { 52, 0, 84, 2 },
+    { 52, 1, 84, 2 }, { 49, 0, 85, 6 }, { 49, 1, 85, 6 }, { 50, 0, 86, 6 }, { 50, 1, 86, 5 },
+    { 40, 0, 87, 5 }, { 40, 1, 87, 5 }, { 34, 0, 88, 5 }, { 34, 1, 88, 6 }, { 42, 0, 85, 0 },
+    { 42, 1, 36, 0 }, { 33, 0, 89, 2 }, { 33, 1, 78, 2 }, { 35, 0, 90, 2 }, { 35, 1, 90, 2 },
+    { 60, 0, 91, 5 }, { 60, 1, 91, 5 }, { 32, 0, 29, 10 }, { 32, 1, 29, 6 }, { 45, 0, 92, 6 },
+    { 45, 1, 92, 6 }, { 48, 0, 93, 6 }, { 48, 1, 93, 6 }, { 41, 0, 94, 5 }, { 41, 1, 85, 6 },
+    { 39, 0, 21, 6 }, { 39, 1, 36, 6 }, { 53, 0, 65, 6 }, { 53, 1, 65, 6 }, { 54, 0, 95, 5 },
+    { 54, 1, 95, 5 }, { 46, 0, 96, 0 }, { 46, 1, 83, 0 }, { 36, 0, 97, 5 }, { 36, 1, 97, 5 },
+    { 55, 0, 85, 0 }, { 55, 1, 85, 6 }, { 57, 0, 98, 0 }, { 57, 1, 98, 0 }, { 44, 0, 99, 6 },
+    { 44, 1, 99, 6 }, { 51, 0, 100, 2 }, { 51, 1, 42, 2 }, { 38, 0, 101, 5 }, { 38, 1, 101, 5 },
+    { 59, 0, 102, 5 }, { 59, 1, 102, 5 }, { 43, 0, 103, 6 }, { 43, 1, 104, 6 }, { 37, 0, 105, 10 },
+    { 37, 1, 105, 10 }, { 47, 0, 85, 5 }, { 47, 1, 85, 5 }, { 58, 0, 102, 5 }, { 58, 1, 102, 5 },
+    { 64, 0, 106, 6 }, { 64, 1, 106, 6 }, { 86, 0, 107, 0 }, { 86, 1, 107, 0 }, { 77, 0, 84, 5 },
+    { 77, 1, 84, 5 }, { 67, 0, 85, 6 }, { 67, 1, 85, 6 }, { 83, 0, 108, 5 }, { 83, 1, 109, 5 },
+    { 90, 0, 110, 6 }, { 90, 1, 110, 6 }, { 66, 0, 99, 6 }, { 66, 1, 99, 6 }, { 69, 0, 111, 3 },
+    { 69, 1, 111, 6 }, { 62, 0, 112, 0 }, { 62, 1, 101, 0 }, { 89, 0, 85, 0 }, { 89, 1, 85, 0 },
+    { 71, 0, 101, 5 }, { 71, 1, 101, 5 }, { 68, 0, 85, 6 }, { 68, 1, 113, 6 }, { 70, 0, 114, 6 },
+    { 70, 1, 114, 3 }, { 91, 0, 99, 6 }, { 91, 1, 99, 6 }, { 75, 0, 115, 5 }, { 75, 1, 115, 5 },
+    { 74, 0, 116, 6 }, { 74, 1, 117, 6 }, { 80, 0, 83, 6 }, { 80, 1, 83, 6 }, { 73, 0, 85, 6 },
+    { 73, 1, 85, 6 }, { 65, 0, 118, 2 }, { 65, 1, 118, 6 }, { 88, 0, 119, 5 }, { 88, 1, 119, 5 },
+    { 76, 0, 120, 6 }, { 76, 1, 121, 5 }, { 84, 0, 79, 11 }, { 84, 1, 79, 11 }, { 63, 0, 101, 6 },
+    { 63, 1, 101, 6 }, { 78, 0, 122, 5 }, { 78, 1, 122, 6 }, { 82, 0, 13, 6 }, { 82, 1, 13, 6 },
+    { 85, 0, 99, 0 }, { 85, 1, 99, 6 }, { 87, 0, 123, 0 }, { 87, 1, 123, 0 }, { 81, 0, 124, 0 },
+    { 81, 1, 124, 0 }, { 72, 0, 83, 2 }, { 72, 1, 83, 2 }, { 79, 0, 125, 5 }, { 79, 1, 125, 5 },
+    { 122, 0, 126, 1 }, { 123, 0, 127, 2 }, { 92, 0, 0, 0 }, { 92, 1, 0, 0 }, { 93, 0, 0, 0 },
+    { 93, 1, 0, 0 }, { 94, 0, 0, 6 }, { 94, 1, 0, 6 }, { 95, 0, 0, 0 }, { 95, 1, 0, 0 }, { 96, 0, 0, 0 },
+    { 96, 1, 0, 0 }, { 97, 0, 0, 0 }, { 97, 1, 0, 0 }, { 98, 0, 0, 6 }, { 98, 1, 0, 5 }, { 99, 0, 0, 0 },
+    { 99, 1, 0, 0 }, { 100, 0, 0, 0 }, { 100, 1, 0, 0 }, { 101, 0, 0, 6 }, { 101, 1, 0, 6 },
+    { 102, 0, 0, 6 }, { 102, 1, 0, 6 }, { 103, 0, 0, 0 }, { 103, 1, 0, 0 }, { 104, 0, 0, 0 },
+    { 104, 1, 0, 0 }, { 105, 0, 0, 6 }, { 105, 1, 0, 6 }, { 106, 0, 0, 0 }, { 106, 1, 0, 0 },
+    { 107, 0, 0, 0 }, { 107, 1, 0, 0 }, { 108, 0, 0, 6 }, { 108, 1, 0, 6 }, { 109, 0, 0, 6 },
+    { 109, 1, 0, 6 }, { 110, 0, 0, 6 }, { 110, 1, 0, 6 }, { 111, 0, 0, 0 }, { 111, 1, 0, 0 },
+    { 112, 0, 0, 0 }, { 112, 1, 0, 0 }, { 113, 0, 0, 5 }, { 113, 1, 0, 6 }, { 114, 0, 0, 0 },
+    { 114, 1, 0, 0 }, { 115, 0, 0, 6 }, { 115, 1, 0, 6 }, { 116, 0, 0, 6 }, { 116, 1, 0, 6 },
+    { 117, 0, 0, 0 }, { 117, 1, 0, 0 }, { 118, 0, 0, 6 }, { 118, 1, 0, 6 }, { 119, 0, 0, 6 },
+    { 119, 1, 0, 6 }, { 120, 0, 0, 0 }, { 120, 1, 0, 0 }, { 121, 0, 0, 6 }, { 121, 1, 0, 6 },
+};
 
 // Start with no owned buffers and install the texture set's default profile.
 cAssetTextureSet::cAssetTextureSet()
@@ -3054,30 +3153,6 @@ static void FlipShape(SHAPE* shape, int width, int height, int depth, int center
     }
 }
 
-// Test mask 0x20 in the texture layer flags for this set's class.
-int cAssetTextureSet::HasClassFlag20()
-{
-    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x20)
-        return 1;
-    return 0;
-}
-
-// Test mask 0x40 in the texture layer flags for this set's class.
-int cAssetTextureSet::HasClassFlag40()
-{
-    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x40)
-        return 1;
-    return 0;
-}
-
-// Test mask 0x10 in the texture layer flags for this set's class.
-int cAssetTextureSet::HasClassFlag10()
-{
-    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x10)
-        return 1;
-    return 0;
-}
-
 // Only the derived textures are owned here. The archive owns the base textures.
 void cAssetTextureSet::ReleaseDerivedTextures()
 {
@@ -3146,19 +3221,6 @@ void cAssetTextureSet::MirrorTextures()
                                                                mTextures[kPictureJerseyBack]);
 }
 
-// Find the first profile for this pair of byte-sized keys.
-const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey)
-{
-    unsigned char source = sourceKey;
-    unsigned char variant = variantKey;
-    for (int index = 0; index < 431; ++index) {
-        if (lbl_805E1B9A[index].mSourceKey == source &&
-            lbl_805E1B9A[index].mVariantKey == variant)
-            return &lbl_805E1B9A[index];
-    }
-    return 0;
-}
-
 // Resolve the active keys, with a default class and color when no profile exists.
 void cAssetTextureSet::UpdateProfile()
 {
@@ -3177,25 +3239,62 @@ bool ProfileLacksClassFlag08(int sourceKey, int variantKey)
     bool lacks;
     if (!profile)
         lacks = false;
-    else if (lbl_805E1B82[profile->mClassIndex].mFlags & 0x08)
+    else if (gTextureSetClasses[profile->mClassIndex].mFlags & 0x08)
         lacks = false;
     else
         lacks = true;
     return lacks;
 }
 
+// Find the first profile for this pair of byte-sized keys.
+const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey)
+{
+    unsigned char source = sourceKey;
+    unsigned char variant = variantKey;
+    for (int index = 0; index < 431; ++index) {
+        if (gTextureSetProfiles[index].mSourceKey == source &&
+            gTextureSetProfiles[index].mVariantKey == variant)
+            return &gTextureSetProfiles[index];
+    }
+    return 0;
+}
+
 // Return the indexed profile if it is within the table's upper bound.
 const TextureSetProfile* GetTextureSetProfile(int index)
 {
     if (index <= 430)
-        return &lbl_805E1B9A[index];
+        return &gTextureSetProfiles[index];
+    return 0;
+}
+
+// Test mask 0x20 in the texture layer flags for this set's class.
+int cAssetTextureSet::HasClassFlag20()
+{
+    if (gTextureSetClasses[mProfile.mClassIndex].mFlags & 0x20)
+        return 1;
+    return 0;
+}
+
+// Test mask 0x40 in the texture layer flags for this set's class.
+int cAssetTextureSet::HasClassFlag40()
+{
+    if (gTextureSetClasses[mProfile.mClassIndex].mFlags & 0x40)
+        return 1;
+    return 0;
+}
+
+// Test mask 0x10 in the texture layer flags for this set's class.
+int cAssetTextureSet::HasClassFlag10()
+{
+    if (gTextureSetClasses[mProfile.mClassIndex].mFlags & 0x10)
+        return 1;
     return 0;
 }
 
 // This layer uses the clear state of class mask 0x04.
 bool cAssetTextureSet::LacksClassFlag04()
 {
-    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x04)
+    if (gTextureSetClasses[mProfile.mClassIndex].mFlags & 0x04)
         return false;
     return true;
 }
@@ -3203,14 +3302,29 @@ bool cAssetTextureSet::LacksClassFlag04()
 // This layer uses the clear state of class mask 0x08.
 bool cAssetTextureSet::LacksClassFlag08()
 {
-    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x08)
+    if (gTextureSetClasses[mProfile.mClassIndex].mFlags & 0x08)
         return false;
     return true;
 }
 
 extern int mb_default;
 
+// The names of the twelve marks that dirt leaves on a model. The first is not used.
+const char* gLayerSlotNames[13] = {
+    "", "dbtl", "dbtr", "dcht", "dlll", "dllr", "dlul", "dlur", "drfl", "drfr", "drpl", "drpr", "mlbl",
+};
+// The texture for each of those.
+const char* gLayerTextureNames[13] = {
+    "", "dbtl", "dbtl", "dcht", "dcht", "dcht", "dbtl", "dbtl", "dbtl", "dbtl", "dbtl", "dbtl", "mlbl",
+};
+
+// The depth that stands for pictures of the kind GSH_5A3.
+enum { kDepthRgb5a3 = 3555 };
+
 SHAPE* CreateClearedShape(int width, int height, int depth);
+void ClearShapePixels(SHAPE* shape, int depth);
+void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue, SHAPE* shape, int left,
+                        int top, int width, int height);
 
 // Starts without records and head pictures. The empty picture stands for whatever is missing.
 cAssetTextureCache::cAssetTextureCache()
@@ -3372,6 +3486,18 @@ void cAssetTextureCache::ClearRecordKey(AssetTextureCacheRecord* record)
     record->Clear();
 }
 
+// Bind the supplied texture source to the first fixed set.
+void cAssetTextureCache::BindFirstSet(const TextureSetSource* source)
+{
+    mFirstSet.Bind(source);
+}
+
+// Bind the supplied texture source to the second fixed set.
+void cAssetTextureCache::BindSecondSet(const TextureSetSource* source)
+{
+    mSecondSet.Bind(source);
+}
+
 // Allocates the override set on demand and replaces its previous archive.
 void cAssetTextureCache::BindOverrideSet(const TextureSetSource* source)
 {
@@ -3385,20 +3511,10 @@ void cAssetTextureCache::BindOverrideSet(const TextureSetSource* source)
     mOverride->Bind(source);
 }
 
-extern bool gOverrideRightFielderUniform;
-extern int gTeamUniformForced;
-
-// Selects the fixed, fallback, or override texture set for an existing key.
-cAssetTextureSet* cAssetTextureCache::SelectSet(const AssetTextureKey* key, int skipFallback)
+// Load the umpires' pictures, for a game of today or of the old times.
+void cAssetTextureCache::BindFallbackSet(int isCooperstown)
 {
-    if (skipFallback == 0 && key->mBankCode == kSlotUmpire) {
-        return &mUmpireSet;
-    }
-    if (key->mForceOverride || (gOverrideRightFielderUniform && gTeamUniformForced && mOverride &&
-                                key->mTextureSetSlot == 0 && key->mBankCode == kSlotRightFielder)) {
-        return mOverride ? mOverride : &mFirstSet;
-    }
-    return key->mTextureSetSlot == 1 ? &mSecondSet : &mFirstSet;
+    mUmpireSet.LoadFallback(isCooperstown);
 }
 
 // The year of the uniform that someone wears.
@@ -3416,40 +3532,6 @@ int cAssetTextureCache::GetUniformYear(int textureSet, int slot, int useOverride
         year = mSecondSet.GetYear();
     }
     return year;
-}
-
-// Routes a valid binding mode to its texture adapter.
-void cAssetTextureCache::BindModelTextures(EAGL::Model* model, AssetTextureCacheRecord* bindings,
-                                           int mode, const AssetTextureKey* key)
-{
-    switch (mode) {
-    case 0:
-    case 1:
-    case 2:
-        SetPlayerTextures(model, bindings, key);
-        break;
-    case 3:
-        SetFarPlayerTextures(model, bindings, key);
-        break;
-    }
-}
-
-// Bind the supplied texture source to the first fixed set.
-void cAssetTextureCache::BindFirstSet(const TextureSetSource* source)
-{
-    mFirstSet.Bind(source);
-}
-
-// Bind the supplied texture source to the second fixed set.
-void cAssetTextureCache::BindSecondSet(const TextureSetSource* source)
-{
-    mSecondSet.Bind(source);
-}
-
-// Load the umpires' pictures, for a game of today or of the old times.
-void cAssetTextureCache::BindFallbackSet(int isCooperstown)
-{
-    mUmpireSet.LoadFallback(isCooperstown);
 }
 
 // Whether a team's uniform is of a major league club. An override that isn't there gives 0.
@@ -3497,6 +3579,18 @@ void cAssetTextureCache::LoadPlayerTextures()
     LoadHeadTextures();
 }
 
+// Apply the named cached textures to the model's twelve auxiliary slots.
+void cAssetTextureCache::BindCachedModelLayers(EAGL::Model* model, const AssetTextureKey* key)
+{
+    for (int layer = 1; layer <= 12; ++layer) {
+        SHAPE* shape = FindCachedTexture(&key->mLayerOverride[layer].mOn, gLayerTextureNames[layer]);
+        if (!shape) {
+            shape = mFallbackShape;
+        }
+        model->SetTexture(gLayerSlotNames[layer], shape);
+    }
+}
+
 // Use the fallback shape for an overridden or unavailable texture layer.
 SHAPE* cAssetTextureCache::FindCachedTexture(const unsigned int* layerOverride, const char* textureName)
 {
@@ -3508,18 +3602,19 @@ SHAPE* cAssetTextureCache::FindCachedTexture(const unsigned int* layerOverride, 
     return shape;
 }
 
-extern const char* const lbl_8061EBF4[13];
-extern const char* const lbl_8061EBC0[13];
-
-// Apply the named cached textures to the model's twelve auxiliary slots.
-void cAssetTextureCache::BindCachedModelLayers(EAGL::Model* model, const AssetTextureKey* key)
+// Routes a valid binding mode to its texture adapter.
+void cAssetTextureCache::BindModelTextures(EAGL::Model* model, AssetTextureCacheRecord* bindings,
+                                           int mode, const AssetTextureKey* key)
 {
-    for (int layer = 1; layer <= 12; ++layer) {
-        SHAPE* shape = FindCachedTexture(&key->mLayerOverride[layer].mOn, lbl_8061EBF4[layer]);
-        if (!shape) {
-            shape = mFallbackShape;
-        }
-        model->SetTexture(lbl_8061EBC0[layer], shape);
+    switch (mode) {
+    case 0:
+    case 1:
+    case 2:
+        SetPlayerTextures(model, bindings, key);
+        break;
+    case 3:
+        SetFarPlayerTextures(model, bindings, key);
+        break;
     }
 }
 
@@ -3539,10 +3634,10 @@ void cAssetTextureCache::SetModelTextureFromSet(EAGL::Model* model, cAssetTextur
     model->SetTexture(textureName, shape);
 }
 
-extern bool gForceLongSleeves;
+extern bool gOverrideRightFielderUniform;
+extern int gTeamUniformForced;
 extern bool gOverrideHead;
 extern int gTeamUniformChanged;
-extern int lbl_8061E9F4; // the frames drawn so far
 
 // Puts the hat, the jersey and its sleeves on the model.
 void cAssetTextureCache::SetJerseyTextures(EAGL::Model* model, cAssetTextureSet* set,
@@ -3827,7 +3922,7 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
     } else {
         AssetTextureCacheRecord* unused = 0;
         AssetTextureCacheRecord* oldest = 0;
-        int oldestUse = lbl_8061E9F4 - 1;
+        int oldestUse = gFrameCount - 1;
         for (int i = kSharedRecordCount; i < mRecordCount + kSharedRecordCount; i++) {
             AssetTextureCacheRecord* record = &mRecords[i];
             if (player == record->mOwner && !gOverrideHead && !gOverrideRightFielderUniform
@@ -3887,9 +3982,29 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
             DrawName(found, key);
         }
         found->mOwner = player;
-        found->mLastUsed = lbl_8061E9F4;
+        found->mLastUsed = gFrameCount;
     }
     return found;
+}
+
+// Packs what a player's face depends on.
+void FaceTextureId::Set(const AssetTextureKey* key)
+{
+    mWords[0] = 0;
+    mWords[1] = 0;
+    mWords[2] = 0;
+    mFields.mBoneProfile = key->mBoneProfile & 0x3F;
+    if (key->mLeftHanded)
+        mFields.mLeftHanded = 1;
+    mFields.mJerseyNumber = key->mJerseyNumber & 0x7F;
+    mFields.mNameHash = key->mNameHash;
+    mFields.mSkinTone = key->mSkinTone & 0xF;
+    mFields.mTextureSetSlot = key->mTextureSetSlot & 1;
+    mFields.mIsSet = 1;
+    mFields.mSeries = key->mSeries & 0x3FF;
+    mFields.mFirstVariant = key->mFirstVariant & 7;
+    mFields.mThirdVariant = key->mThirdVariant & 7;
+    mFields.mSecondVariant = key->mSecondVariant & 0xF;
 }
 
 // Loads the face for a record. The umpires and the bullpen catchers share theirs, so it is loaded
@@ -3935,182 +4050,42 @@ void cAssetTextureCache::LoadOwnFace(AssetTextureShapeRecord* stored, const Asse
     stored->mShape = SHAPE_find(stored->mBuffer, "face");
 }
 
-// The depth that stands for pictures of the kind GSH_5A3.
-enum { kDepthRgb5a3 = 3555 };
-
-// Pack eight-bit color components into a sixteen-bit 5:6:5 value.
-unsigned int PackRGB565(unsigned int red, unsigned int green, unsigned int blue)
-{
-    return ((red & 0xF8) << 8) | ((green & 0xFC) << 3) | ((blue & 0xF8) >> 3);
-}
-
-// Pack the three color components with the alpha channel fully opaque.
-unsigned int PackOpaqueARGB(unsigned int red, unsigned int green, unsigned int blue)
-{
-    unsigned int color = 0xFF000000;
-    color |= green << 8;
-    return (red << 16) | color | blue;
-}
-
-// Fills the requested mip-zero rectangle with a packed color.
-// The cache callers use their dedicated 16-by-16 RGB565 layer.
-void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue, SHAPE* shape,
-                        int left, int top, int width, int height)
-{
-    int depth = SHAPE_depth(shape);
-    if (SHAPE_type(depth) == GSH_5A3) {
-        depth = kDepthRgb5a3;
-    }
-    unsigned int rgb565 = PackRGB565(red, green, blue);
-    unsigned int argb = PackOpaqueARGB(red, green, blue);
-    unsigned int rgb5a3 = PackRgb5a3Color(red, green, blue, 255);
-    switch (depth) {
-    case 15:
-    case 16:
-        for (int y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
-                *(unsigned short*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb565;
-            }
-        }
-        break;
-    case 32:
-        for (int y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
-                *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = argb;
-            }
-        }
-        break;
-    case kDepthRgb5a3:
-        for (int y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
-                *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb5a3;
-            }
-        }
-        DCStoreRange(shape, SHAPE_size(shape));
-        break;
-    }
-}
-
-// Clears mip zero, using the first transparent palette entry for indexed shapes.
-void ClearShapePixels(SHAPE* shape, int depth)
-{
-    int width = shape->width;
-    int height = shape->height;
-    switch (depth) {
-    case kDepthRgb5a3:
-        for (int y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
-                *(unsigned short*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
-            }
-        }
-        break;
-    case 8: {
-        int y = 0;
-        const SHAPE* palette = SHAPE_clut(shape);
-        int transparent = -1;
-        for (; y < palette->width; ++y) {
-            const unsigned short* color = (const unsigned short*)INLINESHAPE_data(palette) + y;
-            if ((*color & 0xF000) == 0) {
-                transparent = y;
-                break;
-            }
-        }
-        unsigned char paletteIndex = transparent;
-        for (y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
-                *(unsigned char*)SHAPE_getpixeladr(shape, x, y, 0) = paletteIndex;
-            }
-        }
-        DCStoreRange(shape, SHAPE_size(shape));
-        break;
-    }
-    case 15:
-    case 16:
-        for (int y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
-                *(unsigned short*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
-            }
-        }
-        break;
-    case 32:
-        for (int y = 0; y < height; ++y) {
-            for (int x = 0; x < width; ++x) {
-                *(unsigned int*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
-            }
-        }
-        break;
-    }
-}
-
-// Creates a tiled shape with cleared pixels, adding a palette for indexed shapes.
-SHAPE* CreateClearedShape(int width, int height, int depth)
-{
-    int pixelDepth = 8;
-    if (depth > 0) {
-        pixelDepth = depth;
-    }
-
-    SHAPE* shape;
-    if (pixelDepth == 8) {
-        shape = SHAPE_create(width, height, 8, 15, 0, 0x500, 0, 0);
-        SHAPE* palette = (SHAPE*)SHAPE_clut(shape);
-        *(unsigned int*)INLINESHAPE_data(palette) = 0;
-    } else {
-        shape = SHAPE_create(width, height, pixelDepth, 0, 0, 0x500, 0, 0);
-    }
-    SHAPE* swizzled = SHAPE_swizzle(shape);
-    SHAPE_destroy(shape);
-    shape = swizzled;
-    ClearShapePixels(shape, pixelDepth);
-    return shape;
-}
-
-
-// Packs what a player's face depends on.
-void FaceTextureId::Set(const AssetTextureKey* key)
-{
-    mWords[0] = 0;
-    mWords[1] = 0;
-    mWords[2] = 0;
-    mFields.mBoneProfile = key->mBoneProfile & 0x3F;
-    if (key->mLeftHanded)
-        mFields.mLeftHanded = 1;
-    mFields.mJerseyNumber = key->mJerseyNumber & 0x7F;
-    mFields.mNameHash = key->mNameHash;
-    mFields.mSkinTone = key->mSkinTone & 0xF;
-    mFields.mTextureSetSlot = key->mTextureSetSlot & 1;
-    mFields.mIsSet = 1;
-    mFields.mSeries = key->mSeries & 0x3FF;
-    mFields.mFirstVariant = key->mFirstVariant & 7;
-    mFields.mThirdVariant = key->mThirdVariant & 7;
-    mFields.mSecondVariant = key->mSecondVariant & 0xF;
-}
-
-// Allocates packed resource storage, falling back to the default memory class.
-extern "C" void* AllocatePackedResourceStorage(const char* name, int size)
-{
-    int heap = GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x400;
-    void* storage = MEM_allocz(name, size, heap);
-    if (!storage)
-        storage = MEM_alloc(name, size, heap);
-    if (!storage)
-        storage = MEM_alloc(name, size, heap);
-    if (!storage)
-        storage = MEM_alloc(name, size, mb_default | 0x400);
-    return storage;
-}
-extern const char lbl_805DFC34[];
-extern const char lbl_805E15E0[];
-extern const char lbl_805E15E8[];
-extern const char lbl_805E1918[];
-extern const AssetTextureColor lbl_805E2256[158];
+static const AssetTextureColor gTextureSetColors[158] = {
+    { 0, 0, 0 }, { 96, 24, 24 }, { 31, 34, 60 }, { 33, 54, 37 }, { 40, 40, 40 }, { 179, 176, 169 },
+    { 57, 103, 78 }, { 193, 156, 72 }, { 33, 43, 55 }, { 46, 64, 116 }, { 28, 41, 86 }, { 34, 48, 95 },
+    { 21, 36, 73 }, { 47, 47, 47 }, { 22, 22, 22 }, { 127, 35, 35 }, { 44, 51, 66 }, { 47, 85, 120 },
+    { 26, 32, 43 }, { 173, 170, 159 }, { 27, 40, 84 }, { 26, 26, 26 }, { 27, 27, 27 }, { 43, 55, 78 },
+    { 31, 43, 63 }, { 25, 33, 48 }, { 158, 156, 150 }, { 30, 41, 75 }, { 29, 29, 31 }, { 30, 30, 30 },
+    { 123, 24, 24 }, { 25, 35, 52 }, { 19, 50, 108 }, { 21, 26, 35 }, { 17, 48, 40 }, { 10, 10, 10 },
+    { 19, 19, 19 }, { 25, 26, 25 }, { 28, 36, 49 }, { 17, 34, 68 }, { 51, 24, 75 }, { 43, 26, 64 },
+    { 16, 16, 16 }, { 36, 34, 34 }, { 39, 39, 39 }, { 21, 41, 76 }, { 31, 46, 81 }, { 48, 60, 102 },
+    { 31, 38, 56 }, { 51, 32, 30 }, { 29, 29, 29 }, { 31, 31, 31 }, { 35, 58, 103 }, { 27, 50, 95 },
+    { 24, 30, 66 }, { 123, 36, 36 }, { 3, 3, 3 }, { 27, 25, 25 }, { 154, 42, 42 }, { 39, 41, 64 },
+    { 38, 34, 75 }, { 15, 30, 56 }, { 14, 19, 59 }, { 24, 24, 24 }, { 164, 133, 31 }, { 33, 33, 33 },
+    { 107, 27, 27 }, { 161, 161, 161 }, { 145, 145, 145 }, { 46, 55, 73 }, { 24, 33, 60 },
+    { 2, 41, 114 }, { 20, 20, 20 }, { 21, 21, 21 }, { 18, 18, 18 }, { 20, 42, 88 }, { 38, 56, 95 },
+    { 19, 39, 88 }, { 34, 34, 34 }, { 116, 14, 14 }, { 91, 18, 18 }, { 9, 9, 9 }, { 23, 30, 39 },
+    { 37, 37, 37 }, { 2, 27, 50 }, { 25, 25, 25 }, { 6, 7, 36 }, { 27, 47, 70 }, { 21, 18, 52 },
+    { 15, 45, 38 }, { 27, 30, 29 }, { 106, 11, 23 }, { 19, 28, 49 }, { 31, 37, 55 }, { 17, 23, 57 },
+    { 9, 29, 26 }, { 17, 43, 78 }, { 27, 50, 77 }, { 109, 20, 20 }, { 36, 36, 36 }, { 12, 12, 12 },
+    { 41, 41, 41 }, { 27, 33, 46 }, { 124, 23, 34 }, { 103, 19, 19 }, { 30, 31, 71 }, { 143, 20, 20 },
+    { 36, 28, 53 }, { 13, 29, 55 }, { 24, 42, 59 }, { 46, 46, 46 }, { 120, 25, 31 }, { 30, 14, 51 },
+    { 116, 15, 28 }, { 6, 18, 30 }, { 21, 46, 93 }, { 26, 39, 69 }, { 25, 36, 59 }, { 22, 46, 73 },
+    { 5, 30, 87 }, { 21, 40, 91 }, { 9, 31, 86 }, { 34, 39, 51 }, { 16, 18, 31 }, { 15, 37, 60 },
+    { 18, 33, 75 }, { 32, 45, 64 }, { 43, 29, 11 }, { 9, 45, 97 }, { 247, 247, 247 }, { 38, 88, 155 },
+    { 42, 42, 42 }, { 26, 34, 45 }, { 56, 104, 67 }, { 232, 115, 36 }, { 200, 49, 51 }, { 68, 30, 139 },
+    { 56, 104, 167 }, { 40, 69, 27 }, { 13, 29, 54 }, { 240, 227, 79 }, { 199, 24, 37 }, { 44, 66, 45 },
+    { 60, 60, 60 }, { 35, 43, 66 }, { 31, 45, 95 }, { 26, 34, 58 }, { 44, 44, 101 }, { 24, 46, 83 },
+    { 15, 22, 47 }, { 16, 27, 66 }, { 55, 65, 85 }, { 116, 31, 31 }, { 23, 46, 91 }, { 132, 17, 17 },
+    { 110, 38, 38 }, { 9, 54, 97 }, { 0, 0, 0 },
+};
 
 // Forms the archive name from the four texture selectors.
 char* FormatTextureVariantFileName(char* name, int series, int firstVariant, int secondVariant,
                                    int thirdVariant)
 {
-    sprintf(name, lbl_805E15E8, 'a' + series, 'a' + firstVariant, 'a' + secondVariant,
-            'a' + thirdVariant, lbl_805DFC34);
+    sprintf(name, "g%c%c%c%c.%s", 'a' + series, 'a' + firstVariant, 'a' + secondVariant,
+            'a' + thirdVariant, "gsh");
     return name;
 }
 
@@ -4131,27 +4106,22 @@ void cAssetTextureCache::LoadVariantShape(AssetTextureShapeRecord* stored,
     MEM_copy(stored->mBuffer, source, MEM_getblocksize(source));
     DCStoreRange(stored->mBuffer, kFaceFileSize);
     MEM_free(source);
-    stored->mShape = SHAPE_find(stored->mBuffer, lbl_805E15E0);
+    stored->mShape = SHAPE_find(stored->mBuffer, "face");
 }
 
-// Supplies the profile palette color when the two keys are recognized.
-void cAssetTextureCache::GetProfileColor(const TextureSetSource* source, AssetTextureColor* output)
-{
-    const TextureSetProfile* profile = FindTextureSetProfile(source->mSourceKey, source->mVariantKey);
-    if (profile)
-        *output = lbl_805E2256[profile->mColorIndex];
-}
+// The colors of the gloves by number, and of any glove of the years up to 1941.
+AssetTextureColor sGloveColors[5] = {
+    { 167, 115, 49 }, { 109, 72, 34 }, { 64, 65, 67 }, { 50, 73, 111 }, { 98, 51, 60 },
+};
+AssetTextureColor sOldGloveColor = { 156, 106, 80 };
+// The colors of the skin by tone.
+AssetTextureColor sSkinColors[11] = {
+    { 183, 136, 119 }, { 171, 128, 114 }, { 165, 120, 98 }, { 178, 125, 101 }, { 166, 113, 93 },
+    { 140, 93, 68 }, { 128, 75, 57 }, { 117, 71, 48 }, { 87, 57, 42 }, { 72, 48, 32 }, { 56, 40, 25 },
+};
+// Gives every player long sleeves when set. The debug menu sets it.
+bool gForceLongSleeves = false;
 
-// Keeps the archive buffer live for the shape that points into it.
-void LoadArchiveShape(const char* path, const char* name, void** archive, SHAPE** shape)
-{
-    *archive = LoadResource(path, 0x400, 1, 0);
-    *shape = SHAPE_find(*archive, name);
-}
-
-extern const AssetTextureColor sGloveColors[5];
-extern const AssetTextureColor sOldGloveColor;
-extern const AssetTextureColor sSkinColors[11];
 void CopyIndexedPixels(SHAPE* target, SHAPE* source, int left, int top, int sourceLeft, int sourceTop,
                        int width, int height, int isMirrored, int targetWidth);
 void BlendRgb5a3Pixels(SHAPE* target, SHAPE* source, int left, int top, int sourceLeft, int sourceTop,
@@ -4317,6 +4287,27 @@ void cAssetTextureCache::DrawName(AssetTextureCacheRecord* record, const AssetTe
     }
 }
 
+// Supplies the profile palette color when the two keys are recognized.
+void cAssetTextureCache::GetProfileColor(const TextureSetSource* source, AssetTextureColor* output)
+{
+    const TextureSetProfile* profile = FindTextureSetProfile(source->mSourceKey, source->mVariantKey);
+    if (profile)
+        *output = gTextureSetColors[profile->mColorIndex];
+}
+
+// Selects the fixed, fallback, or override texture set for an existing key.
+cAssetTextureSet* cAssetTextureCache::SelectSet(const AssetTextureKey* key, int skipFallback)
+{
+    if (skipFallback == 0 && key->mBankCode == kSlotUmpire) {
+        return &mUmpireSet;
+    }
+    if (key->mForceOverride || (gOverrideRightFielderUniform && gTeamUniformForced && mOverride &&
+                                key->mTextureSetSlot == 0 && key->mBankCode == kSlotRightFielder)) {
+        return mOverride ? mOverride : &mFirstSet;
+    }
+    return key->mTextureSetSlot == 1 ? &mSecondSet : &mFirstSet;
+}
+
 // Fills the small picture of the model that is seen from afar: the sleeves, the skin and the glove.
 void cAssetTextureCache::DrawColors(AssetTextureCacheRecord* record, const AssetTextureKey* key)
 {
@@ -4353,6 +4344,13 @@ void cAssetTextureCache::DrawColors(AssetTextureCacheRecord* record, const Asset
     } else
         glove = sGloveColors[key->mFieldGloveColour - 1];
     FillShapeRectangle(glove.mRed, glove.mGreen, glove.mBlue, colors, 8, 0, 8, 8);
+}
+
+// Keeps the archive buffer live for the shape that points into it.
+void LoadArchiveShape(const char* path, const char* name, void** archive, SHAPE** shape)
+{
+    *archive = LoadResource(path, 0x400, 1, 0);
+    *shape = SHAPE_find(*archive, name);
 }
 
 // Loads what all heads share: the mouth and teeth, the hair of two players and one's goggles.
@@ -4443,6 +4441,71 @@ void BlendRgb565Pixels(SHAPE*, SHAPE*, int, int, int, int, int, int, const EAGL:
 {
 }
 
+// Pack eight-bit color components into a sixteen-bit 5:6:5 value.
+unsigned int PackRGB565(unsigned int red, unsigned int green, unsigned int blue)
+{
+    return ((red & 0xF8) << 8) | ((green & 0xFC) << 3) | ((blue & 0xF8) >> 3);
+}
+
+// Pack the three color components with the alpha channel fully opaque.
+unsigned int PackOpaqueARGB(unsigned int red, unsigned int green, unsigned int blue)
+{
+    unsigned int color = 0xFF000000;
+    color |= green << 8;
+    return (red << 16) | color | blue;
+}
+
+// Clears mip zero, using the first transparent palette entry for indexed shapes.
+void ClearShapePixels(SHAPE* shape, int depth)
+{
+    int width = shape->width;
+    int height = shape->height;
+    switch (depth) {
+    case kDepthRgb5a3:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    case 8: {
+        int y = 0;
+        const SHAPE* palette = SHAPE_clut(shape);
+        int transparent = -1;
+        for (; y < palette->width; ++y) {
+            const unsigned short* color = (const unsigned short*)INLINESHAPE_data(palette) + y;
+            if ((*color & 0xF000) == 0) {
+                transparent = y;
+                break;
+            }
+        }
+        unsigned char paletteIndex = transparent;
+        for (y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned char*)SHAPE_getpixeladr(shape, x, y, 0) = paletteIndex;
+            }
+        }
+        DCStoreRange(shape, SHAPE_size(shape));
+        break;
+    }
+    case 15:
+    case 16:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    case 32:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    }
+}
+
 // Draws a letter or a digit over a picture of the kind with eight bits for each color. Unlike the others it
 // doesn't write the picture back from the cache.
 void BlendArgb8888Pixels(SHAPE* target, SHAPE* source, int left, int top, int sourceLeft, int sourceTop,
@@ -4484,13 +4547,76 @@ void BlendArgb8888Pixels(SHAPE* target, SHAPE* source, int left, int top, int so
     }
 }
 
-// How many of the players' models there are at each detail level. The heads of level 0 are unpacked
-// into theirs one at a time.
-extern const int sModelCounts[kModelLevelCount];
-extern const char* const sBodyNames[kModelLevelCount];
-extern const char* const sHeadNames[kModelLevelCount];
-extern const char* const sHead2004Names[kModelLevelCount];
-extern const char* const sShadowNames[cPackedAssetCache::kShadowCount];
+// Fills the requested mip-zero rectangle with a packed color.
+// The cache callers use their dedicated 16-by-16 RGB565 layer.
+void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue, SHAPE* shape,
+                        int left, int top, int width, int height)
+{
+    int depth = SHAPE_depth(shape);
+    if (SHAPE_type(depth) == GSH_5A3) {
+        depth = kDepthRgb5a3;
+    }
+    unsigned int rgb565 = PackRGB565(red, green, blue);
+    unsigned int argb = PackOpaqueARGB(red, green, blue);
+    unsigned int rgb5a3 = PackRgb5a3Color(red, green, blue, 255);
+    switch (depth) {
+    case 15:
+    case 16:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb565;
+            }
+        }
+        break;
+    case 32:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = argb;
+            }
+        }
+        break;
+    case kDepthRgb5a3:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb5a3;
+            }
+        }
+        DCStoreRange(shape, SHAPE_size(shape));
+        break;
+    }
+}
+
+// Creates a tiled shape with cleared pixels, adding a palette for indexed shapes.
+SHAPE* CreateClearedShape(int width, int height, int depth)
+{
+    int pixelDepth = 8;
+    if (depth > 0) {
+        pixelDepth = depth;
+    }
+
+    SHAPE* shape;
+    if (pixelDepth == 8) {
+        shape = SHAPE_create(width, height, 8, 15, 0, 0x500, 0, 0);
+        SHAPE* palette = (SHAPE*)SHAPE_clut(shape);
+        *(unsigned int*)INLINESHAPE_data(palette) = 0;
+    } else {
+        shape = SHAPE_create(width, height, pixelDepth, 0, 0, 0x500, 0, 0);
+    }
+    SHAPE* swizzled = SHAPE_swizzle(shape);
+    SHAPE_destroy(shape);
+    shape = swizzled;
+    ClearShapePixels(shape, pixelDepth);
+    return shape;
+}
+
+const char* sBodyNames[kModelLevelCount] = {
+    "models/hibody", "models/bgbody", "models/mebody", "models/lobody",
+};
+const char* sHeadNames[kModelLevelCount] = { "", "models/bghead", "models/mehead", "models/lohead" };
+const char* sHead2004Names[kModelLevelCount] = {
+    "", "models/bghead04", "models/mehead04", "models/lohead04",
+};
+const char* sShadowNames[cPackedAssetCache::kShadowCount] = { "models/hishadow.o", "models/loshadow.o" };
 extern const char* gModelPartNames[];
 extern const char* gHairPartName;
 
@@ -4565,8 +4691,6 @@ void cPackedAssetCache::ResetCachedResources()
     }
 }
 
-extern const char lbl_805E186C[];
-
 // Reserves staging images and both blocks of each packed cache entry.
 void cPackedAssetCache::AllocateBuffers(int useSmallCache)
 {
@@ -4574,9 +4698,9 @@ void cPackedAssetCache::AllocateBuffers(int useSmallCache)
     int memoryClass = GetResourceMemoryPools()->GetMappedMemoryClass(1);
     int index;
     for (index = 0; index < stagingCount; ++index) {
-        mStagingHandles[index].mImage = MEM_allocz(lbl_805E186C, 55000, memoryClass | 0x400);
+        mStagingHandles[index].mImage = MEM_allocz("Uncompressed High Head", 55000, memoryClass | 0x400);
         if (!mStagingHandles[index].mImage)
-            mStagingHandles[index].mImage = MEM_alloc(lbl_805E186C, 55000, mb_default | 0x400);
+            mStagingHandles[index].mImage = MEM_alloc("Uncompressed High Head", 55000, mb_default | 0x400);
     }
 
     mBufferCount = useSmallCache ? 10 : 35;
@@ -4630,7 +4754,7 @@ void cPackedAssetCache::LoadBodies(int count, int level, ResourceLoaderHandle* h
         LightModel(body);
     }
     if (level == 0) {
-        cAssetSkeletonCache* skeletons = lbl_8061E978->GetSkeletonCache();
+        cAssetSkeletonCache* skeletons = gAssetManager->GetSkeletonCache();
         skeletons->FindSkeleton(*handle->mLoader);
         skeletons->FindBones(*handle->mLoader);
     }
@@ -4669,7 +4793,7 @@ void cPackedAssetCache::LoadModels()
     LoadBodies();
     LoadShadows();
     LoadHeads();
-    lbl_8061E978->GetSkeletonCache()->LoadBoneProfiles();
+    gAssetManager->GetSkeletonCache()->LoadBoneProfiles();
 }
 
 // Called after the players' light has changed, with every body and head. The routine that gets them is empty.
@@ -4701,7 +4825,7 @@ cPlayerChoice628* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, 
     }
     cPlayerChoice628* unused = 0;
     cPlayerChoice628* oldest = 0;
-    int oldestFrame = lbl_8061E9F4 - 1;
+    int oldestFrame = gFrameCount - 1;
     if (!isFound) {
         id.Set(key);
         for (int i = 0; i < sModelCounts[level]; i++) {
@@ -4713,7 +4837,7 @@ cPlayerChoice628* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, 
                     isFound = true;
                     break;
                 }
-                if (!model->mRefCount && model->mLastDrawn < lbl_8061E9F4 - 1) {
+                if (!model->mRefCount && model->mLastDrawn < gFrameCount - 1) {
                     unused = model;
                 } else if (model->mLastDrawn < oldestFrame) {
                     oldestFrame = model->mLastDrawn;
@@ -4749,15 +4873,21 @@ cPlayerChoice628* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, 
     if (found) {
         found->mTextureId = id;
         found->mOwner = player;
-        found->mLastDrawn = lbl_8061E9F4;
+        found->mLastDrawn = gFrameCount;
         if (isNew && found->mPriority == 0)
             LoadHead(key->mSeries, key, found, 0);
     }
     return found;
 }
 
-extern const char lbl_805E1884[];
-extern const char lbl_805E1898[];
+// A new packed record starts without any allocated blocks.
+cPackedAssetBuffer::cPackedAssetBuffer()
+{
+    mFirstPackedBlock = 0;
+    mSecondPackedBlock = 0;
+    mSeries = 0;
+    mLoadedFrame = 0;
+}
 
 // Expand the second block into newly allocated storage and optionally return its byte count.
 void* cPackedAssetBuffer::UnpackSecond(cMemHeap* heapSelector, int* size)
@@ -4782,10 +4912,24 @@ void cPackedAssetBuffer::UnpackFirst(void* destination, int* size)
         *size = unpackedSize;
 }
 
+// Allocates packed resource storage, falling back to the default memory class.
+extern "C" void* AllocatePackedResourceStorage(const char* name, int size)
+{
+    int heap = GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x400;
+    void* storage = MEM_allocz(name, size, heap);
+    if (!storage)
+        storage = MEM_alloc(name, size, heap);
+    if (!storage)
+        storage = MEM_alloc(name, size, heap);
+    if (!storage)
+        storage = MEM_alloc(name, size, mb_default | 0x400);
+    return storage;
+}
+
 // Reserve the larger packed block and reset its record state.
 void cPackedAssetBuffer::AllocateFirstBlock()
 {
-    mFirstPackedBlock = (char*)AllocatePackedResourceStorage(lbl_805E1884, 31000);
+    mFirstPackedBlock = (char*)AllocatePackedResourceStorage("hi head comp data", 31000);
     mSeries = 0;
     mLoadedFrame = 0;
 }
@@ -4793,9 +4937,18 @@ void cPackedAssetBuffer::AllocateFirstBlock()
 // Reserve the companion packed block and reset its record state.
 void cPackedAssetBuffer::AllocateSecondBlock()
 {
-    mSecondPackedBlock = (char*)AllocatePackedResourceStorage(lbl_805E1898, 4000);
+    mSecondPackedBlock = (char*)AllocatePackedResourceStorage("hi head comp syms", 4000);
     mSeries = 0;
     mLoadedFrame = 0;
+}
+
+// Release both owned allocations before this packed record can be reused.
+void cPackedAssetBuffer::Release()
+{
+    MEM_free(mFirstPackedBlock);
+    mFirstPackedBlock = 0;
+    MEM_free(mSecondPackedBlock);
+    mSecondPackedBlock = 0;
 }
 
 // Fill the first packed block and release the temporary file buffer.
@@ -4814,23 +4967,6 @@ void cPackedAssetBuffer::LoadSecondBlock(const char* fileName)
     char* data = (char*)LoadResource(fileName, 0, 14, &size);
     memcpy(mSecondPackedBlock, data, size);
     ::operator delete(data);
-}
-// A new packed record starts without any allocated blocks.
-cPackedAssetBuffer::cPackedAssetBuffer()
-{
-    mFirstPackedBlock = 0;
-    mSecondPackedBlock = 0;
-    mSeries = 0;
-    mLoadedFrame = 0;
-}
-
-// Release both owned allocations before this packed record can be reused.
-void cPackedAssetBuffer::Release()
-{
-    MEM_free(mFirstPackedBlock);
-    mFirstPackedBlock = 0;
-    MEM_free(mSecondPackedBlock);
-    mSecondPackedBlock = 0;
 }
 
 // Loads the heads of the levels that share a few. There is one more of each for a face in the style of
@@ -5052,7 +5188,7 @@ void FormatPackedTextureName(char* name, const AssetTextureKey* key)
         int offset = GetPackedTextureGroupOffset(key->mBodyType);
         series += offset - (GENERIC_FACE - 1);
     }
-    sprintf(name, lbl_805E1918, key->mCategory ? 'c' : 'g', series);
+    sprintf(name, "%c%03d", key->mCategory ? 'c' : 'g', series);
 }
 
 // Gets a player's head ready: it is read into the packed cache unless it is there already, in place
@@ -5074,7 +5210,7 @@ void cPackedAssetCache::LoadHead(int series, const AssetTextureKey* key, cPlayer
         bool hasUnused = false;
         int unused = -1;
         int oldest = -1;
-        int oldestFrame = lbl_8061E9F4 - 1;
+        int oldestFrame = gFrameCount - 1;
         for (i = 0; i < mBufferCount; i++) {
             if (!mBuffers[i].mSeries) {
                 unused = i;
@@ -5103,7 +5239,7 @@ void cPackedAssetCache::LoadHead(int series, const AssetTextureKey* key, cPlayer
         strcat(path, ".orl");
         buffer->LoadSecondBlock(path);
         buffer->mSeries = series;
-        buffer->mLoadedFrame = lbl_8061E9F4;
+        buffer->mLoadedFrame = gFrameCount;
     }
     if (!isAhead)
         UnpackHead(key, &mBuffers[slot], model);
@@ -5124,7 +5260,7 @@ void cPlayerChoice628::SetFaceTexture(SHAPE* face)
     if (face != mFace) {
         EAGL::Model* model = mSelected->mModel;
         if (model)
-            model->SetTexture(lbl_805E15E0, face);
+            model->SetTexture("face", face);
         mFace = face;
     }
 }
@@ -5156,7 +5292,9 @@ cAssetSkeletonCache::~cAssetSkeletonCache()
 }
 
 // Whether the numbers of the bones are known.
-extern int gNodesFound;
+int gNodesFound = 0;
+
+int gScaledNodes[NUM_SCALED_BONES];
 
 // Finds the number of each bone by its name. Every player has the same skeleton, so once is enough.
 void cAssetSkeletonCache::FindBones(const EAGL::DynamicLoader& loader)
@@ -5389,8 +5527,8 @@ void cAssetSkeletonCache::LoadCreatedPlayerProfiles()
         for (int bone = 0; bone < NUM_SCALED_BONES; ++bone) {
             mProfiles[bank + 1].mIsScaled[bone] = 0;
             float scale = database->GetBankValue(bank, bone);
-            lbl_8061E978->SetBoneScaleY(bank + 1, bone, scale);
-            lbl_8061E978->SetBoneScaleZ(bank + 1, bone, scale);
+            gAssetManager->SetBoneScale(bank + 1, bone, kScaleY, scale);
+            gAssetManager->SetBoneScale(bank + 1, bone, kScaleZ, scale);
         }
     }
 }
@@ -5415,7 +5553,8 @@ cAssetSkeletonCache::BoneProfile* cAssetSkeletonCache::GetBoneProfile(int index)
     return &mProfiles[index];
 }
 
-extern signed char lbl_8061EC9C[];
+// The number that stands for no bone.
+signed char gNoNode = -2;
 
 // Supplies the animation length through the asset manager interface.
 float cAssetManager::QueryAnimationDuration(unsigned int hash)
@@ -5488,7 +5627,7 @@ int cAssetManager::GetTrajectoryNodeIndex()
 // Reads the signed index at the start of the chooser record.
 int cAssetManager::GetChooserRecordIndex()
 {
-    return lbl_8061EC9C[0];
+    return gNoNode;
 }
 
 // A second interface slot queries the same Hat node index.

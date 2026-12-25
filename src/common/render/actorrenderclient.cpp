@@ -117,7 +117,7 @@ void cActorRenderClient::UpdatePose()
         }
         if (gOverrideBoneScaling)
             profile = gBoneScalingIndex;
-        cAssetSkeletonCache::BoneProfile* build = lbl_8061E978->GetSkeletonCache()->GetBoneProfile(profile);
+        cAssetSkeletonCache::BoneProfile* build = gAssetManager->GetSkeletonCache()->GetBoneProfile(profile);
         EAGLAnim::Skeleton* skeleton = mPose->GetSkeleton();
         // A player far away is drawn without their build.
         int level = player->GetDrawnLevel();

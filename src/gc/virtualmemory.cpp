@@ -48,7 +48,7 @@ extern "C" void FlushVirtualMemoryPages()
     VMStoreAllPages();
 }
 
-extern int lbl_8061E9F4;
+extern int gFrameCount;
 
 // The time spent on loading pages, in all.
 unsigned int gPageFaultTime = 0;
@@ -67,7 +67,7 @@ int gPageFaultsBeforeFrame = 0;
 extern "C" void RecordVirtualPageFault(unsigned long, unsigned long, unsigned long,
     unsigned long missLatency, int)
 {
-    int frame = lbl_8061E9F4;
+    int frame = gFrameCount;
     gPageFaultTime += missLatency;
     int totalFaults = ++gPageFaultCount;
     if (frame > gPageFaultFrame) {

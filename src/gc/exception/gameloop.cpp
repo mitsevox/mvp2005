@@ -61,7 +61,7 @@ cGameLoop::cGameLoop()
 {
     mSkipDrawing = 0;
     mBlankFrames = 0;
-    mAssetManager = lbl_8061E978;
+    mAssetManager = gAssetManager;
     if (!gFirstGameLoop)
         gFirstGameLoop = this;
     mSampleScratch = (TimelineChunk*)new ((cMemHeap*)0) char[7500];
@@ -336,7 +336,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     for (int i = 0; i < 2; ++i)
         gRunSpeedsMeasured[i] = 0;
 
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     assetManager->MountModelArchives();
     assetManager->MountMiscModelArchive();
     if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypePitcherShowdown || sceneType == kSceneTypeDuel) {
@@ -364,7 +364,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     }
 
     int stadium = setup->mConditions->mStadium;
-    lbl_8061E978->CreateJumbotronTexture();
+    gAssetManager->CreateJumbotronTexture();
     gIsPitcherShowdown = sceneType == kSceneTypePitcherShowdown;
     gIsHomeRunShowdown = sceneType == kSceneTypeHomeRunShowdown;
     assetManager->LoadStadium(stadium, setup->mConditions->mAttendance);
@@ -413,7 +413,7 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
     cOnDemandManager::Get()->ReleaseFinished();
     lbl_8061B934 = TIMER_getticks();
     int sceneType = setup->mSettings->mSceneType;
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     lbl_8061FEDC->ReleaseTextureTarget();
     cTunablesList::Get()->ClearOverrides();
     assetManager->ClearTextureCaches();

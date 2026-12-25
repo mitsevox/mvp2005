@@ -1114,7 +1114,7 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
         key->mNoJacket = mScene->mUnk700->mBenchAI->IsManagerReplaced(mInt708);
     if (mScene && mScene->GetMode() == 3 && key->mBankCode == 9)
         key->mForceOverride = 1;
-    if (lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
+    if (gAssetManager->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
                     key->mForceOverride) <= 1941)
         key->mLongSleeves = 1;
     else
@@ -1175,9 +1175,9 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
         key->mLayerOverride[11].mOn = mShownAppearance.mRipBackRight ^ 1;
         key->mLayerOverride[3].mOn = mShownAppearance.mDirtChest ^ 1;
     }
-    int isMinorLeague = lbl_8061E978->GetTextureCache()->IsMinorLeagueUniform(key->mTextureSetSlot,
+    int isMinorLeague = gAssetManager->GetTextureCache()->IsMinorLeagueUniform(key->mTextureSetSlot,
                                                              key->mForceOverride);
-    if (isMinorLeague || lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
+    if (isMinorLeague || gAssetManager->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
                                key->mForceOverride) <= 2003)
         key->mLayerOverride[12].mOn = 1;
     else
@@ -1519,7 +1519,6 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
 }
 
 // The joints that have a shape, for telling what hits the player.
-extern int gNumShapedNodes;
 extern int gShapedNodes[];
 
 // Where a joint is.
@@ -1645,7 +1644,6 @@ void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int 
     }
 }
 
-extern int lbl_8061E9F4; // the frames drawn so far
 extern int gReplayActive;     // a replay is shown
 
 // Draws the player for the layer being drawn, if the model for its track is ready and the camera
@@ -1671,7 +1669,7 @@ void cPlayer::Update()
         COORD3 centre = shown->mPosition;
         cPlayerChoice628* choice = mChoices628[track];
         centre.y += 42.0f;
-        if (choice && !isHidden && choice->mLastShown[track] == lbl_8061E9F4
+        if (choice && !isHidden && choice->mLastShown[track] == gFrameCount
             && view->mViewPort->IsSphereInView(centre, 42.0f)) {
             float time = view->GetTime();
             if (mPosedTime != time) {
@@ -1798,8 +1796,8 @@ void cPlayer::Update()
                     light->LightPlayer(body, head, area, isRight, view, track, 0, 0.0f);
                     mDrawnLevel = choice->mPriority;
                     cAnimActor::Update();
-                    choice->mLastDrawn = lbl_8061E9F4;
-                    mFaceTextures->mLastUsed = lbl_8061E9F4;
+                    choice->mLastDrawn = gFrameCount;
+                    mFaceTextures->mLastUsed = gFrameCount;
                     if (mIsNearMound == 1 && view->mKind == cPresentationView::kScreenView)
                         DrawMoundShadow();
                     if (isBallShown)
@@ -1831,18 +1829,18 @@ int cPlayer::IsAnimatedThisFrame(int level)
         unsigned int kind = mNodes618[0]->mKindId;
         if (kind == 0x64E185D4 || kind == 0x64FBD939)
             isCalling = 1;
-        if (level && !isCalling && lbl_8061E9F4 % 2 == 1)
+        if (level && !isCalling && gFrameCount % 2 == 1)
             isAnimated = 0;
     } else if (mSlot == 13 || mSlot == 17) {
-        if (level == kFarthestModelLevel && lbl_8061E9F4 % 3 != 2)
+        if (level == kFarthestModelLevel && gFrameCount % 3 != 2)
             isAnimated = 0;
     } else if (gFarPlayersTakeTurns) {
         COORD3 position = mPosition;
         if (position.x > 1020.0f || position.z > 1020.0f) {
             if (mInt708 == mScene->mBackend->mGame.mState->mState.GetBattingSide()) {
-                if (lbl_8061E9F4 % 2 == 1)
+                if (gFrameCount % 2 == 1)
                     isAnimated = 0;
-            } else if (lbl_8061E9F4 % 2 == 0)
+            } else if (gFrameCount % 2 == 0)
                 isAnimated = 0;
         }
     }
@@ -1954,7 +1952,7 @@ void cPlayer::PrepareModel(int track)
                     static AssetTextureKey key;
                     FillTextureKey(&key, slot);
                     if (!gKeepModelTextures)
-                        lbl_8061E978->GetTextureCache()->BindModelTextures(
+                        gAssetManager->GetTextureCache()->BindModelTextures(
                             choice->mBody.mModel, mFaceTextures, choice->mPriority, &key);
                     HideModelParts(choice);
 
@@ -2084,10 +2082,10 @@ void cPlayer::ShowModel(int track, int level)
     if (shown != level || mModelChanged[track]) {
         int mustChange = mModelChanged[track];
         if (shown > level) {
-            if (lbl_8061E9F4 - last->mChangeFrame > gFramesToFinerModel)
+            if (gFrameCount - last->mChangeFrame > gFramesToFinerModel)
                 mustChange = 1;
         } else {
-            if (lbl_8061E9F4 - last->mChangeFrame > gFramesToCoarserModel)
+            if (gFrameCount - last->mChangeFrame > gFramesToCoarserModel)
                 mustChange = 1;
         }
         if (mustChange) {
@@ -2106,7 +2104,7 @@ void cPlayer::ShowModel(int track, int level)
                 needsTextures = 1;
             if (needsTextures) {
                 AssetTextureKey* wanted = &key;
-                AssetTextureCacheRecord* textures = lbl_8061E978->GetTextureCache()->GetPlayerTextures(this, wanted);
+                AssetTextureCacheRecord* textures = gAssetManager->GetTextureCache()->GetPlayerTextures(this, wanted);
                 if (mFaceTextures != textures) {
                     if (mFaceTextures) {
                         FaceTextureId id(wanted);
@@ -2122,7 +2120,7 @@ void cPlayer::ShowModel(int track, int level)
                 changed = 1;
             }
             if (needsModel) {
-                cPlayerChoice628* choice = lbl_8061E978->GetPackedAssetCache()->GetPlayerModel(this, level, &key);
+                cPlayerChoice628* choice = gAssetManager->GetPackedAssetCache()->GetPlayerModel(this, level, &key);
                 if (mChoices628[track] != choice) {
                     if (mChoices628[track]) {
                         if (mChoices628[track]->mRefCount == 1)
@@ -2142,15 +2140,15 @@ void cPlayer::ShowModel(int track, int level)
                 changed = 1;
             }
             mModelChanged[track] = 0;
-            mShownLevels[track].mChangeFrame = lbl_8061E9F4;
+            mShownLevels[track].mChangeFrame = gFrameCount;
         }
     } else if (level != 4) {
         mModelReady[track] = 1;
     }
     if (mChoices628[track])
-        mChoices628[track]->mLastShown[track] = lbl_8061E9F4;
+        mChoices628[track]->mLastShown[track] = gFrameCount;
     if (mFaceTextures && mShownLevels[track].mShown != 4)
-        mFaceTextures->mLastUsed = lbl_8061E9F4;
+        mFaceTextures->mLastUsed = gFrameCount;
     if (changed && mChoices628[track]) {
         EAGL::Model* model = mChoices628[track]->mSelected->mModel;
         if (gDebugEnabled && gOverrideHead)
@@ -2158,8 +2156,8 @@ void cPlayer::ShowModel(int track, int level)
         if (mChoices628[track]->mPriority)
             mChoices628[track]->SelectModelVariant(mAppearance.mFace2004Style);
         mChoices628[track]->SetFaceTexture(mFaceTextures->mVariant.mShape);
-        model->SetTexture("mout", lbl_8061E978->GetTextureCache()->GetMouthTexture());
-        model->SetTexture("teet", lbl_8061E978->GetTextureCache()->GetTeethTexture());
+        model->SetTexture("mout", gAssetManager->GetTextureCache()->GetMouthTexture());
+        model->SetTexture("teet", gAssetManager->GetTextureCache()->GetTeethTexture());
         PrepareModel(track);
     }
 }
@@ -2170,7 +2168,7 @@ int cPlayer::GetShownLevel(int track)
     if (track != -1) {
         cPlayerChoice628* choice = mChoices628[track];
         int level = 4;
-        if (choice && choice->mLastShown[track] == lbl_8061E9F4)
+        if (choice && choice->mLastShown[track] == gFrameCount)
             level = choice->mPriority;
         return level;
     }
@@ -2416,7 +2414,7 @@ void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
     int torso = PART_TORSO;
     int legs = PART_LEGSP;
     int arms = PART_NBFA;
-    int year = lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
+    int year = gAssetManager->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
                            key->mForceOverride);
     if (slot == 17 && !key->mNoJacket && parts->HasGroup(PART_TORSO_M)) {
         torso = PART_TORSO_M;
@@ -2451,7 +2449,7 @@ void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
     }
 
     int isUmpire = slot == 14;
-    if (lbl_8061E978->GetTextureCache()->IsMajorLeagueUniform(key->mTextureSetSlot, key->mForceOverride) &&
+    if (gAssetManager->GetTextureCache()->IsMajorLeagueUniform(key->mTextureSetSlot, key->mForceOverride) &&
         !isUmpire) {
         parts->Enable(GetMakersMark(slot, key));
     }
@@ -2510,7 +2508,7 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
     if (!wearsGlove && IsBattingOrOnDeck(slot)) {
         if (mAppearance.mShinGuard)
             parts->Enable(PART_BATTERSHIN);
-        if (!lbl_8061E978->GetTextureCache()->IsMinorLeagueUniform(key->mTextureSetSlot,
+        if (!gAssetManager->GetTextureCache()->IsMinorLeagueUniform(key->mTextureSetSlot,
                                                        key->mForceOverride)) {
             if (mAppearance.mElbowGuard == 1)
                 parts->Enable(PART_ELBOGH);
@@ -2575,7 +2573,7 @@ void cPlayer::ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey*
     if (wearingHat) {
         head->Disable(HEAD_PART_HAIR);
         int helmet = IsBattingOrOnDeck(slot) || slot == 10 || slot == 11 || slot == 12;
-        int year = lbl_8061E978->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
+        int year = gAssetManager->GetTextureCache()->GetUniformYear(key->mTextureSetSlot, slot,
                                key->mForceOverride);
         if (helmet && year <= 1954)
             helmet = 0;
@@ -5272,9 +5270,9 @@ inline char* ReadManagerName(cInGameTeam* const& team, int part, char* output)
 void cPlayer::LoadManagerAppearance()
 {
     cInGameTeam* team = &mScene->mBackend->mGame.mState->mTeams[mInt708];
-    mAppearance.mIsMinorLeague = lbl_8061E978->GetTextureCache()->IsMinorLeagueUniform(mInt708, 0);
+    mAppearance.mIsMinorLeague = gAssetManager->GetTextureCache()->IsMinorLeagueUniform(mInt708, 0);
     mAppearance.mOldUniform =
-        lbl_8061E978->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 2003;
+        gAssetManager->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 2003;
     mAppearance.mFace = team->GetManagerInt(MANAGER_FACE);
     mAppearance.mFace2004Style = team->GetManagerInt(MANAGER_FACE2004STYLE);
     OverrideHead();
@@ -5311,9 +5309,9 @@ void cPlayer::LoadManagerAppearance()
 // gloves with a uniform from before 1975.
 void cPlayer::LoadAppearance()
 {
-    mAppearance.mIsMinorLeague = lbl_8061E978->GetTextureCache()->IsMinorLeagueUniform(mInt708, 0);
+    mAppearance.mIsMinorLeague = gAssetManager->GetTextureCache()->IsMinorLeagueUniform(mInt708, 0);
     mAppearance.mOldUniform =
-        lbl_8061E978->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 2003;
+        gAssetManager->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 2003;
     mAppearance.mFace = Get(PLAYERATTRIB_FACE);
     mAppearance.mFace2004Style = Get(PLAYERATTRIB_FACE2004STYLE);
     OverrideHead();
@@ -5360,7 +5358,7 @@ void cPlayer::LoadAppearance()
     mAppearance.mFieldGloveColour = Get(PLAYERATTRIB_FIELDGLOVECOLOUR) + 1;
     mAppearance.mBatColour = Get(PLAYERATTRIB_BATCOLOUR);
     mAppearance.mFacialHair = Get(PLAYERATTRIB_FACIALHAIR);
-    if (lbl_8061E978->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 1974) {
+    if (gAssetManager->GetTextureCache()->GetUniformYear(mInt708, mSlot, 0) <= 1974) {
         mAppearance.mElbowGuard = 0;
         mAppearance.mShinGuard = 0;
         mAppearance.mWristband = 0;

@@ -324,7 +324,7 @@ void cOnDemandManager::cOnDemandFile::Update()
             unpack(GetBuffer(), picture);
             memcpy(GetBuffer(), picture, mBufferSize);
             delete[] picture;
-            lbl_8061E978->RegisterResourceImage(GetName(), (SHAPEFILE*)GetBuffer());
+            gAssetManager->RegisterResourceImage(GetName(), (SHAPEFILE*)GetBuffer());
             mState = STATE_DISPLAYING;
             ShowShapes();
         }
@@ -493,7 +493,7 @@ void cOnDemandManager::cOnDemandFile::Start(const char* name, cFEShape* shape, f
         AddShape(shape, fadeSpeed);
     } else {
         LoadResourceIntoBuffer(fileName, mBuffer, mBufferSize, 14);
-        lbl_8061E978->RegisterResourceImage(mName, (SHAPEFILE*)mBuffer);
+        gAssetManager->RegisterResourceImage(mName, (SHAPEFILE*)mBuffer);
         mState = STATE_DISPLAYING;
         AddShape(shape, fadeSpeed);
         ShowShapes();
@@ -522,7 +522,7 @@ void cOnDemandManager::cOnDemandFile::Stop()
         break;
     case STATE_DISPLAYING:
     case STATE_DONE:
-        lbl_8061E978->ReleaseShapeFile(GetName(), 0);
+        gAssetManager->ReleaseShapeFile(GetName(), 0);
         break;
     case STATE_ASYNC_BUSY:
         if (cOnDemandManager::Get()->IsCancelling()) {

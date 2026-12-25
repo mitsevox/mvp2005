@@ -291,7 +291,7 @@ void cFEStadium::OnEnter() {
     mMenu->SetRow(1);
     FillWind(park);
     mWindDirections->SetIndex(sWindDirections[park]);
-    lbl_8061E978->SetMowPattern(kMowPatternNone);
+    gAssetManager->SetMowPattern(kMowPatternNone);
     FillMowPatterns(park);
     UpdateNavBar();
 }
@@ -477,7 +477,7 @@ void cFEStadium::OnSpin(cFESpinGroup* spin, bool next) {
     } else if (spin == mTimeSpin) {
         FadeToOtherPicture();
     } else if (spin == mMowPatternSpin) {
-        cAssetManager* assets = lbl_8061E978;
+        cAssetManager* assets = gAssetManager;
         assets->SetMowPattern(mMowPatterns->GetValue());
     }
     UpdateNavBar();
@@ -583,7 +583,7 @@ void cFEStadium::OnExit() {
 // end and turns there.
 void cFEStadium::Update() {
     if (mLastFrame != 0) {
-        cAssetManager* assets = lbl_8061E978;
+        cAssetManager* assets = gAssetManager;
         const char* texture1 = mPicture1->GetTexture();
         const char* texture2 = mPicture2->GetTexture();
         COORD4 coordinates = assets->GetShapeCoordinates(texture1);
@@ -1013,14 +1013,14 @@ void cFEStadium::FillMowPatterns(int park) {
         mMowPatterns->Add(15525, kMowPatternNone);
         mMowPatterns->SelectValue(kMowPatternNone);
         mMowPatternSpin->SetEnabled(false);
-        lbl_8061E978->SetMowPattern(kMowPatternNone);
+        gAssetManager->SetMowPattern(kMowPatternNone);
     } else if (park == BALLPARK_HIRA || park == BALLPARK_OLYM || park == BALLPARK_ASTR ||
                park == BALLPARK_TB || park == BALLPARK_TOR || park == BALLPARK_MIN ||
                park == BALLPARK_VETE) {
         mMowPatterns->Add(5363, kMowPattern3);
         mMowPatterns->SelectValue(kMowPattern3);
         mMowPatternSpin->SetEnabled(false);
-        lbl_8061E978->SetMowPattern(kMowPattern3);
+        gAssetManager->SetMowPattern(kMowPattern3);
     } else {
         mMowPatterns->Add(15525, kMowPatternNone);
         mMowPatterns->Add(5370, kMowPattern0);
@@ -1032,16 +1032,16 @@ void cFEStadium::FillMowPatterns(int park) {
             switch (lbl_8061930C->GetOwnerStadium()->GetOptions(9)->GetSelection()) {
             case 0:
                 mMowPatterns->SelectValue(kMowPattern0);
-                lbl_8061E978->SetMowPattern(kMowPattern0);
+                gAssetManager->SetMowPattern(kMowPattern0);
                 return;
             case 1:
                 mMowPatterns->SelectValue(kMowPattern1);
-                lbl_8061E978->SetMowPattern(kMowPattern1);
+                gAssetManager->SetMowPattern(kMowPattern1);
                 return;
             }
         }
         mMowPatterns->SelectValue(kMowPatternNone);
-        lbl_8061E978->SetMowPattern(kMowPatternNone);
+        gAssetManager->SetMowPattern(kMowPatternNone);
     }
 }
 

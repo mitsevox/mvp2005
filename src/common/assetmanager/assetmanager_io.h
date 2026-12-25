@@ -56,6 +56,9 @@ struct ResourceLoadGroup {
     char path[12];
 };
 
+// The size of an unpacked logo file, and of the buffer of a load group.
+extern const int gLogoFileSize;
+
 // The archive cache keeps fixed tables of records and load groups.
 struct ResourceArchiveCache {
     ResourceArchiveCache();

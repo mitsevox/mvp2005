@@ -4,6 +4,16 @@
 // cStadiumAssets::Load, which ends at 0x802B7A28. Neither end of the file is proven: the object's first
 // functions, from 0x802ACDB4, and the methods of the same two classes up to 0x802B8B34, where the
 // archive buffers start, are kept with it.
+#include "common/main/tp.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/render/stadiumrender.h"
+#include "common/script/scriptrecord.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "gamelib/animlib/animgraph.h"
+#include "gamelib/animlib/animinfo.h"
+#include "common/render/particles.h"
+#include "common/debug/debugpages.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/ai/player/player.h"
@@ -72,19 +82,7 @@ extern "C" int FindOtherFile(char* buffer, const char* path, int size);
 EAGL::Model* FindModel(EAGL::DynamicLoader* loader, const char* shapes, EAGLAnim::Skeleton** skeleton);
 extern cRenderClientPool* lbl_8061FF44;
 
-// Counts the frames until the grain of an old film jumps to another place.
-extern int lbl_8061EAB0;
-
 void* FindRenderVariable(const char* name, bool& found);
-
-// The size of a file that every disc has: 0 when it can't be found.
-extern int lbl_8061E9FC;
-
-// Debug switches that choose the mowing pattern and the sky of the next ballpark: on or off, and which.
-extern int lbl_8061EAA0;
-extern int lbl_8061EAA4;
-extern int lbl_8061EAA8;
-extern int lbl_8061EAAC;
 
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
 
@@ -93,16 +91,6 @@ extern COORD3 gShadowLightPosition;
 
 extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiumScoreboard* scoreboard,
                             cTPScene* scene);
-
-// Whether the animation files come from the one big archive instead of their folder.
-extern int lbl_8061E9F8;
-
-// The name of the shape that stands in for one that is missing.
-extern const char* lbl_8061E970;
-// The file names of the fonts, without the language.
-extern const char* lbl_8061E97C[30];
-// The size of an unpacked logo file.
-extern const int lbl_805E0F88;
 
 void CopyPictureColors(void* destination, void* source);
 extern "C" ResourceLoadGroup* FindResourceLoadGroup(ResourceArchiveCache* cache, EAGL::TAR* texture);
@@ -119,22 +107,52 @@ void ReleaseUnk802B8FC0();
 void LoadStartupArchiveBuffer();
 void LoadPurgeArchiveBuffer();
 
+// The name of the shape that stands in for one that is missing.
+const char* gMissingShapeName = "xxxx";
+// Nothing reads it.
+int gUnk8061E974 = 0;
+cAssetManager* gAssetManager = 0;
+// The file names of the fonts, without the language.
+const char* gFontNames[30] = {
+    "ar10b", "ar11", "nvbr", "frnk1", "frnk2", "frnk3", "frnk4", "frnk5", "frnk6", "avgd0", "avgd1",
+    "avgd2", "avgd3", "ab16i", "ab14i", "ab12i", "ab12", "ab11", "a14i", "au11", "au20b", "twc16",
+    "twc14", "twc18", "twcnb", "frk12", "tw24", "twn14", "mini1", "mini2",
+};
+// The frames drawn so far.
+int gFrameCount = 0;
+// Whether the animation files come from the one big archive instead of their folder.
+bool gUseAnimationArchive = false;
+// The size of a file that every disc has: 0 when it can't be found.
+int gCursorFileSize = 0;
+int gUnk8061EA00[kUnk8061EA00Count] = { 0 };
+int gUnk8061EA64 = 0;
+// The store of tags, and what fills it with its defaults.
+ResourceTagStore* gResourceTags = 0;
+// What StepModelTags is at: the value of the tags, and the frames since it took it.
+int gCycledTagValue = 0;
+int gCycleFrames = 0;
+cCameraFlashes* gCameraFlashes = 0;
+// The corners of a flash from its middle.
+COORD2 gFlashCorners[4] = { { 0.5f, 0.5f }, { -0.5f, 0.5f }, { -0.5f, -0.5f }, { 0.5f, -0.5f } };
+// The names of the big screen's pictures.
+char gJumbotronPictureNames[1][5] = { "jthr" };
+// Debug switches that choose the mowing pattern and the sky of the next ballpark: on or off, and which.
+bool gForceMowPattern = false;
+int gForcedMowPattern = 0;
+bool gForceSky = false;
+int gForcedSky = 0;
+// Counts the frames until the grain of an old film jumps to another place.
+int gGrainFrames = 8;
+
 // The name of the record that holds the light from each direction.
 static const unsigned int gIrradBlockName = HashString("irparams", 0);
 
-// The store of tags, and what fills it with its defaults.
-extern const char lbl_805E02C0[];
-extern ResourceTagStore* lbl_8061EA68;
-
-// The debug switch that goes through the values of the tags: whether it is on, the value it has reached
-// and the frames since then.
+// The debug switch that goes through the values of the tags.
 extern bool gCycleGeometry;
-extern int lbl_8061EA6C;
-extern int lbl_8061EA70;
 
-// The corners of a flash from its middle, and the names of the big screen's pictures.
-extern const COORD2 lbl_8061EA78[4];
-extern const char lbl_8061EA98[1][5];
+// How many of the players' models there are at each detail level. The heads of level 0 are unpacked
+// into theirs one at a time.
+static const int sModelCounts[kModelLevelCount] = { 6, 0, 20, 25 };
 
 // The headings of a bank's list, and the folder of the animation files.
 static const char kBankFilesTag[] = "[Files]";
@@ -190,11 +208,11 @@ void cAssetManager::LoadPreloadAssets()
 {
     char probe[32];
     sprintf(probe, "igshapes/igcrsr9.%s", "gsh");
-    lbl_8061E9FC = GetResourceFileSize(probe);
-    if (lbl_8061E9FC > 0) {
+    gCursorFileSize = GetResourceFileSize(probe);
+    if (gCursorFileSize > 0) {
         const char* animations = "anims/anims.big";
         if (ResourceFileExists(animations, 0)) {
-            lbl_8061E9F8 = 1;
+            gUseAnimationArchive = true;
             FILESYS_addbigsync(animations, 0, 0, &mAnimationArchive);
         }
         lbl_8061FEDC->DrawLoadingProgress(2, 17.6f / 41.0f);
@@ -351,7 +369,7 @@ cAssetManager::cAssetManager()
     for (i = 0; i < kFontCount; ++i) {
         mFonts[i] = 0;
         mFontBuffers[i] = 0;
-        mFontNames[i] = HashString(lbl_8061E97C[i], 0);
+        mFontNames[i] = HashString(gFontNames[i], 0);
     }
     mFontArchive = 0;
     mModelArchive = 0;
@@ -377,7 +395,7 @@ cAssetManager::~cAssetManager()
     mBankListLoaded = 0;
     ReleaseOwnedFonts();
     ClearReservedFontSlot();
-    if (lbl_8061E9F8)
+    if (gUseAnimationArchive)
         FILESYS_delbigsync(mAnimationArchive, 0);
 }
 
@@ -614,7 +632,7 @@ bool cAssetManager::ApplyAnimationBankList(const char* name, int permanent, int 
 {
     char path[1024];
     bool result = false;
-    if (lbl_8061E9F8)
+    if (gUseAnimationArchive)
         sprintf(path, "%s.axt", name);
     else
         sprintf(path, "%s/%s.txt", kAnimationFolder, name);
@@ -678,7 +696,7 @@ bool cAssetManager::LoadAnimationBanks(char* names, int permanent)
 bool cAssetManager::RegisterAnimationBank(const char* name, int storage, int permanent)
 {
     char path[1024];
-    if (lbl_8061E9F8)
+    if (gUseAnimationArchive)
         sprintf(path, "%s.axt", name);
     else
         sprintf(path, "%s/%s.txt", kAnimationFolder, name);
@@ -760,11 +778,11 @@ bool cAssetManager::LoadAnimationBankFile(const char* name, int permanent)
 
     char path[1024];
     char relocationPath[1024];
-    if (lbl_8061E9F8)
+    if (gUseAnimationArchive)
         sprintf(path, "%s.ord", name);
     else
         sprintf(path, "%s/%s.ord", kAnimationFolder, name);
-    if (lbl_8061E9F8)
+    if (gUseAnimationArchive)
         sprintf(relocationPath, "%s.orl", name);
     else
         sprintf(relocationPath, "%s/%s.orl", kAnimationFolder, name);
@@ -883,7 +901,7 @@ bool cAssetManager::UnloadAnimationBankFile(const char* name, int permanent)
     if (permanent) {
         char relocationPath[1024];
         char path[1024];
-        if (lbl_8061E9F8) {
+        if (gUseAnimationArchive) {
             sprintf(path, "%s.ord", name);
             sprintf(relocationPath, "%s.orl", name);
         } else {
@@ -1119,7 +1137,7 @@ void cAssetManager::LoadLogoFile(const char* path, int memoryClass)
         char* colors = (char*)LoadPackedResourceFile(path, 0x100);
         CopyPictureColors(mResources[slot], colors);
         delete[] colors;
-        DCStoreRange(mResources[slot], (lbl_805E0F88 + 31) & ~31);
+        DCStoreRange(mResources[slot], (gLogoFileSize + 31) & ~31);
         mResourceIndex.SetEntry(slot, 0, hash);
         RegisterShapes(INLINESHAPE_pointer(mResources[slot], 0), slot, previous, 0);
     }
@@ -1279,7 +1297,7 @@ EAGL::TAR* cAssetManager::FindShape(const char* name, int* isCached)
         }
         index = -1;
         file = -1;
-        if (!mShapeIndex.FindValues(index, file, lbl_8061E970, 0))
+        if (!mShapeIndex.FindValues(index, file, gMissingShapeName, 0))
             return 0;
     }
     return mTextures[mShapes[index].mTexture];
@@ -1312,7 +1330,7 @@ COORD4 cAssetManager::GetShapeCoordinates(const char* name)
     if (!mShapeIndex.FindValues(index, file, name, 0)) {
         index = -1;
         file = -1;
-        if (!mShapeIndex.FindValues(index, file, lbl_8061E970, 0)) {
+        if (!mShapeIndex.FindValues(index, file, gMissingShapeName, 0)) {
             COORD4 none;
             none.x = none.y = none.z = none.w = 0.0f;
             return none;
@@ -1352,7 +1370,7 @@ void cAssetManager::LoadFont(int font)
             break;
         }
         char path[100];
-        strcpy(path, lbl_8061E97C[font]);
+        strcpy(path, gFontNames[font]);
         strcat(path, language);
         strcat(path, ".gfn");
         if (font == kReservedFont)
@@ -1514,7 +1532,7 @@ void cStadiumAssets::ReadModelTags(const char* text, unsigned int length)
     const char* cursor = text;
     unsigned int remaining = length;
     const char* token = buffer;
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     int i = 0;
     int modelCount = 0;
     ReadDelimitedIntInRange(&cursor, &remaining, &modelCount, 0, 0x7FFFFFFF, '\n');
@@ -1653,19 +1671,19 @@ void cStadiumAssets::ReadGroupEntries(const char* text, unsigned int length)
 // Allocates the tag store on demand before installing its default tags.
 void AllocateResourceTagStore()
 {
-    if (!lbl_8061EA68) {
-        lbl_8061EA68 = new ((cMemHeap*)0) ResourceTagStore;
-        if (lbl_8061EA68)
-            lbl_8061EA68->SetDefaults();
+    if (!gResourceTags) {
+        gResourceTags = new ((cMemHeap*)0) ResourceTagStore;
+        if (gResourceTags)
+            gResourceTags->SetDefaults();
     }
 }
 
 // Releases the tag store and clears the shared slot.
 void ReleaseResourceTagStore()
 {
-    if (lbl_8061EA68) {
-        ::operator delete(lbl_8061EA68);
-        lbl_8061EA68 = 0;
+    if (gResourceTags) {
+        ::operator delete(gResourceTags);
+        gResourceTags = 0;
     }
 }
 
@@ -1718,7 +1736,7 @@ int GetResourceTagValue(ResourceTagStore* store, const char* name)
     for (int index = 0; index < store->count; ++index) {
         if (!strcmp(name, store->tags[index].name))
             return store->tags[index].value;
-        if (!strcmp(name, lbl_805E02C0))
+        if (!strcmp(name, "NoTag"))
             return 0;
     }
     return 5;
@@ -1727,8 +1745,8 @@ int GetResourceTagValue(ResourceTagStore* store, const char* name)
 // Hides what the view does not reach of the parts that owner mode can take away.
 void ResourceTagStore::CullRemovableModel()
 {
-    EAGL::Model* model = lbl_8061E978->mStadium.mRemovableModel;
-    ResourceModelVisibility* visibility = &lbl_8061E978->mStadium.mVisibility.mRemovable;
+    EAGL::Model* model = gAssetManager->mStadium.mRemovableModel;
+    ResourceModelVisibility* visibility = &gAssetManager->mStadium.mVisibility.mRemovable;
     if (model)
         CullModel(model, visibility);
 }
@@ -1773,12 +1791,12 @@ void ResourceTagStore::SpellStadiumName()
 // switch is on.
 void cStadiumAssets::StepModelTags()
 {
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     if (store->mIsOwnerBallpark) {
-        if (++lbl_8061EA70 == 60) {
-            lbl_8061EA70 = 0;
-            if (++lbl_8061EA6C > 5)
-                lbl_8061EA6C = 0;
+        if (++gCycleFrames == 60) {
+            gCycleFrames = 0;
+            if (++gCycledTagValue > 5)
+                gCycledTagValue = 0;
         }
         if (mRemovableModel)
             store->ShowTaggedGroups(mRemovableModel, &mVisibility.mRemovable, 1, 1);
@@ -1811,7 +1829,7 @@ void ResourceTagStore::CullModel(EAGL::Model* model, ResourceModelVisibility* vi
     if (mIsOwnerBallpark) {
         int count = model->GetGroupCount();
         if (gCycleGeometry)
-            lbl_8061E978->mStadium.StepModelTags();
+            gAssetManager->mStadium.StepModelTags();
         for (int i = 0; i < count; ++i) {
             EAGL::Model::Group* group = model->GetGroup(i);
             if (visibility && !visibility->mIsHidden[visibility->mGroupEntries[i]]) {
@@ -1856,7 +1874,7 @@ cCameraFlashes::cCameraFlashes(cTPScene* scene)
 // Lets the spectators' cameras flash for a time. Only the ballparks of the thirty teams do it.
 void cCameraFlashes::Start(int amount, float duration)
 {
-    if (GetStadiumBallpark(lbl_8061E978->mStadium.GetStadium()) < FIRST_NEUTRAL_BALLPARK) {
+    if (GetStadiumBallpark(gAssetManager->mStadium.GetStadium()) < FIRST_NEUTRAL_BALLPARK) {
         mFlashesPerFrame = amount / 2;
         mDuration = duration;
         mPlayed = 0.0f;
@@ -1892,7 +1910,7 @@ void cCameraFlashes::Update()
         }
     }
     if (mMode & kModeOn) {
-        cStadiumAssets& stadium = lbl_8061E978->mStadium;
+        cStadiumAssets& stadium = gAssetManager->mStadium;
         int positionCount = stadium.mFlashPositionCount;
         if (!positionCount)
             return;
@@ -1910,7 +1928,7 @@ void cCameraFlashes::Update()
         for (int i = 0; i < mActiveCount; ++i) {
             if (now >= mStartTimes[i] && now <= mStartTimes[i] + 10.0f && mStates[i] & kStateLit) {
                 sprites->Add(&mPositions[i], &up, &side, 30.0f - mSizes[i] * 3.0f, &color, mSizes[i] * 0.005f,
-                             lbl_8061EA78);
+                             gFlashCorners);
                 mSizes[i] += mElapsed * 60.0f;
                 if (mSizes[i] >= 10.0f) {
                     mSizes[i] = 0.0f;
@@ -1986,14 +2004,14 @@ void cJumbotronPicture::Load()
     mShape = 0;
     for (int i = 0; i < kPictureCount; ++i) {
         if (!mPictures[i]) {
-            SHAPE* shape = lbl_8061E978->FindStadiumShape(lbl_8061EA98[i]);
+            SHAPE* shape = gAssetManager->FindStadiumShape(gJumbotronPictureNames[i]);
             if (shape) {
                 SetPicture(i, new EAGL::TAR(shape));
                 mPictureShape = shape;
             }
         }
     }
-    SHAPE* shape = lbl_8061E978->FindStadiumShape("jtbl");
+    SHAPE* shape = gAssetManager->FindStadiumShape("jtbl");
     if (shape) {
         mTexture = mTitleTexture = new EAGL::TAR(shape);
         mTitleShape = shape;
@@ -2004,10 +2022,10 @@ void cJumbotronPicture::Load()
 // when the screen shows the game. A ballpark of owner mode without a celebration never shows them.
 int cJumbotronPicture::Update()
 {
-    if ((lbl_8061EA68 && lbl_8061EA68->mIsOwnerBallpark &&
-         (lbl_8061E978->mStadium.GetStadium() == STADIUM_VENUDAY ||
-          lbl_8061E978->mStadium.GetStadium() == STADIUM_VENUNITE) &&
-         GetResourceTagValue(lbl_8061EA68, "Celebration") != 5) ||
+    if ((gResourceTags && gResourceTags->mIsOwnerBallpark &&
+         (gAssetManager->mStadium.GetStadium() == STADIUM_VENUDAY ||
+          gAssetManager->mStadium.GetStadium() == STADIUM_VENUNITE) &&
+         GetResourceTagValue(gResourceTags, "Celebration") != 5) ||
         mStartTime == -1.0f || mTime < mStartTime || mTime > mStartTime + 30.0f) {
         mIsShown = 0;
         return 0;
@@ -2073,7 +2091,7 @@ void ResourceTagStore::ShowTaggedGroups(EAGL::Model* model, ResourceModelVisibil
             if (!strcmp(tag, "WarningTrack"))
                 fromValueUp = 0;
             if (useStep)
-                value = lbl_8061EA6C;
+                value = gCycledTagValue;
             EAGL::Model::Group* group = model->GetGroup(i);
             if (fromValueUp) {
                 if (entries[entry].mValue > value) {
@@ -2151,7 +2169,7 @@ void cStadiumAssets::ReleaseModelTags()
 inline void cFilmGrain::Start()
 {
     mIsOn = 1;
-    mTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("noiz"));
+    mTexture = new EAGL::TAR(gAssetManager->FindStadiumShape("noiz"));
 }
 
 // Builds the ballpark for a scene from what is loaded: the actor and what draws its parts, the spectators,
@@ -2161,7 +2179,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
 {
     *scoreboard = new ((cMemHeap*)0) cStadiumScoreboard(scene);
     *collider = new ((cMemHeap*)0) cCollider(scene);
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     if (store->mIsOwnerBallpark) {
         scene->mCrowd570 = new ((cMemHeap*)0) cCrowdRender(scene);
         scene->mCrowd574 = new ((cMemHeap*)0) cCrowdRender(scene);
@@ -2459,7 +2477,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     // The scene has been used all along, so it can't be missing here.
     if (scene && scene->mMode != 2 && scene->mMode != 3) {
         CreateCameraFlashes(scene);
-        gCameraFlashes->mTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("flar"));
+        gCameraFlashes->mTexture = new EAGL::TAR(gAssetManager->FindStadiumShape("flar"));
     }
     GetResourcePoller(scene);
     RegisterResourceTag(store, "Debug", 0);
@@ -2495,7 +2513,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
 // Shows what belongs to the choices made for the ballpark, in each of its models that depends on them.
 void cStadiumAssets::ShowTaggedGroups()
 {
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     if (mRemovableModel)
         store->ShowTaggedGroups(mRemovableModel, &mVisibility.mRemovable, 1, 0);
     if (mJumbotronModel)
@@ -2748,7 +2766,7 @@ void ChooseCrowd(int* crowd, float attendance)
 // for it.
 int cStadiumAssets::IsFileUsed(int file)
 {
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     if (file == kFileCrowdInstancesModel || file == kFileCrowdInstancesRelocations)
         return !store->mIsOwnerBallpark;
     if (file == kFileTrackModel || file == kFileTrackRelocations) {
@@ -2866,7 +2884,7 @@ void cFilmGrain::Draw()
         mSpeed = (rand() % 10000) * 0.00004f + 0.4f;
     }
     if (mElapsed != 0.0f) {
-        if (lbl_8061EAB0-- < 0) {
+        if (gGrainFrames-- < 0) {
             mTextureCorners[0].x = shift;
             mTextureCorners[0].y = shift;
             mTextureCorners[1].x = shift + 1.0f;
@@ -2875,7 +2893,7 @@ void cFilmGrain::Draw()
             mTextureCorners[3].y = shift + 1.0f;
             mTextureCorners[2].x = shift;
             mTextureCorners[2].y = shift + 1.0f;
-            lbl_8061EAB0 = 2;
+            gGrainFrames = 2;
         }
         mPhase += mSpeed * (mElapsed / 0.01666f);
     }
@@ -2898,7 +2916,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     ClearUnk8061EA00();
     mStadium = stadium;
     mTagsPending = 1;
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     if (stadium == STADIUM_VENUDAY || stadium == STADIUM_VENUNITE) {
         store->mIsOwnerBallpark = 1;
         store->mHasNewChoices = 1;
@@ -2952,18 +2970,18 @@ int cStadiumAssets::Load(int stadium, float attendance)
     ChooseCrowd(&crowd, attendance);
     int field = rand() % 3;
     int sky = rand() % 5;
-    if (lbl_8061EAA0)
-        field = lbl_8061EAA4;
-    if (lbl_8061EAA8)
-        sky = lbl_8061EAAC;
+    if (gForceMowPattern)
+        field = gForcedMowPattern;
+    if (gForceSky)
+        sky = gForcedSky;
     // The second and third field have other patterns in owner mode's ballpark than in the rest. The first three
     // patterns stay from one ballpark to the next.
-    if (lbl_8061E978->mMowPattern != kMowPatternNone) {
-        if (lbl_8061E978->mMowPattern == kMowPattern0)
+    if (gAssetManager->mMowPattern != kMowPatternNone) {
+        if (gAssetManager->mMowPattern == kMowPattern0)
             field = 0;
-        if (lbl_8061E978->mMowPattern == kMowPattern2)
+        if (gAssetManager->mMowPattern == kMowPattern2)
             field = 1;
-        if (lbl_8061E978->mMowPattern == kMowPattern1)
+        if (gAssetManager->mMowPattern == kMowPattern1)
             field = 2;
     }
     if (store->mIsOwnerBallpark) {
@@ -2974,18 +2992,18 @@ int cStadiumAssets::Load(int stadium, float attendance)
         if (store->mHasArtificialTurf)
             field = 2;
         if (field == 0)
-            lbl_8061E978->mMowPattern = kMowPattern0;
+            gAssetManager->mMowPattern = kMowPattern0;
         if (field == 1)
-            lbl_8061E978->mMowPattern = kMowPattern1;
+            gAssetManager->mMowPattern = kMowPattern1;
         if (field == 2)
-            lbl_8061E978->mMowPattern = kMowPattern3;
+            gAssetManager->mMowPattern = kMowPattern3;
     } else {
         if (field == 0)
-            lbl_8061E978->mMowPattern = kMowPattern0;
+            gAssetManager->mMowPattern = kMowPattern0;
         if (field == 1)
-            lbl_8061E978->mMowPattern = kMowPattern2;
+            gAssetManager->mMowPattern = kMowPattern2;
         if (field == 2)
-            lbl_8061E978->mMowPattern = kMowPattern1;
+            gAssetManager->mMowPattern = kMowPattern1;
     }
     for (i = 0; i < kFileCount; ++i) {
         if (IsFileUsed(i)) {
@@ -3170,7 +3188,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
         SetModelTextures(mRemovableModel, mLogoShapeFile);
     }
 
-    EAGL::TAR* flagTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("flg1"));
+    EAGL::TAR* flagTexture = new EAGL::TAR(gAssetManager->FindStadiumShape("flg1"));
     mFlags.SetTexture(flagTexture);
     EAGL::DynamicLoader::RegisterVar("FlagTexture", mFlags.mTexture);
     LoadModel(&mFlagsLoader, &mFlags.mModel, sizes, kFileFlagsModel, flagsRelocations, &skeleton, 0, 1);
@@ -3210,7 +3228,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     FindCrowdUVOffsets(&mCrowdSection5Model);
     mCrowdSection5Loader.mLoader->Release();
 
-    EAGL::TAR* crowdTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("low1"));
+    EAGL::TAR* crowdTexture = new EAGL::TAR(gAssetManager->FindStadiumShape("low1"));
     mCrowdInstances.SetTexture(crowdTexture);
     EAGL::DynamicLoader::RegisterVar("InstanceTexture", mCrowdInstances.mTexture);
     if (!store->mIsOwnerBallpark)
@@ -3374,7 +3392,7 @@ void cStadiumAssets::LoadLighting(int stadium)
     char path[256] = "";
     char name[32] = "";
     CopyStadiumAssetName(name, stadium);
-    strcpy(path, lbl_8061E978->mStadiumLighting[stadium]);
+    strcpy(path, gAssetManager->mStadiumLighting[stadium]);
     strcat(path, ".txt");
     cTunablesList::Get()->LoadPrimary(path);
     path[0] = '\0';
@@ -3382,7 +3400,7 @@ void cStadiumAssets::LoadLighting(int stadium)
     strcat(path, name);
     strcat(path, ".txt");
     cTunablesList::Get()->LoadPrimary(path);
-    lbl_8061E978->SetActorLighting(0);
+    gAssetManager->SetActorLighting(0);
 }
 
 // Finds the variables that move the crowd's pictures, one for each row of seats and side of the ballpark.
@@ -3423,7 +3441,7 @@ void cStadiumAssets::FindCrowdUVOffsets(CrowdModelBinding* binding)
 // are and the field's textures are let go of twice.
 void cStadiumAssets::Release()
 {
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     cParticleManager::ReleaseSystems();
     cRain::Destroy();
     if (gCameraFlashes)
@@ -3581,8 +3599,8 @@ void cAssetManager::CaptureJumbotronPicture()
 {
     if (!mJumbotronTexture)
         return;
-    if (lbl_8061E978->mStadium.IsJumbotronPictureShown()) {
-        mJumbotronTexture->SwapShape(lbl_8061E978->mStadium.GetJumbotronShape());
+    if (gAssetManager->mStadium.IsJumbotronPictureShown()) {
+        mJumbotronTexture->SwapShape(gAssetManager->mStadium.GetJumbotronShape());
         return;
     }
     mJumbotronTexture->SwapShape(mJumbotronShape);
@@ -3666,7 +3684,7 @@ void cAssetManager::RetainTrackedAnimationBank(char* name)
         if (!mTrackedBanks[index].mReferences) {
             mTrackedBanks[index].mReferences = 1;
             strcpy(mTrackedBanks[index].mName, name);
-            lbl_8061E978->LoadAnimationBank(name);
+            gAssetManager->LoadAnimationBank(name);
             return;
         }
     }
@@ -3678,7 +3696,7 @@ void cAssetManager::ReleaseTrackedAnimationBank(char* name)
     int index;
     if (FindTrackedAnimationBank(name, index)) {
         if (!--mTrackedBanks[index].mReferences)
-            lbl_8061E978->ReleaseAnimationBank(name);
+            gAssetManager->ReleaseAnimationBank(name);
     }
 }
 
@@ -3725,7 +3743,7 @@ void cAssetManager::ReleaseAllTrackedAnimationBanks()
     for (int index = 0; index < 32; ++index) {
         if (mTrackedBanks[index].mReferences > 0) {
             mTrackedBanks[index].mReferences = 0;
-            lbl_8061E978->ReleaseAnimationBank(mTrackedBanks[index].mName);
+            gAssetManager->ReleaseAnimationBank(mTrackedBanks[index].mName);
         }
     }
 }

@@ -266,7 +266,7 @@ void cRenderManager::ReleaseTextureTarget()
 // Also turns the mirroring of left-handed players back on.
 void cRenderManager::LoadReservedFont()
 {
-    lbl_8061E978->LoadFont(cAssetManager::kReservedFont);
+    gAssetManager->LoadFont(cAssetManager::kReservedFont);
     mUnk1F8 = 0;
     gMirroringOff = 0;
 }
@@ -284,7 +284,7 @@ float cRenderManager::MeasureTextHeightFraction(const unsigned char* text) const
     float y = 0.0f;
     float width = 0.0f;
     float height = 0.0f;
-    FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
+    FONT_getrect8(gAssetManager->GetReservedFont(), text, &x, &y, &width, &height);
     return height / mRenderHeight;
 }
 
@@ -295,7 +295,7 @@ float cRenderManager::MeasureTextWidthFraction(const unsigned char* text) const
     float y = 0.0f;
     float width = 0.0f;
     float height = 0.0f;
-    FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
+    FONT_getrect8(gAssetManager->GetReservedFont(), text, &x, &y, &width, &height);
     return width / mRenderWidth;
 }
 

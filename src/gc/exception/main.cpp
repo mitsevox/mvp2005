@@ -137,7 +137,6 @@ extern int lbl_8061B990;
 extern int lbl_8061FF3C;
 extern int gReturnsToStart;
 extern int gDebugEnabled;
-extern cCollisionResource* lbl_8068DA4C;
 extern cLevelOfDetail* lbl_8068F1F8;
 extern cPad* lbl_8061B984;
 extern int lbl_8061B9B8;
@@ -167,10 +166,10 @@ void CreateGameSystems()
     cGameSettingsStore::Create();
     cSeason::Create();
     gGameLoop = new ((cMemHeap*)0) cGameLoop;
-    lbl_8061E978 = new ((cMemHeap*)0) cAssetManager;
-    lbl_8061E978->MountFontArchive();
+    gAssetManager = new ((cMemHeap*)0) cAssetManager;
+    gAssetManager->MountFontArchive();
     lbl_8061FEDC->LoadReservedFont();
-    lbl_8068DA4C = new ((cMemHeap*)0) cCollisionResource;
+    gGameCollisionResource = new ((cMemHeap*)0) cCollisionResource;
     cFEMoviePlayer::Create();
     FrontendAudio::Create();
     cFEStateMachine::Create();
@@ -183,11 +182,11 @@ void CreateGameSystems()
 // Lets go of everything CreateGameSystems made, and of the render manager.
 void DestroyGameSystems()
 {
-    lbl_8061E978->UnmountFontArchive();
-    lbl_8061E978->ReleaseJumbotronTexture();
-    DELETE_AND_CLEAR(lbl_8061E978);
+    gAssetManager->UnmountFontArchive();
+    gAssetManager->ReleaseJumbotronTexture();
+    DELETE_AND_CLEAR(gAssetManager);
     DELETE_AND_CLEAR(lbl_8068F1F8);
-    DELETE_AND_CLEAR(lbl_8068DA4C);
+    DELETE_AND_CLEAR(gGameCollisionResource);
     delete gPlayerNames;
     gPlayerNames = 0;
     cFEMoviePlayer::Destroy();
@@ -387,7 +386,7 @@ void StartUp(int argc, char** argv)
     lbl_8061FEDC->DrawLoadingProgress(2, 8.2f / 20.5f);
     CreateGameSystems();
     lbl_80624270 = gGameLoop;
-    lbl_80624278 = lbl_8061E978;
+    lbl_80624278 = gAssetManager;
     const cVolumeSettings* volumes = &lbl_8061930C->GetSavedGameOptions()->mVolumes;
     FrontendAudio* audio = FrontendAudio::Get();
     audio->SetGroupVolume(0, volumes->GetVolume(0) / 255.0f, true);
@@ -396,7 +395,7 @@ void StartUp(int argc, char** argv)
     audio->SetGroupVolume(4, volumes->GetVolume(4) / 255.0f, true);
     audio->SetGroupVolume(2, volumes->GetVolume(2) / 255.0f, true);
     cMoviePlayer::Create();
-    lbl_8061E978->LoadPreloadAssets();
+    gAssetManager->LoadPreloadAssets();
     lbl_8061FEDC->DrawLoadingProgress(2, 16.0f / 20.5f);
     lbl_8061FEDC->DrawLoadingProgress(2, 18.2f / 20.5f);
     GetCollisionResource()->Load();
@@ -632,7 +631,7 @@ void EndGame()
     cFEManager::Get()->Purge();
     DELETE_AND_CLEAR(lbl_8061B99C);
     DELETE_AND_CLEAR(lbl_8061B998);
-    lbl_8061E978->ReleaseJumbotronTexture();
+    gAssetManager->ReleaseJumbotronTexture();
     gGameLoop->UnloadGameAssets(lbl_806192E0->mGames[0]);
     renderManager->mDepthOfField.Release();
     lbl_8061FE20 = 0;

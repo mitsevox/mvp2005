@@ -30,7 +30,7 @@ void cJumbotronActor::Update()
 {
     cActorModelPart* part = mModel.FindPart(STADIUM_PART_JUMBOTRON);
     if (!gIsShowdown) {
-        cJumbotronPicture* picture = lbl_8061E978->GetJumbotronPicture();
+        cJumbotronPicture* picture = gAssetManager->GetJumbotronPicture();
         picture->mTime = GetScene()->GetTime();
         picture->Update();
         if (part && gDrawJumbotron) {

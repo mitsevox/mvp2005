@@ -303,7 +303,7 @@ void cPitchMeter::Prepare()
 // Finds the pictures. The white one is cut a tenth shorter at its top and bottom.
 void cPitchMeter::LoadPictures()
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     for (int i = 0; i < NUM_PICTURES; ++i) {
         gPictures[i] = assets->FindShape(sPictureNames[i], 0);
         gPictureAreas[i] = assets->GetShapeCoordinates(sPictureNames[i]);

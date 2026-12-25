@@ -23,7 +23,7 @@ cFERect::cFERect(const char* name, int depth, bool visible, bool enabled, int x,
 // Every rectangle is drawn with the texture "rect".
 void cFERect::LoadImage()
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     mImage = assets->FindShape("rect", 0);
     mImageArea = assets->GetShapeCoordinates("rect");
 }

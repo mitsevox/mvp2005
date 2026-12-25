@@ -102,7 +102,7 @@ void cTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cChooseCont
             }
             if (find) {
                 cAnimationEventList& events = playback->mInfo->GetEvents();
-                float duration = lbl_8061E978->GetAnimationDuration(playback->mAnimName);
+                float duration = gAssetManager->GetAnimationDuration(playback->mAnimName);
                 if (choice->mFit.mRateStart < 0.0f)
                     choice->mFit.mRateStart
                         = events.GetEventTime(events.FindEventType(mStart)) / duration;
@@ -171,7 +171,7 @@ void cGenericTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cCho
     }
     case 1: {
         static const unsigned int sReleaseBall = HashString("cReleaseBall", 0);
-        float duration = lbl_8061E978->GetAnimationDuration(playback->mAnimName);
+        float duration = gAssetManager->GetAnimationDuration(playback->mAnimName);
         duration -= 1.0f;
         if (duration > 0.0f) {
             float dataRate = playback->mInfo->GetDataRate();

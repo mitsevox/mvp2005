@@ -43,7 +43,6 @@ extern "C" void UpdateHeapFreeSpaceSamples();
 const TextureSetProfile* GetTextureSetProfile(int index);
 void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
 
-extern ResourceTagStore* lbl_8061EA68;
 extern int lbl_80621518;                     // whether the menu or the demo started the script
 extern int g3DOverrideFrame;
 
@@ -149,7 +148,6 @@ extern bool gForceBindPoseBody;
 extern bool gForceBindPoseFace;
 extern bool gForceBindPoseHands;
 extern bool gForceCooperstownBodyType;
-extern bool gForceLongSleeves;
 extern int gForcePMGScore;
 extern int gForceRunnerLeadoffLength;
 extern bool gForceThrowErrorBias;
@@ -1934,12 +1932,12 @@ cPlayerRenderPage::cPlayerRenderPage(cMenuPages* parent)
 void LoadLighting(int block)
 {
     if (!block) {
-        lbl_8061E978->LoadStadiumLighting(lbl_8061E978->GetLoadedStadium());
+        gAssetManager->LoadStadiumLighting(gAssetManager->GetLoadedStadium());
     } else {
         const char* names[3] = {"defday.txt", "06day.txt", "07night.txt"};
         cTunablesList::Get()->LoadPrimary(names[block]);
     }
-    lbl_8061E978->SetActorLighting(0);
+    gAssetManager->SetActorLighting(0);
 }
 
 // Takes a button and hands the values on to the game.
@@ -2009,12 +2007,12 @@ void cPlayerRenderPage::HandleButton(int button)
         if (gTeamUniformTicks == 5) {
             gTeamUniformForced = 1;
             const TextureSetProfile* profile = GetTextureSetProfile(gTeamUniformNum);
-            if (lbl_8061E978 && profile) {
+            if (gAssetManager && profile) {
                 TextureSetSource source;
                 source.mVariantKey = profile->mVariantKey;
                 source.mSourceKey = profile->mSourceKey;
                 gTeamUniformChanged = 1;
-                lbl_8061E978->BindOverrideTextureSet(&source);
+                gAssetManager->BindOverrideTextureSet(&source);
             }
         }
     }
@@ -2720,7 +2718,7 @@ cCreateVenuePage::cCreateVenuePage(cMenuPages* parent)
       mSetGrassColour("Set Grass Colour", 0, 1, 0, 2),
       mSetCelebrationLevel("Set Celebration Level", 0, 1, 1, 6)
 {
-    ResourceTagStore* tags = lbl_8061EA68;
+    ResourceTagStore* tags = gResourceTags;
     AddItem(&mShowClipBox);
     AddItem(&mCycleGeometry);
     AddItem(&mSetWallColour);
@@ -2742,7 +2740,7 @@ cCreateVenuePage::cCreateVenuePage(cMenuPages* parent)
 // Shows the colours of the ballpark that is put together and its celebration level.
 void cCreateVenuePage::Enter()
 {
-    ResourceTagStore* tags = lbl_8061EA68;
+    ResourceTagStore* tags = gResourceTags;
     mSetSeatColour.SetValue(tags->mSeatColour);
     mSetUpperSeatColour.SetValue(tags->mUpperSeatColour);
     mSetWallColour.SetValue(tags->mWallColour);
@@ -2757,7 +2755,7 @@ void cCreateVenuePage::Enter()
 void cCreateVenuePage::HandleButton(int button)
 {
     cMenuPages::HandleButton(button);
-    ResourceTagStore* tags = lbl_8061EA68;
+    ResourceTagStore* tags = gResourceTags;
     for (int i = 0; i < tags->count; i++) {
         const char* name = tags->tags[i].name;
         int value = mParts[i].GetValue();
@@ -2782,6 +2780,6 @@ void cCreateVenuePage::HandleButton(int button)
     tags->mPressBoxColour = pressBox;
     tags->mGrass = grass;
     tags->mCelebrationLevel = celebration;
-    lbl_8061E978->ShowStadiumGroups();
+    gAssetManager->ShowStadiumGroups();
     tags->mHasNewChoices = 1;
 }

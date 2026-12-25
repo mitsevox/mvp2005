@@ -59,7 +59,7 @@ extern GXRenderModeObj GXNtsc480IntDf;
 extern bool gDisplayLodStats;
 extern float gLodStatsY;
 // The picture's number since the game started.
-extern int lbl_8061E9F4;
+extern int gFrameCount;
 // Set in the debug menu to stop waiting for the television's refresh, and what was last applied.
 extern bool gForceVSyncOff;
 extern bool lbl_8061FF10;
@@ -500,7 +500,7 @@ void cRenderManager::EndPicture(int mode)
         if (gForceVSyncOff != lbl_8061FF10) {
             lbl_8061FF10 = gForceVSyncOff;
             mpTargets->mpContext->SetSyncToVBL(!gForceVSyncOff);
-            ReportDebugMessage("%d Switching it\n", lbl_8061E9F4);
+            ReportDebugMessage("%d Switching it\n", gFrameCount);
         }
     }
 }
@@ -574,8 +574,8 @@ void cRenderManager::DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor colo
 void cRenderManager::DrawText(float x, float y, const unsigned short* text, int white, int fontIndex)
 {
     FONT* font = 0;
-    if (lbl_8061E978)
-        font = lbl_8061E978->GetFont(fontIndex);
+    if (gAssetManager)
+        font = gAssetManager->GetFont(fontIndex);
     if (!font)
         font = GetDebugFont();
     if (!white)
@@ -588,7 +588,7 @@ void cRenderManager::DrawText(float x, float y, const unsigned short* text, int 
 // Draws plain text, for the debug lines and the programmers' menus.
 void cRenderManager::DrawText(float x, float y, const char* text, int white, int fontIndex)
 {
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     if (!white)
         assetManager->GetFont(fontIndex)->states[0] = cFloatColor(0.71f, 0.675f, 0.585f, 1.0f, 1.0f).PackRgba();
     else
@@ -617,16 +617,16 @@ inline void cRenderManager::DrawText(float x, float y, const char* text, unsigne
 void cRenderManager::DrawColouredText(float x, float y, const char* text, unsigned int colour,
                                       int fontIndex)
 {
-    if (lbl_8061E978 && lbl_8061E978->GetFont(fontIndex)) {
-        lbl_8061E978->GetFont(fontIndex)->states[0] = colour;
-        FONT_drawtexta(lbl_8061E978->GetFont(fontIndex), x * mRenderWidth, y * mRenderHeight, text);
+    if (gAssetManager && gAssetManager->GetFont(fontIndex)) {
+        gAssetManager->GetFont(fontIndex)->states[0] = colour;
+        FONT_drawtexta(gAssetManager->GetFont(fontIndex), x * mRenderWidth, y * mRenderHeight, text);
     }
 }
 
 // Draws plain text at a place given in pixels, or nothing while the font is not loaded.
 void cRenderManager::DrawTextAtPixel(int x, int y, const char* text, int white, int fontIndex)
 {
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     if (assetManager && assetManager->GetFont(fontIndex)) {
         if (!white)
             assetManager->GetFont(fontIndex)->states[0] = 0x80B5AC95;
@@ -654,19 +654,19 @@ void cRenderManager::DeleteViewPort(EAGL::ViewPort* viewPort)
 void cRenderManager::CaptureJumbotronPicture()
 {
     mUnk200 = 1;
-    EAGL::TAR* texture = lbl_8061E978->GetJumbotronTexture();
-    if (!lbl_8061E978->IsJumbotronPictureShown()) {
+    EAGL::TAR* texture = gAssetManager->GetJumbotronTexture();
+    if (!gAssetManager->IsJumbotronPictureShown()) {
         JumbotronTextureScaleFactors.x = 1279.0f;
         JumbotronTextureScaleFactors.y = 447.0f;
         JumbotronTextureScaleFactors.z = 1.0f;
         JumbotronTextureScaleFactors.w = 1.0f;
-        lbl_8061E978->CaptureJumbotronPicture();
+        gAssetManager->CaptureJumbotronPicture();
     } else {
         JumbotronTextureScaleFactors.x = 1.0f;
         JumbotronTextureScaleFactors.y = 1.0f;
         JumbotronTextureScaleFactors.z = 1.0f;
         JumbotronTextureScaleFactors.w = 1.0f;
-        lbl_8061E978->CaptureJumbotronPicture();
+        gAssetManager->CaptureJumbotronPicture();
     }
     texture->SetClampMode(EAGL::CM_CLAMP);
 }

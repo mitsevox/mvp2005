@@ -170,7 +170,7 @@ void cFEManager::Purge()
         mLayout->OnExit();
         delete mLayout;
         mLayout = 0;
-        ResetResourceLoadGroups(lbl_8061E978->GetArchiveCache());
+        ResetResourceLoadGroups(gAssetManager->GetArchiveCache());
     }
     cTunablesList::Get()->ClearFallback();
     mScreenFactory.Purge();
@@ -181,7 +181,7 @@ void cFEManager::Purge()
     cOnDemandManager::Get()->CancelLoads();
     cFEPictureFader::Get()->Destroy();
     cOnDemandManager::Get()->ReleaseFinished();
-    lbl_8061E978->ReleaseAllShapes();
+    gAssetManager->ReleaseAllShapes();
     if (!sFirstMenus) {
         cSeason::Get()->DeleteData();
         lbl_8061977C->ReleaseSources(1, 0);
@@ -521,7 +521,7 @@ void cFEManager::OpenLayout(const char* name)
         if (mLayout) {
             mLayout->OnExit();
             delete mLayout;
-            ResetResourceLoadGroups(lbl_8061E978->GetArchiveCache());
+            ResetResourceLoadGroups(gAssetManager->GetArchiveCache());
         }
         mLayout = 0;
         mLayout = mScreenFactory.OpenLayout(name);
@@ -663,7 +663,7 @@ void cFEManager::PrepareGame()
     cFEMoviePlayer::Get()->KeepMenuMovie();
     if (gSharingControllers)
         gSharingControllers = false;
-    lbl_8061E978->GetSkeletonCache()->LoadCreatedPlayerProfiles();
+    gAssetManager->GetSkeletonCache()->LoadCreatedPlayerProfiles();
     cBackend* game = lbl_806192E0->mGames[0];
     cGameSettings* settings = game->mSettings;
     bool quickGame = cFESettings::Get()->IsPlayNow() || cFESettings::Get()->IsExhibition();

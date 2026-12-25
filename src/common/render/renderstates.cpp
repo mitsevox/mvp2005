@@ -129,17 +129,17 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, "Weights") == 0)
         value = Weights;
     if (strcmp(name, "spectexture") == 0)
-        value = lbl_8061E978->GetSpecularTexture();
+        value = gAssetManager->GetSpecularTexture();
     if (strcmp(name, "EnvmapColour") == 0)
         value = &EnvmapColour;
     if (strcmp(name, "gShadowColour") == 0)
         value = &gShadowColour;
     if (strcmp(name, "texture_refl") == 0) {
-        SHAPE* shape = lbl_8061E978->FindStadiumShape("refl");
+        SHAPE* shape = gAssetManager->FindStadiumShape("refl");
         value = new EAGL::TAR(shape);
     }
     if (strcmp(name, "texture_fdtl") == 0) {
-        SHAPE* shape = lbl_8061E978->FindStadiumShape("fdtl");
+        SHAPE* shape = gAssetManager->FindStadiumShape("fdtl");
         value = new EAGL::TAR(shape);
     }
     if (strcmp(name, "ProjectiveTextureTAR") == 0)
@@ -151,7 +151,7 @@ void* FindRenderVariable(const char* name, bool& found)
         return &TextureProjectionMatrix;
     }
     if (strcmp(name, lbl_8061FE8C) == 0 || strcmp(name, "JumbotronTAR") == 0)
-        value = lbl_8061E978->GetJumbotronTexture();
+        value = gAssetManager->GetJumbotronTexture();
     if (strcmp(name, "JumbotronTextureScaleFactors") == 0)
         value = &JumbotronTextureScaleFactors;
     if (strcmp(name, "eye_vector") == 0)

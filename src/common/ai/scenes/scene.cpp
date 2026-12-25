@@ -780,9 +780,9 @@ void cTPScene::DrawHitTargets()
                 cFloatColor color(1.0f, 1.0f, 1.0f, alpha * left, 1.0f);
                 cFloatColor grownColor(1.0f, 1.0f, 1.0f, alpha * 0.45f * grown, 1.0f);
                 lbl_8061FF74->mGroup = 0;
-                lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetTargetTexture(), area,
+                lbl_8061FEDC->GetDepthOfField().DrawQuad(gAssetManager->GetTargetTexture(), area,
                                                          innerA, innerB, innerC, innerD, color);
-                lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetGrownTargetTexture(), area,
+                lbl_8061FEDC->GetDepthOfField().DrawQuad(gAssetManager->GetGrownTargetTexture(), area,
                                                          outerA, outerB, outerC, outerD, grownColor);
             }
         }
@@ -1060,8 +1060,8 @@ void cTPScene::LoadActorTextures()
             AssetTextureKey key;
             player->FillTextureKey(&key, -1);
             if (key.mCategory) {
-                lbl_8061E978->GetTextureCache()->GetPlayerTextures(player, &key);
-                lbl_8061E978->PrepareHead(&key);
+                gAssetManager->GetTextureCache()->GetPlayerTextures(player, &key);
+                gAssetManager->PrepareHead(&key);
             }
         }
         lbl_8061FEDC->DrawLoadingProgress(1, 12.0f / 17.0f);
@@ -1071,7 +1071,7 @@ void cTPScene::LoadActorTextures()
             AssetTextureKey key;
             player->FillTextureKey(&key, -1);
             if (!key.mCategory) {
-                lbl_8061E978->PrepareHead(&key);
+                gAssetManager->PrepareHead(&key);
                 FormatTextureVariantFileName(entries[i].mKey, &key);
             }
         }
@@ -1083,7 +1083,7 @@ void cTPScene::LoadActorTextures()
             AssetTextureKey key;
             player->FillTextureKey(&key, -1);
             if (!key.mCategory)
-                lbl_8061E978->GetTextureCache()->GetPlayerTextures(player, &key);
+                gAssetManager->GetTextureCache()->GetPlayerTextures(player, &key);
         }
         lbl_8061FEDC->DrawLoadingProgress(1, 14.7f / 17.0f);
 
@@ -1212,7 +1212,7 @@ void cTPScene::ResetForNewScene()
             for (i = 0; i < 3; ++i)
                 mLoadedPitchers[side][i] = 0;
         }
-        lbl_8061E978->ReleaseAllTrackedAnimationBanks();
+        gAssetManager->ReleaseAllTrackedAnimationBanks();
     }
 
     SetDebugPitcher(0);
@@ -1522,7 +1522,7 @@ int cTPScene::SimulateToEndOfPlay()
 
 void cTPScene::CreateStadium()
 {
-    mStadium = lbl_8061E978->CreateStadium(this, &mCollider, &mScoreboard, &mUnk740);
+    mStadium = gAssetManager->CreateStadium(this, &mCollider, &mScoreboard, &mUnk740);
 }
 
 // The next ball in the pool that nobody has used is best. A ball that has been in play will do.
@@ -1632,7 +1632,7 @@ void cTPScene::CreateBalls()
         if ((mMode == 0 && i == 0) || mMode == 9 || mMode == 7)
             recordFlight = 1;
         mBallSlots[i].mState = 0;
-        mBallSlots[i].mBall = lbl_8061E978->CreateBall(this, recordFlight);
+        mBallSlots[i].mBall = gAssetManager->CreateBall(this, recordFlight);
         mBallSlots[i].mBall->SetModelNoPose(1);
         mBallSlots[i].mBall->SetName(name);
     }
@@ -1764,7 +1764,7 @@ void cTPScene::CreateTeam(int side)
         mRosterPlayers[side][i] = 0;
         int playerID = team.mPlayers.mEntries[(unsigned char)i].mPlayerID;
         if (playerID) {
-            mRosterPlayers[side][i] = lbl_8061E978->CreatePlayer(this, playerID, this, side, i);
+            mRosterPlayers[side][i] = gAssetManager->CreatePlayer(this, playerID, this, side, i);
             char name[16];
             sprintf(name, "player%d", i + first);
             mRosterPlayers[side][i]->SetName(name);
@@ -1780,7 +1780,7 @@ void cTPScene::CreateTeam(int side)
 void cTPScene::CreateAPlayer()
 {
     CreateBalls();
-    cPlayer* player = lbl_8061E978->CreatePlayer(this, 0, this, 0, 0);
+    cPlayer* player = gAssetManager->CreatePlayer(this, 0, this, 0, 0);
     player->SetName("CreateAPlayer");
     player->mInt708 = 0;
     player->SetFieldSlot(kSlotPitcher);
@@ -1792,7 +1792,7 @@ void cTPScene::CreateUmpires()
 {
     ReportDebugMessage("start cTPScene::CreateUmpires\n");
     for (int i = 0; i < 4; ++i) {
-        mUmpires[i] = lbl_8061E978->CreateUmpire(this, i, this);
+        mUmpires[i] = gAssetManager->CreateUmpire(this, i, this);
         char name[16];
         sprintf(name, "umpire%d", i);
         mUmpires[i]->SetName(name);
@@ -1807,7 +1807,7 @@ void cTPScene::CreateBullpenCatchers()
     ReportDebugMessage("start cTPScene::CreateBullpenCatchers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         for (int i = 0; i < 2; ++i) {
-            mBullpenCatchers[side][i] = lbl_8061E978->CreatePlayer(this, 0, this, side, 0);
+            mBullpenCatchers[side][i] = gAssetManager->CreatePlayer(this, 0, this, side, 0);
             char name[16];
             sprintf(name, "bp_catch%d%d", side, i);
             mBullpenCatchers[side][i]->SetName(name);
@@ -1821,7 +1821,7 @@ void cTPScene::CreateTeamManagers()
     ReportDebugMessage("start cTPScene::CreateTeamManagers\n");
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         if (GetRoster()->GetTeam(side)->GetManagerID()) {
-            mTeamManagers[side] = lbl_8061E978->CreatePlayer(this,
+            mTeamManagers[side] = gAssetManager->CreatePlayer(this,
                                                              GetRoster()->GetTeam(side)->GetManagerID(),
                                                              this, side, NO_ROSTER_INDEX);
             char name[16];
@@ -2058,7 +2058,7 @@ void cTPScene::LoadLineupAnimations()
     cInGameTeam& team = mBackend->mGame.mState->mTeams[TEAM_AWAY];
     for (unsigned int i = 0; i < team.mLineup.mOrder.GetCount(); ++i) {
         int batter = team.GetBatter(i);
-        lbl_8061E978->RetainBatterAnimations(&team, batter);
+        gAssetManager->RetainBatterAnimations(&team, batter);
     }
 }
 
@@ -2070,7 +2070,7 @@ void cTPScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlay
     if (mMode == 3)
         return;
 
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     int count = 0;
     int found = 0;
     int index = 0;
@@ -2108,7 +2108,7 @@ void cTPScene::LoadBatterAnimations(cInGameTeam* team, int side, cPlayer*, cPlay
 void cTPScene::LoadPitcherAnimations(cInGameTeam* team, int side, int pitcher, int first,
                                      int second)
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     int pitchers[3];
     int loaded[3];
     pitchers[0] = pitcher;

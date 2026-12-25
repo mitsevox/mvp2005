@@ -577,7 +577,7 @@ int PlayState::GetTimeOfDayMask()
 // The pattern that the grass is mowed in.
 int PlayState::GetMowPatternMask()
 {
-    return MowPatternToMask(lbl_8061E978->GetMowPattern());
+    return MowPatternToMask(gAssetManager->GetMowPattern());
 }
 
 // The temperature is made up from what the city's month is like. In the evening and at night the line
