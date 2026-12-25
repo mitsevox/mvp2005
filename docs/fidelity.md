@@ -141,7 +141,8 @@ otherwise complete may have them copied from the original. Each piece is a row i
   alignment our object has only because the leftovers before it are missing.
 - Each row covers whole objects of `symbols.txt`, so none is a piece of a table that code indexes.
 - The build fails if an instruction in `main.dol` forms or uses an address inside a row, or a word of
-  its data points into one. The search follows addresses through registers, base registers included.
+  its data points into one. The search follows addresses through registers, base registers included, on
+  every way through a function.
 
 - A `shared` row (owner, 2026-12-23) is for a text that our C does make, but later in the section.
   GCC writes each text once, where the file first has it, and here a dropped inline of a header had
@@ -156,7 +157,9 @@ instructions.) So the rows are the last step of a section, not a way to start on
 
 A string or constant that our C should have made is never listed: find the source form. The bytes the
 progress report counts as data include the copied ones, so a PR that adds rows says how many bytes it
-copies for each unit (`python3 tools/leftover_data.py check` prints them).
+copies for each unit, and names the functions of an unfinished unit that our object does not have yet:
+data that only such a function names can look like a leftover (`python3 tools/leftover_data.py check`
+prints both).
 
 **Partial units.** A unit can land with some functions not yet exact (its object stays
 `NonMatching` in `configure.py`, so the game still links the asm). Every rule here applies to the
