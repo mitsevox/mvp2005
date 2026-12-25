@@ -337,10 +337,10 @@ private:
 // What PlayCrowdReaction has the crowd do.
 enum eCrowdReaction
 {
-    CROWD_CHEERS,
-    CROWD_CHEERS_AND_CLAPS,
-    CROWD_SIGHS,
-    CROWD_BOOS
+    REACTION_CHEER,
+    REACTION_CHEER_APPLAUSE,
+    REACTION_OH,
+    REACTION_BOO
 };
 
 // What the menus and the minigames use to make sounds.

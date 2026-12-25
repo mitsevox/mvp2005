@@ -43,6 +43,8 @@ public:
     static void OnMessageClosed(int choice, cFEMenuScreen* owner);
     static void OnQuitAnswer(int choice, cFEMenuScreen* owner);
     static void OnUnavailableAnswer(int choice, cFEMenuScreen* owner);
+    // The messages have to be answered.
+    static bool MayNotLeave() { return false; }
 
 private:
     enum {

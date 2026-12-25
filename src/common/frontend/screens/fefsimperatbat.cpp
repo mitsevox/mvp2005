@@ -406,7 +406,12 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
             int pitcher = team->mPlayers.mEntries[index].mPlayerID;
             if (pitcher != team->GetPlayerAtPosition(POSITION_PITCHER)) {
                 int oldPitcher = team->GetPlayerAtPosition(POSITION_PITCHER);
-                int runners = mGame->mGame.mState->CountBaseRunners();
+                cInGameState* state = mGame->mGame.mState;
+                int runners = 0;
+                for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+                    if (state->GetRunnerIndex(base) != NO_ROSTER_INDEX)
+                        ++runners;
+                }
                 team->ChangePitcher(pitcher, team->GetRuns(), otherTeam->GetRuns(),
                                     mGame->mGame.mState->mState.mInning, runners);
                 ShowPitcher();
@@ -515,14 +520,14 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
             Get("RIGHTPLAYER", true)->SetVisible(true);
             mPlayers[mBattingSide]->Get("BATSTATS", true)->SetVisible(true);
             mPlayers[mBattingSide]->Get("BATATTRIBS", true)->SetVisible(false);
-            mPlayers[mBattingSide == 0]->Get("CELL1", true)->SetVisible(true);
-            mPlayers[mBattingSide == 0]->Get("CELL2", true)->SetVisible(false);
+            mPlayers[mBattingSide == TEAM_HOME]->Get("CELL1", true)->SetVisible(true);
+            mPlayers[mBattingSide == TEAM_HOME]->Get("CELL2", true)->SetVisible(false);
             break;
         case VIEW_RATINGS:
             mPlayers[mBattingSide]->Get("BATSTATS", true)->SetVisible(false);
             mPlayers[mBattingSide]->Get("BATATTRIBS", true)->SetVisible(true);
-            mPlayers[mBattingSide == 0]->Get("CELL1", true)->SetVisible(false);
-            mPlayers[mBattingSide == 0]->Get("CELL2", true)->SetVisible(true);
+            mPlayers[mBattingSide == TEAM_HOME]->Get("CELL1", true)->SetVisible(false);
+            mPlayers[mBattingSide == TEAM_HOME]->Get("CELL2", true)->SetVisible(true);
             break;
         case VIEW_TEXT:
             mEnterAnim->mPlaying = 0;
@@ -535,8 +540,8 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
             Get("RIGHTPLAYER", true)->SetVisible(false);
             mPlayers[mBattingSide]->Get("BATSTATS", true)->SetVisible(false);
             mPlayers[mBattingSide]->Get("BATATTRIBS", true)->SetVisible(false);
-            mPlayers[mBattingSide == 0]->Get("CELL1", true)->SetVisible(false);
-            mPlayers[mBattingSide == 0]->Get("CELL2", true)->SetVisible(false);
+            mPlayers[mBattingSide == TEAM_HOME]->Get("CELL1", true)->SetVisible(false);
+            mPlayers[mBattingSide == TEAM_HOME]->Get("CELL2", true)->SetVisible(false);
             break;
         }
         break;
@@ -873,7 +878,7 @@ void cFEFsimperatbat::PlayAtBat(int isPlayed, int battingOrder, int pitchingOrde
         }
     }
 
-    const int fieldingSide = mBattingSide == 0;
+    const int fieldingSide = mBattingSide == TEAM_HOME;
     int oldPitcher = mPitchers[fieldingSide];
     cFEGroup* player = mPlayers[fieldingSide];
     int always = !isPlayed || mSidesChanged == true;
@@ -1014,7 +1019,7 @@ void cFEFsimperatbat::AddInningTotals() {
     unsigned short score[200];
     char awayCity[50];
     char homeCity[50];
-    const int fieldingSide = mBattingSide == 0;
+    const int fieldingSide = mBattingSide == TEAM_HOME;
     int runs = mTeams[fieldingSide]->GetRuns() - mTotals[fieldingSide].mRuns;
     int hits = mTeams[fieldingSide]->GetHits() - mTotals[fieldingSide].mHits;
     int errors = mTeams[mBattingSide]->GetErrors() - mTotals[mBattingSide].mErrors;
@@ -1339,7 +1344,7 @@ void cFEFsimperatbat::AddAtBat() {
             }
         }
         PlayerPosition position = (PlayerPosition)mGame->mErrorPosition;
-        FormatPlayerName(name, mTeams[mBattingSide == 0]->GetPlayerAtPosition(position),
+        FormatPlayerName(name, mTeams[mBattingSide == TEAM_HOME]->GetPlayerAtPosition(position),
                          FENAME_INITIAL);
         USTR_frombytes(format, (const unsigned char*)"  - Error by %S %s.\n");
         USTR_sprintf(text, format, GetLineupPositionName(position), name);
@@ -1441,10 +1446,10 @@ void cFEFsimperatbat::ShowResult() {
     case AT_BAT_HOME_RUN_LEFT:
         if ((mBattingSide == TEAM_HOME && !mSidesChanged) || (mBattingSide == TEAM_AWAY && mSidesChanged)) {
             FrontendAudio::Get()->Play(174);
-            FrontendAudio::Get()->PlayCrowdReaction(CROWD_CHEERS_AND_CLAPS, 2, 1);
+            FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER_APPLAUSE, 2, 1);
         } else {
             FrontendAudio::Get()->Play(174);
-            FrontendAudio::Get()->PlayCrowdReaction(CROWD_BOOS, 2, 1);
+            FrontendAudio::Get()->PlayCrowdReaction(REACTION_BOO, 2, 1);
         }
         mScoreboard->SetVisible(true);
         mShowsResult = 1;
@@ -1509,9 +1514,9 @@ void cFEFsimperatbat::ShowResult() {
         MoveElement(mBasePlaces[BASE_HOME].mX, mBasePlaces[BASE_HOME].mY, outsX, outsY,
                     mBases->Get("ANIM4", true)->AsGroup(), 1, 1, PIECE_OUTS);
         if ((mBattingSide == TEAM_HOME && !mSidesChanged) || (mBattingSide == TEAM_AWAY && mSidesChanged))
-            FrontendAudio::Get()->PlayCrowdReaction(CROWD_SIGHS, mExcitement, 0);
+            FrontendAudio::Get()->PlayCrowdReaction(REACTION_OH, mExcitement, 0);
         else
-            FrontendAudio::Get()->PlayCrowdReaction(CROWD_CHEERS, mExcitement, 0);
+            FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER, mExcitement, 0);
         break;
     }
     case AT_BAT_FIELDERS_CHOICE_FIRST:
@@ -1527,9 +1532,9 @@ void cFEFsimperatbat::ShowResult() {
         else
             FrontendAudio::Get()->Play(172);
         if ((mBattingSide == TEAM_HOME && !mSidesChanged) || (mBattingSide == TEAM_AWAY && mSidesChanged))
-            FrontendAudio::Get()->PlayCrowdReaction(CROWD_SIGHS, mExcitement, 0);
+            FrontendAudio::Get()->PlayCrowdReaction(REACTION_OH, mExcitement, 0);
         else
-            FrontendAudio::Get()->PlayCrowdReaction(CROWD_CHEERS, mExcitement, 0);
+            FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER, mExcitement, 0);
         break;
     case AT_BAT_POPOUT_FIRST:
     case AT_BAT_POPOUT_SECOND:
@@ -1563,9 +1568,9 @@ void cFEFsimperatbat::ShowResult() {
         MoveElement(mBasePlaces[BASE_HOME].mX, mBasePlaces[BASE_HOME].mY, outsX, outsY,
                     mBases->Get("ANIM4", true)->AsGroup(), 1, 1, PIECE_OUTS);
         if ((mBattingSide == TEAM_HOME && !mSidesChanged) || (mBattingSide == TEAM_AWAY && mSidesChanged))
-            FrontendAudio::Get()->PlayCrowdReaction(CROWD_SIGHS, mExcitement, 0);
+            FrontendAudio::Get()->PlayCrowdReaction(REACTION_OH, mExcitement, 0);
         else
-            FrontendAudio::Get()->PlayCrowdReaction(CROWD_CHEERS, mExcitement, 0);
+            FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER, mExcitement, 0);
         break;
     }
     case AT_BAT_UNFINISHED:
@@ -1597,7 +1602,7 @@ void cFEFsimperatbat::ShowBatter(int isNewInning) {
     cFEGridGroup* ratings = mPlayers[mBattingSide]->Get("BATATTRIBS", true)->AsGridGroup();
     cFEGridGroup* statistics = mPlayers[mBattingSide]->Get("BATSTATS", true)->AsGridGroup();
     cInGameTeam* team = mTeams[mBattingSide];
-    cInGameTeam* otherTeam = mTeams[mBattingSide == 0];
+    cInGameTeam* otherTeam = mTeams[mBattingSide == TEAM_HOME];
     unsigned char batter = team->GetCurrentBatterIndex();
     int player = team->GetPlayerID(batter);
     int position = team->FindPositionByPlayer(player);
@@ -1670,7 +1675,7 @@ void cFEFsimperatbat::ShowScore() {
     char number[12];
     sprintf(number, "%d", mTeams[mBattingSide]->GetRuns());
     mScores[mBattingSide]->SetText(number);
-    const int fieldingSide = mBattingSide == 0;
+    const int fieldingSide = mBattingSide == TEAM_HOME;
     sprintf(number, "%d", mTeams[fieldingSide]->GetRuns());
     mScores[fieldingSide]->SetText(number);
 }
@@ -1688,7 +1693,7 @@ void cFEFsimperatbat::MoveRunners(int isUnplayed) {
     char name[100];
     cInGameTeam* team = mTeams[mBattingSide];
     if (mSidesChanged == true)
-        team = mTeams[mBattingSide == 0];
+        team = mTeams[mBattingSide == TEAM_HOME];
     int player = 0;
     FieldBase shown;
     for (shown = BASE_FIRST; shown <= BASE_HOME; ++shown) {
@@ -1877,16 +1882,16 @@ void cFEFsimperatbat::UpdatePitchingMenu() {
         if (mRuns > 99)
             mPitchingMenu->Get("PITCHLIST", true)->AsGridGroup()->SetRowEnabled(
                 PITCHING_ROW_WALK, false);
-        if (!mTeams[mBattingSide == 0]->HasReliever())
+        if (!mTeams[mBattingSide == TEAM_HOME]->HasReliever())
             mPitchingMenu->Get("PITCHLIST", true)->AsGridGroup()->SetRowEnabled(
                 PITCHING_ROW_HIT, false);
-        if (!mTeams[mBattingSide == 0]->HasReliever())
+        if (!mTeams[mBattingSide == TEAM_HOME]->HasReliever())
             mPitchingMenu->Get("PITCHLIST", true)->AsGridGroup()->SetRowEnabled(
                 PITCHING_ROW_SUB_PITCHER, false);
         else
             mPitchingMenu->Get("PITCHLIST", true)->AsGridGroup()->SetRowEnabled(
                 PITCHING_ROW_SUB_PITCHER, mGame->CanChangePitcher(mUserSide));
-        if (mTeams[mBattingSide == 0]->mManagerEjected) {
+        if (mTeams[mBattingSide == TEAM_HOME]->mManagerEjected) {
             mPitchingMenu->Get("PITCHLIST", true)->AsGridGroup()->SetRowEnabled(
                 PITCHING_ROW_SUB_PITCHER, false);
             mPitchingMenu->Get("PITCHLIST", true)->AsGridGroup()->SetRowEnabled(
@@ -1959,9 +1964,9 @@ void cFEFsimperatbat::UpdateCrowd() {
 // just ended was the other club's.
 void cFEFsimperatbat::CheerPlay() {
     if ((mBattingSide == TEAM_HOME && !mSidesChanged) || (mBattingSide == TEAM_AWAY && mSidesChanged))
-        FrontendAudio::Get()->PlayCrowdReaction(CROWD_CHEERS, mExcitement, 0);
+        FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER, mExcitement, 0);
     else
-        FrontendAudio::Get()->PlayCrowdReaction(CROWD_SIGHS, mExcitement, 0);
+        FrontendAudio::Get()->PlayCrowdReaction(REACTION_OH, mExcitement, 0);
 }
 
 // Shows which club bats and which one is in the field, and opens the menu for the user's.
@@ -1969,8 +1974,8 @@ void cFEFsimperatbat::ShowSides() {
     mBattingSide = mGame->mGame.mState->mState.GetBattingSide();
     mPlayers[mBattingSide]->Get("BATTING", true)->SetVisible(true);
     mPlayers[mBattingSide]->Get("PITCHING", true)->SetVisible(false);
-    mPlayers[mBattingSide == 0]->Get("BATTING", true)->SetVisible(false);
-    mPlayers[mBattingSide == 0]->Get("PITCHING", true)->SetVisible(true);
+    mPlayers[mBattingSide == TEAM_HOME]->Get("BATTING", true)->SetVisible(false);
+    mPlayers[mBattingSide == TEAM_HOME]->Get("PITCHING", true)->SetVisible(true);
     cFEText* pitching = mScoreGroup->Get("PITCHING", true)->AsText();
     cFEText* batting = mScoreGroup->Get("ATBAT", true)->AsText();
     UpdateBattingMenu();
@@ -2024,7 +2029,7 @@ void cFEFsimperatbat::PinchHitForPitcher() {
                 FormatPlayerName(hitterName, mTeams[mBattingSide]->GetCurrentBatterID(), 0);
                 FormatPlayerName(pitcherName, mTeams[mBattingSide]->GetPlayerID(batter), 0);
                 USTR_sprintf(text, lbl_8061977C->GetText(20383), hitterName, pitcherName);
-                popup->Set(this, OnMessageClosed, cFEPopup::IgnoreBack, text, 1, -1, 1,
+                popup->Set(this, OnMessageClosed, MayNotLeave, text, 1, -1, 1,
                            lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
                 popup->Open();
             }
@@ -2103,7 +2108,7 @@ void cFEFsimperatbat::MoveElement(int fromX, int fromY, int toX, int toY, cFEEle
                 cFEGroup* away = mPieces[i].mElement->AsGroup()->Get("AWAY", true)->AsGroup();
                 int side;
                 if (mSidesChanged)
-                    side = mBattingSide == 0;
+                    side = mBattingSide == TEAM_HOME;
                 else
                     side = mBattingSide;
                 if (side == TEAM_HOME) {
@@ -2356,10 +2361,10 @@ void cFEFsimperatbat::TellInjury(int rosterIndex) {
     AppendText(text, language->GetText(13405));
     cFESettings::Get()->mData.mPlayerToReplace = player;
     if (team->mManagerEjected)
-        popup->Set(this, OnUnavailableAnswer, cFEPopup::IgnoreBack, text, 1, -1, 1,
+        popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 1, -1, 1,
                    lbl_8061977C->GetText(13208), 0, 0, 0, 0, false);
     else
-        popup->Set(this, OnUnavailableAnswer, cFEPopup::IgnoreBack, text, 2, -1, 1,
+        popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 2, -1, 1,
                    lbl_8061977C->GetText(13208), lbl_8061977C->GetText(13206), 0, 0, 0, false);
     popup->Open();
 }
@@ -2377,10 +2382,10 @@ void cFEFsimperatbat::TellEjection(int rosterIndex) {
     AppendText(text, lbl_8061977C->GetText(13405));
     cFESettings::Get()->mData.mPlayerToReplace = player;
     if (team->mManagerEjected)
-        popup->Set(this, OnUnavailableAnswer, cFEPopup::IgnoreBack, text, 1, -1, 1,
+        popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 1, -1, 1,
                    lbl_8061977C->GetText(13208), 0, 0, 0, 0, false);
     else
-        popup->Set(this, OnUnavailableAnswer, cFEPopup::IgnoreBack, text, 2, -1, 1,
+        popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 2, -1, 1,
                    lbl_8061977C->GetText(13208), lbl_8061977C->GetText(13206), 0, 0, 0, false);
     popup->SetPad(cFEPopup::PAD_OWNER);
     popup->SetOwnId(cFESettings::Get()->mData.mController);
@@ -2393,7 +2398,7 @@ void cFEFsimperatbat::TellLineup() {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
     cFEScreenData* data = &cFESettings::Get()->mData;
     data->mPlayerToReplace = mTeams[mBattingSide]->GetPlayerAtPosition(POSITION_PITCHER);
-    popup->Set(this, OnPopupClosed, cFEPopup::IgnoreBack, 14241, 1, -1, 1, 9950, 0, 0, 0, 0, false);
+    popup->Set(this, OnPopupClosed, MayNotLeave, 14241, 1, -1, 1, 9950, 0, 0, 0, 0, false);
     popup->Open();
 }
 
