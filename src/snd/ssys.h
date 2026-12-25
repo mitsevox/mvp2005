@@ -9,14 +9,16 @@ struct DeferredOutputMode {
     int pending;
 };
 
+extern void *gSoundHeap;
+extern Snd::OutputMode gOutputMode;
+extern char gSoundVersion[];
+
 // A voice count set for a device while the sound system runs.
 struct DeferredVoiceCount {
     unsigned char voices;
     int pending;
 };
 
-extern void *lbl_8062543C;
-extern Snd::OutputMode lbl_80625440;
 extern DeferredVoiceCount lbl_8069CB5C[4];
 extern DeferredVoiceCount lbl_8069CB7C[4];
 extern DeferredOutputMode lbl_8069CB9C;

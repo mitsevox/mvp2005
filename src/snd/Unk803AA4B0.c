@@ -56,8 +56,8 @@ int SNDSTRMI_create(SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pme
 success:
     int handle = i;
     SNDSTREAMCHANNEL *stream = (SNDSTREAMCHANNEL *)pmem;
-    pmem = (char *)pmem + sizeof(*stream) + lbl_80625448 * sizeof(Snd::SNDSTREAMFXVOLUME);
-    memsize -= sizeof(*stream) + lbl_80625448 * sizeof(Snd::SNDSTREAMFXVOLUME);
+    pmem = (char *)pmem + sizeof(*stream) + gFxBusCount * sizeof(Snd::SNDSTREAMFXVOLUME);
+    memsize -= sizeof(*stream) + gFxBusCount * sizeof(Snd::SNDSTREAMFXVOLUME);
     memset(stream, 0, sizeof(*stream));
     Snd::SNDSTREAMFXVOLUME *fxVolumes = (Snd::SNDSTREAMFXVOLUME *)(stream + 1);
 
@@ -98,7 +98,7 @@ success:
     stream->shandle = -1;
     stream->po = *pspo;
     stream->pFxVolume = fxVolumes;
-    for (i = 0; i < lbl_80625448; ++i) {
+    for (i = 0; i < gFxBusCount; ++i) {
         stream->pFxVolume[i].fxLevel = stream->po.fxlevel0 * (1.0f / 127.0f);
     }
     float vol = pspo->vol * (1.0f / 127.0f);
@@ -318,7 +318,7 @@ void Snd::StreamFader(void *pClientData) {
             channel->programmedVol = source->vol;
             Util::FastVol(channel);
             Hal::SetVol(voice);
-            for (int fx = 0; fx < lbl_80625448; ++fx) {
+            for (int fx = 0; fx < gFxBusCount; ++fx) {
                 SNDPLATFORM_setfxlevel(master, fx);
             }
         }

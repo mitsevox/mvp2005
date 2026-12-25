@@ -58,7 +58,7 @@ enum {
 
 // For each of 256 azimuths, the levels of the four Pro Logic II speakers: left, right, left surround
 // and right surround.
-extern unsigned short lbl_80625468[256][4];
+extern unsigned short gPanVolumes[256][4];
 
 void SNDDRV_DSPMixerInit(int mode);
 void SNDDRV_DSPMixerInitChannel(_AXVPB *voice, unsigned long flags, int volume, unsigned short auxA,

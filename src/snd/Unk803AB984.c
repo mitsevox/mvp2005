@@ -2,6 +2,17 @@
 #include "snd/sndstream.h"
 #include "snd/ssys.h"
 
+// The heap that the game gave to the sound system.
+void *gSoundHeap = 0;
+
+// The output mode the sound system starts in.
+Snd::OutputMode gOutputMode = Snd::OUTPUTMODE_PROLOGIC2;
+
+// The volume that scales every voice.
+float Snd::gMasterVol = 1.0f;
+
+// How many effects a voice can be sent to.
+int gFxBusCount = 1;
 // The voice counts that wait for the running sound system, by device.
 DeferredVoiceCount lbl_8069CB5C[4];
 // Four more that Init marks as not waiting. Nothing else uses them.
@@ -68,7 +79,7 @@ int SNDSTRM_setvol(int sndstreamhandle, Snd::Channel sourceChannel, float vol) {
             }
         }
         if (changed) {
-            for (i = 0; i < lbl_80625448; ++i) {
+            for (i = 0; i < gFxBusCount; ++i) {
                 SNDPLATFORM_setfxlevel(master, i);
             }
         }
@@ -83,7 +94,7 @@ int SNDSTRM_setvol(int sndstreamhandle, Snd::Channel sourceChannel, float vol) {
                 channel->programmedVol = vol;
                 Snd::Util::FastVol(channel);
                 Snd::Hal::SetVol(voice);
-                for (i = 0; i < lbl_80625448; ++i) {
+                for (i = 0; i < gFxBusCount; ++i) {
                     SNDPLATFORM_setfxlevel(master, i);
                 }
             }
@@ -125,7 +136,7 @@ Snd::Result Snd::System::SetOutputMode(OutputMode mode) {
         return RESULT_ERR_INVOPT;
     }
     if (!sndgs.installed) {
-        lbl_80625440 = mode;
+        gOutputMode = mode;
     } else {
         lbl_8069CB9C.mode = mode;
         lbl_8069CB9C.pending = 1;
@@ -185,8 +196,8 @@ Snd::Result Snd::System::Init(const int headerversion) {
     lbl_8069CB9C.pending = 0;
     sndgs.logmixing = 0;
     sndgs.logcallbackfn = 0;
-    SNDPLATFORM_ModeSetUp(&options, lbl_80625440);
+    SNDPLATFORM_ModeSetUp(&options, gOutputMode);
     SNDI_setopts(&options);
-    SNDSYSI_init(lbl_8062543C, lbl_8069CBA4, headerversion);
+    SNDSYSI_init(gSoundHeap, lbl_8069CBA4, headerversion);
     return RESULT_OK;
 }

@@ -53,7 +53,7 @@ int SNDvol(int shandle, int vol) {
             }
             if (changed) {
                 if (master->rendermode & SND_PLAYLOC_MAINCPU) {
-                    for (i = 0; i < lbl_80625448; ++i) {
+                    for (i = 0; i < gFxBusCount; ++i) {
                         SNDPLATFORM_setfxlevel(voice, i);
                     }
                 } else {
@@ -109,10 +109,10 @@ void SNDDRV_DSPMixerSetPan(_AXVPB *voice, float *levels, unsigned short azimuth,
     if (lbl_8069E1C4 == 4) {
         int angle = azimuth >> 8;
         if (!isLfe) {
-            channel->newRight = lbl_80625468[angle][1];
-            channel->newAuxBRight = lbl_80625468[angle][3];
-            channel->newAuxBLeft = lbl_80625468[angle][2];
-            channel->newLeft = lbl_80625468[angle][0];
+            channel->newRight = gPanVolumes[angle][1];
+            channel->newAuxBRight = gPanVolumes[angle][3];
+            channel->newAuxBLeft = gPanVolumes[angle][2];
+            channel->newLeft = gPanVolumes[angle][0];
         } else {
             channel->newRight = channel->newAuxBRight = channel->newAuxBLeft = channel->newLeft = 0;
         }

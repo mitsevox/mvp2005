@@ -66,7 +66,7 @@ extern "C" void SNDMIX_setmasterlowpass(float) {
 int SNDMIXI_volramp(SNDMIXVOICE *voice) {
     int i;
     if (voice->filter->filter(voice->filter, MIX_RAMP_FRAMES, lbl_806AA2D4.work[0], lbl_806AA2D4.work[1], 0) <= 0) {
-        for (i = 0; i < lbl_80625448; ++i) {
+        for (i = 0; i < gFxBusCount; ++i) {
             voice->previousWetGain[i] = voice->wetGain[i];
         }
         for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
@@ -75,7 +75,7 @@ int SNDMIXI_volramp(SNDMIXVOICE *voice) {
         return 0;
     }
     voice->lastSample = lbl_806AA2D4.work[1][MIX_RAMP_FRAMES - 1];
-    for (i = 0; i < lbl_80625448; ++i) {
+    for (i = 0; i < gFxBusCount; ++i) {
         if (lbl_806AA2D4.fx[i]) {
             if (voice->previousWetGain[i] != voice->wetGain[i]) {
                 MIXI_interpolatemix(voice->previousWetGain[i], voice->wetGain[i], lbl_806AA2D4.work[1],
@@ -125,7 +125,7 @@ extern "C" void MIX_create(MIXCREATEOPTS *options) {
     lbl_806AA2D4.options = *options;
     SNDSYS_entercritical();
     MIX_createFxglobals();
-    for (i = 0; i < lbl_80625448; ++i) {
+    for (i = 0; i < gFxBusCount; ++i) {
         lbl_806AA2D4.fx[i] = 0;
     }
     // Each buffer starts on the first address from here that is a multiple of 64.
@@ -146,14 +146,14 @@ extern "C" void MIX_create(MIXCREATEOPTS *options) {
     if (lbl_806AA2D4.options.voices) {
         // The voices' gains for the effects buses follow the voices themselves.
         lbl_806AA2D4.voices =
-            (SNDMIXVOICE *)SNDMEMI_allocz(MIXI_voicebytes(lbl_806AA2D4.options.voices, lbl_80625448));
-        memset(lbl_806AA2D4.voices, 0, MIXI_voicebytes(lbl_806AA2D4.options.voices, lbl_80625448));
+            (SNDMIXVOICE *)SNDMEMI_allocz(MIXI_voicebytes(lbl_806AA2D4.options.voices, gFxBusCount));
+        memset(lbl_806AA2D4.voices, 0, MIXI_voicebytes(lbl_806AA2D4.options.voices, gFxBusCount));
         float *gains = (float *)(lbl_806AA2D4.voices + lbl_806AA2D4.options.voices);
         for (i = 0; i < lbl_806AA2D4.options.voices; ++i) {
             lbl_806AA2D4.voices[i].previousWetGain = gains;
-            gains += lbl_80625448;
+            gains += gFxBusCount;
             lbl_806AA2D4.voices[i].wetGain = gains;
-            gains += lbl_80625448;
+            gains += gFxBusCount;
         }
     }
     SNDSYS_leavecritical();
@@ -278,7 +278,7 @@ extern "C" void MIX_play(int index) {
     voice->gainChanged = 0;
     voice->lastSample = 0.0f;
     int i;
-    for (i = 0; i < lbl_80625448; ++i) {
+    for (i = 0; i < gFxBusCount; ++i) {
         voice->previousWetGain[i] = voice->wetGain[i];
     }
     for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {

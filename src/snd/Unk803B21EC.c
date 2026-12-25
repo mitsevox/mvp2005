@@ -18,7 +18,7 @@ MIXSLICELOG lbl_806AA4C0;
 extern "C" void MIX_stop(int index) {
     SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
     int i;
-    for (i = 0; i < lbl_80625448; ++i) {
+    for (i = 0; i < gFxBusCount; ++i) {
         lbl_806AA2D4.wetHistory[i] += voice->previousWetGain[i] * voice->lastSample;
     }
     for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
@@ -55,7 +55,7 @@ extern "C" void MIX_audioslice(void **outputs, int frames) {
     int ramp;
     int produced;
     // What the voices stopped since the last block left behind fades out first.
-    for (i = 0; i < lbl_80625448; ++i) {
+    for (i = 0; i < gFxBusCount; ++i) {
         if (lbl_806AA2D4.fx[i] && lbl_806AA2D4.wetHistory[i] != 0.0f) {
             MIXI_interpolateto0(&lbl_806AA2D4.wetHistory[i], lbl_806AA2C4.inputs[i]);
         }
@@ -90,7 +90,7 @@ extern "C" void MIX_audioslice(void **outputs, int frames) {
                                                     voice->dryGain[i]);
                         }
                     }
-                    for (i = 0; i < lbl_80625448; ++i) {
+                    for (i = 0; i < gFxBusCount; ++i) {
                         if (lbl_806AA2D4.fx[i] && voice->wetGain[i] != 0.0f) {
                             lbl_806AA2D4.mixSamples(produced, lbl_806AA2D4.work[1], lbl_806AA2C4.inputs[i] + ramp,
                                                     voice->wetGain[i]);

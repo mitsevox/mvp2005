@@ -4,10 +4,9 @@
 #include "realcore/realfile/stream_chunk.h"
 #include "snd/cmn/sndcmn.h"
 
-// Stream slots and the output channel count are shared with the rest of SND.
+// The stream slots and the number of effects buses are shared with the rest of SND.
 extern SNDSTREAMSTATE lbl_8069CADC;
-extern int lbl_80625448;
-extern const signed char lbl_80625418[6][6]; // Which source channel each voice plays, by the number of channels.
+extern int gFxBusCount;
 
 // What a sound stream does. When the next request has another format, the stream first plays out what it has.
 enum {

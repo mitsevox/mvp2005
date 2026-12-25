@@ -74,7 +74,7 @@ struct MIXFXBUFFERS {
 
 extern MIXFXNODE **lbl_806AA2C0;
 extern MIXFXBUFFERS lbl_806AA2C4;
-extern int lbl_806262B0;
+extern int gEffectsReady;
 
 // The driver calls the software mixer through these, so a game without it does not link it.
 extern void (*lbl_806AA4C8)(MIXCREATEOPTS *);

@@ -1,7 +1,10 @@
 // Both SN maps place the seed and generator in srandom.o.
 #include "snd/cmn/sndcmn.h"
 
-extern unsigned int SNDIrandseedorig[6];
+// The offsets that a new seed is added to.
+unsigned int SNDIrandseedorig[6] = {
+    0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64,
+};
 unsigned int SNDIrandseed[6];
 
 // Reseeds the six generator words from their original offsets.

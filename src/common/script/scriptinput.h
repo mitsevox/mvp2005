@@ -2,7 +2,7 @@
 #define SCRIPT_INPUT_H
 
 #include "common/animation/animactor.h"
-#include "common/database/ingamedata/ingamestate.h"
+#include "common/database/ingamedata/teamside.h"
 
 class cTPScene;
 class cScriptPlayback;

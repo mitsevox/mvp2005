@@ -115,13 +115,14 @@ bool cRecordCallbackDriver::Answer(int tag) {
         return true;
     } else if (mInputState == INPUT_ANSWER) {
         mInputState = INPUT_NONE;
+        const Callback stop = &cRecordCallbackDriver::CreateEmptySourceMode6;
         switch (tag) {
         case CARD_OPTION_DELETE:
             SetPendingCallback(CARD_STEP_DELETE_BAD_FILE, &cRecordCallbackDriver::AskBeforeDelete);
             break;
         case CARD_OPTION_STOP:
         case CARD_OPTION_CANCEL:
-            SetPendingCallback(CARD_STEP_STOP, &cRecordCallbackDriver::CreateEmptySourceMode6);
+            SetPendingCallback(CARD_STEP_STOP, stop);
             break;
         case CARD_OPTION_CARD_SCREEN:
             FrontendAudio::Destroy();

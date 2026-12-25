@@ -3,21 +3,23 @@
 #include "snd/cmn/snddrv.h"
 #include "snd/cmn/sndtag.h"
 
-extern unsigned char lbl_80625454;
-extern ENVELOPE lbl_80625458; // The envelope of a sound that has none: full volume without an end.
+// The last key that was given to a patch.
+unsigned char gLastPatchKey = 0;
+// The envelope of a sound that brings none: full volume for the longest time there is.
+ENVELOPE gDefaultEnvelope = {0x7FFFFFFF, 127};
 
 // Returns a nonzero patch key that is free on all active voices.
 int SNDBANKI_findfreekey() {
-    if (++lbl_80625454 == 0) {
-        ++lbl_80625454;
+    if (++gLastPatchKey == 0) {
+        ++gLastPatchKey;
     }
     for (int i = 0; i < sndgs.voicestotal; ++i) {
         CHANPUB *voice = &sndgs.chan[i];
-        if (voice->status && voice->patchkey == lbl_80625454) {
+        if (voice->status && voice->patchkey == gLastPatchKey) {
             return SNDBANKI_findfreekey();
         }
     }
-    return lbl_80625454;
+    return gLastPatchKey;
 }
 
 // Plays one sound of a patch: takes voices for its channels and sets them up from the patch, the options and the
@@ -155,7 +157,7 @@ int SNDBANKI_playtimbre(int bhandle, int patnum, void *psampledata, SNDPLAYOPTS 
             }
         }
         master->progfxlevel = fxLevel;
-        for (i = 0; i < lbl_80625448; ++i) {
+        for (i = 0; i < gFxBusCount; ++i) {
             master->pFxVolume[i].fxLevel = fxLevel * (1.0f / 127.0f);
         }
         if (SNDPLATFORM_playtimbre(pph, psampledata, voice, pspo->timemult, pspo->lowpasscutoff, pspo->highpasscutoff) < 0) {
@@ -314,7 +316,7 @@ int SNDI_parsetimbre(void **ptimbre, SNDIPATCHHEADER *header) {
     values[SNDTAG_FXLEVEL0] = 0;
     header->numuserdata = 0;
     values[SNDTAG_BENDTABLE] = 0;
-    values[SNDTAG_ENVELOPE] = (int)&lbl_80625458;
+    values[SNDTAG_ENVELOPE] = (int)&gDefaultEnvelope;
     values[SNDTAG_LOOPOFFSET0] = 0;
     values[SNDTAG_LOOPOFFSET1] = 0;
     values[SNDTAG_LOOPOFFSET2] = 0;

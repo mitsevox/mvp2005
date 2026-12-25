@@ -110,7 +110,7 @@ extern AemsDef::PLAYERSTOPFN *SNDAEMSplayerstopfn[4];
 extern AemsDef::PLAYERPAUSEFN *SNDAEMSplayerpausefn[4];
 extern AemsDef::PLAYERUNPAUSEFN *SNDAEMSplayerunpausefn[4];
 extern AemsDef::PLAYERUPDATEFN *SNDAEMSplayerupdatefn[4];
-extern AemsDef::PLAYERINTERFACEFN *lbl_806251B0[12]; // Sets each kind of input on a stream.
+extern AemsDef::PLAYERINTERFACEFN *gStreamInterfaceFns[12]; // Sets each kind of input on a stream.
 extern AemsDef::PLAYERSETOPTSFN *SNDAEMSoptfn[12];
 
 #endif

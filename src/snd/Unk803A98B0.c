@@ -1,6 +1,16 @@
 #include "snd/satospkr.h"
 #include "snd/sndstream.h"
 
+// For one to six channels, the place of each speaker in a stream's faders. -128 is a speaker without one.
+signed char gStreamSpeakers[6][6] = {
+    {0, -128, -128, -128, -128, -128},
+    {1, 2, -128, -128, -128, -128},
+    {-128, -128, -128, -128, -128, -128},
+    {1, 2, 3, 4, -128, -128},
+    {-128, -128, -128, -128, -128, -128},
+    {1, 0, 2, 3, 4, 5},
+};
+
 namespace Snd {
 
 // Detaches active faders before destroying the stream's source channels.
@@ -25,8 +35,8 @@ void SNDSTRMI_startstream(SNDSTREAMCHANNEL *stream) {
     for (i = 0; i < stream->cursf.channels; ++i) {
         int voice = sndgs.chan[master].voices[i];
         CHANPUB *channel = &sndgs.chan[voice];
-        Snd::StreamSourceChannelState *source = &stream->sourceChannelState[lbl_80625418[stream->cursf.channels - 1][i]];
-        for (fx = 0; fx < lbl_80625448; ++fx) {
+        Snd::StreamSourceChannelState *source = &stream->sourceChannelState[gStreamSpeakers[stream->cursf.channels - 1][i]];
+        for (fx = 0; fx < gFxBusCount; ++fx) {
             channel->pFxVolume[fx].fxLevel = stream->pFxVolume[fx].fxLevel;
             SNDfxlevel(stream->shandle, fx, (int)(channel->pFxVolume[fx].fxLevel * 127.0f));
         }
@@ -40,7 +50,7 @@ void SNDSTRMI_startstream(SNDSTREAMCHANNEL *stream) {
         for (i = 0; i < stream->cursf.channels; ++i) {
             int voice = sndgs.chan[master].voices[i];
             CHANPUB *channel = &sndgs.chan[voice];
-            Snd::StreamSourceChannelState *source = &stream->sourceChannelState[lbl_80625418[stream->cursf.channels - 1][i]];
+            Snd::StreamSourceChannelState *source = &stream->sourceChannelState[gStreamSpeakers[stream->cursf.channels - 1][i]];
             if (source->azimuth == Snd::AZIMUTH_DEFAULT) {
                 channel->azimuth = azimuths[i] << 8;
             } else {

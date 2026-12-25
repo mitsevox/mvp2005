@@ -125,6 +125,22 @@ void SNDAEMSI_streamdrylevel(int handle, int value) {
 // Unused stream inputs share an adapter that leaves playback unchanged.
 void SNDAEMSI_streaminputstub(int, int) {}
 
+// What each kind of input of a stream player changes.
+AemsDef::PLAYERINTERFACEFN *gStreamInterfaceFns[12] = {
+    SNDAEMSI_streampitchmult,
+    SNDAEMSI_streamtimemult,
+    SNDAEMSI_streamvol,
+    SNDAEMSI_streamazimuth,
+    SNDAEMSI_streaminputstub,
+    SNDAEMSI_streamfxwet0,
+    SNDAEMSI_streamlowpass,
+    SNDAEMSI_streamhighpass,
+    SNDAEMSI_streamdrylevel,
+    SNDAEMSI_streaminputstub,
+    SNDAEMSI_streaminputstub,
+    SNDAEMSI_streaminputstub,
+};
+
 // Starts a stream for a player: gives the channel the player's inputs, and leaves the file to the stream task.
 AemsDef::PLAYERHANDLE SNDAEMSI_playerplaystream(AemsDef::PLAYERSTATE *player, AemsDef::SAMPLEENTRY *sample) {
     AemsDef::PLAYERHANDLE handle;
@@ -153,7 +169,7 @@ AemsDef::PLAYERHANDLE SNDAEMSI_playerplaystream(AemsDef::PLAYERSTATE *player, Ae
         }
         for (i = 0; i <= STREAMINPUT_DRYLEVEL; ++i) {
             if (stream->input[i] != values[i]) {
-                lbl_806251B0[i](stream->sndstrmhandle, values[i]);
+                gStreamInterfaceFns[i](stream->sndstrmhandle, values[i]);
                 stream->input[i] = values[i];
             }
         }
@@ -219,7 +235,7 @@ int SNDAEMSI_playerupdatestream(AemsDef::PLAYERSTATE *player) {
     AemsDef::PLAYERINPUTSTATE *input = reinterpret_cast<AemsDef::PLAYERINPUTSTATE *>(player + 1);
     for (int i = 0; i < player->settings.numinputs; ++i, ++input) {
         if (stream->input[input->settings.type] != input->value) {
-            lbl_806251B0[input->settings.type](stream->sndstrmhandle, input->value);
+            gStreamInterfaceFns[input->settings.type](stream->sndstrmhandle, input->value);
             stream->input[input->settings.type] = input->value;
         }
     }

@@ -262,12 +262,12 @@ extern "C" void UpdateHeapFreeSpaceSamples()
 {
     if (gDrawFPSCounter) {
         SampleHeapFreeSpace(0, &lbl_80621588, &lbl_8062158C, &lbl_80621590, &lbl_80621594);
-        if (gMainHeap != lbl_8061A5A8) {
+        if (gMainHeap != gMenuHeap) {
             SampleHeapFreeSpace(reinterpret_cast<int>(gMainHeap), &lbl_80621598, &lbl_8062159C,
                                 &lbl_806215A0, &lbl_806215A4);
         }
-        if (lbl_8061A5A8) {
-            SampleHeapFreeSpace(reinterpret_cast<int>(lbl_8061A5A8), &lbl_806215A8, &lbl_806215AC,
+        if (gMenuHeap) {
+            SampleHeapFreeSpace(reinterpret_cast<int>(gMenuHeap), &lbl_806215A8, &lbl_806215AC,
                                 &lbl_806215B0, &lbl_806215B4);
         }
     }
