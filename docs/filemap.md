@@ -325,10 +325,9 @@ provisional windows are 0x30 bytes or less; the scorecard lists each one with it
 
 The two mode-code objects have their ranges since 2026-12-25. Their `.text` follows the SDK, but their
 `.rodata` and `.bss` sit before the libraries' data. dtk derives one link order from all sections and
-rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compiler.md) "Linker"). Three
-more edges are exact since then: the start of `screens_all` in both sections (the last item of
-`debug_all` ends there), and the start of `unk_8016FF40`'s `.bss`, which moved down to 0x8068B87C: the
-three static locals there belong to pooled functions whose exit functions stand in that object.
+rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compiler.md) "Linker"). Two
+more edges are exact since then: the start of `screens_all` in both sections, where the last item of
+`debug_all` ends.
 
 Left in dtk's auto units:
 

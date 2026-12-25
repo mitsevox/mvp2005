@@ -39,10 +39,10 @@ says what was measured.
   other things while it does not run: the constructor of `cResourceMemoryPools` (0x802BB0E4) knows the
   start and the end of both pieces of code and the files to load them from again,
   `frontend_codeoverlay.bin` and `database_codeoverlay.bin`. Our script names the two objects
-  (`EXCLUDE_FILE` in `ldscript.tpl`). dtk wants one order for all sections, so `tools/dol_split.py` hands it the original with
-  that code listed as a section of its own (`config.late_text` in `configure.py`), and `splits.txt` and
-  `symbols.txt` keep the one `.text`. In dtk's own messages that
-  section is `text`, without the dot.
+  (`EXCLUDE_FILE` in `ldscript.tpl`). dtk wants one order for all sections, so `tools/dol_split.py` hands
+  it the original with that code listed as a section of its own (`config.late_text` in `configure.py`), and
+  `splits.txt` and `symbols.txt` keep the one `.text`. In dtk's own messages that section is `text`, without
+  the dot.
 - All small data, `.sdata2` included, is reached through r13. r2 is loaded (0x807069C0) but never
   used as a base. Nintendo's GX library, compiled by CodeWarrior, reaches `__GXData` in `.sdata2`
   through r13 as well, so the linker rewrote its r2 relocations: SN's linker does that, CodeWarrior's
