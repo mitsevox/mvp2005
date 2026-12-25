@@ -195,7 +195,7 @@ void LivePlayPredictions::Reset()
     mBallEventTime = -1.0f;
     mUnk5C8 = -1.0f;
     mUnk5DC = -1.0f;
-    mUnk5D4 = -1.0f;
+    mOverWallTime = -1.0f;
     mUnk5D8 = -1.0f;
     mUnk5B0 = -1.0f;
     mUnk520 = gZeroCoord3;
@@ -206,7 +206,7 @@ void LivePlayPredictions::Reset()
     mUnk568 = gZeroCoord3;
     mUnk580 = gZeroCoord3;
     mUnk58C = gZeroCoord3;
-    mUnk598 = gZeroCoord3;
+    mOverWallPoint = gZeroCoord3;
     mUnk5A4 = gZeroCoord3;
     mAction.Reset();
 }

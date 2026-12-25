@@ -16,14 +16,13 @@
 #include "common/animation/userpickupballgoal.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/input/controllers.h"
+#include "common/interface/pitchmeter.h"
 #include "gc/exception/positioniterator.h"
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
 extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
 // Finds the point the ball will come from for a fielder waiting at a base.
-extern "C" int fn_801E1758(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
-                           COORD3* point);
 
 // The debug setting that has every leading runner draw a pickoff. The setting's name is unknown.
 extern bool gAlwaysPickoff;
@@ -323,7 +322,7 @@ void cFielderAIPrivate::Reset()
     mPrimaryFielderCount = 0;
     mPitchCatchTime = -1.0f;
     mPitchCatchPoint = gZeroCoord3;
-    ForgetFieldingDistance();
+    ForgetFielderTime();
     mCommands.Reset();
     ResetForRosterChange();
     ClearPrimaryFielderSlots();
@@ -331,10 +330,79 @@ void cFielderAIPrivate::Reset()
     mMode = 8;
 }
 
+// Gets the fielders ready for the next play, each in their own slot. In the throwing game that is
+// the shortstop alone. Elsewhere it is all nine, the pitcher and the catcher, or the pitcher
+// alone, as the scene's rules say.
+void cFielderAIPrivate::PlaceFielders(int spotMode)
+{
+    if (mScene->IsGameCannon()) {
+        cPlayer* player = mScene->GetLineupPlayer(4, INFIELD_SHORTSTOP);
+        if (player) {
+            bool moved = player->mSlot != INFIELD_SHORTSTOP;
+            mScene->AssignPlayerSlot(player, INFIELD_SHORTSTOP);
+            PlaceFielder(player, moved, spotMode);
+        }
+        return;
+    }
+    for (int slot = INFIELD_PITCHER; slot <= kSlotRightFielder; ++slot) {
+        bool used = true;
+        if (!mScene->GetRules()->mUnkC)
+            used = slot == INFIELD_PITCHER;
+        else if (!mScene->GetRules()->mUnk4) {
+            if (slot != INFIELD_PITCHER && slot != INFIELD_CATCHER)
+                used = false;
+        }
+        if (used) {
+            cPlayer* player = mScene->GetLineupPlayer(4, slot);
+            if (player) {
+                bool moved = player->mSlot != slot;
+                mScene->AssignPlayerSlot(player, slot);
+                PlaceFielder(player, moved, spotMode);
+            }
+        }
+    }
+}
+
+// Clears what the fielder was watching and about to throw, and gives them a new command where one
+// is needed: to go to their spot, or to the dugout once the game is over. The pitcher needs one
+// unless they are in animation 6, the catcher unless they are in one of their three resting
+// animations, and anybody when move is set or the play is over.
+void cFielderAIPrivate::PlaceFielder(cPlayer* player, bool move, int spotMode)
+{
+    player->SetModelNoPose(0);
+    player->mWatchedBall = 0;
+    player->Unk8024D178(0);
+    player->mThrowKind = 0;
+    bool needsCommand = false;
+    if (move)
+        needsCommand = true;
+    if (mScene->mUnk700->mUnk418)
+        needsCommand = true;
+    if (player->mSlot == INFIELD_PITCHER) {
+        if (!IsAnimationCode6(player, 0))
+            needsCommand = true;
+    } else if (player->mSlot == INFIELD_CATCHER) {
+        int animation = player->mNodes618[0]->mKindId;
+        if (animation != 0x0AA2B889 && animation != 0xB3991323 && animation != 0xC3FB7E21)
+            needsCommand = true;
+    }
+    if (needsCommand) {
+        if (mScene->mBackend->IsGameOver() == 1) {
+            cFielderCommand* command = mCommands.Get(player->mInt460);
+            RunToDugout(command, player);
+            PerformCommand(command, player);
+        } else {
+            cFielderCommand* command = mCommands.Get(player->mInt460);
+            MoveToSpot(command, player, spotMode);
+            PerformCommand(command, player);
+        }
+    }
+}
+
 // Refreshes a defensive assignment with the default option.
 void cFielderAIPrivate::RefreshDefaultDefensiveAssignments()
 {
-    Unk801DD98C(0);
+    PlaceFielders(0);
 }
 
 // Clears the last play's assignments and puts the fielders in place for the next one.
@@ -349,7 +417,7 @@ void cFielderAIPrivate::ResetForPlay()
         mMode = 9;
     else
         mMode = 1;
-    Unk801DD98C(1);
+    PlaceFielders(1);
 }
 
 // Clears the state word this callback owns.
@@ -364,7 +432,7 @@ void cFielderAIPrivate::PreparePitch()
     PickoffPlan::Reset();
     FielderReadyStances::Reset();
     mMode = 2;
-    Unk801DD98C(1);
+    PlaceFielders(1);
     cPlayer* catcher = mDefenders[INFIELD_CATCHER];
     if (catcher != 0)
         catcher->LookAtBall(0.2f, 0);
@@ -480,7 +548,7 @@ void cFielderAIPrivate::Unk801DE028()
         for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
              it.GetPosition() != cPositionIterator::END; ++it) {
             cPlayer* fielder = mScene->GetLineupPlayer(4, it.GetPosition());
-            Unk801DDADC(fielder, true, 0);
+            PlaceFielder(fielder, true, 0);
         }
     }
 }
@@ -489,7 +557,7 @@ void cFielderAIPrivate::Unk801DE028()
 void cFielderAIPrivate::UpdateFielders()
 {
     if (!mScene->IsBetweenPlays()) {
-        mFieldingDistanceCached = 0;
+        mFielderTimeKnown = 0;
         ChooseCommands();
         PerformCommands();
     }
@@ -537,27 +605,29 @@ void cFielderAIPrivate::BeginMode4()
     mMode4Countdown = initialTime;
 }
 
-// Reuses the cached fielding distance only if it is ordered and nonnegative.
-float cFielderAIPrivate::GetCachedFieldingDistance()
+// How many seconds are left until the selected fielder has the ball, or 0 when a player holds it.
+// It is worked out once a frame, and again as long as it is below 0.
+float cFielderAIPrivate::GetFielderTimeLeft()
 {
-    if (!mFieldingDistanceCached || !(mFieldingDistance >= 0.0f)) {
-        float distance = 0.0f;
+    if (!mFielderTimeKnown || !(mFielderTimeLeft >= 0.0f)) {
+        float time = 0.0f;
         if (mScene->mBall->mAttachedPlayer == 0)
-            distance = CalculateFieldingDistance();
-        mFieldingDistanceCached = 1;
-        mFieldingDistance = distance;
+            time = GetSelectedFielderTimeLeft();
+        mFielderTimeKnown = 1;
+        mFielderTimeLeft = time;
     }
-    return mFieldingDistance;
+    return mFielderTimeLeft;
 }
 
-// In ball state 1, the runner's timing check accepts an unordered cached distance.
-bool cFielderAIPrivate::PassesFieldingDistanceCheck()
+// Whether it is known when the selected fielder has the ball: always when the ball is not a hit
+// one, and else once the time is worked out and not below 0.
+bool cFielderAIPrivate::KnowsFielderTime()
 {
-    bool valid = false;
-    if (mScene->mBall->mAction != 1
-        || (mFieldingDistanceCached != 0 && !(mFieldingDistance < 0.0f)))
-        valid = true;
-    return valid;
+    bool known = false;
+    if (mScene->mBall->mAction != BALL_HIT
+        || (mFielderTimeKnown != 0 && !(mFielderTimeLeft < 0.0f)))
+        known = true;
+    return known;
 }
 
 // Applies the private live-play flag query used by the runner.
@@ -2030,12 +2100,75 @@ cPlayerAction* RunToBaseAction32(cTPScene*, cPlayer* fielder, cFielderCommand* c
     return first;
 }
 
+// Works out where a fielder who waits for the ball should look: at home plate for a pitch, and at
+// the ball itself on commands 35 and 36. A hit ball is looked for where it will be once it can be
+// fielded. A ball that nobody fields by hand and that drops from above ten feet or stays under 12
+// is taken at the time worked out for the fielder; for a user it is taken as it falls below ten
+// feet, or where it is now when it stays low. Any other hit ball is taken where it stops. A throw
+// counts only above 7,744 inches a second: then it is its target, or the ball when the target is
+// within 14,400 inches of the fielder. Returns whether there is such a point.
+static int FindBallWaitPoint(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
+                             COORD3* point)
+{
+    if (!scene || !fielder)
+        return 0;
+    cBallActor* ball = scene->mBall;
+    if (!ball)
+        return 0;
+    int found = 0;
+    if (ball->mAction == BALL_PITCHED) {
+        found = 1;
+        *point = gZeroCoord3;
+    } else if (command->mCode == 35) {
+        found = 1;
+        *point = ball->mPosition;
+    } else if (command->mCode == 36) {
+        found = 1;
+        *point = ball->mPosition;
+    } else if (ball->mAction == BALL_HIT) {
+        float fallTime = ball->GetFallBelowTenFeetTime();
+        float peak = ball->GetPeakHeight();
+        if (scene->GetControllerSlot(4) == -1) {
+            if (fallTime > 0.0f || peak < 12.0f * 12.0f) {
+                found = 1;
+                float time = scene->mUnk700->mFielderAI->GetFielderTimeLeft();
+                *point = ball->GetPositionAfter(time);
+            } else {
+                found = 1;
+                *point = ball->GetPositionAfter(ball->GetRemainingTime());
+            }
+        } else {
+            if (fallTime > 0.0f) {
+                found = 1;
+                float time = fallTime - ball->mFlightTime;
+                *point = ball->GetPositionAfter(time);
+            } else if (peak < 12.0f * 12.0f) {
+                found = 1;
+                *point = ball->mPosition;
+            } else {
+                found = 1;
+                *point = ball->GetPositionAfter(ball->GetRemainingTime());
+            }
+        }
+    } else if (ball->mAction == BALL_THROWN) {
+        COORD3 target = ball->mThrowTarget;
+        if (FlatLength(ball->GetVelocityAfter(0.0f)) > 88.0f * 88.0f) {
+            if (Sqrt(FlatDistanceSquared(target, fielder->mPosition)) > 120.0f * 120.0f)
+                *point = target;
+            else
+                *point = ball->mPosition;
+            found = 1;
+        }
+    }
+    return found;
+}
+
 // Command 33: sends the fielder to a spot to wait for the ball, facing where it will come from.
 cPlayerAction* AwaitBallAction(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
     COORD3 direction = command->GetDirection();
     COORD3 ballPoint = gZeroCoord3;
-    if (fn_801E1758(scene, fielder, command, &ballPoint) == 1)
+    if (FindBallWaitPoint(scene, fielder, command, &ballPoint) == 1)
         direction = Subtract(ballPoint, command->GetDestination());
 
     cPlayerAction* action;
@@ -3190,6 +3323,60 @@ int cFielderAIPrivate::ReadPickoffInput(int, int* base, float*, int* safe)
     return false;
 }
 
+// Fills the throw meter while the user holds the button of the base they throw to, or for no base
+// one of the two cutoff buttons. A throw that has time left keeps the time the meter takes to fill
+// in step with it. A pickoff counts as held until the pitcher is ready, and then takes its push
+// from the pitch meter. Gives how far the meter has filled, and returns whether the button is
+// still held and the meter not yet full.
+bool cFielderAIPrivate::UpdateThrowMeter(float time, int slot, int base, float* push)
+{
+    int controller = mScene->GetControllerSlot(4);
+    cPitcherAI::DeliveryInput* input = mScene->mUnk700->mPitcherAI->GetDelivery();
+    bool held = false;
+    if (input->mUnk20 == 1)
+        held = !input->mDeliveryReady;
+    if (base == -1) {
+        if (IsControllerControlActive(controller, 197) == 1
+            || IsControllerControlActive(controller, 198) == 1)
+            held = true;
+    } else if (base == BASE_FIRST) {
+        if (IsControllerControlActive(controller, 192) == 1)
+            held = true;
+    } else if (base == BASE_SECOND) {
+        if (IsControllerControlActive(controller, 193) == 1)
+            held = true;
+    } else if (base == BASE_THIRD) {
+        if (IsControllerControlActive(controller, 194) == 1)
+            held = true;
+    } else if (base == BASE_HOME) {
+        if (IsControllerControlActive(controller, 195) == 1)
+            held = true;
+    }
+    cFielderAIUnkC4& controls = mBaseControls;
+    cPlayer* fielder = mScene->GetLineupPlayer(4, slot);
+    float full = -1.0f;
+    if (held == true) {
+        if (time < 0.0f)
+            full = controls.mUnk14;
+        else
+            full = controls.mUnk18 + time;
+        controls.SetUnk14(full);
+        controls.SetUnk18(fielder, controls.mUnk18 + gFrameStep * (1.0f / 60.0f));
+        if (controls.mUnk18 > full) {
+            controls.SetUnk18(fielder, full);
+            held = false;
+        }
+    }
+    if (input->mUnk20 == 1 && !input->mDeliveryReady) {
+        mScene->mPitchMeter->UpdateDelivery(controller, input);
+        *push = input->mEffectiveness;
+    } else {
+        *push = controls.mUnk18 / controls.mUnk14;
+    }
+    controls.SetUnk8(*push);
+    return held;
+}
+
 // Has a fielder watch for a throw to the base whose control is held, unless it is ignoredBase, or
 // for no base on the cancel control. Returns whether a control was held.
 int cFielderAIPrivate::WatchBaseControl(int slot, int ignoredBase)
@@ -3237,6 +3424,75 @@ int cFielderAIPrivate::ReadFieldingDirection(COORD3* direction)
 {
     const float deadZone = 0.2f;
     return ReadStickDirection(direction, deadZone);
+}
+
+// Whether the user is running the fielder to a base for the out: the fielder is within
+// sRunToBaseFeet of it, the stick is pushed within 45 degrees of the way there, and a runner is on
+// their way to it and still in play. Gives the base and that runner.
+int cFielderAIPrivate::ReadBaseRun(int slot, int* base, cPlayer** runner)
+{
+    int running = 0;
+    cPlayer* fielder = mScene->GetLineupPlayer(4, slot);
+    COORD3 position = fielder->mPosition;
+    COORD3 way = gZeroCoord3;
+    int near = -1;
+    for (FieldBase i = BASE_FIRST; i < NUM_BASES; ++i) {
+        way = Subtract(GetBasePosition(i), position);
+        float distance = GroundLengthSquared(way);
+        if (distance <= fielder->GetFieldingTuning()->GetRunToBaseDistanceSquared()) {
+            near = i;
+            break;
+        }
+    }
+    if (near != -1) {
+        COORD3 stick;
+        const float deadZone = 0.1f;
+        if (ReadStickDirection(&stick, deadZone) == 1) {
+            COORD3 toBase = Normalize(way);
+            float along = DotProduct(stick, toBase);
+            if (along > fielder->GetFieldingTuning()->GetStickAimCosine()) {
+                cPlayer* found = mScene->mUnk700->mRunnerAI->FindRunnerForMovementBase(near);
+                if (found && found->Unk80254B60() == 1) {
+                    running = 1;
+                    *base = near;
+                    *runner = found;
+                }
+            }
+        }
+    }
+    return running;
+}
+
+// Picks the runner for a fielder with the ball to chase: the one caught between bases if there is
+// one, or else the nearest within 50 feet who can still be put out. Returns whether there is one.
+int cFielderAIPrivate::FindRunnerToChase(int slot, cPlayer** runner)
+{
+    int found = 0;
+    const float farthest = 600.0f * 600.0f;
+    COORD3 position = mScene->GetLineupPlayer(4, slot)->mPosition;
+    cPlayer* nearest = 0;
+    float nearestDistance = farthest;
+    cPlayer* caught = 0;
+    if (StartRundown(&caught) == 1) {
+        nearest = caught;
+        nearestDistance = FlatLengthSquared(Subtract(nearest->mPosition, position));
+    } else {
+        for (ePlayerSlot i = kSlotRunnerThird; i > kSlotRightFielder; --i) {
+            cPlayer* player = mScene->GetPlayer((int)i);
+            if (player && player->CanStillBeOut() == 1) {
+                float distance = FlatLengthSquared(Subtract(player->mPosition, position));
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearest = player;
+                }
+            }
+        }
+    }
+    if (nearest) {
+        *runner = nearest;
+        found = 1;
+    }
+    return found;
 }
 
 // Reads the defensive input that can substitute for the tracked fielder's watch condition.

@@ -17,7 +17,6 @@
 #include "common/audio/speechstate.h"
 #include "common/audio/entryring.h"
 
-bool IsOutsideFoulLines(const COORD3& position);
 bool IsKeyAbsentFromHistories(int key);
 
 // How many strikes make an out.

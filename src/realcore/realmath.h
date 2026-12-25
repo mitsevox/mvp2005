@@ -471,6 +471,15 @@ inline COORD2 Normalize(const COORD2& v) {
     return length != 0.0f ? Divide(v, length) : gZeroCoord2;
 }
 
+// The horizontal unit vector that points along a heading.
+inline COORD3 HeadingToDirection(float heading) {
+    COORD3 direction;
+    direction.x = sinf(heading);
+    direction.y = 0.0f;
+    direction.z = cosf(heading);
+    return direction;
+}
+
 // The size of a number without its sign.
 inline float Abs(float x) {
     return fabsf(x);

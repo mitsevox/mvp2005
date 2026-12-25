@@ -25,6 +25,7 @@ struct cFielderAIUnkC4 {
     void Reset(cTPScene* scene);
     void ClearReleasedBaseControl();
     float GetUnk8() const { return mUnk8; }
+    float GetUnk10() const { return mUnk10; }
     void SetUnk8(float value) { mUnk8 = value; }
     void SetUnkC(float value) { mUnkC = value; }
     void SetUnk10(float value) { mUnk10 = value; }
@@ -77,11 +78,19 @@ public:
     FieldingAssignmentOptions() {}
     virtual ~FieldingAssignmentOptions() {}
 
+    void AddOption(int slot);
+    void AddBuntOption(int slot);
+    void AddCatchOption(int slot);
+    void AddFoulOption(int slot);
     void EnableOptions(int mask);
     void Disable();
     void Begin();
     void Unk801F7F60(int, int);
+    void RankOptions();
+    AssignmentOption* SettleFirstOption();
+    AssignmentOption* ChooseOption();
     void AssignOption(AssignmentOption* option);
+    void AssignOthers(AssignmentOption* option);
     void AssignWaits();
     void Unk801FB084();
     void StartOptions();
@@ -232,7 +241,7 @@ public:
     virtual ~cLivePlayAI() {}
 
     void Reset();
-    float CalculateFieldingDistance();
+    float GetSelectedFielderTimeLeft();
     void ResetForRosterChange();
     void ResetAssignments();
     void UpdateRunnerChecksForTransition();
@@ -362,6 +371,7 @@ public:
     cPlayer* FindNearestOtherFielder(const COORD3& point, cPlayer** excluded, int count);
     void TrimOutfieldBackups();
     int ChooseFirstCatchSlot();
+    bool CanReachFieldingPlay(cPlayer* fielder);
     bool GetLiveBallCatchPoint(COORD3* position);
     bool HasTimelyFielderPrediction(int slot);
     bool PassesControlledFielderCheck();
@@ -370,9 +380,12 @@ public:
     void UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball);
     void UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball);
     int UpdateLivePlay(cFielderCommandSet* commands);
+    void OnBallDeflected(int event, cBallActor* ball, cPlayer* player);
     void ReplaceHurtFielder(cPlayer* fielder, int kind);
     void Unk801EA03C(cPlayer* runner, cPlayer* fielder, int reason);
     bool Unk801EA458();
+    int CheckSlideIntoThrower(cPlayer* fielder);
+    void RaiseThrowEvents(cPlayer* thrower, cPlayer* receiver, int difficulty, int miss);
     void EnterLivePlayState6(int, FielderTaskRecord*);
     int GetSelectedFielderSlot();
     bool HasFieldingDisplayTimeExpired();
@@ -413,6 +426,7 @@ protected:
     bool RestartLivePlay(cFielderCommandSet* commands);
     void AssignFirstTasks(cFielderCommandSet* commands);
     void CoverPlay(int play);
+    void FillCommands(cFielderCommandSet* commands);
     void SetAssistTime(float time) { mAssistTime = time; }
     void SetWindDownTime(float time) { mWindDownTime = time; }
     void UpdateAssistTime();
@@ -420,9 +434,16 @@ protected:
     void Unk801F174C(int state);
     void EndPlayForThirdOut(int slot);
     cPlayer* GetBallPlayerFor(cBallActor* ball, cPlayer* player);
+    bool RollSlideTakesOutThrower(cPlayer* fielder);
+    bool CanPutOutAtBase(cPlayer* runner, int base);
     float FindNearestBaseLinePoint(int base, int nextBase, COORD3 point, COORD3* nearest);
-    COORD3 Unk801F492C(const COORD3& point, const COORD3* from, float distance);
+    bool FindWallBetween(const COORD3* from, const COORD3* to, COORD3* normal, COORD3* hit,
+                         float radius);
+    COORD3 KeepOffBaseLines(const COORD3& point, const COORD3* from, float distance);
+    COORD3 KeepOffBaseLine(int base, int nextBase, const COORD3* point, const COORD3* from,
+                           float distance);
     int Unk801F4EF4(int base, int slot);
+    int GetBasePathHeadings(int base, float* headings);
     void UpdatePlayTimeLimit();
     void ClearSelectedTasks(int clearCoverage, int);
     bool SwitchFielder(int slot, int assisted);
