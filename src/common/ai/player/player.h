@@ -1931,7 +1931,7 @@ public:
     int GetSlot() const { return mSlot; }
     COORD3 GetVec320() const { return mVec320; }
     int GetRosterID() const { return mInt704; }
-    unsigned char GetRosterIndex() { return mByte70C; }
+    unsigned char GetRosterIndex() const { return mByte70C; }
     COORD3 GetVec32C() const { return mVec32C; }
     void SetHeadingAngles(COORD3 angles) { SetHeading(angles); }
     void SetVec320(COORD3 value) { mVec320 = value; }

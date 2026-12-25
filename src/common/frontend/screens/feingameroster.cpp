@@ -12,6 +12,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/frontend/fechoices.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
@@ -42,7 +43,7 @@ enum eFit {
 // A man of a change, and how well he suited his position before it.
 struct cPositionFit {
     cPlayer* mPlayer;
-    int mFit; // an eFit
+    eFit mFit;
 };
 
 // The two men of the change that is being made.
@@ -261,7 +262,7 @@ void cFEIngameRoster::FillLineup() {
     if (mKind == KIND_PINCH_RUNNER) {
         int slots[3] = { kSlotRunnerFirst, kSlotRunnerSecond, kSlotRunnerThird };
         int bases[3] = { 3702, 3703, 3704 };
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < FE_NUM_ELEMENTS(slots); ++i) {
             cPlayer* player = scene->GetPlayer(slots[i]);
             if (player && player->mInt708 == mSide) {
                 mLineup->SetCellText(row, 0, lbl_8061977C->GetText(bases[i]),
@@ -396,7 +397,10 @@ void cFEIngameRoster::FillLineup() {
 
 // The table on the right: the pitchers without the one in the game and, for the bullpen, without
 // those who are warming up; or the others who are not in the field. Who cannot play or already
-// waits to come in cannot be picked. The designated hitter, by the home club's rule, is left out.
+// waits to come in cannot be picked, and nobody can when two men switch positions. The designated
+// hitter, by the home club's rule, is left out. EA's mistake: when a pitcher who is warming up
+// already waits to come in, his row is disabled and then given to the next pitcher, who cannot be
+// picked either.
 void cFEIngameRoster::FillBench() {
     int row = 0;
     cTPScene* scene = GetSceneAt(0);
@@ -564,7 +568,8 @@ bool cFEIngameRoster::OnBack(int pad) {
 }
 
 // Picks the selected man. The second pick makes the change, or goes on to the other half of a
-// double switch.
+// double switch. When the user may not make the change, nobody is picked: the button only goes to
+// the other table and back, or does nothing when two men would switch positions.
 bool cFEIngameRoster::OnAccept(int pad) {
     if (cFESettings::Get()->mData.mController == pad) {
         switch (mStep) {
@@ -1163,8 +1168,9 @@ void cFEIngameRoster::AdjustRatings() {
 }
 
 // Takes points off a man's throwing accuracy, fielding and range when he suits the new position
-// less than the old one, or gives them back. The lineup's own penalties, which this follows, are
-// for throwing strength in place of range (cInGameTeam::ApplyOutOfPositionPenalties).
+// less than the old one, or gives them back. The points that the lineup takes off before the game
+// are for throwing strength in place of range (cInGameTeam::ApplyOutOfPositionPenalties), so a man
+// who began out of position and goes back to his own gets range that he never lost.
 void cFEIngameRoster::AdjustRating(cPlayer* player, int index) {
     if (!player)
         return;
@@ -1175,7 +1181,7 @@ void cFEIngameRoster::AdjustRating(cPlayer* player, int index) {
     int position = player->mInt460;
     if (position == POSITION_DESIGNATED_HITTER || position == -1)
         return;
-    int fit;
+    eFit fit;
     if (CanPlayPosition(position, primary))
         fit = FIT_FIRST;
     else
@@ -1219,8 +1225,8 @@ void cFEIngameRoster::FillTables() {
     FillBench();
 }
 
-// Forgets the picks and begins on the left. In the second half of a double switch the picks of the
-// first stay.
+// Forgets the picks and begins on the left, or on the right when nobody on the left can be picked.
+// In the second half of a double switch the picks of the first stay.
 void cFEIngameRoster::StartOver() {
     mStep = STEP_OUT;
     mOut = 0;

@@ -132,8 +132,8 @@ private:
     cFEPopup* mPopup;               // 0x134
     cFENavBar* mNavBar;             // 0x138
     cFEPlayerInfoBar* mInfoBar;     // 0x13C
-    int mStep;                      // 0x140 an eStep
-    int mKind;                      // 0x144 an eKind
+    eStep mStep;                    // 0x140
+    eKind mKind;                    // 0x144
     cFEGridGroup* mLineup;          // 0x148 the table on the left
     cFEGridGroup* mBench;           // 0x14C the table on the right
     int mNoneCanLeave;              // 0x150 nobody on the left can be picked
