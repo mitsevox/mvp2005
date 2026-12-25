@@ -939,7 +939,8 @@ config.libs = [
     GameLib(
         "game",
         [
-            GameObject(NonMatching, "unk/unk_800034A0.cpp"),
+            GameObject(Matching, "unk/unk_800034A0.cpp"),
+            GameObject(Matching, "unk/unk_805A3060.cpp"),
             GameObject(Matching, "gc/discdrive.cpp"),
             GameObject(Matching, "gc/debugfont.cpp"),
             GameObject(Matching, "gc/cardsession.cpp"),
@@ -949,7 +950,7 @@ config.libs = [
             GameObject(Matching, "gc/platformmemory.cpp"),
             GameObject(Matching, "gc/virtualmemory.cpp"),
             GameObject(NonMatching, "common/audio/audio_all.cpp"),
-            GameObject(NonMatching, "unk/unk_8006902C.cpp"),
+            GameObject(Matching, "unk/unk_8006902C.cpp"),
             GameObject(NonMatching, "common/database/database_all.cpp"),
             GameObject(NonMatching, "common/frontend/frontend_all.cpp"),
             GameObject(NonMatching, "gc/exception/exception_all.cpp"),
