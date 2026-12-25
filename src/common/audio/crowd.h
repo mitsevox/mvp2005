@@ -85,7 +85,6 @@ public:
     int GetOtherStrength() const { return (mOtherSound & 0x30) >> 4; }
     int GetOtherKind() const { return mOtherSound & 0xF; }
 
-private:
     unsigned char mChance;
     unsigned char mSound; // The kind, the strength from bit 4 and the way to combine from bit 6.
     unsigned char mOtherChance;
@@ -278,12 +277,20 @@ private:
     int mAngrySlot;
 };
 
+// How deep a hit goes. The crowd database calls them infield, shallow and deep.
+enum
+{
+    CROWD_DEPTH_INFIELD,
+    CROWD_DEPTH_SHALLOW,
+    CROWD_DEPTH_DEEP,
+    NUM_CROWD_DEPTHS
+};
+
 // The words of the crowd database stand for these numbers.
 enum
 {
     NUM_CROWD_SIDES = 2,
     NUM_CROWD_GAME_STATES = 10,
-    NUM_CROWD_DEPTHS = 3,
     NUM_CROWD_AREAS = 5,
     NUM_CROWD_HIT_TYPES = 5,
     NUM_CROWD_SCORING_PLAYS = 5,
@@ -294,7 +301,7 @@ enum
     NUM_CROWD_CHANTS = 50
 };
 
-extern const CrowdReaction gNoCrowdReaction;
+static const CrowdReaction gNoCrowdReaction = {0, 0, 0, 0};
 extern const int* lbl_8061B9C4; // The strikes that make an out.
 
 // The tables of the crowd database, by the side at bat first.
@@ -694,7 +701,20 @@ struct CrowdKindInfo
     int mSeconds[NUM_CROWD_STRENGTHS]; // How long the people move.
 };
 
-extern const CrowdKindInfo gCrowdKinds[NUM_CROWD_KINDS];
+static const CrowdKindInfo gCrowdKinds[NUM_CROWD_KINDS] = {
+    {"OH-BOO", SOUND_ohboos, CROWD_ANIM_IDLE, {0, 0, 0}},
+    {"OH-CHEER", SOUND_ohcheers, CROWD_ANIM_CHEER, {6, 8, 10}},
+    {"OH-APPLAUSE", SOUND_ohappls, CROWD_ANIM_APPLAUD, {4, 5, 7}},
+    {"OH", SOUND_oh, CROWD_ANIM_IDLE, {0, 0, 0}},
+    {"BOO", SOUND_boo, CROWD_ANIM_IDLE, {0, 0, 0}},
+    {"CHEER-APPLAUSE", SOUND_cheerapls, CROWD_ANIM_CHEER, {6, 8, 12}},
+    {"CHEER-SHORT-APPLAUSE", SOUND_cheerapplsSHORT, CROWD_ANIM_CHEER, {2, 2, 2}},
+    {"CHEER", SOUND_cheer, CROWD_ANIM_CHEER, {5, 7, 9}},
+    {"APPLAUSE", SOUND_applause, CROWD_ANIM_APPLAUD, {3, 4, 6}},
+    {"ANGRY", SOUND_angry, CROWD_ANIM_IDLE, {0, 0, 0}},
+    {"ANTICIPATION", SOUND_anticipation, CROWD_ANIM_IDLE, {0, 0, 0}},
+    {"NO-EVENT", -1, CROWD_ANIM_IDLE, {0, 0, 0}},
+};
 
 // The words of the crowd database, in the order of the numbers they stand for.
 extern const char* gCrowdYesName;

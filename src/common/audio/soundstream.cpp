@@ -2,9 +2,10 @@
 // tells what they are doing. The file's name is ours.
 #include "common/audio/soundstream.h"
 
-#include "spch/spch.h"
+#include "common/audio/audiotables.h"
 #include "common/audio/commentary.h"
 #include "common/audio/crowd.h"
+#include "spch/spch.h"
 
 // Gives the sound events the memory that they stream through.
 extern "C" int SNDAEMS_streaminit(void* memory, int size, int numStreams);
