@@ -235,8 +235,8 @@ void cFEDebugMenu::Enter() {
 }
 
 // Sets the ratings of everyone on the staff of the user's organization, in the majors and the
-// minors. Some are left out: the hitting and the pitching of the managers, the hitting of the scouts
-// and the recovery of the trainer.
+// minors. Some are left out: the hitting and the pitching of the managers, the hitting of the
+// scouts and the recovery of the trainer.
 static void SetStaffRatings(int rating) {
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int organization = database->CountLabelRows() ? database->GetLabelRowWord(0) : 0;

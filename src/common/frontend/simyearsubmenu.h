@@ -1,4 +1,5 @@
-// simyearsubmenu.h: two pages of the front end's debug menu that play whole seasons without the user.
+// simyearsubmenu.h: two pages of the front end's debug menu that play whole seasons without the
+// user.
 // The names are ours, after the lines "Sim Log Tuning" and "Owner Mode Sim Tool" that open the
 // pages (evidence.tsv).
 #ifndef SIMYEARSUBMENU_H
