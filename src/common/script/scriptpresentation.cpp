@@ -745,7 +745,6 @@ cScriptReplay::~cScriptReplay()
 {
 }
 
-
 // Registers the seek target, replay speed and optional speed curve.
 void cScriptReplay::Register()
 {

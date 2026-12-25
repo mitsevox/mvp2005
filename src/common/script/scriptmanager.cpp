@@ -27,6 +27,7 @@
 #include "gamelib/corelib/libnodelinks.h"
 #include "realcore/realmem.h"
 #include "common/render/debugtext.h"
+#include "common/render/native_render_model.h"
 
 #include <cmath>
 #include <stdio.h>
@@ -48,7 +49,6 @@ extern bool gOverRideCameraSelection;
 extern int gCameraSelection;
 // Keeps the big screen from showing scripts when set.
 extern bool gDisableJumbotronContent;
-extern const char* gFullScreenViewportName;
 // Whether the script demo runs.
 extern bool gScriptDemoLoopOn;
 // Whether how big the game's end is comes from the word after it.

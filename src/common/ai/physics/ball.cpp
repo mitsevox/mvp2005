@@ -171,7 +171,6 @@ extern COORD4 GlobalDiffuse;
 extern bool gDrawPlayers;
 // How much of the way to its new place the ball in a hand is drawn, when it is smoothed.
 extern float gHeldBallSmoothing;
-extern cSharedRenderClient* gSharedRenderClient;
 
 extern "C" {
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);

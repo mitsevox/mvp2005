@@ -86,9 +86,6 @@ extern int lbl_8061EAAC;
 
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
 
-// Where the light that throws the players' shadows is.
-extern COORD3 gShadowLightPosition;
-
 extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiumScoreboard* scoreboard,
                             cTPScene* scene);
 

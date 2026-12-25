@@ -181,4 +181,9 @@ public:
     cIrradCoefficients mIrradCoefficients; // 0x04
 };
 
+// Whether the ballpark's light that was found last is still the right one.
+extern int gIsStadiumLightValid;
+// Where the light stands that makes a player's shadow.
+extern COORD3 gShadowLightPosition;
+
 #endif

@@ -21,10 +21,10 @@
 #include "common/render/actorrenderclient.h"
 #include "common/render/debugtext.h"
 #include "common/render/scenerender.h"
+#include "common/render/scenerenderer.h"
 #include <string.h>
 
 extern ResourceTagStore* lbl_8061EA68;
-extern bool gDrawSeats;
 extern bool gDrawStadium;
 extern bool gDraw3DCrowd;
 extern int gHide2DCrowd;

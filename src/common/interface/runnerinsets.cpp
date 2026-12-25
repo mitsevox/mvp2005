@@ -26,8 +26,6 @@
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/gameloop.h"
 
-extern int gDrawPiPWindows;
-
 // The pictures drawn here.
 enum eInsetPicture {
     INSET_PICTURE_BACKGROUND,

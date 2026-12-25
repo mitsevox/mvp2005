@@ -29,10 +29,14 @@
 #include "common/inifile.h"
 #include "common/audio/audio.h"
 #include "common/audio/crowd.h"
+#include "common/render/actorrenderclient.h"
+#include "common/render/fog.h"
 #include "common/render/native_render_api.h"
 #include "common/render/particles.h"
 #include "unk/platformruntime.h"
 #include "common/render/rain.h"
+#include "common/render/scenerenderer.h"
+#include "common/render/stadiumanims.h"
 #include "common/input/controllers.h"
 
 // The numbers of the players' heads go from 1 up to this.
@@ -74,13 +78,11 @@ extern bool gAlwaysPickoff;
 extern int gAlwaysPlaySide;
 extern bool gAlwaysTipBall;
 extern bool gAlwaysTipHitBall;
-extern bool gAnimateTextures;
 extern int gAutoDumpPitchingStats;
 extern bool gBallToRunnerTagging;
 extern int gBobbledCatches;
 extern bool gBobbleHitBallActive;
 extern bool gBodyToBodyTagging;
-extern int gBoneScalingIndex;
 extern int gCameraSelection;
 extern int gCurrentScriptEvent;
 extern bool gCycleGeometry;
@@ -110,27 +112,19 @@ extern bool gDraw3DCrowdStatistics;
 extern bool gDrawBallPath;
 extern bool gDrawCameraMen;
 extern bool gDrawCatchTagNets;
-extern bool gDrawDMABufferInfo;
 extern bool gDrawFPSCounter;
 extern bool gDrawField;
-extern bool gDrawFlashes;
 extern bool gDrawFocusRoleFuturePos;
 extern bool gDrawFocusRoleLookAtInfo;
-extern bool gDrawFog;
-extern bool gDrawFrameRateGraph;
 extern bool gDrawGameStatus;
 extern bool gDrawNet;
-extern bool gDrawPRSUmpires;
 extern bool gDrawParticles;
-extern bool gDrawPiPWindows;
 extern bool gDrawPitchTypeSelection;
 extern bool gDrawPlayers;
 extern bool gDrawSelectedFielderIndicator;
 extern bool gDrawSky;
-extern bool gDrawSoftBatterShadow;
 extern bool gDrawStadium;
 extern bool gDrawVariableStrikeZone;
-extern bool gDrawXboxSafeZone;
 extern int gDroppedCatches;
 extern bool gDropHitBallActive;
 extern bool gDumpGameLogs;
@@ -146,7 +140,6 @@ extern int gExtremeCatches;
 extern bool gExtremityTagging;
 extern int gFastForwardMaxInning;
 extern bool gFastOverlayTest;
-extern float gFlashIntensity;
 extern bool gForceBindPoseAll;
 extern bool gForceBindPoseBody;
 extern bool gForceBindPoseFace;
@@ -157,7 +150,6 @@ extern int gForcePMGScore;
 extern int gForceRunnerLeadoffLength;
 extern bool gForceThrowErrorBias;
 extern bool gForceThrowErrorSeverity;
-extern bool gForceVSyncOff;
 extern int gForcedOffensiveStrategy;
 extern int gGameIntensity;
 extern bool gGoalDebugOptionOne;
@@ -188,7 +180,6 @@ extern bool gOverRideCameraSelection;
 extern bool gOverRideGameIntensity;
 extern float gOverallPitchSpeedMod;
 extern bool gOverride3DCrowdFrame;
-extern bool gOverrideBoneScaling;
 extern bool gOverrideHatDecision;
 extern bool gOverridePitchAttributes;
 extern bool gOverrideRightFielderUniform;
@@ -202,7 +193,6 @@ extern float gPitchSpeed;
 extern COORD2 gPitchTarget;
 extern float gPitchTuningIncrement;
 extern int gPlayerLODMax;
-extern bool gPoseToGlobalFirst;
 extern int gReduceStreamBufferSize;
 extern bool gReloadCurrentPlayOnRestart;
 extern int gReplayActive;
@@ -213,7 +203,6 @@ extern bool gShowCatchStats;
 extern bool gShowClipBox;
 extern bool gShowDefensiveStrategy;
 extern bool gShowDirtOnUniform;
-extern bool gShowGPUTimer;
 extern bool gStadiumViewer;
 extern bool gTaggingVisualizeOn;
 extern int gTeamUniformChanged;
@@ -276,8 +265,6 @@ extern const char* kSkillNames[4];
 extern const char* kTuningNames[89];
 
 extern int gUnk8061EDC0;
-extern bool gHideFlatPictures; // whether flat pictures are left out
-extern bool gHideLines; // whether lines are left out
 
 // Starts the instant replay, or ends it.
 void ToggleRealReplay()

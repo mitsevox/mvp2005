@@ -12,8 +12,6 @@
 
 // The name of the clients made here, "GeometryAnim".
 const char* gGeometryAnimName = "GeometryAnim";
-// The words for eStadiumAnimEvent, in its order.
-extern const char* gStadiumAnimEventWords[];
 
 extern "C" void v3add(int count, const COORD3* left, const COORD3* right, COORD3* result);
 extern "C" void v3scale(int count, const COORD3* source, float scale, COORD3* result);

@@ -215,6 +215,9 @@ const char* GetPositionName(int position);
 int GetInjuryTextId(int injury);
 int GetHandTextId(int hand);
 
+// The one team that has a uniform to unlock: Boston.
+enum { SPECIAL_UNIFORM_TEAM = 4 };
+
 void UnlockEverythingAndUniform();
 void UnlockEverything();
 void UnlockUniform(int profile, int team);

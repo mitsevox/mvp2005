@@ -15,9 +15,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-// Whether the debug menu leaves flat pictures out.
-extern bool gHideFlatPictures;
-
 cRenderClientPool* gRenderClientPool = 0;
 
 // While something is drawn that belongs to one side of the screen, how far it moves to stay there, as a
@@ -239,9 +236,7 @@ void cRenderClientPool::SetUp()
 // turn.
 void cRenderClientPool::RotatePoint(const COORD2& middle, COORD4& point, float angle)
 {
-    COORD2 corner = {0.0f, 0.0f};
-    corner.x = point.x;
-    corner.y = point.y;
+    COORD2 corner = {point.x, point.y};
     COORD2 offset = corner - middle;
     if (angle < 0.0f)
         angle = 0.0f;
@@ -668,7 +663,7 @@ void cRenderClientPool::ClearQueues()
 // Clears the primary draw and text queues and rewinds each text buffer.
 void cRenderClientPool::ClearPrimaryQueues()
 {
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < GROUPS; ++i)
         mTextLengths[i] = 0;
     mPrimaryCount = 0;
     mTextCount = 0;

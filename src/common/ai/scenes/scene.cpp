@@ -61,8 +61,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern EAGL::Irradiance gStadiumIrradiance;           // The light the scene is lit by.
-
 inline float AbsoluteValue(float value)
 {
     return fabsf(value);
@@ -131,8 +129,6 @@ static const cModeStates sModeStates[13] = {
     { AddPracticeStates, ResetPracticeStates },
     { AddGameStates, ResetGameStates },
 };
-
-extern const char* gFullScreenViewportName;                // The name of the viewport that fills the screen.
 
 // mode is what is played: 0 for a game, 1 for the picture of a player being created, 2 to 11 for
 // the practices and 12 for a scene without the computer's AI.
@@ -379,7 +375,6 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mUnk740);
     cOverlayManager::Destroy();
 }
-
 
 // Stops the animations on each of a player's tracks.
 static void ReleasePlayerAnimations(cPlayer* player)
@@ -1026,9 +1021,6 @@ void SortSceneEntries(cSceneSortEntry* entries, unsigned int count)
 {
     qsort(entries, count, sizeof(*entries), CompareSceneSortEntries);
 }
-
-// The tick the loading screen came up at.
-extern int gLoadingScreenTime;
 
 // The players are sorted by the file their textures come from, so that the disc is read in order.
 void cTPScene::LoadActorTextures()
@@ -1831,7 +1823,6 @@ void cTPScene::CreateTeamManagers()
         }
     }
 }
-
 
 // One player asks for each catch and tag, so that the choosers work out their contact points now
 // and not in the middle of a play.

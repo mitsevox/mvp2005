@@ -9,8 +9,6 @@
 cSharedRenderClient* gSharedRenderClient = 0;
 // The render method's first input. It is not used.
 int gSharedClientParameters[4] = {0, 0, 0, 0};
-// Whether the debug menu stops these quads from being drawn.
-extern bool gHideFlatPictures;
 
 // Makes room for this many quads.
 cSharedRenderClient::cSharedRenderClient(int capacity) : cAnimClient(19, 0)

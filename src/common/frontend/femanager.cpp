@@ -37,7 +37,6 @@ extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 // Prints to the debug output; a retail game has none.
 extern "C" void TraceProgress(const char* text);
 
-
 extern "C" void fn_804CE2AC(int, int level);
 
 extern int lbl_80620414;

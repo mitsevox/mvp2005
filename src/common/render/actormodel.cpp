@@ -1,5 +1,6 @@
 // actormodel.cpp: a model that is made of parts. Built inside render_all.cpp; the file name is ours.
 #include "native_render_model.h"
+#include "common/assetmanager/skeletonnodes.h"
 
 // Starts with no active parts and grows the node pool five at a time.
 cActorModel::cActorModel() : mNodes(0, 5)

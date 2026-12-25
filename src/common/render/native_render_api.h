@@ -23,6 +23,7 @@ class ViewPort;
 
 class cPresentationView;
 class cRenderClientPool;
+class cTPScene;
 struct SHAPE;
 struct SHAPEFILE;
 
@@ -321,6 +322,13 @@ public:
         mClientPool->AddTexture(image, area, x, y, width, height, angle, layer, color, 0, 0,
                                 flag8, flag9, 0);
     }
+    // Have the scene drawn in place of a picture, in its turn among them.
+    void DrawScene(cTPScene* scene, const COORD4* area, unsigned char layer, const cFloatColor& color,
+                   float x, float y, float width, float height, float angle)
+    {
+        mClientPool->AddTexture(0, area, x, y, width, height, angle, layer, color, 0, scene, false,
+                                false, 0);
+    }
     void DrawStamp(EAGL::TAR* image, const COORD2* corners, const COORD2* textureCorners,
                    unsigned char layer, cFloatColor color, bool flag8 = false, bool flag9 = false)
     {
@@ -409,6 +417,22 @@ private:
 };
 
 extern cRenderManager* gRenderManager;
+// Switches of the debug menu: no flat pictures, no lines, the part of the screen that every television
+// shows, the pictures of the bases, no waiting for the television's refresh, and one that nothing reads.
+extern bool gHideFlatPictures;
+extern bool gHideLines;
+extern bool gDrawXboxSafeZone;
+extern bool gDrawPiPWindows;
+extern bool gForceVSyncOff;
+extern bool gDrawDMABufferInfo;
+// When the loading screen of a game and the start-up picture went up, in timer ticks.
+extern int gLoadingScreenTime;
+extern int gBootScreenTime;
+// Where the light on the players comes from, the light that falls on them from the stadium around them, and
+// the picture of the stadium that shines on what is smooth.
+extern COORD3 LocalLightDirection;
+extern EAGL::Irradiance gStadiumIrradiance;
+extern EAGL::TAR SphereMap;
 // What a place in the big screen's texture is multiplied by. A shader can ask for it by this name.
 extern COORD4 JumbotronTextureScaleFactors;
 

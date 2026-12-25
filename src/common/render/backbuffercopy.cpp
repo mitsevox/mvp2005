@@ -1,6 +1,7 @@
 // backbuffercopy.cpp: a copy of the picture as it is, for effects that need what is behind them. Built
 // inside render_all.cpp; the file name is ours.
 #include "common/render/native_render_api.h"
+#include "realcore/realmem.h"
 
 int gIsBackBufferCopyActive = 0;
 EAGL::TAR* gBackBufferCopyTexture = 0;

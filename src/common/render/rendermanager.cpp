@@ -110,7 +110,6 @@ int gUnusedDMABufferWord = 0;
 // Whether the pictures were last told not to wait for the television's refresh.
 bool gIsVSyncOff = false;
 
-
 // The speech library's events, which a loaded file can also name.
 EAGLAnim::EventNameTable gEventNames;
 
@@ -1304,7 +1303,7 @@ void cRenderManager::DrawMovingLines()
     // How many points are in use, where the newest line's are, and whether there is no line yet.
     static int count = 0;
     static int newest = 0;
-    static int isFirst = 1;
+    static bool isFirst = true;
     // The red and green the lines are drawn in.
     static float red = 1.0f;
     static float green = 0.5f;
@@ -1319,7 +1318,7 @@ void cRenderManager::DrawMovingLines()
         points[0].y = 60.0f;
         points[1].x = 80.0f;
         points[1].y = 250.0f;
-        isFirst = 0;
+        isFirst = false;
     }
     if (newest == 0) {
         float shade = (rand() % 128) * (1.0f / 256.0f);

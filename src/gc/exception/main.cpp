@@ -134,19 +134,13 @@ extern char* lbl_8061B9B4;
 extern int lbl_8061B9A4;
 extern int gRandomSeed;
 extern int lbl_8061B990;
-extern int gBootScreenTime;
 extern int lbl_806221E0;
 extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
-extern cDebugLines* gDebugLines;
-extern cLevelOfDetail* gGameLevelOfDetail;
-extern cDebugText* gDebugTextList;
 extern cPad* lbl_8061B984;
 extern int lbl_8061B9B8;
 extern bool gReloadCurrentPlayOnRestart;
-extern int gIsStadiumLightValid;
 extern bool gOrbitCamera;
-extern const char* gFullScreenViewportName;
 extern cGameLoop* lbl_80624270;
 
 // The processor's clock, which is as good as random by the time a player has pressed a button.

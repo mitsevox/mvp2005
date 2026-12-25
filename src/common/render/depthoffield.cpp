@@ -1,5 +1,6 @@
 // depthoffield.cpp: the blur of what is not at the distance that the camera looks at. Built inside
 // render_all.cpp; the file name is ours.
+#include "common/render/native_render_api.h"
 #include "common/render/sharedrenderclient.h"
 #include "native_render_resources.h"
 

@@ -37,9 +37,9 @@ int gHeadTestBone = 0;
 // A line of the debug menu.
 bool gDrawSoftBatterShadow = true;
 
+// Lines of the debug menu: whether every player gets the thicker bones of one build, and which.
 bool gOverrideBoneScaling;
 int gBoneScalingIndex;
-
 
 // How the skeleton holds the bones that a player's build makes thicker before that.
 EAGL::Transform gSavedSkin[NUM_SCALED_BONES] __attribute__((aligned(32)));

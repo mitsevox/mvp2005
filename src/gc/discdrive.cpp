@@ -57,8 +57,6 @@ public:
     int mPictureSaved; // Set while the screen from before the message is kept.
 };
 
-extern cRenderManager* gRenderManager;
-
 // A message has room for this many characters with its end, which is what the longest one takes.
 enum { DRIVE_MESSAGE_LENGTH = 124 };
 

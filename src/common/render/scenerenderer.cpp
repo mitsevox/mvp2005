@@ -90,7 +90,6 @@ float gTextureLevelLimits[kModelLevelCount] = {
 bool gDrawSeats = true;
 int gDrawMoundShadow = 1;
 extern bool gDrawCameraMen;
-extern bool gDrawSoftBatterShadow;
 extern bool gUseCheapField;
 extern bool gUseSuperCheapField;
 extern int gShowParticles;
@@ -99,9 +98,6 @@ extern bool gOrbitCamera;
 extern int gFrameTicks;     // how many ticks of the clock this frame makes up for
 extern int gPlayerLODMax;
 extern int gModelsPrepared; // the models made ready so far
-extern bool gDrawPiPWindows;
-extern bool gDrawXboxSafeZone;
-extern EAGL::TAR SphereMap;
 
 // The shadow map belongs to the ballpark's assets.
 cStadiumShadow::cStadiumShadow(cTPScene* scene)

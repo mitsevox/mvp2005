@@ -13,19 +13,16 @@
 // Nothing uses it.
 int gUnusedDebugTextWord = 0;
 
-// The one list of lines drawn over the game, what is left out where the machine is slow, and the one list of
-// lines of text.
+// The start of the game makes all three.
 cDebugLines* gDebugLines;
 cLevelOfDetail* gGameLevelOfDetail;
 cDebugText* gDebugTextList;
 
-// The one list of lines drawn over the game.
 cDebugLines* GetDebugLines()
 {
     return gDebugLines;
 }
 
-// The one list of lines of text.
 cDebugText* GetDebugText()
 {
     return gDebugTextList;

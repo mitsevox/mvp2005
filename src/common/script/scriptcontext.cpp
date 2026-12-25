@@ -26,7 +26,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern const char* gFullScreenViewportName;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // The debug menu or the demo started the script.
 
 // Starts with nothing to play on the view.

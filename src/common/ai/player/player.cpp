@@ -774,9 +774,9 @@ void cPlayer::Init()
     mFlagB3C_5 = 0;
     mPowerHitterCheat = 0;
     mBigBatCheat = 0;
-    mFloatB40 = 0.0f;
-    mFloatB44 = 0.0f;
-    mIntB48 = 0;
+    mSwingX = 0.0f;
+    mSwingY = 0.0f;
+    mIsBunting = 0;
     mFixedBattingSignature = 0;
     mFixedPitchingSignature = 0;
     mUpdateHalf = 0;
@@ -1448,7 +1448,6 @@ COORD3 cPlayer::GetHeadingVector()
     COORD3 forward = HeadingToDirection(heading);
     return forward;
 }
-
 
 extern "C" {
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
@@ -2244,12 +2243,9 @@ void cPlayer::DrawDebugText()
     }
 }
 
-extern int gDrawMoundShadow;   // 1 when the game starts
 int gHideMoundShadow = 0;      // nothing sets it
 float gMoundShadowHeight = 1.0f; // how far above the mound its shadow is drawn
 extern cActorRenderClient* gMoundPart; // the part of the ballpark's model that is the mound
-extern COORD3 gShadowLightPosition;
-extern COORD3 LocalLightDirection;
 extern EAGL::Transform TextureProjectionMatrix;
 extern "C" {
 void GXInvalidateTexAll();

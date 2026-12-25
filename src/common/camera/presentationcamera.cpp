@@ -14,13 +14,12 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/screens/fefrightbar.h"
 #include "common/render/debugtext.h"
+#include "common/render/native_render_model.h"
 #include "common/script/scriptcommandcontext.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gc/exception/gameloop.h"
 #include <stdio.h>
 #include <string.h>
-
-extern const char* gFullScreenViewportName; // the name of the viewport that fills the screen
 
 int gUnk8061EDC0 = 0; // the debug menu clears it when it changes the camera; nothing reads it
 int gUnk8061EDC4 = 0; // nothing reads it
