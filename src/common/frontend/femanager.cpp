@@ -129,7 +129,7 @@ static const char* sPreviewControl = "PREVIEW";
 static int sLastAutoAdvance = 0;
 int gFEAutoAdvance = 0;
 // A switch of the programmers' menu that nothing else reads.
-int gFastOverlayTest = 0;
+bool gFastOverlayTest = false;
 // How many more frames are drawn, and whether every frame is; nothing sets the second.
 static int sFramesToDraw = 0;
 static int sAlwaysDraw = 0;

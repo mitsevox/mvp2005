@@ -31,6 +31,7 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/ingame/overlaymanager.h"
 #include "common/frontend/screens/feingamereplay.h"
+#include "common/frontend/screens/fequickmenu.h"
 #include "common/interface/animationpreview.h"
 #include "common/interface/pitchmeter.h"
 #include "common/interface/runnerinsets.h"
@@ -399,9 +400,6 @@ bool cFEIngameOverlay::ShowAttribute(int attribute, cFEShapeList* icon, float ra
     }
     return false;
 }
-
-// Defined in fequickmenu.cpp.
-extern int gUnk8061B3DC;
 
 // The side that the batter stands on when the screen was last laid out.
 int gBattingHudLeftHanded = 0;

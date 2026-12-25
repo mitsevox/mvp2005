@@ -134,7 +134,7 @@ private:
 };
 
 // The menus go on by themselves every four seconds, and questions answer themselves, for testing.
-// Nothing sets it.
+// The screen at 0x80441E98, which is not written yet, sets it.
 extern int gFEAutoAdvance;
 
 // Whether a list that is filled with the teams looks for the textures of its pictures: 0 for yes, 1

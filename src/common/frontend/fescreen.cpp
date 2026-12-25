@@ -16,9 +16,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The screen whose elements are being asked about the pointer.
-extern cFEElement* gAskedScreen;
-
 // Starts without elements and animations, as the screen that is seen.
 cFEScreen::cFEScreen(const char* name, bool visible, bool enabled, int x, int y, int width,
                      int height, int layer)

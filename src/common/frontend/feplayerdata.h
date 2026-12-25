@@ -24,7 +24,7 @@ enum {
 };
 
 // The side whose ratings a lineup or a pitcher menu showed last: 0 for the home team, 1 for the
-// visitors.
+// visitors, NO_TEAM_SIDE before the first.
 extern int gLineupSide;
 
 // What GetPersonAttribute can read about a person.

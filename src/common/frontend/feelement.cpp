@@ -6,8 +6,7 @@
 
 #include <string.h>
 
-// The screen whose elements are being asked about the pointer (fescreen.cpp), and 0 the rest of the
-// time.
+// See feelement.h.
 cFEElement* gAskedScreen = 0;
 
 // A new element belongs to no controller and is in none of the states but the two it is given.

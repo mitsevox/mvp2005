@@ -19,8 +19,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// Seven tables of ranges between 0 and 4, which nothing in the game reads. Each has five rows, and the
-// ranges rise from the first row to the last.
+// Seven tables of ranges between 0 and 4, which nothing in the game reads. Each has five rows, and
+// most of the ranges rise from the first row to the last.
 struct cUnkRange {
     int mLow;
     int mHigh;

@@ -180,4 +180,8 @@ public:
     cFEElement* mFirstChild;
 };
 
+// The screen whose elements are being asked about the pointer (fescreen.cpp), and 0 the rest of the
+// time.
+extern cFEElement* gAskedScreen;
+
 #endif

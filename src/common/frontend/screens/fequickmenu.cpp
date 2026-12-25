@@ -29,7 +29,7 @@ static cQuickDefensiveSubCommand sDefensiveSub;
 static cQuickDoubleSwitchCommand sDoubleSwitch;
 static cQuickArgueCommand sArgue;
 
-// Set to -1 in every frame in which the play can be stopped, and never read.
+// See fequickmenu.h.
 int gUnk8061B3DC = -1;
 
 // The pages are found when the layout is read.
