@@ -49,8 +49,6 @@ public:
     virtual void Draw(cSceneBase* scene) {}
 };
 
-extern cDebugText* lbl_8068F1FC;
-extern cDebugLines* lbl_8068F1F4;
 
 // Whether debug text is shown.
 extern bool gDrawDebugText;

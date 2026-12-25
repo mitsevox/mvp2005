@@ -35,8 +35,8 @@ void cBackend::Reset()
     mGame.Reset();
     mConditions->Reset();
     ClearPlay();
-    if (lbl_8061FEDC)
-        lbl_8061FEDC->GetClientPool()->ResetQueues();
+    if (gRenderManager)
+        gRenderManager->GetClientPool()->ResetQueues();
     mRandomSeed = 0;
 }
 

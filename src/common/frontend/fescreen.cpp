@@ -215,7 +215,7 @@ void cFEScreen::Init() {
 
 // Starts the "ENTER" animation. The bar at the bottom goes over the full width of a wide picture.
 void cFEScreen::OnEnter() {
-    if (lbl_8061FEDC->GetWideAspectMode()) {
+    if (gRenderManager->GetWideAspectMode()) {
         cFEElement* bar = Find("BOTBAR", true);
         if (bar)
             bar->mUnkBit8 = true;

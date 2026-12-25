@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 
-extern const char* lbl_80620150; // the name of the viewport that fills the screen
+extern const char* gFullScreenViewportName; // the name of the viewport that fills the screen
 
 int gUnk8061EDC0 = 0; // the debug menu clears it when it changes the camera; nothing reads it
 int gUnk8061EDC4 = 0; // nothing reads it
@@ -744,7 +744,7 @@ void cPresentationCamera::SetPictureInPicture(int visible, unsigned int mainView
         inset->mPlayback->StartScript(script, 0, 0, kNoArguments, 0);
         mView->SetViewport(mainViewport);
     } else {
-        mScene->GetLayer(cTPScene::kMainLayer)->SetViewport(lbl_80620150);
+        mScene->GetLayer(cTPScene::kMainLayer)->SetViewport(gFullScreenViewportName);
         mScene->GetLayer(cSceneBase::kJumboLayer)->mPlayback->StopAll();
     }
 }

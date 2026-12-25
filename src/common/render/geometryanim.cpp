@@ -11,9 +11,9 @@
 #include <string.h>
 
 // The name of the clients made here, "GeometryAnim".
-extern const char* lbl_80620138;
+const char* gGeometryAnimName = "GeometryAnim";
 // The words for eStadiumAnimEvent, in its order.
-extern const char* lbl_8061FF8C[];
+extern const char* gStadiumAnimEventWords[];
 
 extern "C" void v3add(int count, const COORD3* left, const COORD3* right, COORD3* result);
 extern "C" void v3scale(int count, const COORD3* source, float scale, COORD3* result);
@@ -21,7 +21,7 @@ extern "C" void v3scale(int count, const COORD3* source, float scale, COORD3* re
 // Nothing is started yet.
 cGeometryAnims::cGeometryAnims(cTPScene* scene) : cAnimClient(14, scene), mRecords(0), mNumRecords(0)
 {
-    SetName(lbl_80620138);
+    SetName(gGeometryAnimName);
 }
 
 // The records belong to the asset manager.
@@ -33,7 +33,7 @@ cGeometryAnims::~cGeometryAnims()
 static int FindGeometryAnimEvent(const char* name)
 {
     for (int i = 0; i <= saCUTOFF; ++i) {
-        if (strcmp(name, lbl_8061FF8C[i]) == 0)
+        if (strcmp(name, gStadiumAnimEventWords[i]) == 0)
             return i;
     }
     return -1;

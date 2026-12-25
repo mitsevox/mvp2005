@@ -60,7 +60,7 @@ extern bool gOverRideCameraSelection;
 extern int gCameraSelection;
 // Keeps the big screen from showing scripts when set.
 extern bool gDisableJumbotronContent;
-extern const char* lbl_80620150;
+extern const char* gFullScreenViewportName;
 // Whether the script demo runs.
 extern bool gScriptDemoLoopOn;
 // Whether how big the game's end is comes from the word after it.
@@ -552,9 +552,9 @@ void cScriptManager::StartJumbotronScripts()
     if (gDisableJumbotronContent)
         return;
     cPresentationView* view = mScene->GetLayer(cSceneBase::kJumboLayer);
-    view->SetViewport(lbl_80620150);
+    view->SetViewport(gFullScreenViewportName);
     view->mVisible = 1;
-    lbl_8061FEDC->Unk80316BC0(0);
+    gRenderManager->Unk80316BC0(0);
     ScriptDispatchRequest choice = PickReplay(4);
     if (choice.mReason != REPLAY_NONE) {
         cScriptRequestList list;

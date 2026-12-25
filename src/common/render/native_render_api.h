@@ -191,22 +191,6 @@ public:
     virtual void DrawText(float x, float y, const char* text, unsigned int colour) = 0;
 };
 
-// The render client pool keeps the menus' pictures until the frame is drawn. One is a rectangle that
-// can be turned, with a part of a texture and one colour or one for each corner; or four corners in
-// screen fractions with the texture's corners that belong there.
-extern "C" void fn_80318140(cRenderClientPool* pool, EAGL::TAR* image, const COORD4* area,
-                            unsigned char layer, const cFloatColor& color, int list, int unk,
-                            bool flag8, float x, float y, float width, float height, float angle,
-                            bool flag9, int unk2);
-extern "C" void fn_803181E4(cRenderClientPool* pool, EAGL::TAR* image, const COORD4* area,
-                            unsigned char layer, unsigned int color, int list, int unk, bool flag8,
-                            float x, float y, float width, float height, float angle, bool flag9,
-                            int unk2);
-
-// A line of 16-bit text in one of the asset manager's fonts.
-extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text, int font,
-                            unsigned int color, unsigned char layer, float x, float y);
-
 // In progress. Stores render dimensions, target resources and aspect controls.
 class cRenderManager : public cRenderManagerBase
 {
@@ -309,6 +293,7 @@ public:
     void UpdateViewVolume(float) { mViewVolume.Update(); }
     // The width of the picture for the screen, in pixels.
     int GetRenderWidth() const { return mRenderWidth; }
+    int GetRenderHeight() const { return mRenderHeight; }
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
     EAGL::Device* GetDevice() const { return mpTargets->mpDevice; }
@@ -327,14 +312,14 @@ public:
     void DrawStamp(EAGL::TAR* image, const COORD4* area, unsigned char layer, const cFloatColor& color,
                    float x, float y, float width, float height, float angle, bool flag8, bool flag9)
     {
-        fn_80318140(mClientPool, image, area, layer, color, 0, 0, flag8, x, y, width, height, angle,
-                    flag9, 0);
+        mClientPool->AddTexture(image, area, x, y, width, height, angle, layer, color, 0, 0,
+                                flag8, flag9, 0);
     }
     void DrawStamp(EAGL::TAR* image, const COORD4* area, unsigned char layer, unsigned int color,
                    float x, float y, float width, float height, float angle, bool flag8, bool flag9)
     {
-        fn_803181E4(mClientPool, image, area, layer, color, 0, 0, flag8, x, y, width, height, angle,
-                    flag9, 0);
+        mClientPool->AddTexture(image, area, x, y, width, height, angle, layer, color, 0, 0,
+                                flag8, flag9, 0);
     }
     void DrawStamp(EAGL::TAR* image, const COORD2* corners, const COORD2* textureCorners,
                    unsigned char layer, cFloatColor color, bool flag8 = false, bool flag9 = false)
@@ -345,21 +330,21 @@ public:
     void DrawStamp(EAGL::TAR* image, const COORD4* area, COORD2 position, COORD2 size,
                    unsigned int color, float angle, unsigned char layer, int list)
     {
-        fn_803181E4(mClientPool, image, area, layer, color, list, 0, false, position.x, position.y,
-                    size.x, size.y, angle, false, 0);
+        mClientPool->AddTexture(image, area, position.x, position.y, size.x, size.y, angle, layer,
+                                color, list, 0, false, false, 0);
     }
-    // The same with one of the pool's drawing options, which nobody has named yet.
+    // The same, made as large as the target before it is turned if scaleFirst is set.
     void DrawStamp(EAGL::TAR* image, const COORD4* area, float x, float y, float width, float height,
-                   const cFloatColor& color, float angle, int unk2)
+                   const cFloatColor& color, float angle, int scaleFirst)
     {
-        fn_80318140(mClientPool, image, area, 0, color, 0, 0, false, x, y, width, height, angle, false,
-                    unk2);
+        mClientPool->AddTexture(image, area, x, y, width, height, angle, 0, color, 0, 0, false,
+                                false, scaleFirst);
     }
     // Draw a line of text of the menus, at a position in fractions of the screen.
     void DrawText(const unsigned short* text, float x, float y, unsigned char layer,
                   unsigned int color, int font)
     {
-        fn_8031873C(mClientPool, text, font, color, layer, x, y);
+        mClientPool->AddText(text, font, color, x, y, layer);
     }
 
 private:
@@ -423,13 +408,13 @@ private:
     int mWideAspectOverride;
 };
 
-extern cRenderManager* lbl_8061FEDC;
+extern cRenderManager* gRenderManager;
 // What a place in the big screen's texture is multiplied by. A shader can ask for it by this name.
 extern COORD4 JumbotronTextureScaleFactors;
 
 inline cRenderManager* cRenderManager::Get()
 {
-    return lbl_8061FEDC;
+    return gRenderManager;
 }
 
 // The view port of the texture that is being drawn, or of the screen.

@@ -1643,7 +1643,7 @@ void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int 
         for (int i = 0; i < count; i++) {
             static const float lineHeight = 0.03f;
             COORD3 corner = screen;
-            cRenderManager* render = lbl_8061FEDC;
+            cRenderManager* render = gRenderManager;
             if (centred)
                 corner.x -= render->MeasureTextWidthFraction((unsigned char*)lines[i]) * 0.5f;
             PrintDebugText(corner.x, corner.y, lines[i]);
@@ -1799,7 +1799,7 @@ void cPlayer::Update()
                     if (area >= NUM_LIGHT_AREAS)
                         area = LIGHT_AREA_FIELD;
                     if (!mIsNearMound)
-                        lbl_8061FEDC->SetReferenceHeight(mPosition.y + 1.0f);
+                        gRenderManager->SetReferenceHeight(mPosition.y + 1.0f);
                     COORD4 colour = head->GetLight();
                     body->SetDiffuse(body->GetModel(), colour);
                     light->LightPlayer(body, head, area, isRight, view, track, 0, 0.0f);
@@ -2299,14 +2299,14 @@ void cPlayer::DrawMoundShadow()
     };
     if (!mScene->mStadium)
         return;
-    EAGL::TextureRenderContext* context = lbl_8061FEDC->GetTextureTarget(0).GetContext();
+    EAGL::TextureRenderContext* context = gRenderManager->GetTextureTarget(0).GetContext();
     context->SetZWritesEnable(false);
     GXInvalidateTexAll();
-    lbl_8061FEDC->GetTextureTarget(0).CaptureFramebuffer();
+    gRenderManager->GetTextureTarget(0).CaptureFramebuffer();
     const COORD3& position = GetPose()->GetPosition();
     COORD3 at = position;
     COORD3 up = { 0.0f, 1.0f, 0.0f };
-    EAGL::ViewPort* viewPort = lbl_8061FEDC->GetTextureTarget(0).GetViewPort();
+    EAGL::ViewPort* viewPort = gRenderManager->GetTextureTarget(0).GetViewPort();
     const float distance = 10000.0f;
     for (int i = 0; i < 1; i++) {
         COORD3 light = lights[i];
@@ -2342,7 +2342,7 @@ void cPlayer::DrawMoundShadow()
             colour.w = 1.0f;
             float alpha = saved.w;
             colour.z = colour.y = colour.x = (1.0f - alpha) / 6.0f;
-            cRenderManager* render = lbl_8061FEDC;
+            cRenderManager* render = gRenderManager;
             LocalLightDirection = light;
             SetShadowColour(colour);
             render->SetFog(0);
@@ -2361,24 +2361,24 @@ void cPlayer::DrawMoundShadow()
                 if (GetPrimState(it.mVariable, state))
                     state->SetDepthTestMethod(EAGL::DTM_LESS);
             }
-            lbl_8061FEDC->SetFog(1);
+            gRenderManager->SetFog(1);
             SetShadowColour(saved);
         }
 
         // The mound is drawn again, a little higher, with the texture over it.
         viewPort->EndView();
-        lbl_8061FEDC->GetTextureTarget(0).FinishFramebuffer();
+        gRenderManager->GetTextureTarget(0).FinishFramebuffer();
         context->SetZWritesEnable(true);
         EAGL::ViewPort* screen =
-            lbl_8061FEDC->GetDevice()->GetCurrentRenderContext()->GetCurrentViewPort();
+            gRenderManager->GetDevice()->GetCurrentRenderContext()->GetCurrentViewPort();
         screen->EndView();
         mScene->GetLayer(1)->SetUpPerspective();
         screen->BeginView();
         EAGL::Transform move;
         move.BuildTranslate(0.0f, gMoundShadowHeight, 0.0f);
-        lbl_8061FEDC->SetFog(0);
+        gRenderManager->SetFog(0);
         mound->mShown.mModel->Draw(move.m);
-        lbl_8061FEDC->SetFog(1);
+        gRenderManager->SetFog(1);
     }
 }
 

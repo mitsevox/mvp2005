@@ -276,8 +276,8 @@ extern const char* kSkillNames[4];
 extern const char* kTuningNames[89];
 
 extern int gUnk8061EDC0;
-extern bool lbl_8061FE90; // whether flat pictures are left out
-extern bool lbl_8061FE94; // whether lines are left out
+extern bool gHideFlatPictures; // whether flat pictures are left out
+extern bool gHideLines; // whether lines are left out
 
 // Starts the instant replay, or ends it.
 void ToggleRealReplay()
@@ -377,10 +377,10 @@ void SaveDebugCameraRight()
 void HideForDebugCamera()
 {
     gDrawDebugText = false;
-    lbl_8061FE94 = true;
+    gHideLines = true;
     gDrawPiPWindows = false;
     gDrawNet = false;
-    lbl_8061FE90 = true;
+    gHideFlatPictures = true;
     gAnimateTextures = false;
     gPBCursorsVisible = false;
     gDrawRain = false;
@@ -677,7 +677,7 @@ void SetActionStickOptions(bool on)
     gUpDownAngleToHit = 25.0f;
     gVelocityMPHToHit = 90.0f;
     gDrawDebugText = !on;
-    lbl_8061FE94 = on;
+    gHideLines = on;
     cGameSettings* settings = gFirstGameLoop->GetScene(0)->mBackend->mSettings;
     if (on == true)
         settings->mUnk128 = 1;
@@ -697,7 +697,7 @@ void ToggleStadiumViewer()
         DisableControllerRumble();
     }
     gDrawDebugText = !gStadiumViewer;
-    lbl_8061FE94 = gStadiumViewer;
+    gHideLines = gStadiumViewer;
     gDrawCameraMen = !gStadiumViewer;
     gDrawPlayers = !gStadiumViewer;
     gDrawPitchTypeSelection = !gStadiumViewer;
@@ -2151,19 +2151,19 @@ void cRenderPage::HandleButton(int button)
     gDrawSelectedFielderIndicator = mDrawSelectedFielderIndicator.GetValue();
     gDrawVariableStrikeZone = mDrawVariableStrikeZone.GetValue();
     gDisableJumbotronContent = mDisableJumbotronContent.GetValue();
-    lbl_8061FE94 = !mDrawDebugLines.GetValue();
-    lbl_8061FE90 = !mDraw2DObjects.GetValue();
+    gHideLines = !mDrawDebugLines.GetValue();
+    gHideFlatPictures = !mDraw2DObjects.GetValue();
     mDepthOfField.SetIsActive(mActivateDOF.GetValue());
     mDepthOfField.SetFocalLength(mDOFFocalLength.GetValue());
     mDepthOfField.SetAperture(mDOFAperture.GetValue());
     mDepthOfField.SetFocusDistance(mDOFFocusDistance.GetValue());
     mDepthOfField.SetBlurStrength(mDOFBlurStrength.GetValue());
     if (mForceDOF.GetValue()) {
-        lbl_8061FEDC->GetDepthOfField().Force(1, &mDepthOfField);
-        lbl_8061FEDC->GetDepthOfField().SetVisualize(mVisualizeDOF.GetValue());
+        gRenderManager->GetDepthOfField().Force(1, &mDepthOfField);
+        gRenderManager->GetDepthOfField().SetVisualize(mVisualizeDOF.GetValue());
     } else {
-        lbl_8061FEDC->GetDepthOfField().Force(0, 0);
-        lbl_8061FEDC->GetDepthOfField().SetVisualize(false);
+        gRenderManager->GetDepthOfField().Force(0, 0);
+        gRenderManager->GetDepthOfField().SetVisualize(false);
     }
     gPoseToGlobalFirst = mPoseToGlobalFirst.GetValue();
     gDrawSoftBatterShadow = mDrawSoftBatterShadow.GetValue();
@@ -2184,7 +2184,7 @@ void cRenderPage::HandleButton(int button)
 void cRenderPage::Enter()
 {
     cMenuPages::Enter();
-    mVisualizeDOF.SetValue(lbl_8061FEDC->GetDepthOfField().GetVisualize());
+    mVisualizeDOF.SetValue(gRenderManager->GetDepthOfField().GetVisualize());
     mDisableJumbotronContent.SetValue(gDisableJumbotronContent);
     mPoseToGlobalFirst.SetValue(gPoseToGlobalFirst);
     mDrawSoftBatterShadow.SetValue(gDrawSoftBatterShadow);
@@ -2482,9 +2482,9 @@ void PlayScript()
         playback = view->mPlayback;
     playback->StopAll();
     if (gUseJumbotron) {
-        view->SetViewport(lbl_80620150);
+        view->SetViewport(gFullScreenViewportName);
         view->mVisible = 1;
-        lbl_8061FEDC->Unk80316BC0(0);
+        gRenderManager->Unk80316BC0(0);
     }
     cScriptRequestList list;
     if (gUseAutoReplayTransitions)

@@ -25,6 +25,16 @@ enum { NUM_FLAG_LIGHTS = 3 };
 
 // The lights on the flags, for their shader.
 struct cFlagLightBlock {
+    // Leaves out the alpha of the colours.
+    cFlagLightBlock()
+    {
+        int i;
+        for (i = 0; i < NUM_FLAG_LIGHTS; ++i) {
+            mDirections[i].x = mDirections[i].y = mDirections[i].z = mDirections[i].w = 0.0f;
+            mColours[i].x = mColours[i].y = mColours[i].z = 0.0f;
+        }
+        mColours[i].x = mColours[i].y = mColours[i].z = 0.0f;
+    }
     void SetLight(int light, const COORD4& direction, const COORD4& colour)
     {
         mDirections[light] = direction;
@@ -40,15 +50,14 @@ struct cFlagLightBlock {
     }
     void SetAmbient(const EAGL::FloatColour& colour)
     {
-        mAmbient.x = colour.r;
-        mAmbient.y = colour.g;
-        mAmbient.z = colour.b;
-        mAmbient.w = colour.a;
+        mColours[NUM_FLAG_LIGHTS].x = colour.r;
+        mColours[NUM_FLAG_LIGHTS].y = colour.g;
+        mColours[NUM_FLAG_LIGHTS].z = colour.b;
+        mColours[NUM_FLAG_LIGHTS].w = colour.a;
     }
 
-    COORD4 mDirections[NUM_FLAG_LIGHTS]; // 0x00
-    COORD4 mColours[NUM_FLAG_LIGHTS];    // 0x30
-    COORD4 mAmbient;                     // 0x60 the light from everywhere
+    COORD4 mDirections[NUM_FLAG_LIGHTS];  // 0x00
+    COORD4 mColours[NUM_FLAG_LIGHTS + 1]; // 0x30 the last is the light from everywhere
 };
 extern cFlagLightBlock FlagLightBlock;
 

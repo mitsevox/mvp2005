@@ -6,16 +6,16 @@
 #include "eagl/viewport.h"
 #include "common/render/native_render_api.h"
 
+cSharedRenderClient* gSharedRenderClient = 0;
 // The render method's first input. It is not used.
-extern int lbl_8061FF78[4];
+int gSharedClientParameters[4] = {0, 0, 0, 0};
 // Whether the debug menu stops these quads from being drawn.
-extern bool lbl_8061FE90;
-
+extern bool gHideFlatPictures;
 
 // Makes room for this many quads.
 cSharedRenderClient::cSharedRenderClient(int capacity) : cAnimClient(19, 0)
 {
-    lbl_8061FF74 = this;
+    gSharedRenderClient = this;
     mGroup = 0;
     mCapacity = capacity;
     mQuads = new ((cMemHeap*)0) cRenderQuad[capacity];
@@ -38,7 +38,7 @@ cSharedRenderClient::~cSharedRenderClient()
     delete[] mCoordinates;
     delete[] mTextureCoordinates;
     delete[] mColours;
-    lbl_8061FF74 = 0;
+    gSharedRenderClient = 0;
 }
 
 // The last quad takes the place of each one that is removed.
@@ -54,6 +54,23 @@ void cSharedRenderClient::RemoveGroup(int group)
     }
 }
 
+// Allocates the shared client on first use.
+extern "C" void EnsureSharedRenderClient()
+{
+    if (!gSharedRenderClient) {
+        gSharedRenderClient = new ((cMemHeap*)0) cSharedRenderClient(93);
+    }
+}
+
+// Destroys the shared client and clears its published slot.
+extern "C" void ReleaseSharedRenderClient()
+{
+    if (gSharedRenderClient) {
+        delete gSharedRenderClient;
+        gSharedRenderClient = 0;
+    }
+}
+
 // The draw array keeps where each input is. Only the texture changes from one batch to the next. It is
 // told that there are 1200 vertices, which is more than the lists have: the game's one client has 93
 // quads, so 558. A batch never draws more than there are.
@@ -62,7 +79,7 @@ void cSharedRenderClient::SetUp()
     mDrawArray.SetGeoPrim(&mGeoPrim);
     mDrawArray.Lock();
     mDrawArray.SetParamName("Parameters");
-    mDrawArray.SetVar("Parameters", lbl_8061FF78, sizeof(int), 1);
+    mDrawArray.SetVar("Parameters", gSharedClientParameters, sizeof(int), 1);
     mDrawArray.SetVar("Coordinates", mCoordinates, sizeof(COORD3), 1200);
     mDrawArray.SetVar("UV", mTextureCoordinates, sizeof(COORD2), 1200);
     mDrawArray.SetVar("Colours", mColours, sizeof(EAGL::Colour), 1200);
@@ -115,7 +132,7 @@ void cSharedRenderClient::AddQuad(EAGL::TAR* texture, COORD4 textureArea, COORD3
 // is removed afterwards.
 void cSharedRenderClient::Draw(void* scene)
 {
-    if (lbl_8061FE90) {
+    if (gHideFlatPictures) {
         mNumQuads = 0;
         return;
     }
@@ -127,7 +144,7 @@ void cSharedRenderClient::Draw(void* scene)
         last = GROUPS_PER_SCENE * 2 - 1;
         remove = GROUPS_PER_SCENE;
     }
-    cRenderManager* renderManager = lbl_8061FEDC;
+    cRenderManager* renderManager = gRenderManager;
     renderManager->DisableDepthWrites();
     int left = mNumQuads;
     cRenderQuad* quad = mQuads;
@@ -149,7 +166,7 @@ void cSharedRenderClient::Draw(void* scene)
             texture = quad->mTexture;
     }
     renderManager->EnableDepthWrites();
-    lbl_8061FF74->RemoveGroup(remove);
+    gSharedRenderClient->RemoveGroup(remove);
 }
 
 // The triangles are a, b, d and a, d, c.

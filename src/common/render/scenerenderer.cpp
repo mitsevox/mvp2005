@@ -39,49 +39,66 @@ struct SlotLevel {
     int mLevel;
 };
 
-// How many kinds gDrawnAnimKinds has.
+// Lines of the debug menu.
+bool gShowGPUTimer = false;
+bool gDrawFlashes = false;
+bool gDrawFrameRateGraph = false;
+float gFlashIntensity = 0.0f;
+
+int gDrawReflections = 1;
+
 const int gDrawnAnimKindCount = 18;
+int gDrawnAnimKinds[gDrawnAnimKindCount] = {13, 16, 15, 14, 1, 5, 2, 3, 6, 7, 9, 18, 19, 8, 17, 10, 11, 12};
 
 // The kinds of object that the pictures of the bases show, and the kind that the players are.
 enum { kPiPAnimKindCount = 2, kPlayerAnimKindCount = 1 };
-extern int gPiPAnimKinds[kPiPAnimKindCount];
-extern int gPlayerAnimKinds[kPlayerAnimKindCount];
+int gPiPAnimKinds[kPiPAnimKindCount] = {15, 3};
+int gPlayerAnimKinds[kPlayerAnimKindCount] = {3};
 
-extern bool gDrawPRSUmpires; // lets ListShowdownPlayers draw the umpires in its table
-extern bool gBallJustHit;    // the players are listed by the hit's table
-extern bool gLivePlayShown;  // nothing reads it
+bool gDrawPRSUmpires = false; // lets ListShowdownPlayers draw the umpires in its table
+bool gBallJustHit = false;    // the players are listed by the hit's table
+bool gLivePlayShown = false;  // nothing reads it
+bool gFarPlayersTakeTurns = false;
 
-// Up to which measure of distance a player has each level, on the screen and in a texture.
-extern float gLevelLimits[kModelLevelCount];
-extern float gTextureLevelLimits[kModelLevelCount];
+// Up to which measure of distance a player has each level on the screen.
+float gLevelLimits[kModelLevelCount] = {
+    48.0f * 48.0f, 96.0f * 96.0f, 192.0f * 192.0f, 60000.0f * 60000.0f
+};
 // How long after the hit the players are not measured, in seconds, by how many pictures of the
 // bases are open.
-extern float gJustHitTimes[4];
+float gJustHitTimes[4] = {0.3f, 0.4f, 0.5f, 0.7f};
 
 // Which level each of these players has, in each kind of picture. The others are not drawn or are
 // on the least detailed level.
 enum { kSlotLevelCount = 4 };
-extern SlotLevel gDuelLevels[kSlotLevelCount];
-extern SlotLevel gPitcherShowdownLevels[3];
-extern SlotLevel gBattingViewLevels[3];
-extern SlotLevel gJustHitLevels[3];
-extern SlotLevel gPitcherViewLevels[kSlotLevelCount];
+SlotLevel gDuelLevels[kSlotLevelCount] = {
+    {kSlotCatcher, 2}, {kSlotBatter, 0}, {kSlotPitcher, 0}, {kSlotUmpire, 2}
+};
+SlotLevel gPitcherShowdownLevels[3] = {{kSlotCatcher, 3}, {kSlotBatter, 0}, {kSlotPitcher, 0}};
+SlotLevel gBattingViewLevels[3] = {{kSlotCatcher, 0}, {kSlotBatter, 0}, {kSlotPitcher, 0}};
+SlotLevel gJustHitLevels[3] = {{kSlotCatcher, 0}, {kSlotBatter, 0}, {kSlotPitcher, 0}};
+SlotLevel gPitcherViewLevels[kSlotLevelCount] = {
+    {kSlotCatcher, 2}, {kSlotBatter, 0}, {kSlotPitcher, 0}, {kSlotUmpire, 0}
+};
+
+// Up to which measure of distance a player has each level in a texture.
+float gTextureLevelLimits[kModelLevelCount] = {
+    12.0f * 12.0f, 24.0f * 24.0f, 48.0f * 48.0f, 192.0f * 192.0f
+};
 
 // Switches of the debug menu, and of how much of the ballpark is drawn.
+bool gDrawSeats = true;
+int gDrawMoundShadow = 1;
 extern bool gDrawCameraMen;
 extern bool gDrawSoftBatterShadow;
 extern bool gUseCheapField;
 extern bool gUseSuperCheapField;
-extern bool gDrawSeats;
 extern int gShowParticles;
-extern int gDrawMoundShadow;
 
 extern bool gOrbitCamera;
 extern int gFrameTicks;     // how many ticks of the clock this frame makes up for
 extern int gPlayerLODMax;
 extern int gModelsPrepared; // the models made ready so far
-extern bool gShowGPUTimer;
-extern bool gDrawFrameRateGraph;
 extern bool gDrawPiPWindows;
 extern bool gDrawXboxSafeZone;
 extern EAGL::TAR SphereMap;
@@ -787,7 +804,7 @@ void cSceneRenderer::LimitLevels(int* count, LevelChoice* choices, FarPlayer* fa
 // aside for it.
 void cSceneRenderer::DrawScene(cTPScene* scene)
 {
-    cPresentationView* screen = lbl_8061FEDC->GetDefaultView();
+    cPresentationView* screen = gRenderManager->GetDefaultView();
     screen->mViewPort->EndView();
     cPresentationView* view = scene->GetLayer(cSceneBase::kMainLayer);
     int slot = FindAnimOwnerSlot(scene);
@@ -837,7 +854,7 @@ void cSceneRenderer::DrawLayer(float* unused, int slot, int track, bool isPiP)
         forward.y = 0.0f;
         float cosine = DotProduct(Normalize(direction), Normalize(forward));
         if (cosine > 0.70710677f) {
-            lbl_8061FEDC->Unk80316BC0(1);
+            gRenderManager->Unk80316BC0(1);
             return;
         }
     }
@@ -862,19 +879,19 @@ void cSceneRenderer::DrawLayer(float* unused, int slot, int track, bool isPiP)
         view->SetUpOrthographic();
         view->mViewPort->BeginView();
         view->Clear();
-        lbl_8061FEDC->DrawPiPFrame(width, view->GetNearPlane(), view->GetFarPlane());
+        gRenderManager->DrawPiPFrame(width, view->GetNearPlane(), view->GetFarPlane());
         view->mViewPort->EndView();
     }
     if (kind != cPresentationView::kScreenView)
-        lbl_8061FEDC->BeginPicture(kind);
+        gRenderManager->BeginPicture(kind);
     view->SetUpPerspective();
     view->mViewPort->BeginView();
     if (!isPiP) {
         if (!view->HasFog())
-            lbl_8061FEDC->SetFog(0);
+            gRenderManager->SetFog(0);
         view->Clear();
         view->UseCamera();
-        lbl_8061FEDC->UpdateViewVolume(1.0f);
+        gRenderManager->UpdateViewVolume(1.0f);
     } else {
         view->UseCamera();
     }
@@ -922,15 +939,15 @@ void cSceneRenderer::DrawLayer(float* unused, int slot, int track, bool isPiP)
     }
     if (!isPiP) {
         GetDebugLines()->Draw(scene);
-        if (track == cSceneBase::kMainLayer && lbl_8061FF74) {
-            lbl_8061FEDC->SetFog(0);
-            lbl_8061FF74->Draw(scene);
-            lbl_8061FEDC->SetFog(1);
+        if (track == cSceneBase::kMainLayer && gSharedRenderClient) {
+            gRenderManager->SetFog(0);
+            gSharedRenderClient->Draw(scene);
+            gRenderManager->SetFog(1);
         }
     }
     view->mViewPort->EndView();
     if (kind != cPresentationView::kScreenView)
-        lbl_8061FEDC->EndPicture(kind);
+        gRenderManager->EndPicture(kind);
 }
 
 // Chooses the models, then draws in this order: the reflections, the scenes' full layers, the
@@ -951,7 +968,7 @@ void cSceneRenderer::Draw(int prepareModels)
                 scene->UpdateSphereMap(cSceneBase::kMainLayer);
         }
     }
-    cRenderManager* manager = lbl_8061FEDC;
+    cRenderManager* manager = gRenderManager;
     cPresentationView* screen = manager->GetDefaultView();
     manager->BeginPicture(cPresentationView::kScreenView);
     manager->mLoadingBar = 0;

@@ -1,6 +1,7 @@
 // debugtext.cpp: the text a programmer can put on the screen while the game runs (debugtext.h).
 // Built inside render_all.cpp; the file name is ours.
 #include "common/render/debugtext.h"
+#include "common/render/beastscalability.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/render/native_render_api.h"
 #include <stdarg.h>
@@ -9,16 +10,25 @@
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
+// Nothing uses it.
+int gUnusedDebugTextWord = 0;
+
+// The one list of lines drawn over the game, what is left out where the machine is slow, and the one list of
+// lines of text.
+cDebugLines* gDebugLines;
+cLevelOfDetail* gGameLevelOfDetail;
+cDebugText* gDebugTextList;
+
 // The one list of lines drawn over the game.
 cDebugLines* GetDebugLines()
 {
-    return lbl_8068F1F4;
+    return gDebugLines;
 }
 
 // The one list of lines of text.
 cDebugText* GetDebugText()
 {
-    return lbl_8068F1FC;
+    return gDebugTextList;
 }
 
 // Adds a line if there is room. A line longer than 50 characters is cut.
@@ -66,7 +76,7 @@ void ShowDebugText(float seconds, float x, float y, const char* format, ...)
 void cDebugText::Update()
 {
     if (gDrawDebugText) {
-        cRenderManager* renderManager = lbl_8061FEDC;
+        cRenderManager* renderManager = gRenderManager;
         if (gDisplaySwingCalcs)
             renderManager->DrawSwingNumbersBox();
         renderManager->DisableDepthWrites();
@@ -86,7 +96,7 @@ void DrawDebugText(float x, float y, const char* format, ...)
         va_start(args, format);
         vsprintf(text, format, args);
         va_end(args);
-        cRenderManager* renderManager = lbl_8061FEDC;
+        cRenderManager* renderManager = gRenderManager;
         renderManager->DisableDepthWrites();
         renderManager->DrawText(x, y, text, 1, cAssetManager::kReservedFont);
         renderManager->EnableDepthWrites();

@@ -57,7 +57,7 @@ public:
     int mPictureSaved; // Set while the screen from before the message is kept.
 };
 
-extern cRenderManager* lbl_8061FEDC;
+extern cRenderManager* gRenderManager;
 
 // A message has room for this many characters with its end, which is what the longest one takes.
 enum { DRIVE_MESSAGE_LENGTH = 124 };
@@ -288,7 +288,7 @@ cPlatformDriveState::~cPlatformDriveState()
 void cPlatformDriveState::SavePicture()
 {
     if (!mPictureSaved && !EAGL::RenderContextExtension::GetScreenClearOptimization()) {
-        lbl_8061FEDC->SavePicture();
+        gRenderManager->SavePicture();
         mPictureSaved = 1;
     }
 }
@@ -296,22 +296,22 @@ void cPlatformDriveState::SavePicture()
 // Asks for patience once the disc is back, over the kept picture.
 void cPlatformDriveState::DrawLoadingMessage()
 {
-    lbl_8061FEDC->ShowMessage(gLoadingMessage, 0);
-    lbl_8061FEDC->DrawSavedPicture();
+    gRenderManager->ShowMessage(gLoadingMessage, 0);
+    gRenderManager->DrawSavedPicture();
 }
 
 // Lets go of the kept picture.
 void cPlatformDriveState::ReleasePicture()
 {
     mPictureSaved = 0;
-    lbl_8061FEDC->ReleaseSavedPicture();
+    gRenderManager->ReleaseSavedPicture();
 }
 
 // Tells the player what is wrong with the disc.
 void cPlatformDriveState::DrawDiscMessage(int driveStatus)
 {
     SavePicture();
-    lbl_8061FEDC->ShowMessage(gDriveMessages[DVDValidErrorState(driveStatus)], 1);
+    gRenderManager->ShowMessage(gDriveMessages[DVDValidErrorState(driveStatus)], 1);
 }
 
 // Restores the active holder's normal state and clears the last reported status.

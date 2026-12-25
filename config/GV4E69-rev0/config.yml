@@ -231,11 +231,11 @@ add_relocations:
 - source: .text:0x80598258
   type: ha
   target: lbl_806010F0
-# cFEShape::Draw loads the high half of the renderer's pointer at lbl_8061FEDC in two branches that
+# cFEShape::Draw loads the high half of the renderer's pointer at gRenderManager in two branches that
 # share one load of the low half; dtk follows only the second.
 - source: .text:0x800D2064
   type: ha
-  target: lbl_8061FEDC
+  target: gRenderManager
 # The full game's sound listener converts the clock to seconds in branches that share one load of the
 # 1/60; dtk follows only the last branch.
 - source: .text:0x80026C18

@@ -387,7 +387,7 @@ void cSetDepthOfField::Begin(cScriptCommandContext* context, int, float, float, 
     cPresentationView* view = context->mPresentationView;
     if (view == context->mScene->GetLayer(cSceneBase::kMainLayer)) {
         const cDepthOfFieldParameters* from = cDepthOfFieldParameters::Find(mDepthOfFieldParamName);
-        lbl_8061FEDC->GetDepthOfField().SetFrom(from);
+        gRenderManager->GetDepthOfField().SetFrom(from);
     }
 }
 
@@ -696,7 +696,7 @@ void cBlendDepthOfField::Begin(cScriptCommandContext* context, int, float, float
     cPresentationView* view = context->mPresentationView;
     if (view == context->mScene->GetLayer(cSceneBase::kMainLayer)) {
         const cDepthOfFieldParameters* from = cDepthOfFieldParameters::Find(mStart);
-        cDepthOfField& depthOfField = lbl_8061FEDC->GetDepthOfField();
+        cDepthOfField& depthOfField = gRenderManager->GetDepthOfField();
         depthOfField.SetFrom(from);
         depthOfField.SetTo(cDepthOfFieldParameters::Find(mEnd));
         depthOfField.SetBlend(0.0f);
@@ -715,7 +715,7 @@ int cBlendDepthOfField::Update(cScriptCommandContext*, int, float start, float d
     } else {
         blend = elapsed;
     }
-    lbl_8061FEDC->GetDepthOfField().SetBlend(blend);
+    gRenderManager->GetDepthOfField().SetBlend(blend);
     return time >= start + duration;
 }
 

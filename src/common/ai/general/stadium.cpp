@@ -517,9 +517,9 @@ void cStadium::DrawNet()
             mNetGroup->mIsVisible = 0;
     }
     if (net && gDrawNetPart) {
-        lbl_8061FEDC->DisableDepthWrites();
+        gRenderManager->DisableDepthWrites();
         net->Draw();
-        lbl_8061FEDC->EnableDepthWrites();
+        gRenderManager->EnableDepthWrites();
     }
 }
 
@@ -548,14 +548,14 @@ void cStadium::Update()
     if (!lowDetail) {
         cActorRenderClient* sky = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_SKY);
         if (sky && gDrawSky) {
-            lbl_8061FEDC->SetFog(0);
+            gRenderManager->SetFog(0);
             EAGL::Transform place;
             COORD3 position = camera->GetPosition();
             place.BuildTranslate(position.x, 0.0f, position.z);
-            lbl_8061FEDC->DisableDepthWrites();
+            gRenderManager->DisableDepthWrites();
             sky->Draw(place.m, 0);
-            lbl_8061FEDC->SetFog(1);
-            lbl_8061FEDC->EnableDepthWrites();
+            gRenderManager->SetFog(1);
+            gRenderManager->EnableDepthWrites();
         }
     }
     if (store->mIsOwnerBallpark) {
@@ -650,13 +650,13 @@ void cStadium::Update()
         EAGL::Transform facing;
         GetScene()->mDrawnLayer->mCameraView->CopyFacingTransform(&facing);
         cActorModelPart* alphaBlend = mModel.FindPart(STADIUM_PART_ALPHA_BLEND);
-        lbl_8061FEDC->DisableDepthWrites();
+        gRenderManager->DisableDepthWrites();
         alphaBlend->Draw();
-        lbl_8061FEDC->EnableDepthWrites();
+        gRenderManager->EnableDepthWrites();
         cActorModelPart* colourAdd = mModel.FindPart(STADIUM_PART_COLOUR_ADD);
-        lbl_8061FEDC->DisableDepthWrites();
+        gRenderManager->DisableDepthWrites();
         colourAdd->Draw();
-        lbl_8061FEDC->EnableDepthWrites();
+        gRenderManager->EnableDepthWrites();
         cFilmGrain* grain = lbl_8061E978->GetFilmGrain();
         if (grain->IsOn() && game->mBackend->GetSettings()->mUnk150 == 1)
             grain->Draw();
@@ -788,7 +788,7 @@ bool cStadium::CullSection(RenderModelGroupSlots* groups, int section)
     if (groups->HasGroup(section)) {
         COORD3 min, max;
         groups->GetBounds(section, min, max);
-        if (!lbl_8061FEDC->GetViewVolume()->IsBoxVisible(min, max)) {
+        if (!gRenderManager->GetViewVolume()->IsBoxVisible(min, max)) {
             groups->Disable(section);
             isVisible = false;
         }
