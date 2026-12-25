@@ -39,6 +39,7 @@ enum eControl {
     CONTROL_CROSS_X = 61, // to the sides
     CONTROL_DEBUG_CAMERA_MOVE = 65,
     CONTROL_DEBUG_CAMERA_TURN = 66,
+    CONTROL_KEEP_ARGUING = 93, // pressed again and again while a manager argues
     CONTROL_PREVIEW_UNUSED = 94, // up to 102 the page that previews an animation; it drops this one
     CONTROL_PREVIEW_HEADING = 95,
     CONTROL_PREVIEW_PITCH = 96,
@@ -58,6 +59,7 @@ enum eControl {
     CONTROL_PAST_PITCHES_NEXT = 115,
     CONTROL_PITCH_AIM = 116,
     CONTROL_DEFENSIVE_COVERAGE = 117,
+    CONTROL_QUICK_MENU = 119,
     CONTROL_PICK_PITCH_1 = 162,
     CONTROL_PICK_PITCH_2 = 163,
     CONTROL_PICK_PITCH_3 = 164,

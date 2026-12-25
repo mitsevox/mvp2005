@@ -88,7 +88,6 @@ declared	cFECreateaplayer::Unk240	src/common/frontend/screens/fecreateaplayer.h
 declared	cFEDepthchart::Unk248	src/common/frontend/screens/fedepthchart.h
 declared	cFEFRetirement::Unk240	src/common/frontend/screens/fefretirement.h
 declared	cFEFRightBar::SetUnk144	src/common/frontend/screens/fefrightbar.h
-declared	cFEIngameOverlay::Unk2A0	src/common/frontend/screens/feingameoverlay.h
 declared	cFEItemList::SetUnk20	src/common/frontend/feitemlist.h
 declared	cFELayout::Unk210	src/common/frontend/felayout.h
 declared	cFELeaders::Unk240	src/common/frontend/screens/feleaders.h
@@ -146,9 +145,6 @@ declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::GetUnk94	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
-declared	cRecordCallbackDriver::GetUnk118	src/unk/unk_8016FF40.h
-declared	cRecordCallbackDriver::SetUnk48	src/unk/unk_8016FF40.h
-declared	cRecordCallbackDriver::SetUnk4C	src/unk/unk_8016FF40.h
 declared	cRenderClientPool::ClientSlot5	src/common/render/native_render_model.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
@@ -156,8 +152,6 @@ declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
 declared	cScenePair::PairSlot17	src/common/ai/scenes/scenepair.h
 declared	cScenePair::PairSlot18	src/common/ai/scenes/scenepair.h
 declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
-declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
-declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
 declared	cThrowMeterTunables::GetUnkD610	src/common/ai/player/player.h
 symbol	Slot11__11cSampledPad	0x8000C214
@@ -336,6 +330,8 @@ symbol	Unk0B8__9cFEScreeni	0x800ED144
 symbol	Unk030__13cFEHelpLayoutiPM9cFEScreenFP9cFEScreeni_b	0x800ED590
 symbol	Unk238__17cFEIngameBoxScore	0x800ED930
 symbol	Unk240__17cFEIngameBoxScore	0x800ED9BC
+symbol	Unk248__16cFEIngameOverlayP10cFEElement	0x800FC084
+symbol	Unk2A0__16cFEIngameOverlay	0x800FD4F8
 symbol	Unk238__15cFEIngameReplay	0x80107DB0
 symbol	Unk248__15cFEIngameReplayP10cFEElement	0x80107DD0
 symbol	Unk240__15cFEIngameRoster	0x8010DD24
@@ -383,6 +379,7 @@ symbol	Unk1F0__9cFELayouti	0x801455C8
 symbol	Unk1F8__9cFELayouti	0x80145618
 symbol	Unk200__9cFELayouti	0x80145668
 symbol	Unk208__9cFELayouti	0x801456B8
+symbol	Unk2E0__16cFEIngameOverlay	0x80145B9C
 symbol	Unk030__16cFECreditsRecord	0x80145C20
 symbol	Unk030__12cFEGridGroup	0x8014628C
 symbol	Unk0A8__7cFERectf	0x80146404
@@ -421,8 +418,6 @@ symbol	Slot8__23cScriptStopSavingReplay	0x8016F618
 symbol	Slot8__23cScriptCrowdCameraFlash	0x8016F668
 symbol	Slot8__13cSpawnProcess	0x8016FAB8
 symbol	Slot48__22cCardRecordSessionBase	0x80170B3C
-symbol	Unk801722D0__21cRecordCallbackDriver	0x801722D0
-symbol	Slot20__22cCardRecordSessionBase	0x801757C8
 symbol	Slot8__13cEmotionMixer	0x8017F424
 symbol	ClientSlot5__8cStadium	0x8018255C
 symbol	ClientSlot5__18cStadiumScoreboard	0x801868D4
@@ -479,7 +474,6 @@ symbol	Unk801F7EA4__11cLivePlayAI	0x801F7EA4
 symbol	Unk801F7F60__25FieldingAssignmentOptionsii	0x801F7F60
 symbol	Unk801FB084__25FieldingAssignmentOptions	0x801FB084
 symbol	Unk80205684__13cLivePlayData	0x80205684
-symbol	Unk8020D028__16FielderSlotRulesP7cPlayerG6COORD3T2	0x8020D028
 symbol	GetUnk1C__14cOutCandidates	0x80211E08
 symbol	Unk802138AC__11cLivePlayAIfii	0x802138AC
 symbol	Unk802142C8__11cLivePlayAIi	0x802142C8
@@ -488,9 +482,6 @@ symbol	Unk80216014__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216014
 symbol	Unk80216134__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216134
 symbol	Unk8021638C__11cLivePlayAIP7cPlayeriii	0x8021638C
 symbol	Unk8021646C__11cLivePlayAIP7cPlayeriii	0x8021646C
-symbol	Unk8021A4A0__11cLivePlayAIi	0x8021A4A0
-symbol	Unk80229E50__11cLivePlayAIiiii	0x80229E50
-symbol	Unk80229EF8__11cLivePlayAIiiii	0x80229EF8
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
 symbol	Unk80232084__15cPitcherAIState	0x80232084
@@ -532,7 +523,6 @@ symbol	Unk8024A674__7cPlayerP7cPlayer	0x8024A674
 symbol	Unk8024C0D0__7cPlayer	0x8024C0D0
 symbol	Unk8024D178__7cPlayerP7cPlayer	0x8024D178
 symbol	Unk8024D1A4__7cPlayerRC6COORD3	0x8024D1A4
-symbol	Unk8024E468__7cPlayer	0x8024E468
 symbol	Unk8024F59C__Fi	0x8024F59C
 symbol	Unk8024F5CC__Fi	0x8024F5CC
 symbol	Unk8024F810__12cRunnerWatchiiii	0x8024F810
@@ -946,6 +936,7 @@ symbol	sPlayerUnk1698	0x805C1698
 symbol	sPlayerUnk1794	0x805C1794
 symbol	kUnk805E50CC	0x805E50CC
 symbol	gUnk8060F700	0x8060F700
+symbol	sUnk8061B3DC	0x8061B3DC
 symbol	gBigSizeUnk3	0x8061B944
 symbol	gUnk8061CBCC	0x8061CBCC
 symbol	gUnk8061CBD4	0x8061CBD4
@@ -965,7 +956,6 @@ symbol	gUnk8061D4B0	0x8061D4B0
 symbol	gUnk8061D4DC	0x8061D4DC
 symbol	gUnk8061D51C	0x8061D51C
 symbol	_21cPlayerFieldingTuning.sUnkD564	0x8061D564
-symbol	_21cPlayerFieldingTuning.sUnkD568	0x8061D568
 symbol	_21cPlayerFieldingTuning.sUnkD570	0x8061D570
 symbol	_21cPlayerFieldingTuning.sUnkD578	0x8061D578
 symbol	_21cPlayerFieldingTuning.sUnkD57C	0x8061D57C
@@ -1029,10 +1019,8 @@ symbol	gUnk806EF9B0	0x806EF9B0
 unit	unk/unk_800034A0.cpp	0x800034A0
 unit	unk/unk_8000C840.cpp	0x8000C840
 unit	unk/unk_8006902C.cpp	0x8006902C
-unit	unk/unk_8016FF40.cpp	0x8016FF40
 unit	unk/unk_80175810.cpp	0x80175810
 unit	unk/unk_80323B3C.cpp	0x80323B3C
-unit	unk/unk_803249D4.cpp	0x803249D4
 unit	gamelib/corelib/Unk80377048.cpp	0x80377048
 unit	gamelib/animlib/Unk8037B3AC.cpp	0x8037B3AC
 unit	rcmp/Unk8038E748.cpp	0x8038E748

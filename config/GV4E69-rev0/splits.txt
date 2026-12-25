@@ -98,12 +98,12 @@ gc/exception/exception_all.cpp:
 common/script/script_all.cpp:
 	.text       start:0x80150E1C end:0x8016FF40
 	.rodata     start:0x805C5FC0 end:0x805CAE00
-	.bss        start:0x8068B708 end:0x8068BBE4
+	.bss        start:0x8068B708 end:0x8068B87C
 
-unk/unk_8016FF40.cpp:
+common/memorycard/memorycard_all.cpp:
 	.text       start:0x8016FF40 end:0x80175810
 	.rodata     start:0x805CAE00 end:0x805CB458
-	.bss        start:0x8068BBE4 end:0x8068BC98
+	.bss        start:0x8068B87C end:0x8068BC98
 
 unk/unk_80175810.cpp:
 	.text       start:0x80175810 end:0x80176620
@@ -192,8 +192,9 @@ unk/unk_80323B3C.cpp:
 	.rodata     start:0x805EA980 end:0x805EACB8
 	.bss        start:0x806914A0 end:0x80691550
 
-unk/unk_803249D4.cpp:
+common/replay/timelinesamples.cpp:
 	.text       start:0x803249D4 end:0x80328234
+	.ctordtor   start:0x805A2C38 end:0x805A2C3C align:4
 	.rodata     start:0x805EACB8 end:0x805EBAC0
 	.bss        start:0x80691550 end:0x80691614
 

@@ -124,11 +124,6 @@ public:
     virtual void OnEvent(int event, cGameEvent* payload, int value);
 };
 
-// The sizes of a scene's recording for replays: the long one, and the short one of the modes that
-// show none.
-extern const int lbl_805EBA38;
-extern const int lbl_805EBA3C;
-
 // An entry in the scene's pool of balls, allocated together at scene setup.
 struct cSceneBallSlot {
     int mState;

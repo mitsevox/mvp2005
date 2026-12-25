@@ -268,7 +268,7 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/database/database_all.cpp` | 0x80069F0C..0x800A8910 | 1,391 | ingamedata/backend, tablemanager |
 | `common/frontend/frontend_all.cpp` | 0x800A8910..0x80147EBC | 2,791 | ingame/overlaymanagerpmg, ingame/feeventhandlerbmg2, screens/ingame/feingameplayergroup |
 | `gc/exception/exception_all.cpp` | 0x80147EBC..0x80150E1C | 160 | ddtrap |
-| `unk/unk_8016FF40.cpp` | 0x8016FF40..0x80175810 | 144 | - |
+| `common/memorycard/memorycard_all.cpp` | 0x8016FF40..0x80175810 | 144 | - |
 | `unk/unk_80175810.cpp` | 0x80175810..0x80176620 | 2 | - |
 | `common/assetmanager/assetmanager_all.cpp` | 0x802ACDB4..0x802CB808 | 389 | assetmanager |
 | `common/camera/camera_all.cpp` | 0x802CB808..0x802D73E8 | 154 | - |
@@ -276,16 +276,18 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/interface/interface_all.cpp` | 0x802F3ABC..0x80303AC4 | 141 | - |
 | `common/render/render_all.cpp` | 0x80303AC4..0x80323B3C | 527 | - |
 | `unk/unk_80323B3C.cpp` | 0x80323B3C..0x803249D4 | 2 | - |
-| `unk/unk_803249D4.cpp` | 0x803249D4..0x80328234 | 68 | - |
+| `common/replay/timelinesamples.cpp` | 0x803249D4..0x80328234 | 68 | - |
 | `common/debug/debug_all.cpp` | 0x80328234..0x803414A4 | 426 | - |
 | `common/frontend/screens/screens_all.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
 `unk/` names are placeholders: no source path names the object's folder, and it is not settled yet what
-the whole object is. Thirteen objects without a source path have folders of our choice (T4), for what their
+the whole object is. Sixteen objects without a source path have folders of our choice (T4), for what their
 code does: seven in `gc` (the console's own part: disc drive, built-in font, memory card, controllers, crash text, memory),
 `audio` (sounds and commentary), `camera` (the cameras of the game and of the scenes), `input` (the
-controllers: their buttons, their shaking and the recordings of them), `render` (drawing the scenes, rain, particles, movies),
+controllers: their buttons, their shaking and the recordings of them), `interface` (what is drawn over
+the play), `render` (drawing the scenes, rain, particles, movies),
+`memorycard` (the saves and what the menus show of them), `replay` (the recording of a play),
 `debug` (the debug menu, with helpers such as dates and curves in the same object) and
 `frontend/screens` (the menu screens). The general helpers of `debug_all` sit in `common/` and
 `common/animation/`. The others take the folder their `.cpp` paths share. `tourneylogic_all` has two
