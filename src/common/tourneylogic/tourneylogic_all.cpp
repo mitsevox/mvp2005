@@ -11824,6 +11824,7 @@ struct cBatterRating {
     int mPosition;  // 0xC
 };
 
+// Fills a rating in for a batter, who stands at that position.
 static void RateBatter(cDatabaseTableManager* manager, unsigned int player, unsigned int, int position,
                        cBatterRating* rating)
 {
@@ -11970,12 +11971,13 @@ static void SetBattingOrders(cDatabaseTableManager* manager, unsigned int team)
     }
 }
 
-// The four places on the bench that have to be filled first: a catcher, an infielder, an outfielder and a reliever.
+// The next four say who will do for the places on the bench that are filled first. This one is for the catcher.
 static int IsCatcher(int position)
 {
     return position == POSITION_CATCHER;
 }
 
+// For the infielder. A utility player will do too.
 static int IsInfielder(int position)
 {
     switch (position) {
@@ -11990,6 +11992,7 @@ static int IsInfielder(int position)
     return 0;
 }
 
+// For the outfielder. A utility player will do too.
 static int IsOutfielder(int position)
 {
     switch (position) {
@@ -12003,6 +12006,7 @@ static int IsOutfielder(int position)
     return 0;
 }
 
+// For the reliever.
 static int IsReliever(int position)
 {
     return position == POSITION_RELIEVER;
