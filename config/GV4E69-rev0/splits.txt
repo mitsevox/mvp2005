@@ -222,11 +222,13 @@ common/debug/debug_all.cpp:
 common/frontend/screens/screens_all.cpp:
 	.text       start:0x8043FDB8 end:0x8052A208
 	.rodata     start:0x805F3568 end:0x805FDA00
+	.data       start:0x806215B8 end:0x80622810
 	.bss        start:0x80691DFC end:0x80692668
 
 common/tourneylogic/tourneylogic_all.cpp:
 	.text       start:0x8052A208 end:0x805A2BC0
 	.rodata     start:0x805FDA00 end:0x80602ED0
+	.data       start:0x80622810 end:0x80622E38
 	.bss        start:0x80692668 end:0x80693C98
 
 linkonce/pool.s:

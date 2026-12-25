@@ -5,6 +5,9 @@
 
 #include <string.h>
 
+// The name of the picture that stood behind the menus last.
+char gLastBackground[16] = "";
+
 // Starts with nothing looked up or chosen.
 cFEBackImage::cFEBackImage(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)

@@ -12,12 +12,12 @@
 #include "common/frontend/feutil.h"
 #include "realcore/realstd/ustr.h"
 
-extern const char* lbl_806221E4; // the file with the credits
+const char* gCreditsFile = "credits.tsv"; // the file with the credits
 // Where on the screen the film behind the credits is.
-extern float lbl_806221E8;
-extern float lbl_806221EC;
-extern float lbl_806221F0;
-extern float lbl_806221F4;
+float gFilmX = 260.0f;
+float gFilmY = 115.0f;
+float gFilmWidth = 340.0f;
+float gFilmHeight = 215.0f;
 
 // Reads the file with all the names. Nothing scrolls until the screen is told to.
 cFECredits::cFECredits(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -41,7 +41,7 @@ cFECredits::cFECredits(const char* name, bool visible, bool enabled, int x, int 
     mUnk170 = 0;
     mUnk174 = 0;
     mCanSkip = 0;
-    mFile = new cFECreditsFile(lbl_806221E4);
+    mFile = new cFECreditsFile(gCreditsFile);
 }
 
 // Frees the file and brings the club logos of the menus back.
@@ -58,10 +58,10 @@ cFECredits::~cFECredits() {
 void cFECredits::OnEnter() {
     cFEMenuScreen::OnEnter();
     if (lbl_8061FEDC->GetWideAspectMode() && !lbl_8061FEDC->GetWideAspectOverride()) {
-        lbl_806221E8 = 520.0f;
-        lbl_806221EC = 180.0f;
-        lbl_806221F0 = 680.0f;
-        lbl_806221F4 = 360.0f;
+        gFilmX = 520.0f;
+        gFilmY = 180.0f;
+        gFilmWidth = 680.0f;
+        gFilmHeight = 360.0f;
     }
     mPersonCell = GetPath("PAGE/PERSONCELL")->AsGridGroup();
     mSongCell = GetPath("PAGE/SONGCELL")->AsGridGroup();
@@ -275,7 +275,7 @@ void cFECredits::Update() {
     cFEMoviePlayer::Get()->mOnFinished = PlayFilm;
     mCanSkip = 1;
     cFEMoviePlayer::Get()->Play(8, 0);
-    cFEMoviePlayer::Get()->SetWindow(lbl_806221E8, lbl_806221EC, lbl_806221F0, lbl_806221F4);
+    cFEMoviePlayer::Get()->SetWindow(gFilmX, gFilmY, gFilmWidth, gFilmHeight);
     cFEScreenAnim* enter = FindAnim("ENTER");
     if (!mStopped && !enter->mPlaying && mEnabled) {
         mNavBar->Add(3, 14841);
@@ -358,7 +358,7 @@ void cFECredits::PlayFilm() {
     cFEMoviePlayer::Get()->Play(-1, 1);
     cFEMoviePlayer::Get()->mOnFinished = PlayFilm;
     cFEMoviePlayer::Get()->Play(8, 0);
-    cFEMoviePlayer::Get()->SetWindow(lbl_806221E8, lbl_806221EC, lbl_806221F0, lbl_806221F4);
+    cFEMoviePlayer::Get()->SetWindow(gFilmX, gFilmY, gFilmWidth, gFilmHeight);
 }
 
 // A record of the file with the credits.

@@ -26,8 +26,8 @@ enum eDoubleheaderPhase {
 
 const int kDoubleheaderFrames = 60;
 
-extern int gDoubleheaderPhase;
-extern int gDoubleheaderFrame;
+int gDoubleheaderPhase = DOUBLEHEADER_OFF;
+int gDoubleheaderFrame = 0;
 
 // Which part of a doubleheader the calendar shows now.
 int GetDoubleheaderPhase() {

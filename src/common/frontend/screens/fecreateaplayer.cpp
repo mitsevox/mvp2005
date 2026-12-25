@@ -79,23 +79,38 @@ enum { NUM_SCRIPTS = 106 };
 extern cCreatePlayerScript sScripts[NUM_SCRIPTS];
 
 // The two settings for the hat as they were before the screen changed them.
-extern bool sOldOverrideHat;
-extern bool sOldWearingHat;
+bool sOldOverrideHat = false;
+bool sOldWearingHat = true;
 
-// The script of a player who bunts.
-extern const char* sBuntScript;
+// The scripts that show the player while a part of it is chosen.
+const char* sRunningScript = "cpscript_running";
+const char* sFaceBackScript = "cpscript_faceback";
+const char* sFaceFrontScript = "cpscript_facefront";
+const char* sBattingScript = "cpscript_batting";
+const char* sPitchingScript = "cpscript_pitching";
+const char* sFacialScript = "cpscript_facial";
+const char* sBuntScript = "cpscript_bunt";
+const char* sBaseRunningScript = "cpscript_baserunning";
 
 // How thick the bones of each part of the body are when its meter is empty, and how much is added
 // until it is full.
-extern float sSmallestScales[];
-extern float sScaleRanges[];
+float sSmallestScales[8] = {
+    0.815f, 0.768f, 0.752f, 0.772f, 0.828f, 0.778f, 0.759f, 0.874f,
+};
+float sScaleRanges[8] = {
+    1.296f - 0.815f, 1.193f - 0.768f, 1.385f - 0.752f, 1.397f - 0.772f,
+    1.189f - 0.828f, 1.296f - 0.778f, 1.398f - 0.759f, 1.191f - 0.874f,
+};
 
 // The same for a player whose body may be made as odd as one likes.
-extern float sSmallestFreeScales[];
-extern float sFreeScaleRanges[];
+float sSmallestFreeScales[8] = { 0.65f, 0.5f, 0.4f, 0.3f, 0.3f, 0.5f, 0.5f, 0.1f };
+float sFreeScaleRanges[8] = {
+    1.5f - 0.65f, 1.5f - 0.5f, 2.3f - 0.4f, 1.8f - 0.3f,
+    1.8f - 0.3f, 1.5f - 0.5f, 1.5f - 0.5f, 2.0f - 0.1f,
+};
 
 // How many frames the player stays hidden after a change, for the new pose to be there.
-extern int sHiddenFrames;
+int sHiddenFrames = 0;
 
 // The batting stances and the deliveries, in the order of the lists.
 enum { NUM_BATTING_STANCES = 66, NUM_DELIVERIES = 59 };

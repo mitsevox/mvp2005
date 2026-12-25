@@ -24,17 +24,17 @@
 #include <string.h>
 
 // The days that the meters of the four levels show.
-extern int lbl_806217B0;
-extern int lbl_806217B4;
-extern int lbl_806217B8;
-extern int lbl_806217BC;
+int gMajorChemistryDay = 0;
+int gTripleAChemistryDay = 0;
+int gDoubleAChemistryDay = 0;
+int gSingleAChemistryDay = 0;
 
 // The texts for how well the manager does and how much the fans of a club care.
 int GetFanInterestText(unsigned int team);
 
 // Whether samples of how the clubs do are kept, for the programmers.
 static inline bool HasDiagnosticSamples() {
-    return lbl_806215DC != 0;
+    return gDiagnosticSamples != 0;
 }
 
 // Starts with nothing to play.
@@ -75,10 +75,10 @@ void cFENotifiedSimProg::Init() {
     ShowTitle(0);
     SetEnabled(false);
     SetVisible(false);
-    lbl_806217B0 = 0;
-    lbl_806217B4 = 0;
-    lbl_806217B8 = 0;
-    lbl_806217BC = 0;
+    gMajorChemistryDay = 0;
+    gTripleAChemistryDay = 0;
+    gDoubleAChemistryDay = 0;
+    gSingleAChemistryDay = 0;
 }
 
 // Has the manager's record, or the league the club trains in, fit the part of the year.
@@ -413,10 +413,10 @@ void cFENotifiedSimProg::ShowProgress() {
         team = walk.GetNext();
     }
     int day = cSeason::Get()->GetCurrentDay();
-    ShowChemistry(0, day, 0, &lbl_806217B0);
-    ShowChemistry(1, day, 1, &lbl_806217B4);
-    ShowChemistry(2, day, 2, &lbl_806217B8);
-    ShowChemistry(3, day, 3, &lbl_806217BC);
+    ShowChemistry(0, day, 0, &gMajorChemistryDay);
+    ShowChemistry(1, day, 1, &gTripleAChemistryDay);
+    ShowChemistry(2, day, 2, &gDoubleAChemistryDay);
+    ShowChemistry(3, day, 3, &gSingleAChemistryDay);
     PackedCalendarDate date = GetDayDate(day);
     FormatDate(&date, text, 2);
     mCurrentDate->SetText(text);

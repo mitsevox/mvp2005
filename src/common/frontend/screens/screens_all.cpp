@@ -3,7 +3,36 @@
 // not in the binary (docs/filemap.md "The remaining game objects").
 #include "common/frontend/screens/screens_all.h"
 
+#include "common/debug/debugpages.h"
+
+class cMenuLabel;
+
+// What the debug menu's "Play Transition Anim" can play.
+const char* gTransitionAnimNames[3] = {
+    "Don't Override", "TSGENERIC", "TSCELEBRATE",
+};
+// The lines "Sim Year" of two pages of the debug menu, which show the date while the years go by.
+cMenuLabel* gRosterDumpSimYearLine = 0;
+cMenuLabel* gSimYearLine = 0;
+// The switches "Injure Players Frequently" and "Enable Pad Recording".
+int gInjureOften = 0;
+int gIsPadRecordingEnabled = 0;
+
 #include "common/frontend/happytrack.cpp"
+
+// The kinds of players on the page of the happiness, by how much each cares for the team.
+const char* gPersonalityNames[4] = {
+    "Selfish", "S/T", "T/S", "Team",
+};
+// How long it is from one dump of the rosters to the next, and which of them is chosen.
+const char* gRosterDumpSpanNames[4] = {
+    "None", "Day", "Month", "Year",
+};
+int gRosterDumpSpan = 0;
+// How many years the debug menu's "Sim Year" plays.
+int gNumSimYears = 1;
+int gUnk8062160C[9] = { 0, 0, 0, 0, 1, 0, 0, 0, 0 }; // Nothing reads it.
+
 #include "common/frontend/screens/fecalendarcell.cpp"
 #include "common/frontend/screens/fecalendar.cpp"
 #include "common/frontend/screens/fedraftconf.cpp"
@@ -48,6 +77,8 @@
 #include "common/frontend/screens/fefsimperatbat.cpp"
 #include "common/frontend/screens/fefsimperinning.cpp"
 #include "common/frontend/screens/fenewfranchiseoptions.cpp"
+int gUnk80621840[10] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // Nothing reads it.
+
 #include "common/frontend/screens/fesimprogress.cpp"
 #include "common/frontend/screens/fefsplash.cpp"
 #include "common/frontend/screens/fefsplashb.cpp"

@@ -33,6 +33,8 @@
 #include <stdio.h>
 #include <string.h>
 
+int cFEGameCalendarCell::sShowsPromotions = 0;
+
 // The buttons of the bar below the calendar.
 enum eGameCalendarCommand {
     GAME_CALENDAR_VIEW_DAY,

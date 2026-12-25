@@ -20,6 +20,10 @@
 
 const int kMaxMonthGames = 62;
 
+bool cFECalendar::sSimulated = false;
+unsigned int cFECalendarCell::sTeam = 0;
+cFEGroup* cFECalendarCell::sSelectedGroup = 0;
+
 // Starts with no elements and no season.
 cFECalendar::cFECalendar(const char* name, bool visible, bool enabled, int x, int y, int width,
                          int height, int layer)

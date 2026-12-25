@@ -340,7 +340,7 @@ provisional windows are 0x30 bytes or less; the scorecard lists each one with it
 `.rodata`, pitcher `.bss`) come out of the tool unchanged.
 
 The two mode-code objects have their ranges since 2026-12-25. Their `.text` follows the SDK, but their
-`.rodata` and `.bss` sit before the libraries' data. dtk derives one link order from all sections and
+`.rodata`, `.data` and `.bss` sit before the libraries' data. dtk derives one link order from all sections and
 rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compiler.md) "Linker"). Two
 more edges are exact since then: the start of `screens_all` in both sections, where the last item of
 `debug_all` ends.
@@ -364,9 +364,6 @@ ends `timelinesamples`'s data or starts the debug object's.
 
 Left in dtk's auto units:
 
-- **The two mode-code objects' `.data`**: `screens_all` 0x806215B8 to 0x80622810 and `tourneylogic_all`
-  from there to 0x80622E38. `gamedata.py` proves these cuts like the others; `splits.txt` does not have
-  the two ranges yet.
 - **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
   `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects static
   members of classes that are defined without a value there from every object, so it belongs to no

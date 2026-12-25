@@ -98,6 +98,83 @@ void fn_8052C1C8(DatabasePairedRowArray* schedule);
 void SetSwingRatings(unsigned int player);
 void ScaleDatabaseParts(int* first, int* second, int* third, int total);
 
+// The short names of the teams that are no club: the two all-star teams and the four hidden ones.
+const char* gAmericanLeagueName = "AL";
+const char* gNationalLeagueName = "NL";
+const char* gLegendsName = "Leg";
+const char* gHeroesName = "Hro";
+const char* gFirstEATeamName = "Eaa";
+const char* gSecondEATeamName = "Eab";
+
+// How good a batter is in a part of the strike zone. Nothing reads "Ball".
+const char* gZoneRatingNames[4] = {
+    "Cold", "Warm", "Hot", "Ball",
+};
+// Nothing reads the next three: the side that a player bats or throws from, and the textures of the
+// hair and of the beards.
+const char* gSideNames[5] = {
+    "None", "Right", "Left", "Switch", "Invalid",
+};
+const char* gHairNames[10] = {
+    "", "mulet_s", "mulet_l", "shrta_s", "shrta_l", "shrtb_s", "shrtb_l", "shrtc_s", "shrtc_l", "cornr",
+};
+const char* gFacialHairNames[8] = {
+    "", "beard_f", "musta_b", "musta_c", "musta_d", "gote_f", "gote_h", "soulp",
+};
+
+// How the games, the days and the schedules are written to a text file.
+const char* gScheduledGameFormat = "%s %10u %3s %2u %2u %2u %2u %2u %2u %2u %2u %2u -- %2u %2u %2u\r\n";
+const char* gHomeHeading = "Home:";
+const char* gAwayHeading = "Away:";
+const char* gDateFormat = "Date: %5u - %02u/%02u/%04u\r\n";
+const char* gTimeFormat = "Time: %5u - %2u:%02u\r\n";
+const char* gSeasonHalfFormat = "SeasonHalf: %u\r\n";
+const char* gLastInningFormat = "LastInning: %02u\r\n";
+const char* gNumGamesFormat = "Games: %u\r\n";
+const char* gGamesEnd = "\r\n*****************\r\n*****************\r\n\r\n";
+
+// The files of the schedules, by the number that is asked for.
+const char* gMajorScheduleFiles[6] = {
+    "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat", "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat",
+};
+const char* gTripleAScheduleFiles[4] = {
+    "aaa144_1.dat", "aaa144_2.dat", "aaa144_1.dat", "aaa144_2.dat",
+};
+const char* gDoubleAScheduleFiles[4] = {
+    "aa140_1.dat", "aa140_2.dat", "aa140_1.dat", "aa140_2.dat",
+};
+const char* gSingleAScheduleFiles[2] = {
+    "a140_1.dat", "a140_1.dat",
+};
+const char* gSpringScheduleFiles[2] = {
+    "mlbspr_1.dat", "mlbspr_1.dat",
+};
+
+// EA's names of the columns of the staff and of the organizations.
+const char* gHittingCoachColumnNames[19] = {
+    "hittingcoach_birthday", "hittingcoach_height", "hittingcoach_weight", "hittingcoach_jerseynum",
+    "hittingcoach_face", "hittingcoach_hairstyle", "hittingcoach_haircolour", "hittingcoach_facialhair",
+    "hittingcoach_standard_nl", "hittingcoach_loadeddb_nl", "hittingcoach_reallife_nl",
+    "hittingcoach_salary", "hittingcoach_contractlen", "hittingcoach_power", "hittingcoach_contact",
+    "hittingcoach_bunting", "hittingcoach_discipline", "first_name", "last_name",
+};
+const char* gOrganizationColumnNames[NUM_ORG_ATTRIBS] = {
+    "org_team_mlb", "org_team_aaa", "org_team_aa", "org_team_a", "org_mlb_manager", "org_minors_manager",
+    "org_mlb_hittingcoach_nl", "org_minors_hittingcoach_nl", "org_mlb_pitchingcoach_nl",
+    "org_minors_pitchingcoach_nl", "org_mlb_scout_nl", "org_minors_scout_nl", "org_amateur_scout_nl",
+    "org_trainer_nl", "org_is_franchise", "org_numyearsin", "org_tieratstart", "org_dailytrade",
+    "org_cpu_accepted_trades", "org_tradecount", "org_spring", "org_budget", "org_penalty1", "org_penalty2",
+    "org_penalty3", "org_penalty4", "org_frangoal1", "org_frangoal2", "org_frangoal3", "org_frangoal4",
+    "org_frangoal5", "org_frangoal6", "org_frangoal7", "org_frangoal8", "org_completekeygoals",
+};
+const char* gPitchingCoachColumnNames[20] = {
+    "pitchingcoach_birthday", "pitchingcoach_standard_nl", "pitchingcoach_height", "pitchingcoach_weight",
+    "pitchingcoach_jerseynum", "pitchingcoach_face", "pitchingcoach_hairstyle", "pitchingcoach_haircolour",
+    "pitchingcoach_facialhair", "pitchingcoach_loadeddb_nl", "pitchingcoach_reallife_nl",
+    "pitchingcoach_salary", "pitchingcoach_contractlen", "pitchingcoach_control", "pitchingcoach_contact",
+    "pitchingcoach_bunting", "pitchingcoach_bunting", "pitchingcoach_bunting", "first_name", "last_name",
+};
+
 extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
@@ -1364,6 +1441,8 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
     ReleaseResourceArchiveBuffer(text, 6);
 }
 
+int gIsContractTableLoaded = 0;
+
 // Reads contract.csv, the first time it is needed.
 void ContractTable::Load(const char* path)
 {
@@ -1683,10 +1762,7 @@ void DatabaseEmailSlot::Transfer(char*& cursor, DatabaseBufferTransfer& transfer
 }
 
 // What an email's button opens, by action.
-const char* const kEmailActionNames[] = {
-    "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
-    "LEADERS", "UPGRADE", "CONCESSION", "STORE",    "PROMODAY",   "ATTRACTIONS",
-};
+extern const char* kEmailActionNames[13];
 
 // Every kind of email starts turned on, with nothing asked.
 DatabaseEmailKind::DatabaseEmailKind()
@@ -2372,8 +2448,10 @@ unsigned int DatabaseEmailReader::GetPlayer() const
 }
 
 extern cSpline gPlayerRatingSpline;
-extern int lbl_80622DC4;
-extern int lbl_80622DC8;
+// The debug menu's "Test Champion Mail" and "Increase Spam": the mail about the championship comes after
+// any game, and a fan writes every day.
+extern int gTestChampionMail;
+extern int gIncreaseSpam;
 
 // Text with its own storage.
 template <int N> struct DatabaseTextBuffer {
@@ -2426,13 +2504,26 @@ int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned in
                        unsigned int years, int role, int isUser, int level);
 
 // EA's short names of the thirty clubs, twice.
-extern const char* kOrganizationNames[30];
-extern const char* kMajorLeagueNames[30];
+const char* kOrganizationNames[30] = {
+    "Ari", "KC", "Sea", "Was", "Mil", "Tor", "Col", "TB", "NYM", "Det", "Pit", "Cin", "Bal", "Cle", "Fla",
+    "CWS", "Phi", "SD", "Tex", "ChC", "Oak", "SF", "Min", "Ana", "Hou", "LA", "Atl", "Bos", "NYY", "StL",
+};
+const char* kMajorLeagueNames[30] = {
+    "Ari", "KC", "Sea", "Was", "Mil", "Tor", "Col", "TB", "NYM", "Det", "Pit", "Cin", "Bal", "Cle", "Fla",
+    "CWS", "Phi", "SD", "Tex", "ChC", "Oak", "SF", "Min", "Ana", "Hou", "LA", "Atl", "Bos", "NYY", "StL",
+};
+// EA's names of the columns of the scouts.
+const char* gScoutColumnNames[17] = {
+    "scout_birthday", "scout_height", "scout_weight", "scout_loadeddb_nl", "scout_reallife_nl",
+    "scout_contractlen", "scout_standard_nl", "scout_jerseynum", "scout_face", "scout_salary",
+    "scout_hitting", "scout_pitching", "scout_baserunning", "scout_fielding", "scout_potential",
+    "first_name", "last_name",
+};
 // The numbers of the texts with the names of the legends.
 extern int kLegendFirstNames[63];
 extern int kLegendLastNames[63];
 // What each place on a roster asks for in the fantasy draft (an eDraftNeed).
-extern const int kRosterNeeds[cDraftRoster::kNumPlaces];
+extern int kRosterNeeds[cDraftRoster::kNumPlaces];
 // The field of the organization that keeps each of its goals, and what picks each of them.
 extern const int kGoalFields[cTeamGoals::kNumGoals];
 // The ratings of the manager go from 0 to the highest one, and the table that gives them has a column for each step
@@ -4791,7 +4882,7 @@ int ChangeUserBudget()
 // without a rating.
 extern const int kBudgetChanges[6][11];
 // What the organizations that are not the user's get.
-extern int gComputerBudgetChange;
+int gComputerBudgetChange = 60;
 
 // The change is the user's by the manager's rating, and always the same for the others. A budget cannot get below
 // 0. Returns the change in steps.
@@ -4890,6 +4981,34 @@ unsigned int cDraftRoster::ChoosePlayer(int)
     ++mNumFilled;
     return best;
 }
+
+int kRosterNeeds[cDraftRoster::kNumPlaces] = {
+    DRAFT_NEED_CATCHER,
+    DRAFT_NEED_FIRST_BASE,
+    DRAFT_NEED_SECOND_BASE,
+    DRAFT_NEED_SHORTSTOP,
+    DRAFT_NEED_THIRD_BASE,
+    DRAFT_NEED_OUTFIELDER,
+    DRAFT_NEED_OUTFIELDER,
+    DRAFT_NEED_OUTFIELDER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_CATCHER,
+    DRAFT_NEED_CORNER_INFIELDER,
+    DRAFT_NEED_MIDDLE_INFIELDER,
+    DRAFT_NEED_OUTFIELDER,
+    DRAFT_NEED_HITTER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_PITCHER,
+    DRAFT_NEED_PITCHER,
+};
 
 // Whether a player fits a place of the roster.
 int cDraftRoster::IsFor(unsigned int player, int place)
@@ -6872,6 +6991,10 @@ int cFreeAgentOffers::HasOffer(unsigned int player) const
     return FindOffer(player) != -1;
 }
 
+int gNoOfferStatus = 0;
+int gUnk80622BF0 = 0; // Nothing reads it.
+unsigned int gNoOfferTeam = 0;
+
 // What has become of a player's offer.
 const int& cFreeAgentOffers::GetPlayerStatus(unsigned int player) const
 {
@@ -8822,6 +8945,17 @@ int cTeamGoals::IsLong(int slot)
 {
     return slot < kNumLongGoals;
 }
+
+int (*kGoalPickers[cTeamGoals::kNumGoals])(int tier, unsigned int seed, int isLong) = {
+    cTeamGoals::PickFromFirstGroup,
+    cTeamGoals::PickFromSecondGroup,
+    cTeamGoals::PickFromThirdGroup,
+    cTeamGoals::PickFromSecondGroup,
+    cTeamGoals::PickFromSecondGroup,
+    cTeamGoals::PickFromFirstGroup,
+    cTeamGoals::PickFromSecondGroup,
+    cTeamGoals::PickFromThirdGroup,
+};
 
 // The goal at one of the eight places. The goals are not kept: they are made again from the club and
 // the number of seasons played, all up to the one asked for, so that none comes twice. After 50
@@ -10783,13 +10917,13 @@ int GetNumLeagueSeries(int round)
 }
 
 // The series of a round, for each level.
-extern const int kNumDivisionSeries[4];
-extern const int kNumLeagueSeries[4];
-extern const int kNumFinalSeries[4];
+int kNumDivisionSeries[4] = { 4, 0, 0, 12 };
+int kNumLeagueSeries[4] = { 2, 4, 6, 6 };
+int kNumFinalSeries[4] = { 1, 2, 3, 3 };
 // The most games of a series of each round, for each league.
-extern const int kDivisionSeriesLengths[10];
-extern const int kLeagueSeriesLengths[10];
-extern const int kFinalSeriesLengths[10];
+int kDivisionSeriesLengths[10] = { 5, 5, 0, 0, 0, 0, 0, 3, 3, 3 };
+int kLeagueSeriesLengths[10] = { 7, 7, 5, 5, 5, 5, 5, 3, 3, 3 };
+int kFinalSeriesLengths[10] = { 7, 7, 5, 5, 5, 5, 7, 5, 5, 5 };
 
 // The series that all the clubs of a level play in a round.
 int GetNumPlayoffSeries(int round, int level)
@@ -11152,7 +11286,11 @@ struct cPitchSpeeds {
     signed char mSlowest;
     signed char mFastest;
 };
-extern const cPitchSpeeds kPitchSpeeds[PITCH_FASTBALL];
+cPitchSpeeds kPitchSpeeds[PITCH_FASTBALL] = {
+    { 77, 100 }, { 70, 86 }, { 68, 84 }, { 58, 73 }, { 75, 82 },
+    { 80, 95 }, { 79, 93 }, { 78, 91 }, { 86, 97 }, { 81, 96 },
+    { 69, 85 }, { 75, 88 }, { 63, 71 }, { 65, 80 }, { 73, 86 },
+};
 
 // Only the six slow kinds of pitch change, by twice the change the other way, so a pitcher whose fastball
 // gets faster throws them slower. Every pitch is then held to the limits of its kind, and all but the fastball to
@@ -20456,6 +20594,14 @@ int DatabaseEmailInbox::RollChance(int percent) const
     return 0;
 }
 
+const char* kEmailActionNames[13] = {
+    "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
+    "LEADERS", "UPGRADE", "CONCESSION", "STORE",    "PROMODAY",   "ATTRACTIONS",
+};
+
+int gTestChampionMail = 0;
+int gIncreaseSpam = 0;
+
 // Called when something happens in the season, with an event and the day. Each kind of email has
 // its own days. The scouts and coaches have more advice as the season goes on, and little in April.
 int DatabaseEmailInbox::Update(int event, int day)
@@ -20465,7 +20611,7 @@ int DatabaseEmailInbox::Update(int event, int day)
     cSeason* season = cSeason::Get();
     if (event == kEmailEventGamePlayed) {
         PackedCalendarDate today = GetDayDate(season->GetCurrentDay());
-        if (today.month - 1 > 8 || lbl_80622DC4) {
+        if (today.month - 1 > 8 || gTestChampionMail) {
             int isDynasty = lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE;
             if (mTeamNews.SendSeries(game->mGame.mState->GetTeam(0), game->mGame.mState->GetTeam(1), isDynasty))
                 mFanMail.SendTeamLetter();
@@ -20496,7 +20642,7 @@ int DatabaseEmailInbox::Update(int event, int day)
         break;
     case kEmailEventDay:
         mScoutingReport.SendGameReport(day, majorTeam, 0);
-        if (lbl_80622DC8)
+        if (gIncreaseSpam)
             mFanMail.SendLetter();
         UpdateKinds(day);
         break;
@@ -20845,7 +20991,7 @@ int DatabaseEmailTeamNews::WasSent(int code, int first, int second) const
 // Tells the player that his team won the championship, or lost its last series.
 int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, int isDynasty)
 {
-    if (cSeason::Get()->IsPlayoffs() || lbl_80622DC4) {
+    if (cSeason::Get()->IsPlayoffs() || gTestChampionMail) {
         unsigned int team = first->mRecord.mKey;
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int otherTeam = second->mRecord.mKey;
@@ -20867,14 +21013,14 @@ int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, i
             winner = otherTeam;
             loser = team;
         }
-        if (winner || lbl_80622DC4) {
+        if (winner || gTestChampionMail) {
             manager->ReadPayloadIntByKey(0, organization);
             if (!IsAffiliate(organization, team)) {
                 if (!IsAffiliate(organization, otherTeam))
                     return 0;
                 team = otherTeam;
             }
-            if (team == winner || lbl_80622DC4) {
+            if (team == winner || gTestChampionMail) {
                 if (WasSent(3, 0, level))
                     return 0;
                 DatabasePackedCodesRow email(GetKind(), team, 0u, 0u, 0, (signed char)level, 0, 3, 0);
@@ -20882,7 +21028,7 @@ int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, i
                 if (level == 0)
                     return 1;
             }
-            if ((team == loser || lbl_80622DC4) && level == 0 && !WasSent(3, 1, level)) {
+            if ((team == loser || gTestChampionMail) && level == 0 && !WasSent(3, 1, level)) {
                 DatabasePackedCodesRow email(GetKind(), team, 0u, 0u, 1, (signed char)level, 0, 3, 0);
                 Send(&email, 0, 0, 0);
             }
@@ -23365,9 +23511,9 @@ int DatabaseEmailOwnerNews::GetCode(const DatabaseCompactRow& email) const
     return 0;
 }
 
-extern "C" {
-extern const int* lbl_80622DD0;
-}
+// How many levels an upgrade of the ballpark can have.
+int gMaxUpgradeLevels = kMaxUpgradeLevels;
+int* gMaxUpgradeLevelsPointer = &gMaxUpgradeLevels;
 
 // What a new price does to the sales: a part that is always the same and a random one on top.
 struct PriceEffect {
@@ -23418,11 +23564,18 @@ extern float lbl_806E0318;
 extern float lbl_806E031C;
 extern float lbl_806E0320;
 extern float lbl_806E0324;
-// Values that replace the attendance and the fans' interest while the game is tested.
-extern int lbl_80622DD4;
-extern float lbl_80622DD8[kNumSeatSections];
-extern int lbl_80622DEC;
-extern int lbl_80622DF0;
+// The debug menu's "Override Attendance" with the filled part of each section, and its "Override OwnerRating".
+int gUsesForcedAttendance = 0;
+float gForcedAttendance[kNumSeatSections] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
+int gUsesForcedOwnerRating = 0;
+int gForcedOwnerRating = 4;
+// EA's names of the columns of the trainers.
+const char* gTrainerColumnNames[16] = {
+    "trainer_birthday", "trainer_height", "trainer_weight", "trainer_jerseynum", "trainer_face",
+    "trainer_standard_nl", "trainer_loadeddb_nl", "trainer_reallife_nl", "trainer_salary",
+    "trainer_contractlen", "trainer_recovery", "trainer_durability", "trainer_armstrength",
+    "trainer_legstrength", "first_name", "last_name",
+};
 
 int fn_805986F8(unsigned int team);
 float fn_80598764();
@@ -23803,7 +23956,7 @@ cStadiumUpgradeBase::cStadiumUpgradeBase(cOwnerLedger* ledger, int account, floa
 // Adds a level that the owner can buy once.
 void cStadiumUpgradeBase::AddLevel(int name, int description, float price, float yearlyCost, int limit)
 {
-    if (mLevelCount < *lbl_80622DD0) {
+    if (mLevelCount < *gMaxUpgradeLevelsPointer) {
         const float million = 1000000.0f;
         price *= million;
         yearlyCost *= million;
@@ -26179,8 +26332,8 @@ float cOwnerAttendance::Fill(int)
         }
         total += mSections[section];
         capacity += seats;
-        if (lbl_80622DD4)
-            mSections[section] = (int)(seats * lbl_80622DD8[section]);
+        if (gUsesForcedAttendance)
+            mSections[section] = (int)(seats * gForcedAttendance[section]);
     }
     filled = total / capacity;
     return filled;
@@ -26283,19 +26436,19 @@ inline float Round(const float& value)
 int GetFanInterest(unsigned int team)
 {
     int interest;
-    if (!lbl_80622DEC) {
+    if (!gUsesForcedOwnerRating) {
         interest = fn_805986F8(team);
         float change = fn_80598764() + fn_8059889C(team);
         change = Round(change);
         interest += (int)change;
     } else {
-        interest = lbl_80622DF0;
+        interest = gForcedOwnerRating;
     }
     if (interest > 10)
         interest = 10;
     else if (interest < 0)
         interest = 0;
-    if (interest > 4 && !lbl_80622DEC
+    if (interest > 4 && !gUsesForcedOwnerRating
         && lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance() < -10000000.0f)
         interest = 4;
     return interest;

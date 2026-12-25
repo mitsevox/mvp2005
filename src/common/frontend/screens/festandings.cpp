@@ -10,6 +10,11 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/screens/feftopbar.h"
 
+// How many teams each table of the standings has, and the place of its first one among the teams of
+// the league.
+int gStandingsNumTeams[5] = { 6, 6, 6, 6, 6 };
+int gStandingsFirstTeams[5] = { 0, 6, 0, 6, 12 };
+
 // Starts with nothing looked up or chosen.
 cFEStandings::cFEStandings(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)

@@ -14,8 +14,8 @@ struct DiagnosticSample {
     const unsigned short* mGrade; // how the manager does, in words
 };
 
-extern DiagnosticSample* lbl_806215DC; // null while no record is kept
-extern int lbl_806215E0;               // the days in it
+extern DiagnosticSample* gDiagnosticSamples; // null while no record is kept
+extern int gNumDiagnosticSamples;               // the days in it
 
 void BeginDiagnosticSamples();
 void WriteDiagnosticSamples();

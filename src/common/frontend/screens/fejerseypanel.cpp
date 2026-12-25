@@ -19,10 +19,48 @@
 enum { NUM_JERSEY_NAMES = 433, NUM_LOCKED_JERSEYS = 119 };
 
 // How many panels show a uniform that is locked.
-extern int lbl_80621AF4;
+int gNumLockedPanels = 0;
 
 // The pictures of all uniforms, and the text with the name of each.
-extern const char* lbl_80621AF8[NUM_JERSEY_NAMES];
+const char* gJerseyPictures[NUM_JERSEY_NAMES] = {
+    "000a", "000b", "000c", "000g", "000h", "000i", "000j", "000k", "000o", "001a", "001b", "001c",
+    "001d", "001g", "001h", "001i", "001j", "001k", "001l", "001o", "002a", "002b", "002c", "002g",
+    "002h", "002o", "003a", "003b", "003c", "003d", "003g", "003h", "003i", "003j", "003o", "004a",
+    "004b", "004c", "004d", "004g", "004h", "004i", "004j", "004k", "004o", "005a", "005b", "005c",
+    "005d", "005g", "005h", "005i", "005j", "005o", "006a", "006b", "006g", "006h", "006j", "006o",
+    "007a", "007b", "007c", "007d", "007g", "007h", "007i", "007j", "007o", "008a", "008b", "008c",
+    "008d", "008g", "008h", "008i", "008j", "008k", "008l", "008o", "009a", "009b", "009c", "009g",
+    "009h", "009k", "009o", "010a", "010b", "010c", "010g", "010h", "010i", "010j", "010k", "010o",
+    "010p", "011a", "011b", "011g", "011h", "011i", "011j", "011o", "012a", "012b", "012c", "012d",
+    "012g", "012h", "012o", "013a", "013b", "013c", "013g", "013h", "013k", "013o", "014a", "014b",
+    "014c", "014d", "014g", "014h", "014o", "015a", "015b", "015c", "015d", "015g", "015h", "015k",
+    "015o", "016a", "016b", "016c", "016i", "016j", "016k", "016o", "017a", "017b", "017c", "017g",
+    "017h", "017k", "017o", "018a", "018b", "018g", "018h", "018i", "018j", "018k", "018l", "018o",
+    "019a", "019b", "019c", "019g", "019h", "019i", "019j", "019o", "020a", "020b", "020c", "020g",
+    "020h", "020k", "020o", "021a", "021b", "021c", "021d", "021g", "021h", "021i", "021j", "021o",
+    "022a", "022b", "022c", "022g", "022h", "022i", "022j", "022k", "022l", "022m", "022n", "022o",
+    "023a", "023b", "023c", "023d", "023g", "023h", "023i", "023j", "023k", "023o", "024a", "024b",
+    "024g", "024h", "024j", "024o", "025a", "025b", "025c", "025g", "025h", "025i", "025j", "025k",
+    "025o", "026a", "026b", "026c", "026d", "026i", "026j", "026k", "026l", "026o", "027a", "027b",
+    "027g", "027h", "027i", "027j", "027o", "028a", "028b", "028c", "028d", "028g", "028h", "028k",
+    "028o", "029a", "029b", "029g", "029h", "029k", "029o", "030a", "031a", "032a", "032b", "033a",
+    "033b", "034a", "034b", "035a", "035b", "036a", "036b", "037a", "037b", "038a", "038b", "039a",
+    "039b", "040a", "040b", "041a", "041b", "042a", "042b", "043a", "043b", "044a", "044b", "045a",
+    "045b", "046a", "046b", "047a", "047b", "048a", "048b", "049a", "049b", "050a", "050b", "051a",
+    "051b", "052a", "052b", "053a", "053b", "054a", "054b", "055a", "055b", "056a", "056b", "057a",
+    "057b", "058a", "058b", "059a", "059b", "060a", "060b", "061a", "061b", "062a", "062b", "063a",
+    "063b", "064a", "064b", "065a", "065b", "066a", "066b", "067a", "067b", "068a", "068b", "069a",
+    "069b", "070a", "070b", "071a", "071b", "072a", "072b", "073a", "073b", "074a", "074b", "075a",
+    "075b", "076a", "076b", "077a", "077b", "078a", "078b", "079a", "079b", "080a", "080b", "081a",
+    "081b", "082a", "082b", "083a", "083b", "084a", "084b", "085a", "085b", "086a", "086b", "087a",
+    "087b", "088a", "088b", "089a", "089b", "090a", "090b", "091a", "091b", "092a", "092b", "093a",
+    "093b", "094a", "094b", "095a", "095b", "096a", "096b", "097a", "097b", "098a", "098b", "099a",
+    "099b", "100a", "100b", "101a", "101b", "102a", "102b", "103a", "103b", "104a", "104b", "105a",
+    "105b", "106a", "106b", "107a", "107b", "108a", "108b", "109a", "109b", "110a", "110b", "111a",
+    "111b", "112a", "112b", "113a", "113b", "114a", "114b", "115a", "115b", "116a", "116b", "117a",
+    "117b", "118a", "118b", "119a", "119b", "120a", "120b", "121a", "121b", "122a", "122b", "123a",
+    "123b",
+};
 extern const int lbl_805FCADC[];
 // The uniforms that have to be unlocked: the letter of each as a number, its club, and whether its
 // picture shows before that.
@@ -30,7 +68,9 @@ extern const int lbl_805FC548[NUM_LOCKED_JERSEYS];
 extern const int lbl_805FC724[NUM_LOCKED_JERSEYS];
 extern const int lbl_805FC900[NUM_LOCKED_JERSEYS];
 // The letters of the uniforms, in the order of the settings.
-extern const char lbl_806221BC[];
+char gJerseyLetters[16] = {
+    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p',
+};
 
 // The all-star teams have only the uniform for the home side.
 #define IS_ALL_STAR_TEAM(team)                                                                     \
@@ -118,8 +158,8 @@ void cFEJerseyPanel::CloseBack()
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     if (mBlocksAccept) {
         mBlocksAccept = 0;
-        --lbl_80621AF4;
-        if (lbl_80621AF4 == 0)
+        --gNumLockedPanels;
+        if (gNumLockedPanels == 0)
             navBar->AddAccept(PANEL_COMMAND_FORWARD);
     }
     mSpin->SetIndex(0);
@@ -257,7 +297,7 @@ int cFEJerseyPanel::UpdateLock()
                         navBar->Remove(0);
                         if (!mBlocksAccept) {
                             mBlocksAccept = 1;
-                            ++lbl_80621AF4;
+                            ++gNumLockedPanels;
                         }
                         mGroup->Get("TOUNLOCK", true)->SetVisible(true);
                         mIsAllowed = 0;
@@ -279,8 +319,8 @@ int cFEJerseyPanel::UpdateLock()
         mGroup->GetPath("SG/HOMEJERSEY")->SetVisible(true);
     if (mBlocksAccept) {
         mBlocksAccept = 0;
-        --lbl_80621AF4;
-        if (lbl_80621AF4 == 0) {
+        --gNumLockedPanels;
+        if (gNumLockedPanels == 0) {
             navBar->AddAccept(PANEL_COMMAND_FORWARD);
             mIsAllowed = 1;
         }
@@ -408,7 +448,7 @@ void cFEJerseyPanel::ShowJerseyName()
     int index = mJersey->GetIndex();
     const char* picture = mJersey->GetTextureAt(index);
     for (; i < NUM_JERSEY_NAMES; ++i) {
-        if (!strcmp(picture, lbl_80621AF8[i])) {
+        if (!strcmp(picture, gJerseyPictures[i])) {
             name = i;
             break;
         }
@@ -454,7 +494,7 @@ void cFEJerseyPanel::SelectUniform(int uniform)
     int index = -1;
     for (int i = 0; i < mJersey->GetCount(); ++i) {
         const char* picture = mJersey->GetTextureAt(i);
-        if (lbl_806221BC[uniform] == picture[3]) {
+        if (gJerseyLetters[uniform] == picture[3]) {
             index = i;
             break;
         }

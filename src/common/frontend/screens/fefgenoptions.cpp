@@ -13,7 +13,7 @@
 #include <string.h>
 
 // Whether the budgets were on when the screen was last entered.
-extern int sUsedBudget;
+int sUsedBudget = 1;
 
 // Starts with nothing looked up or chosen.
 cFEFGenOptions::cFEFGenOptions(const char* name, bool visible, bool enabled, int x, int y,

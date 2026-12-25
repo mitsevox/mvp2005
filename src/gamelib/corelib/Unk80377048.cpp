@@ -11,15 +11,14 @@
 #include "gamelib/corelib/ownedarraystorage.h"
 #include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
+#include "gamelib/gamelibhooks.h"
 #include "math.h"
 #include "stdio.h"
 #include "stdlib.h"
 #include "string.h"
 
-extern void (*lbl_80624248)();
-extern int (*lbl_80624220)(const char*);
+extern void (*gAllocationHook)();
 extern const float lbl_80605708;
-extern unsigned int lbl_80624224;
 extern const char lbl_80605504[];
 extern cLibNodeLink lbl_806E4684[1024];
 extern const float lbl_806056B8;
@@ -27,6 +26,25 @@ extern const float lbl_806056B8;
 void* MemoryXAlloc(int tag, const char* name, unsigned int size, cMemHeap* heap);
 int ReportDiagnostic(const char* format, ...);
 void FreeHeapBlock(void* block);
+int PrintDiagnostic(const char* text);
+
+int gUnk80624208[5] = {0, 0, 0, 0, 0}; // nothing reads it
+// The pools of the game's heaps; without it every block comes from a heap itself.
+cHeapRegistry* gHeapRegistry = 0;
+// Shows the library's messages.
+int (*gDiagnosticPrinter)(const char*) = PrintDiagnostic;
+// How many entries the hash tables have moved to make room for new ones.
+unsigned int gHashTableMoveCount = 0;
+int gUnk80624228 = 0; // nothing reads it
+
+// What the game gives the library when it starts (gamelibhooks.h).
+cRenderManager* gLibraryRenderManager = 0;
+Unk803579C0* gUnk80624230 = 0;
+int gPoolMemoryTag = 0;
+int gUnk80624238 = 0;
+int gUnk8062423C = 0;
+int gUnk80624240 = 0;
+int gUnk80624244 = 0;
 
 // Starts the heap pools. This build has none to start.
 void InitHeapPools()
@@ -73,8 +91,8 @@ void* MemoryXAlloc(int tag, const char* name, unsigned int size, cMemHeap* heap)
         ReportDiagnostic("MemoryXAlloc(%s) OUT OF MEMORY\n", name);
     }
     MEM_fill(block, 0xBB55BB55, size);
-    if (lbl_80624248) {
-        lbl_80624248();
+    if (gAllocationHook) {
+        gAllocationHook();
     }
     return block;
 }
@@ -134,7 +152,7 @@ void* operator new[](unsigned int size, cMemHeap* heap)
 // Returns the active pool registry. A null pointer means pool routing is disabled.
 cHeapRegistry* GetHeapRegistry()
 {
-    return lbl_8062421C;
+    return gHeapRegistry;
 }
 
 // Resolves a registry slot to its small-allocation pool when pooling is active.
@@ -230,8 +248,8 @@ int ReportDiagnostic(const char* format, ...)
     } else {
         message[0] = '\0';
     }
-    if (lbl_80624220) {
-        lbl_80624220(message);
+    if (gDiagnosticPrinter) {
+        gDiagnosticPrinter(message);
     }
     return 0;
 }
@@ -310,7 +328,7 @@ int cHashTable::InsertHash(unsigned int hash)
         index += count;
         for (int entry = mCount - 1; entry >= index; --entry) {
             mEntries[entry + 1] = mEntries[entry];
-            ++lbl_80624224;
+            ++gHashTableMoveCount;
         }
         mEntries[index].mHash = hash;
         ++mCount;

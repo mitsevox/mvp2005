@@ -22,7 +22,7 @@
 #include <string.h>
 
 // Whether the menus begin with this screen again after a game (gc/exception/main.cpp).
-extern int gReturnsToStart;
+int gReturnsToStart = 1;
 // How many demonstrations have been started.
 extern int gDemoCount;
 

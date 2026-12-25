@@ -18,8 +18,8 @@
 #include <stdio.h>
 
 // The numbers of the pictures of the stores and the stands.
-extern int lbl_80621928[kNumSouvenirStores];
-extern int lbl_80621940[kNumConcessionStands];
+int gStorePictures[kNumSouvenirStores] = { 35, 34, 33, 31, 30, 32 };
+int gStandPictures[kNumConcessionStands] = { 8, 9, 5, 6, 7, 3, 2, 0, 1 };
 
 // The stamp says which of the two it is.
 cFECsVendors::cFECsVendors(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -66,10 +66,10 @@ void cFECsVendors::UpdateSelected()
     cFECsShop::UpdateSelected();
     if (GetAccount() == kOwnerExpenseConcessionStands)
         cOnDemandManager::Get()->LoadVendor(mInfo->Get("PIC", true)->AsShape(),
-                                            lbl_80621940[mGrid->GetRow()]);
+                                            gStandPictures[mGrid->GetRow()]);
     else
         cOnDemandManager::Get()->LoadVendorItem(mInfo->Get("PIC", true)->AsShape(),
-                                                lbl_80621928[mGrid->GetRow()]);
+                                                gStorePictures[mGrid->GetRow()]);
     ShowInfo();
     UpdateNavBar();
 }
