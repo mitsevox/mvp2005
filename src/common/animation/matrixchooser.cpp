@@ -13,9 +13,9 @@
 // In progress: cMatrixChooser::sName ("cMatrixChooser", 0x8061E640) belongs here.
 
 static inline int GetSwing(cPlayer* batter, float* x, float* y) {
-    *x = batter->mFloatB40;
-    *y = batter->mFloatB44;
-    return batter->mIntB48;
+    *x = batter->mSwingX;
+    *y = batter->mSwingY;
+    return batter->mIsBunting;
 }
 
 cMatrixChooser::cMatrixChooser() : cChooser(sName) {
