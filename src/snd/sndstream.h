@@ -3,9 +3,9 @@
 
 #include "snd/cmn/sndcmn.h"
 
-// Stream slots and the output channel count are shared with the rest of SND.
+// The stream slots and the number of effects buses are shared with the rest of SND.
 extern SNDSTREAMSTATE lbl_8069CADC;
-extern int lbl_80625448;
+extern int gFxBusCount;
 
 namespace Snd {
 void StreamRemoveFaders(SNDSTREAMCHANNEL *stream);

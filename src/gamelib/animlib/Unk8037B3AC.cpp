@@ -816,7 +816,7 @@ int cTunablesList::LoadFallback()
     int status = 0;
     if (!mFallback) {
         cMemHeap* previousHeap = gMainHeap;
-        gMainHeap = lbl_8061A5A8;
+        gMainHeap = gMenuHeap;
         status = LoadTable(lbl_80605814, mFallback, lbl_80624298);
         gMainHeap = previousHeap;
     }

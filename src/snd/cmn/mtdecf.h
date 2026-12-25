@@ -1,7 +1,7 @@
 #ifndef MTDECF_H
 #define MTDECF_H
 
-extern void *(*lbl_80626518)(void *, const void *, unsigned int);
+extern void *(*gDecoderMemCpy)(void *, const void *, unsigned int);
 
 namespace Snd {
 

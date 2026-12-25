@@ -370,6 +370,26 @@ Left in dtk's auto units:
   that mentions it (docs/compiler.md). A plain global without a value goes to its own object's `.bss`.
 - `.sdata`, `.sbss` and `.sdata2`: the game code is built with `-G0` and has no small-data (`sda21`) reads.
 
+## The libraries' data (2026-12-25)
+
+The `.data` from 0x80624208 to the end of the C library's at 0x8062F908 has owners too. It is in the order of the
+`.text`, like the game's, and mostly one file reads each item. Where that is not enough:
+
+- **`vp6/`.** `postproc.c` picks the tables of the deblocking and loop filters and hands them on, but its
+  code stands before all of these files. The tables stand between those of `vputil.c`, `dering.c` and
+  `criticalpath.c`, in the places of `deblock.c` and `loopfilter.c`.
+- **`snd/`.** Two pieces belong to files without code: the version text (0x806262B4) and a table that
+  nothing reads (0x806263F4). Their names, `Unk806262B4.c` and `Unk806263F4.c`, are ours.
+- **`fontstdf.cpp`** is the standard font alone, a file that the SN maps name. The build takes its bytes, and
+  those of the "fail" picture in `eagl/tar.cpp`, from the original.
+
+Left in dtk's auto units:
+
+- Zero words that fill to the next object, 4 to 0x18 bytes each.
+- 0x50 zero bytes at 0x8062F50C, between newlib's `impure_data` and `JIS_state_table`. Nothing reads them.
+- 12 bytes at 0x8062F908. The first word is the `p` of libgcc's `__do_global_dtors`, which steps through the
+  destructor list. The linker removed the function and kept its word.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:

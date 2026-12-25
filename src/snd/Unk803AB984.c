@@ -1,6 +1,17 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/ssys.h"
 
+// The heap that the game gave to the sound system.
+void *gSoundHeap = 0;
+
+// The output mode the sound system starts in.
+Snd::OutputMode gOutputMode = Snd::OUTPUTMODE_PROLOGIC2;
+
+// The volume that scales every voice.
+float Snd::gMasterVol = 1.0f;
+
+// How many effects a voice can be sent to.
+int gFxBusCount = 1;
 // The voice counts that wait for the running sound system, by device.
 DeferredVoiceCount lbl_8069CB5C[4];
 // Four more that Init marks as not waiting. Nothing else uses them.
@@ -44,7 +55,7 @@ Snd::Result Snd::System::SetOutputMode(OutputMode mode) {
         return RESULT_ERR_INVOPT;
     }
     if (!sndgs.installed) {
-        lbl_80625440 = mode;
+        gOutputMode = mode;
     } else {
         lbl_8069CB9C.mode = mode;
         lbl_8069CB9C.pending = 1;

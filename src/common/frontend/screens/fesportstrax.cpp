@@ -25,7 +25,18 @@ static const int sSongNames[] = {14181, 14184, 14187, 14190, 14193, 14196, 14199
 // The first banner of the program has nothing yet to go on from.
 int cFESportstrax::sIsFirst = 1;
 cFESportstrax* cFESportstrax::sInstance = 0;
-cFESportstrax::cSongState cFESportstrax::sSong;
+
+// What is left to show of a song. The banner can be built again meanwhile.
+struct cSongState {
+    int mSong;      // 0x00 its id: the ids of gSongIds (audio.h) count from 1
+    int mIsNew;     // 0x04 it has just started
+    int mIsOver;    // 0x08 the banner has been up long enough
+    int mUnkC;      // 0x0C unused
+    int mShowFrame; // 0x10 the frame of the front end from which the banner is up
+    int mHideFrame; // 0x14 and until which
+    int mCanSkip;   // 0x18
+};
+static cSongState sSong;
 
 // The banner, or 0 when there is none.
 cFESportstrax* cFESportstrax::GetInstance() {

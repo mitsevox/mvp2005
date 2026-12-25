@@ -1834,6 +1834,25 @@ int DatabaseEmailKind::HasAction(const DatabaseCompactRow& email) const
     return 1;
 }
 
+// What an email's button opens, by action.
+extern const char* kEmailActionNames[];
+
+// Gives the button's label and the name of what it opens.
+int DatabaseEmailKind::GetActionButton(const DatabaseCompactRow& email, int* textId, const char** name) const
+{
+    *textId = 0;
+    int action = GetAction(email);
+    if (HasAction(email)) {
+        int textIds[13] = {
+            0x1A2C, 0x3EE4, 0x41BB, 0xE35, 0x2371, 0x3FAE, 0x2EDD, 0x1905, 0x578B, 0x5C69, 0x583A, 0x5C68, 0x5C6A,
+        };
+        *name = kEmailActionNames[action];
+        *textId = textIds[action];
+        return 1;
+    }
+    return 0;
+}
+
 // Tests whether the button still makes sense: 1 when it does, otherwise what stands in the way.
 int DatabaseEmailKind::CheckAction(const DatabaseCompactRow& email) const
 {
@@ -20481,27 +20500,11 @@ void DeleteGoals(cPointsGoal* const* goals)
         delete goals[i];
 }
 
-// What an email's button opens, by action.
+// The names of what an email's button opens.
 const char* kEmailActionNames[] = {
     "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
     "LEADERS", "UPGRADE", "CONCESSION", "STORE",    "PROMODAY",   "ATTRACTIONS",
 };
-
-// Gives the button's label and the name of what it opens.
-int DatabaseEmailKind::GetActionButton(const DatabaseCompactRow& email, int* textId, const char** name) const
-{
-    *textId = 0;
-    int action = GetAction(email);
-    if (HasAction(email)) {
-        int textIds[13] = {
-            0x1A2C, 0x3EE4, 0x41BB, 0xE35, 0x2371, 0x3FAE, 0x2EDD, 0x1905, 0x578B, 0x5C69, 0x583A, 0x5C68, 0x5C6A,
-        };
-        *name = kEmailActionNames[action];
-        *textId = textIds[action];
-        return 1;
-    }
-    return 0;
-}
 
 // The debug menu's "Test Champion Mail": the mail about a title comes whether or not it has been won.
 int gTestChampionMail = 0;

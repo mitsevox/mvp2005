@@ -1,5 +1,32 @@
 #include "vputil.h"
 
+// Whether a coding mode moves its prediction by a vector.
+int ModeUsesMC[10] = {0, 0, 1, 1, 1, 0, 1, 1, 1, 1};
+
+// Four weights for each fractional eighth of a pixel.
+int BicubicFilters[8][4] = {
+    {0, 128, 0, 0},
+    {-4, 118, 16, -2},
+    {-7, 106, 34, -5},
+    {-8, 90, 53, -7},
+    {-8, 72, 72, -8},
+    {-7, 53, 90, -8},
+    {-5, 34, 106, -7},
+    {-2, 16, 118, -4},
+};
+
+// Two weights for each fractional eighth of a pixel.
+int BilinearFilters[8][2] = {
+    {128, 0},
+    {112, 16},
+    {96, 32},
+    {80, 48},
+    {64, 64},
+    {48, 80},
+    {32, 96},
+    {16, 112},
+};
+
 // The generic routines leave no processor state to restore.
 void ClearSysState_C(void)
 {
@@ -151,8 +178,6 @@ int lbl_8069C340[11 * 8];
 // The inverse transform for each number of coefficients a block can have, in two sets.
 VP6_IDCT lbl_8069C4A0[65];
 VP6_IDCT lbl_8069C5A4[65];
-// Two weights for each fractional eighth of a pixel.
-extern int lbl_8062453C[8][2];
 
 // The first four-tap pass includes the three extra scanlines needed by the next pass.
 void FilterBlock2d(const unsigned char *source, short *dest, int pitch,
@@ -227,11 +252,11 @@ void FilterBlockBil_8_C(const unsigned char *first, const unsigned char *second,
         offset = second - first;
     }
     if (offset == 1)
-        FilterBlock1dBil_8(first, dest, pitch, 1, 8, 8, lbl_8062453C[x]);
+        FilterBlock1dBil_8(first, dest, pitch, 1, 8, 8, BilinearFilters[x]);
     else if (offset == pitch)
-        FilterBlock1dBil_8(first, dest, pitch, pitch, 8, 8, lbl_8062453C[y]);
+        FilterBlock1dBil_8(first, dest, pitch, pitch, 8, 8, BilinearFilters[y]);
     else if (offset == pitch - 1)
-        FilterBlock2dBil_8(first - 1, dest, pitch, lbl_8062453C[x], lbl_8062453C[y]);
+        FilterBlock2dBil_8(first - 1, dest, pitch, BilinearFilters[x], BilinearFilters[y]);
     else if (offset == pitch + 1)
-        FilterBlock2dBil_8(first, dest, pitch, lbl_8062453C[x], lbl_8062453C[y]);
+        FilterBlock2dBil_8(first, dest, pitch, BilinearFilters[x], BilinearFilters[y]);
 }
