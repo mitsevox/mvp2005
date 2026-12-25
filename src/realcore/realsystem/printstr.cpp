@@ -4,7 +4,8 @@
 
 #include <stdio.h>
 
-// The channels a message can be printed on. The game can add more behind these.
+// The channels a message can be printed on. PRINT_init clears the names from the fifteenth on, so
+// "eagl" and "capture" are lost at the start.
 PRINTCHANNEL gPrintChannels[64] = {
     {"all", 1, 1},
     {"real", 0, 1},

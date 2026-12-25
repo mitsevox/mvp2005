@@ -5,7 +5,7 @@
 void *gSoundHeap = 0;
 
 // The output mode the sound system starts in.
-Snd::OutputMode gOutputMode = (Snd::OutputMode)8;
+Snd::OutputMode gOutputMode = Snd::OUTPUTMODE_PROLOGIC2;
 
 // The volume that scales every voice.
 float Snd::gMasterVol = 1.0f;

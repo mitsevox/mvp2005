@@ -22307,9 +22307,9 @@ function	0x803AC368	0x803AC494	SNDSYS_setopts__FP10SNDSYSOPTS	target	exact	exact
 name	0x803AC5CC	-	SNDSYS_restore__Fv	related	-	-	T2 (E2+E6). Target-aligned refnames/{ge,hp,moh4,nascar,nfsmw}.tsv name this extent. The retained 0xF8-byte routine releases audio resources and propagates the result of SNDMEMI_restore on its initialized path.
 type	0x803AC5CC	-	SNDSYS_restore__Fv signature	inferred	-	-	T3 (E6). The retained 0xF8-byte routine releases audio resources and propagates the result of SNDMEMI_restore on its initialized path.
 function	0x803AC5CC	0x803AC6C4	SNDSYS_restore__Fv	target	exact	exact	The retained 0xF8-byte routine releases audio resources and propagates the result of SNDMEMI_restore on its initialized path. Retail's final return at 0x803AC6C0 precedes the next entry.
-name	0x803AC6C4	-	SNDSYSI_chanpubinit__Fv	related	-	-	T2 (E2+E6). Target-aligned refnames/{ge,hp,moh4,nascar,nfsmw}.tsv name this extent. The 0x100-byte routine allocates the channel table and per-output effects storage, then sets each channel's pointer and initializes its effects levels to 1.0f, loaded at 0x803AC76C from 0x80609700.
-type	0x803AC6C4	-	SNDSYSI_chanpubinit__Fv signature	inferred	-	-	T3 (E6). The 0x100-byte routine allocates the channel table and per-output effects storage, then sets each channel's pointer and initializes its effects levels to 1.0f, loaded at 0x803AC76C from 0x80609700.
-function	0x803AC6C4	0x803AC7C4	SNDSYSI_chanpubinit__Fv	target	exact	exact	The 0x100-byte routine allocates the channel table and per-output effects storage, then sets each channel's pointer and initializes its effects levels to 1.0f, loaded at 0x803AC76C from 0x80609700. Retail's final return at 0x803AC7C0 precedes the next entry.
+name	0x803AC6C4	-	SNDSYSI_chanpubinit__Fv	related	-	-	T2 (E2+E6). Target-aligned refnames/{ge,hp,moh4,nascar,nfsmw}.tsv name this extent. The 0x100-byte routine allocates the channel table and the effects level storage, one level for each bus of each voice, then sets each channel's pointer and initializes its effects levels to 1.0f, loaded at 0x803AC76C from 0x80609700.
+type	0x803AC6C4	-	SNDSYSI_chanpubinit__Fv signature	inferred	-	-	T3 (E6). The 0x100-byte routine allocates the channel table and the effects level storage, one level for each bus of each voice, then sets each channel's pointer and initializes its effects levels to 1.0f, loaded at 0x803AC76C from 0x80609700.
+function	0x803AC6C4	0x803AC7C4	SNDSYSI_chanpubinit__Fv	target	exact	exact	The 0x100-byte routine allocates the channel table and the effects level storage, one level for each bus of each voice, then sets each channel's pointer and initializes its effects levels to 1.0f, loaded at 0x803AC76C from 0x80609700. Retail's final return at 0x803AC7C0 precedes the next entry.
 name	0x803AD258	-	SNDCTRL_timemult	related	-	-	T2 (E2+E6). Target-aligned refnames/{hp,moh4,nfsmw}.tsv name this extent. The retained 0x98-byte C body forwards the bounded multiplier from 0x803AB9CC to the voice selected by the handle.
 type	0x803AD258	-	SNDCTRL_timemult signature	inferred	-	-	T3 (E6). The retained 0x98-byte C body forwards the bounded multiplier from 0x803AB9CC to the voice selected by the handle.
 function	0x803AD258	0x803AD2F0	SNDCTRL_timemult	target	exact	exact	The retained 0x98-byte C body forwards the bounded multiplier from 0x803AB9CC to the voice selected by the handle. Retail's final return at 0x803AD2EC precedes the next entry.
@@ -68142,7 +68142,7 @@ type	0x80624D7C	-	LoopFilterLimitsVersion5	inferred	-	-	T3 (E6). 64 signed limit
 type	0x80624E7C	-	LoopFilterLimitsVersion6	inferred	-	-	T3 (E6). 64 signed limit words. Used for loop filtering when the stream version is six or later at 0x80395EA4–0x80395EE4.
 type	0x80627284	-	animation initializer's one-byte allocation	inferred	-	-	T3 (E6). The byte request at 0x803BD69C is stored by 0x803BD6A8. 0x803BD784..0x803BD7A0 releases that pointer with size 1 if present. Nothing reads the byte: these two functions are the only ones that refer to the pointer.
 type	0x80625208	-	gLastVariableTimerTick serviced variable timer tick	inferred	-	-	T3 (E6). 0x803A946C reads this four-byte saved tick and 0x803A947C updates it before walking the callback list.
-type	0x80625448	-	gFxBusCount output channel count	inferred	-	-	T3 (E6). 0x803AB4F8 reads a word and 0x803AB500 uses it to reserve one float per channel. 0x803AAF20..0x803AAF44 indexes and initializes the corresponding output-level array.
+type	0x80625448	-	gFxBusCount effects bus count	inferred	-	-	T3 (E6). 0x803AB4F8 reads a word and 0x803AB500 uses it to reserve one float for each effects bus. 0x803AAF20..0x803AAF44 indexes and initializes the array of those levels.
 type	0x8062E720	-	CRC-32 lookup words	inferred	-	-	T3 (E6). At 0x804005B4 and 0x804005C0 the callee indexes four-byte words by the top eight bits of its running state.
 name	0x8062EE40	-	gTimerCallbacks	inferred	-	-	T4 (E6). guess: name ours. The regular timer's callbacks: 0x8040049C..0x804004B0 address the first slot and 0x803FF9E8..0x803FFA20 call them.
 name	0x8062EE20	-	gVTimerCallbacks	inferred	-	-	T4 (E6). guess: name ours. The variable timer's callbacks: the dispatch walks the slots at 0x80400F20..0x80400F3C.
@@ -68200,12 +68200,12 @@ unit	0x8062F1E0	0x8062F1F0	src/libsn/proview.c (.data)	inferred	exact	exact	Thre
 unit	0x8062F208	0x8062F50C	src/libc/impure.c (.data)	signature	exact	exact	impure_data, newlib's state for a program with one thread. Start exact: _impure_ptr (0x806EEB20) points there, and sndvd.c, linked, ends there. End exact: struct _reent is 0x304 bytes. The 0x50 zero bytes behind it are not in the range: nothing reads them. Our object, linked here, gives the original bytes.
 unit	0x8060EAF4	0x8060EAF8	src/libc/impure.c (.rodata)	signature	exact	exact	The locale name "C", which impure_data points to. Our object, linked here, gives the original bytes.
 unit	0x806EEB20	0x806EEB24	src/libc/impure.c (.sdata)	signature	exact	exact	_impure_ptr. Our object, linked here, gives the original bytes.
-name	0x80624494	-	ModeUsesMC	inferred	-	-	T3 (E6). Whether a coding mode moves its prediction by a vector: tested before the inter predictor is built (0x803A3104).
+name	0x80624494	-	ModeUsesMC	inferred	-	-	T3 (E6). Whether a coding mode moves its prediction by a vector: tested before the inter predictor is built (0x803A3104). On2's published VP3 code may use this name too; no copy of it was consulted.
 data	0x80624494	0x806244BC	ModeUsesMC	target	exact	exact	Ten words, one for each mode; the filter table behind them is another item.
-name	0x806244BC	-	BicubicFilters	inferred	-	-	T3 (E6). The same 32 words as BicubicFiltersGC (0x80624F9C). Nothing reads this copy.
+name	0x806244BC	-	BicubicFilters	inferred	-	-	T3 (E6). The same 32 words as BicubicFiltersGC (0x80624F9C). Nothing reads this copy. On2's published VP3 code may use this name too; no copy of it was consulted.
 data	0x806244BC	0x8062453C	BicubicFilters	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
 type	0x806244BC	-	BicubicFilters four-tap coefficient rows	inferred	-	-	T3 (E6). Eight rows of four signed words, as BicubicFiltersGC, which has the same bytes.
-name	0x8062453C	-	BilinearFilters	inferred	-	-	T3 (E6). Two weights for each eighth of a pixel (0x8039805C).
+name	0x8062453C	-	BilinearFilters	inferred	-	-	T3 (E6). Two weights for each eighth of a pixel (0x8039805C). On2's published VP3 code may use this name too; no copy of it was consulted.
 data	0x8062453C	0x8062457C	BilinearFilters	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
 name	0x8062457C	-	DeblockLimitsVersion4	inferred	-	-	T3 (E6). One limit for each of the 64 quantizer levels; the version of the stream picks the table (0x80395EA4 to 0x80395EE8). The name says which version.
 data	0x8062457C	0x8062467C	DeblockLimitsVersion4	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
@@ -68233,12 +68233,12 @@ name	0x80624F9C	-	BicubicFiltersGC	inferred	-	-	T3 (E6). Four weights for each e
 data	0x80624F9C	0x8062501C	BicubicFiltersGC	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
 name	0x8062501C	-	BilinearFiltersGC	inferred	-	-	T3 (E6). Two weights for each eighth of a pixel (0x803A3F4C). GC as for BicubicFiltersGC.
 data	0x8062501C	0x8062505C	BilinearFiltersGC	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
-name	0x806251E4	-	gA1cSystemDesc	related	-	-	T2 (E2+E6). FIFA 2005 0x8045E518 and UEFA Champions League 2004-2005 0x804970B8 name the corresponding pointer gpA1cSystemDesc. 0x803A8A38 stores the descriptor and 0x803A8BBC clears it.
-data	0x806251E4	0x806251E8	gA1cSystemDesc	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
-name	0x806251E8	-	gA1cAllocator	related	-	-	T2 (E2+E6). FIFA 2005 0x8045E51C and UEFA Champions League 2004-2005 0x804970BC name the corresponding pointer gpA1cAllocator. 0x803A8A48 passes it to GetAllocator; 0x803A88E8..0x803A890C uses its IAllocator Free slot.
-data	0x806251E8	0x806251EC	gA1cAllocator	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
+name	0x806251E4	-	gpA1cSystemDesc	related	-	-	T2 (E2+E6). FIFA 2005 0x8045E518 and UEFA Champions League 2004-2005 0x804970B8 name the corresponding pointer gpA1cSystemDesc. 0x803A8A38 stores the descriptor and 0x803A8BBC clears it.
+data	0x806251E4	0x806251E8	gpA1cSystemDesc	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
+name	0x806251E8	-	gpA1cAllocator	related	-	-	T2 (E2+E6). FIFA 2005 0x8045E51C and UEFA Champions League 2004-2005 0x804970BC name the corresponding pointer gpA1cAllocator. 0x803A8A48 passes it to GetAllocator; 0x803A88E8..0x803A890C uses its IAllocator Free slot.
+data	0x806251E8	0x806251EC	gpA1cAllocator	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
 name	0x806251EC	-	gUnk806251EC	inferred	-	-	T4 (E6). guess: placeholder name (docs/placeholders.tsv). A word that is 1 and that nothing reads.
-data	0x806251EC	0x806251F0	gUnk806251EC	target	exact	exact	One word between gA1cAllocator and SNDIrandseedorig.
+data	0x806251EC	0x806251F0	gUnk806251EC	target	exact	exact	One word between gpA1cAllocator and SNDIrandseedorig.
 name	0x80625208	-	gLastVariableTimerTick	inferred	-	-	T3 (E6). The tick at which the server last ran the variable timer (0x803A946C, 0x803A947C).
 data	0x80625208	0x8062520C	gLastVariableTimerTick	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
 name	0x80625418	-	gStreamSpeakers	inferred	-	-	T4 (E6). guess: what the values are for. Six rows of six signed bytes, one row for each count of channels; Unk803A98B0.c indexes them by the count and the channel. The name is ours.
@@ -68263,7 +68263,7 @@ name	0x80625460	-	gSoundTaskAdded	inferred	-	-	T3 (E6). Whether the sound task i
 data	0x80625460	0x80625464	gSoundTaskAdded	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
 name	0x806262B0	-	gEffectsReady	inferred	-	-	T3 (E6). 0x803B1404 sets the word to 1 after allocation. The teardown tests it and then clears it at 0x803B14B8.
 data	0x806262B0	0x806262B4	gEffectsReady	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
-name	0x806262B4	-	gSoundVersion	inferred	-	-	T3 (E6). The text says what it is: the author mark SNDAUTHOR, the builder, the date and V9.02.04. The set-up stores its first letter again (0x803AC4BC).
+name	0x806262B4	-	gSoundVersion	inferred	-	-	T3 (E6). The text says what it is: the author mark SNDAUTHOR, the builder, the date and V9.02.04. The set-up stores its first letter again (0x803AC4BC); guess: so that something refers to the text and the linker keeps it.
 data	0x806262B4	0x806262F4	gSoundVersion	target	exact	exact	62 bytes with the end mark, filled to a word.
 name	0x806262F4	-	gPitchScaleTable	inferred	-	-	T3 (E6). 0x803B3BE8 and 0x803B3C0C read one unsigned byte by the pitch step within an octave.
 data	0x806262F4	0x806263F4	gPitchScaleTable	target	exact	provisional	256 bytes: signed indices and conversions keep the octave fraction in 0 to 255.

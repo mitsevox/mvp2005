@@ -2,9 +2,9 @@
 #include "snd/cmn/sndevents.h"
 
 // The game's AEMS 1 classes, while they are hooked up.
-Snd::A1cSystemDesc *gA1cSystemDesc = 0;
+Snd::A1cSystemDesc *gpA1cSystemDesc = 0;
 // Where their subscriptions are allocated.
-EA::Allocator::IAllocator *gA1cAllocator = 0;
+EA::Allocator::IAllocator *gpA1cAllocator = 0;
 // Nothing reads this one.
 int gUnk806251EC = 1;
 
@@ -27,13 +27,13 @@ void A1cDestructorCallBack(Csis::Class *instance, void *clientData) {
     }
     instance->AddRef();
     instance->UnsubscribeDestructorFast(&subscription->destructor);
-    gA1cAllocator->Free(subscription, 0);
+    gpA1cAllocator->Free(subscription, 0);
 }
 
 // Installs the legacy per-instance subscriptions and delivers the initial member values.
 void A1cConstructorCallBack(Csis::Class *instance, Csis::Parameter *parameters, void *clientData) {
     A1cClass *definition = (A1cClass *)clientData;
-    A1cInstance *subscription = (A1cInstance *)gA1cAllocator->Alloc(sizeof(A1cInstance), NULLALLOCTVP);
+    A1cInstance *subscription = (A1cInstance *)gpA1cAllocator->Alloc(sizeof(A1cInstance), NULLALLOCTVP);
     if (subscription) {
         if (definition->hasConstructor) {
             Csis::Function::CallFast(&definition->onConstruct, 0);
@@ -58,13 +58,13 @@ void A1cConstructorCallBack(Csis::Class *instance, Csis::Parameter *parameters, 
 // Resolves the packed interface names before registering the legacy event constructors.
 int Aems::AddAems1CompatibilitySystem(void *data) {
     A1cSystemDesc *system = (A1cSystemDesc *)data;
-    gA1cSystemDesc = system;
+    gpA1cSystemDesc = system;
     A1cClass *classes = (A1cClass *)(system + 1);
     system->classes = classes;
     int i = 0;
-    Csis::System::GetAllocator(&gA1cAllocator);
+    Csis::System::GetAllocator(&gpA1cAllocator);
     Csis::System::Lock();
-    for (; i < gA1cSystemDesc->classCount; ++i) {
+    for (; i < gpA1cSystemDesc->classCount; ++i) {
         A1cClass *definition = &classes[i];
         definition->classId.pString =
             (const char *)((unsigned int)definition->classId.pString + (unsigned int)data);
@@ -95,18 +95,18 @@ int Aems::AddAems1CompatibilitySystem(void *data) {
 
 // Unregisters the compatibility class constructors and releases the active system references.
 int Aems::RemoveAems1CompatibilitySystem() {
-    if (!gA1cSystemDesc) {
+    if (!gpA1cSystemDesc) {
         return -4;
     }
-    A1cClass *classes = gA1cSystemDesc->classes;
+    A1cClass *classes = gpA1cSystemDesc->classes;
     int i = 0;
     Csis::System::Lock();
-    for (; i < gA1cSystemDesc->classCount; ++i) {
+    for (; i < gpA1cSystemDesc->classCount; ++i) {
         Csis::Class::UnsubscribeConstructorFast(&classes[i].classHandle, &classes[i].constructor);
     }
     Csis::System::Unlock();
-    gA1cSystemDesc = 0;
-    gA1cAllocator = 0;
+    gpA1cSystemDesc = 0;
+    gpA1cAllocator = 0;
     return 0;
 }
 

@@ -38,7 +38,7 @@ int SNDSYS_setopts(SNDSYSOPTS *opts) {
     return 0;
 }
 
-// Allocates the voice table and its per-output effects levels from the audio heap.
+// Allocates the voice table and its levels for each effects bus from the audio heap.
 int SNDSYSI_chanpubinit() {
     int voiceCount = sndgs.voicestotal;
     int allocationSize = voiceCount * sizeof(CHANPUB) + (voiceCount * sizeof(FXVOLUME)) * gFxBusCount;
@@ -48,8 +48,8 @@ int SNDSYSI_chanpubinit() {
     FXVOLUME *volume = (FXVOLUME *)(sndgs.chan + sndgs.voicestotal);
     for (int voice = 0; voice < sndgs.voicestotal; ++voice) {
         sndgs.chan[voice].pFxVolume = volume;
-        for (int channel = 0; channel < gFxBusCount; ++channel) {
-            sndgs.chan[voice].pFxVolume[channel].fxLevel = 1.0f;
+        for (int bus = 0; bus < gFxBusCount; ++bus) {
+            sndgs.chan[voice].pFxVolume[bus].fxLevel = 1.0f;
         }
         volume += gFxBusCount;
     }
