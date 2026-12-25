@@ -12,6 +12,7 @@
 #include "common/database/season.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreen.h"
+#include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/hlsfile.h"
 #include "realcore/realmem.h"
 
@@ -24,9 +25,13 @@ extern char gSimDateText[256];
 // How many years "Sim Year" plays.
 extern int gSimYearCount;
 
-extern "C" int RefPackEncodeOrMeasure(const char* input, int length, char* packed, int writeOutput);
+// What a report about a simulated year covers.
+enum { REPORT_DAY = 1, REPORT_MONTH, REPORT_YEAR };
 
-// The dumps of memory write nothing in the finished game.
+// The season is not told a day to stop at: it goes on until something else stops it.
+enum { NO_LAST_DAY = 0x7FFFFFFF };
+
+// The four dumps of memory are empty in the finished game.
 void DumpMemory()
 {
 }
@@ -65,18 +70,18 @@ void DumpRosters()
     char* packed = new ((cMemHeap*)0x100) char[size];
     DatabaseBufferWriter writer;
     lbl_8061930C->TransferSections(buffer, size, SECTION_ROSTERS, 0, writer);
-    int packedSize = RefPackEncodeOrMeasure(buffer, size, packed, 1);
+    int packedSize = RefPackEncodeOrMeasure((const unsigned char*)buffer, size, packed, 1);
     FILE_save("rost.bin", packed, packedSize);
     delete buffer;
     delete packed;
 }
 
-// Verifies nothing in the finished game.
+// Empty in the finished game: nothing is verified.
 void VerifyDatabase()
 {
 }
 
-// A report about a day, a month (2) or a year (3) of a simulated year. The finished game makes none.
+// Empty in the finished game: no report is made about the day, the month or the year.
 void ReportSimulation(cSeason* season, PackedCalendarDate date, int period)
 {
 }
@@ -122,13 +127,13 @@ public:
     cSimRegularSeason(cSeason* season) : cSimYearPart(season) {}
     virtual ~cSimRegularSeason() {}
 
-    virtual void Begin() { mSeason->PlayToDay(0x7FFFFFFF); }
+    virtual void Begin() { mSeason->PlayToDay(NO_LAST_DAY); }
     virtual int IsRunning() { return !mSeason->IsRegularSeasonOver(); }
     virtual void Update()
     {
         mSeason->ClientSlot5();
         AnswerRosterStops();
-        mSeason->PlayToDay(0x7FFFFFFF);
+        mSeason->PlayToDay(NO_LAST_DAY);
     }
 };
 
@@ -146,7 +151,7 @@ public:
     virtual int IsRunning() { return !mSeason->IsOffseason(); }
     virtual void Update()
     {
-        mSeason->PlayToDay(0x7FFFFFFF);
+        mSeason->PlayToDay(NO_LAST_DAY);
         mSeason->ClientSlot5();
         AnswerRosterStops();
         mSeason->Play();
@@ -181,7 +186,7 @@ public:
     {
         mSeason->ClientSlot5();
         AnswerStops();
-        mSeason->PlayToDay(0x7FFFFFFF);
+        mSeason->PlayToDay(NO_LAST_DAY);
     }
 };
 
@@ -232,16 +237,16 @@ void SimYear(int year)
                 lastDay = day;
                 PackedCalendarDate date = GetDayDate(day);
                 if (season->mKind == SEASON_DYNASTY) {
-                    ReportSimulation(season, date, 1);
+                    ReportSimulation(season, date, REPORT_DAY);
                     if (date.month > lastDate.month)
-                        ReportSimulation(season, date, 2);
+                        ReportSimulation(season, date, REPORT_MONTH);
                     lastDate = date;
                 }
             }
         }
         if (i == 0 && season->mKind == SEASON_DYNASTY) {
-            ReportSimulation(season, lastDate, 2);
-            ReportSimulation(season, lastDate, 3);
+            ReportSimulation(season, lastDate, REPORT_MONTH);
+            ReportSimulation(season, lastDate, REPORT_YEAR);
         }
         season->ClientSlot5();
     }
@@ -255,7 +260,7 @@ void SimYears()
         SimYear(count - left + 1);
 }
 
-// Writes the rosters to a file as they are.
+// Writes the rosters to a file as they are. The buffer is never freed, which is EA's slip.
 void DumpUncompressedRosters()
 {
     unsigned int size = lbl_8061930C->GetTransferSize(SECTION_ROSTERS);
@@ -265,7 +270,7 @@ void DumpUncompressedRosters()
     FILE_save("urost.bin", buffer, size);
 }
 
-// Writes nothing in the finished game.
+// Empty in the finished game: nothing is written.
 void DumpDatabase()
 {
 }

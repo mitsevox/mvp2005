@@ -9491,8 +9491,9 @@ struct DatabaseTreeNode
     DatabaseTreeAttachment* FindAttachment(int key, int byteKey, int kind) const;
     void ClearAttachments();
     void AppendAttachment(DatabaseTreeAttachment* attachment);
-    DatabaseTreeNode*& GetLeft() { return mLeft; }
-    DatabaseTreeNode*& GetRight() { return mRight; }
+    // The pointer to a child, so that one function can turn the tree both ways.
+    DatabaseTreeNode*& LeftLink() { return mLeft; }
+    DatabaseTreeNode*& RightLink() { return mRight; }
 
     DatabaseTreeNode* mParent;
     DatabaseTreeNode* mLeft;
@@ -10128,10 +10129,6 @@ void DatabaseNodeTreeOwner::LoadTreeArchive()
     ReleaseResourceArchiveBuffer(buffer, 4);
 }
 
-// The two sides of a node, for the work that is the same on both.
-static const DatabaseTreeLink kLeft = &DatabaseTreeNode::GetLeft;
-static const DatabaseTreeLink kRight = &DatabaseTreeNode::GetRight;
-
 // Claims and resets a free node, reusing the initial slot if the pool is full.
 DatabaseTreeNode* DatabaseNodeTree::ClaimNode()
 {
@@ -10205,9 +10202,9 @@ void DatabaseNodeTree::FixInsertion(DatabaseTreeNode*& node)
 {
     while (node != mRoot && node->mParent->mColor == NODE_RED) {
         if (node->mParent == node->mParent->mParent->mLeft)
-            FixInsertionSide(node, kLeft, kRight);
+            FixInsertionSide(node, &DatabaseTreeNode::LeftLink, &DatabaseTreeNode::RightLink);
         else
-            FixInsertionSide(node, kRight, kLeft);
+            FixInsertionSide(node, &DatabaseTreeNode::RightLink, &DatabaseTreeNode::LeftLink);
     }
     mRoot->mColor = NODE_BLACK;
 }
@@ -10246,9 +10243,9 @@ void DatabaseNodeTree::FixRemoval(DatabaseTreeNode*& node)
 {
     while (node != mRoot && node->mColor == NODE_BLACK) {
         if (node == node->mParent->mLeft)
-            FixRemovalSide(node, kRight, kLeft);
+            FixRemovalSide(node, &DatabaseTreeNode::RightLink, &DatabaseTreeNode::LeftLink);
         else
-            FixRemovalSide(node, kLeft, kRight);
+            FixRemovalSide(node, &DatabaseTreeNode::LeftLink, &DatabaseTreeNode::RightLink);
     }
     node->mColor = NODE_BLACK;
 }
