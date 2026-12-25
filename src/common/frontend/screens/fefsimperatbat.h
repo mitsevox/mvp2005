@@ -38,7 +38,7 @@ public:
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     void SetMode(int mode);
-    void PlayAtBat(int isPlayed, int battingOrder, int pitchingOrder);
+    void PlayAtBat(int isPlayed, int offensePlay, int defensePlay);
     static void OnPopupClosed(int choice, cFEMenuScreen* owner);
     static void OnMessageClosed(int choice, cFEMenuScreen* owner);
     static void OnQuitAnswer(int choice, cFEMenuScreen* owner);

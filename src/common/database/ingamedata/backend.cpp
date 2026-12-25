@@ -644,8 +644,8 @@ void cBackend::ClearPlay()
 {
     mErrorMade = 0;
     mErrorPosition = -1;
-    mIsThirdTried = 0;
-    mIsSecondTried = 0;
+    mTriedThirdBase = 0;
+    mTriedSecondBase = 0;
     mGameOver = 0;
     mGameStarted = 0;
 }
@@ -1018,8 +1018,8 @@ void cBackend::OnNewBatter(cNewBatterEvent* event)
 {
     cInGameState* state = mGame.GetState();
     mErrorMade = 0;
-    mIsThirdTried = 0;
-    mIsSecondTried = 0;
+    mTriedThirdBase = 0;
+    mTriedSecondBase = 0;
     mErrorPosition = -1;
     cInGameTeam& team = state->mTeams[state->GetBattingSide()];
     int playerID = team.GetCurrentBatterID();

@@ -60,7 +60,7 @@ void fn_80570138(cGameSimulator* simulator);
 void fn_80570170(cGameSimulator* simulator);
 void fn_805701AC(cGameSimulator* simulator);
 int fn_805701E4(cGameSimulator* simulator);
-void fn_805702CC(cGameSimulator* simulator, int battingOrder, int pitchingOrder, int userSide);
+void fn_805702CC(cGameSimulator* simulator, int offensePlay, int defensePlay, int userSide);
 
 // The schedule.
 void fn_80564E6C(cSeasonSchedule* schedule);
@@ -1198,12 +1198,12 @@ int cSeason::SimulatePlay()
     return fn_805701E4(mData.mSimulator);
 }
 
-// Simulates one at bat of the user's game with an eBattingOrder or an ePitchingOrder of the user.
+// Simulates one at bat of the user's game with an eOffensePlay or an eDefensePlay of the user.
 // Whether that ended the game.
-int cSeason::SimulateAtBat(int battingOrder, int pitchingOrder, int userSide)
+int cSeason::SimulateAtBat(int offensePlay, int defensePlay, int userSide)
 {
     cGameSimulator* simulator = mData.mSimulator;
-    fn_805702CC(simulator, battingOrder, pitchingOrder, userSide);
+    fn_805702CC(simulator, offensePlay, defensePlay, userSide);
     return simulator->mBackend->IsGameOver();
 }
 

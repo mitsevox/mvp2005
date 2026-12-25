@@ -336,28 +336,28 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
                 if (!strcmp(order, "SIMOPTIONS")) {
                     OnNavBar(COMMAND_BACK, pad);
                 } else if (!strcmp(order, "PITCHBATTER")) {
-                    PlayAtBat(1, ORDER_SWING_AWAY, ORDER_PITCH_TO_BATTER);
+                    PlayAtBat(1, kOffenseSwingAway, kDefenseNormal);
                 } else if (!strcmp(order, "PITCHAROUND")) {
-                    PlayAtBat(1, ORDER_SWING_AWAY, ORDER_PITCH_AROUND_BATTER);
+                    PlayAtBat(1, kOffenseSwingAway, kDefensePitchAround);
                 } else if (!strcmp(order, "WALKBATTER")) {
-                    PlayAtBat(1, ORDER_SWING_AWAY, ORDER_WALK_BATTER);
+                    PlayAtBat(1, kOffenseSwingAway, kDefenseIntentionalWalk);
                 } else if (!strcmp(order, "HITBATTER")) {
-                    PlayAtBat(1, ORDER_SWING_AWAY, ORDER_HIT_BATTER);
+                    PlayAtBat(1, kOffenseSwingAway, kDefenseHitBatter);
                 } else if (!strcmp(order, "SUBPITCHER")) {
                     FrontendAudio::Get()->Play(157);
                     SetMode(MODE_SUB_PITCHER);
                 } else if (!strcmp(order, "SWINGAWAY")) {
-                    PlayAtBat(1, ORDER_SWING_AWAY, ORDER_PITCH_TO_BATTER);
+                    PlayAtBat(1, kOffenseSwingAway, kDefenseNormal);
                 } else if (!strcmp(order, "SACBUNT")) {
                     mIsBunt = 1;
-                    PlayAtBat(1, ORDER_SACRIFICE_BUNT, ORDER_PITCH_TO_BATTER);
+                    PlayAtBat(1, kOffenseSacrificeBunt, kDefenseNormal);
                 } else if (!strcmp(order, "BUNTFORHIT")) {
                     mIsBunt = 1;
-                    PlayAtBat(1, ORDER_BUNT_FOR_HIT, ORDER_PITCH_TO_BATTER);
+                    PlayAtBat(1, kOffenseBuntForHit, kDefenseNormal);
                 } else if (!strcmp(order, "HITANDRUN")) {
-                    PlayAtBat(1, ORDER_HIT_AND_RUN, ORDER_PITCH_TO_BATTER);
+                    PlayAtBat(1, kOffenseHitAndRun, kDefenseNormal);
                 } else if (!strcmp(order, "RUNANDHIT")) {
-                    PlayAtBat(1, ORDER_RUN_AND_HIT, ORDER_PITCH_TO_BATTER);
+                    PlayAtBat(1, kOffenseRunAndHit, kDefenseNormal);
                 } else if (!strcmp(order, "STEAL")) {
                     FrontendAudio::Get()->Play(157);
                     SetMode(MODE_STEAL);
@@ -432,7 +432,7 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
                 cFESettings::Get()->mData.mStealBatter =
                     mTeams[mBattingSide]->GetPlayerID(mTeams[mBattingSide]->GetCurrentBatterIndex());
                 SetMode(MODE_ORDERS);
-                PlayAtBat(1, ORDER_STEAL_SECOND, ORDER_PITCH_TO_BATTER);
+                PlayAtBat(1, kOffenseStealSecond, kDefenseNormal);
             } else if (!strcmp(order, "STEAL3RD")) {
                 FrontendAudio::Get()->Play(157);
                 mStealOrder = STEAL_THIRD;
@@ -440,7 +440,7 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
                 cFESettings::Get()->mData.mStealBatter =
                     mTeams[mBattingSide]->GetPlayerID(mTeams[mBattingSide]->GetCurrentBatterIndex());
                 SetMode(MODE_ORDERS);
-                PlayAtBat(1, ORDER_STEAL_THIRD, ORDER_PITCH_TO_BATTER);
+                PlayAtBat(1, kOffenseStealThird, kDefenseNormal);
             } else if (!strcmp(order, "STEALHOME")) {
                 FrontendAudio::Get()->Play(157);
                 mStealOrder = STEAL_HOME;
@@ -448,7 +448,7 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
                 cFESettings::Get()->mData.mStealBatter =
                     mTeams[mBattingSide]->GetPlayerID(mTeams[mBattingSide]->GetCurrentBatterIndex());
                 SetMode(MODE_ORDERS);
-                PlayAtBat(1, ORDER_STEAL_HOME, ORDER_PITCH_TO_BATTER);
+                PlayAtBat(1, kOffenseStealHome, kDefenseNormal);
             } else if (!strcmp(order, "DOUBLESTEAL")) {
                 FrontendAudio::Get()->Play(157);
                 mStealOrder = STEAL_DOUBLE;
@@ -456,7 +456,7 @@ void cFEFsimperatbat::OnNavBar(int command, int pad) {
                 cFESettings::Get()->mData.mStealBatter =
                     mTeams[mBattingSide]->GetPlayerID(mTeams[mBattingSide]->GetCurrentBatterIndex());
                 SetMode(MODE_ORDERS);
-                PlayAtBat(1, ORDER_DOUBLE_STEAL, ORDER_PITCH_TO_BATTER);
+                PlayAtBat(1, kOffenseStealAll, kDefenseNormal);
             } else if (!strcmp(order, "CANCEL")) {
                 FrontendAudio::Get()->Play(160);
                 SetMode(MODE_ORDERS);
@@ -796,7 +796,7 @@ void cFEFsimperatbat::SetMode(int mode) {
         mPitchingMenu->Get("PITCHLIST", true)->AsGridGroup()->SetSelection(0, 0);
         ShowSides();
         if (mPreviousMode != MODE_STEAL)
-            PlayAtBat(0, ORDER_SWING_AWAY, ORDER_PITCH_TO_BATTER);
+            PlayAtBat(0, kOffenseSwingAway, kDefenseNormal);
         break;
     case MODE_SUB_PITCHER:
         ShowPitchingStaff(mPitcherGroup, mTeam, true, 1);
@@ -825,7 +825,7 @@ void cFEFsimperatbat::SetMode(int mode) {
 
 // Simulates an at bat with the orders and shows it. Without isPlayed it only shows where the game
 // stands.
-void cFEFsimperatbat::PlayAtBat(int isPlayed, int battingOrder, int pitchingOrder) {
+void cFEFsimperatbat::PlayAtBat(int isPlayed, int offensePlay, int defensePlay) {
     cSeason::Get()->mData.mIsSimulated = 1;
     if (mNextInningAnim->mPlaying == true) {
         mNextInningAnim->mPlaying = 0;
@@ -836,7 +836,7 @@ void cFEFsimperatbat::PlayAtBat(int isPlayed, int battingOrder, int pitchingOrde
     if (isPlayed == true) {
         int userSide = mUserSide == TEAM_HOME ? TEAM_HOME : TEAM_AWAY;
         mBatter = team->GetPlayerID(team->GetCurrentBatterIndex());
-        mIsGameOver = cSeason::Get()->SimulateAtBat(battingOrder, pitchingOrder, userSide);
+        mIsGameOver = cSeason::Get()->SimulateAtBat(offensePlay, defensePlay, userSide);
         AddSteals();
         AddAtBat();
         TellUnavailable(0);
@@ -1167,157 +1167,157 @@ void cFEFsimperatbat::AddAtBat() {
             mStealOrder = STEAL_NONE;
         return;
     }
-    int atBat = cSeason::Get()->mData.mSimulator->mResult;
-    if (atBat != AT_BAT_UNFINISHED)
+    int atBat = cSeason::Get()->mData.mSimulator->mPlay;
+    if (atBat != kPlayNone)
         FormatPlayerName(name, mBatter, FENAME_INITIAL);
     switch (atBat) {
-    case AT_BAT_SINGLE_RIGHT:
+    case kPlaySingleToRight:
         USTR_frombytes(result, (const unsigned char*)"singled to right");
         break;
-    case AT_BAT_SINGLE_CENTER:
+    case kPlaySingleToCenter:
         USTR_frombytes(result, (const unsigned char*)"singled to center");
         break;
-    case AT_BAT_SINGLE_LEFT:
+    case kPlaySingleToLeft:
         USTR_frombytes(result, (const unsigned char*)"singled to left");
         break;
-    case AT_BAT_DOUBLE_RIGHT:
+    case kPlayDoubleToRight:
         USTR_frombytes(result, (const unsigned char*)"doubled to right");
         break;
-    case AT_BAT_DOUBLE_CENTER:
+    case kPlayDoubleToCenter:
         USTR_frombytes(result, (const unsigned char*)"doubled to center");
         break;
-    case AT_BAT_DOUBLE_LEFT:
+    case kPlayDoubleToLeft:
         USTR_frombytes(result, (const unsigned char*)"doubled to left");
         break;
-    case AT_BAT_TRIPLE_RIGHT:
+    case kPlayTripleToRight:
         USTR_frombytes(result, (const unsigned char*)"tripled to right");
         break;
-    case AT_BAT_TRIPLE_CENTER:
+    case kPlayTripleToCenter:
         USTR_frombytes(result, (const unsigned char*)"tripled to center");
         break;
-    case AT_BAT_TRIPLE_LEFT:
+    case kPlayTripleToLeft:
         USTR_frombytes(result, (const unsigned char*)"tripled to center");
         break;
-    case AT_BAT_HOME_RUN_RIGHT:
+    case kPlayHomeRunToRight:
         USTR_frombytes(result, (const unsigned char*)"homered to right");
         break;
-    case AT_BAT_HOME_RUN_CENTER:
+    case kPlayHomeRunToCenter:
         USTR_frombytes(result, (const unsigned char*)"homered to center");
         break;
-    case AT_BAT_HOME_RUN_LEFT:
+    case kPlayHomeRunToLeft:
         USTR_frombytes(result, (const unsigned char*)"homered to left");
         break;
-    case AT_BAT_INFIELD_SINGLE:
+    case kPlayInfieldSingle:
         USTR_frombytes(result, (const unsigned char*)"infield single");
         break;
-    case AT_BAT_WALK:
+    case kPlayWalk:
         USTR_frombytes(result, (const unsigned char*)"walked");
         break;
-    case AT_BAT_HIT_BY_PITCH:
+    case kPlayHitByPitch:
         USTR_frombytes(result, (const unsigned char*)"hit by pitch");
         break;
-    case AT_BAT_INTENTIONAL_WALK:
+    case kPlayIntentionalWalk:
         USTR_frombytes(result, (const unsigned char*)"intentionally walked");
         break;
-    case AT_BAT_STRIKEOUT_SWINGING:
+    case kPlayStrikeOutSwinging:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"struck out swinging");
         break;
-    case AT_BAT_STRIKEOUT_LOOKING:
+    case kPlayStrikeOutLooking:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"struck out looking");
         break;
-    case AT_BAT_POPOUT_FIRST:
+    case kPlayPopOutToFirst:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"popped out to first");
         break;
-    case AT_BAT_POPOUT_SECOND:
+    case kPlayPopOutToSecond:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"popped out to second");
         break;
-    case AT_BAT_POPOUT_THIRD:
+    case kPlayPopOutToThird:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"popped out to third");
         break;
-    case AT_BAT_POPOUT_SHORT:
+    case kPlayPopOutToShort:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"popped out to short");
         break;
-    case AT_BAT_POPOUT_CATCHER:
+    case kPlayPopOutToCatcher:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"popped out to catcher");
         break;
-    case AT_BAT_POPOUT_PITCHER:
+    case kPlayPopOutToPitcher:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"popped out to pitcher");
         break;
-    case AT_BAT_GROUNDOUT_FIRST:
+    case kPlayGroundOutToFirst:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"grounded out to first");
         break;
-    case AT_BAT_GROUNDOUT_SECOND:
+    case kPlayGroundOutToSecond:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"grounded out to second");
         break;
-    case AT_BAT_GROUNDOUT_THIRD:
+    case kPlayGroundOutToThird:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"grounded out to third");
         break;
-    case AT_BAT_GROUNDOUT_SHORT:
+    case kPlayGroundOutToShort:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"grounded out to short");
         break;
-    case AT_BAT_GROUNDOUT_CATCHER:
+    case kPlayGroundOutToCatcher:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"grounded out to catcher");
         break;
-    case AT_BAT_GROUNDOUT_PITCHER:
+    case kPlayGroundOutToPitcher:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"grounded out to pitcher");
         break;
-    case AT_BAT_FIELDERS_CHOICE_FIRST:
+    case kPlayFieldersChoiceToFirst:
         USTR_frombytes(result, (const unsigned char*)"grounded into fielder's choice to first");
         break;
-    case AT_BAT_FIELDERS_CHOICE_SECOND:
+    case kPlayFieldersChoiceToSecond:
         USTR_frombytes(result, (const unsigned char*)"grounded into fielder's choice to second");
         break;
-    case AT_BAT_FIELDERS_CHOICE_THIRD:
+    case kPlayFieldersChoiceToThird:
         USTR_frombytes(result, (const unsigned char*)"grounded into fielder's choice to third");
         break;
-    case AT_BAT_FIELDERS_CHOICE_SHORT:
+    case kPlayFieldersChoiceToShort:
         USTR_frombytes(result, (const unsigned char*)"grounded into fielder's choice to short");
         break;
-    case AT_BAT_FIELDERS_CHOICE_CATCHER:
+    case kPlayFieldersChoiceToCatcher:
         USTR_frombytes(result, (const unsigned char*)"grounded into fielder's choice to catcher");
         break;
-    case AT_BAT_FIELDERS_CHOICE_PITCHER:
+    case kPlayFieldersChoiceToPitcher:
         USTR_frombytes(result, (const unsigned char*)"grounded into fielder's choice to pitcher");
         break;
-    case AT_BAT_FLYOUT_RIGHT:
+    case kPlayFlyOutToRight:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"flied out to right");
         break;
-    case AT_BAT_FLYOUT_CENTER:
+    case kPlayFlyOutToCenter:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"flied out to center");
         break;
-    case AT_BAT_FLYOUT_LEFT:
+    case kPlayFlyOutToLeft:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"flied out to left");
         break;
-    case AT_BAT_FOULOUT_FIRST:
+    case kPlayFoulOutToFirst:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"fouled out to first");
         break;
-    case AT_BAT_FOULOUT_THIRD:
+    case kPlayFoulOutToThird:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"fouled out to third");
         break;
-    case AT_BAT_FOULOUT_CATCHER:
+    case kPlayFoulOutToCatcher:
         mOuts++;
         USTR_frombytes(result, (const unsigned char*)"fouled out to catcher");
         break;
-    case AT_BAT_UNFINISHED:
+    case kPlayNone:
         break;
     }
 
@@ -1359,7 +1359,7 @@ void cFEFsimperatbat::AddAtBat() {
 // Writes which runners have stolen a base in the at bat and which were caught. After a try to steal
 // home the order is only a note for MoveRunners: it stays at STEAL_HOME when the runner was caught.
 void cFEFsimperatbat::AddSteals() {
-    if (mGame->mIsSecondTried == true) {
+    if (mGame->mTriedSecondBase == true) {
         int runner = mState->GetBaseRunner(BASE_SECOND)->mRosterIndex;
         int runs = mTeams[mBattingSide]->GetBattingStat(BATTING_RUNS, mRunners[BASE_FIRST].mRosterIndex,
                                                         STATS_THIS_GAME);
@@ -1371,7 +1371,7 @@ void cFEFsimperatbat::AddSteals() {
         else if (runner == NO_ROSTER_INDEX)
             AddCaughtStealing(mRunners[BASE_FIRST].mPlayer, 2);
     }
-    if (mGame->mIsThirdTried == true) {
+    if (mGame->mTriedThirdBase == true) {
         int runner = mState->GetBaseRunner(BASE_THIRD)->mRosterIndex;
         int runs = mTeams[mBattingSide]->GetBattingStat(BATTING_RUNS, mRunners[BASE_SECOND].mRosterIndex,
                                                         STATS_THIS_GAME);
@@ -1423,7 +1423,7 @@ void cFEFsimperatbat::AddUnavailable(int status, int rosterIndex, int side) {
 // Shows on the field what the at bat came to: the batter runs, the sign says how far or that he is
 // out, and the crowd is heard.
 void cFEFsimperatbat::ShowResult() {
-    int atBat = cSeason::Get()->mData.mSimulator->mResult;
+    int atBat = cSeason::Get()->mData.mSimulator->mPlay;
     if (mBatterBase != -1) {
         MovePlayer(mBatter, BASE_HOME, mBatterBase);
         if (mBatterBase == BASE_FIRST)
@@ -1441,9 +1441,9 @@ void cFEFsimperatbat::ShowResult() {
         return;
     }
     switch (atBat) {
-    case AT_BAT_HOME_RUN_RIGHT:
-    case AT_BAT_HOME_RUN_CENTER:
-    case AT_BAT_HOME_RUN_LEFT:
+    case kPlayHomeRunToRight:
+    case kPlayHomeRunToCenter:
+    case kPlayHomeRunToLeft:
         if ((mBattingSide == TEAM_HOME && !mSidesChanged) || (mBattingSide == TEAM_AWAY && mSidesChanged)) {
             FrontendAudio::Get()->Play(174);
             FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER_APPLAUSE, 2, 1);
@@ -1456,45 +1456,45 @@ void cFEFsimperatbat::ShowResult() {
         mIsResultOver = 0;
         mResultTime = 2.0f;
         break;
-    case AT_BAT_SINGLE_RIGHT:
-    case AT_BAT_SINGLE_CENTER:
-    case AT_BAT_SINGLE_LEFT:
+    case kPlaySingleToRight:
+    case kPlaySingleToCenter:
+    case kPlaySingleToLeft:
         MovePlayer(mBatter, BASE_HOME, BASE_FIRST);
         mResult->SetText("1B");
         FrontendAudio::Get()->Play(172);
         CheerPlay();
         break;
-    case AT_BAT_DOUBLE_RIGHT:
-    case AT_BAT_DOUBLE_CENTER:
-    case AT_BAT_DOUBLE_LEFT:
+    case kPlayDoubleToRight:
+    case kPlayDoubleToCenter:
+    case kPlayDoubleToLeft:
         MovePlayer(mBatter, BASE_HOME, BASE_SECOND);
         mResult->SetText("2B");
         FrontendAudio::Get()->Play(173);
         CheerPlay();
         break;
-    case AT_BAT_TRIPLE_RIGHT:
-    case AT_BAT_TRIPLE_CENTER:
-    case AT_BAT_TRIPLE_LEFT:
+    case kPlayTripleToRight:
+    case kPlayTripleToCenter:
+    case kPlayTripleToLeft:
         MovePlayer(mBatter, BASE_HOME, BASE_THIRD);
         mResult->SetText("3B");
         FrontendAudio::Get()->Play(174);
         CheerPlay();
         break;
-    case AT_BAT_WALK:
-    case AT_BAT_INTENTIONAL_WALK:
+    case kPlayWalk:
+    case kPlayIntentionalWalk:
         mIsQuiet = 1;
         MovePlayer(mBatter, BASE_HOME, BASE_FIRST);
         mResult->SetText("1B");
         FrontendAudio::Get()->Play(175);
         FrontendAudio::Get()->Play(165);
         break;
-    case AT_BAT_HIT_BY_PITCH:
+    case kPlayHitByPitch:
         mIsQuiet = 1;
         MovePlayer(mBatter, BASE_HOME, BASE_FIRST);
         mResult->SetText("1B");
         FrontendAudio::Get()->Play(166);
         break;
-    case AT_BAT_INFIELD_SINGLE:
+    case kPlayInfieldSingle:
         MovePlayer(mBatter, BASE_HOME, BASE_FIRST);
         mResult->SetText("1B");
         if (mIsBunt)
@@ -1503,8 +1503,8 @@ void cFEFsimperatbat::ShowResult() {
             FrontendAudio::Get()->Play(172);
         CheerPlay();
         break;
-    case AT_BAT_STRIKEOUT_SWINGING:
-    case AT_BAT_STRIKEOUT_LOOKING: {
+    case kPlayStrikeOutSwinging:
+    case kPlayStrikeOutLooking: {
         FrontendAudio::Get()->Play(175);
         FrontendAudio::Get()->Play(164);
         mResult->SetTextId(11062);
@@ -1519,12 +1519,12 @@ void cFEFsimperatbat::ShowResult() {
             FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER, mExcitement, 0);
         break;
     }
-    case AT_BAT_FIELDERS_CHOICE_FIRST:
-    case AT_BAT_FIELDERS_CHOICE_SECOND:
-    case AT_BAT_FIELDERS_CHOICE_THIRD:
-    case AT_BAT_FIELDERS_CHOICE_SHORT:
-    case AT_BAT_FIELDERS_CHOICE_CATCHER:
-    case AT_BAT_FIELDERS_CHOICE_PITCHER:
+    case kPlayFieldersChoiceToFirst:
+    case kPlayFieldersChoiceToSecond:
+    case kPlayFieldersChoiceToThird:
+    case kPlayFieldersChoiceToShort:
+    case kPlayFieldersChoiceToCatcher:
+    case kPlayFieldersChoiceToPitcher:
         MovePlayer(mBatter, BASE_HOME, BASE_FIRST);
         mResult->SetTextId(11062);
         if (mIsBunt)
@@ -1536,24 +1536,24 @@ void cFEFsimperatbat::ShowResult() {
         else
             FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER, mExcitement, 0);
         break;
-    case AT_BAT_POPOUT_FIRST:
-    case AT_BAT_POPOUT_SECOND:
-    case AT_BAT_POPOUT_THIRD:
-    case AT_BAT_POPOUT_SHORT:
-    case AT_BAT_POPOUT_CATCHER:
-    case AT_BAT_POPOUT_PITCHER:
-    case AT_BAT_GROUNDOUT_FIRST:
-    case AT_BAT_GROUNDOUT_SECOND:
-    case AT_BAT_GROUNDOUT_THIRD:
-    case AT_BAT_GROUNDOUT_SHORT:
-    case AT_BAT_GROUNDOUT_CATCHER:
-    case AT_BAT_GROUNDOUT_PITCHER:
-    case AT_BAT_FLYOUT_RIGHT:
-    case AT_BAT_FLYOUT_CENTER:
-    case AT_BAT_FLYOUT_LEFT:
-    case AT_BAT_FOULOUT_FIRST:
-    case AT_BAT_FOULOUT_THIRD:
-    case AT_BAT_FOULOUT_CATCHER: {
+    case kPlayPopOutToFirst:
+    case kPlayPopOutToSecond:
+    case kPlayPopOutToThird:
+    case kPlayPopOutToShort:
+    case kPlayPopOutToCatcher:
+    case kPlayPopOutToPitcher:
+    case kPlayGroundOutToFirst:
+    case kPlayGroundOutToSecond:
+    case kPlayGroundOutToThird:
+    case kPlayGroundOutToShort:
+    case kPlayGroundOutToCatcher:
+    case kPlayGroundOutToPitcher:
+    case kPlayFlyOutToRight:
+    case kPlayFlyOutToCenter:
+    case kPlayFlyOutToLeft:
+    case kPlayFoulOutToFirst:
+    case kPlayFoulOutToThird:
+    case kPlayFoulOutToCatcher: {
         if (mIsBunt) {
             FrontendAudio::Get()->Play(171);
         } else {
@@ -1573,7 +1573,7 @@ void cFEFsimperatbat::ShowResult() {
             FrontendAudio::Get()->PlayCrowdReaction(REACTION_CHEER, mExcitement, 0);
         break;
     }
-    case AT_BAT_UNFINISHED:
+    case kPlayNone:
         mShowsResult = 1;
         mIsResultOver = 0;
         mResultTime = 0.4f;
@@ -1581,7 +1581,7 @@ void cFEFsimperatbat::ShowResult() {
     }
     mIsBunt = 0;
     unsigned int isScoreboardLit = mScoreboard->mVisible;
-    if (!isScoreboardLit && atBat != AT_BAT_UNFINISHED) {
+    if (!isScoreboardLit && atBat != kPlayNone) {
         mResult->SetVisible(true);
         mShowsResult = 1;
         mIsResultOver = 0;
@@ -1724,12 +1724,12 @@ void cFEFsimperatbat::MoveRunners(int isUnplayed) {
                         if (to == from) {
                             ShowRunner(player, to);
                         } else {
-                            int atBat = cSeason::Get()->mData.mSimulator->mResult;
-                            if (atBat >= AT_BAT_WALK && atBat <= AT_BAT_INTENTIONAL_WALK)
+                            int atBat = cSeason::Get()->mData.mSimulator->mPlay;
+                            if (atBat >= kPlayWalk && atBat <= kPlayIntentionalWalk)
                                 mIsQuiet = 1;
                             MovePlayer(mRunners[from].mPlayer, from, to);
-                            if ((to != BASE_SECOND || !mGame->mIsSecondTried)
-                                && (to != BASE_THIRD || !mGame->mIsThirdTried))
+                            if ((to != BASE_SECOND || !mGame->mTriedSecondBase)
+                                && (to != BASE_THIRD || !mGame->mTriedThirdBase))
                                 AddAdvance(player, from + 1, to + 1);
                             else
                                 FrontendAudio::Get()->Play(176);
@@ -1744,8 +1744,8 @@ void cFEFsimperatbat::MoveRunners(int isUnplayed) {
                     AddRun(mRunners[from].mPlayer, from + 1);
                     MovePlayer(mRunners[from].mPlayer, from, BASE_HOME);
                 } else if (mOuts <= 2) {
-                    if ((from == BASE_FIRST && mGame->mIsSecondTried == true)
-                        || (from == BASE_SECOND && mGame->mIsThirdTried == true)
+                    if ((from == BASE_FIRST && mGame->mTriedSecondBase == true)
+                        || (from == BASE_SECOND && mGame->mTriedThirdBase == true)
                         || mStealOrder == STEAL_HOME) {
                         FrontendAudio::Get()->Play(176);
                         FrontendAudio::Get()->Play(167);
@@ -1792,11 +1792,11 @@ void cFEFsimperatbat::MoveRunners(int isUnplayed) {
         }
     }
     if (!isUnplayed) {
-        int atBat = cSeason::Get()->mData.mSimulator->mResult;
+        int atBat = cSeason::Get()->mData.mSimulator->mPlay;
         switch (atBat) {
-        case AT_BAT_HOME_RUN_RIGHT:
-        case AT_BAT_HOME_RUN_CENTER:
-        case AT_BAT_HOME_RUN_LEFT:
+        case kPlayHomeRunToRight:
+        case kPlayHomeRunToCenter:
+        case kPlayHomeRunToLeft:
             MovePlayer(mBatter, BASE_HOME, BASE_HOME);
             mRuns++;
             break;
@@ -2500,7 +2500,7 @@ void cFEFsimperatbat::OnUnavailableAnswer(int choice, cFEMenuScreen* owner) {
             fn_80571F4C(cSeason::Get()->mData.mSimulator, screen->mUserSide, position);
         }
         cFESettings::Get()->mData.mPlayerToReplace = 0;
-        screen->PlayAtBat(0, ORDER_SWING_AWAY, ORDER_PITCH_TO_BATTER);
+        screen->PlayAtBat(0, kOffenseSwingAway, kDefenseNormal);
         break;
     }
 }

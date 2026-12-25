@@ -161,70 +161,70 @@ private:
 };
 
 // What the club at bat and the club in the field are told to do in one at bat.
-enum eBattingOrder {
-    ORDER_SWING_AWAY,
-    ORDER_SACRIFICE_BUNT,
-    ORDER_BUNT_FOR_HIT,
-    ORDER_HIT_AND_RUN,
-    ORDER_RUN_AND_HIT,
-    ORDER_STEAL_SECOND,
-    ORDER_STEAL_THIRD,
-    ORDER_STEAL_HOME,
-    ORDER_DOUBLE_STEAL
+enum eOffensePlay {
+    kOffenseSwingAway,
+    kOffenseSacrificeBunt,
+    kOffenseBuntForHit,
+    kOffenseHitAndRun,
+    kOffenseRunAndHit,
+    kOffenseStealSecond,
+    kOffenseStealThird,
+    kOffenseStealHome,
+    kOffenseStealAll
 };
 
-enum ePitchingOrder {
-    ORDER_PITCH_TO_BATTER,
-    ORDER_PITCH_AROUND_BATTER,
-    ORDER_WALK_BATTER,
-    ORDER_HIT_BATTER
+enum eDefensePlay {
+    kDefenseNormal,
+    kDefensePitchAround,
+    kDefenseIntentionalWalk,
+    kDefenseHitBatter
 };
 
 // What a simulated at bat came to.
-enum eAtBatResult {
-    AT_BAT_SINGLE_RIGHT,
-    AT_BAT_SINGLE_CENTER,
-    AT_BAT_SINGLE_LEFT,
-    AT_BAT_DOUBLE_RIGHT,
-    AT_BAT_DOUBLE_CENTER,
-    AT_BAT_DOUBLE_LEFT,
-    AT_BAT_TRIPLE_RIGHT,
-    AT_BAT_TRIPLE_CENTER,
-    AT_BAT_TRIPLE_LEFT,
-    AT_BAT_HOME_RUN_RIGHT,
-    AT_BAT_HOME_RUN_CENTER,
-    AT_BAT_HOME_RUN_LEFT,
-    AT_BAT_INFIELD_SINGLE,
-    AT_BAT_WALK,
-    AT_BAT_HIT_BY_PITCH,
-    AT_BAT_INTENTIONAL_WALK,
-    AT_BAT_STRIKEOUT_SWINGING,
-    AT_BAT_STRIKEOUT_LOOKING,
-    AT_BAT_POPOUT_FIRST,
-    AT_BAT_POPOUT_SECOND,
-    AT_BAT_POPOUT_THIRD,
-    AT_BAT_POPOUT_SHORT,
-    AT_BAT_POPOUT_CATCHER,
-    AT_BAT_POPOUT_PITCHER,
-    AT_BAT_GROUNDOUT_FIRST,
-    AT_BAT_GROUNDOUT_SECOND,
-    AT_BAT_GROUNDOUT_THIRD,
-    AT_BAT_GROUNDOUT_SHORT,
-    AT_BAT_GROUNDOUT_CATCHER,
-    AT_BAT_GROUNDOUT_PITCHER,
-    AT_BAT_FIELDERS_CHOICE_FIRST,
-    AT_BAT_FIELDERS_CHOICE_SECOND,
-    AT_BAT_FIELDERS_CHOICE_THIRD,
-    AT_BAT_FIELDERS_CHOICE_SHORT,
-    AT_BAT_FIELDERS_CHOICE_CATCHER,
-    AT_BAT_FIELDERS_CHOICE_PITCHER,
-    AT_BAT_FLYOUT_RIGHT,
-    AT_BAT_FLYOUT_CENTER,
-    AT_BAT_FLYOUT_LEFT,
-    AT_BAT_FOULOUT_FIRST,
-    AT_BAT_FOULOUT_THIRD,
-    AT_BAT_FOULOUT_CATCHER,
-    AT_BAT_UNFINISHED // the batter is still up: only the runners have moved
+enum eSimulatedPlay {
+    kPlaySingleToRight,
+    kPlaySingleToCenter,
+    kPlaySingleToLeft,
+    kPlayDoubleToRight,
+    kPlayDoubleToCenter,
+    kPlayDoubleToLeft,
+    kPlayTripleToRight,
+    kPlayTripleToCenter,
+    kPlayTripleToLeft,
+    kPlayHomeRunToRight,
+    kPlayHomeRunToCenter,
+    kPlayHomeRunToLeft,
+    kPlayInfieldSingle,
+    kPlayWalk,
+    kPlayHitByPitch,
+    kPlayIntentionalWalk,
+    kPlayStrikeOutSwinging,
+    kPlayStrikeOutLooking,
+    kPlayPopOutToFirst,
+    kPlayPopOutToSecond,
+    kPlayPopOutToThird,
+    kPlayPopOutToShort,
+    kPlayPopOutToCatcher,
+    kPlayPopOutToPitcher,
+    kPlayGroundOutToFirst,
+    kPlayGroundOutToSecond,
+    kPlayGroundOutToThird,
+    kPlayGroundOutToShort,
+    kPlayGroundOutToCatcher,
+    kPlayGroundOutToPitcher,
+    kPlayFieldersChoiceToFirst,
+    kPlayFieldersChoiceToSecond,
+    kPlayFieldersChoiceToThird,
+    kPlayFieldersChoiceToShort,
+    kPlayFieldersChoiceToCatcher,
+    kPlayFieldersChoiceToPitcher,
+    kPlayFlyOutToRight,
+    kPlayFlyOutToCenter,
+    kPlayFlyOutToLeft,
+    kPlayFoulOutToFirst,
+    kPlayFoulOutToThird,
+    kPlayFoulOutToCatcher,
+    kPlayNone // the batter is still up: only the runners have moved
 };
 
 // Plays a game without showing it. In progress.
@@ -238,7 +238,7 @@ public:
     int mPad0C;
     int mActive;        // 0x10 a game is being played
     char mPad14[0x104];
-    int mResult;        // 0x118 an eAtBatResult
+    int mPlay;          // 0x118 an eSimulatedPlay
 };
 
 // What keeps a club from playing.
@@ -680,7 +680,7 @@ public:
     void SetUpUserGame(int level, int isSimulated, int hasFanInterest);
     void ShowSimulatedGame();
     int SimulatePlay();
-    int SimulateAtBat(int battingOrder, int pitchingOrder, int userSide);
+    int SimulateAtBat(int offensePlay, int defensePlay, int userSide);
     cBackend* ChooseFavorite();
     void SimulateRest();
     void FinishGame();
