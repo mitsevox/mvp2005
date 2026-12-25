@@ -33,10 +33,16 @@ public:
     int IsStopped() const { return mStopped; }
 
 private:
+    enum {
+        MAX_NEWS = 5, // of each kind of transaction
+        MAX_GAMES = 20,
+        MAX_TEXT = 2000
+    };
+
     int mTopic;
     int mStopped;
     cFEText* mScrollText;
-    unsigned short mText[2000];
+    unsigned short mText[MAX_TEXT];
     float mTextWidth;
     int mTextX; // where the line is now
 };

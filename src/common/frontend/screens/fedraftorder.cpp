@@ -8,6 +8,7 @@
 #include "common/database/draft.h"
 #include "common/database/happiness.h"
 #include "common/database/leagues.h"
+#include "common/database/ownerfinances.h"
 #include "common/database/rosters.h"
 #include "common/database/season.h"
 #include "common/database/seasoncalendar.h"
@@ -112,8 +113,8 @@ void cFEDraftOrder::OnEnter() {
 }
 
 // Goes on with the season. When no other draft comes, the clubs fill their rosters first, and the
-// players of the user's four teams are signed. Up to the first day of the season of 2005 a message
-// is shown before the next screen.
+// players of the user's four teams are signed. Up to the first day of the first season a message is
+// shown before the next screen.
 bool cFEDraftOrder::OnAccept(int pad) {
     cSeason* season = cSeason::Get();
     if ((season->mState == SEASON_STOPPED && season->mStop == SEASON_STOP_DRAFT) ||
@@ -121,21 +122,21 @@ bool cFEDraftOrder::OnAccept(int pad) {
         season->Resume(1);
     cFEScreenName name;
     bool fillsRosters = false;
-    bool tellsAboutSpring = false;
+    bool showsMessage = false;
     if (mIsStaffDraft) {
         name = "ADVANCE_STAFF";
     } else if (mIsReview && cFESettings::Get()->IsOwner()) {
         name = "ADVANCE_OWNER";
         fillsRosters = true;
-        tellsAboutSpring = true;
+        showsMessage = true;
     } else if (cFESettings::Get()->mData.mFantasyDraftMode ||
                cFESettings::Get()->mData.mStaffDraftMode) {
         name = "ADVANCE";
-        tellsAboutSpring = false;
+        showsMessage = false;
     } else {
         name = "ADVANCE";
         fillsRosters = true;
-        tellsAboutSpring = true;
+        showsMessage = true;
     }
     if (fillsRosters && !cSeason::Get()->IsOffseason()) {
         cSeason::Get()->FillRosters();
@@ -144,8 +145,8 @@ bool cFEDraftOrder::OnAccept(int pad) {
         for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
             SignTeamPlayers(manager, manager->ReadPayloadIntByKey(GetLevelTeamField(level), user));
     }
-    if (tellsAboutSpring && cSeason::Get()->GetDay() <= cSeason::Get()->mCalendar->GetFirstDay() &&
-        GetDayDate(cSeason::Get()->GetDay()).year == 2005) {
+    if (showsMessage && cSeason::Get()->GetDay() <= cSeason::Get()->mCalendar->GetFirstDay() &&
+        GetDayDate(cSeason::Get()->GetDay()).year == kFirstOwnerYear) {
         mPopup->Set(this, OnAdvanceAnswer, 0, 24019, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
         mPopup->Open();
     } else {
@@ -382,7 +383,7 @@ void cFEDraftOrder::UpdateRounds() {
     }
 }
 
-// The message about the start of the season was read: goes on.
+// The message of OnAccept was read: goes on.
 void cFEDraftOrder::OnAdvanceAnswer(int choice, cFEMenuScreen* owner) {
     cFEDraftOrder* screen = (cFEDraftOrder*)owner;
     cFEScreenName name;

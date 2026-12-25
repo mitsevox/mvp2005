@@ -996,7 +996,7 @@ config.libs = [
             GameObject(NonMatching, "common/ai/player/player_all.cpp"),
             GameObject(NonMatching, "common/ai/runner/runner_all.cpp"),
             GameObject(NonMatching, "common/animation/animation_all.cpp"),
-            GameObject(NonMatching, "common/script/script_all.cpp"),
+            GameObject(Matching, "common/script/script_all.cpp"),
         ],
     ),
     GameLib(

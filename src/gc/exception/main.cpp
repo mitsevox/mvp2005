@@ -37,6 +37,7 @@
 #include "common/audio/audio.h"
 #include "common/render/beastscalability.h"
 #include "common/debug/debugpages.h"
+#include "common/script/scriptmanager.h"
 #include "common/render/debugtext.h"
 #include "common/render/gputimer.h"
 #include "common/audio/gamesounds.h"
@@ -123,7 +124,6 @@ extern bool gDrawFPSCounter;
 extern const char* lbl_8061B9A8;
 extern int lbl_8061B988;
 extern int lbl_8061B9AC;
-extern bool gDisableJumbotronContent;
 extern int gDisableCheckSwings;
 extern bool gDisplaySwingLines;
 extern bool gDisplayCheckSwingLines;

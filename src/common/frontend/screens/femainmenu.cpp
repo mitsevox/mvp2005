@@ -23,12 +23,6 @@
 
 #include <string.h>
 
-// Set in the build for the magazine disc.
-extern bool gOdmTest;
-
-// The names of the pictures of the stadiums.
-extern const char* lbl_8061A5AC[];
-
 // How many demonstrations have started. The debug text with the time the game has been up shows it.
 extern int gDemoCount;
 
@@ -127,9 +121,9 @@ void cFEMainMenu::TestLoading() {
         cOnDemandManager::Get()->ReleaseFinished();
         for (int i = 0; i < 200; i++) {
             int stadium = PickRandomStadium();
-            cOnDemandManager::Get()->LoadStadium(0, lbl_8061A5AC[stadium], 1.0f, true);
+            cOnDemandManager::Get()->LoadStadium(0, gStadiumPictureNames[stadium], 1.0f, true);
             stadium = PickRandomStadium();
-            cOnDemandManager::Get()->LoadStadium(0, lbl_8061A5AC[stadium], 1.0f, true);
+            cOnDemandManager::Get()->LoadStadium(0, gStadiumPictureNames[stadium], 1.0f, true);
             cOnDemandManager::Get()->ClearStadiums();
         }
         cOnDemandManager::Get()->DeleteStadiumBuffers();

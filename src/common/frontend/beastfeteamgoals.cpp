@@ -49,12 +49,86 @@ struct TeamGoalInfo {
     unsigned int mXInt : 1;
 };
 
-extern TeamGoalInfo gTeamGoalInfo[NUM_TEAM_GOALS];
+// The bits stand in the order of the members above.
+TeamGoalInfo gTeamGoalInfo[NUM_TEAM_GOALS] = {
+    // TEAM_GOAL_CY_YOUNG
+    { 10659, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_TOP_CY_YOUNG
+    { 10682, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_MVP
+    { 10660, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_TOP_MVP
+    { 10683, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_ALL_STARS
+    { 10684, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_PLAYOFFS
+    { 10685, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_WORLD_SERIES
+    { 10662, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_RIVAL_SERIES
+    { 10663, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_CHAMPIONSHIP_SERIES
+    { 10664, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_HOME_WINS
+    { 10672, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1 },
+    // TEAM_GOAL_ROAD_WINS
+    { 10673, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1 },
+    // TEAM_GOAL_DIVISION_SERIES
+    { 10674, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_HOME_RUNS
+    { 10665, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1 },
+    // TEAM_GOAL_WIN_PERCENTAGE
+    { 10679, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0 },
+    // TEAM_GOAL_WINS
+    { 10678, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1 },
+    // TEAM_GOAL_FORTY_FORTY
+    { 10654, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_GOLD_GLOVES
+    { 10670, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_SILVER_SLUGGERS
+    { 10680, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1 },
+    // TEAM_GOAL_MOST_COMPLETE_GAMES
+    { 10655, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_MOST_SHUTOUTS
+    { 10656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_EARNED_RUN_AVERAGE
+    { 10658, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0 },
+    // TEAM_GOAL_BATTING_AVERAGE
+    { 10681, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0 },
+    // TEAM_GOAL_MOST_HOME_RUNS
+    { 10666, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_MOST_STEALS
+    { 10667, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_MOST_SAVES
+    { 10668, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_MOST_STRIKEOUTS
+    { 10669, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_SLUGGING
+    { 10671, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0 },
+    // TEAM_GOAL_HOME_RUN_HITTERS
+    { 10675, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1 },
+    // TEAM_GOAL_WINNING_PITCHERS
+    { 10657, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1 },
+    // TEAM_GOAL_MOST_RUNS
+    { 10676, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_FEWEST_RUNS_ALLOWED
+    { 10677, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+    // TEAM_GOAL_BATTING_CROWN
+    { 10661, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 },
+};
+
 // EA's names for the goals, which the tuning file uses.
-extern const char* gTeamGoalNames[NUM_TEAM_GOALS];
+const char* gTeamGoalNames[NUM_TEAM_GOALS] = {
+    "XCyYoung", "TopXCyYoung", "XMVP", "TopXMVP", "XAllStars", "MakeXPlayoffs", "WinXWorldSeries",
+    "SweepXRivals", "WinXChampSeries", "WinX@Home", "WinX@Away", "WinXDivSeries", "XHRsforTeam",
+    "WinPct", "WinX", "FortyForty", "XGoldGlovesYyrs", "SilverSlugger", "MostCG", "MostSHO",
+    "TeamERAofX", "AvgX", "MostHR", "MostSB", "MostSV", "MostKs", "SlugX", "XHRsYplayers",
+    "XWinsbyYP", "MostRunsScored", "LeastRunsAllowed", "BattingCrown",
+};
+
 // The day for which the part of the season that has been played was worked out last, and that part.
-extern int gSeasonPartDay;
-extern float gSeasonPart;
+int gSeasonPartDay = -1;
+float gSeasonPart = 0.0f;
 
 // Everything gets its value from the tuning file.
 cBEASTFETeamGoals::cBEASTFETeamGoals()

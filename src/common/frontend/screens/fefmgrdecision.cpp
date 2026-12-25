@@ -29,8 +29,6 @@
 
 #include <string.h>
 
-// Set when the menus are left to run by themselves: questions are answered without the user.
-extern bool lbl_8061A48C;
 // Whether the letter beside the e-mail command is on: it flies in when it goes off.
 extern bool sIsEmailIconShown;
 
@@ -580,7 +578,7 @@ void cFEFMgrDecision::AskToQuit() {
 
 // Yes: ends the season and leaves.
 void cFEFMgrDecision::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = 1;
     switch (choice) {
     case 0:
@@ -597,7 +595,7 @@ void cFEFMgrDecision::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
 
 // Yes: goes on to the off-season, or out of spring training.
 void cFEFMgrDecision::OnEndStageAnswer(int choice, cFEMenuScreen* owner) {
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = 1;
     switch (choice) {
     case 0:
@@ -634,7 +632,7 @@ void cFEFMgrDecision::AskToEndSpringTraining() {
 
 // Yes: simulates the playoffs.
 void cFEFMgrDecision::OnSimulatePlayoffsAnswer(int choice, cFEMenuScreen* owner) {
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = 1;
     switch (choice) {
     case 0:

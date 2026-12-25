@@ -20,9 +20,6 @@
 
 #include <stdlib.h>
 
-// Set when the menus are left to run by themselves: questions are answered without the user.
-extern bool lbl_8061A48C;
-
 // Finds the popup that asks the questions.
 void cFESeasonOverlay::Init()
 {
@@ -577,7 +574,7 @@ void cFESeasonOverlay::ShowEndOfSpringTraining()
 void cFESeasonOverlay::OnTradeOfferAnswer(int choice, cFEMenuScreen* owner)
 {
     cFESeasonOverlay* overlay = (cFESeasonOverlay*)owner;
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = rand() % 2 == 1;
     cSeason* season = cSeason::Get();
     switch (choice) {

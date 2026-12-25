@@ -5,7 +5,7 @@
 #include "common/memorycard/recordcallbackdriver.h"
 
 // The screen whose question the popup shows.
-static cFESaveBase* sAsking;
+static cFESaveBase* sAsking = 0;
 
 // The screen starts as if a question was open, so that the first look closes the popup.
 cFESaveBase::cFESaveBase(const char* name, bool visible, bool enabled, int x, int y, int width,

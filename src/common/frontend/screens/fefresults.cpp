@@ -26,9 +26,6 @@
 #include <string.h>
 #include <stdio.h>
 
-// Set when the menus are left to run by themselves: questions are answered without the user.
-extern bool lbl_8061A48C;
-
 // Starts with nothing looked up or chosen.
 cFEFResults::cFEFResults(const char* name, bool visible, bool enabled, int x, int y, int width,
                          int height, int layer)
@@ -128,7 +125,7 @@ bool cFEFResults::OnAccept(int pad) {
         }
         cFEManager::Get()->GoToScreen(name.mText, this);
     } else {
-        if (lbl_8061A48C)
+        if (gFEAutoAdvance)
             mResultsOption->SetColumn(mResultsOption->GetColumnCount() - 1);
         const char* command =
             mResultsOption->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;

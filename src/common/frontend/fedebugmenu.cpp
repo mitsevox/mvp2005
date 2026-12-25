@@ -8,6 +8,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
+#include "common/frontend/ondemandmanager.h"
 #include "gc/exception/bigfilesizes.h"
 
 #include <stdio.h>
@@ -30,22 +31,20 @@ void fn_80440368(void);
 void fn_804403E8(void);
 }
 
-// The films of a celebration that can be asked for. The first line leaves the choice to the game.
-enum { NUM_MOVIES = 3 };
-extern const char* sTransitionNames[NUM_MOVIES];
+// What can be asked for as the film of a celebration: none, "Don't Override", or one of the two.
+enum { NUM_TRANSITION_CHOICES = 3 };
+extern const char* sTransitionNames[NUM_TRANSITION_CHOICES];
 
 // The switches and numbers of the game that the lines show and change.
 extern bool gDrawFPSCounter;
 extern bool gDrawDebugText;
 extern bool gDrawXboxSafeZone;
 extern bool gDrawFrameRateGraph;
-extern bool gOdmTest;
 extern bool gShowHappinessDebug;
 extern bool gInjureOften;
 extern int gComputerBudgetChange;
 extern bool lbl_8061994C;  // the strength of every club is forced to the next number
 extern float lbl_80619950;
-extern bool lbl_8061A48C;  // the franchise goes on by itself
 extern bool lbl_8061B98C;  // nothing reads it
 extern bool lbl_8061EAA0;  // the look of the field is forced to the next number
 extern int lbl_8061EAA4;
@@ -79,7 +78,7 @@ cFEDebugMenu::cFEDebugMenu(cMenuPages* parent)
       mSimLogItem("Sim Log Tuning", &mSimLog),
       mOwnerSimItem("Owner Mode Sim Tool", &mOwnerSim),
       mDumpDatabase("Perform Database Dump", fn_804402D8),
-      mTransition("Play Transition Anim", sTransitionNames, NUM_MOVIES, 0),
+      mTransition("Play Transition Anim", sTransitionNames, NUM_TRANSITION_CHOICES, 0),
       mGoToOffseason("Shortcut To Off-Season", false),
       mHappinessItem("Happiness Tuning", &mHappiness),
       mOwnerModeItem("Owner Mode Tuning", &mOwnerMode),
@@ -226,7 +225,7 @@ void cFEDebugMenu::Enter() {
     mTestTeam.SetValue(cFESettings::Get()->mTeamKey);
     mGoToOffseason.SetValue(cFESettings::Get()->mGoesToOffseason);
     mTransition.Choose(cFESettings::Get()->mTestMovie + 1);
-    mSoakTest.SetValue(lbl_8061A48C);
+    mSoakTest.SetValue(gFEAutoAdvance);
     mOdmTest.SetValue(gOdmTest);
     mLogAudio.SetValue(lbl_8061B98C);
     mShowHappiness.SetValue(gShowHappinessDebug);
@@ -343,7 +342,7 @@ void cFEDebugMenu::Leave() {
     cFESettings::Get()->mTeamKey = mTestTeam.GetValue();
     cFESettings::Get()->mGoesToOffseason = mGoToOffseason.GetValue();
     cFESettings::Get()->mTestMovie = mTransition.GetChoice() - 1;
-    lbl_8061A48C = mSoakTest.GetValue();
+    gFEAutoAdvance = mSoakTest.GetValue();
     gOdmTest = mOdmTest.GetValue();
     lbl_8061B98C = mLogAudio.GetValue();
     gShowHappinessDebug = mShowHappiness.GetValue();

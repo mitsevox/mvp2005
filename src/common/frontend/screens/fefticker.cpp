@@ -96,7 +96,8 @@ void cFEFTicker::Unk230(int value, int value2) {
 
 // Collects the news of one topic for the line: the trades, signings and releases of the day, at most
 // five of each, or its games. Without any transactions the games come at once. Any other topic but
-// the test leaves the line empty. A separator at the end of the line is cut off.
+// the test leaves the line empty. A day without games has a text of its own, and the separator behind
+// the last item is cut off.
 void cFEFTicker::SetTopic(int topic) {
     int width = cFEManager::Get()->GetScreenWidth();
     mTopic = topic;
@@ -120,7 +121,7 @@ void cFEFTicker::SetTopic(int topic) {
         FormatDate(&date, position, FEDATE_NUMBERS);
         USTR_sprintf(mText, lbl_8061977C->GetText(14474), position);
         int length = USTR_strlen(mText);
-        int numLeft = 5;
+        int numLeft = MAX_NEWS;
         int row;
         for (row = database->CountLinkRows() - 1; row >= 0; --row) {
             if (database->GetLinkRowTag(row) == day) {
@@ -167,7 +168,7 @@ void cFEFTicker::SetTopic(int topic) {
                     break;
             }
         }
-        numLeft = 5;
+        numLeft = MAX_NEWS;
         for (row = database->CountFirstLinkListRows() - 1; row >= 0; --row) {
             if (database->GetFirstLinkListRowTag(row) == day) {
                 unsigned int player = database->GetFirstLinkListRowFirstWord(row);
@@ -192,7 +193,7 @@ void cFEFTicker::SetTopic(int topic) {
                 }
             }
         }
-        numLeft = 5;
+        numLeft = MAX_NEWS;
         for (row = database->CountSecondLinkListRows() - 1; row >= 0; --row) {
             if (database->GetSecondLinkListRowTag(row) == day) {
                 unsigned int player = database->GetSecondLinkListRowFirstWord(row);
@@ -219,7 +220,7 @@ void cFEFTicker::SetTopic(int topic) {
         unsigned short away[50];
         unsigned short home[50];
         unsigned short dateText[50];
-        int games[20];
+        int games[MAX_GAMES];
         unsigned short text[2001];
         cDatabaseTableManager* database = lbl_8061930C;
         int day = cFESettings::Get()->mData.GetDay();
@@ -229,7 +230,7 @@ void cFEFTicker::SetTopic(int topic) {
         USTR_sprintf(text, lbl_8061977C->GetText(14473), dateText);
         int length = USTR_strlen(text);
         int level = cFESettings::Get()->mData.mUnk600;
-        int numGames = calendar->ListGames(day, games, 20, level);
+        int numGames = calendar->ListGames(day, games, MAX_GAMES, level);
         for (int i = 0; i < numGames; ++i) {
             int game = games[i];
             unsigned int awayTeam = database->GetGameTeam(game, TEAM_AWAY, level);
@@ -254,11 +255,11 @@ void cFEFTicker::SetTopic(int topic) {
         break;
     }
     case TOPIC_TEST: {
-        for (int i = 0; i < 1999; ++i) {
+        for (int i = 0; i < MAX_TEXT - 1; ++i) {
             int digit = i % 11;
             mText[i] = digit != 10 ? '0' + digit : ' ';
         }
-        mText[1999] = 0;
+        mText[MAX_TEXT - 1] = 0;
         break;
     }
     default:

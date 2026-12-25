@@ -95,6 +95,13 @@ static const char* sArchivePaths[] = {
     "frontend\\bpticket.big",
 };
 
+// Nothing reads this one.
+static int sUnk8061ABD4 = 0;
+
+// Set in the build for the disc of a magazine.
+bool gOdmTest = false;
+
+// The one manager and the one fader.
 cOnDemandManager* cOnDemandManager::sManager = 0;
 cFEPictureFader* cFEPictureFader::sFader = 0;
 

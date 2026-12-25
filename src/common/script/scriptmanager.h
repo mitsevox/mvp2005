@@ -80,7 +80,7 @@ extern const ScriptDispatchRequest kNoRequest;
 // The script picked in the debug menu. The demo starts with it.
 extern int gScriptToPlay;
 
-// Plays every script in turn, each variant from each camera, to check them. In progress.
+// Plays every script in turn, each variant from each camera, to check them.
 class cScriptDemo {
 public:
     cScriptDemo() { Reset(); }
@@ -116,8 +116,11 @@ struct ScriptVariantWeights {
     float* mWeights; // one per variant, adding up to 1
 };
 
+// Keeps the big screen from showing scripts when set.
+extern bool gDisableJumbotronContent;
+
 // Picks the scripts that play between pitches: it follows what the game raises, records it for the
-// replays and keeps in mind what there is to show. In progress.
+// replays and keeps in mind what there is to show.
 class cScriptManager : public cLibNodeUser {
 public:
     cScriptManager(cTPScene* scene);

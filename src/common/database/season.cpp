@@ -28,12 +28,13 @@
 // The rating of everyone on a club's staff in a dynasty.
 static const int DYNASTY_STAFF_RATING = 70;
 
-// Settings of the programmers' menu that force a club's strength, the fans' interest and the rating
-// of a starting pitcher.
+// Settings of the programmers' menu that force a club's strength and the fans' interest.
 extern bool lbl_8061994C;
 extern float lbl_80619950;
 extern bool lbl_80619954;
 extern int lbl_80619958;
+// How good the pitcher is that the visitors start next (cSeason::GetStarterRating). The lines of
+// the menu (ownermodesubmenu.cpp) call it the visiting club's draw power.
 extern bool lbl_8061995C;
 extern float lbl_80619960;
 

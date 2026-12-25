@@ -134,12 +134,16 @@ private:
     int mSubGameMode;                // 0xD4
 };
 
+// The menus go on by themselves every four seconds, and questions answer themselves, for testing.
+// Leave of the programmers' menu (fedebugmenu.cpp) sets it.
+extern bool gFEAutoAdvance;
+
 // Whether a list that is filled with the teams looks for the textures of its pictures: 0 for yes, 1
 // for no, and 2, which every new layout sets, to leave it as it is.
-extern int lbl_8061AC54;
-inline void SetUnk8061AC54(int value)
+extern int gTeamPictureSearch;
+inline void SetTeamPictureSearch(int value)
 {
-    lbl_8061AC54 = value;
+    gTeamPictureSearch = value;
 }
 
 #endif
