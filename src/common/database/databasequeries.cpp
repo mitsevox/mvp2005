@@ -511,12 +511,12 @@ int cDatabaseTableManager::GetPitchingSplitStatByRow(int stat, unsigned int row,
 }
 
 // Whether the organization of a team plays in this season.
-int cDatabaseTableManager::IsTeamActive(unsigned int teamID) const
+bool cDatabaseTableManager::IsTeamActive(unsigned int teamID) const
 {
     unsigned int organization = GetOrganization(teamID);
     if (organization != 0 && ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization) != 0)
-        return 1;
-    return 0;
+        return true;
+    return false;
 }
 
 // Whether a team is one of the two all-star clubs.
@@ -1238,24 +1238,6 @@ void cDatabaseTableManager::ClearSecondaryRows()
     mExtendedTable.ClearSecondaryRows();
     mKeyLookupTable.ClearSecondaryRows();
 }
-
-// What a player's overall rating is made from. The ratings are from 0 to 1.
-struct PlayerOverall {
-    int mPosition;              // 0x00
-    int mStarPower;                 // 0x04 0 to 5
-    float mStamina;             // 0x08
-    float mFastballVelocity;                // 0x0C
-    float mFastballControl;     // 0x10
-    int mPitchTypes[4];         // 0x14 the pitches after the fastball; 0 for none
-    float mPitchControl[4];     // 0x24
-    float mPitchMovement[4];    // 0x34
-    float mPower[2];            // 0x44 against each hand
-    float mContact[2];          // 0x4C the same
-    float mArmStrength;         // 0x54
-    float mArmAccuracy;         // 0x58
-    float mSpeed;               // 0x5C
-    float mFielding;            // 0x60
-};
 
 // Weighs the ratings that count at a position. Those against right-handers count twice.
 float CalculateOverall(const PlayerOverall* player)
