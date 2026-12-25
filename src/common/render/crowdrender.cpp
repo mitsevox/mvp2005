@@ -90,7 +90,6 @@ extern bool gDraw3DCrowd;
 extern bool gDraw3DCrowdInPlays;
 extern bool gOverride3DCrowdFrame;
 extern int g3DOverrideFrame;
-extern int gFrameStep;
 
 // The spectators start seated, in a full ballpark.
 cCrowdRender::cCrowdRender(cTPScene* scene) : cAnimClient(16, scene), mIsShown(0)
@@ -479,14 +478,6 @@ void cCrowdRender::Update()
         if (offset)
             offset->y = (frameCount - 1.0f - (float)frame) * -height;
     }
-}
-
-// The view port of the texture that is being drawn, or of the screen.
-static inline EAGL::ViewPort* GetCurrentViewPort()
-{
-    EAGL::TextureRenderContext* context = EAGL::Device::Get()->GetCurrentTextureRenderContext();
-    return context ? context->GetCurrentViewPort()
-                   : EAGL::Device::Get()->GetCurrentRenderContext()->GetCurrentViewPort();
 }
 
 // Draws the spectators who are models, in the blocks that the camera sees.

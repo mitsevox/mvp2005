@@ -53,7 +53,6 @@ void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
 }
 
-extern int lbl_8061B928;
 extern int lbl_8061B934;
 extern int gRunSpeedsMeasured[2];
 
@@ -309,7 +308,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     float top = 0.892f;
     float width = 0.36f;
     float height = 0.022f;
-    lbl_8061B928 = isShowdown || isUnk2;
+    gIsShowdown = isShowdown || isUnk2;
     if (isShowdown) {
         renderManager->mLoadingBar = 3;
         renderManager->StartLoadingBar(3);
