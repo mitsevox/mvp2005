@@ -101,11 +101,11 @@ void AudioSystem::Start()
             StreamPlayer::Get()->EnterMode(AUDIOMODE_FE);
             SoundBankManager::Get()->LoadPermanentBanks();
             CrowdSounds::Get()->Start();
-            lbl_8061FEDC->DrawLoadingProgress(2, 1.2f / 20.5f);
+            gRenderManager->DrawLoadingProgress(2, 1.2f / 20.5f);
             Commentary::Get()->Start();
             SongPlayer::Get()->Start();
             GameSounds::Get()->Start();
-            lbl_8061FEDC->DrawLoadingProgress(2, 4.7f / 20.5f);
+            gRenderManager->DrawLoadingProgress(2, 4.7f / 20.5f);
         }
     }
 }

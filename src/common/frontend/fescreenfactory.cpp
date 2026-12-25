@@ -341,7 +341,7 @@ void cFEScreenFactory::Init(int gameState)
     case FE_GAMESTATE_FRONTEND:
         kilobytes = 1125;
         lbl_8061E978->LoadFont(20);
-        lbl_8061FEDC->DrawLoadingProgress(4, 0.7f);
+        gRenderManager->DrawLoadingProgress(4, 0.7f);
         if (gameState != FE_GAMESTATE_FRONTEND_START) {
             lbl_8061E978->LoadFont(21);
             lbl_8061E978->LoadFont(23);
@@ -380,8 +380,8 @@ void cFEScreenFactory::Init(int gameState)
     }
     if (gameState != FE_GAMESTATE_INGAME && gameState != FE_GAMESTATE_TITLE)
         LoadLogos(0x500);
-    lbl_8061FEDC->DrawLoadingProgress(4, 1.0f);
-    lbl_8061FEDC->FinishLoadingBar(4);
+    gRenderManager->DrawLoadingProgress(4, 1.0f);
+    gRenderManager->FinishLoadingBar(4);
     if (sFirstInit && gameState == FE_GAMESTATE_FRONTEND_START)
         sFirstInit = 0;
     else

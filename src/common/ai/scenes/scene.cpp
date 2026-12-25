@@ -62,8 +62,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern EAGL::Irradiance lbl_8068F0CC;           // The light the scene is lit by.
-
 inline float AbsoluteValue(float value)
 {
     return fabsf(value);
@@ -132,8 +130,6 @@ static const cModeStates sModeStates[13] = {
     { AddPracticeStates, ResetPracticeStates },
     { AddGameStates, ResetGameStates },
 };
-
-extern const char* lbl_80620150;                // The name of the viewport that fills the screen.
 
 // mode is what is played: 0 for a game, 1 for the picture of a player being created, 2 to 11 for
 // the practices and 12 for a scene without the computer's AI.
@@ -215,7 +211,7 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
         CreateBats();
         CreateBatPhysics();
     } else if (mMode == 12) {
-        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, gFullScreenViewportName, cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
@@ -232,26 +228,26 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     } else {
         mUnk700 = new ((cMemHeap*)0x400) cAIManager(this);
 
-        mLayers[kInsetLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+        mLayers[kInsetLayer] = new (0) cPresentationView(this, gFullScreenViewportName, cPresentationView::kScreenView, 0);
         mLayers[kInsetLayer]->mVisible = 0;
         mLayers[kInsetLayer]->CreateCamera(this);
         mLayers[kInsetLayer]->CreatePlayback(this);
-        mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+        mLayers[kMainLayer] = new (0) cPresentationView(this, gFullScreenViewportName, cPresentationView::kScreenView, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
         mLayers[kMainLayer]->CreatePlayback(this);
         mLayers[kFirstPiPLayer] =
-            new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+            new (0) cPresentationView(this, gFullScreenViewportName, cPresentationView::kScreenView, 0);
         mLayers[kFirstPiPLayer]->mVisible = 0;
         mLayers[kFirstPiPLayer]->mIsPiP = 1;
         mLayers[kFirstPiPLayer]->CreateBaseCamera(this);
         mLayers[kFirstPiPLayer + 1] =
-            new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+            new (0) cPresentationView(this, gFullScreenViewportName, cPresentationView::kScreenView, 0);
         mLayers[kFirstPiPLayer + 1]->mVisible = 0;
         mLayers[kFirstPiPLayer + 1]->mIsPiP = 1;
         mLayers[kFirstPiPLayer + 1]->CreateBaseCamera(this);
         mLayers[kLastPiPLayer] =
-            new (0) cPresentationView(this, lbl_80620150, cPresentationView::kScreenView, 0);
+            new (0) cPresentationView(this, gFullScreenViewportName, cPresentationView::kScreenView, 0);
         mLayers[kLastPiPLayer]->mVisible = 0;
         mLayers[kLastPiPLayer]->mIsPiP = 1;
         mLayers[kLastPiPLayer]->CreateBaseCamera(this);
@@ -291,12 +287,12 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     if (mMode == 3)
         LoadLineupAnimations();
 
-    mSphereMaps = new EAGLUtil::SphereMapManager(lbl_8061FEDC->GetDevice(),
-                                                 lbl_8061FEDC->GetRenderContext());
+    mSphereMaps = new EAGLUtil::SphereMapManager(gRenderManager->GetDevice(),
+                                                 gRenderManager->GetRenderContext());
     mSphereMaps->SetNumSphereMaps(1);
     mSphereMaps->SetSphereMapSize(64);
     mSphereMaps->SetupSphereMaps();
-    mSphereMaps->SetIrradBlock(0, &lbl_8068F0CC);
+    mSphereMaps->SetIrradBlock(0, &gStadiumIrradiance);
     SetIrradiance(cBeastLight::Get()->mIrradiance[LIGHT_AREA_FIELD]);
     EAGL::DynamicLoader::UnRegisterVar("SphereMap");
 }
@@ -380,7 +376,6 @@ cTPScene::~cTPScene()
     SAFE_DELETE(mUnk740);
     cOverlayManager::Destroy();
 }
-
 
 // Stops the animations on each of a player's tracks.
 static void ReleasePlayerAnimations(cPlayer* player)
@@ -501,7 +496,7 @@ void cTPScene::UpdateSphereMap(int layer)
 
 void cTPScene::SetIrradiance(const EAGL::Irradiance& source)
 {
-    EAGL::Irradiance& irradiance = lbl_8068F0CC;
+    EAGL::Irradiance& irradiance = gStadiumIrradiance;
     irradiance = source;
     if (mStadium)
         irradiance.AddScaled(irradiance, mStadium->GetIrradianceColour(), 1.0f);
@@ -780,10 +775,10 @@ void cTPScene::DrawHitTargets()
                 float left = 1.0f - grown;
                 cFloatColor color(1.0f, 1.0f, 1.0f, alpha * left, 1.0f);
                 cFloatColor grownColor(1.0f, 1.0f, 1.0f, alpha * 0.45f * grown, 1.0f);
-                lbl_8061FF74->mGroup = 0;
-                lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetTargetTexture(), area,
+                gSharedRenderClient->mGroup = 0;
+                gRenderManager->GetDepthOfField().DrawQuad(lbl_8061E978->GetTargetTexture(), area,
                                                          innerA, innerB, innerC, innerD, color);
-                lbl_8061FEDC->GetDepthOfField().DrawQuad(lbl_8061E978->GetGrownTargetTexture(), area,
+                gRenderManager->GetDepthOfField().DrawQuad(lbl_8061E978->GetGrownTargetTexture(), area,
                                                          outerA, outerB, outerC, outerD, grownColor);
             }
         }
@@ -910,7 +905,7 @@ void cTPScene::ShowInset()
         cPresentationView* layer = GetLayer(kJumboLayer);
         if (layer)
             layer->mVisible = 0;
-        lbl_8061FEDC->Unk80316BC0(1);
+        gRenderManager->Unk80316BC0(1);
     }
 }
 
@@ -924,7 +919,7 @@ void cTPScene::HideInset()
             cPresentationView* layer = GetLayer(kJumboLayer);
             if (layer)
                 layer->mVisible = 1;
-            lbl_8061FEDC->Unk80316BC0(0);
+            gRenderManager->Unk80316BC0(0);
         }
     }
 }
@@ -1028,9 +1023,6 @@ void SortSceneEntries(cSceneSortEntry* entries, unsigned int count)
     qsort(entries, count, sizeof(*entries), CompareSceneSortEntries);
 }
 
-// The tick the loading screen came up at.
-extern int lbl_8061FF38;
-
 // The players are sorted by the file their textures come from, so that the disc is read in order.
 void cTPScene::LoadActorTextures()
 {
@@ -1065,7 +1057,7 @@ void cTPScene::LoadActorTextures()
                 lbl_8061E978->PrepareHead(&key);
             }
         }
-        lbl_8061FEDC->DrawLoadingProgress(1, 12.0f / 17.0f);
+        gRenderManager->DrawLoadingProgress(1, 12.0f / 17.0f);
 
         for (int i = 0; i < count; ++i) {
             cPlayer* player = entries[i].mPlayer;
@@ -1076,7 +1068,7 @@ void cTPScene::LoadActorTextures()
                 FormatTextureVariantFileName(entries[i].mKey, &key);
             }
         }
-        lbl_8061FEDC->DrawLoadingProgress(1, 13.0f / 17.0f);
+        gRenderManager->DrawLoadingProgress(1, 13.0f / 17.0f);
         SortSceneEntries(entries, count);
 
         for (int i = 0; i < count; ++i) {
@@ -1086,7 +1078,7 @@ void cTPScene::LoadActorTextures()
             if (!key.mCategory)
                 lbl_8061E978->GetTextureCache()->GetPlayerTextures(player, &key);
         }
-        lbl_8061FEDC->DrawLoadingProgress(1, 14.7f / 17.0f);
+        gRenderManager->DrawLoadingProgress(1, 14.7f / 17.0f);
 
         // The loading screen stays for at least 300 ticks. The bar creeps on meanwhile.
         const float start = 0.95f;
@@ -1095,11 +1087,11 @@ void cTPScene::LoadActorTextures()
         int now = TIMER_getticks();
         int last = now;
         int nextUpdate = now + 30;
-        while (lbl_8061FF38 + 300 > now) {
+        while (gLoadingScreenTime + 300 > now) {
             if (now > nextUpdate) {
                 nextUpdate += 30;
-                progress = start + (now - lbl_8061FF38) * ((end - start) / 300.0f);
-                lbl_8061FEDC->DrawLoadingProgress(1, progress);
+                progress = start + (now - gLoadingScreenTime) * ((end - start) / 300.0f);
+                gRenderManager->DrawLoadingProgress(1, progress);
             }
             now = TIMER_getticks();
             if (now != last) {
@@ -1107,7 +1099,7 @@ void cTPScene::LoadActorTextures()
                 SYNCTASK_run(0);
             }
         }
-        lbl_8061FEDC->FinishLoadingBar(1);
+        gRenderManager->FinishLoadingBar(1);
     }
 }
 
@@ -1244,14 +1236,14 @@ void cTPScene::ResetForNewScene()
     if (mBatPhysics)
         mBatPhysics->Reset();
     GetLayerCamera(kMainLayer)->Restart();
-    lbl_8061FEDC->DrawLoadingProgress(1, 8.4f / 17.0f);
+    gRenderManager->DrawLoadingProgress(1, 8.4f / 17.0f);
 
     if (mUnk700)
         mUnk700->Restart();
     cOverlayManager::sManager->Reset();
     if (mMode != 1)
         sModeStates[mMode].mReset(this);
-    lbl_8061FEDC->DrawLoadingProgress(1, 8.7f / 17.0f);
+    gRenderManager->DrawLoadingProgress(1, 8.7f / 17.0f);
     LoadActorTextures();
 
     for (i = 0; i < kLayerCount; ++i) {
@@ -1292,9 +1284,9 @@ void cTPScene::ResetForNewScene()
     RefreshAnimClients();
     MarkAnimModelsChanged();
 
-    lbl_8061FEDC->DrawLoadingProgress(1, 1.0f);
-    lbl_8061FEDC->DrawLoadingProgress(3, 1.0f);
-    lbl_8061FEDC->DrawLoadingProgress(5, 1.0f);
+    gRenderManager->DrawLoadingProgress(1, 1.0f);
+    gRenderManager->DrawLoadingProgress(3, 1.0f);
+    gRenderManager->DrawLoadingProgress(5, 1.0f);
 }
 
 // Refresh the live role settings for each player in the two saved rosters.
@@ -1832,7 +1824,6 @@ void cTPScene::CreateTeamManagers()
         }
     }
 }
-
 
 // One player asks for each catch and tag, so that the choosers work out their contact points now
 // and not in the middle of a play.

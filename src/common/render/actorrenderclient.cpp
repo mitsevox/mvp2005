@@ -14,31 +14,37 @@
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
 #include "common/database/databasetablemanager.h"
+#include "common/debug/debugpages.h"
 #include "common/render/native_render_api.h"
 #include "common/script/scriptcommandcontext.h"
 #include "eagl/skeleton.h"
 #include "gamelib/animlib/warpslots.h"
 
+// The skeleton of the actor that is being drawn.
+EAGL::Transform EAGLAnimationBuffer[kPoseBoneCount] __attribute__((aligned(32)));
+
 extern COORD4 GlobalDiffuse; // what a model's colours are multiplied by
 
-extern int gMirroringOff; // left-handed players look right-handed; nothing sets it
+int gMirroringOff = 0; // left-handed players look right-handed; nothing sets it
 // Whom the menus show (see SetMenuPlayer).
-extern int gIsMenuPlayerNew;
-extern unsigned int gMenuPlayer;
-// Lines of the debug menu.
-extern bool gPoseToGlobalFirst;
-extern bool gDrawSoftBatterShadow;
-extern bool gOverrideBoneScaling;
-extern int gBoneScalingIndex;
-
+int gIsMenuPlayerNew = 0;
+unsigned int gMenuPlayer = 0;
+// A line of the debug menu.
+bool gPoseToGlobalFirst = false;
+int gClearSavedSkin = 1; // whether gSavedSkin holds nothing yet: until the first pose
 // Counters that DrawHead moves on and nothing uses.
-extern int gHeadTestFrames;
-extern int gHeadTestBone;
+int gHeadTestFrames = 0;
+int gHeadTestBone = 0;
+// A line of the debug menu.
+bool gDrawSoftBatterShadow = true;
+
+// Lines of the debug menu: whether every player gets the thicker bones of one build, and which.
+bool gOverrideBoneScaling;
+int gBoneScalingIndex;
 
 // How the skeleton holds the bones that a player's build makes thicker before that.
-extern EAGL::Transform gSavedSkin[NUM_SCALED_BONES];
-extern int gIsSkinSaved[NUM_SCALED_BONES];
-extern int gClearSavedSkin; // until the first pose
+EAGL::Transform gSavedSkin[NUM_SCALED_BONES] __attribute__((aligned(32)));
+int gIsSkinSaved[NUM_SCALED_BONES];
 
 // Joins the model of the actor. Without a pose it draws something stiff, such as the ballpark.
 cActorRenderClient::cActorRenderClient(int kind, cAnimActor* actor, void* owner, EAGL::Model* model,
@@ -258,7 +264,7 @@ void cActorShadowRenderClient::DrawShadow(EAGL::Model* model, const MATRIX4& pla
     if (!model)
         return;
     bool isSoft = true; // always
-    cRenderManager* render = lbl_8061FEDC;
+    cRenderManager* render = gRenderManager;
     EAGL::Model* batModel = 0;
     render->BeginShadow();
     cPlayer* player = (cPlayer*)mActor;
@@ -548,7 +554,7 @@ void cBatShadowRenderClient::DrawShadow(EAGL::Model* model, const MATRIX4& place
 {
     if (!model)
         return;
-    cRenderManager* render = lbl_8061FEDC;
+    cRenderManager* render = gRenderManager;
     render->BeginShadow();
     cStadium* stadium = scene->mStadium;
     MATRIX4 projection;

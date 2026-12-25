@@ -132,6 +132,7 @@ declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
 declared	cOutCandidates::SetUnk0	src/common/ai/fielder/liveplaytasks.h
+declared	cOwnerFinances::GetUnk20	src/common/database/ownerfinances.h
 declared	cPadInput::Slot11	src/common/input/padinput.h
 declared	cPickListBase::Unk30	src/common/database/picklist.h
 declared	cPickListBase::Unk38	src/common/database/picklist.h
@@ -142,7 +143,6 @@ declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::GetUnk94	src/common/ai/player/player.h
 declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
 declared	cRecordCallbackDriver::SetUnk44	src/common/memorycard/recordcallbackdriver.h
-declared	cRenderClientPool::ClientSlot5	src/common/render/native_render_model.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
@@ -697,6 +697,8 @@ symbol	ClientSlot5__14cGeometryAnims	0x8031B97C
 symbol	ClientSlot5__23cPresentationTransition	0x8031C714
 symbol	ClientSlot5__14cPictureCopier	0x8031CE10
 symbol	Slot8__9cViewport	0x8031DBAC
+symbol	Slot18__12cCrowdRender	0x8032394C
+symbol	ClientSlot5__17cRenderClientPool	0x80323954
 symbol	Slot3__14cLevelOfDetail	0x80323970
 symbol	ClientSlot5__19cSharedRenderClient	0x803239BC
 symbol	ClientSlot5__5cRain	0x80323AE0
@@ -884,7 +886,6 @@ symbol	Unk240__11cFEMainMenu	0x804DEEF4
 symbol	Unk1F0__11cFEMainMenui	0x804DEF74
 symbol	Unk290__11cFEMainMenu	0x804DF5CC
 symbol	Unk248__8cFEStartP10cFEElement	0x804E0F80
-symbol	Unk804E2108__10cFEJukeboxii	0x804E2108
 symbol	Unk248__16cFEPointsSummaryP10cFEElement	0x804E2E00
 symbol	Unk290__8cFEMyMvp	0x804E5914
 symbol	Unk240__13cFEMvpRewards	0x804E62EC
