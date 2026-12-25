@@ -16508,7 +16508,7 @@ cSimulatorEvents::~cSimulatorEvents()
 void cSimulatorEvents::Connect(cBackend* backend, int canInjure)
 {
     if (canInjure == 1)
-        mCanInjure = canInjure;
+        mCanInjure = 1;
     else
         mCanInjure = 0;
     mBackend = backend;
@@ -16887,7 +16887,7 @@ float cSimulatorChances::GetHitChance()
 void cSimulatorChances::CalculateResults(int isUserPlay)
 {
     mHits = 0.0f;
-    cInGameTeam* batting = &mState->mTeams[mMatchup->mBattingSide];
+    cInGameTeam* batting = mState->GetTeam(mMatchup->mBattingSide);
     unsigned char batter = batting->GetCurrentBatterIndex();
     int split = mMatchup->mSplit;
     float power = batting->GetHandNormalized(LRATTRIB_POWER, batter, split);
@@ -17262,10 +17262,7 @@ void cSimulatorRunners::PlayGroundOut()
             float chances[6] = {0.5f, 0.8f, 0.6f, 0.4f, 0.7f, 0.4f};
             float roll = GetRandomFraction();
             int infielder = mFielder <= POSITION_SHORTSTOP ? mFielder : POSITION_SHORTSTOP;
-            if (roll < chances[infielder])
-                outBase = BASE_FIRST;
-            else
-                outBase = BASE_SECOND;
+            outBase = roll < chances[infielder] ? BASE_FIRST : BASE_SECOND;
         }
     }
 
@@ -17335,9 +17332,8 @@ void cSimulatorRunners::AdvanceOnFly(int ball)
 {
     int side = mState->GetBattingSide();
     unsigned char runner = mThird->mRosterIndex;
-    float speed;
     if (runner != NO_ROSTER_INDEX) {
-        speed = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_SPEED, runner);
+        float speed = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_SPEED, runner);
         if (speed > 0.5f) {
             mEvents->ScoreRunner(runner);
             mEvents->InjureByChance(runner, side, kInjuryRiskLow);
@@ -17352,7 +17348,7 @@ void cSimulatorRunners::AdvanceOnFly(int ball)
     }
     if ((ball & (kBallToCenter | kBallToLeft)) && mFirst->mRosterIndex != NO_ROSTER_INDEX
         && mSecond->mRosterIndex == NO_ROSTER_INDEX) {
-        speed = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_SPEED, mFirst->mRosterIndex);
+        float speed = mState->GetTeam(side)->GetPlayerNormalized(PLAYERATTRIB_SPEED, mFirst->mRosterIndex);
         if (speed > 0.9f) {
             mSecond->Set(mFirst->mRosterIndex, mFirst->mPitcherIndex, mFirst->mEarned);
             mFirst->Clear();
@@ -17449,7 +17445,7 @@ int cSimulatorRunners::ThrowOutRunner(unsigned char runner, int fielder, int ass
         int battingSide;
         int fieldingSide;
         mMatchup->GetSides(battingSide, fieldingSide);
-        cInGameTeam* fielding = &mState->mTeams[fieldingSide];
+        cInGameTeam* fielding = mState->GetTeam(fieldingSide);
         mEvents->InjureByChance(runner, battingSide, kInjuryRiskLow);
         mEvents->InjureByChance(fielding->mLineup.mPositions[fielder], fieldingSide, kInjuryRiskLow);
         int base = outBase;
@@ -17461,7 +17457,7 @@ int cSimulatorRunners::ThrowOutRunner(unsigned char runner, int fielder, int ass
     } else {
         AdvanceOnError();
     }
-    return error == 0;
+    return !error;
 }
 
 // Whether the runner on a base goes for the next one. Each thinks about it once at a base, with fewer than
@@ -17497,8 +17493,8 @@ int cSimulatorRunners::StealBase(FieldBase base, int outcome)
     else if (base == BASE_SECOND)
         mBackend->mTriedThirdBase = 1;
 
-    cInGameTeam* fielding = &mState->mTeams[mMatchup->mFieldingSide];
-    cInGameTeam* batting = &mState->mTeams[mMatchup->mBattingSide];
+    cInGameTeam* fielding = mState->GetTeam(mMatchup->mFieldingSide);
+    cInGameTeam* batting = mState->GetTeam(mMatchup->mBattingSide);
     unsigned char catcher = fielding->mLineup.mPositions[POSITION_CATCHER];
     unsigned char pitcher = fielding->mLineup.mPositions[POSITION_PITCHER];
     unsigned char runner = mState->GetBaseRunner(base)->mRosterIndex;
@@ -17711,8 +17707,6 @@ void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
     float chance = 1.0f;
     switch (mFielder) {
     case POSITION_SHORTSTOP:
-        chance = 1.0f;
-        break;
     case POSITION_SECOND_BASE:
         chance = 1.0f;
         break;
@@ -17752,7 +17746,7 @@ void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
                 isOutAtSecond = 1;
             }
             fielder = nextFielder;
-            outs = 2;
+            ++outs;
         }
     }
 
@@ -17771,11 +17765,7 @@ void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
                 isSecondForced = 1;
         }
         if (isFirstForced == 1 && isSecondForced == 1) {
-            float share;
-            if (outs <= 1)
-                share = 0.6f;
-            else
-                share = 0.1f;
+            float share = outs <= 1 ? 0.6f : 0.1f;
             if (GetRandomFraction() < share * chance && !mAreRunnersGoing) {
                 int nextFielder = POSITION_THIRD_BASE;
                 if (isOutAtThird == 1) {
@@ -17809,11 +17799,7 @@ void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
                  || mFielder == POSITION_LEFT_FIELD)
             isThirdForced = 1;
         if (isSecondForced == 1 && isThirdForced == 1) {
-            float share;
-            if (outs <= 1)
-                share = 0.4f;
-            else
-                share = 0.05f;
+            float share = outs <= 1 ? 0.4f : 0.05f;
             if (GetRandomFraction() < share * chance && !mAreRunnersGoing) {
                 int nextFielder;
                 if (isOutAtHome == 1) {
