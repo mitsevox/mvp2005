@@ -342,7 +342,7 @@ enum eSimulatedPlay {
     kPlayFoulOutToFirst,
     kPlayFoulOutToThird,
     kPlayFoulOutToCatcher,
-    kPlayNone
+    kPlayNone // the batter is still up: only the runners have moved
 };
 
 // What a ball in play comes to. The first five are HitResults.
@@ -406,6 +406,12 @@ public:
     void PlayAtBat(int offensePlay, int defensePlay, int userSide);
     void PlayAtBat();
 
+    // The managers' part that the screens ask for too: somebody to play a position for a club, a pinch hitter for the
+    // pitcher of the club at bat, or a new pitcher for the club in the field.
+    int ReplacePlayer(int side, int position);
+    int ConsiderPinchHitter();
+    int ChangePitcher();
+
 private:
     void CheckForThirdOut();
 
@@ -429,16 +435,13 @@ private:
     void PlayTriple();
     void PlayHomeRun();
 
-    // The managers' part.
+    // The rest of the managers' part.
     int ReplacePlayers(int isBeforeAtBat);
-    int ReplacePlayer(int side, int position);
     int ConsiderNewPitcher();
     int ShouldPullStarter(float stamina, int hits, int runs, int lead, int inning, int inningRuns);
     int ShouldPullReliever(float stamina, int runs);
     int ShouldBringInCloser(float stamina, int hits, int runs, int lead, int mustLeave, int inning,
                             int inningRuns, int isStarter, int isCloser, int isSetupMan);
-    int ConsiderPinchHitter();
-    int ChangePitcher();
     void ListPitchers(int kind, cPickListBase<int>* list, int side, int allowTired);
     int GetPitcherState(float limit, int side, int pitcher);
     int CountFreshRelievers(int side);
