@@ -622,8 +622,8 @@ void cAIManager::WalkBatter(int hitByPitch, int intentional)
     int pitcherWalks = mPitcherAI->mDelivery.mPitchout || intentional;
     cPlayer* batter = mScene->mPlayers[9];
     cPlayer* pitcher = mScene->mPlayers[0];
-    event.Set(batter->mInt704, pitcher->mInt704, pitcherWalks, hitByPitch, mPitcherAI->GetTarget(),
-              mUmpireAI->GetBlownCall());
+    COORD2 target = mPitcherAI->GetTarget();
+    event.Set(batter->mInt704, pitcher->mInt704, pitcherWalks, hitByPitch, target, mUmpireAI->GetBlownCall());
     RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
 }
 
