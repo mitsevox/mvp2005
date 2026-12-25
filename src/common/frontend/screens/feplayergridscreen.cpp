@@ -41,8 +41,10 @@ void cFEPlayerGridScreen::OnEnter() {
     bool isFranchise = cFESettings::Get()->IsFranchise();
     mNavBar->Attach(this);
     mNavBar->AddBack(PLAYER_GRID_BACK);
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 1, 0, !isFranchise);
-    mPlayerInfoBar->SetPage(1, 9043);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, false,
+                                !isFranchise);
+    // The bar has no page with this title, so it stays where it is.
+    mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9043);
     mGrid->SetHighlightsRow(true);
 }
 
@@ -220,7 +222,7 @@ void cFEPlayerGridScreen::OnNavBar(int command, int pad) {
         StartAdvance();
         break;
     case PLAYER_GRID_INFO:
-        if (mPlayerInfoBar->GetSelectedSide() != 2) {
+        if (mPlayerInfoBar->GetSelectedSide() != cFEPlayerInfoBar::SIDE_NONE) {
             mNavBar->Add(3, 6703, PLAYER_GRID_INFO);
             mNavBar->Add(2, 8218, PLAYER_GRID_SORT);
             mPlayerInfoBar->SetPlayer2(0);
