@@ -18,6 +18,7 @@ void OSPanic(const char* file, int line, const char* message, ...);
 int OSEnableInterrupts();
 int OSGetResetSwitchState();
 unsigned long OSGetProgressiveMode();
+unsigned long OSGetResetCode();
 void OSSetProgressiveMode(unsigned long on);
 long DVDGetDriveStatus();
 void SISetSamplingRate(unsigned long milliseconds);

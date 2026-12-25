@@ -11,6 +11,7 @@ class cFECsAttractions : public cFECsShop {
 public:
     cFECsAttractions(const char* name, bool visible, bool enabled, int x, int y, int width,
                      int height, int layer);
+    virtual ~cFECsAttractions() {}
 
     virtual void Init();
     virtual void OnEnter();
