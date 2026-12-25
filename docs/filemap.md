@@ -315,6 +315,8 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
   includes those items. The items below `cardsession` and in `textscreen` belong to objects of their own,
   `gc/debugfont.cpp` and `gc/textscreen.cpp` (2026-12-23): these have neither a static initializer nor
   the headers, the blind spot named above. The headers after `textscreen`'s are `unk/unk_8000C840.cpp`'s.
+  One more file has lost its functions, its start-up code included: only 200 bytes of `.rodata` are left of it,
+  `unk/unk_805A3060.cpp`, between `unk/unk_800034A0.cpp` and `gc/discdrive.cpp`.
 
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
 the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
@@ -328,14 +330,16 @@ behind everything (docs/compiler.md). So `.data` is in the order of the `.text` 
 a multiple of 8 on. `tools/research/gamedata.py` checks the cuts:
 
 - **The debug pages' pair.** `debughitpage.h`, the header of the debug menu's pages, defines two floats,
-  0.1 and 0. 18 objects have the texts of the pages in their `.rodata`, and exactly 18 such pairs stand
-  in `.data`, one in each of these objects and mostly at its start.
+  0.1 and 0. 18 objects have the texts of the pages in their `.rodata`. 0.1 and then 0 stand at 22
+  places in `.data`. Code reads four of them as settings (0x8061D470, 0x8061F78C, 0x8061F7D4 and
+  0x8062077C). The other 18 are the pairs, one in each of the 18 objects and mostly at its start.
 - **Pointers to texts.** Each points into the `.rodata` of its own object, without an exception.
 - **Reads** settle the rest.
 
-Three game objects (`unk_8000C840`, `unk_80175810`, `unk_80323B3C`) have no `.data`: nothing they read lies there,
-and no bytes are left between their neighbours'. One edge is provisional: whether `gReplayActive` (0x80620298)
-ends `timelinesamples`'s data or starts the debug object's.
+Four game objects (`unk_800034A0`, `unk_8000C840`, `unk_80175810`, `unk_80323B3C`) have no `.data`: nothing they
+read lies there, and no bytes are left between their neighbours'. The first object with `.data` is
+`gc/discdrive.cpp` at 0x8060F128; nothing reads the eight zero bytes before it, and they have no owner. One edge is
+provisional: whether `gReplayActive` (0x80620298) ends `timelinesamples`'s data or starts the debug object's.
 
 Left in dtk's auto units:
 

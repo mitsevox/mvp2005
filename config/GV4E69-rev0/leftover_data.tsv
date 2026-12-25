@@ -110,6 +110,22 @@ gc/virtualmemory.cpp	.rodata	leftover	0x805A4144	0x805A4178	path string of geoms
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4178	0x805A41A8	path string of geomskeleton.h, from an inline the game never uses
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4248	0x805A4268	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/virtualmemory.cpp	.rodata	leftover	0x805A4268	0x805A42E8	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+unk/unk_800034A0.cpp	.rodata	leftover	0x805A2DE4	0x805A2E14	path string of geomsphere.h, from an inline the game never uses
+unk/unk_800034A0.cpp	.rodata	leftover	0x805A2E14	0x805A2E48	path string of geomspheremesh.h, from an inline the game never uses
+unk/unk_800034A0.cpp	.rodata	leftover	0x805A2E48	0x805A2E78	path string of geomskeleton.h, from an inline the game never uses
+unk/unk_800034A0.cpp	.rodata	leftover	0x805A2F18	0x805A2F38	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+unk/unk_800034A0.cpp	.rodata	leftover	0x805A2F38	0x805A2FB8	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+unk/unk_800034A0.cpp	.rodata	leftover	0x805A2FDC	0x805A301C	strings MVP ARAM POOL MANAGER, ARAM Pool A and nameless ARAM allocation, of functions the linker dropped
+unk/unk_805A3060.cpp	.rodata	leftover	0x805A309C	0x805A30BC	strings PreMorph, Morph and ClearMorph
+unk/unk_805A3060.cpp	.rodata	leftover	0x805A30BC	0x805A3128	27 words of constants of dropped functions
+unk/unk_8006902C.cpp	.rodata	leftover	0x805B1E2C	0x805B1E5C	path string of geomsphere.h, from an inline the game never uses
+unk/unk_8006902C.cpp	.rodata	leftover	0x805B1E5C	0x805B1E90	path string of geomspheremesh.h, from an inline the game never uses
+unk/unk_8006902C.cpp	.rodata	leftover	0x805B1E90	0x805B1EC0	path string of geomskeleton.h, from an inline the game never uses
+unk/unk_8006902C.cpp	.rodata	leftover	0x805B1F60	0x805B1F80	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+unk/unk_8006902C.cpp	.rodata	leftover	0x805B1F80	0x805B2000	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
+unk/unk_8006902C.cpp	.rodata	leftover	0x805B2058	0x805B209C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+unk/unk_8006902C.cpp	.rodata	leftover	0x805B209C	0x805B20A0	the text 0, the condition of the same assert
+unk/unk_8006902C.cpp	.rodata	leftover	0x805B2B74	0x805B2B78	padding: the .rodata of common/database/database_all.cpp, which holds 8-byte constants, starts at a multiple of 8
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EACFC	0x805EAD2C	path string of geomsphere.h, from an inline the recording never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAD2C	0x805EAD60	path string of geomspheremesh.h, from an inline the recording never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAD60	0x805EAD90	path string of geomskeleton.h, from an inline the recording never uses

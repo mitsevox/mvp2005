@@ -28,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from objedges import DOL, SPLITS, Dol, load_functions  # noqa: E402
 
-BAND = (0x8060F120, 0x80622E38)     # .data's start to the first render method's
+BAND = (0x8060F128, 0x80622E38)     # the first object's data to the first render method's
 PAGE_TEXT = b"VelocityMPHVariance\0"
 PAIR = struct.pack(">2f", 0.1, 0.0)
 # floats 0.1 with a 0 behind them that code reads as settings of their own

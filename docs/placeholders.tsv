@@ -88,7 +88,6 @@ declared	cFECreateaplayer::Unk240	src/common/frontend/screens/fecreateaplayer.h
 declared	cFEDepthchart::Unk248	src/common/frontend/screens/fedepthchart.h
 declared	cFEFRetirement::Unk240	src/common/frontend/screens/fefretirement.h
 declared	cFEFRightBar::SetUnk144	src/common/frontend/screens/fefrightbar.h
-declared	cFEIngameOverlay::Unk2A0	src/common/frontend/screens/feingameoverlay.h
 declared	cFEItemList::SetUnk20	src/common/frontend/feitemlist.h
 declared	cFELayout::Unk210	src/common/frontend/felayout.h
 declared	cFELeaders::Unk240	src/common/frontend/screens/feleaders.h
@@ -331,6 +330,8 @@ symbol	Unk0B8__9cFEScreeni	0x800ED144
 symbol	Unk030__13cFEHelpLayoutiPM9cFEScreenFP9cFEScreeni_b	0x800ED590
 symbol	Unk238__17cFEIngameBoxScore	0x800ED930
 symbol	Unk240__17cFEIngameBoxScore	0x800ED9BC
+symbol	Unk248__16cFEIngameOverlayP10cFEElement	0x800FC084
+symbol	Unk2A0__16cFEIngameOverlay	0x800FD4F8
 symbol	Unk238__15cFEIngameReplay	0x80107DB0
 symbol	Unk248__15cFEIngameReplayP10cFEElement	0x80107DD0
 symbol	Unk240__15cFEIngameRoster	0x8010DD24
@@ -378,6 +379,7 @@ symbol	Unk1F0__9cFELayouti	0x801455C8
 symbol	Unk1F8__9cFELayouti	0x80145618
 symbol	Unk200__9cFELayouti	0x80145668
 symbol	Unk208__9cFELayouti	0x801456B8
+symbol	Unk2E0__16cFEIngameOverlay	0x80145B9C
 symbol	Unk030__16cFECreditsRecord	0x80145C20
 symbol	Unk030__12cFEGridGroup	0x8014628C
 symbol	Unk0A8__7cFERectf	0x80146404
@@ -934,6 +936,7 @@ symbol	sPlayerUnk1698	0x805C1698
 symbol	sPlayerUnk1794	0x805C1794
 symbol	kUnk805E50CC	0x805E50CC
 symbol	gUnk8060F700	0x8060F700
+symbol	sUnk8061B3DC	0x8061B3DC
 symbol	gBigSizeUnk3	0x8061B944
 symbol	gUnk8061CBCC	0x8061CBCC
 symbol	gUnk8061D18C	0x8061D18C
