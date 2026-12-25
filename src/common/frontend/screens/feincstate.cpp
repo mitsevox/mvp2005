@@ -30,8 +30,9 @@ cFEIncState::cFEIncState(const char* name, bool visible, bool enabled, int x, in
     mNavBar = 0;
 }
 
-// Finds what the screen needs. During spring training, once the playoffs are lost, and when the
-// screen sums up the season, there is only one column of amounts.
+// Finds what the screen needs. During spring training, in the playoffs once the club is out of them
+// or was never in, and when the screen sums up the season, there is only one column of amounts,
+// those so far.
 void cFEIncState::OnEnter() {
     cFEMenuScreen::OnEnter();
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
@@ -65,7 +66,8 @@ void cFEIncState::OnEnter() {
 }
 
 // Lists what came in and what went out, each with a total, and what is left. What is left has the
-// same name when it is a loss. The list keeps its place as far as it can.
+// same name when it is a loss. The list then stands on the last row of its first page, or on the row
+// above the old one if that is further down.
 void cFEIncState::ShowStatement(int showsItems) {
     unsigned short text[100];
 

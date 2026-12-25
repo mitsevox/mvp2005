@@ -102,9 +102,11 @@ void cFEPlayersPanel::ShowPlayer()
     }
 }
 
-// Fills the list with the club's players, the best first, and puts the right title over it: the
-// strikeouts for pitchers, otherwise the home runs. A name that is too wide keeps only the first
-// letter of the first name.
+// Fills the list with the club's players, the best first, and puts the title over it: strikeouts
+// for the pitchers of the showdown and the duel, otherwise home runs. A minigame shows a title only
+// in a franchise, and there the numbers are the points earned: for the batting game the title names
+// the hand of the pitchers, for the pitching game ShowPoints makes it "PROG". A name that is too
+// wide keeps only the first letter of the first name.
 void cFEPlayersPanel::FillList()
 {
     cPlayerList<40> players;
@@ -201,16 +203,16 @@ void cFEPlayersPanel::CloseBack()
     mRow = 1;
 }
 
-// Keeps the row, and which of the two numbers the list is by.
+// Keeps the row, and the hand of the pitchers that the points of the batting game are against.
 void cFEPlayersPanel::CloseForward()
 {
-    int byLevel = 1;
+    int hand = 1;
     mRow = mList->GetRow();
     mList->SetVisible(false);
     mInfo->SetVisible(false);
     if (mList->Get("TOPBAR", true)->AsGroup()->Get("HR", true)->AsText()->GetTextId() == 6554)
-        byLevel = 0;
-    cFESettings::Get()->mData.SetUnk65C(byLevel);
+        hand = 0;
+    cFESettings::Get()->mData.SetUnk65C(hand);
 }
 
 // Shows the players of the club that was chosen.
@@ -320,7 +322,7 @@ void cFEPlayersPanel::ShowPoints(cPickList<int>* players)
 }
 
 // Lists the players the side can pick from, the best first: the pitchers by strikeouts, the whole
-// club by home runs. A franchise leaves out the injured.
+// club by home runs. A franchise leaves out the injured and the suspended.
 void cFEPlayersPanel::ListPlayers(cPickList<int>* players)
 {
     cDatabaseTableManager* database = lbl_8061930C;

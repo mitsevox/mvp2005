@@ -42,7 +42,7 @@ private:
     cFEGridGroup* mCell;
     cFESpinGroup* mCategorySpin;
     int mProfile;     // the user whose credits show
-    int mCategory;    // a CreditCategory
+    int mCategory;    // an eCreditCategory
     int mFirstRow;
     int mPictureRow;  // the first row when the pictures were loaded last, or -1
 };

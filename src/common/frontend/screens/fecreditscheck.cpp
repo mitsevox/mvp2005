@@ -18,10 +18,10 @@
 #include <stdio.h>
 
 // The ways to list the credits, by the kind of game that earns them.
-enum CreditCategory { CREDITS_GAMES, CREDITS_SHOWDOWN, CREDITS_MINIGAMES, CREDITS_ALL };
+enum eCreditCategory { CREDITS_GAMES, CREDITS_SHOWDOWN, CREDITS_MINIGAMES, CREDITS_ALL };
 
-// The pictures that go with the goals: the first four are icons, and the last two are the logo of
-// the club or the face of the batter that has to be beaten.
+// The pictures that go with the goals: four icons, the logo of the club or the face of the batter
+// that has to be beaten, and none for a number that is no goal.
 enum eCreditPicture {
     PICTURE_PITCHING,
     PICTURE_BATTING,

@@ -37,8 +37,9 @@ struct OrganizationClubs {
 };
 
 // Counts the awards of the year and sums the career up: the logos of the four clubs, the years, the
-// wins and losses, the worth of the club, the rating of the ballpark in percent, how often every
-// title and award was won, and how much the fans care.
+// wins and losses, the worth of the club, the rating of the ballpark in percent, how often each
+// title and award was won, and how much the fans care. The award for the best reliever is counted
+// but does not show.
 void cFEFOwnerRetire::OnEnter() {
     char text[128];
     unsigned short money[128];

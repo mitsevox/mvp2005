@@ -46,7 +46,7 @@ private:
     cFENavBar* mNavBar;
     int mHasLoss;
     int mExpectsLoss;
-    int mShowsOneColumn; // nothing is expected of the rest of the year
+    int mShowsOneColumn; // of amounts, those so far; what is expected does not show
     cFEPopup* mPopup;
 };
 

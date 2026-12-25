@@ -39,9 +39,9 @@ void cFEDailyFinance::OnEnter() {
     ShowPage(0);
 }
 
-// Lists what one day brought in and cost, with or without the lines for the single items. The day
-// has one or two home games, or the All-Star Game when the user's ballpark hosts it. The money
-// spent on promotions is not listed.
+// Lists what one day brought in and cost, with or without the lines for the single items. A day has
+// up to two home games, where the All-Star Game counts when the user's ballpark hosts it; without
+// one only the payroll revenue comes in. The money spent on promotions is not listed.
 void cFEDailyFinance::ShowPage(int showsItems) {
     unsigned short text[100];
     cDatabaseTableManager* database = lbl_8061930C;
