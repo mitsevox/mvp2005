@@ -37,6 +37,8 @@ public:
     // Looks whether the card has room for everything that the game saves.
     void CheckAtStart();
     int NeedsRestart() const { return mNeedsRestart; }
+    void SetIsStart(int isStart) { mIsStart = isStart; }
+    void SetUnk44(int value) { mUnk44 = value; }
     void SetIsOptions(int isOptions) { mIsOptions = isOptions; }
     void SetIsSeasonLoad(int isSeasonLoad) { mIsSeasonLoad = isSeasonLoad; }
 
@@ -105,8 +107,8 @@ private:
     unsigned int mPicked; // Which of them.
     cEncodedRecord::Segment mRegions[cEncodedRecord::NUM_SEGMENTS]; // the first is not used
     cTextRecordCollection* mTextCollection;
-    int mIsStart; // Set by the look at the card before the game starts.
-    int mUnk44; // Set, the driver would pick the file itself. Only cleared.
+    int mIsStart; // Set by the look at the card before the game starts, and by the title screen.
+    int mUnk44; // Set by the title screen: the driver picks the file of the options itself.
     int mIsOptions; // Set when the options are handled. They have one file.
     int mIsSeasonLoad;
     int mNeededBlocks; // Only cleared. Above 0 it would take the place of the file's own size.

@@ -593,10 +593,10 @@ public:
     int IsUserGame(int level);
     void SetUpUserGame(int level, int isSimulated, int hasFanInterest);
     void ShowSimulatedGame();
-    int SimulatePlay();
+    int SimulateHalfInning();
     int SimulateAtBat(int offensePlay, int defensePlay, int userSide);
     cBackend* ChooseFavorite();
-    void SimulateRest();
+    void SetUpSimulator();
     void FinishGame();
     void RecordUserGame();
 

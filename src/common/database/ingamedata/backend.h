@@ -122,7 +122,7 @@ public:
     void AgeInjuries();
     void SaveFatigue(cInGameTeam* team, int rosterIndex, int row);
 
-    int CanChangePitcher(int side);
+    bool CanChangePitcher(int side);
     int IsHalfInningOver();
     int IsGameOver();
     int IsUnderWay() const;

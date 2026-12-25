@@ -51,6 +51,7 @@ void AddMvpPoints()
         lbl_8061930C->AccumulateRowCounters(row, (int)lbl_8061B9A0->GetPoints());
 }
 
+// Does nothing: the function of the season that it calls is empty.
 void RunPlayerProgression()
 {
     cSeason::Get()->Unk800A3DF4();
@@ -70,6 +71,7 @@ void DumpRosters()
     delete packed;
 }
 
+// Verifies nothing in the finished game.
 void VerifyDatabase()
 {
 }
@@ -152,6 +154,7 @@ public:
     }
 };
 
+// The offseason, which only stops when it has something to ask.
 class cSimOffseason : public cSimYearPart {
 public:
     cSimOffseason(cSeason* season) : cSimYearPart(season) {}
@@ -166,6 +169,7 @@ public:
     }
 };
 
+// Spring training, up to its last day.
 class cSimSpringTraining : public cSimYearPart {
 public:
     cSimSpringTraining(cSeason* season) : cSimYearPart(season) {}
@@ -243,6 +247,7 @@ void SimYear(int year)
     }
 }
 
+// Plays as many years as the line "Number of Sim Years" says, one after the other.
 void SimYears()
 {
     int count = gSimYearCount;
@@ -260,16 +265,19 @@ void DumpUncompressedRosters()
     FILE_save("urost.bin", buffer, size);
 }
 
+// Writes nothing in the finished game.
 void DumpDatabase()
 {
 }
 
+// Has the layouts of the menus read from the disc again, and closes the debug menu.
 void ReloadLayouts()
 {
     cFEManager::Get()->GetScreenFactory()->ReloadLayouts();
     lbl_8061B998->Hide();
 }
 
+// Skips the rest of the song that plays.
 void PlayNextSong()
 {
     SongPlayer::Get()->PlayNext(0);
