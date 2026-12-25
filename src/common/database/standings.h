@@ -174,6 +174,8 @@ public:
     virtual void Clear();
     // Works the standings out from the season's games.
     virtual void Update() = 0;
+    // The clubs of a division and of a league's wild card race, or 0 for a level without one. The numbers
+    // run on from level to level.
     virtual cDivisionStandings* GetDivision(int division) = 0;
     virtual cWildCardStandings* GetWildCardRace(int league) = 0;
     virtual void UpdateDivision(cPickList<int>* teams, int division);
@@ -227,7 +229,11 @@ public:
     {
     }
     virtual void Update();
-    virtual cDivisionStandings* GetDivision(int division) { return &mDivisions[division - 6]; }
+    virtual cDivisionStandings* GetDivision(int division)
+    {
+        int index = division - 6;
+        return &mDivisions[index];
+    }
     virtual cWildCardStandings* GetWildCardRace(int league) { return &mWildCards[league - 2]; }
 };
 
@@ -243,6 +249,7 @@ public:
     virtual void Clear();
     virtual cDivisionStandings* GetDivision(int division) { return GetFirstHalf(division); }
     virtual void UpdateDivision(cPickList<int>* teams, int division);
+    // A division's clubs in each half of the season, and those that race for its wild card.
     virtual cDivisionStandings* GetFirstHalf(int division) = 0;
     virtual cDivisionStandings* GetSecondHalf(int division) = 0;
     virtual cDivisionStandings* GetWildCard(int division) = 0;
@@ -272,7 +279,11 @@ public:
     }
     virtual void Update();
     virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
-    virtual cDivisionStandings* GetFirstHalf(int division) { return &mDivisions[division - 13]; }
+    virtual cDivisionStandings* GetFirstHalf(int division)
+    {
+        int index = division - 13;
+        return &mDivisions[index];
+    }
     virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 13]; }
     virtual cDivisionStandings* GetWildCard(int) { return 0; }
 };
@@ -286,7 +297,11 @@ public:
     }
     virtual void Update();
     virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
-    virtual cDivisionStandings* GetFirstHalf(int division) { return &mDivisions[division - 19]; }
+    virtual cDivisionStandings* GetFirstHalf(int division)
+    {
+        int index = division - 19;
+        return &mDivisions[index];
+    }
     virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 19]; }
     virtual cDivisionStandings* GetWildCard(int division) { return &mDivisionWildCards[division - 19]; }
 };

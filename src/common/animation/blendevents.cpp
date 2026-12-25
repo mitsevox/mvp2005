@@ -170,7 +170,7 @@ void cHandAnim::Register()
 }
 
 // Supplies the fallback state for an empty setting and clears the two reserved choices.
-void cHandAnim::Slot8()
+void cHandAnim::Slot8(unsigned int nameHash)
 {
     if (mAnimState == 0) {
         mAnimState = DEFAULT_ANIMATION;

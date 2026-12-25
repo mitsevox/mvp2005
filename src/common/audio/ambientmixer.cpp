@@ -186,7 +186,7 @@ cTunables* cAmbientAudioMixer::Create()
 }
 
 // Nothing has to be put back when the records are read again.
-void cAmbientAudioMixer::Slot8()
+void cAmbientAudioMixer::Slot8(unsigned int nameHash)
 {
 }
 

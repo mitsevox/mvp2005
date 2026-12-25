@@ -29041,8 +29041,8 @@ extern "C" void IndexedRowClearTailWords(DatabaseIndexedRow* row)
 extern "C" int IndexedRowFindBackingWord(const DatabaseIndexedRow* row, unsigned int word)
 {
     int result = -1;
-    for (unsigned int index = 0; index < row->mPlayers.mCount; ++index) {
-        const unsigned int* wordAtIndex = &row->mPlayers.mValues[index];
+    for (unsigned int index = 0; index < row->mRoster.mPlayers.mCount; ++index) {
+        const unsigned int* wordAtIndex = &row->mRoster.mPlayers.mValues[index];
         if (word == *wordAtIndex) {
             result = index;
             break;
@@ -29150,7 +29150,7 @@ extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndex
 {
     unsigned int count = 0;
     for (unsigned int position = 0; position < 5; ++position) {
-        if (row->mRotation.mValues[position] != 0xFF)
+        if (row->mRoster.mRotation.mValues[position] != 0xFF)
             ++count;
     }
     return count;
@@ -29159,37 +29159,37 @@ extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndex
 // Reads a sequence slot, including the unused-slot marker.
 extern "C" unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position)
 {
-    return row->mRotation.mValues[position];
+    return row->mRoster.mRotation.mValues[position];
 }
 
 // Returns the sequence cursor to the first slot.
 extern "C" void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row)
 {
-    row->mRotation.mPosition = 0;
+    row->mRoster.mRotation.mPosition = 0;
 }
 
 // Returns the signed scan bound for the first packed list.
 extern "C" int CountDatabaseIndexedRowFirstListWords(const DatabaseIndexedRow* row)
 {
-    return row->mLists[0].mCount;
+    return row->mRoster.mLongRelief.mCount;
 }
 
 // Returns the signed scan bound for the second packed list.
 extern "C" int CountDatabaseIndexedRowSecondListWords(const DatabaseIndexedRow* row)
 {
-    return row->mLists[1].mCount;
+    return row->mRoster.mMiddleRelief.mCount;
 }
 
 // Returns the signed scan bound for the third packed list.
 extern "C" int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row)
 {
-    return row->mLists[2].mCount;
+    return row->mRoster.mSetup.mCount;
 }
 
 // Returns the signed scan bound for the fourth packed list.
 extern "C" int CountDatabaseIndexedRowFourthListWords(const DatabaseIndexedRow* row)
 {
-    return row->mLists[3].mCount;
+    return row->mRoster.mCloser.mCount;
 }
 
 // Stores a backing-word index in the selected section position.
@@ -29532,7 +29532,23 @@ int DatabaseIndexedRowStore::FindRowIndex(unsigned int key) const
     return first;
 }
 
-extern "C" void fn_8053A1D0(DatabaseIndexedRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
+// Saves the players of the team and the roles of its pitchers to a saved game or loads them from
+// one. The bytes of each list's storage go first, then the list itself.
+void DatabaseRosterLists::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, mPlayerValues, sizeof(mPlayerValues));
+    mPlayers.Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRotationValues, sizeof(mRotationValues));
+    mRotation.Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mLongReliefValues, sizeof(mLongReliefValues));
+    mLongRelief.Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mMiddleReliefValues, sizeof(mMiddleReliefValues));
+    mMiddleRelief.Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mSetupValues, sizeof(mSetupValues));
+    mSetup.Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mCloserValues, sizeof(mCloserValues));
+    mCloser.Transfer(cursor, transfer);
+}
 
 // Backing storage belongs to the store; the row itself has no separate release.
 DatabaseIndexedRow::~DatabaseIndexedRow()
@@ -29543,7 +29559,7 @@ DatabaseIndexedRow::~DatabaseIndexedRow()
 void DatabaseIndexedRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
     transfer.TransferBytes(cursor, mSections, sizeof(mSections));
-    fn_8053A1D0(this, cursor, transfer);
+    mRoster.Transfer(cursor, transfer);
     unsigned int index;
     for (index = 0; index < 3; ++index)
         transfer.TransferBytes(cursor, &mTailWords[index], sizeof(mTailWords[index]));
@@ -29612,7 +29628,7 @@ extern "C" void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs)
             row->mSections[section].mMappings[index] = 10;
     }
 
-    cPickListBase<unsigned char>& rotation = row->mRotation;
+    cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
     for (unsigned int index = 0; index < NUM_ROTATION_PLACES; ++index) {
         if (index >= rotation.mCount)
             rotation.mCount = index + 1;
@@ -29620,12 +29636,12 @@ extern "C" void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs)
     }
     rotation.mPosition = 0;
 
-    row->mLists[0].Clear();
-    row->mLists[1].Clear();
-    row->mLists[2].Clear();
-    row->mLists[3].Clear();
+    row->mRoster.mLongRelief.Clear();
+    row->mRoster.mMiddleRelief.Clear();
+    row->mRoster.mSetup.Clear();
+    row->mRoster.mCloser.Clear();
 
-    row->mPlayers.Clear();
+    row->mRoster.mPlayers.Clear();
     IndexedRowClearTailWords(row);
     if (keepPairs == 0)
         ClearDatabaseIndexedRowPairs(row);
@@ -29650,19 +29666,19 @@ extern "C" unsigned int ReadDatabaseIndexedRowSequenceWord(const DatabaseIndexed
     unsigned int index = DatabaseIndexedRowGetSequenceIndex(row, position);
     if (index == 0xFF)
         return 0;
-    const unsigned int* word = row->mPlayers.mValues + index;
+    const unsigned int* word = row->mRoster.mPlayers.mValues + index;
     return *word;
 }
 
 // When the cursor lies in the active range, resolves it to a backing word.
 extern "C" unsigned int ReadDatabaseIndexedRowCurrentWord(const DatabaseIndexedRow* row)
 {
-    const cPickListBase<unsigned char>& rotation = row->mRotation;
+    const cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
     unsigned int position = rotation.mPosition;
     if (rotation.mCount > position) {
         unsigned int index = rotation.mValues[position];
         if (index != 0xFF) {
-            const unsigned int* word = row->mPlayers.mValues + index;
+            const unsigned int* word = row->mRoster.mPlayers.mValues + index;
             return *word;
         }
     }
@@ -29674,7 +29690,7 @@ extern "C" void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, un
 {
     for (int position = 0; position < static_cast<int>(DatabaseIndexedRowCountSequenceWords(row)); ++position) {
         if (ReadDatabaseIndexedRowSequenceWord(row, position) == word) {
-            row->mRotation.mPosition = position;
+            row->mRoster.mRotation.mPosition = position;
             return;
         }
     }
@@ -29684,12 +29700,12 @@ extern "C" void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, un
 extern "C" void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
 {
     unsigned char index = IndexedRowFindBackingWord(row, word);
-    cPickListBase<unsigned char>& rotation = row->mRotation;
+    cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
     for (unsigned int position = 0; position < NUM_ROTATION_PLACES; ++position) {
-        if (row->mRotation.mValues[position] == 0xFF) {
+        if (row->mRoster.mRotation.mValues[position] == 0xFF) {
             if (position >= rotation.mCount)
                 rotation.mCount = position + 1;
-            row->mRotation.mValues[position] = index;
+            row->mRoster.mRotation.mValues[position] = index;
             return;
         }
     }
@@ -29699,7 +29715,7 @@ extern "C" void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, un
 extern "C" void SetDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word, unsigned int position)
 {
     unsigned char index = word ? IndexedRowFindBackingWord(row, word) : 0xFF;
-    cPickListBase<unsigned char>& rotation = row->mRotation;
+    cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
     if (position >= rotation.mCount)
         rotation.mCount = position + 1;
     rotation.mValues[position] = index;
@@ -29708,16 +29724,16 @@ extern "C" void SetDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsig
 // Goes on to the next starter, and from the last to the first.
 extern "C" void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row)
 {
-    cPickListBase<unsigned char>& rotation = row->mRotation;
+    cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
     rotation.mPosition = (rotation.mPosition + 1) % rotation.mCount;
 }
 
 // Returns the byte-sized backing index or the empty-slot marker.
 extern "C" unsigned int FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word)
 {
-    unsigned char count = row->mPlayers.mCount;
+    unsigned char count = row->mRoster.mPlayers.mCount;
     for (unsigned char index = 0; index < count; ++index) {
-        if (row->mPlayers.mValues[index] == word)
+        if (row->mRoster.mPlayers.mValues[index] == word)
             return index;
     }
     return 0xFF;
@@ -29730,7 +29746,7 @@ extern "C" int FindDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row,
     if (index == 0xFF)
         return -1;
 
-    const cPickListBase<unsigned char>& rotation = row->mRotation;
+    const cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
     for (unsigned int position = 0; position < rotation.mCount; ++position) {
         if (rotation.mValues[position] == index)
             return position;
@@ -30530,32 +30546,32 @@ void ScaleDatabaseParts(int* first, int* second, int* third, int total)
 // Looks up a backing word through the first list of byte indexes.
 extern "C" unsigned int ReadDatabaseIndexedRowFirstListWord(const DatabaseIndexedRow* row, unsigned char position)
 {
-    const unsigned char* index = position + row->mLists[0].mValues;
-    const unsigned int* value = *index + row->mPlayers.mValues;
+    const unsigned char* index = position + row->mRoster.mLongRelief.mValues;
+    const unsigned int* value = *index + row->mRoster.mPlayers.mValues;
     return *value;
 }
 
 // Looks up a backing word through the second list of byte indexes.
 extern "C" unsigned int ReadDatabaseIndexedRowSecondListWord(const DatabaseIndexedRow* row, unsigned char position)
 {
-    const unsigned char* index = position + row->mLists[1].mValues;
-    const unsigned int* value = *index + row->mPlayers.mValues;
+    const unsigned char* index = position + row->mRoster.mMiddleRelief.mValues;
+    const unsigned int* value = *index + row->mRoster.mPlayers.mValues;
     return *value;
 }
 
 // Looks up a backing word through the third list of byte indexes.
 extern "C" unsigned int ReadDatabaseIndexedRowThirdListWord(const DatabaseIndexedRow* row, unsigned char position)
 {
-    const unsigned char* index = position + row->mLists[2].mValues;
-    const unsigned int* value = *index + row->mPlayers.mValues;
+    const unsigned char* index = position + row->mRoster.mSetup.mValues;
+    const unsigned int* value = *index + row->mRoster.mPlayers.mValues;
     return *value;
 }
 
 // Looks up a backing word through the fourth list of byte indexes.
 extern "C" unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndexedRow* row, unsigned char position)
 {
-    const unsigned char* index = position + row->mLists[3].mValues;
-    const unsigned int* value = *index + row->mPlayers.mValues;
+    const unsigned char* index = position + row->mRoster.mCloser.mValues;
+    const unsigned int* value = *index + row->mRoster.mPlayers.mValues;
     return *value;
 }
 

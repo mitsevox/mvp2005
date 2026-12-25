@@ -7,6 +7,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/cameraprivate.h"
 #include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/database/databaseindex.h"
@@ -63,32 +64,67 @@ void FreeTuningMembers();
 void ResetThrowErrorSpline();
 cCollisionResource* GetCollisionResource();
 
-// The table's one entry. In progress.
+// Two sets of tables: how "Apt" shares out its memory, and four numbers that are all 0 in both.
+extern const Unk805F31CC lbl_805F31CC[1];
+extern const Unk805F31CC lbl_805F31EC[1];
+extern const int lbl_805F320C[4];
+extern const int lbl_805F321C[4];
+
+// The game's tables for the library. In progress.
 class Unk8065D448 : public Unk803579C0 {
 public:
-    Unk8065D448() : mUnk10(0) {}
-    ~Unk8065D448() {}
-    virtual Unk80357A80* GetEntry(int index);
-    virtual Unk80357A80* GetEntries();
-    virtual int Slot3();
-    virtual int GetCount();
+    enum { NUM_ENTRIES = 1 };
+
+    Unk8065D448() : mSet(0) {}
+    virtual ~Unk8065D448() {}
+    virtual Unk80357A80* GetEntry(int index) { return &mEntries[index]; }
+    virtual Unk80357A80* GetEntries() { return mEntries; }
+    // Always 4.
+    virtual int Slot3() { return 4; }
+    virtual int GetCount() { return NUM_ENTRIES; }
+    // Always -1.
+    virtual int Slot5() { return -1; }
+    // Which of the two sets the library gets.
+    virtual void SetSet(int set) { mSet = set; }
+    virtual int GetSet() { return mSet; }
+    // Always 1.
+    virtual int Slot8() { return 1; }
+    virtual const Unk805F31CC* Slot9()
+    {
+        return mSet == 0 ? lbl_805F31CC : lbl_805F31EC;
+    }
+    virtual const int* Slot10()
+    {
+        return mSet == 0 ? lbl_805F320C : lbl_805F321C;
+    }
+    // Always 1, 1, 1 and 2.
+    virtual int Slot11() { return 1; }
+    virtual int Slot12() { return 1; }
+    virtual int Slot13() { return 1; }
+    virtual int Slot14() { return 2; }
 
 private:
-    Unk80357A80 mEntries[1]; // 0x4
-    int mUnk10;                   // 0x10
+    Unk80357A80 mEntries[NUM_ENTRIES]; // 0x4
+    int mSet;                          // 0x10
 };
 
 // Reads the tuning files through the game's own file code.
 class cGameTuningArchiveAccess : public cTuningArchiveAccess {
 public:
-    virtual char* ReadFile(const char* filename, int memoryFlags, int* size);
-    virtual int FileExists(const char* filename);
+    virtual char* ReadFile(const char* filename, int memoryFlags, int* size)
+    {
+        return (char*)LoadResource(filename, memoryFlags, 14, size);
+    }
+    virtual int FileExists(const char* filename) { return ResourceFileExists(filename, 0); }
 };
 
 // Gives the library the game's cubic curves.
 class cGameCurveInterpolator : public cCurveInterpolator {
 public:
-    virtual float Interpolate(float from, float to, float fromSlope, float toSlope, float fraction);
+    virtual float Interpolate(float from, float to, float fromSlope, float toSlope, float fraction)
+    {
+        return InterpolateCubicHermite(from, to, fromSlope, toSlope, fraction);
+    }
 };
 
 extern "C" {

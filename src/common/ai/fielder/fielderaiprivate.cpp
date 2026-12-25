@@ -2721,7 +2721,7 @@ void cOutfieldStrategyCoords::Register()
     RegisterCoords();
 }
 
-void cOutfieldStrategyCoords::Slot8()
+void cOutfieldStrategyCoords::Slot8(unsigned int nameHash)
 {
     for (int i = 0; i < NUM_OUTFIELDERS; i++) {
         mCache[i].Scene = 0;

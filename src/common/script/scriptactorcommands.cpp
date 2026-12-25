@@ -53,7 +53,7 @@ void cDebugPrint::Begin(cScriptCommandContext*, int, float, float, float)
 }
 
 // Keeps the text terminated after loading its authored value.
-void cDebugPrint::Slot8()
+void cDebugPrint::Slot8(unsigned int nameHash)
 {
     mText[sizeof(mText) - 1] = '\0';
 }
@@ -161,7 +161,7 @@ void cPlayerAttributes::Begin(cScriptCommandContext* context, int track, float, 
 }
 
 // The three flags require no sanitizing after their settings are loaded.
-void cPlayerAttributes::Slot8()
+void cPlayerAttributes::Slot8(unsigned int nameHash)
 {
 }
 
@@ -230,7 +230,7 @@ unsigned int cWaitForActiveActors::GetTypeId()
 }
 
 // The actor selection requires no sanitizing after its settings are loaded.
-void cWaitForActiveActors::Slot8()
+void cWaitForActiveActors::Slot8(unsigned int nameHash)
 {
 }
 

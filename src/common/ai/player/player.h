@@ -916,7 +916,7 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     // Lookup hook slot. The full argument list is unresolved.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     float GetBaseProbability(int base);
 
     float mTimeWindowSecs;   // 0x04 "TimeWindowSecs", subtracted from a stored time
@@ -1086,7 +1086,7 @@ public:
 class cPlayerAction : public cPlayerActionLink {
 public:
     cPlayerAction();
-    virtual ~cPlayerAction();
+    virtual ~cPlayerAction() {}
 
     // The goal the action's kind selects.
     cMovementRequest* GetGoal();
@@ -2180,7 +2180,7 @@ public:
     virtual unsigned int GetTypeId() { return 0x4DACE415; }
     virtual cTunables* Create();
     // The throw meter has no extra work for this tuning hook.
-    virtual void Slot8() {}
+    virtual void Slot8(unsigned int nameHash) {}
 
     float GetHighestMeter() { return sHighestMeter; }
     float GetUnkD610() { return sUnkD610; }

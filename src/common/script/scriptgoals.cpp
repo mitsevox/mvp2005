@@ -83,7 +83,7 @@ void cScriptIdleGoal::Register()
 }
 
 // Translates the shared idle tuning choices into this command's movement settings.
-void cScriptIdleGoal::Slot8()
+void cScriptIdleGoal::Slot8(unsigned int nameHash)
 {
     ResolveIdleGoalSettings(mUrgency, mIntensity, mAccuracy);
 }
@@ -153,7 +153,7 @@ void cScriptReachGoal::Register()
 }
 
 // Moves the reach destination onto the field plane and converts the base selection.
-void cScriptReachGoal::Slot8()
+void cScriptReachGoal::Slot8(unsigned int nameHash)
 {
     --mBaseName;
     mDestination.y = 0.0f;
@@ -229,7 +229,7 @@ void cScriptRunGoal::Register()
 }
 
 // Moves the run destination onto the field plane and converts the base selection.
-void cScriptRunGoal::Slot8()
+void cScriptRunGoal::Slot8(unsigned int nameHash)
 {
     --mBaseName;
     mDestination.y = 0.0f;
@@ -315,7 +315,7 @@ void cTeleportActor::Register()
 }
 
 // Teleport positions and heading need no preparation when their settings are applied.
-void cTeleportActor::Slot8()
+void cTeleportActor::Slot8(unsigned int nameHash)
 {
 }
 

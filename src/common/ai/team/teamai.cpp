@@ -269,4 +269,4 @@ unsigned int cManagerArgumentTunables::GetTypeId() {
 }
 
 // The argument tuning record needs no work in the inherited lookup callback.
-void cManagerArgumentTunables::Slot8() {}
+void cManagerArgumentTunables::Slot8(unsigned int nameHash) {}

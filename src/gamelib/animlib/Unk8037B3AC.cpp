@@ -1122,7 +1122,7 @@ void cTunables::CopyOwnedDataTo(cTunables*)
 }
 
 // A record without derived state needs no reset here.
-void cTunables::Slot8()
+void cTunables::Slot8(unsigned int nameHash)
 {
 }
 
@@ -3147,7 +3147,7 @@ cTransition* cConnection::GetTransition(unsigned int key)
 }
 
 // Invalidates the resolved transitions so they can be read again.
-void cConnection::Slot8()
+void cConnection::Slot8(unsigned int nameHash)
 {
     mTransitionsResolved = 0;
 }
@@ -3213,7 +3213,7 @@ cTransition* cConduit::GetTransition(unsigned int key)
 }
 
 // Invalidates the resolved transitions so they can be read again.
-void cConduit::Slot8()
+void cConduit::Slot8(unsigned int nameHash)
 {
     mTransitionsResolved = 0;
 }
@@ -3292,7 +3292,7 @@ cAnimation::~cAnimation()
 }
 
 // Invalidates cached connection resolution.
-void cAnimation::Slot8()
+void cAnimation::Slot8(unsigned int nameHash)
 {
     mConnectionsResolved = 0;
 }
@@ -3514,6 +3514,11 @@ cTunables* cState::Create()
 void cState::CopyTo(cState* destination)
 {
     *destination = *this;
+}
+
+void cState::Slot8(unsigned int nameHash)
+{
+    mNameHash = nameHash;
 }
 
 // Copies the connection list so both states own their maps.
@@ -3795,7 +3800,7 @@ void cSubContainer::CopyTo(cSubContainer* destination)
 }
 
 // The container keeps nothing of the name it was found by.
-void cSubContainer::Slot8()
+void cSubContainer::Slot8(unsigned int nameHash)
 {
 }
 

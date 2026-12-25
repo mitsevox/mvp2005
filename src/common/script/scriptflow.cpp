@@ -58,7 +58,7 @@ cTunables* cSpawnProcess::Create()
 }
 
 // The registered script name requires no adjustment after loading.
-void cSpawnProcess::Slot8()
+void cSpawnProcess::Slot8(unsigned int nameHash)
 {
 }
 
@@ -102,7 +102,7 @@ cTunables* cSimToEndOfPlay::Create()
 }
 
 // The command has no loaded values to adjust.
-void cSimToEndOfPlay::Slot8()
+void cSimToEndOfPlay::Slot8(unsigned int nameHash)
 {
 }
 

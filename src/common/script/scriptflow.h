@@ -17,7 +17,7 @@ public:
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
 
 private:
@@ -33,7 +33,7 @@ public:
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
     virtual int Update(cScriptCommandContext*, int, float, float, float);
 };
@@ -70,7 +70,7 @@ public:
     virtual const char* GetName() { return "cScript"; }
     virtual unsigned int GetTypeId() { return 0x916112DD; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     static cScript* Find(unsigned int name);
     cScriptTrackSequence* GetActorTrackSequence(int track);

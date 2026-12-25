@@ -22,14 +22,44 @@ struct Unk80357A80 {
     int mUnk8;
 };
 
-// A table the game gives the library. In progress: it has ten more virtual functions, and nothing in
-// this build reads it.
+// How many blocks of one size to set aside, in the lists that Unk805F31CC points to. In progress.
+struct Unk805F30EC {
+    int mBlockSize;
+    int mUnk4;
+    int mUnk8;
+    int mUnkC;
+};
+
+// What the game's tables say about one named part of the memory. In progress.
+struct Unk805F31CC {
+    const char* mName;
+    int mUnk4;
+    int mUnk8;
+    int mUnkC;
+    int mUnk10;
+    int mUnk14;
+    int mUnk18;
+    const Unk805F30EC* mBlocks;
+};
+
+// A set of tables the game gives the library. In progress: nothing in this build reads it, so the
+// names go by the slots, and the comments say what the game's own class returns.
 class Unk803579C0 {
 public:
     virtual Unk80357A80* GetEntry(int index) = 0;
     virtual Unk80357A80* GetEntries() = 0;
     virtual int Slot3() = 0;
     virtual int GetCount() = 0;
+    virtual int Slot5() = 0;
+    virtual void SetSet(int set) = 0;
+    virtual int GetSet() = 0;
+    virtual int Slot8() = 0;
+    virtual const Unk805F31CC* Slot9() = 0;
+    virtual const int* Slot10() = 0;
+    virtual int Slot11() = 0;
+    virtual int Slot12() = 0;
+    virtual int Slot13() = 0;
+    virtual int Slot14() = 0;
 };
 
 extern cRenderManager* lbl_8062422C;

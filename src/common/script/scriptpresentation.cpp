@@ -31,7 +31,7 @@ cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
 }
 
 // Converts the configured state choices and drops the curve when blending is disabled.
-void cBlendCameras::Slot8()
+void cBlendCameras::Slot8(unsigned int nameHash)
 {
     ++mStartState;
     ++mEndState;
@@ -181,7 +181,7 @@ cTunables* cScriptStopSavingReplay::Create()
 }
 
 // There is no command state to reset.
-void cScriptStopSavingReplay::Slot8()
+void cScriptStopSavingReplay::Slot8(unsigned int nameHash)
 {
 }
 
@@ -225,7 +225,7 @@ cTunables* cScriptCrowdCameraFlash::Create()
 }
 
 // There is no command state to reset.
-void cScriptCrowdCameraFlash::Slot8()
+void cScriptCrowdCameraFlash::Slot8(unsigned int nameHash)
 {
 }
 
@@ -258,7 +258,7 @@ cTunables* cHomerunCelebration::Create()
 }
 
 // There is no command state to reset.
-void cHomerunCelebration::Slot8()
+void cHomerunCelebration::Slot8(unsigned int nameHash)
 {
 }
 
@@ -310,7 +310,7 @@ cTunables* cScriptParticleEffect::Create()
 }
 
 // Leaves the configured particle effect selected.
-void cScriptParticleEffect::Slot8()
+void cScriptParticleEffect::Slot8(unsigned int nameHash)
 {
 }
 
@@ -345,7 +345,7 @@ cTunables* cSetCamera::Create()
 }
 
 // Leaves the configured camera name in place.
-void cSetCamera::Slot8()
+void cSetCamera::Slot8(unsigned int nameHash)
 {
 }
 
@@ -398,7 +398,7 @@ cTunables* cSetDepthOfField::Create()
 }
 
 // Leaves the configured depth-of-field record name in place.
-void cSetDepthOfField::Slot8()
+void cSetDepthOfField::Slot8(unsigned int nameHash)
 {
 }
 
@@ -726,7 +726,7 @@ cTunables* cBlendDepthOfField::Create()
 }
 
 // Keeps the configured endpoints and blend curve between uses.
-void cBlendDepthOfField::Slot8()
+void cBlendDepthOfField::Slot8(unsigned int nameHash)
 {
 }
 
@@ -848,7 +848,7 @@ cTunables* cScriptReplay::Create()
 }
 
 // Converts the configured replay speed to a per-frame step and drops an unused curve.
-void cScriptReplay::Slot8()
+void cScriptReplay::Slot8(unsigned int nameHash)
 {
     mPlaybackSpeed *= 1.0f / 60.0f;
     if (!mUseSplineSpeed)

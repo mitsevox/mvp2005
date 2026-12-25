@@ -713,7 +713,7 @@ cTunables* cStealTunables::Create()
 }
 
 // The steal tuning record needs no work in the inherited lookup callback.
-void cStealTunables::Slot8()
+void cStealTunables::Slot8(unsigned int nameHash)
 {
 }
 
@@ -805,7 +805,7 @@ cTunables* cHitNRunTunables::Create()
 }
 
 // The hit-and-run tuning record needs no work in the inherited lookup callback.
-void cHitNRunTunables::Slot8()
+void cHitNRunTunables::Slot8(unsigned int nameHash)
 {
 }
 

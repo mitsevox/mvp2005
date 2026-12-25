@@ -72,8 +72,7 @@ struct cFENextState {
     int mTransition;  // 0x4
 };
 
-// One state of the front end. In progress: Slot8, which files the state under its name, is not
-// written yet.
+// One state of the front end.
 class cFEState : public cTunables {
 public:
     cFEState();
@@ -83,6 +82,8 @@ public:
     virtual unsigned int GetTypeId() { return 0x8CA866F4; }
     virtual cTunables* Create();
     virtual void CopyOwnedDataTo(cTunables* destination);
+    // Keeps the record's name, and files a game state under its part of the game.
+    virtual void Slot8(unsigned int nameHash);
 
     static const char* ClassName() { return "cFEState"; }
 
