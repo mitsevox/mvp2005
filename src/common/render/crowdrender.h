@@ -65,6 +65,8 @@ public:
     virtual void CopyTrack(int track);
     // Draws the spectators near the camera, who are models of their own.
     virtual void Draw3D();
+    // Nothing calls it, and what it counts is not known.
+    virtual int Slot18() { return 26; }
 
     void SetModel(CrowdModelBinding* model);
     void SetInstances(RenderModelCollection* instances);

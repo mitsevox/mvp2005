@@ -95,6 +95,13 @@ static const char* sArchivePaths[] = {
     "frontend\\bpticket.big",
 };
 
+// Nothing reads this one.
+static int sUnk8061ABD4 = 0;
+
+// Set in the build for the disc of a magazine.
+int gOdmTest = 0;
+
+// The one manager and the one fader.
 cOnDemandManager* cOnDemandManager::sManager = 0;
 cFEPictureFader* cFEPictureFader::sFader = 0;
 
@@ -120,7 +127,7 @@ bool cOnDemandManager::cOnDemandFile::Load(int type, const char* name, cFEShape*
     char path[1024];
     int size;
     sprintf(fileName, "%s.%s", name, "gsh");
-    if (type == TYPE_STADIUM && lbl_8061FEDC->GetWideAspectMode())
+    if (type == TYPE_STADIUM && gRenderManager->GetWideAspectMode())
         sprintf(path, "%s|%s", sArchivePaths[TYPE_WIDE_STADIUM], fileName);
     else
         sprintf(path, "%s|%s", sArchivePaths[type], fileName);
@@ -179,7 +186,7 @@ void cOnDemandManager::cOnDemandFile::LoadBackground(const char* name, cFEShape*
     char path[1024];
     int size;
     sprintf(fileName, "%s.%s", name, "gsh");
-    if (lbl_8061FEDC->GetWideAspectMode())
+    if (gRenderManager->GetWideAspectMode())
         sprintf(path, "%s|%s", sArchivePaths[TYPE_WIDE_BACKGROUND], fileName);
     else
         sprintf(path, "%s|%s", sArchivePaths[TYPE_BACKGROUND], fileName);
@@ -202,7 +209,7 @@ void cOnDemandManager::cOnDemandFile::LoadStadium(const char* name, cFEShape* sh
     if (mState == STATE_DISPLAYING && fadeSpeed < 1.0f)
         fadeSpeed = 1.0f;
     sprintf(fileName, "%s.%s", name, "gsh");
-    if (lbl_8061FEDC->GetWideAspectMode())
+    if (gRenderManager->GetWideAspectMode())
         sprintf(path, "%s|%s", sArchivePaths[TYPE_WIDE_STADIUM], fileName);
     else
         sprintf(path, "%s|%s", sArchivePaths[TYPE_STADIUM], fileName);
@@ -639,7 +646,7 @@ void cOnDemandManager::SetMode(int mode)
         OpenArchive(sArchivePaths[TYPE_FIELD], &mFields, &mFieldSize);
         OpenArchive(sArchivePaths[TYPE_UNIFORM], &mUniforms, &mUniformSize);
         OpenArchive(sArchivePaths[TYPE_AWARD], &mAwards, &mAwardSize);
-        if (lbl_8061FEDC->GetWideAspectMode()) {
+        if (gRenderManager->GetWideAspectMode()) {
             OpenArchive(sArchivePaths[TYPE_WIDE_BACKGROUND], &mBackgrounds, &mBackgroundSize);
             OpenArchive(sArchivePaths[TYPE_WIDE_STADIUM], &mStadiums, &mStadiumSize);
         } else {

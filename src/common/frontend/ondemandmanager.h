@@ -326,4 +326,7 @@ private:
     bool mFaded;          // 0x3C
 };
 
+// Set in the build for the disc of a magazine.
+extern int gOdmTest;
+
 #endif

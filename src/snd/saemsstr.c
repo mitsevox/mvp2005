@@ -51,6 +51,22 @@ void SNDAEMSI_streamdrylevel(int handle, int value) {
 // Unused stream inputs share an adapter that leaves playback unchanged.
 void SNDAEMSI_streaminputstub(int, int) {}
 
+// What each kind of input of a stream player changes.
+AemsDef::PLAYERINTERFACEFN *gStreamInterfaceFns[12] = {
+    SNDAEMSI_streampitchmult,
+    SNDAEMSI_streamtimemult,
+    SNDAEMSI_streamvol,
+    SNDAEMSI_streamazimuth,
+    SNDAEMSI_streaminputstub,
+    SNDAEMSI_streamfxwet0,
+    SNDAEMSI_streamlowpass,
+    SNDAEMSI_streamhighpass,
+    SNDAEMSI_streamdrylevel,
+    SNDAEMSI_streaminputstub,
+    SNDAEMSI_streaminputstub,
+    SNDAEMSI_streaminputstub,
+};
+
 // Pause the stream only while the complete handle still identifies its channel.
 void SNDAEMSI_playerpausestream(AemsDef::PLAYERHANDLE player) {
     int handle = player.u.streamhandle;

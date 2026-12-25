@@ -26,7 +26,7 @@ cFECalendar::cFECalendar(const char* name, bool visible, bool enabled, int x, in
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer),
       mMonths(0), mCells(0), mHighlights(0), mPopup(0), mMonth(3), mTeam(0), mYear(-1),
       mGameCount(0), mLastWeek(0), mLastWeekday(0), mPlayoffRound(-1) {
-    SetUnk8061AC54(1);
+    SetTeamPictureSearch(1);
 }
 
 // Takes the elements of the calendar and gives each square its own.

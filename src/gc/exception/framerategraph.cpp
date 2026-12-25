@@ -55,15 +55,15 @@ void cFrameRateGraph::Draw()
 // mark at the highest rate so far.
 void cFrameRateGraph::DrawFrame()
 {
-    lbl_8061FEDC->DrawTriangle(mTopLeft, mBottomRight, mBottomLeft, cFloatColor(0, 0, 0, 100));
-    lbl_8061FEDC->DrawTriangle(mTopLeft, mBottomRight, mTopRight, cFloatColor(0, 0, 0, 100));
-    lbl_8061FEDC->DrawLine(mBottomLeft, mTopLeft, cFloatColor(255, 0, 0, 255));
-    lbl_8061FEDC->DrawLine(mBottomLeft, mBottomRight, cFloatColor(255, 0, 0, 255));
-    lbl_8061FEDC->DrawLine(mTargetLeft, mTargetRight, cFloatColor(0, 255, 0, 255));
+    gRenderManager->DrawTriangle(mTopLeft, mBottomRight, mBottomLeft, cFloatColor(0, 0, 0, 100));
+    gRenderManager->DrawTriangle(mTopLeft, mBottomRight, mTopRight, cFloatColor(0, 0, 0, 100));
+    gRenderManager->DrawLine(mBottomLeft, mTopLeft, cFloatColor(255, 0, 0, 255));
+    gRenderManager->DrawLine(mBottomLeft, mBottomRight, cFloatColor(255, 0, 0, 255));
+    gRenderManager->DrawLine(mTargetLeft, mTargetRight, cFloatColor(0, 255, 0, 255));
     float middle = mLeft + mWidth * 0.5f;
     COORD2 from = {middle - 0.01f, mPeak};
     COORD2 to = {middle + 0.01f, mPeak};
-    lbl_8061FEDC->DrawLine(from, to, cFloatColor(255, 0, 255, 255));
+    gRenderManager->DrawLine(from, to, cFloatColor(255, 0, 255, 255));
 }
 
 // Joins the last six rates with lines, oldest first: red below 60 frames a second, blue otherwise.
@@ -81,9 +81,9 @@ void cFrameRateGraph::DrawBars()
         COORD2 from = {x, y};
         COORD2 to = {nextX, nextY};
         if (value < 60.0f)
-            lbl_8061FEDC->DrawLine(from, to, cFloatColor(255, 0, 0, 255));
+            gRenderManager->DrawLine(from, to, cFloatColor(255, 0, 0, 255));
         else
-            lbl_8061FEDC->DrawLine(from, to, cFloatColor(0, 0, 255, 255));
+            gRenderManager->DrawLine(from, to, cFloatColor(0, 0, 255, 255));
         x = nextX;
         nextX += mBarWidth;
         y = nextY;

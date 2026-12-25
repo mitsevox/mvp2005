@@ -91,8 +91,8 @@ public:
 
     static VerbosityControl sVerbosityControl EAGL_DATA;
     static TexGens gTexGens EAGL_DATA;
-    static int gNumTexGens;
-    static const int DEFAULT_BASE_VERBOSITY;
+    static int gNumTexGens EAGL_DATA;
+    static const int DEFAULT_BASE_VERBOSITY EAGL_DATA;
 
     TARExtension();
     ~TARExtension();

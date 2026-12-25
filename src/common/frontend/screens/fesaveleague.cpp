@@ -13,8 +13,6 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/feftopbar.h"
 
-extern int lbl_8061A48C;
-
 // Takes what is done, with which data and with which file from the settings.
 cFESaveLeague::cFESaveLeague(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
@@ -194,7 +192,7 @@ void cFESaveLeague::AskToQuit() {
 
 // Ends the season and leaves.
 void cFESaveLeague::OnQuit(int choice, cFEMenuScreen* owner) {
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = 1;
     switch (choice) {
     case 0:
@@ -216,7 +214,7 @@ void cFESaveLeague::AskToRetire() {
 
 // Leaves for good.
 void cFESaveLeague::OnRetire(int choice, cFEMenuScreen* owner) {
-    if (lbl_8061A48C)
+    if (gFEAutoAdvance)
         choice = 1;
     switch (choice) {
     case 0:

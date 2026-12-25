@@ -93,7 +93,7 @@ void cFEBoxScore::Init(cFEGridGroup* names, cFEGridGroup* cells, cBackend* game,
     if (cFEManager::Get()->GetInGame()) {
         mRound = cFESettings::Get()->mSeries.mRound;
         dashes = 100;
-        if (lbl_8061FEDC->GetTargetHeight() == 720)
+        if (gRenderManager->GetTargetHeight() == 720)
             dashes = 83;
     } else {
         if (cFESettings::Get()->IsFranchise()) {
@@ -103,7 +103,7 @@ void cFEBoxScore::Init(cFEGridGroup* names, cFEGridGroup* cells, cBackend* game,
                 mRound = 5;
         }
         dashes = 102;
-        if (lbl_8061FEDC->GetTargetHeight() == 720)
+        if (gRenderManager->GetTargetHeight() == 720)
             dashes = 84;
     }
     for (int i = 0; i < dashes; i++)

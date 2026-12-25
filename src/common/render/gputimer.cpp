@@ -20,14 +20,14 @@ void cGPUTimer::DrawBar(const COORD2& left, const COORD2& right, const cFloatCol
     b.y = left.y;
     c.x = right.x;
     c.y = left.y + height;
-    lbl_8061FEDC->DrawTriangle(a, b, c, color);
+    gRenderManager->DrawTriangle(a, b, c, color);
     a.x = left.x;
     a.y = left.y;
     c.x = right.x;
     c.y = left.y + height;
     b.x = left.x;
     b.y = left.y + height;
-    lbl_8061FEDC->DrawTriangle(a, b, c, color);
+    gRenderManager->DrawTriangle(a, b, c, color);
 }
 
 // The longest time is a half transparent red bar behind the green one of this picture. A time of 1

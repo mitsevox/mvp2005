@@ -13,7 +13,7 @@
 #include <string.h>
 
 // An empty text.
-extern unsigned short lbl_8061AC58[];
+unsigned short gNoText[] = { 0 };
 
 // A field that a player types in has room for 399 letters. Other texts get it as needed.
 cFEText::cFEText(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
@@ -119,7 +119,7 @@ void cFEText::Draw()
 const unsigned short* cFEText::GetText()
 {
     if (mEditable || mTextId == -1 || mUpperCase)
-        return mText ? mText : lbl_8061AC58;
+        return mText ? mText : gNoText;
     return lbl_8061977C->GetText(mTextId);
 }
 
@@ -209,7 +209,7 @@ void MeasureText(const unsigned short* text, FONT* font, float* left, float* wid
         }
     }
     float screenWidth = 640.0f;
-    if (lbl_8061FEDC->GetWideAspectMode() && !lbl_8061FEDC->GetWideAspectOverride())
+    if (gRenderManager->GetWideAspectMode() && !gRenderManager->GetWideAspectOverride())
         screenWidth = 960.0f;
     float scale = 640.0f / screenWidth;
     *width *= scale;
@@ -270,7 +270,7 @@ int MeasureLine(const unsigned short* text, float limit, FONT* font, int space, 
         float width;
         FONT_getrect16(font, line, 0, 0, &width, 0);
         float screenWidth = 640.0f;
-        if (lbl_8061FEDC->GetWideAspectMode() && !lbl_8061FEDC->GetWideAspectOverride())
+        if (gRenderManager->GetWideAspectMode() && !gRenderManager->GetWideAspectOverride())
             screenWidth = 960.0f;
         width *= 640.0f / screenWidth;
         if (text[i]) {

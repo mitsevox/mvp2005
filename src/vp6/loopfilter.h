@@ -6,6 +6,11 @@
 extern unsigned char LimitVal_VP31[768];
 extern const int *LoopFilterLimitValuesV2;
 
+// How strongly each quantizer level smooths a block edge, by the version of the stream.
+extern int LoopFilterLimitsVersion4[64];
+extern int LoopFilterLimitsVersion5[64];
+extern int LoopFilterLimitsVersion6[64];
+
 int *SetupBoundingValueArray_Generic(POSTPROC_INSTANCE *postProc, int limit);
 void FilterHoriz_Generic(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch, const int *bounds);
 void FilterVert_Generic(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch, const int *bounds);

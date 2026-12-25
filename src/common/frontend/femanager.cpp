@@ -38,10 +38,6 @@ extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 // Prints to the debug output; a retail game has none.
 extern "C" void TraceProgress(const char* text);
 
-extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
-extern cRenderClientPool* lbl_8061FF44;
-
-
 extern int lbl_80620414;
 extern int gReplayActive;
 
@@ -68,8 +64,14 @@ private:
     char mPad2E0[0x3E48]; // The menu's own pages and what is on them.
 };
 
+// The frames drawn, the one manager, and whether the next frame is drawn in any case.
+int cFEManager::sFrameCount = 0;
+cFEManager* cFEManager::sManager = 0;
+int cFEManager::sDrawOnce = 0;
+
 // The menus have not come up yet.
 static int sFirstMenus = 1;
+// Whether the buttons work in a demonstration, from the line allow_demo_pause.
 static int sButtonsInDemo = 0;
 
 // What each of the buttons does.
@@ -78,6 +80,7 @@ struct cFEButtonAction {
     void (cFELayout::*mAction)(int pad);
 };
 
+// CheckButtons goes through these for each controller.
 static cFEButtonAction sButtonActions[] = {
     { 1, &cFELayout::OnAccept },
     { 2, &cFELayout::OnBack },
@@ -107,7 +110,8 @@ static cFEButtonAction sButtonActions[] = {
 };
 enum { FE_NUM_BUTTON_ACTIONS = sizeof(sButtonActions) / sizeof(sButtonActions[0]), FE_NUM_PADS = 4 };
 
-// The controls that lead into a mini game's first screen, and into a game's.
+// The controls that lead into a mini game's first screen, and into a game's. Nothing reads the
+// fielding one.
 static const char* sHomeRunDerbyControl = "HRD";
 static const char* sInGameControl = "INGAME";
 static const char* sPitcherShowdownControl = "PRS";
@@ -117,10 +121,12 @@ static const char* sPitchingControl = "PMG";
 static const char* sFieldingControl = "FMG";
 static const char* sPreviewControl = "PREVIEW";
 
-// The menus go on by themselves every four seconds, for testing.
+// The frame in which the menus last went on by themselves, and whether they do.
 static int sLastAutoAdvance = 0;
-extern int gFEAutoAdvance;
-static int sUnk8061A490 = 0;
+int gFEAutoAdvance = 0;
+// A switch of the programmers' menu that nothing else reads.
+bool gFastOverlayTest = false;
+// How many more frames are drawn, and whether every frame is; nothing sets the second.
 static int sFramesToDraw = 0;
 static int sAlwaysDraw = 0;
 
@@ -365,9 +371,9 @@ void cFEManager::Init(int gameState)
             }
         }
         if (gameState == FE_GAMESTATE_FRONTEND_START || gameState == FE_GAMESTATE_FRONTEND) {
-            lbl_8061FEDC->DrawLoadingProgress(4, 0.15f);
+            gRenderManager->DrawLoadingProgress(4, 0.15f);
             cSeason::Get()->CreateData();
-            lbl_8061FEDC->DrawLoadingProgress(4, 0.25f);
+            gRenderManager->DrawLoadingProgress(4, 0.25f);
         }
     }
     ClearControllerSamples();
@@ -379,9 +385,9 @@ void cFEManager::Init(int gameState)
     case FE_GAMESTATE_FRONTEND_START:
     case FE_GAMESTATE_FRONTEND:
         FrontendAudio::Get()->EnterFrontend();
-        lbl_8061FEDC->DrawLoadingProgress(4, 0.4f);
+        gRenderManager->DrawLoadingProgress(4, 0.4f);
         cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_MENUS);
-        lbl_8061FEDC->DrawLoadingProgress(4, 0.55f);
+        gRenderManager->DrawLoadingProgress(4, 0.55f);
         lbl_8061B9A0 = new ((cMemHeap*)0) cFEDebugMenu(0);
         lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B9A0, 0);
         SetDebugMenuControls(29, 30);
@@ -401,7 +407,7 @@ void cFEManager::Init(int gameState)
     }
     }
     cFEState* state = GetFirstState(gameState);
-    lbl_8061FEDC->DrawLoadingProgress(4, 0.6f);
+    gRenderManager->DrawLoadingProgress(4, 0.6f);
     if (!sFirstMenus || gameState != FE_GAMESTATE_FRONTEND_START) {
         TraceProgress("cFEManager::Init() before mScreenFactory.Init");
         mScreenFactory.Init(gameState);
@@ -414,9 +420,9 @@ void cFEManager::Init(int gameState)
     mLayout->InitScreens();
     mLayout->OnEnter();
     mLayout->Update();
-    lbl_8061FEDC->FinishLoadingBar(3);
+    gRenderManager->FinishLoadingBar(3);
     mUnkC0 = !mInGame;
-    SetUnk8061AC54(2);
+    SetTeamPictureSearch(2);
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     if (scene
         && (scene->GetMode() == 5 || scene->GetMode() == 6
@@ -536,7 +542,7 @@ void cFEManager::OpenLayout(const char* name)
 void cFEManager::ChangeState()
 {
     mUnkC0 = !mInGame;
-    SetUnk8061AC54(2);
+    SetTeamPictureSearch(2);
     if (mPreviousState->IsGameState())
         LeaveGameState(mPreviousState->GetGameState());
     if (mState->IsGameState())
@@ -585,8 +591,8 @@ void cFEManager::Update()
     }
     if (sAlwaysDraw || !cameraActive || sDrawOnce || mKeepDrawing || sFramesToDraw > 0
         || gFirstGameLoop->mPaused || sceneAsks) {
-        fn_803188FC(lbl_8061FF44, 0);
-        lbl_8061FF44->mUnk2C = 0;
+        gRenderClientPool->RemoveGroup(cRenderClientPool::MENU_GROUP);
+        gRenderClientPool->mGroup = cRenderClientPool::MENU_GROUP;
         if (mLayout) {
             cFEMoviePlayer::Get()->Draw();
             mLayout->Draw();

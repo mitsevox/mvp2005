@@ -2,13 +2,13 @@
 #include "common/render/stadiumrender.h"
 
 // The hash of the name of the ballpark's record.
-extern unsigned int lbl_8061FE88;
+unsigned int gStadiumRecordHash = 0;
 
 // There is no fog until a file says so.
 cBeastStadiumRender::cBeastStadiumRender() : cTunables(0x10B3208E), mEnableFog(false)
 {
-    if (lbl_8061FE88 == 0)
-        lbl_8061FE88 = 0xCFCDABCE;
+    if (gStadiumRecordHash == 0)
+        gStadiumRecordHash = 0xCFCDABCE;
 }
 
 // A record owns nothing.
@@ -54,5 +54,5 @@ void cBeastStadiumRender::Slot8()
 // Finds the ballpark's record among the tuning records.
 cBeastStadiumRender* cBeastStadiumRender::Get()
 {
-    return (cBeastStadiumRender*)cTunablesList::Get()->Find(0x10B3208E, lbl_8061FE88, 0);
+    return (cBeastStadiumRender*)cTunablesList::Get()->Find(0x10B3208E, gStadiumRecordHash, 0);
 }
