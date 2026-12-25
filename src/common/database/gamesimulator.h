@@ -81,13 +81,20 @@ struct cSimulatorPitcher {
     float mBestPitchRating; // 0x14
 };
 
-// The batter, the pitcher and the defense of a plate appearance. In progress: the code that fills it in is
-// not written yet.
+// The batter, the pitcher and the defense of a plate appearance.
 class cSimulatorMatchup {
 public:
     cSimulatorMatchup() { Reset(); }
 
     void Reset();
+
+    // Looks up who bats and who pitches now.
+    void Update(cBackend* backend);
+    void UpdateSides(cBackend* backend);
+
+    // How much of his stamina a club's pitcher has left, and what that leaves of his ratings.
+    float GetStaminaShare(int side);
+    void SetStamina(float stamina, int side);
 
     void GetSides(int& battingSide, int& fieldingSide)
     {
@@ -95,10 +102,32 @@ public:
         fieldingSide = mFieldingSide;
     }
 
+    int GetBattingSide() const { return mBattingSide; }
+    int GetFieldingSide() const { return mFieldingSide; }
+    float GetStamina(int side) const { return mPitchers[side].mStamina; }
+    float GetCenterShare() const { return mFieldShares[1]; }
+    float GetRightShare() const { return mFieldShares[2]; }
+    float GetGroundBallShare() const { return mGroundBallShare; }
+    int IsAwayManaged() const { return mIsUserManaged[TEAM_AWAY]; }
+    int IsHomeManaged() const { return mIsUserManaged[TEAM_HOME]; }
+    void SetManaged(int away, int home)
+    {
+        mIsUserManaged[TEAM_AWAY] = away;
+        mIsUserManaged[TEAM_HOME] = home;
+    }
+
     // The ratings of the pitcher who is in, less what his tiredness takes from them.
     float GetControl() { return mPitcherEnergy * mPitchers[mFieldingSide].mControl; }
     float GetPitchRating() { return mPitcherEnergy * mPitchers[mFieldingSide].mPitchRating; }
     float GetBestPitchRating() { return mPitcherEnergy * mPitchers[mFieldingSide].mBestPitchRating; }
+
+    // The ratings of a club, from 0 to 1.
+    float CalculateInfieldRating(cInGameTeam* team);
+    float CalculateOutfieldRating(cInGameTeam* team);
+    float CalculateControl(cInGameTeam* team);
+    float CalculatePitchRating(cInGameTeam* team);
+    float FindBestPitchRating(cInGameTeam* team);
+    int ChooseBattingHand(cInGameTeam* team);
 
     int mBattingSide;                 // 0x00 a TeamSide
     int mFieldingSide;                // 0x04
@@ -112,8 +141,8 @@ public:
     float mFieldShares[3];            // 0x58 how many of the batter's hits go to each of the three
     float mFlyBallShare;              // 0x64
     float mLineDriveShare;            // 0x68
-    float mUnk6C;                     // 0x6C the same number again; a single is a line drive as often as this
-    float mPitcherEnergy;             // 0x70 how much of the pitcher's ratings is left, at most 1
+    float mGroundBallShare;           // 0x6C gets the line drives' share by mistake
+    float mPitcherEnergy;             // 0x70 how much of the pitcher's ratings is left: 1.16 for a fresh one
     int mIsUserManaged[NUM_TEAM_SIDES]; // 0x74 the user makes the decisions of the club
 };
 
@@ -155,6 +184,17 @@ public:
     void AdjustForHitAndRun();
     void FinishAdjusting();
 
+    float GetSingles() const { return mSingles; }
+    float GetDoubles() const { return mDoubles; }
+    float GetTriples() const { return mTriples; }
+    float GetHomeRuns() const { return mHomeRuns; }
+    float GetStrikeOuts() const { return mStrikeOuts; }
+    float GetGroundOuts() const { return mGroundOuts; }
+    float GetWalks() const { return mWalks; }
+    float GetHitByPitch() const { return mHitByPitch; }
+    float GetIntentionalWalk() const { return mIntentionalWalk; }
+    float GetSacrificeBunt() const { return mSacrificeBunt; }
+
 private:
     float mHits;            // 0x00 the next four together
     float mSingles;         // 0x04
@@ -191,7 +231,12 @@ enum eStealOutcome {
 
 // The orders that a user gives for a plate appearance: the club at bat's, then the other's.
 enum eOffensePlay {
-    kOffenseStealSecond = 5,
+    kOffenseSwingAway,
+    kOffenseSacrificeBunt,
+    kOffenseBuntForHit,
+    kOffenseHitAndRun,
+    kOffenseRunAndHit,
+    kOffenseStealSecond,
     kOffenseStealThird,
     kOffenseStealHome,
     kOffenseStealAll // every runner goes
@@ -215,7 +260,7 @@ public:
     void AdvanceOnStrikeOut();
     void TryToSteal();
     void PlayGroundOut();
-    void AdvanceOnBunt();
+    void AdvanceOnBunt(int ball);
     void AdvanceOnFly(int ball);
     void AdvanceFromThird(int ball);
     void AdvanceFromSecond(int batterBase, int ball);
@@ -234,6 +279,9 @@ public:
     void AdvanceOnError();
     int PickFielder();
     void TryDoublePlay(int outBase, int fielder);
+
+    int GetFielder() const { return mFielder; }
+    int IsFieldersChoice() const { return mIsFieldersChoice; }
 
 private:
     cInGameBaseRunner* mFirst;    // 0x00
@@ -265,17 +313,151 @@ enum eSimulatedPlay {
     kPlayHomeRunToCenter,
     kPlayHomeRunToLeft,
     kPlayInfieldSingle,
-    kPlayNone = 0x2A
+    kPlayWalk,
+    kPlayHitByPitch,
+    kPlayIntentionalWalk,
+    kPlayStrikeOutSwinging,
+    kPlayStrikeOutLooking,
+    kPlayPopOutToFirst,
+    kPlayPopOutToSecond,
+    kPlayPopOutToThird,
+    kPlayPopOutToShort,
+    kPlayPopOutToCatcher,
+    kPlayPopOutToPitcher,
+    kPlayGroundOutToFirst,
+    kPlayGroundOutToSecond,
+    kPlayGroundOutToThird,
+    kPlayGroundOutToShort,
+    kPlayGroundOutToCatcher,
+    kPlayGroundOutToPitcher,
+    kPlayFieldersChoiceToFirst,
+    kPlayFieldersChoiceToSecond,
+    kPlayFieldersChoiceToThird,
+    kPlayFieldersChoiceToShort,
+    kPlayFieldersChoiceToCatcher,
+    kPlayFieldersChoiceToPitcher,
+    kPlayFlyOutToRight,
+    kPlayFlyOutToCenter,
+    kPlayFlyOutToLeft,
+    kPlayFoulOutToFirst,
+    kPlayFoulOutToThird,
+    kPlayFoulOutToCatcher,
+    kPlayNone
 };
 
-// Plays a game without showing it. In progress: most of its own code is not written yet.
+// What a ball in play comes to. The first five are HitResults.
+enum eBallResult {
+    kResultNone,
+    kResultSingle,
+    kResultDouble,
+    kResultTriple,
+    kResultHomeRun,
+    kResultGroundBall,
+    kResultFlyBall
+};
+
+// The balls that are caught in the air.
+enum eFlyOut {
+    kPopOutToFirst,
+    kPopOutToSecond,
+    kPopOutToThird,
+    kPopOutToShort,
+    kPopOutToCatcher,
+    kPopOutToPitcher,
+    kFlyOutToRight,
+    kFlyOutToCenter,
+    kFlyOutToLeft,
+    kFoulOutToFirst,
+    kFoulOutToThird,
+    kFoulOutToCatcher
+};
+
+// Where a club looks for its next pitcher.
+enum ePitcherList {
+    kPitcherListStarters,
+    kPitcherListLongRelievers,
+    kPitcherListMiddleRelievers,
+    kPitcherListSetupMen,
+    kPitcherListClosers,
+    kNumPitcherLists
+};
+
+// Whether a pitcher could come in.
+enum ePitcherState {
+    kPitcherFresh,
+    kPitcherTired,
+    kPitcherUnavailable
+};
+
+// Plays a game without showing it.
 class cGameSimulator {
 public:
     cGameSimulator();
     ~cGameSimulator();
 
+    // A new game, or one that goes on from where it stands.
+    void SetUp(cBackend* backend);
+    void SetUpToGoOn(cBackend* backend);
+    void Stop();
+
+    void StartGame();
+    void PlayGame();
+    int PlayHalfInning();
+    void PlayAtBat(int offensePlay, int defensePlay, int userSide);
+    void PlayAtBat();
+
+private:
+    void CheckForThirdOut();
+
+    // What the batter comes to.
+    void PlaceBall(int result);
+    void PlayResult();
+    int PlayRivalry();
+    void RunPlay(int offensePlay, int defensePlay);
+    void PlayOrders(int offensePlay, int defensePlay);
+    void PlaySacrificeBunt();
+    void PlayBuntForHit();
+    void PlayFlyOut();
+    void PlayGroundOut();
+    void PlayWalk();
+    void PlayHitByPitch();
+    void PlayIntentionalWalk();
+    void PlaySacrifice(int kind);
+    void PlayStrikeOut();
+    void PlaySingle();
+    void PlayDouble();
+    void PlayTriple();
+    void PlayHomeRun();
+
+    // The managers' part.
+    int ReplacePlayers(int isBeforeAtBat);
+    int ReplacePlayer(int side, int position);
+    int ConsiderNewPitcher();
+    int ShouldPullStarter(float stamina, int hits, int runs, int lead, int inning, int inningRuns);
+    int ShouldPullReliever(float stamina, int runs);
+    int ShouldBringInCloser(float stamina, int hits, int runs, int lead, int mustLeave, int inning,
+                            int inningRuns, int isStarter, int isCloser, int isSetupMan);
+    int ConsiderPinchHitter();
+    int ChangePitcher();
+    void ListPitchers(int kind, cPickListBase<int>* list, int side, int allowTired);
+    int GetPitcherState(float limit, int side, int pitcher);
+    int CountFreshRelievers(int side);
+    int CountUnavailableStarters(int side);
+    float GetPitcherStamina();
+    void TirePitcher();
+    int CountBaseRunners() const
+    {
+        int runners = 0;
+        for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+            if (mState->GetBaseRunner(base)->mRosterIndex != NO_ROSTER_INDEX)
+                ++runners;
+        }
+        return runners;
+    }
+
+public:
     int mBall;                   // 0x000 eBallInPlay flags
-    int mResult;                 // 0x004 a HitResult when the batter got a hit
+    int mResult;                 // 0x004 an eBallResult
     cBackend* mBackend;          // 0x008 the scorekeeper of the game being played
     cInGameState* mState;        // 0x00C
     int mActive;                 // 0x010 a game is being played
