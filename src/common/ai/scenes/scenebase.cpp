@@ -12,8 +12,9 @@
 // The controller that moves the replay's clock with its stick, or -1.
 extern int lbl_80620418;
 // The range its stick positions are held to.
-extern float lbl_8061CA1C;
-extern float lbl_8061CA20;
+static float gReplayStickStart = 0.15f;
+static float gReplayStickEnd = 1.0f;
+int gUnk8061CA24 = 0; // nothing reads this
 // Whether the main layer's clock is under the replay's control.
 extern int gReplayActive;
 
@@ -72,10 +73,10 @@ float cSceneBase::ScrubReplayTime(cPresentationView* layer)
         float step = 0.0f;
         float back = ReadControllerValue(controller, 0x2E);
         float forward = ReadControllerValue(controller, 0x2F);
-        back = InterpolateSceneValue(lbl_8061CA1C, CLAMP(back, lbl_8061CA1C, lbl_8061CA20),
-                                     lbl_8061CA20);
-        forward = InterpolateSceneValue(lbl_8061CA1C, CLAMP(forward, lbl_8061CA1C, lbl_8061CA20),
-                                        lbl_8061CA20);
+        back = InterpolateSceneValue(gReplayStickStart, CLAMP(back, gReplayStickStart, gReplayStickEnd),
+                                     gReplayStickEnd);
+        forward = InterpolateSceneValue(gReplayStickStart, CLAMP(forward, gReplayStickStart, gReplayStickEnd),
+                                        gReplayStickEnd);
         back *= back;
         forward *= forward;
         step = speed * (forward - back);

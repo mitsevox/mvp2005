@@ -138,7 +138,7 @@ void cFEIngameBMG::Update() {
         cFETextButton* text = mHitDistance;
         int distance = scene->mBall->mHitDistance;
         if (scene->mBall->mFlagBits.mMeasured && scene->GetRules()->mUnk68 < abs(distance) &&
-            scene->GetLiveTime() >
+            scene->GetFrameTime() >
                 scene->mBall->GetContactOffset() + scene->mBall->GetOverWallTime() &&
             (scene->GetRules()->mUnk60 || distance > 0)) {
             if (scene->GetRules()->mUnk5C)

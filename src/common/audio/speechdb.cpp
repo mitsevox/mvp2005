@@ -657,10 +657,10 @@ void cSpeechDB::RecordPlay(int started)
         event = SPEECH_EVENT_AFTER_AUTO_PLAY;
     }
     if (lbl_80687600) {
-        lbl_80687600->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+        lbl_80687600->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
     if (lbl_80687604) {
-        lbl_80687604->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+        lbl_80687604->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
 }
 
@@ -694,7 +694,7 @@ void cSpeechDB::OnEventSaid(int eventId)
         mLastEvent = event;
     }
     if (lbl_80687600) {
-        lbl_80687600->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), mLastEvent);
+        lbl_80687600->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), mLastEvent);
     }
 
     if (!entry || !entry->mRequest.mIsVirtual) {

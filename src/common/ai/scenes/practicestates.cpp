@@ -17,10 +17,8 @@
 
 #include <stdlib.h>
 
-// Frames from one practice pitch's result to the next pitch.
-extern int lbl_8068BD78;
 // Lets fielding practice go on without waiting for the catcher's animation.
-extern int lbl_8061CA18;
+static int gPracticeEndsEarly = 1;
 
 // Starts the practice's scripts and, with two players side by side, splits the screen for them.
 class cPracticeStartState : public cSceneState {
@@ -142,6 +140,8 @@ void cPracticeStartOfPlayState::Enter()
 
 void cPracticeStartOfPlayState::Update()
 {
+    static int sFramesToNextPitch; // from one practice pitch's result to the next pitch
+
     if (cOverlayManager::sManager->IsFinished())
         Select(kStatePracticeOver);
     if (mScene->mUnk700->GetEventCode())
@@ -155,30 +155,30 @@ void cPracticeStartOfPlayState::Update()
     switch (mScene->GetMode()) {
     case 3:
         if (mScene->GetControllerSlot(!mScene->mBackend->mGame.mState->mState.mBattingSide) == -1)
-            lbl_8068BD78 = 135;
+            sFramesToNextPitch = 135;
         else
-            lbl_8068BD78 = 135;
+            sFramesToNextPitch = 135;
         break;
     case 8:
-        lbl_8068BD78 = 10;
+        sFramesToNextPitch = 10;
         break;
     case 6:
-        lbl_8068BD78 = 10;
+        sFramesToNextPitch = 10;
         break;
     case 2:
-        lbl_8068BD78 = 135;
+        sFramesToNextPitch = 135;
         break;
     case 4:
-        lbl_8068BD78 = 135;
+        sFramesToNextPitch = 135;
         break;
     case 5:
-        lbl_8068BD78 = 135;
+        sFramesToNextPitch = 135;
         break;
     case 7:
-        lbl_8068BD78 = 135;
+        sFramesToNextPitch = 135;
         break;
     case 9:
-        lbl_8068BD78 = 135;
+        sFramesToNextPitch = 135;
         break;
     }
 
@@ -202,14 +202,14 @@ void cPracticeStartOfPlayState::Update()
             if (time > 0.0f && time < ball->mFlightTime)
                 settled = true;
             if (ball->mAction != 2 || settled) {
-                mFramesLeft = lbl_8068BD78;
+                mFramesLeft = sFramesToNextPitch;
                 mResultSettled = 1;
             }
         }
     } else if (mScene->GetMode() == 8) {
         if ((ball->mAttachedPlayer && ball->mAttachedPlayer->mSlot == 1) ||
             ball->mFlightTime > 2.0f) {
-            if (!lbl_8061CA18) {
+            if (!gPracticeEndsEarly) {
                 cPlayer* batter = mScene->GetLineupPlayer(4, 0);
                 if (!IsAnimationCode6(batter, 0) && !IsAnimationCode5(batter, 0))
                     Select(kStatePracticeEndOfPlay);
@@ -220,7 +220,7 @@ void cPracticeStartOfPlayState::Update()
     } else if (!mPitchDone) {
         if (ball->mAction == 2) {
             mPitchDone = 1;
-            mFramesLeft = lbl_8068BD78 + rand() % 20;
+            mFramesLeft = sFramesToNextPitch + rand() % 20;
         }
     } else if (--mFramesLeft <= 0) {
         Select(kStatePracticeEndOfPlay);

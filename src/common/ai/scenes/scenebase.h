@@ -4,9 +4,9 @@
 #ifndef SCENEBASE_H
 #define SCENEBASE_H
 
-#include "common/ai/player/player.h"
 #include "common/ai/scenes/presentationview.h"
-#include "common/animation/animactor.h"
+#include "common/animation/animclient.h"
+#include "gamelib/corelib/libnode.h"
 #include "realcore/realmath.h"
 #include "common/replay/timelinesamples.h"
 

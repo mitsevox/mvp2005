@@ -171,7 +171,7 @@ RingEntry* EntryRing::FindInLatestRange(int key)
 void RecordSpeechEvent(int event)
 {
     if (lbl_80687604) {
-        lbl_80687604->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+        lbl_80687604->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
 }
 

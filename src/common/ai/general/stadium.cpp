@@ -405,9 +405,9 @@ void cStadium::InitWind()
     mBaseWindSpeed = CLAMP(mBaseWindSpeed, 0.0f, 30.0f);
 
     mBaseWindDirection = 0.0f;
+    mBaseWindSpeed *= 17.6f;
     mBaseWindDirection *= 60.0f;
     mBaseWindDirection -= direction * 22.5f;
-    mBaseWindSpeed *= 17.6f;
     mBaseWindDirection += 180.0f;
     mBaseWindDirection += GetBallparkHeading(park);
     mBaseWindDirection *= 3.1415927f / 180.0f;
@@ -539,7 +539,8 @@ void cStadium::Update()
     ResourceTagStore* store = lbl_8061EA68;
     cTPScene* scene = GetScene();
     cCameraView* camera = scene->mDrawnLayer->mCameraView;
-    RegisterResourceTag(store, "WarningTrack", GetResourceTagValue(store, "WallHeight"));
+    int wallHeight = GetResourceTagValue(store, "WallHeight");
+    RegisterResourceTag(store, "WarningTrack", wallHeight);
     store->CullRemovableModel();
     EAGL::TevStage::SetPS2StyleOverBright(true, false);
 

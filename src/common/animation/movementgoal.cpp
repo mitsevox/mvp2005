@@ -281,7 +281,7 @@ bool cGoalMovement::IsFinished(cPlayer* player, cChooseTarget* target) {
     if (mUnk0C > 2)
         return false;
     if (mUseUnk74) {
-        float now = player->mScene->GetLiveTime();
+        float now = player->mScene->GetFrameTime();
         if (now < mUnk74)
             return false;
     }
@@ -626,7 +626,7 @@ int cGoalMovement::StopNearEnd(cPlayer* player) {
 // detour round a teammate, or the movement itself once that is done.
 int cGoalMovement::SelectMovementForPlayer(cPlayer* player) {
     cTPScene* scene = player->mScene;
-    float now = scene->GetLiveTime();
+    float now = scene->GetFrameTime();
     RaiseUnk0C(1);
     if (mUnk0C <= 1) {
         mStartTime = now;
@@ -742,7 +742,7 @@ void cGoalMovement::SetStartTime(cPlayer* player) {
     if (mSetOffTime == 0.0f
         && (IsAnimationCode3_4_7Or16(player, 0) || IsAnimationCode20(player, 0)
             || IsAnimationCode28(player, 0))) {
-        float now = player->mScene->GetLiveTime();
+        float now = player->mScene->GetFrameTime();
         float speed = mUnk78;
         mUnk78 = (player->mFloat728 + player->mFloat724) * 0.5f;
         cChooseTarget target(player);
@@ -771,7 +771,7 @@ int cGoalMovement::SelectMovementForCurrentAnimation(cPlayer* player) {
 // animation is still short of the point and of the way to face is shared over its frames.
 int cGoalMovement::UpdateTurn(cPlayer* player) {
     cAnimationNode* node = player->mNodes618[0];
-    float now = GetMovementRequestScene(this)->GetLiveTime();
+    float now = GetMovementRequestScene(this)->GetFrameTime();
     COORD3 position;
     float heading;
     unsigned int kind;
@@ -1487,7 +1487,7 @@ void cGoalMovement::TurnToFace(cPlayer* player) {
                                      cAnimationNode::kMoveState);
         if (answer & cAnimationNode::kReached) {
             if (mUseUnk74) {
-                float now = player->mScene->GetLiveTime();
+                float now = player->mScene->GetFrameTime();
                 float rate = gMaxFaceRate;
                 float left = mUnk74 - now;
                 if (left > 0.0f) {
@@ -1733,7 +1733,7 @@ float cGoalMovement::CalculateMovementSpeed(cPlayer* player, cChooseTarget* targ
         bool hasStart = false;
         float startTime = 0.0f;
         float startLength = 0.0f;
-        float now = GetMovementRequestScene(this)->GetLiveTime();
+        float now = GetMovementRequestScene(this)->GetFrameTime();
         if (target)
             now += target->mPlanTime;
         float left = mUnk74 - now;
@@ -1927,7 +1927,7 @@ float cGoalMovement::GetTurnLimit(cPlayer* player) {
         cCatchGoal* goal = mGoal->mAction->GetCatch();
         if (goal && mUseUnk74 && mHasDestination) {
             COORD3 position = player->GetGroundPosition();
-            float now = player->mScene->GetLiveTime();
+            float now = player->mScene->GetFrameTime();
             float left = mUnk74 - now;
             if (left > 0.5f) {
                 float distance = Length(Subtract(GetDestination(), position));

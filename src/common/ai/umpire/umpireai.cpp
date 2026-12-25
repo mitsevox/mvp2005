@@ -21,21 +21,23 @@
 #include "common/render/debugtext.h"
 #include "gc/exception/basepositions.h"
 
-extern int gRunnerOutHeld;
-extern int gStolenBaseHeld;
-extern float gUmpireBallCallDelay;
-extern float gGameOverCallDelay;
-extern float gStealCallTime;
-extern bool gDisableEndPlayTimer;
-extern float gBaseReach[5];
-extern float gBaseTouchRange;
-extern bool gAllTaggingOn;
-extern bool gBodyToBodyTagging;
-extern bool gBallToRunnerTagging;
-extern bool gExtremityTagging;
-extern float gMoundRange;
+// The parts of the strike zone and what is around them. Nothing reads the names.
+const char* gStrikeZoneNames[9] = {
+    "STRIKEZONE_LOW_MIDDLE",    "STRIKEZONE_LOW_INSIDE",    "STRIKEZONE_LOW_OUTSIDE",
+    "STRIKEZONE_MIDDLE_MIDDLE", "STRIKEZONE_MIDDLE_INSIDE", "STRIKEZONE_MIDDLE_OUTSIDE",
+    "STRIKEZONE_HIGH_MIDDLE",   "STRIKEZONE_HIGH_INSIDE",   "STRIKEZONE_HIGH_OUTSIDE",
+};
+
+bool gTaggingVisualizeOn = false; // the debug menu's switch; nothing else reads it
+// Whether a runner's out and a steal wait for the catcher's tag to be seen.
+int gRunnerOutHeld = 0;
+int gStolenBaseHeld = 0;
+bool gDisableEndPlayTimer = false; // debug menu
+// Seconds until the umpire calls the pitch, the last out of the game and a steal.
+float gUmpireBallCallDelay = 0.75f;
+float gGameOverCallDelay = 0.5f;
+float gStealCallTime = 0.25f;
 extern const int* lbl_8061B9C4;
-extern const char* gBlownCallTunablesClassName;
 
 // How far from the middle of a base still counts as on it, by what is on the base.
 enum eBaseReach {
@@ -44,6 +46,16 @@ enum eBaseReach {
     BASE_REACH_CALLED = 3,  // where a runner stands who is already called safe there
     BASE_REACH_AWAY = 4     // a runner who is not at the base they last held
 };
+
+// How far that is for each of them, in inches.
+float gBaseReach[5] = { 16.5f, 16.5f, 2.45f * 12.0f, 48.0f, 15.0f };
+float gBaseTouchRange = 15.0f;
+// The debug menu's switches for the kinds of tags that count.
+bool gAllTaggingOn = true;
+bool gBodyToBodyTagging = false;
+bool gBallToRunnerTagging = true;
+bool gExtremityTagging = true;
+float gMoundRange = 1440.0f; // 120 feet
 
 // How a runner's steal came out, held back until the catcher's tag has been seen.
 cRunnerOutEvent gHeldRunnerOut;
@@ -1333,7 +1345,7 @@ void cUmpireAI::RuleBaseOut(int base, cPlayer* fielder) {
                         event.Set(OUT_AT_BASE, runner->mByte70C, base, fielder->mByte70C,
                                   fielder->mByte70C, distance);
                         if (runner->GetLateSafeTime() != 0.0f)
-                            event.SetMargin(runner->mScene->GetLiveTime() -
+                            event.SetMargin(runner->mScene->GetFrameTime() -
                                             runner->GetLateSafePlayTime());
                         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                         RecordBaseCall(runner, base);
@@ -1378,7 +1390,7 @@ void cUmpireAI::RuleTagOut(cPlayer* fielder, cPlayer* runner) {
                     event.SetBatterOut(1);
                 }
                 if (movement.mLateSafeTime != 0.0f)
-                    event.SetMargin(runner->mScene->GetLiveTime() - movement.GetLateSafePlayTime());
+                    event.SetMargin(runner->mScene->GetFrameTime() - movement.GetLateSafePlayTime());
                 float distance = 0.0f;
                 int base;
                 if (forceBase != -1) {
@@ -1910,7 +1922,7 @@ void cUmpireAI::CheckTag(cPlayer* runner) {
 // Records the player and time of a call at a valid base.
 void cUmpireAI::RecordBaseCall(cPlayer* player, int base) {
     if (base != -1) {
-        mBaseCalls[base].Set(player, BASE_CALL_OUT, mScene->GetLiveTime());
+        mBaseCalls[base].Set(player, BASE_CALL_OUT, mScene->GetFrameTime());
     }
 }
 
@@ -1919,7 +1931,7 @@ void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
     if (base != -1) {
         int callCode = player->GetForceBase(0) == base ? BASE_CALL_SAFE_FORCED
                                                              : BASE_CALL_SAFE;
-        mBaseCalls[base].Set(player, callCode, mScene->GetLiveTime());
+        mBaseCalls[base].Set(player, callCode, mScene->GetFrameTime());
     }
 }
 
@@ -1930,7 +1942,7 @@ void cUmpireAI::MeasureLateRunner(cPlayer* runner, int base) {
         mBaseCalls[base].mPlayer == runner) {
         mScene->mSamples.LowerEventMargin(UMPIREEVENT_RUNNEROUT,
                                        mBaseCalls[base].mTime, runner->mSlot, base,
-                                       mScene->GetLiveTime() - mBaseCalls[base].mTime);
+                                       mScene->GetFrameTime() - mBaseCalls[base].mTime);
         mBaseCalls[base].Clear();
     }
 }
@@ -1941,7 +1953,7 @@ void cUmpireAI::MeasureLateTag(cPlayer* runner, int base) {
         mBaseCalls[base].mPlayer == runner) {
         mScene->mSamples.LowerEventMargin(PLAYEREVENT_RUNNER_REACHED_BASE,
                                        mBaseCalls[base].mTime, runner->mSlot, base,
-                                       mScene->GetLiveTime() - mBaseCalls[base].mTime);
+                                       mScene->GetFrameTime() - mBaseCalls[base].mTime);
         mBaseCalls[base].Clear();
     }
 }
@@ -1953,7 +1965,7 @@ void cUmpireAI::MeasureLateThrow(int base) {
         mBaseCalls[base].mCallCode == BASE_CALL_SAFE_FORCED) {
         mScene->mSamples.LowerEventMargin(PLAYEREVENT_RUNNER_REACHED_BASE,
                                        mBaseCalls[base].mTime, mBaseCalls[base].mPlayer->mSlot,
-                                       base, mScene->GetLiveTime() - mBaseCalls[base].mTime);
+                                       base, mScene->GetFrameTime() - mBaseCalls[base].mTime);
         mBaseCalls[base].Clear();
     }
 }
@@ -2158,6 +2170,8 @@ cUmpire* cUmpireSignals::FindNearestUmpire(COORD3 position) {
     }
     return mScene->GetUmpire(nearest);
 }
+
+const char* gBlownCallTunablesClassName = "cBlownCallTunables";
 
 // Selects the tuning type used for the probabilities of missed base calls.
 cBlownCallTunables::cBlownCallTunables() : cTunables(0xD1E132A4) {}

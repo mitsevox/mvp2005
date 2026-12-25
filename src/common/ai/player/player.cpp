@@ -10,6 +10,7 @@
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/animation/animationmarkers.h"
 #include "common/database/ingamedata/ingameteam.h"
+#include "common/render/stadiumrender.h"
 #include "gamelib/animlib/animgraph.h"
 #include "common/ai/general/emotionmixer.h"
 #include "common/ai/physics/ball.h"

@@ -2337,7 +2337,7 @@ void cScenarioPage::ResetSituation()
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     if (scene->mMode == 0 && scene->UsesDebugScenario()) {
         cLineupSnapshot snapshot(scene);
-        snapshot.Clear();
+        snapshot.ReadDebugScenario();
         snapshot.Restore();
         mCPUOffensiveStrategy.SetValue(gForcedOffensiveStrategy);
     }

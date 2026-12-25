@@ -2,6 +2,7 @@
 // C:/mvp2004/source/common/ai/physics/ball.cpp).
 #include "common/ai/physics/ball.h"
 #include "common/ai/physics/balltuning.h"
+#include "gamelib/animlib/animinfo.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/general/fieldpoints.h"
@@ -38,32 +39,21 @@
 #include "gc/exception/gameloop.h"
 #include <math.h>
 
+int gUnk8068BF08; // nothing reads this
 // The tuning of throws and of the way the ball is turned in the hand.
-extern cBallTunables* gBallTuning;
-// Whether the ball of a replay looks for the samples that the play left.
-extern int gFindsPlaybackSamples;
+cBallTunables* gBallTuning;
+int gUnk8068BF10[8]; // nothing reads these
+// Debug menu: the way that the ball will go is drawn.
+bool gDrawBallPath = false;
+int gUnk8061C93C = 0; // nothing reads this
 // Whether the last hit has come down, and where.
-extern int gHitHasLanded;
+int gHitHasLanded = 0;
 COORD3 gHitLandingPoint = gZeroCoord3;
 // The name the tuning record is filed under.
 static const unsigned int gBallTuningName = HashString("ball", 0);
 // A throw on its way in the table of throws goes on until the ball stops.
 extern int gThrowRollsToStop;
 extern float gStoppedSpeedSquared;
-extern const COORD3 gGravity;
-// How much of the change of spin in a bounce there is, and how much of it pushes the ball.
-extern float gBounceSpinScale;
-extern float gBouncePushScale;
-// The three trampolines of the batting mini game, and what a bounce takes from the ball in the four
-// rings around them.
-extern const COORD3 gHitTargetPlaces[3];
-extern float gRingDamping[4];
-// How much of its spin the ball keeps in a frame of flight when it spins fast and slow, and how
-// fast that is, in radians a second.
-extern float gFastSpinKept;
-extern float gSlowSpinKept;
-extern float gFastSpin;
-extern float gSlowSpin;
 
 // What a ballpark does to the ball, by day and by night.
 struct cBallparkConditions {
@@ -73,10 +63,74 @@ struct cBallparkConditions {
     const cBallWall* mWall;         // 0x0C
     const cBallAir* mAir;           // 0x10
 };
-extern const cBallparkConditions kBallparkConditions[58];
-extern const cBallSurface kDefaultBallSurface;
-extern const cBallWall kDefaultBallWall;
-extern const cBallAir kDefaultBallAir;
+// The ground, walls and air of a ballpark that is like most.
+static const cBallSurface kDefaultBallSurface = { 0.55f, 0.65f, 0.009f, 1.0f, 0.3f };
+static const cBallWall kDefaultBallWall = { 0.925f };
+static const cBallAir kDefaultBallAir = { 0.00014f, 0.00014f, 0.38f };
+// The faster ground of two domes, a softer wall and the thin air of a high ballpark.
+static const cBallSurface kTurfBallSurface = { 0.5f, 0.5f, 0.007f, 0.05f, 0.4f };
+static const cBallWall kSoftBallWall = { 0.85f };
+static const cBallAir kThinBallAir = { 0.00012f, 0.00012f, 0.35f };
+static const cBallparkConditions kBallparkConditions[58] = {
+    { 8, 48, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 0, 41, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 1, 42, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 2, 43, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 18, 56, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 11, 50, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_COMEDAY, STADIUM_COMENITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 4, 45, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 40, 84, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_FENCDAY, STADIUM_FENCDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_CINEDAY, STADIUM_CINEDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 5, 46, &kDefaultBallSurface, &kDefaultBallWall, &kThinBallAir },
+    { 7, STADIUM_DODGNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 9, 49, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 13, 51, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 14, 52, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_MILLDAY, STADIUM_MILLNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 17, 55, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_SBCPDAY, STADIUM_SBCPNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_PNCPDAY, STADIUM_PNCPNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 24, 61, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 20, 58, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 25, STADIUM_SAFENITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_SHEADAY, STADIUM_SHEANITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 28, 64, &kTurfBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 30, 66, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_MINUDAY, STADIUM_MINUNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 21, 59, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 31, 67, &kDefaultBallSurface, &kSoftBallWall, &kDefaultBallAir },
+    { 32, 68, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 70, 70, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_OLYMDOME, STADIUM_OLYMDOME, &kTurfBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_TROPDOME, STADIUM_TROPDOME, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_HIRANITE, STADIUM_HIRANITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_ASTRDOME, STADIUM_ASTRDOME, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_CROSDAY, STADIUM_CROSDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_FORBDAY, STADIUM_FORBDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_GRIFDAY, STADIUM_GRIFDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 21, 59, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_POLODAY, STADIUM_POLODAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_SHIBDAY, STADIUM_SHIBDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_SPOTDAY, STADIUM_SPOTDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_TIGRNITE, STADIUM_TIGRNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 33, 33, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_A002DAY, STADIUM_A002DAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { 36, 36, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_AAA1NITE, STADIUM_AAA1NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_AAA2NITE, STADIUM_AAA2NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_AAA3NITE, STADIUM_AAA3NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_AA01NITE, STADIUM_AA01NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_AA02NITE, STADIUM_AA02NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_AA03NITE, STADIUM_AA03NITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_MIN1DAY, STADIUM_MIN1DAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_MIN2DAY, STADIUM_MIN2DAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_VETEDAY, STADIUM_VETEDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_QUALNITE, STADIUM_QUALNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_CLEVDAY, STADIUM_CLEVDAY, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+    { STADIUM_METPNITE, STADIUM_METPNITE, &kDefaultBallSurface, &kDefaultBallWall, &kDefaultBallAir },
+};
 
 // 1 for a number above 0, -1 for one below it.
 static inline float SignOrZero(float value)
@@ -160,8 +214,8 @@ static inline void InterpolateTurn(cQuat& result, const cBallPose& from, const c
 
 // A throw at a target below the ground bounces after this share of the way, and at most so many
 // inches short of it.
-extern float gShortThrowShare;
-extern float gShortThrowLimit;
+float gShortThrowShare = 0.75f;
+float gShortThrowLimit = 96.0f;
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 extern float gBatPlane;
@@ -170,7 +224,7 @@ extern bool gHideBall;
 extern COORD4 GlobalDiffuse;
 extern bool gDrawPlayers;
 // How much of the way to its new place the ball in a hand is drawn, when it is smoothed.
-extern float gHeldBallSmoothing;
+float gHeldBallSmoothing = 0.5f;
 extern cSharedRenderClient* lbl_8061FF74;
 
 extern "C" {
@@ -639,7 +693,7 @@ bool cBallActor::IsLooseInHand()
 // An animation shows the ball juggled for some seconds from now.
 void cBallActor::SetLooseInHand(float seconds)
 {
-    mLooseInHandUntil = mScene->GetLiveTime() + seconds;
+    mLooseInHandUntil = mScene->GetFrameTime() + seconds;
 }
 
 void cBallActor::Slot11() {}
@@ -669,7 +723,7 @@ void cBallActor::Catch(cPlayer* player, float time)
         event.SetScreenPosition(screen.x, screen.y);
         RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_PITCH_RADAR, &event, 0, 0);
     }
-    float now = mScene->GetLiveTime();
+    float now = mScene->GetFrameTime();
     const float kInstant = 0.0001f;
     float caughtAt = now;
     float remaining = 1.0f / 60.0f;
@@ -725,7 +779,7 @@ void cBallActor::AttachToPlayer(cPlayer* player)
         int node = mBareHandPlayer == player ? gLConstraintNode : gRConstraintNode;
         mAttachedPlayer->mNodeAB8->GetNodeTransform(node, &transform, 3);
         transform.ExtractRotTrans(&rotation, &hand);
-        RecordPlaybackSample(hand, mScene->GetLiveTime(), mPosition, 1,
+        RecordPlaybackSample(hand, mScene->GetFrameTime(), mPosition, 1,
                              poseState == BALL_ROLLING || poseState == BALL_STOPPED);
         mFlagBits.mHitSomebody = 0;
     }
@@ -737,7 +791,7 @@ void cBallActor::HoldInBareHand(cPlayer* player, float seconds)
         return;
     if (seconds > 0.0f) {
         mBareHandPlayer = player;
-        mBareHandUntil = player->mScene->GetLiveTime() + seconds;
+        mBareHandUntil = player->mScene->GetFrameTime() + seconds;
     } else {
         mBareHandUntil = 0.0f;
         mBareHandPlayer = 0;
@@ -826,7 +880,7 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
     }
     mPlayable = PLAYABLE_UNKNOWN;
     mContactOffset = 0.0f;
-    mReleaseTime = mScene->GetLiveTime();
+    mReleaseTime = mScene->GetFrameTime();
     RecordPitchPath();
     SetSwingRange(0, 0.0f, 0.0f, 0.0f);
     mPathOffset = gZeroCoord3;
@@ -983,7 +1037,7 @@ cBallPrediction cBallActor::Launch(const COORD3& from, const COORD3& target, con
     SetPosition(from);
     mFlagBits.mHasMoved = 1;
     if (action != BALL_PITCHED)
-        RecordPlaybackSample(from, mScene->GetLiveTime(), from, 2, 0);
+        RecordPlaybackSample(from, mScene->GetFrameTime(), from, 2, 0);
     if (mAttachedPlayer)
         AttachToPlayer(0);
     cBallPrediction prediction;
@@ -1319,7 +1373,7 @@ void cBallActor::Hit(const COORD3& from, float contactOffset, const COORD3& velo
     SetAction(BALL_HIT);
     Launch(from, gZeroCoord3, velocity, spin, BALL_HIT, 1);
     RecordPose(contactOffset);
-    mFlightTime = mScene->GetLiveTime() - 1.0f / 60.0f - contactOffset;
+    mFlightTime = mScene->GetFrameTime() - 1.0f / 60.0f - contactOffset;
     mLaunchAzimuth = atan2f(velocity.x, velocity.z);
     mLaunchElevation = atan2f(velocity.y, FlatLength(velocity));
     mLaunchSpeed = Length(velocity);
@@ -1412,7 +1466,7 @@ void cBallActor::BendToCatch(const COORD3& point, int movesTrail, float start, f
         COORD3 position = GetPositionAfter(ahead);
         if (movesTrail) {
             mPathOffset = Subtract(target, position);
-            mPathOffsetUntil = mScene->GetLiveTime() + ahead;
+            mPathOffsetUntil = mScene->GetFrameTime() + ahead;
         }
         float endTime = mFlight->FindNextEventTime(FLIGHT_GROUND, mFlightTime);
         float wallTime = mFlight->FindNextEventTime(FLIGHT_BALLPARK, mFlightTime);
@@ -1774,7 +1828,7 @@ void cBallActor::Advance(int mode, float seconds)
         COORD3 hand;
         if (mAttachedPlayer->GetBodyPoints(0, 0, 0, 0, 0, &hand, 0, 0))
             SetPosition(hand);
-        if (mBareHandPlayer && mScene->GetLiveTime() > mBareHandUntil)
+        if (mBareHandPlayer && mScene->GetFrameTime() > mBareHandUntil)
             mBareHandPlayer = 0;
         return;
     }
@@ -1813,7 +1867,7 @@ void cBallActor::Advance(int mode, float seconds)
                 COORD3 position = event->mPosition;
                 SetPosition(position);
                 SetQuat(mFlight->SampleOrientation(GetFlightTime() + frames * (1.0f / 60.0f)));
-                float sampleTime = mScene->GetLiveTime() + frames * (1.0f / 60.0f);
+                float sampleTime = mScene->GetFrameTime() + frames * (1.0f / 60.0f);
                 RecordPose(sampleTime);
                 time = event->mTime + 1.0f / 6000.0f;
                 isFound = true;
@@ -2410,6 +2464,11 @@ void cBallActor::GetShadowCorners(float height, const COORD3& center, COORD3& a,
     d.z = center.z - size;
 }
 
+// Nothing reads this name.
+const char* gBallPlayerName = "BallPlayer";
+// Whether the ball of a replay looks for the samples that the play left.
+int gFindsPlaybackSamples = 1;
+
 // Shows the ball between two recorded poses. When it is caught or picked up a little way from where
 // its path had it, it is moved bit by bit on the way there so that it does not jump into the hand:
 // sideways from where it was last touched, and in height from its last bounce.
@@ -2719,6 +2778,31 @@ cTunables* cBallTunables::Create()
     return new (gMainHeap) cBallTunables;
 }
 
+// What the kinds of pitches are called, in the order of ePitchType.
+const char* gPitchNames[16] = {
+    "none",    "changeup", "curve",        "knuckle",  "screwball",    "sinker",   "slider", "splitfinger",
+    "twoseam", "cutter",   "circlechange", "forkball", "knucklecurve", "palmball", "slurve", "fastball",
+};
+
+COORD3 gGravity = { 0.0f, -9.8f / 0.0254f, 0.0f };
+// How much of the change of spin in a bounce there is, and how much of it pushes the ball.
+float gBounceSpinScale = 3.0f;
+float gBouncePushScale = 0.05f;
+// The three trampolines of the batting mini game, and what a bounce takes from the ball in the four
+// rings around them.
+COORD3 gHitTargetPlaces[3] = {
+    { 3000.0f, 0.0f, 1000.0f },
+    { 2500.0f, 0.0f, 2500.0f },
+    { 1000.0f, 0.0f, 3000.0f },
+};
+float gRingDamping[4] = { 0.0f, 0.25f, 0.75f, 1.25f };
+// How much of its spin the ball keeps in a frame of flight when it spins fast and slow, and how
+// fast that is, in radians a second.
+float gFastSpinKept = 0.976f;
+float gSlowSpinKept = 1.0f;
+float gFastSpin = 2000.0f;
+float gSlowSpin = 100.0f;
+
 // Nothing is known yet. A held ball has nothing to work out.
 cBallOutcome::cBallOutcome(int action) : mAction(action)
 {
@@ -2767,42 +2851,6 @@ void cBallState::Reset(cBallFlight* flight)
     mFlight = flight;
     mEntries = flight->mEntries;
     mFinished = 0;
-}
-
-// The first event at a time or after it.
-const cBallFlightEntry* cBallState::FindNextEvent(float time)
-{
-    if (mEntries == 0)
-        return 0;
-    for (int i = 0; i < mEventCount; ++i) {
-        if (time <= mEntries[i].mTime)
-            return &mEntries[i];
-    }
-    return 0;
-}
-
-// When the next event of this kind is, or -1 without one.
-float cBallState::FindNextEventTime(int kind, float time)
-{
-    if (mEntries == 0)
-        return -1.0f;
-    for (int i = 0; i < mEventCount; ++i) {
-        if (time <= mEntries[i].mTime && kind == mEntries[i].mKind)
-            return mEntries[i].mTime;
-    }
-    return -1.0f;
-}
-
-// The last event before a time.
-const cBallFlightEntry* cBallState::FindPreviousEvent(float time)
-{
-    if (mEntries == 0)
-        return 0;
-    for (int i = mEventCount - 1; i >= 0; --i) {
-        if (time > mEntries[i].mTime)
-            return &mEntries[i];
-    }
-    return 0;
 }
 
 float LevelDistance(int level, float t)
@@ -3122,6 +3170,42 @@ int cBallState::CollideWithBallpark(const COORD3& from, const COORD3& to)
     mPose.mState = state;
     mPose.mPosition = end;
     return hasHit;
+}
+
+// The first event at a time or after it.
+const cBallFlightEntry* cBallState::FindNextEvent(float time)
+{
+    if (mEntries == 0)
+        return 0;
+    for (int i = 0; i < mEventCount; ++i) {
+        if (time <= mEntries[i].mTime)
+            return &mEntries[i];
+    }
+    return 0;
+}
+
+// When the next event of this kind is, or -1 without one.
+float cBallState::FindNextEventTime(int kind, float time)
+{
+    if (mEntries == 0)
+        return -1.0f;
+    for (int i = 0; i < mEventCount; ++i) {
+        if (time <= mEntries[i].mTime && kind == mEntries[i].mKind)
+            return mEntries[i].mTime;
+    }
+    return -1.0f;
+}
+
+// The last event before a time.
+const cBallFlightEntry* cBallState::FindPreviousEvent(float time)
+{
+    if (mEntries == 0)
+        return 0;
+    for (int i = mEventCount - 1; i >= 0; --i) {
+        if (time > mEntries[i].mTime)
+            return &mEntries[i];
+    }
+    return 0;
 }
 
 // When the last event of this kind was, or -1 without one.

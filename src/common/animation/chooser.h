@@ -13,15 +13,6 @@
 #include "common/ai/player/player.h"
 #include <math.h>
 
-inline float cTPScene::RandomFloat(float top, const char* file, int line) {
-    return mRandom->Random(1000000, file, line) * top * 0.000001f;
-}
-
-inline int cTPScene::Random(int range, const char* file, int line)
-{
-    return mRandom->Random(range, file, line);
-}
-
 class cSubContainer;
 
 // Which of a chooser's ways of choosing an animation asks for.

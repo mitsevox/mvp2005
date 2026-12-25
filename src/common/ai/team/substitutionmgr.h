@@ -43,6 +43,10 @@ struct cReplacementRating {
     float mScore;  // 0x4
 };
 
+// A fielder rated above this keeps the position, and a regular rated below this plays on.
+extern const float kGoodFielderRating;
+extern const float kStandoutRating;
+
 // What both substitution roles share: the changes waiting to be made, and the judgement of who
 // should come out and who should go in. The name is EA's file name; the layout follows the
 // 0x8065FD10 vtable and the two manager constructors that build this base.
