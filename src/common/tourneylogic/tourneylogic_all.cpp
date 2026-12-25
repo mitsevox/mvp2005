@@ -2381,8 +2381,6 @@ static inline float RandomFraction()
 
 extern "C" {
 int strcasecmp(const char* first, const char* second);
-void fn_80560B44(unsigned int organization, int day, int unk);
-void fn_80562E34(unsigned int team);
 }
 
 static int RecoverStamina(int stamina, int fullStamina, int trainer);
@@ -10230,7 +10228,7 @@ void cOffseason::Update()
                 unsigned int organization = lbl_8061930C->GetPayloadRowKey(mOrganization);
                 if (organization != lbl_8061930C->GetLabelRowWord(0)) {
                     SYNCTASK_run(0);
-                    fn_80560B44(organization, 0, 1);
+                    DividePlayers(organization, 0, 1);
                 }
             }
             ++mOrganization;
@@ -11700,22 +11698,420 @@ int cDraftPool::IsLeaving(int row, int extraYears, int isOldOnly)
     return roll < odds;
 }
 
-// The computer fills a team from a list of players, for all the places by position, in the rotation and in the
-// bullpen. These are still in the original's code.
-extern "C" {
-// How many players of each position a number of teams lack, and how many in all.
-int fn_8055D350(cDatabaseTableManager* manager, const cPickList<int>* players, int numTeams, int* missing);
-// Moves the players that are missing from the free agents to the list.
-void fn_8055CDA4(cDatabaseTableManager* manager, cPickList<int>* players, int* missing, cPickList<int>* freeAgents,
-                 int openPlaces);
-// Takes a team's players out of the list, in the order of their places in the team.
-void fn_8055D8CC(cDatabaseTableManager* manager, cPickList<int>* players, unsigned int team, int openPlaces,
-                 int* depths, cPickList<int>* picks);
-// Puts those players in the team.
-void fn_8055D540(cDatabaseTableManager* manager, cPickList<int>* picks, unsigned int team, int isUser);
-// Keeps the rotation as it was, as far as the starters are still there.
-void fn_8055E614(cDatabaseTableManager* manager, unsigned int team, const unsigned int* starters,
-                 unsigned int nextStarter);
+// Whether a player is hurt or suspended.
+static inline bool IsInjured(const cDatabaseTableManager* manager, unsigned int player)
+{
+    return manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player) != 0;
+}
+
+// Whether every position of a team's four lineups has somebody. The two lineups without the designated hitter
+// don't need one.
+static int HasFullLineups(unsigned int team)
+{
+    const int lineups[NUM_TEAM_LINEUPS] = { LINEUP_DH_VS_RIGHT, LINEUP_VS_RIGHT, LINEUP_DH_VS_LEFT, LINEUP_VS_LEFT };
+    for (int i = 0; i < NUM_TEAM_LINEUPS; ++i) {
+        for (PlayerPosition position = POSITION_PITCHER; position <= POSITION_DESIGNATED_HITTER; ++position) {
+            if (lbl_8061930C->GetFielderIndex(team, lineups[i], position) == NO_ROSTER_INDEX
+                && (position != POSITION_DESIGNATED_HITTER || lineups[i] == LINEUP_DH_VS_LEFT
+                    || lineups[i] == LINEUP_DH_VS_RIGHT))
+                return 0;
+        }
+    }
+    return 1;
+}
+
+// The place in a list of the first healthy reliever, or else of the first healthy starting pitcher, or -1.
+static int FindHealthyReliever(cDatabaseTableManager* manager, const cPickList<int>* players)
+{
+    int count = players->GetCount();
+    for (int i = 0; i < count; ++i) {
+        unsigned int player = (*players)[i];
+        int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+        bool isInjured = IsInjured(manager, player);
+        if (position == POSITION_RELIEVER && !isInjured)
+            return i;
+    }
+    for (int i = 0; i < count; ++i) {
+        unsigned int player = (*players)[i];
+        int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+        bool isInjured = IsInjured(manager, player);
+        if (position == POSITION_PITCHER && !isInjured)
+            return i;
+    }
+    return -1;
+}
+
+// Orders pitchers by one of the ratings that only pitchers have.
+static inline void SortByPitcherRating(cPickList<int>& players, int field, int isDescending)
+{
+    unsigned int count = players.GetCount();
+    if (count == 0)
+        return;
+    float value = 0.0f;
+    float nextValue = 0.0f;
+    ValueComparison compare = isDescending ? IsLess : IsGreater;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (unsigned int i = 0; i < count; ++i) {
+        for (unsigned int j = 0; j < count - i - 1; ++j) {
+            int player = players[j];
+            int next = players[j + 1];
+            value = manager->ReadExtendedIntByKey(field, player);
+            nextValue = manager->ReadExtendedIntByKey(field, next);
+            if (compare(value, nextValue)) {
+                players.Set(j, next);
+                players.Set(j + 1, player);
+            }
+        }
+    }
+}
+
+// Gives the pitchers of a team who don't start a job in the bullpen. The best reliever closes and the next one sets
+// up. Of the others, the one with the most stamina is a long reliever and the one with the least a middle reliever,
+// in turn, until there are three and four of them. Nobody who is hurt gets a job.
+static void SetBullpen(cDatabaseTableManager* manager, unsigned int team, const unsigned int* relievers,
+                       int numRelievers, const unsigned int* bench, int numBench)
+{
+    cPlayerList<40> pitchers;
+    int i;
+    for (i = 0; i < numRelievers; ++i) {
+        if (relievers[i])
+            pitchers.Append(relievers[i]);
+    }
+    for (i = 0; i < numBench; ++i) {
+        if (bench[i] && manager->IsPitcher(bench[i]))
+            pitchers.Append(bench[i]);
+    }
+    SortByOverall(&pitchers, 1);
+    int index = FindHealthyReliever(manager, &pitchers);
+    if (index != -1) {
+        manager->SetCloser(team, 0, pitchers[index]);
+        pitchers.Remove(index);
+    }
+    index = FindHealthyReliever(manager, &pitchers);
+    if (index != -1) {
+        manager->SetSetupMan(team, 0, pitchers[index]);
+        pitchers.Remove(index);
+    }
+    SortByPitcherRating(pitchers, PITCHATTRIB_STAMINA, 1);
+    bool isLong = true;
+    int numLong = 0;
+    int numMiddle = 0;
+    while (pitchers.GetCount()) {
+        index = 0;
+        if (isLong && numLong < NUM_LONG_RELIEVERS) {
+            unsigned int player = pitchers[index];
+            if (!IsInjured(manager, player)) {
+                manager->SetLongReliever(team, numLong, player);
+                ++numLong;
+            }
+        } else if (numMiddle < NUM_MIDDLE_RELIEVERS) {
+            index = pitchers.GetCount() - 1;
+            if (!IsInjured(manager, pitchers[index])) {
+                manager->SetMiddleReliever(team, numMiddle, pitchers[index]);
+                ++numMiddle;
+            }
+        }
+        pitchers.Remove(index);
+        isLong = !isLong;
+    }
+}
+
+// What the batting order goes by. The ratings against right-handed pitchers count twice.
+struct cBatterRating {
+    float mPower;   // 0x0
+    float mContact; // 0x4
+    float mSpeed;   // 0x8
+    int mPosition;  // 0xC
+};
+
+// Fills a rating in for a batter, who stands at that position.
+static void RateBatter(cDatabaseTableManager* manager, unsigned int player, unsigned int, int position,
+                       cBatterRating* rating)
+{
+    rating->mPower = manager->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_POWER, player, SPLIT_RIGHT) * 2.0f
+        + manager->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_POWER, player, SPLIT_LEFT);
+    rating->mContact = manager->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_CONTACT, player, SPLIT_RIGHT) * 2.0f
+        + manager->GetAuxiliarySecondaryNormalizedFieldByKey(LRATTRIB_CONTACT, player, SPLIT_LEFT);
+    rating->mSpeed = manager->GetAuxiliaryNormalizedFieldByKey(PLAYERATTRIB_SPEED, player);
+    rating->mPosition = position;
+}
+
+// Chooses the designated hitter of the two lineups that have one from the players on the bench. For the user it is
+// the first in the ranking for the position who is there. Otherwise it is somebody whose second position it is, or
+// else the best by power and contact.
+static void SetDesignatedHitters(cDatabaseTableManager* manager, unsigned int team, const unsigned int* bench,
+                                 int numBench, int isUser)
+{
+    unsigned int ranked = 0;
+    if (isUser) {
+        unsigned int organization = manager->GetOrganization(team);
+        for (int rank = 0; rank < NUM_POSITION_RANKS; ++rank) {
+            unsigned int player = manager->ReadPayloadRowWord(organization, POSITION_DESIGNATED_HITTER, rank);
+            if (player) {
+                for (int i = 0; i < numBench; ++i) {
+                    if (bench[i] == player) {
+                        ranked = player;
+                        break;
+                    }
+                }
+                if (ranked)
+                    break;
+            }
+        }
+    }
+    for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
+        unsigned int hitter = ranked;
+        if (lineup == LINEUP_VS_RIGHT || lineup == LINEUP_VS_LEFT)
+            continue;
+        int i;
+        if (!hitter) {
+            for (i = 0; i < numBench; ++i) {
+                if (bench[i]
+                    && manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, bench[i])
+                        == POSITION_DESIGNATED_HITTER) {
+                    hitter = bench[i];
+                    break;
+                }
+            }
+            if (!hitter) {
+                float best = 0.0f;
+                for (i = 0; i < numBench; ++i) {
+                    if (bench[i]) {
+                        cBatterRating rating;
+                        RateBatter(manager, bench[i], lineup, POSITION_DESIGNATED_HITTER, &rating);
+                        float value = rating.mPower + rating.mContact;
+                        if (value > best || !hitter) {
+                            best = value;
+                            hitter = bench[i];
+                        }
+                    }
+                }
+            }
+        }
+        manager->SetFielder(team, lineup, POSITION_DESIGNATED_HITTER, hitter);
+    }
+}
+
+// Makes the four batting orders of a team. The best batter by power and contact bats third, then the one with the
+// most power fourth, then the best two by contact and speed first and second. The others follow by power. A pitcher
+// comes last.
+static void SetBattingOrders(cDatabaseTableManager* manager, unsigned int team)
+{
+    for (unsigned int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
+        cBatterRating batters[NUM_LINEUP_SPOTS];
+        cBatterRating rating;
+        unsigned int i;
+        for (i = 0; i < NUM_LINEUP_SPOTS; ++i) {
+            int position = i;
+            if (position == POSITION_PITCHER && (lineup == LINEUP_DH_VS_RIGHT || lineup == LINEUP_DH_VS_LEFT))
+                position = POSITION_DESIGNATED_HITTER;
+            unsigned int player = manager->GetFielder(team, lineup, position);
+            RateBatter(manager, player, lineup, position, &batters[i]);
+        }
+        unsigned int best = 0;
+        for (i = 0; i < NUM_LINEUP_SPOTS; ++i) {
+            if (batters[i].mPosition != POSITION_PITCHER) {
+                float value = batters[i].mPower + batters[i].mContact;
+                float bestValue = batters[best].mPower + batters[best].mContact;
+                if (batters[best].mPosition == POSITION_PITCHER || value > bestValue)
+                    best = i;
+            }
+        }
+        rating = batters[2];
+        batters[2] = batters[best];
+        batters[best] = rating;
+        best = 0;
+        for (i = 0; i < NUM_LINEUP_SPOTS; ++i) {
+            if (batters[i].mPosition != POSITION_PITCHER && i != 2) {
+                float value = batters[i].mPower;
+                float bestValue = batters[best].mPower;
+                if (batters[best].mPosition == POSITION_PITCHER || value > bestValue)
+                    best = i;
+            }
+        }
+        rating = batters[3];
+        batters[3] = batters[best];
+        batters[best] = rating;
+        best = 0;
+        for (i = 0; i < NUM_LINEUP_SPOTS; ++i) {
+            if (batters[i].mPosition != POSITION_PITCHER && (i != 2 && i != 3)) {
+                float value = batters[i].mContact + batters[i].mSpeed;
+                float bestValue = batters[best].mContact + batters[best].mSpeed;
+                if (batters[best].mPosition == POSITION_PITCHER || value > bestValue)
+                    best = i;
+            }
+        }
+        rating = batters[0];
+        batters[0] = batters[best];
+        batters[best] = rating;
+        best = 1;
+        for (i = 0; i < NUM_LINEUP_SPOTS; ++i) {
+            if (batters[i].mPosition != POSITION_PITCHER && (i != 2 && i != 3) && i != 0) {
+                float value = batters[i].mContact + batters[i].mSpeed;
+                float bestValue = batters[best].mContact + batters[best].mSpeed;
+                if (batters[best].mPosition == POSITION_PITCHER || value > bestValue)
+                    best = i;
+            }
+        }
+        rating = batters[1];
+        batters[1] = batters[best];
+        batters[best] = rating;
+        for (i = 4; i < NUM_LINEUP_SPOTS; ++i) {
+            for (unsigned int j = i + 1; j < NUM_LINEUP_SPOTS; ++j) {
+                if ((batters[i].mPower < batters[j].mPower && batters[j].mPosition != POSITION_PITCHER)
+                    || batters[i].mPosition == POSITION_PITCHER) {
+                    rating = batters[i];
+                    batters[i] = batters[j];
+                    batters[j] = rating;
+                }
+            }
+        }
+        for (i = 0; i < NUM_LINEUP_SPOTS; ++i)
+            manager->SetBatterPosition(team, lineup, i, batters[i].mPosition);
+    }
+}
+
+// The next four say who will do for the places on the bench that are filled first. This one is for the catcher.
+static int IsCatcher(int position)
+{
+    return position == POSITION_CATCHER;
+}
+
+// For the infielder. A utility player will do too.
+static int IsInfielder(int position)
+{
+    switch (position) {
+    case POSITION_FIRST_BASE:
+    case POSITION_SECOND_BASE:
+    case POSITION_THIRD_BASE:
+    case POSITION_SHORTSTOP:
+    case POSITION_INFIELD:
+    case POSITION_UTILITY:
+        return 1;
+    }
+    return 0;
+}
+
+// For the outfielder. A utility player will do too.
+static int IsOutfielder(int position)
+{
+    switch (position) {
+    case POSITION_LEFT_FIELD:
+    case POSITION_CENTER_FIELD:
+    case POSITION_RIGHT_FIELD:
+    case POSITION_OUTFIELD:
+    case POSITION_UTILITY:
+        return 1;
+    }
+    return 0;
+}
+
+// For the reliever.
+static int IsReliever(int position)
+{
+    return position == POSITION_RELIEVER;
+}
+
+// Whether a position is another one or one of those that it covers: the infield, the outfield or, for a utility
+// player, both. The catcher belongs to none of them.
+static int IsInGroup(int position, int group)
+{
+    switch (group) {
+    case POSITION_PITCHER:
+    case POSITION_CATCHER:
+    case POSITION_FIRST_BASE:
+    case POSITION_SECOND_BASE:
+    case POSITION_THIRD_BASE:
+    case POSITION_SHORTSTOP:
+    case POSITION_LEFT_FIELD:
+    case POSITION_CENTER_FIELD:
+    case POSITION_RIGHT_FIELD:
+    case POSITION_DESIGNATED_HITTER:
+    case POSITION_RELIEVER:
+        return position == group;
+    case POSITION_OUTFIELD:
+        return position == POSITION_OUTFIELD || position == POSITION_LEFT_FIELD || position == POSITION_CENTER_FIELD
+            || position == POSITION_RIGHT_FIELD;
+    case POSITION_INFIELD:
+        return position == POSITION_INFIELD || position == POSITION_FIRST_BASE || position == POSITION_SECOND_BASE
+            || position == POSITION_THIRD_BASE || position == POSITION_SHORTSTOP;
+    case POSITION_UTILITY:
+        return IsInGroup(position, POSITION_INFIELD) || IsInGroup(position, POSITION_OUTFIELD);
+    }
+    return 0;
+}
+
+// The positions that a team has to fill, from the pitchers to right field.
+enum { NUM_FILLED_POSITIONS = 9 };
+static int sFilledPositions[NUM_FILLED_POSITIONS] = {
+    POSITION_PITCHER, POSITION_CATCHER, POSITION_FIRST_BASE, POSITION_SECOND_BASE, POSITION_THIRD_BASE,
+    POSITION_SHORTSTOP, POSITION_LEFT_FIELD, POSITION_CENTER_FIELD, POSITION_RIGHT_FIELD
+};
+
+// Moves the players that are missing from the free agents to the list. For each position it takes the first healthy
+// ones whose first position it is. EA's mistake: the pass for the second positions goes on where the first one stopped,
+// at the end of the free agents, so it takes nobody. Then it takes any hitters and any pitchers, hurt or not, as many
+// as are still missing. To the hitters it adds the number that the list was short of 25 at the start, or of fewer when
+// some places stay open.
+static void AddFreeAgents(cDatabaseTableManager* manager, cPickList<int>* players, int* missing,
+                          cPickList<int>* freeAgents, int openPlaces)
+{
+    int morePitchers = 0;
+    int places = MAX_ROSTER_PLAYERS - openPlaces;
+    int moreHitters = places - players->GetCount();
+    if (moreHitters < 0)
+        moreHitters = 0;
+    const int fields[2] = { PLAYERATTRIB_PRIMARY_POSITION, PLAYERATTRIB_SECONDARY_POSITION };
+    for (int i = 0; i < NUM_FILLED_POSITIONS; ++i) {
+        int count = freeAgents->GetCount();
+        int j = 0;
+        for (int k = 0; k < 2; ++k) {
+            while (missing[i] > 0 && j < count) {
+                unsigned int player = (*freeAgents)[j];
+                int position = manager->ReadAuxiliaryIntByKey(fields[k], player);
+                if (!IsInjured(manager, player) && IsInGroup(position, sFilledPositions[i])) {
+                    players->Append(player);
+                    freeAgents->Remove(j);
+                    --count;
+                    --missing[i];
+                } else {
+                    ++j;
+                }
+            }
+        }
+        if (j == count && missing[i] > 0) {
+            if (i == POSITION_PITCHER)
+                morePitchers += missing[i];
+            else
+                moreHitters += missing[i];
+        }
+    }
+    int count = freeAgents->GetCount();
+    int i = 0;
+    while (moreHitters > 0 && i < count) {
+        unsigned int player = (*freeAgents)[i];
+        if (!manager->IsPitcher(player)) {
+            players->Append(player);
+            freeAgents->Remove(i);
+            --count;
+            --moreHitters;
+        } else {
+            ++i;
+        }
+    }
+    count = freeAgents->GetCount();
+    i = 0;
+    while (morePitchers > 0 && i < count) {
+        unsigned int player = (*freeAgents)[i];
+        if (manager->IsPitcher(player)) {
+            players->Append(player);
+            freeAgents->Remove(i);
+            --count;
+            --morePitchers;
+        } else {
+            ++i;
+        }
+    }
 }
 
 // Outside the offseason it always does so. In the offseason it does so for a fantasy draft and in the two stages that
@@ -11753,6 +12149,466 @@ static void EndContracts(cDatabaseTableManager* manager, const cPickList<int>* p
         manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, (*players)[i], 0);
 }
 
+// How many pitchers and catchers a team needs. One is enough for the other positions.
+enum { NUM_TEAM_PITCHERS = 10, NUM_TEAM_CATCHERS = 2 };
+
+// Counts the players that a number of teams lack: ten pitchers, two catchers and one player for each other position
+// apiece, less the healthy players of the list by their own positions. Returns how many there are in all.
+static int CountMissingPlayers(cDatabaseTableManager* manager, const cPickList<int>* players, int numTeams,
+                               int* missing)
+{
+    missing[POSITION_PITCHER] = numTeams * NUM_TEAM_PITCHERS;
+    missing[POSITION_CATCHER] = numTeams * NUM_TEAM_CATCHERS;
+    missing[POSITION_FIRST_BASE] = numTeams;
+    missing[POSITION_SECOND_BASE] = numTeams;
+    missing[POSITION_THIRD_BASE] = numTeams;
+    missing[POSITION_SHORTSTOP] = numTeams;
+    missing[POSITION_LEFT_FIELD] = numTeams;
+    missing[POSITION_CENTER_FIELD] = numTeams;
+    missing[POSITION_RIGHT_FIELD] = numTeams;
+    int counts[NUM_RATED_POSITIONS];
+    memset(counts, 0, sizeof(counts));
+    int i;
+    int count = players->GetCount();
+    for (i = 0; i < count; ++i) {
+        unsigned int player = (*players)[i];
+        bool isInjured = IsInjured(manager, player);
+        if (player && !isInjured)
+            ++counts[manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player)];
+    }
+    int sum = 0;
+    for (i = 0; i < NUM_FILLED_POSITIONS; ++i) {
+        missing[i] -= counts[sFilledPositions[i]];
+        if (i == POSITION_PITCHER)
+            missing[i] -= counts[POSITION_RELIEVER];
+        if (missing[i] <= 0)
+            missing[i] = 0;
+        sum += missing[i];
+    }
+    return sum;
+}
+
+// Closes the gaps that the players leave who were taken out of a list.
+static void RemoveGaps(cPickList<int>* players)
+{
+    int index;
+    while ((index = players->Find(0)) != -1)
+        players->Remove(index);
+}
+
+// The players that are picked for a team, in this order.
+enum { NUM_PICKED_FIELDERS = 8, NUM_PICKED_RELIEVERS = 5, NUM_PICKED_RESERVES = 7 };
+
+// Puts the players that were picked in a team: the fielders in all four lineups, the starters in the rotation, and
+// the relievers and the bench in the bullpen and at designated hitter.
+static void PlacePicks(cDatabaseTableManager* manager, cPickList<int>* picks, unsigned int team, int isUser)
+{
+    int i;
+    int lineup;
+    picks->First();
+    for (i = 0; i < NUM_PICKED_FIELDERS; ++i) {
+        unsigned int player = picks->Get();
+        manager->AddTeamPlayer(team, player);
+        for (lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup)
+            manager->SetFielder(team, lineup, i + 1, player);
+        picks->Step();
+    }
+    unsigned int ace = picks->Get();
+    for (i = 0; i < NUM_ROTATION_PLACES; ++i) {
+        unsigned int player = picks->Get();
+        manager->AddTeamPlayer(team, player);
+        manager->SetStarter(team, player, i);
+        picks->Step();
+    }
+    unsigned int relievers[NUM_PICKED_RELIEVERS];
+    for (i = 0; i < NUM_PICKED_RELIEVERS; ++i) {
+        relievers[i] = picks->Get();
+        if (relievers[i])
+            manager->AddTeamPlayer(team, relievers[i]);
+        picks->Step();
+    }
+    cPlayerList<40> reserves;
+    for (i = 0; i < NUM_PICKED_RESERVES; ++i) {
+        unsigned int player = picks->Get();
+        if (player) {
+            reserves.Append(player);
+            manager->AddTeamPlayer(team, player);
+        }
+        picks->Step();
+    }
+    int count = reserves.GetCount();
+    if (count > 0)
+        SortByOverall(&reserves, 1);
+    unsigned int bench[NUM_PICKED_RESERVES];
+    for (i = 0; i < count; ++i)
+        bench[i] = reserves[i];
+    for (; i < NUM_PICKED_RESERVES; ++i)
+        bench[i] = 0;
+    SetBullpen(manager, team, relievers, NUM_PICKED_RELIEVERS, bench, NUM_PICKED_RESERVES);
+    SetDesignatedHitters(manager, team, bench, NUM_PICKED_RESERVES, isUser);
+    SetBattingOrders(manager, team);
+    for (lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup)
+        manager->SetFielder(team, lineup, POSITION_PITCHER, ace);
+}
+
+// What a player is picked for.
+enum { PICK_NONE, PICK_STARTER, PICK_RELIEVER, PICK_FIELDER, PICK_DESIGNATED_HITTER };
+
+// The places on the bench: the first four are for a catcher, an infielder, an outfielder and a reliever, and the next
+// one is for the designated hitter.
+enum { NUM_TESTED_RESERVES = 4, RESERVE_DESIGNATED_HITTER = 4 };
+
+// Whether somebody of a position will do for one of the first four.
+typedef int (*PositionTest)(int position);
+
+// Picks 25 players for a team, the best first, from a list that is ordered by overall, and takes them out of it.
+// Places that nobody can fill get 0. depths, for the user's clubs, says how far each position's ranking has been used,
+// from one club to the next.
+static void PickPlayers(cDatabaseTableManager* manager, cPickList<int>* players, unsigned int team, int openPlaces,
+                        int* depths, cPickList<int>* picks)
+{
+    int count = players->GetCount();
+    int i;
+    int j;
+    int k;
+    unsigned int fielders[NUM_PICKED_FIELDERS];
+    for (i = 0; i < NUM_PICKED_FIELDERS; ++i)
+        fielders[i] = 0;
+    unsigned int designatedHitter = 0;
+    unsigned int starters[NUM_ROTATION_PLACES];
+    for (i = 0; i < NUM_ROTATION_PLACES; ++i)
+        starters[i] = 0;
+    unsigned int relievers[NUM_PICKED_RELIEVERS];
+    for (i = 0; i < NUM_PICKED_RELIEVERS; ++i)
+        relievers[i] = 0;
+    int numFielders = 0;
+    int numStarters = 0;
+    int numRelievers = 0;
+    // The user's own rankings come first.
+    if (depths) {
+        unsigned int organization = manager->GetOrganization(team);
+        for (PlayerPosition position = POSITION_CATCHER; position <= POSITION_DESIGNATED_HITTER; ++position) {
+            while (depths[position] < NUM_POSITION_RANKS) {
+                unsigned int player = manager->ReadPayloadRowWord(organization, position, depths[position]);
+                ++depths[position];
+                if (player) {
+                    bool isInjured = IsInjured(manager, player);
+                    int index = players->Find(player);
+                    if (index != -1 && !isInjured) {
+                        if (position != POSITION_DESIGNATED_HITTER) {
+                            fielders[position - 1] = player;
+                            ++numFielders;
+                        } else {
+                            designatedHitter = player;
+                        }
+                        players->Set(index, 0);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    // Then everybody gets a job at his first position, or else at his second, while one is open. A second position of
+    // designated hitter comes before the first. Only relievers and the designated hitter get a job when they are hurt.
+    for (i = 0; i < count; ++i) {
+        unsigned int player = (*players)[i];
+        if (!player)
+            continue;
+        int positions[2] = { manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player),
+                             manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player) };
+        if (positions[1] == POSITION_DESIGNATED_HITTER) {
+            int position = positions[0];
+            positions[0] = positions[1];
+            positions[1] = position;
+        }
+        int job = PICK_NONE;
+        bool isInjured = IsInjured(manager, player);
+        for (j = 0; j < 2 && job == PICK_NONE; ++j) {
+            switch (positions[j]) {
+            case POSITION_PITCHER:
+                if (numStarters < NUM_ROTATION_PLACES && !isInjured) {
+                    starters[numStarters] = player;
+                    job = PICK_STARTER;
+                }
+                break;
+            case POSITION_RELIEVER:
+                if (numRelievers < NUM_PICKED_RELIEVERS) {
+                    relievers[numRelievers] = player;
+                    job = PICK_RELIEVER;
+                }
+                break;
+            case POSITION_CATCHER:
+            case POSITION_FIRST_BASE:
+            case POSITION_SECOND_BASE:
+            case POSITION_THIRD_BASE:
+            case POSITION_SHORTSTOP:
+            case POSITION_LEFT_FIELD:
+            case POSITION_CENTER_FIELD:
+            case POSITION_RIGHT_FIELD:
+                if (numFielders < NUM_PICKED_FIELDERS && !isInjured && !fielders[positions[j] - 1]) {
+                    fielders[positions[j] - 1] = player;
+                    job = PICK_FIELDER;
+                }
+                break;
+            case POSITION_OUTFIELD:
+                if (numFielders < NUM_PICKED_FIELDERS && !isInjured) {
+                    const int places[3] = { POSITION_RIGHT_FIELD - 1, POSITION_LEFT_FIELD - 1,
+                                            POSITION_CENTER_FIELD - 1 };
+                    for (k = 0; k < 3; ++k) {
+                        if (!fielders[places[k]]) {
+                            fielders[places[k]] = player;
+                            job = PICK_FIELDER;
+                            break;
+                        }
+                    }
+                }
+                break;
+            case POSITION_INFIELD:
+                if (numFielders < NUM_PICKED_FIELDERS && !isInjured) {
+                    const int places[4] = { POSITION_SHORTSTOP - 1, POSITION_SECOND_BASE - 1, POSITION_THIRD_BASE - 1,
+                                            POSITION_FIRST_BASE - 1 };
+                    for (k = 0; k < 4; ++k) {
+                        if (!fielders[places[k]]) {
+                            fielders[places[k]] = player;
+                            job = PICK_FIELDER;
+                            break;
+                        }
+                    }
+                }
+                break;
+            case POSITION_UTILITY:
+                if (numFielders < NUM_PICKED_FIELDERS && !isInjured) {
+                    const int places[7] = { POSITION_SHORTSTOP - 1,   POSITION_SECOND_BASE - 1, POSITION_THIRD_BASE - 1,
+                                            POSITION_LEFT_FIELD - 1,  POSITION_RIGHT_FIELD - 1, POSITION_FIRST_BASE - 1,
+                                            POSITION_CENTER_FIELD - 1 };
+                    for (k = 0; k < 7; ++k) {
+                        if (!fielders[places[k]]) {
+                            fielders[places[k]] = player;
+                            job = PICK_FIELDER;
+                            break;
+                        }
+                    }
+                }
+                break;
+            case POSITION_DESIGNATED_HITTER:
+                if (!designatedHitter) {
+                    designatedHitter = player;
+                    players->Set(i, 0);
+                    job = PICK_DESIGNATED_HITTER;
+                }
+                break;
+            }
+            if (job != PICK_NONE) {
+                switch (job) {
+                case PICK_STARTER:
+                    ++numStarters;
+                    break;
+                case PICK_RELIEVER:
+                    ++numRelievers;
+                    break;
+                case PICK_FIELDER:
+                    ++numFielders;
+                    break;
+                }
+                players->Set(i, 0);
+            }
+        }
+        if (numFielders == NUM_PICKED_FIELDERS && numStarters == NUM_ROTATION_PLACES
+            && numRelievers == NUM_PICKED_RELIEVERS)
+            break;
+    }
+    // A position that is still open goes to the best healthy hitter who is left, whatever he plays.
+    for (j = 0; j < NUM_PICKED_FIELDERS; ++j) {
+        if (!fielders[j]) {
+            for (i = 0; i < count; ++i) {
+                unsigned int player = (*players)[i];
+                if (!IsInjured(manager, player) && player && !manager->IsPitcher(player)) {
+                    fielders[j] = player;
+                    players->Set(i, 0);
+                    break;
+                }
+            }
+        }
+    }
+    // An open place in the rotation goes to the last reliever that was picked, and then to any healthy pitcher.
+    for (j = 0; j < NUM_ROTATION_PLACES; ++j) {
+        if (!starters[j]) {
+            for (i = NUM_PICKED_RELIEVERS - 1; i >= 0; --i) {
+                if (relievers[i]) {
+                    starters[j] = relievers[i];
+                    relievers[i] = 0;
+                    break;
+                }
+            }
+        }
+    }
+    for (j = 0; j < NUM_ROTATION_PLACES; ++j) {
+        if (!starters[j]) {
+            for (i = 0; i < count; ++i) {
+                unsigned int player = (*players)[i];
+                if (!IsInjured(manager, player) && player && manager->IsPitcher(player)) {
+                    starters[j] = player;
+                    players->Set(i, 0);
+                    break;
+                }
+            }
+        }
+    }
+    // The first four places on the bench: the user's rankings again, and then the best of the list, even when he is
+    // hurt.
+    int numInjured = 0;
+    unsigned int reserves[NUM_PICKED_RESERVES];
+    for (j = 0; j < NUM_PICKED_RESERVES; ++j)
+        reserves[j] = 0;
+    PositionTest tests[NUM_TESTED_RESERVES] = { IsCatcher, IsInfielder, IsOutfielder, IsReliever };
+    if (depths) {
+        unsigned int organization = manager->GetOrganization(team);
+        for (int test = 0; test < NUM_TESTED_RESERVES; ++test) {
+            for (int position = POSITION_CATCHER; position <= POSITION_DESIGNATED_HITTER; ++position) {
+                if (tests[test] && tests[test](position)) {
+                    for (;;) {
+                        if (depths[position] >= NUM_POSITION_RANKS)
+                            break;
+                        unsigned int player = manager->ReadPayloadRowWord(organization, position, depths[position]);
+                        ++depths[position];
+                        if (player) {
+                            bool isInjured = IsInjured(manager, player);
+                            int index = players->Find(player);
+                            if (index != -1 && !isInjured) {
+                                reserves[test] = player;
+                                players->Set(index, 0);
+                                tests[test] = 0;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (j = 0; j < NUM_TESTED_RESERVES; ++j) {
+        for (i = 0; i < count; ++i) {
+            unsigned int player = (*players)[i];
+            if (player) {
+                const int positions[2] = { manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player),
+                                           manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player) };
+                for (k = 0; k < 2; ++k) {
+                    if (tests[j] && tests[j](positions[k])) {
+                        if (IsInjured(manager, player))
+                            ++numInjured;
+                        reserves[j] = player;
+                        players->Set(i, 0);
+                        i = count;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    reserves[RESERVE_DESIGNATED_HITTER] = designatedHitter;
+    // The rest of the bench. Each one who is hurt takes up one of the places that were to stay open, and at most half
+    // of the three free places go to pitchers.
+    int numOpen = openPlaces - numInjured;
+    if (numOpen < 0)
+        numOpen = 0;
+    int numFree = NUM_PICKED_RESERVES - NUM_TESTED_RESERVES - numOpen;
+    int numPitchers = 0;
+    for (j = 0; j < NUM_PICKED_RESERVES - numOpen; ++j) {
+        if (!reserves[j]) {
+            for (i = 0; i < count; ++i) {
+                unsigned int player = (*players)[i];
+                if (player) {
+                    bool isInjured = IsInjured(manager, player);
+                    int isPitcher = manager->IsPitcher(player);
+                    if (!isInjured && (numPitchers < numFree / 2 || !isPitcher)) {
+                        reserves[j] = player;
+                        if (isPitcher)
+                            ++numPitchers;
+                        players->Set(i, 0);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    // The healthy ones come before the ones who are hurt.
+    unsigned int bench[NUM_PICKED_RESERVES];
+    i = 0;
+    for (j = 0; j < NUM_PICKED_RESERVES; ++j) {
+        bool isInjured = IsInjured(manager, reserves[j]);
+        if (reserves[j] && !isInjured)
+            bench[i++] = reserves[j];
+    }
+    for (j = 0; j < NUM_PICKED_RESERVES; ++j) {
+        bool isInjured = IsInjured(manager, reserves[j]);
+        if (reserves[j] && isInjured)
+            bench[i++] = reserves[j];
+    }
+    for (; i < NUM_PICKED_RESERVES; ++i)
+        bench[i] = 0;
+    for (i = 0; i < NUM_PICKED_FIELDERS; ++i)
+        picks->Append(fielders[i]);
+    for (i = 0; i < NUM_ROTATION_PLACES; ++i)
+        picks->Append(starters[i]);
+    for (i = 0; i < NUM_PICKED_RELIEVERS; ++i)
+        picks->Append(relievers[i]);
+    for (i = 0; i < NUM_PICKED_RESERVES; ++i)
+        picks->Append(bench[i]);
+    RemoveGaps(players);
+}
+
+// Puts the starters of a team in the order they had before, as far as they are still in the rotation. The new ones
+// go into the open places, beginning with the place of the pitcher who starts next, and that place keeps the turn.
+static void RestoreRotation(cDatabaseTableManager* manager, unsigned int team, const unsigned int* starters,
+                            unsigned int nextStarter)
+{
+    int i;
+    int j;
+    unsigned int newStarters[NUM_ROTATION_PLACES];
+    for (i = 0; i < NUM_ROTATION_PLACES; ++i)
+        newStarters[i] = manager->GetStarter(team, i);
+    unsigned int rotation[NUM_ROTATION_PLACES];
+    memcpy(rotation, starters, sizeof(rotation));
+    for (i = 0; i < NUM_ROTATION_PLACES; ++i) {
+        for (j = 0; j < NUM_ROTATION_PLACES; ++j) {
+            if (rotation[i] == newStarters[j])
+                break;
+        }
+        if (j == NUM_ROTATION_PLACES)
+            rotation[i] = 0;
+    }
+    for (i = 0; i < NUM_ROTATION_PLACES; ++i) {
+        if (rotation[i]) {
+            for (j = 0; j < NUM_ROTATION_PLACES; ++j) {
+                if (rotation[i] == newStarters[j])
+                    newStarters[j] = 0;
+            }
+        }
+    }
+    int next;
+    for (next = 0; next < NUM_ROTATION_PLACES; ++next) {
+        if (starters[next] == nextStarter)
+            break;
+    }
+    for (i = 0; i < NUM_ROTATION_PLACES; ++i) {
+        int place = i + next;
+        place %= NUM_ROTATION_PLACES;
+        if (!rotation[place]) {
+            for (j = 0; j < NUM_ROTATION_PLACES; ++j) {
+                if (newStarters[j]) {
+                    rotation[place] = newStarters[j];
+                    newStarters[j] = 0;
+                    break;
+                }
+            }
+        }
+    }
+    for (i = 0; i < NUM_ROTATION_PLACES; ++i)
+        manager->SetStarter(team, rotation[i], i);
+    if (next >= 0 && next < NUM_ROTATION_PLACES)
+        manager->SetNextStarter(team, rotation[next]);
+}
+
 // Fills a team with the best players for it, first from a list and then from the free agents, and takes them out of
 // the list. The list has to do for numTeams teams, this one and those below it, and openPlaces of the 25 places
 // stay open. The order of the rotation and the trade block are kept, as far as their players are still in the
@@ -11775,13 +12631,13 @@ static void FillTeam(cDatabaseTableManager* manager, unsigned int team, cPickLis
         starters[i] = 0;
     unsigned int nextStarter = manager->GetNextStarter(team);
     manager->ClearRoster(team, 1);
-    fn_8055D350(manager, players, numTeams, missing);
-    fn_8055CDA4(manager, players, missing, freeAgents, openPlaces);
+    CountMissingPlayers(manager, players, numTeams, missing);
+    AddFreeAgents(manager, players, missing, freeAgents, openPlaces);
     SortByOverall(players, 1);
     cPickListOf<int, 250> picks;
-    fn_8055D8CC(manager, players, team, openPlaces, depths, &picks);
-    fn_8055D540(manager, &picks, team, depths != 0);
-    fn_8055E614(manager, team, starters, nextStarter);
+    PickPlayers(manager, players, team, openPlaces, depths, &picks);
+    PlacePicks(manager, &picks, team, depths != 0);
+    RestoreRotation(manager, team, starters, nextStarter);
     manager->ClearTradeBlock(team);
     for (i = 0; i < numBlocked; ++i) {
         unsigned int player = tradeBlock[i];
@@ -11791,11 +12647,11 @@ static void FillTeam(cDatabaseTableManager* manager, unsigned int team, cPickLis
 }
 
 // Lists the free agents of the whole league for it.
-void FixRosters(unsigned int team)
+int FixRosters(unsigned int team)
 {
     cPlayerList<3250> freeAgents;
     ListFreeAgents(&freeAgents, 0);
-    FixRosters(team, &freeAgents);
+    return FixRosters(team, &freeAgents);
 }
 
 // All the players of those clubs go into one list, and each club in turn takes the best for it. The players who are
@@ -11894,7 +12750,7 @@ int WouldMakeRoster(unsigned int team, unsigned int player, int level, int* plac
     cPickListOf<int, 250> picks;
     for (i = 0; i < kTeamLevelCount; ++i) {
         cPlayerList<120> teamPicks;
-        fn_8055D8CC(manager, &players, teams[i], 0, depths, &teamPicks);
+        PickPlayers(manager, &players, teams[i], 0, depths, &teamPicks);
         picks.AppendList(teamPicks);
     }
     *place = picks.Find(player);
@@ -12401,6 +13257,244 @@ void ReleaseExpiredPlayers(unsigned int organization)
     }
 }
 
+static int MakeTeam(cDatabaseTableManager* manager, unsigned int team, cPickList<int>* players);
+
+// Divides the players of an organization among its clubs, position by position. A club keeps as many players of each
+// position as it had. Those of the major league club are drawn from all the levels, by odds that shift from the lower
+// levels to the upper ones over the weeks; the others go down in order. The injured stay where they were. Tired
+// pitchers stay out of the draw, but those with the least stamina left get back into it first while the count of the
+// rested ones is too low. That count only has the levels with odds above 0, and every tired pitcher of any level takes
+// one off.
+int DividePlayers(unsigned int organization, int week, int withFreeAgents)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    float odds[kTeamLevelCount];
+    unsigned int teams[kTeamLevelCount] = {
+        manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization),
+        manager->ReadPayloadIntByKey(ORG_TEAM_A, organization)
+    };
+    if (!withFreeAgents) {
+        cPlayerList<3250> freeAgents;
+        freeAgents.Clear();
+        if (FixRosters(teams[kTeamLevelMajor], &freeAgents))
+            return 0;
+    } else {
+        if (FixRosters(teams[kTeamLevelMajor]))
+            return 0;
+    }
+    switch (week) {
+    case 0:
+        odds[kTeamLevelA] = 0.25f;
+        odds[kTeamLevelAA] = 0.25f;
+        odds[kTeamLevelAAA] = 0.25f;
+        odds[kTeamLevelMajor] = 0.25f;
+        break;
+    case 1:
+        odds[kTeamLevelA] = 0.15f;
+        odds[kTeamLevelAA] = 0.2f;
+        odds[kTeamLevelAAA] = 0.4f;
+        odds[kTeamLevelMajor] = 0.25f;
+        break;
+    case 2:
+        odds[kTeamLevelA] = 0.0f;
+        odds[kTeamLevelAA] = 0.15f;
+        odds[kTeamLevelAAA] = 0.35f;
+        odds[kTeamLevelMajor] = 0.5f;
+        break;
+    case 3:
+        odds[kTeamLevelA] = 0.0f;
+        odds[kTeamLevelAA] = 0.0f;
+        odds[kTeamLevelAAA] = 0.3f;
+        odds[kTeamLevelMajor] = 0.7f;
+        break;
+    default:
+        odds[kTeamLevelA] = 0.0f;
+        odds[kTeamLevelAA] = 0.0f;
+        odds[kTeamLevelAAA] = 0.0f;
+        odds[kTeamLevelMajor] = 1.0f;
+        break;
+    }
+    cPlayerList<120> players[kTeamLevelCount];
+    cPlayerList<120> candidates[kTeamLevelCount];
+    cPlayerList<120> injured[kTeamLevelCount];
+    cPlayerList<120> tired;
+    for (int position = POSITION_PITCHER; position <= POSITION_RELIEVER; ++position) {
+        SYNCTASK_run(0);
+        int numRested = 0;
+        int counts[kTeamLevelCount];
+        int level;
+        int i;
+        for (level = 0; level < kTeamLevelCount; ++level) {
+            ListTeamPlayersAtPosition(&candidates[level], teams[level], position);
+            RemoveDisabledPlayers(&candidates[level], teams[level], 0);
+            RemoveInjuredPlayers(&candidates[level], &injured[level]);
+            counts[level] = candidates[level].GetCount();
+            if (odds[level] > 0.0f)
+                numRested += counts[level];
+            if (position == POSITION_PITCHER) {
+                for (unsigned int i = 0; i < candidates[level].GetCount(); ++i) {
+                    if (lbl_8061930C->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, candidates[level][i])
+                        != lbl_8061930C->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, candidates[level][i])) {
+                        tired.Append(candidates[level][i]);
+                        candidates[level].Remove(i);
+                        --numRested;
+                        --i;
+                    }
+                }
+            }
+        }
+        if (position == POSITION_PITCHER && tired.GetCount()) {
+            SortByPitcherRating(tired, PITCHATTRIB_CURRENT_STAMINA_NL, 0);
+            while (numRested < counts[kTeamLevelMajor]) {
+                candidates[kTeamLevelMajor].Append(tired[0]);
+                tired.Remove(0);
+                ++numRested;
+            }
+        }
+        for (i = 0; i < counts[kTeamLevelMajor]; ++i) {
+            float chances[kTeamLevelCount];
+            float sum = 0.0f;
+            for (level = 0; level < kTeamLevelCount; ++level) {
+                if (candidates[level].GetCount()) {
+                    sum += odds[level];
+                    chances[level] = odds[level];
+                } else {
+                    chances[level] = 0.0f;
+                }
+            }
+            float roll = (rand() % 10000) * sum * 0.0001f;
+            float reached = 0.0f;
+            for (level = 0; level < kTeamLevelCount; ++level) {
+                reached += chances[level];
+                if (roll < reached) {
+                    unsigned int index = candidates[level].GetCount() ? rand() % candidates[level].GetCount() : 0;
+                    players[kTeamLevelMajor].Append(candidates[level][index]);
+                    candidates[level].Remove(index);
+                    break;
+                }
+            }
+        }
+        int from = 0;
+        if (position == POSITION_PITCHER && tired.GetCount()) {
+            candidates[kTeamLevelMajor].AppendList(tired);
+            tired.Clear();
+        }
+        for (level = kTeamLevelAAA; level < kTeamLevelCount; ++level) {
+            for (i = 0; i < counts[level]; ++i) {
+                for (; from < kTeamLevelCount; ++from) {
+                    if (candidates[from].GetCount()) {
+                        players[level].Append(candidates[from][0]);
+                        candidates[from].Remove(0);
+                        break;
+                    }
+                }
+            }
+        }
+        for (level = 0; level < kTeamLevelCount; ++level) {
+            if (injured[level].GetCount())
+                players[level].AppendList(injured[level]);
+            injured[level].Clear();
+        }
+    }
+    for (int level = 0; level < kTeamLevelCount; ++level) {
+        SYNCTASK_run(0);
+        MakeTeam(manager, teams[level], &players[level]);
+    }
+    return 1;
+}
+
+// The most players that MakeTeam has room for on the bench and in the bullpen. It does not check for more.
+enum { MAX_RESERVES = 12, MAX_RELIEVERS = 12 };
+
+// Makes a team of the players in a list and takes them out of it. The player with the lowest overall at a position
+// gets it, and the starters with the lowest overalls are the rotation. The others are the bench and the bullpen.
+static int MakeTeam(cDatabaseTableManager* manager, unsigned int team, cPickList<int>* players)
+{
+    unsigned int fielders[NUM_PICKED_FIELDERS];
+    int i;
+    for (i = 0; i < NUM_PICKED_FIELDERS; ++i)
+        fielders[i] = 0;
+    cPlayerList<120> candidates;
+    cPlayerList<120> starters;
+    cPlayerList<120> reserves;
+    manager->ClearRoster(team, 1);
+    for (i = 0; i < NUM_PICKED_FIELDERS; ++i) {
+        ListPlayersOfPosition(players, &candidates, i + 1);
+        SortByOverall(&candidates, 0);
+        if (candidates.GetCount()) {
+            fielders[i] = candidates[0];
+            candidates.Remove(0);
+            reserves.AppendList(candidates);
+        }
+    }
+    SortByOverall(&reserves, 0);
+    for (i = 0; i < NUM_PICKED_FIELDERS; ++i) {
+        if (!fielders[i]) {
+            fielders[i] = reserves[0];
+            reserves.Remove(0);
+        }
+        manager->AddTeamPlayer(team, fielders[i]);
+        players->Remove(players->Find(fielders[i]));
+        for (unsigned int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup)
+            manager->SetFielder(team, lineup, i + 1, fielders[i]);
+    }
+    unsigned int j;
+    for (j = 0; j < reserves.GetCount(); ++j) {
+        manager->AddTeamPlayer(team, reserves[j]);
+        players->Remove(players->Find(reserves[j]));
+    }
+    int numStarters = 0;
+    ListPlayersOfPosition(players, &candidates, POSITION_PITCHER);
+    SortByOverall(&candidates, 0);
+    for (j = 0; j < candidates.GetCount(); ++j) {
+        if (numStarters < NUM_ROTATION_PLACES) {
+            unsigned int player = candidates[j];
+            manager->AddTeamPlayer(team, player);
+            manager->SetStarter(team, player, numStarters);
+            players->Remove(players->Find(player));
+            if (numStarters == 0) {
+                for (unsigned int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup)
+                    manager->SetFielder(team, lineup, POSITION_PITCHER, player);
+            }
+            ++numStarters;
+        } else {
+            break;
+        }
+    }
+    ListPlayersOfPosition(players, &starters, POSITION_PITCHER);
+    ListPlayersOfPosition(players, &candidates, POSITION_RELIEVER);
+    if (starters.GetCount())
+        candidates.AppendList(starters);
+    SortByOverall(&candidates, 0);
+    for (j = 0; j < candidates.GetCount(); ++j) {
+        unsigned int player = candidates[j];
+        manager->AddTeamPlayer(team, player);
+        players->Remove(players->Find(player));
+        if (numStarters < NUM_ROTATION_PLACES) {
+            manager->SetStarter(team, player, numStarters);
+            if (numStarters == 0) {
+                for (unsigned int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup)
+                    manager->SetFielder(team, lineup, POSITION_PITCHER, player);
+            }
+            ++numStarters;
+            candidates.Remove(j);
+            --j;
+        }
+    }
+    unsigned int bench[MAX_RESERVES];
+    unsigned int relievers[MAX_RELIEVERS];
+    for (j = 0; j < reserves.GetCount(); ++j)
+        bench[j] = reserves[j];
+    for (j = 0; j < candidates.GetCount(); ++j)
+        relievers[j] = candidates[j];
+    SetBullpen(manager, team, relievers, candidates.GetCount(), bench, reserves.GetCount());
+    SetDesignatedHitters(manager, team, bench, reserves.GetCount(), 0);
+    SetBattingOrders(manager, team);
+    return 1;
+}
+
 // Finds a club the free agent to go for: of those it can pay, the one whose place by overall is the
 // rank, which counts from 0 for the best, or the last one. Returns whether he would earn his place in the
 // team, or 0 when it can pay none.
@@ -12456,6 +13550,240 @@ inline float Pow(float base, float exponent)
     return Exp(Log(base) * exponent);
 }
 
+// Lists those who can take a place in the lineup of a team: the players on its own bench, or everybody in the clubs of
+// the organization below it. When there is nobody there, it is the free agent of the position with the lowest overall.
+// EA's mistake: for Single-A the Double-A club is read a second time, so that a Double-A club gets its own players.
+static void ListSubstitutes(unsigned int team, cPickList<int>* players, int source, unsigned int lineup, int position)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPlayerList<40> clubPlayers;
+    if (source == SUBSTITUTES_TEAM) {
+        ListReserves(players, team, lineup);
+    } else if (source == SUBSTITUTES_ORGANIZATION) {
+        int level = manager->GetTeamLevel(team);
+        unsigned int organization = manager->GetOrganization(team);
+        unsigned int tripleA = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
+        unsigned int doubleA = manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
+        unsigned int singleA = manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
+        players->Clear();
+        if (level <= kTeamLevelMajor) {
+            ListRosterPlayers(&clubPlayers, tripleA);
+            players->AppendList(clubPlayers);
+        }
+        if (level <= kTeamLevelAAA) {
+            ListRosterPlayers(&clubPlayers, doubleA);
+            players->AppendList(clubPlayers);
+        }
+        if (level <= kTeamLevelAA) {
+            ListRosterPlayers(&clubPlayers, singleA);
+            players->AppendList(clubPlayers);
+        }
+        if (!players->GetCount()) {
+            cPlayerList<3250> freeAgents;
+            ListFreeAgents(&freeAgents, 0);
+            RemoveInjuredPlayers(&freeAgents, 0);
+            // The count is that of all the free agents, so this only happens when there are none.
+            if (!CountPlayersOfPosition(&freeAgents, position)) {
+                if (position)
+                    RemovePitchers(&freeAgents);
+                else
+                    RemoveHitters(&freeAgents);
+            } else {
+                KeepPlayersOfPosition(&freeAgents, position);
+            }
+            SortByOverall(&freeAgents, 0);
+            players->Append(freeAgents[0]);
+        }
+    }
+}
+
+// The same for a place on the pitching staff: the relievers of the team, or those of the clubs below it.
+static void ListSubstitutePitchers(unsigned int team, cPickList<int>* players, int source)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPlayerList<40> clubPlayers;
+    if (source == SUBSTITUTES_TEAM) {
+        ListRelievers(players, team);
+    } else if (source == SUBSTITUTES_ORGANIZATION) {
+        int level = manager->GetTeamLevel(team);
+        unsigned int organization = manager->GetOrganization(team);
+        unsigned int tripleA = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
+        unsigned int doubleA = manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
+        unsigned int singleA = manager->ReadPayloadIntByKey(ORG_TEAM_A, organization);
+        players->Clear();
+        if (level <= kTeamLevelMajor) {
+            ListRelievers(&clubPlayers, tripleA);
+            players->AppendList(clubPlayers);
+        }
+        if (level <= kTeamLevelAAA) {
+            ListRelievers(&clubPlayers, doubleA);
+            players->AppendList(clubPlayers);
+        }
+        if (level <= kTeamLevelAA) {
+            ListRelievers(&clubPlayers, singleA);
+            players->AppendList(clubPlayers);
+        }
+    }
+}
+
+// Finds somebody for an open position in a lineup, on the bench or else in the clubs below. When he comes from
+// another club and the team is full, the player with the lowest overall on the bench goes there for him. A free agent
+// is signed for what he asks, and then that player is released.
+static void FillLineupPlace(unsigned int team, int position, unsigned int lineup)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int player = 0;
+    for (int source = 0; source < NUM_SUBSTITUTE_SOURCES; ++source) {
+        cPlayerList<120> players;
+        ListSubstitutes(team, &players, source, lineup, position);
+        RemoveInjuredPlayers(&players, 0);
+        RemovePitchers(&players);
+        SortByOverall(&players, 1);
+        if (!players.GetCount())
+            continue;
+        if (position == POSITION_DESIGNATED_HITTER) {
+            player = FindDesignatedHitter(team, &players);
+            if (!player)
+                player = FindBestHitter(team, &players);
+        } else {
+            for (int round = 0; round < NUM_REPLACEMENT_ROUNDS; ++round) {
+                player = FindReplacement(&players, position, round);
+                if (player)
+                    break;
+            }
+        }
+        if (player)
+            break;
+    }
+    if (player) {
+        unsigned int from = manager->GetPlayerTeam(player);
+        if (from != team) {
+            if (from)
+                manager->RemoveTeamPlayer(from, player);
+            if (manager->CountTeamPlayers(team) >= MAX_ROSTER_PLAYERS) {
+                cPlayerList<120> reserves;
+                ListReserves(&reserves, team, lineup);
+                SortByOverall(&reserves, 0);
+                unsigned int worst = reserves[0];
+                manager->RemoveTeamPlayer(team, worst);
+                if (from)
+                    manager->AddTeamPlayer(from, worst);
+                else
+                    manager->ReleasePlayer(worst, 0);
+            }
+            if (from) {
+                manager->AddTeamPlayer(team, player);
+            } else {
+                cContract contract;
+                int role;
+                cSeason::Get()->GetPlayerDemands()->Ask(team, player, &contract.mSalary, &contract.mYears, &role, 1,
+                                                        0);
+                contract.mRole = role;
+                manager->SignPlayerWithTeam(player, team, &contract, &contract, &contract);
+            }
+        }
+        manager->SetFielder(team, lineup, position, player);
+    }
+}
+
+// Finds a healthy pitcher for the rotation or the bullpen, one of that kind if there is one, among the relievers of
+// the team or else of the clubs below, and brings him to the team. A player of its bench goes down for him when the
+// team is full.
+static unsigned int BringPitcher(unsigned int team, int isStarter)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int pitcher = 0;
+    for (int source = 0; source < NUM_SUBSTITUTE_SOURCES; ++source) {
+        cPlayerList<40> players;
+        ListSubstitutePitchers(team, &players, source);
+        RemoveInjuredPlayers(&players, 0);
+        if (!players.GetCount())
+            continue;
+        SortByOverall(&players, 1);
+        for (unsigned int i = 0; i < players.GetCount(); ++i) {
+            int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, players[i]);
+            if (isStarter == (position == POSITION_PITCHER)) {
+                pitcher = players[i];
+                break;
+            }
+        }
+        if (!pitcher)
+            pitcher = players[0];
+        break;
+    }
+    if (pitcher) {
+        unsigned int from = manager->GetPlayerTeam(pitcher);
+        manager->RemoveTeamPlayer(from, pitcher);
+        if (from != team && manager->CountTeamPlayers(team) >= MAX_ROSTER_PLAYERS) {
+            cPlayerList<40> reserves;
+            ListReserves(&reserves, team, LINEUP_DH_VS_RIGHT);
+            SortByOverall(&reserves, 0);
+            unsigned int worst = reserves[0];
+            manager->RemoveTeamPlayer(team, worst);
+            manager->AddTeamPlayer(from, worst);
+        }
+        manager->AddTeamPlayer(team, pitcher);
+    }
+    return pitcher;
+}
+
+// Fills every open place in the lineups, the rotation and the bullpen, and the designated hitter also in the two
+// lineups that don't need one. A team without starters, or one that still lacks a fielder, is made again with its
+// organization's rosters.
+void FixLineups(unsigned int team)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (!manager->CountStarters(team)) {
+        FixRosters(team);
+        return;
+    }
+    for (int position = POSITION_PITCHER; position <= POSITION_DESIGNATED_HITTER; ++position) {
+        if (position != POSITION_PITCHER) {
+            for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
+                if (!manager->GetFielder(team, lineup, position))
+                    FillLineupPlace(team, position, lineup);
+            }
+        }
+    }
+    for (;;) {
+        if (manager->CountStarters(team) < NUM_ROTATION_PLACES) {
+            unsigned int pitcher = BringPitcher(team, 1);
+            unsigned int starters[NUM_ROTATION_PLACES];
+            for (int i = 0; i < NUM_ROTATION_PLACES; ++i)
+                starters[i] = manager->GetStarter(team, i);
+            manager->AddStarter(team, pitcher);
+            RestoreRotation(manager, team, starters, manager->GetNextStarter(team));
+        } else {
+            break;
+        }
+    }
+    if (!manager->CountClosers(team)) {
+        unsigned int closer = BringPitcher(team, 0);
+        if (closer)
+            manager->AddCloser(team, closer);
+    }
+    if (manager->CountStarters(team) > 0) {
+        unsigned int starter = manager->GetStarter(team, 0);
+        for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup)
+            manager->SetFielder(team, lineup, POSITION_PITCHER, starter);
+    }
+    cPlayerList<40> reserves;
+    ListReserves(&reserves, team, LINEUP_DH_VS_RIGHT);
+    RemoveHitters(&reserves);
+    RemoveInjuredPlayers(&reserves, 0);
+    for (unsigned int i = 0; i < reserves.GetCount(); ++i) {
+        unsigned int player = reserves[i];
+        if (manager->CountLongRelievers(team) < NUM_LONG_RELIEVERS)
+            manager->AddLongReliever(team, player);
+        else if (manager->CountMiddleRelievers(team) < NUM_MIDDLE_RELIEVERS)
+            manager->AddMiddleReliever(team, player);
+        else if (manager->CountSetupMen(team) < NUM_SETUP_MEN)
+            manager->AddSetupMan(team, player);
+    }
+    if (!HasFullLineups(team))
+        FixRosters(team);
+}
+
 // A starting pitcher takes the place of the worst starter who is worse, when the rotation is full, and the bullpen is
 // made again. A hitter first gets an open position in each lineup, and then the first one where nobody better plays.
 // EA's mistake: the other player's second position is read twice, so the test for one who does not play at his own
@@ -12491,7 +13819,7 @@ void AddToLineups(unsigned int team, unsigned int player)
             if (overall > lowest)
                 manager->SetStarter(team, player, worst);
         }
-        fn_80562E34(team);
+        FixLineups(team);
     } else {
         for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
             if (!manager->IsFielder(team, player, lineup)) {

@@ -6,8 +6,20 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/picklist.h"
 
+// How many players the user can rank for each position.
+enum { NUM_POSITION_RANKS = 10 };
+
+// The jobs in a bullpen, beside the closer.
+enum { NUM_LONG_RELIEVERS = 3, NUM_MIDDLE_RELIEVERS = 4, NUM_SETUP_MEN = 2 };
+
+// Where a substitute for a player can come from.
+enum { SUBSTITUTES_TEAM, SUBSTITUTES_ORGANIZATION, NUM_SUBSTITUTE_SOURCES };
+
+// The rounds of FindReplacement.
+enum { NUM_REPLACEMENT_ROUNDS = 6 };
+
 // Puts the clubs of an organization in order from one club on down, with the league's free agents.
-void FixRosters(unsigned int team);
+int FixRosters(unsigned int team);
 int FixRosters(unsigned int team, cPickList<int>* freeAgents);
 // Gives each player of a team who has no contract the one he asks for.
 void SignTeamPlayers(cDatabaseTableManager* manager, unsigned int team);
@@ -15,6 +27,12 @@ void SignTeamPlayers(cDatabaseTableManager* manager, unsigned int team);
 int WouldMakeRoster(unsigned int team, unsigned int player, int level, int* place);
 // Makes the lineups, the rotation and the bullpen of a team again.
 void RebuildTeam(unsigned int team);
+// Fills the open places in the lineups, the rotation and the bullpen of a team.
+void FixLineups(unsigned int team);
+// Divides the players of an organization among its clubs for a week of spring training, 0 to 3. For any other week, as
+// for the -1 before spring training, the major league club only draws from its own players and the tired starting
+// pitchers of all the clubs. The answer is 0 when FixRosters fails, which it never does, and otherwise 1.
+int DividePlayers(unsigned int organization, int week, int withFreeAgents);
 
 // Finds somebody in a list of players for a position in the field. round goes from 0 up to 5.
 unsigned int FindReplacement(const cPickList<int>* players, int position, int round);
