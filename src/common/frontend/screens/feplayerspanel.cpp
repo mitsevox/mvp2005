@@ -1,12 +1,26 @@
 #include "common/frontend/screens/feplayerspanel.h"
 
+#include "common/audio/audio.h"
+#include "common/database/databasecolumns.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/gamesettings.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/database/playerlists.h"
+#include "common/database/playersort.h"
+#include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/fetext.h"
-#include "common/audio/audio.h"
+#include "common/frontend/feutil.h"
+#include "realgraph/realfont/font.h"
+#include "realcore/realstd/ustr.h"
+
+#include <stdio.h>
+#include <string.h>
 
 // Starts without the parts of the layout, on the first player.
 cFEPlayersPanel::cFEPlayersPanel(const char* name, bool visible, bool enabled, int x, int y,
@@ -16,9 +30,9 @@ cFEPlayersPanel::cFEPlayersPanel(const char* name, bool visible, bool enabled, i
     mList = 0;
     mTeamLogo = 0;
     mLeague = 0;
-    mUnk160 = 0;
+    mPlayer = 0;
     mRow = 1;
-    mUnk16C = 1;
+    mIsAgainstRight = 1;
     mInfo = 0;
 }
 
@@ -44,6 +58,143 @@ void cFEPlayersPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
     mRow = 1;
 }
 
+// Shows the picture, the name and the home runs of the player the list is on, or in the pitcher
+// showdown the strikeouts. In the duel the pitchers are on the list by their strikeouts too, but
+// the number that shows is their home runs. A minigame hides all of it.
+void cFEPlayersPanel::ShowPlayer()
+{
+    cPlayerList<40> players;
+    unsigned short name[100];
+    char number[6];
+    cDatabaseTableManager* database = lbl_8061930C;
+
+    int league = mLeague->GetIndex();
+    mTeamLogo->SetLeague(league, false);
+    unsigned int team = mTeamLogo->GetTeam();
+    if (database->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN
+        || (database->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL && mSide)
+        || cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING
+        || cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING_UNTIMED) {
+        ListPitchers(&players, team);
+        SortByPitchingSplit(players, PITCHING_STRIKEOUTS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    } else {
+        ListTeamPlayers(&players, team);
+        SortByBattingSplit(players, BATTING_HOME_RUNS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    }
+
+    unsigned int player = players[mList->GetRow() - 1];
+    FormatPlayerName(name, player, FENAME_INITIAL);
+    mInfo->Get("TEXT", true)->AsGroup()->Get("NAME", false)->AsText()->SetText(name);
+    cOnDemandManager::Get()->LoadFaceByKey(mInfo->Get("PORTRAIT", true)->AsShape(), player);
+    mPlayer = player;
+    if (cFESettings::Get()->IsMiniGame()) {
+        mInfo->SetVisible(false);
+    } else {
+        int value;
+        if (cFESettings::Get()->IsPitcherShowdown())
+            value = database->GetPitchingSplitStat(PITCHING_STRIKEOUTS, mPlayer, STATS_THIS_YEAR,
+                                                   ALL_STAT_SPLITS);
+        else
+            value = database->GetBattingSplitStat(BATTING_HOME_RUNS, mPlayer, STATS_THIS_YEAR,
+                                                  ALL_STAT_SPLITS);
+        sprintf(number, "%d", value);
+        mInfo->Get("TEXT", true)->AsGroup()->Get("HR", true)->AsText()->SetText(number);
+    }
+}
+
+// Fills the list with the club's players, the best first, and puts the title over it: strikeouts
+// for the pitchers of the showdown and the duel, otherwise home runs. A minigame shows a title only
+// in a franchise, and there the numbers are the points earned: for the batting game the title names
+// the hand of the pitchers, for the pitching game ShowPoints makes it "PROG". A name that is too
+// wide keeps only the first letter of the first name.
+void cFEPlayersPanel::FillList()
+{
+    cPlayerList<40> players;
+    cDatabaseTableManager* database = lbl_8061930C;
+    char name[100];
+    char lastName[100];
+    unsigned short text[40];
+    float width;
+    float unused;
+    int value = 0;
+    int row = 0;
+
+    int league = mLeague->GetIndex();
+    mTeamLogo->SetLeague(league, false);
+    ListPlayers(&players);
+    if (cFESettings::Get()->IsMiniGame()) {
+        mList->GetPath("TOPBAR/HR")->AsText()->SetVisible(cFESettings::Get()->IsFranchise());
+        mList->GetPath("TOPBAR/STRIKEOUTS")->AsText()->SetVisible(false);
+        if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING) {
+            mList->GetPath("TOPBAR/UNIQUEHRSG")
+                ->AsSpinGroup()
+                ->SetArrowsVisible(cFESettings::Get()->IsFranchise());
+            if (mIsAgainstRight)
+                mList->GetPath("TOPBAR/HR")->AsText()->SetTextId(6554);
+            else
+                mList->GetPath("TOPBAR/HR")->AsText()->SetTextId(6553);
+        } else {
+            mList->GetPath("TOPBAR/UNIQUEHRSG")->AsSpinGroup()->SetVisible(false);
+        }
+    } else if (database->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN
+               || (database->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL && mSide)) {
+        mList->GetPath("TOPBAR/HR")->AsText()->SetVisible(false);
+        mList->GetPath("TOPBAR/STRIKEOUTS")->AsText()->SetVisible(true);
+        mInfo->Get("TEXT", true)->AsGroup()->Get("HOME", true)->SetVisible(false);
+        mInfo->Get("TEXT", true)->AsGroup()->Get("RUNS", true)->SetVisible(false);
+        mInfo->Get("TEXT", true)->AsGroup()->Get("STRIKEOUTS", true)->SetVisible(true);
+    } else {
+        mList->GetPath("TOPBAR/HR")->AsText()->SetVisible(true);
+        mList->GetPath("TOPBAR/STRIKEOUTS")->AsText()->SetVisible(false);
+        mInfo->Get("TEXT", true)->AsGroup()->Get("HOME", true)->SetVisible(true);
+        mInfo->Get("TEXT", true)->AsGroup()->Get("RUNS", true)->SetVisible(true);
+        mInfo->Get("TEXT", true)->AsGroup()->Get("STRIKEOUTS", true)->SetVisible(false);
+    }
+
+    mList->SetRowCount(players.GetCount() + 1, false);
+    mList->Init();
+    FONT* font =
+        gAssetManager->GetFont(mList->GetCell(1, 0)->Get("TB1", true)->AsTextButton()->GetFont());
+    players.First();
+    for (unsigned int i = 1; i < players.GetCount() + 1; ++i) {
+        ++row;
+        database->ReadAuxiliaryTextByKey(PLAYERTEXT_FIRSTNAME, players.Get(), name);
+        database->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, players.Get(), lastName);
+        strcat(name, " ");
+        strcat(name, lastName);
+        USTR_frombytes(text, (const unsigned char*)name);
+        FONT_getrect16(font, text, &unused, &unused, &width, &unused);
+        if (width > 150.0f) {
+            FormatPlayerName(text, players.Get(), FENAME_INITIAL);
+            mList->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);
+        } else {
+            mList->SetCellText(row, 0, name, FEELEMENT_TEXT_BUTTON);
+        }
+
+        if (database->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN
+            || (database->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL && mSide))
+            value = database->GetPitchingSplitStat(PITCHING_STRIKEOUTS, players.Get(),
+                                                   STATS_THIS_YEAR, ALL_STAT_SPLITS);
+        else if (!cFESettings::Get()->IsFranchise() || !cFESettings::Get()->IsMiniGame())
+            value = database->GetBattingSplitStat(BATTING_HOME_RUNS, players.Get(),
+                                                  STATS_THIS_YEAR, ALL_STAT_SPLITS);
+        if (!cFESettings::Get()->IsMiniGame()) {
+            unsigned short number[8];
+            unsigned short format[4];
+            USTR_frombytes(format, (const unsigned char*)"%d");
+            USTR_sprintf(number, format, value);
+            mList->SetCellVisible(row, 1, true);
+            mList->SetCellText(row, 1, number, FEELEMENT_TEXT_BUTTON);
+        }
+        ((cPickList<int>*)&players)->Unk30();
+    }
+    if (cFESettings::Get()->IsMiniGame()) {
+        ShowPoints(&players);
+        mInfo->SetVisible(false);
+    }
+    mList->SetRowCount(row + 1, false);
+}
+
 // The club can change now, so the list starts over.
 void cFEPlayersPanel::CloseBack()
 {
@@ -52,16 +203,16 @@ void cFEPlayersPanel::CloseBack()
     mRow = 1;
 }
 
-// Keeps the row, and which of the two numbers the list is by.
+// Keeps the row, and the hand of the pitchers that the points of the batting game are against.
 void cFEPlayersPanel::CloseForward()
 {
-    int byLevel = 1;
+    int hand = HAND_LEFT;
     mRow = mList->GetRow();
     mList->SetVisible(false);
     mInfo->SetVisible(false);
     if (mList->Get("TOPBAR", true)->AsGroup()->Get("HR", true)->AsText()->GetTextId() == 6554)
-        byLevel = 0;
-    cFESettings::Get()->mData.SetUnk65C(byLevel);
+        hand = HAND_RIGHT;
+    cFESettings::Get()->mData.SetUnk65C(hand);
 }
 
 // Shows the players of the club that was chosen.
@@ -128,6 +279,82 @@ void cFEPlayersPanel::OnNavBar(int command, int pad)
     }
 }
 
+// Puts what each player has earned in the minigame of spring training beside his name, which only a
+// franchise keeps. For the batting game it is what he earned against right-handed or left-handed
+// pitchers.
+void cFEPlayersPanel::ShowPoints(cPickList<int>* players)
+{
+    char text[8];
+    if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING) {
+        if (mIsAgainstRight)
+            mList->GetPath("TOPBAR/HR")->AsText()->SetTextId(6554);
+        else
+            mList->GetPath("TOPBAR/HR")->AsText()->SetTextId(6553);
+    } else {
+        mList->GetPath("TOPBAR/HR")->AsText()->SetText("PROG");
+    }
+    players->First();
+    for (unsigned int row = 1; row < players->GetCount() + 1; ++row) {
+        if (cFESettings::Get()->IsFranchise()) {
+            int miniGame = MINIGAME_NONE;
+            int hand = HAND_RIGHT;
+            if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING) {
+                miniGame = MINIGAME_BATTING;
+                hand = mIsAgainstRight ? HAND_RIGHT : HAND_LEFT;
+            } else if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING) {
+                miniGame = MINIGAME_PITCHING;
+            }
+            int points = GetMiniGamePoints(players->Get(), miniGame, hand);
+            if (points > 0)
+                sprintf(text, "+%d", points);
+            else if (points < 0)
+                sprintf(text, "%d", points);
+            else
+                strcpy(text, "0");
+            mList->SetCellVisible(row, 1, true);
+            mList->SetCellText(row, 1, text, FEELEMENT_TEXT_BUTTON);
+        } else {
+            mList->SetCellVisible(row, 1, false);
+        }
+        players->Step();
+    }
+    mList->SetHighlighted(true);
+}
+
+// Lists the players the side can pick from, the best first: the pitchers by strikeouts, the whole
+// club by home runs. A franchise leaves out the injured and the suspended.
+void cFEPlayersPanel::ListPlayers(cPickList<int>* players)
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    unsigned int team = mTeamLogo->GetTeam();
+    if (database->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN
+        || (database->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL && mSide)
+        || cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING
+        || cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING_UNTIMED) {
+        ListPitchers(players, team);
+        SortByPitchingSplit(*players, PITCHING_STRIKEOUTS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    } else {
+        ListTeamPlayers(players, team);
+        SortByBattingSplit(*players, BATTING_HOME_RUNS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    }
+    if (cFESettings::Get()->IsFranchise())
+        RemoveInjuredPlayers(players, 0);
+}
+
+// In the batting game the arrows over the list switch between the points against right-handed and
+// against left-handed pitchers.
+bool cFEPlayersPanel::OnPrevious2(int pad)
+{
+    if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING) {
+        cPlayerList<40> players;
+        mList->GetPath("TOPBAR/UNIQUEHRSG")->AsSpinGroup()->OnPrevious(true);
+        mIsAgainstRight ^= 1;
+        ListPlayers(&players);
+        ShowPoints(&players);
+    }
+    return true;
+}
+
 // The arrows over the list stop.
 bool cFEPlayersPanel::OnPrevious2Released(int pad)
 {
@@ -137,6 +364,19 @@ bool cFEPlayersPanel::OnPrevious2Released(int pad)
 }
 
 // The same on the other side.
+bool cFEPlayersPanel::OnNext2(int pad)
+{
+    if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING) {
+        cPlayerList<40> players;
+        mList->GetPath("TOPBAR/UNIQUEHRSG")->AsSpinGroup()->OnNext(true);
+        mIsAgainstRight ^= 1;
+        ListPlayers(&players);
+        ShowPoints(&players);
+    }
+    return true;
+}
+
+// The arrows stop again.
 bool cFEPlayersPanel::OnNext2Released(int pad)
 {
     if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING)

@@ -13,6 +13,16 @@
 
 int ReportDebugMessage(const char* format, ...);
 
+// The results of a pitch and of a play. No code reads the names.
+const char* gPitchResultNames[8] = {
+    "NONE", "UNINITIALIZED", "NONE", "STRIKE", "STRIKESWING", "BALL", "CONTACT_FOUL", "CONTACT_FAIR",
+};
+const char* gPlayResultNames[18] = {
+    "None", "Error", "Foul", "Flyball", "Groundout", "Fielderschoice", "Double Play", "FoulOut", "Single",
+    "Double", "Triple", "Homerun", "Walk", "IntentionalWalk", "HitByPitch", "Strikeout", "Sacrifice Hit",
+    "Umpire Ruling",
+};
+
 // The scene of the game being played, or 0 when what is played is not a whole game.
 cTPScene* GetGameScene()
 {

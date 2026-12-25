@@ -2788,14 +2788,6 @@ void UnlockEverythingAndUniform()
     UnlockSpecialUniform(lbl_8061930C->GetSelectedStoredRow());
 }
 
-// How many rewards of each kind a profile can unlock.
-enum {
-    NUM_UNLOCKABLE_JERSEYS = 119,
-    NUM_UNLOCKABLE_STADIUMS = 15,
-    NUM_LEGENDS = 63,
-    NUM_ALL_STAR_TEAMS = 2
-};
-
 // Unlocks every reward of the profile in use: the legends join the rosters at once.
 void UnlockEverything()
 {
