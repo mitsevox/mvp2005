@@ -17,9 +17,6 @@
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/gameloop.h"
 
-// Whether there are recorded frames to show.
-extern "C" int fn_80326C20(cTimelineSamples* samples);
-
 // The menu is found when the screen comes up.
 cFEPauseMenu::cFEPauseMenu(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)
@@ -46,7 +43,7 @@ void cFEPauseMenu::OnEnter() {
     mMenu = Get("MENUOPTIONS", true)->AsGridGroup();
     mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     bool canReplay = scene->GetLayer(1)->mReplay == 0;
-    if (!fn_80326C20(&scene->mSamples))
+    if (!scene->mSamples.HasReplay())
         canReplay = false;
     if (!scene->GetLayerPlayback(1)->Unk8016AEEC())
         canReplay = false;

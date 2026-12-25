@@ -14,10 +14,10 @@
 #include "common/frontend/screens/fesmartoptions.h"
 #include "common/frontend/screens/fetitle.h"
 #include "common/input/controllers.h"
+#include "common/memorycard/recordcallbackdriver.h"
 #include "eagl/rendercontext.h"
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/inittmr.h"
-#include "unk/unk_8016FF40.h"
 
 #include <string.h>
 
@@ -159,7 +159,7 @@ void cFEStart::UpdateState() {
 void cFEStart::UpdateCard() {
     cTextRecordSource* source = mDriver->RebuildTextSource();
     if (source) {
-        if (source->GetUnk04()) {
+        if (source->HasText()) {
             Get("STARTGROUP", true)->SetVisible(false);
             Get("ANIMART", true)->SetVisible(false);
             if (source->GetMode() == cTextRecordSource::MODE_QUESTION) {
@@ -215,10 +215,10 @@ void cFEStart::EnterState(int state) {
     case STATE_CARD:
         Prepare();
         mSections = 0;
-        fn_80174760(mDriver);
+        mDriver->CheckAtStart();
         break;
     case STATE_LOADING:
-        mDriver->SetUnk40(1);
+        mDriver->SetIsStart(1);
         mDriver->SetUnk44(1);
         mSections = SECTIONS_SETTINGS;
         Prepare();

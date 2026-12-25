@@ -12,6 +12,11 @@ enum UserMessage {
     kUserMessageNone = 0,
     kUserMessageWriteDone = 1,
     kUserMessageReadDone = 2,
+    // The game has code for these three, but none is sent. What would send them is only cleared, and
+    // the empty choice of a dialog without a button, 4 too, belongs to dialogs that want no answer.
+    kUserMessageUnk3 = 3,
+    kUserMessageUnk4,
+    kUserMessageUnk5,
     kUserMessageFileGood = 6,
     kUserMessageFileDamaged = 7,
     kUserMessageCancelWait = 8,
@@ -26,15 +31,15 @@ enum UserMessage {
 class MutexInterface {
 public:
     virtual MutexInterface* CreateInstance() = 0;
-    virtual int AddRef() = 0;
-    virtual int Release() = 0;
+    virtual int AddRef() { return 0; }
+    virtual int Release() { return 0; }
     virtual void Lock() = 0;
     virtual void Unlock() = 0;
-    virtual ~MutexInterface();
 };
 
 // The game supplies the four platform services consumed by the memory-card library.
 struct SystemInterface {
+    SystemInterface() : mAllocator(0), mThread(0), mMutex(0), mGetLocaleString(0) {}
     EA::Allocator::IAllocator* mAllocator;
     ThreadInterface* mThread;
     MutexInterface* mMutex;

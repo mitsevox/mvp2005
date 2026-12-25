@@ -160,7 +160,7 @@ void cPlayManagerArgumentScript::Begin(cScriptCommandContext* context, int, floa
         cAIManager* manager = scene->mUnk700;
         int side = manager->mArguingSide;
         float heat = manager->mArgumentHeat;
-        int base = manager->mDisputedCall.mArgument2;
+        int base = manager->mDisputedCall.mBase;
         int ejected = 0;
         int dugoutReaction = 0;
         manager->FinishArgument(heat, &ejected, &dugoutReaction);
@@ -459,7 +459,7 @@ unsigned int cWait::GetTypeId()
 }
 
 // Whether the event is one that cWait looks 15 seconds ahead for: a hit, a hit batter, a runner who
-// is out, steals, scores or reaches a base, an error, or a catch with bit 0x10 of its payload set.
+// is out, steals, scores or reaches a base, an error, or a catch with a dive or a slide.
 bool cWait::IsKeyEvent(const TimelineEvent& event)
 {
     switch (event.mKind) {
@@ -473,7 +473,7 @@ bool cWait::IsKeyEvent(const TimelineEvent& event)
     case PLAYEREVENT_HIT_BY_PITCH:
         return true;
     case PLAYEREVENT_SUCCESSFUL_CATCH:
-        if (event.mPayload & 0x10)
+        if (event.mFlags & CATCH_DIVING_OR_SLIDING)
             return true;
         break;
     }
@@ -540,7 +540,7 @@ int cWait::Update(cScriptCommandContext* context, int, float, float, float time)
         return 0;
     }
 
-    TimelineEvent event = lbl_805EBA10;
+    TimelineEvent event = kNoEvent;
     const ScriptDispatchArguments& arguments = view->mPlayback->mArguments;
     int kind = lbl_8061BD88[mEvent];
     switch (kind) {

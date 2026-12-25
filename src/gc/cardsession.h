@@ -2,7 +2,7 @@
 #define GC_CARDSESSION_H
 
 #include "realmemcard/gc_interface.h"
-#include "unk/unk_8016FF40.h"
+#include "common/memorycard/cardrecordsession.h"
 
 // The GameCube's memory card. The card library runs each request and asks for the
 // player's answers; an update function reads its messages every frame until the request has ended.
@@ -16,7 +16,7 @@ public:
     virtual int GetRequestedBlocks(int blocks) { return blocks; }
     virtual bool SupportsCardSlot(int slot);
     virtual void SetFileName(cEncodedRecord& record);
-    virtual int CardExists(int slot);
+    virtual int CardExists(int unused);
     virtual void OpenCardScreen();
     virtual void AddFileSize(const unsigned short* name, int bytes, bool first);
     virtual void PollCallback();
@@ -39,9 +39,6 @@ private:
         int mFound; // Set when the search at the start has found it.
         int mBlocks;
     };
-
-    // The parts of a record in its file, by number.
-    enum Segment { SEGMENT_HEADER, SEGMENT_DATA, SEGMENT_ICON, SEGMENT_BANNER };
 
     // Which part of the file is being moved.
     enum TransferStep { TRANSFER_NONE, TRANSFER_HEADER, TRANSFER_DATA };

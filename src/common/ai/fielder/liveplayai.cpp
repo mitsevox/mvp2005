@@ -19,10 +19,10 @@
 #include "common/animation/movegoal.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/userpickupballgoal.h"
+#include "common/replay/timelinesamples.h"
 #include "gamelib/corelib/geometry.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
-#include "unk/unk_803249D4.h"
 
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
