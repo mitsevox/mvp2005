@@ -17,4 +17,7 @@ struct cFogSettings {
 // Sets the fog and keeps the settings.
 void SetFog(const cFogSettings* fog, int enable);
 
+// A line of the debug menu.
+extern bool gDrawFog;
+
 #endif

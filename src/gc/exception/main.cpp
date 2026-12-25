@@ -135,17 +135,13 @@ extern char* lbl_8061B9B4;
 extern int lbl_8061B9A4;
 extern int gRandomSeed;
 extern int lbl_8061B990;
-extern int lbl_8061FF3C;
 extern int gReturnsToStart;
 extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
-extern cLevelOfDetail* lbl_8068F1F8;
 extern cPad* lbl_8061B984;
 extern int lbl_8061B9B8;
 extern bool gReloadCurrentPlayOnRestart;
-extern int lbl_8061FE20;
 extern bool gOrbitCamera;
-extern const char* lbl_80620150;
 extern cGameLoop* lbl_80624270;
 
 // The processor's clock, which is as good as random by the time a player has pressed a button.
@@ -170,14 +166,14 @@ void CreateGameSystems()
     gGameLoop = new ((cMemHeap*)0) cGameLoop;
     lbl_8061E978 = new ((cMemHeap*)0) cAssetManager;
     lbl_8061E978->MountFontArchive();
-    lbl_8061FEDC->LoadReservedFont();
+    gRenderManager->LoadReservedFont();
     lbl_8068DA4C = new ((cMemHeap*)0) cCollisionResource;
     cFEMoviePlayer::Create();
     FrontendAudio::Create();
     cFEStateMachine::Create();
     cFEOptionRows::Get();
-    lbl_8062013C = new ((cMemHeap*)0) cPresentationTransition;
-    lbl_80620140 = new ((cMemHeap*)0) cPictureCopier;
+    gPresentationTransition = new ((cMemHeap*)0) cPresentationTransition;
+    gPictureCopier = new ((cMemHeap*)0) cPictureCopier;
     cGPUTimer::Create();
 }
 
@@ -187,7 +183,7 @@ void DestroyGameSystems()
     lbl_8061E978->UnmountFontArchive();
     lbl_8061E978->ReleaseJumbotronTexture();
     DELETE_AND_CLEAR(lbl_8061E978);
-    DELETE_AND_CLEAR(lbl_8068F1F8);
+    DELETE_AND_CLEAR(gGameLevelOfDetail);
     DELETE_AND_CLEAR(lbl_8068DA4C);
     delete gPlayerNames;
     gPlayerNames = 0;
@@ -197,8 +193,8 @@ void DestroyGameSystems()
     cFEOptionRows::Destroy();
     cGPUTimer::ShutDown();
     ReleaseResourceTagStore();
-    DELETE_AND_CLEAR(lbl_8062013C);
-    DELETE_AND_CLEAR(lbl_80620140);
+    DELETE_AND_CLEAR(gPresentationTransition);
+    DELETE_AND_CLEAR(gPictureCopier);
     cRenderManager::Destroy();
     cSeason::Destroy();
     cGameSettingsStore::Destroy();
@@ -266,8 +262,8 @@ void InitializeSystem(int argc, char** argv)
     SetMemoryTags(95, 50, 60, 70, 110);
 
     new ((cMemHeap*)0) cRenderManager;
-    lbl_8061FEDC->Init();
-    lbl_8062422C = lbl_8061FEDC;
+    gRenderManager->Init();
+    lbl_8062422C = gRenderManager;
     CreateDebugFont();
 
     const char* iniPath = "mvp.ini";
@@ -297,7 +293,7 @@ void InitializeSystem(int argc, char** argv)
     AssignController(0, 0);
     AssignController(1, 1);
     CheckBootProgressiveMode();
-    lbl_8061FEDC->ShowBootScreen();
+    gRenderManager->ShowBootScreen();
 
     ReportDebugMessage("About to instantiate singletons!\n");
     gDisplayStadiumMarkers = ini->GetInt("display_stadium_markers", 0);
@@ -309,9 +305,9 @@ void InitializeSystem(int argc, char** argv)
     gDisableJumbotronContent = true;
     AudioSystem::Get();
     DVDChangeDir("DATA");
-    lbl_8061FEDC->mLoadingBar = 2;
-    lbl_8061FEDC->SetLoadingBarArea(0.323f, 0.838f, 0.358f, 0.022f);
-    lbl_8061FEDC->DrawLoadingProgress(2, 0.02f);
+    gRenderManager->mLoadingBar = 2;
+    gRenderManager->SetLoadingBarArea(0.323f, 0.838f, 0.358f, 0.022f);
+    gRenderManager->DrawLoadingProgress(2, 0.02f);
     GameSounds::Create();
     fn_8014B514();
     RegisterCameras();
@@ -319,7 +315,7 @@ void InitializeSystem(int argc, char** argv)
     RegisterAnimationRecords();
     RegisterFrontEndStates();
     RegisterScriptCommands();
-    lbl_8068F1F8 = new ((cMemHeap*)0) cLevelOfDetail;
+    gGameLevelOfDetail = new ((cMemHeap*)0) cLevelOfDetail;
 
     ReportDebugMessage("About to setup ini file crap\n");
     AudioSystem::Get()->Enable();
@@ -381,11 +377,11 @@ void StartUp(int argc, char** argv)
     InitializeSystem(argc, argv);
     REAL_addexit(ShutDown);
     ReportDebugMessage("Debug text and line classes");
-    lbl_8068F1FC = new ((cMemHeap*)0) cDebugText;
-    lbl_8068F1F4 = new ((cMemHeap*)0) cDebugLines;
+    gDebugTextList = new ((cMemHeap*)0) cDebugText;
+    gDebugLines = new ((cMemHeap*)0) cDebugLines;
     ReportDebugMessage("...done.\n");
     cTunablesList::Get()->LoadDefaultTables();
-    lbl_8061FEDC->DrawLoadingProgress(2, 8.2f / 20.5f);
+    gRenderManager->DrawLoadingProgress(2, 8.2f / 20.5f);
     CreateGameSystems();
     lbl_80624270 = gGameLoop;
     lbl_80624278 = lbl_8061E978;
@@ -398,11 +394,11 @@ void StartUp(int argc, char** argv)
     audio->SetGroupVolume(2, volumes->GetVolume(2) / 255.0f, true);
     cMoviePlayer::Create();
     lbl_8061E978->LoadPreloadAssets();
-    lbl_8061FEDC->DrawLoadingProgress(2, 16.0f / 20.5f);
-    lbl_8061FEDC->DrawLoadingProgress(2, 18.2f / 20.5f);
+    gRenderManager->DrawLoadingProgress(2, 16.0f / 20.5f);
+    gRenderManager->DrawLoadingProgress(2, 18.2f / 20.5f);
     GetCollisionResource()->Load();
-    lbl_8061FEDC->GetDefaultView()->SetViewport(lbl_80620150);
-    lbl_8061FF64->Initialize();
+    gRenderManager->GetDefaultView()->SetViewport(gFullScreenViewportName);
+    gLevelOfDetail->Initialize();
     Unk80329908::Get()->Unk80329AA8();
     cOnDemandManager::Get();
     cFEPictureFader::Get();
@@ -411,9 +407,9 @@ void StartUp(int argc, char** argv)
     lbl_8061977C->LoadSource(1, 0);
     ReleasePurgeArchiveBuffer();
     cFEManager::Get();
-    lbl_8061FEDC->DrawLoadingProgress(2, 1.0f);
-    lbl_8061FEDC->RestoreScreenClear();
-    lbl_8061FEDC->mLoadingBar = 0;
+    gRenderManager->DrawLoadingProgress(2, 1.0f);
+    gRenderManager->RestoreScreenClear();
+    gRenderManager->mLoadingBar = 0;
     ReportDebugMessage("Entering game loop.\n");
 }
 
@@ -438,17 +434,17 @@ void RunFrontend()
         ReadHeadLooks();
 
     if (lbl_8061B9A4) {
-        while (lbl_8061FF3C + 240 > TIMER_getticks()) {
+        while (gBootScreenTime + 240 > TIMER_getticks()) {
         }
         cFEManager::Get()->Init(FE_GAMESTATE_TITLE);
         gGameLoop->Run();
         cFEManager::Get()->Purge();
         cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND_START);
     } else {
-        lbl_8061FEDC->mLoadingBar = 4;
-        lbl_8061FEDC->StartLoadingBar(4);
-        lbl_8061FEDC->SetLoadingBarArea(0.392f, 0.892f, 0.358f, 0.022f);
-        lbl_8061FEDC->DrawLoadingProgress(4, 0.1f);
+        gRenderManager->mLoadingBar = 4;
+        gRenderManager->StartLoadingBar(4);
+        gRenderManager->SetLoadingBarArea(0.392f, 0.892f, 0.358f, 0.022f);
+        gRenderManager->DrawLoadingProgress(4, 0.1f);
         cFEManager::Get()->Purge();
         cTunablesList::Get()->ClearOverrides();
         cTunablesList::Get()->LoadFallback();
@@ -456,12 +452,12 @@ void RunFrontend()
             cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND_START);
         else
             cFEManager::Get()->Init(FE_GAMESTATE_FRONTEND);
-        lbl_8061FEDC->mLoadingBar = 0;
+        gRenderManager->mLoadingBar = 0;
     }
 
     lbl_806192E0->mGames[0]->SetRandomSeed(0);
     UsePerAxisControllerDeadZone();
-    lbl_8061FEDC->RestoreScreenClear();
+    gRenderManager->RestoreScreenClear();
 }
 
 // Makes the scenes for the kind of game that was chosen, and the screens that are drawn over them.
@@ -590,7 +586,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
 // loaded.
 int StartGame()
 {
-    cRenderManager* renderManager = lbl_8061FEDC;
+    cRenderManager* renderManager = gRenderManager;
     lbl_8061B9A4 = 0;
     UseRadialControllerDeadZone();
     cFEManager::Get()->Purge();
@@ -627,7 +623,7 @@ int StartGame()
 // Puts the game away and gives its memory back to the menus.
 void EndGame()
 {
-    cRenderManager* renderManager = lbl_8061FEDC;
+    cRenderManager* renderManager = gRenderManager;
     if (cPresentationTransition::Get())
         cPresentationTransition::Get()->Stop();
     cFEManager::Get()->Purge();
@@ -636,7 +632,7 @@ void EndGame()
     lbl_8061E978->ReleaseJumbotronTexture();
     gGameLoop->UnloadGameAssets(lbl_806192E0->mGames[0]);
     renderManager->mDepthOfField.Release();
-    lbl_8061FE20 = 0;
+    gIsStadiumLightValid = 0;
     GetResourceMemoryPools()->SetPoolMode(0);
     EnterFrontendMode();
     gReloadCurrentPlayOnRestart = 0;
@@ -677,17 +673,17 @@ void ShutDown()
     if (lbl_8061B9B8)
         return;
     lbl_8061B9B8 = 1;
-    DELETE_AND_CLEAR(lbl_80620140);
-    lbl_80620140 = 0;
-    DELETE_AND_CLEAR(lbl_8062013C);
-    lbl_8062013C = 0;
+    DELETE_AND_CLEAR(gPictureCopier);
+    gPictureCopier = 0;
+    DELETE_AND_CLEAR(gPresentationTransition);
+    gPresentationTransition = 0;
     Unk80329908::Destroy();
     if (gGeomLib)
         gGeomLib->Shutdown();
     ResetThrowErrorSpline();
     DELETE_AND_CLEAR(lbl_8061B984);
-    DELETE_AND_CLEAR(lbl_8068F1F4);
-    DELETE_AND_CLEAR(lbl_8068F1FC);
+    DELETE_AND_CLEAR(gDebugLines);
+    DELETE_AND_CLEAR(gDebugTextList);
     cMoviePlayer::Destroy();
     DestroyGameSystems();
     cTunablesList::Get()->Shutdown();

@@ -4,14 +4,23 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/databasecolumns.h"
-
-// The kind of staff for each job.
-extern const int gStaffKinds[STAFF_POSITION_COUNT];
+#include "common/database/namelist.h"
+#include "common/deleteandclear.h"
+#include "gamelib/gamelib.h"
 
 // For RollSkill: the rating below which each group ends, and the chances of the five outcomes.
 enum { NUM_SKILL_GROUPS = 12, NUM_SKILL_OUTCOMES = 5 };
-extern const int gSkillGroups[NUM_SKILL_GROUPS];
-extern const float gSkillChances[NUM_SKILL_GROUPS][NUM_SKILL_OUTCOMES];
+
+// The kind of staff for each job.
+eStaffTable gStaffKinds[STAFF_POSITION_COUNT] = {
+    STAFF_TABLE_MANAGERS,         STAFF_TABLE_MANAGERS,         STAFF_TABLE_HITTING_COACHES,
+    STAFF_TABLE_HITTING_COACHES,  STAFF_TABLE_PITCHING_COACHES, STAFF_TABLE_PITCHING_COACHES,
+    STAFF_TABLE_SCOUTS,           STAFF_TABLE_SCOUTS,           STAFF_TABLE_SCOUTS,
+    STAFF_TABLE_TRAINERS,
+};
+
+// The names that made-up people get, while they are in memory.
+cNameList* gNameList = 0;
 
 // How many jobs there are for a kind of staff.
 int CountStaffPositions(int kind)
@@ -183,6 +192,27 @@ int GetStaffPositionText(int position)
     return 0;
 }
 
+// The chances of the five outcomes for each group, and the rating below which each group ends. The row for
+// ratings of 70 to 74 adds up to 1.15 and passes 1 with its fourth chance, so the fifth outcome never comes
+// up there.
+static const float gSkillChances[NUM_SKILL_GROUPS][NUM_SKILL_OUTCOMES] = {
+    { 0.2f, 0.25f, 0.1f, 0.25f, 0.2f },
+    { 0.15f, 0.25f, 0.2f, 0.25f, 0.15f },
+    { 0.1f, 0.25f, 0.3f, 0.25f, 0.1f },
+    { 0.1f, 0.2f, 0.4f, 0.2f, 0.1f },
+    { 0.05f, 0.2f, 0.5f, 0.2f, 0.05f },
+    { 0.05f, 0.15f, 0.6f, 0.15f, 0.05f },
+    { 0.05f, 0.1f, 0.7f, 0.25f, 0.05f },
+    { 0.025f, 0.1f, 0.75f, 0.1f, 0.025f },
+    { 0.025f, 0.075f, 0.8f, 0.075f, 0.025f },
+    { 0.0f, 0.075f, 0.85f, 0.075f, 0.0f },
+    { 0.0f, 0.05f, 0.9f, 0.05f, 0.0f },
+    { 0.0f, 0.025f, 0.95f, 0.025f, 0.0f },
+};
+static const int gSkillGroups[NUM_SKILL_GROUPS] = {
+    30, 40, 50, 60, 65, 70, 75, 80, 85, 90, 95, 100,
+};
+
 // Rolls how well somebody does a task. The better the rating, the better the chances.
 int RollSkill(int skill, float roll)
 {
@@ -202,6 +232,42 @@ int RollSkill(int skill, float roll)
             return i;
     }
     return NUM_SKILL_OUTCOMES - 1;
+}
+
+// Reads the names from the disc.
+void OpenNameList()
+{
+    if (!gNameList)
+        gNameList = new ((cMemHeap*)0x100) cNameList;
+    gNameList->Load("names.csv");
+}
+
+// Frees them again.
+void CloseNameList()
+{
+    DELETE_AND_CLEAR(gNameList);
+}
+
+// Whether the names are in memory.
+int IsNameListOpen()
+{
+    return gNameList != 0;
+}
+
+// Picks a first and a last name by two numbers of any size. The same numbers always give the same name.
+void PickName(char* firstName, int firstSize, int firstNumber, char* lastName, int lastSize, int lastNumber)
+{
+    if (IsNameListOpen() == 1)
+        gNameList->CopyName(firstName, firstSize, firstNumber % gNameList->GetCount(), lastName, lastSize,
+                            lastNumber % gNameList->GetCount());
+}
+
+// Turns a number from 0 to 127 into a rating from 36 to 99, for a manager who is made up.
+int ScaleStaffRating(int number)
+{
+    const float range = 64.0f;
+    float rating = number * (range / 128.0f);
+    return (int)(rating + (100.0f - range));
 }
 
 // Whether somebody is one of the standard staff, whom the staff generator makes up for a dynasty.
