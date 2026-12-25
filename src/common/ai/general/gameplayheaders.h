@@ -1,14 +1,16 @@
 #ifndef GAMEPLAYHEADERS_H
 #define GAMEPLAYHEADERS_H
 
-// The shared headers every gameplay file reads before its own.
-// In progress: the script and maths headers among them are still to be added.
+// What EA's gameplay files read before their own headers: the game, its scripts, the resource
+// models, the animation events and graph, the teams and the stadium.
 #include "common/main/tp.h"
+#include "common/script/scriptrequest.h"
+#include "common/script/scriptflow.h"
+#include "common/assetmanager/resource_model_banks.h"
 #include "common/animation/animationmarkers.h"
 #include "common/database/ingamedata/ingameteam.h"
+#include "common/render/stadiumrender.h"
 #include "gamelib/animlib/animgraph.h"
 #include "common/ai/general/emotionmixer.h"
-#include "common/ai/general/skilltunables.h"
-#include "common/ai/physics/ball.h"
 
 #endif

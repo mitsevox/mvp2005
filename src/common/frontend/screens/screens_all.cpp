@@ -103,6 +103,7 @@
 #include "common/frontend/screens/fefinancetrends.cpp"
 #include "common/frontend/screens/fefbankrupt.cpp"
 #include "common/frontend/screens/feplayoffs.cpp"
+#include "common/frontend/statpumpersubmenu.cpp"
 #include "common/frontend/screens/fetwoteamscreen.cpp"
 #include "common/frontend/screens/feplayergridscreen.cpp"
 #include "common/frontend/screens/fepanelstack.cpp"
@@ -124,6 +125,7 @@
 #include "common/frontend/screens/feeasportsextras.cpp"
 #include "common/frontend/screens/fetutorials.cpp"
 #include "common/frontend/screens/feaudiooptions.cpp"
+#include "common/frontend/screens/festart.cpp"
 #include "common/frontend/screens/fedemomovie.cpp"
 #include "common/frontend/screens/fejukebox.cpp"
 #include "common/frontend/screens/fepointssummary.cpp"
@@ -136,6 +138,7 @@
 #include "common/frontend/screens/feuserprofselect.cpp"
 #include "common/frontend/screens/feuserprofstats.cpp"
 #include "common/database/seasonpoints.cpp"
+#include "common/frontend/screens/fetitle.cpp"
 #include "common/frontend/screens/fecredits.cpp"
 #include "common/frontend/screens/fetestscreen.cpp"
 #include "common/frontend/screens/fecreateaplayer.cpp"
@@ -164,29 +167,7 @@
 #include "common/frontend/screens/fetuningoptions.cpp"
 #include "common/frontend/screens/febackimage.cpp"
 
-#include "gamelib/gamelib.h"
 #include "realcore/realmath/random.h"
-
-#include <string.h>
-
-// Releases the 16-bit storage and leaves the corresponding slot empty.
-void NativeWideBufferOwner::ReleaseBuffer()
-{
-    if (mBuffer) {
-        delete[] mBuffer;
-        mBuffer = 0;
-    }
-}
-
-// The count belongs to the allocation and is cleared when the buffer is released.
-void NativeWordBufferOwner::ReleaseWords()
-{
-    if (mWords) {
-        delete[] mWords;
-        mWords = 0;
-        mCount = 0;
-    }
-}
 
 // Draws an index below the caller's nonzero bound.
 unsigned int RangedRandInt(unsigned int upperBound)

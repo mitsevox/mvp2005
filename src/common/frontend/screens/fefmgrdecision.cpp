@@ -34,14 +34,14 @@ extern bool lbl_8061A48C;
 // Whether the letter beside the e-mail command is on: it flies in when it goes off.
 extern bool sIsEmailIconShown;
 
-// Starts with nothing looked up, and shows the season's current day.
+// The parts are found when the screen comes up. The screens after this one begin with today.
 cFEFMgrDecision::cFEFMgrDecision(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mNextStep = STEP_SIMULATE_DAY;
     mFranchiseGrid = 0;
     mPopup = 0;
     mSimulation = 0;
+    mNextStep = STEP_SIMULATE_DAY;
     mHasGame = 0;
     strcpy(mNextScreen, "");
     cFESettings::Get()->mData.SetDayToCurrent();

@@ -325,11 +325,14 @@ Of the 31 objects split, `.rodata` has 1 exact start (the section start) and `.b
 provisional windows are 0x30 bytes or less; the scorecard lists each one with its first strings. Two cuts other lanes made before (geomlib
 `.rodata`, pitcher `.bss`) come out of the tool unchanged.
 
+The two mode-code objects have their ranges since 2026-12-25. Their `.text` follows the SDK, but their
+`.rodata` and `.bss` sit before the libraries' data. dtk derives one link order from all sections and
+rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compiler.md) "Linker"). Two
+more edges are exact since then: the start of `screens_all` in both sections, where the last item of
+`debug_all` ends.
+
 Left in dtk's auto units:
 
-- **The two mode-code objects' data.** Their `.text` follows the SDK, but their `.rodata` and `.bss`
-  sit before the libraries' data. dtk derives one link order from all sections, so it rejects these
-  cuts as a cycle. The scorecard still lists them.
 - **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
   their own, so read order alone can't cut it. It needs its own method. The seven `gc` files have
   theirs since they link (2026-12-23): it stands in the order of their `.text`.

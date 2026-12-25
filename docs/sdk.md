@@ -129,8 +129,7 @@ points, `strtol`/`strtoul`, `qsort`, `exit`, `atof`/`atoi`, `isdigit`/`isspace`,
 `linked_names.tsv`. Then five with data, placed with `tools/research/datacheck.py` (all TRUSTED):
 the scanf core `__svfscanf`/`__sccl` (`vfscanf`), `_mbtowc_r` with its JIS tables, SN's `strtod`
 (Tcl's `strtod.c` with float tables, `strtod2`), `ungetc` and `tolower` (0x8043EFA4, linked
-among SN's system calls). As with libm, objdiff counts GCC's unnamed literal pools as unmatched
-data. Then SN's `vfprintf` (7 functions, 0x8040BAA0..0x8040D69C). datacheck placed its `.rodata`
+among SN's system calls). Then SN's `vfprintf` (7 functions, 0x8040BAA0..0x8040D69C). datacheck placed its `.rodata`
 from the two named tables only (at +0x40); the whole 0xD0-byte section equals the DOL at
 0x8060EDA8 and all 83 relocations into it resolve there, so the unit owns 0x8060EDA8..0x8060EE78.
 Then `vfiprintf` (the same file built with `INTEGER_ONLY`, 0x8040D69C..0x8040EAA0). MVP's SN libc
@@ -187,8 +186,8 @@ with gaps: `log`, `sqrt`, `cos`, `fabs`, `floor`, the float functions (`acosf`, 
 `sqrtf`, `atanf`, `cosf`, `fabsf`, `floorf`, `sinf`, `tanf`), the kernels and pi/2 reductions, and
 `scalbn`/`copysign` in both widths. Their literal pools (`.sdata`) and tables (`.sdata2`:
 `two_over_pi`, `npio2_hw`, `PIo2` and others) were placed with `tools/research/datacheck.py`, all
-TRUSTED. objdiff counts the `.sdata` literal pools as unmatched data because GCC gives them no
-symbols to pair; the bytes are proven by `main.dol: OK`.
+TRUSTED. GCC gives the `.sdata` literal pools no symbols; `tools/comparable_data.py` lets objdiff
+compare them all the same, and `main.dol: OK` proves the bytes.
 
 Five more have no re4 source and were written from the public fdlibm files in re4's form: `exp`
 (`e_exp`), `ceil` (`s_ceil`), `sin` (`s_sin`), `logf` (`ef_log`) and `ceilf` (`sf_ceil`). These are
