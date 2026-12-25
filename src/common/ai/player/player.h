@@ -1458,10 +1458,6 @@ public:
     cPlayer* mPlayer;       // 0xA0 the player they belong to
 };
 
-// Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
-// Read across the game code; declared here until its owner is known.
-extern int gFrameStep;
-
 // What a player looks at.
 enum eLookKind {
     LOOK_KIND_NONE,

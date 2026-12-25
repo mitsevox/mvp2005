@@ -1115,7 +1115,7 @@ private:
     EAGL::Model* mUnk1E0; // 0x01E0 cleared and never set
     ResourceLoaderHandle mFlagsLoader;
     EAGL::Model* mUnk1F0; // 0x01F0 cleared and never set
-    RenderModelBinding mFlags; // 0x01F4
+    FlagModelBinding mFlags; // 0x01F4
     ResourceLoaderHandle mCamAlignedLoader;
     EAGL::Model* mCamAlignedModel; // 0x0228
     ResourceLoaderHandle mRemovableLoader;
@@ -1300,6 +1300,7 @@ public:
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     cPackedAssetCache* GetPackedAssetCache() { return &mPackedAssetCache; }
     cJumbotronPicture* GetJumbotronPicture() { return mStadium.GetJumbotronPicture(); }
+    int IsJumbotronPictureShown() const { return mStadium.IsJumbotronPictureShown(); }
     cFilmGrain* GetFilmGrain() { return mStadium.GetFilmGrain(); }
     // The ballpark that is loaded.
     int GetLoadedStadium() const { return mStadium.GetStadium(); }
