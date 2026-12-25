@@ -148,6 +148,7 @@ void cFESeriesSummary::OnEnter() {
             sprintf(runs, "%d", database->GetGameRuns(game, TEAM_HOME, level));
             teams->Get("TEXT2", true)->AsText()->SetText(runs);
         }
+        // EA's slip: in a tournament no group was looked up, and this goes through a null pointer.
         teams->SetVisible(true);
     }
 }

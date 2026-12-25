@@ -837,7 +837,9 @@ bool cFELeaders::Unk258(cFEElement* element, int cell, int row, int column) {
     return false;
 }
 
-// Whether a game has been played that the statistics of an entry of the list can come from.
+// Whether a game has been played that the statistics of an entry of the list can come from. For the
+// International League any game of the level counts, one of the Pacific Coast League too; every
+// other league needs a game of one of its own teams.
 bool cFELeaders::HasGames(int listed) {
     cDatabaseTableManager* database = lbl_8061930C;
     if (mMode == MODE_FRANCHISE) {

@@ -40,7 +40,7 @@ cFEStandings::cFEStandings(const char* name, bool visible, bool enabled, int x, 
     mTeamList = 0;
     mCell = 0;
     mFranchiseGroup = 0;
-    mKind = 0;
+    mKind = KIND_SEASON;
     mStatSet = STATS_THIS_YEAR;
     mUnk154 = 0;
     mFirstColumn = 0;
@@ -196,8 +196,9 @@ bool cFEStandings::OnNextReleased(int pad) {
     return true;
 }
 
-// Lists the divisions that can be turned through, with the one of the user's team chosen. Spring
-// training has two groups for each of its two leagues, all other modes the divisions of a level.
+// Lists the divisions of a level that can be turned through, with the one of the user's team
+// chosen. Spring training has groups in their place, two in its first league and three in the
+// second.
 void cFEStandings::ListDivisions() {
     mTeamList->Clear();
     if (cSeason::Get()->IsSpringTraining() == 1) {
@@ -209,7 +210,7 @@ void cFEStandings::ListDivisions() {
         mTeamList->Add(16474, 1);
         unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
         unsigned int organization = lbl_8061930C->GetOrganization(team);
-        int league = lbl_8061930C->ReadPayloadValueByKey(20, organization);
+        int league = lbl_8061930C->ReadPayloadValueByKey(ORG_SPRING, organization);
         mTeamList->SelectValue(league);
         mCell->SetColumnCount(20, false);
     } else if (cFESettings::Get()->IsFranchise() == true) {
@@ -258,7 +259,10 @@ void cFEStandings::FindSpringStandings(cDivisionStandings* standings, int group)
     }
 }
 
-// Lists the teams of the division, group or half with their records.
+// Lists the teams of the division, group or half with their records, and once the day of the
+// majors' all-star game is over the race for the wild card beside them. Outside a franchise
+// (KIND_SEASON) the keys of the teams are never filled in, though the streak and the averages are
+// looked up by them.
 void cFEStandings::UpdateStandings() {
     cDatabaseTableManager* database = lbl_8061930C;
     int division = mTeamList->GetValue();
@@ -300,7 +304,7 @@ void cFEStandings::UpdateStandings() {
     cDivisionStandings springStandings(storage, 6);
     if (mKind != KIND_SPRING_TRAINING) {
         standings = &GetDivisionStandings(division, mIsFirstHalf);
-        GetWildCardStandings(division);
+        GetWildCardStandings(division); // nothing uses the answer
     } else {
         standings = &springStandings;
         FindSpringStandings(standings, mTeamList->GetIndex());
@@ -377,7 +381,7 @@ void cFEStandings::UpdateStandings() {
         title[0] = lbl_8061977C->GetText(3311);
         mCell->SetColumnTexts(1, title, FEELEMENT_TEXT, 0, 0);
         for (i = 0; i < count; i++) {
-            database->ReadLookupWideTextByKey(1, teams[i], names[i]);
+            database->ReadLookupWideTextByKey(TEAMTEXT_NAME, teams[i], names[i]);
             texts[i] = names[i];
         }
         mCell->SetColumnTexts(1, texts, FEELEMENT_TEXT, 1, count);
@@ -419,6 +423,7 @@ void cFEStandings::UpdateStandings() {
     for (i = 0; i < count; i++) {
         if (mKind != KIND_SPRING_TRAINING) {
             float behind = (*standings)[i].mGamesBehind;
+            // EA's slip: the dash for a team that is not behind is written over right away.
             if (behind <= 0.0f)
                 USTR_strcpyW(numbers[i], lbl_8061977C->GetText(15312));
             sprintf(numbers[i], "%.1f", behind);
@@ -598,7 +603,7 @@ void cFEStandings::UpdateStandings() {
             for (i = 0; i < raceCount; i++) {
                 unsigned short name[100];
                 char number[32];
-                database->ReadLookupWideTextByKey(1, (*race)[i].mTeam, name);
+                database->ReadLookupWideTextByKey(TEAMTEXT_NAME, (*race)[i].mTeam, name);
                 grid->SetCellText(i, 0, name, FEELEMENT_TEXT);
                 sprintf(number, "%.1f", (*race)[i].mGamesBehind);
                 grid->SetCellText(i, 1, number, FEELEMENT_TEXT);

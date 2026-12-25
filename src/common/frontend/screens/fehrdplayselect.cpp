@@ -179,6 +179,7 @@ void cFEHrdPlaySelect::OnConfirm()
     cFESettings::Get()->GetData()->mUnk53C = awayGrid->GetRow();
     if (awaySettings->mSceneType == kSceneTypeHomeRunShowdown) {
         homePitcher = FindPitcher(homeTeam, database, homePlayer, &players);
+        // EA's slip: this pitcher is chosen for the home club's batter, but throws to awayPlayer.
         awayPitcher = FindPitcher(awayTeam, database, homePlayer, &players);
     } else if (awaySettings->mSceneType == kSceneTypePitcherShowdown) {
         homePitcher = homePlayer;
