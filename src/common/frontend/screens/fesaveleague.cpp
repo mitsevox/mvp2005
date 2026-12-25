@@ -13,7 +13,7 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/feftopbar.h"
 
-extern int lbl_8061A48C;
+extern bool lbl_8061A48C;
 
 // Takes what is done, with which data and with which file from the settings.
 cFESaveLeague::cFESaveLeague(const char* name, bool visible, bool enabled, int x, int y, int width,

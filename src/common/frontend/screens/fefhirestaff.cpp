@@ -531,7 +531,7 @@ void cFEFHireStaff::GoToContract() {
     cFEScreenName name;
     if (mIsDraft) {
         cSeason::Get()->LeaveOffseason();
-        if (cFESettings::Get()->mData.mUnk580)
+        if (cFESettings::Get()->mData.mFantasyDraftMode)
             name = "PLAYER_DRAFT";
         else
             name = "DRAFTOVER";

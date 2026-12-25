@@ -80,7 +80,7 @@ extern cRandomGenerator gDatabaseRandom;
 float GetRandomFraction();
 
 // The debug menu's "Injure Players Frequently": every play that can hurt a player does.
-extern int gInjureOften;
+extern bool gInjureOften;
 
 // The schedules in the game's files, which are read from a buffer: one for the majors, Triple-A, Double-A,
 // Single-A and spring training. The last function sorts a schedule by day and time.
@@ -2372,8 +2372,8 @@ unsigned int DatabaseEmailReader::GetPlayer() const
 }
 
 extern cSpline gPlayerRatingSpline;
-extern int lbl_80622DC4;
-extern int lbl_80622DC8;
+extern bool lbl_80622DC4;
+extern bool lbl_80622DC8;
 
 // Text with its own storage.
 template <int N> struct DatabaseTextBuffer {
@@ -8898,7 +8898,7 @@ static int GetPitcherRole(int isStarter, int starts, unsigned int team, int game
 // How happy the fans of the user's club are, from 0 to 1.
 float gFanHappiness = 0.0f;
 // While this is on, the fans are as happy as gForcedFanHappiness says.
-int gIsFanHappinessForced = 0;
+bool gIsFanHappinessForced = false;
 float gForcedFanHappiness = 0.5f;
 
 // The most that each part can add to the happiness of a player, by his personality. One who has not
@@ -23419,9 +23419,9 @@ extern float lbl_806E031C;
 extern float lbl_806E0320;
 extern float lbl_806E0324;
 // Values that replace the attendance and the fans' interest while the game is tested.
-extern int lbl_80622DD4;
+extern bool lbl_80622DD4;
 extern float lbl_80622DD8[kNumSeatSections];
-extern int lbl_80622DEC;
+extern bool lbl_80622DEC;
 extern int lbl_80622DF0;
 
 int fn_805986F8(unsigned int team);

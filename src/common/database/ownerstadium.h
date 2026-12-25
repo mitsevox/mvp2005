@@ -129,8 +129,15 @@ private:
 };
 
 const int kNumSeatSections = 5;
+enum eSeatSection {
+    SEATS_LOWER_DECK,
+    SEATS_UPPER_DECK,
+    SEATS_FIELD,
+    SEATS_OUTFIELD,
+    SEATS_LUXURY_BOXES
+};
 
-// The seats of the five sections: lower deck, upper deck, field, outfield and luxury boxes.
+// The seats of the five sections.
 class cSeatSections : public cOwnerItems {
 public:
     cSeatSections(cOwnerLedger* ledger, float resaleRate, int name);

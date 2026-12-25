@@ -24,7 +24,7 @@
 #include <string.h>
 
 // Set in the build for the magazine disc.
-extern int gOdmTest;
+extern bool gOdmTest;
 
 // The names of the pictures of the stadiums.
 extern const char* lbl_8061A5AC[];

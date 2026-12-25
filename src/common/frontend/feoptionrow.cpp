@@ -645,13 +645,13 @@ void cFEUserProfileRow::ShowName() {
 
 // Shows the choice the front end keeps.
 void cFEOption4ERow::Load() {
-    SelectValue(cFESettings::Get()->mData.mUnk580);
+    SelectValue(cFESettings::Get()->mData.mFantasyDraftMode);
 }
 
 // Keeps the choice that shows.
 void cFEOption4ERow::Store() {
     cFEScreenData* data = &cFESettings::Get()->mData;
-    data->SetUnk580(GetValue());
+    data->SetFantasyDraftMode(GetValue());
 }
 
 // Has five entries, whatever the table says.
@@ -675,13 +675,13 @@ void cFEOption4ERow::OnChanged() {
 
 // Shows the choice the front end keeps.
 void cFEOption4FRow::Load() {
-    SelectValue(cFESettings::Get()->mData.mUnk588);
+    SelectValue(cFESettings::Get()->mData.mStaffDraftMode);
 }
 
 // Keeps the choice that shows.
 void cFEOption4FRow::Store() {
     cFEScreenData* data = &cFESettings::Get()->mData;
-    data->SetUnk588(GetValue());
+    data->SetStaffDraftMode(GetValue());
 }
 
 // Has two entries, off and on.
@@ -703,7 +703,7 @@ void cFEOption4FRow::OnChanged() {
 // Shows the choice the front end keeps for this one of the two.
 void cFEOption50Row::Load() {
     if (mSecond)
-        SelectValue(cFESettings::Get()->mData.mUnk58C);
+        SelectValue(cFESettings::Get()->mData.mStaffDraftOrder);
     else
         SelectValue(cFESettings::Get()->mData.mUnk584);
 }
@@ -712,7 +712,7 @@ void cFEOption50Row::Load() {
 void cFEOption50Row::Store() {
     if (mSecond) {
         cFEScreenData* data = &cFESettings::Get()->mData;
-        data->mUnk58C = GetValue();
+        data->mStaffDraftOrder = GetValue();
     } else {
         cFEScreenData* data = &cFESettings::Get()->mData;
         data->mUnk584 = GetValue();

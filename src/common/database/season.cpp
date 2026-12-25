@@ -30,11 +30,11 @@ static const int DYNASTY_STAFF_RATING = 70;
 
 // Settings of the programmers' menu that force a club's strength, the fans' interest and the rating
 // of a starting pitcher.
-extern int lbl_8061994C;
+extern bool lbl_8061994C;
 extern float lbl_80619950;
-extern int lbl_80619954;
+extern bool lbl_80619954;
 extern int lbl_80619958;
-extern int lbl_8061995C;
+extern bool lbl_8061995C;
 extern float lbl_80619960;
 
 // A strength of 100 is a club that wins every game.
@@ -483,7 +483,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
         && (flags & (START_DRAFT_LISTED | START_DRAFT_RANDOM | START_DRAFT_USERS_FIRST));
     int hasStaffDraft = staffDraftMode ? 1 : 0;
     if (hasStaffDraft == 1) {
-        int order = cFESettings::Get()->mData.mUnk58C;
+        int order = cFESettings::Get()->mData.mStaffDraftOrder;
         mOffseason->StartStaffDraft(order, staffDraftMode);
         database->RemoveAllStaff();
         if (order == DRAFT_ORDER_USERS_FIRST)
@@ -547,7 +547,7 @@ void cSeason::StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode)
         mState = SEASON_STOPPED;
     }
     if (staffDraftMode) {
-        int order = cFESettings::Get()->mData.mUnk58C;
+        int order = cFESettings::Get()->mData.mStaffDraftOrder;
         mOffseason->StartStaffDraft(order, staffDraftMode);
         if (order == DRAFT_ORDER_USERS_FIRST)
             mIsStaffDraftPending = 1;

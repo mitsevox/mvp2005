@@ -7,9 +7,17 @@
 
 class cFEText;
 
-// The line of news that runs across the franchise screens. In progress.
+// The line of news that runs across the franchise screens.
 class cFEFTicker : public cFEMenuScreen {
 public:
+    // What the line tells. The last two take turns.
+    enum eTopic {
+        TOPIC_TEST = -1, // only digits; nothing asks for it
+        TOPIC_NONE,
+        TOPIC_TRANSACTIONS = 2,
+        TOPIC_GAMES
+    };
+
     cFEFTicker(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
                int layer);
 

@@ -12,7 +12,7 @@
 #include <string.h>
 
 // Set in the build for the disc of a magazine.
-extern int gOdmTest;
+extern bool gOdmTest;
 
 // Offers the back and accept buttons. On the disc of a magazine the faces of players show too.
 void cFEGameModes::OnEnter() {

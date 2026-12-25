@@ -62,8 +62,8 @@ void cFESettings::Reset()
 {
     mStamp = 0;
     mStampFlags = 0;
-    mUnk674 = 0;
-    mUnk678 = -1;
+    mGoesToOffseason = false;
+    mTestMovie = -1;
     mTeamKey = GetDefaultAwayTeamKey();
     LookUpTeams();
 }

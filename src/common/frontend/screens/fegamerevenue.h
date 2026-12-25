@@ -7,8 +7,9 @@
 
 class cFEGridGroup;
 class cFENavBar;
+class cOwnerPrices;
 
-// What the owner earned with one game. In progress.
+// What the owner earned with one game.
 class cFEGameRevenue : public cFEMenuScreen {
 public:
     cFEGameRevenue(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -21,10 +22,18 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
 
-    // Lists the amounts of the given page.
-    void ShowPage(int page);
+    // Lists what the last home game brought in, with every item or only the sum of each kind.
+    void ShowPage(int showsItems);
+    // Lists what was sold of one kind from a row on, and its sum. Returns the sum.
+    float ShowSales(cFEGridGroup* grid, int* row, int account, int titleId, int totalId,
+                    int showsItems);
+    // The price list of a kind of revenue, or 0.
+    cOwnerPrices* GetPrices(int account);
 
 private:
+    // What the buttons of the navigation bar do.
+    enum eCommand { COMMAND_BACK, COMMAND_SHOW_ITEMS, COMMAND_SHOW_SUMS, COMMAND_DAILY_FINANCE };
+
     cFEGridGroup* mGrid;
     cFENavBar* mNavBar;
 };

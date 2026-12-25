@@ -2,6 +2,9 @@
 
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/namelist.h"
+#include "common/database/playerlists.h"
+#include "common/database/rosters.h"
 #include "common/database/season.h"
 #include "common/database/standings.h"
 #include "common/database/teamrecords.h"
@@ -149,6 +152,23 @@ void cFESimProgress::PlayRegularSeason() {
     mState = SIMSTATE_WAITING_FOR_LOADING_TO_END;
     Start(0, 1, 5, -1);
     FrontendAudio::Get()->Play(157);
+}
+
+// Puts the rosters of the other clubs of the majors in order with the free agents.
+void cFESimProgress::FixOtherRosters() {
+    cTeamList<130> teams;
+    cPlayerList<3250> freeAgents;
+    mTarget = SIM_TARGET_UNK9;
+    mState = SIMSTATE_WAITING_FOR_LOADING_TO_END;
+    Start(0, 1, 8, -1);
+    cFESettings::Get()->mData.ClearSeasonEndsShown();
+    ListTeams(&teams, TEAMS_MAJORS | TEAMS_IN_LEAGUES);
+    ListFreeAgents(&freeAgents, 0);
+    for (unsigned int i = 0; i < teams.GetCount(); ++i) {
+        unsigned int organization = lbl_8061930C->GetOrganization(teams[i]);
+        if (organization != lbl_8061930C->GetLabelRowWord(0))
+            FixRosters(organization, &freeAgents);
+    }
 }
 
 // Plays the rest of spring training.

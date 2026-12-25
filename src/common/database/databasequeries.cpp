@@ -44,7 +44,7 @@ extern const int gBattingTiredness[NUM_TIREDNESS_STEPS];
 extern const int gFieldingTiredness[NUM_TIREDNESS_STEPS];
 
 // Puts another number in the place of what every organization pays.
-extern int gUsesForcedPayroll;
+extern bool gUsesForcedPayroll;
 extern float gForcedPayroll;
 
 // The players that a profile can unlock, by the text IDs of their names.

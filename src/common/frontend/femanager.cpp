@@ -25,7 +25,7 @@
 #include "common/frontend/feutil.h"
 #include "gc/exception/gameloop.h"
 #include "common/audio/audio.h"
-#include "common/debug/debugmenu.h"
+#include "common/frontend/fedebugmenu.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
 #include "common/input/controllers.h"
@@ -58,15 +58,6 @@ inline eFESide& operator++(eFESide& side)
     side = side < FE_NUM_SIDES ? eFESide(side + 1) : side;
     return side;
 }
-
-// The programmers' menu of the front end. In progress.
-class cFEDebugMenu : public cMenuPages {
-public:
-    cFEDebugMenu(int);
-
-private:
-    char mPad2E0[0x3E48]; // The menu's own pages and what is on them.
-};
 
 // The menus have not come up yet.
 static int sFirstMenus = 1;

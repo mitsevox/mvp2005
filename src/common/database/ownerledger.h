@@ -133,6 +133,7 @@ public:
     int GetAverageAttendance();
 
     float GetBalance() { return mBalance; }
+    void SetBalance(float balance) { mBalance = balance; }
 
 private:
     YearlyAmount mYearlyExpenses[kNumOwnerExpenses][kNumLedgerItems]; // 0x00000

@@ -30,9 +30,22 @@
 #include <string.h>
 
 // Set when the menus are left to run by themselves: questions are answered without the user.
-extern int lbl_8061A48C;
+extern bool lbl_8061A48C;
 // Whether the letter beside the e-mail command is on: it flies in when it goes off.
 extern bool sIsEmailIconShown;
+
+// Starts with nothing looked up, and shows the season's current day.
+cFEFMgrDecision::cFEFMgrDecision(const char* name, bool visible, bool enabled, int x, int y,
+                                 int width, int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
+    mNextStep = STEP_SIMULATE_DAY;
+    mFranchiseGrid = 0;
+    mPopup = 0;
+    mSimulation = 0;
+    mHasGame = 0;
+    strcpy(mNextScreen, "");
+    cFESettings::Get()->mData.SetDayToCurrent();
+}
 
 // Settles whose turn it is when nobody has been chosen yet.
 void cFEFMgrDecision::Init() {
@@ -317,7 +330,7 @@ void cFEFMgrDecision::RunCommand() {
     }
     if (mFranchiseGrid->GetRow() == 0) {
         int nextStep = mNextStep;
-        if (cFESettings::Get()->mUnk674)
+        if (cFESettings::Get()->mGoesToOffseason)
             mNextStep = STEP_START_OFFSEASON;
         FrontendAudio::Get()->Play(157);
         SetUnk130(1);
@@ -669,7 +682,7 @@ void cFEFMgrDecision::StartPlayoffs() {
 void cFEFMgrDecision::ShowPlayerProgress() {
     SetNextScreen("PLAYERPROGRESS");
     SetUnk130(1);
-    mSimulation->Unk8049A7E4();
+    mSimulation->FixOtherRosters();
 }
 
 // Finds the popup that plays the days and the one that asks.

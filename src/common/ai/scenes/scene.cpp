@@ -1112,7 +1112,7 @@ void cTPScene::LoadActorTextures()
 
 extern int lbl_8061CA40; // the controllers are being recorded
 extern int lbl_8061CA44; // games until they are recorded again
-extern int lbl_806215D8; // a switch for the programmers: record the controllers
+extern bool gRecordsControllers; // a switch for the programmers: record the controllers
 
 // The first game records every controller, and the next three play theirs back from the recording.
 // Then a game records again, for the five after it.
@@ -1192,7 +1192,7 @@ static const cSceneRules sMode12Rules = {
 // The same scene serves one game after another. Everything in it goes back to the start.
 void cTPScene::ResetForNewScene()
 {
-    if (lbl_806215D8 == 1)
+    if (gRecordsControllers == 1)
         UpdatePadRecording();
     ClearLatchedControls();
     mBackend->mRandom.SetSeed(mBackend->mRandomSeed);

@@ -27,7 +27,7 @@
 #include <stdio.h>
 
 // Set when the menus are left to run by themselves: questions are answered without the user.
-extern int lbl_8061A48C;
+extern bool lbl_8061A48C;
 
 // Starts with nothing looked up or chosen.
 cFEFResults::cFEFResults(const char* name, bool visible, bool enabled, int x, int y, int width,

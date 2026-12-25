@@ -1,6 +1,12 @@
 #include "common/frontend/screens/feftermination.h"
 
+#include "common/database/databasetablemanager.h"
+#include "common/frontend/fecareer.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
 
 #include <string.h>
 
@@ -14,6 +20,22 @@ void cFEFTermination::Init() {
     cFEMenuScreen::Init();
 }
 
+// Shows the logo of the club that lets the manager go, and finds out whether another club offers a
+// job.
+void cFEFTermination::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddAccept();
+    mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    int team = cFESettings::FindTeam(lbl_8061930C->GetLabelRowWord(0));
+    Get("HOMELOGOS", true)->AsShapeList()->SetIndex(team);
+    int offer;
+    mHasOffer = GetJobOffer(&offer);
+    if (mHasOffer)
+        cFESettings::Get()->mData.mOfferedTeam = offer;
+}
+
 // Has nothing of its own to do each frame.
 void cFEFTermination::Update() {
     cFEMenuScreen::Update();
@@ -22,6 +44,17 @@ void cFEFTermination::Update() {
 // Has nothing of its own to put away.
 void cFEFTermination::OnExit() {
     cFEMenuScreen::OnExit();
+}
+
+// Goes on to the offer, or tells first that there is none.
+bool cFEFTermination::OnAccept(int pad) {
+    if (mHasOffer) {
+        cFEManager::Get()->GoToNextScreen(this);
+    } else {
+        mPopup->Set(this, OnPopupClosed, MayNotLeave, 14543, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
+        mPopup->Open();
+    }
+    return true;
 }
 
 // Nothing is left to do.
@@ -38,8 +71,8 @@ void cFEFTermination::OnPopupClosed(int choice, cFEMenuScreen* screen) {
     cFEManager::Get()->GoToNextScreen(screen);
 }
 
-// Always false.
-bool cFEFTermination::Unk804A334C(int choice, int screen) {
+// The message about the job has to be closed with its button.
+bool cFEFTermination::MayNotLeave() {
     return false;
 }
 

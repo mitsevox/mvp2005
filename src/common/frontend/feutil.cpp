@@ -2333,7 +2333,7 @@ static inline int GetSeasonStartFlags()
     int flags = cSeason::START_UNK2;
     if (cFESettings::Get()->mData.mUnk528 == 0)
         flags |= cSeason::START_NEW_LEGENDS;
-    if (cFESettings::Get()->mData.mUnk580 != 0) {
+    if (cFESettings::Get()->mData.mFantasyDraftMode != 0) {
         switch (cFESettings::Get()->mData.mUnk584) {
         case DRAFT_ORDER_LISTED:
             flags |= cSeason::START_DRAFT_LISTED;
@@ -2363,8 +2363,8 @@ void StartNewSeason()
     else if (cFESettings::Get()->IsOwner() == true)
         kind = SEASON_OWNER;
     int flags = GetSeasonStartFlags();
-    int fantasyDraftMode = cFESettings::Get()->mData.mUnk580;
-    int staffDraftMode = cFESettings::Get()->mData.mUnk588;
+    int fantasyDraftMode = cFESettings::Get()->mData.mFantasyDraftMode;
+    int staffDraftMode = cFESettings::Get()->mData.mStaffDraftMode;
     int numGames = cFESettings::Get()->mData.mUnk520;
     cSeason::Get()->Start(kind, flags, fantasyDraftMode, staffDraftMode, numGames);
     cSeason::RankTeams(TEAMS_MAJORS, 1);
@@ -2386,8 +2386,8 @@ void StartNewSeason()
 void StartSeasonDrafts()
 {
     int flags = GetSeasonStartFlags();
-    int fantasyDraftMode = cFESettings::Get()->mData.mUnk580;
-    int staffDraftMode = cFESettings::Get()->mData.mUnk588;
+    int fantasyDraftMode = cFESettings::Get()->mData.mFantasyDraftMode;
+    int staffDraftMode = cFESettings::Get()->mData.mStaffDraftMode;
     cSeason::Get()->StartDrafts(flags, fantasyDraftMode, staffDraftMode);
 }
 
