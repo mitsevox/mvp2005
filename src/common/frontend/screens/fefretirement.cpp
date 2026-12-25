@@ -13,7 +13,7 @@ void cFEFRetirement::Init() {
     mBatPitchStats = cFEManager::Get()->GetScreen("BATPITCHSTATS");
 }
 
-// Forgets where the screen was opened from.
+// Notes that the screen is gone, for the pages of the bar with the details.
 void cFEFRetirement::OnExit() {
     cFEMenuScreen::OnExit();
     cFESettings::Get()->mData.mIsRetirement = 0;

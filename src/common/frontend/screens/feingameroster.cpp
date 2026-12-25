@@ -692,9 +692,8 @@ void cFEIngameRoster::OnMessageRead(int choice, cFEMenuScreen* owner) {}
 
 // Takes the players out of the bar with the details.
 void cFEIngameRoster::CloseInfoBar() {
-    mInfoBar->ShowGamePlayers(GetSceneAt(0)->mBackend, cFEPlayerInfoBar::NO_SIDE, 0,
-                              cFEPlayerInfoBar::NO_SIDE, 0, true, 1, OnInfoBarClosed, 0, true,
-                              false, true, false, false);
+    mInfoBar->ShowGamePlayers(GetSceneAt(0)->mBackend, NO_TEAM_SIDE, 0, NO_TEAM_SIDE, 0, true,
+                              STATS_THIS_YEAR, OnInfoBarClosed, 0, true, false, true, false, false);
     OnInfoBarClosed();
 }
 
@@ -773,9 +772,9 @@ bool cFEIngameRoster::OnButton3(int pad) {
         case STEP_SWITCH: {
             int playerID = mLineupPlayers[mLineup->GetRow()];
             if (playerID) {
-                mInfoBar->ShowGamePlayers(backend, mSide, playerID, cFEPlayerInfoBar::NO_SIDE, 0,
-                                          true, 1, OnInfoBarClosed, 0, true, false, true, false,
-                                          false);
+                mInfoBar->ShowGamePlayers(backend, mSide, playerID, NO_TEAM_SIDE, 0, true,
+                                          STATS_THIS_YEAR, OnInfoBarClosed, 0, true, false, true,
+                                          false, false);
                 isOpen = true;
                 mBench->SetHighlighted(false);
                 mLineup->SetHighlighted(true);
@@ -786,9 +785,9 @@ bool cFEIngameRoster::OnButton3(int pad) {
         case STEP_IN: {
             int playerID = mBenchPlayers[mBench->GetRow()];
             if (playerID) {
-                mInfoBar->ShowGamePlayers(backend, cFEPlayerInfoBar::NO_SIDE, 0, mSide, playerID,
-                                          true, 1, OnInfoBarClosed, 0, true, false, true, false,
-                                          false);
+                mInfoBar->ShowGamePlayers(backend, NO_TEAM_SIDE, 0, mSide, playerID, true,
+                                          STATS_THIS_YEAR, OnInfoBarClosed, 0, true, false, true,
+                                          false, false);
                 isOpen = true;
                 mLineup->SetHighlighted(false);
                 mBench->SetHighlighted(true);
@@ -886,12 +885,12 @@ void cFEIngameRoster::Unk240() {
         if (!mLineup->mHighlighted && IsEnabled())
             mLineup->SetHighlighted(true);
         mBench->SetHighlighted(false);
-        if (mInfoBar && mInfoBar->IsVisible() && mInfoBar->GetSelectedSide() == 0 &&
-            mInfoBar->GetPlayer1()) {
+        if (mInfoBar && mInfoBar->IsVisible() &&
+            mInfoBar->GetSelectedSide() == cFEPlayerInfoBar::SIDE_LEFT && mInfoBar->GetPlayer1()) {
             if (mLineupPlayers[mLineup->GetRow()] != mInfoBar->GetPlayer1())
                 mInfoBar->ShowGamePlayers(backend, mSide, mLineupPlayers[mLineup->GetRow()],
-                                          cFEPlayerInfoBar::NO_SIDE, 0, true, 1, OnInfoBarClosed, 0,
-                                          true, false, true, false, false);
+                                          NO_TEAM_SIDE, 0, true, STATS_THIS_YEAR, OnInfoBarClosed,
+                                          0, true, false, true, false, false);
             if (!mLineupPlayers[mLineup->GetRow()])
                 mLineup->SetEnabled(true);
         }
@@ -900,12 +899,12 @@ void cFEIngameRoster::Unk240() {
         if (!mBench->mHighlighted && IsEnabled())
             mBench->SetHighlighted(true);
         mLineup->SetHighlighted(false);
-        if (mInfoBar && mInfoBar->IsVisible() && mInfoBar->GetSelectedSide() == 1 &&
-            mInfoBar->GetPlayer2()) {
+        if (mInfoBar && mInfoBar->IsVisible() &&
+            mInfoBar->GetSelectedSide() == cFEPlayerInfoBar::SIDE_RIGHT && mInfoBar->GetPlayer2()) {
             if (mBenchPlayers[mBench->GetRow()] != mInfoBar->GetPlayer2())
-                mInfoBar->ShowGamePlayers(backend, cFEPlayerInfoBar::NO_SIDE, 0, mSide,
-                                          mBenchPlayers[mBench->GetRow()], true, 1, OnInfoBarClosed,
-                                          0, true, false, true, false, false);
+                mInfoBar->ShowGamePlayers(backend, NO_TEAM_SIDE, 0, mSide,
+                                          mBenchPlayers[mBench->GetRow()], true, STATS_THIS_YEAR,
+                                          OnInfoBarClosed, 0, true, false, true, false, false);
             if (!mBenchPlayers[mBench->GetRow()])
                 mBench->SetEnabled(true);
         }
@@ -1261,9 +1260,9 @@ void cFEIngameRoster::PlaySound(int sound) {
         FrontendAudio::Get()->Play(sound);
 }
 
-// The title of the page that the bar with the details opens with, for each side of it. EA's
-// mistake: in a double switch the sides are crossed, so the batters get the pitchers' page and the
-// pitchers the batters'.
+// The title of the page that the bar with the details opens with, for each side of it.
+// EA's mistake: the bar has no pages with the titles 9281 and 3202, so for a pinch hitter, the
+// bullpen, a new pitcher and one side of a double switch it stays on the page it was on.
 int cFEIngameRoster::GetInfoPage(int side, int kind) {
     switch (kind) {
     case KIND_PINCH_HITTER:
@@ -1278,9 +1277,9 @@ int cFEIngameRoster::GetInfoPage(int side, int kind) {
     case KIND_FIELDER:
         return 14949;
     case KIND_DOUBLE_SWITCH_1:
-        return side == 1 ? 14949 : 3202;
+        return side == cFEPlayerInfoBar::SIDE_RIGHT ? 14949 : 3202;
     case KIND_DOUBLE_SWITCH_2:
-        return side == 1 ? 3202 : 14949;
+        return side == cFEPlayerInfoBar::SIDE_RIGHT ? 3202 : 14949;
     }
     return 14949;
 }
@@ -1288,8 +1287,9 @@ int cFEIngameRoster::GetInfoPage(int side, int kind) {
 // Turns the bar with the details to those pages.
 void cFEIngameRoster::SetInfoPages() {
     cFEPlayerInfoBar* infoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    infoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, GetInfoPage(0, mKind));
-    infoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, GetInfoPage(1, mKind));
+    infoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, GetInfoPage(cFEPlayerInfoBar::SIDE_LEFT, mKind));
+    infoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT,
+                     GetInfoPage(cFEPlayerInfoBar::SIDE_RIGHT, mKind));
 }
 
 // Games won and lost, the earned run average and the strikeouts.

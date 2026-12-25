@@ -17,14 +17,14 @@ cFEIngameBoxScore::cFEIngameBoxScore(const char* name, bool visible, bool enable
                                      int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mNavBar(0), mGameOver(0) {}
 
-// The pointer takes hold of the table: keeps where it is.
+// Before the buttons are handled: keeps where the table is.
 void cFEIngameBoxScore::Unk238() {
     cFEGridGroup* cells = Get("CELL", true)->AsGridGroup();
     mRow = cells->GetFirstVisibleRow();
     mColumn = cells->GetFirstVisibleColumn();
 }
 
-// The pointer lets go: moves the names along with the table.
+// After the buttons: moves the names along with the table.
 void cFEIngameBoxScore::Unk240() {
     cFEGridGroup* cells = Get("CELL", true)->AsGridGroup();
     int row = cells->GetFirstVisibleRow();

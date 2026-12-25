@@ -41,8 +41,8 @@ void cFETwoTeamScreen::Init()
         mHomeReady->SetVisible(false);
     }
     if (mPlayerInfoBar) {
-        mPlayerInfoBar->SetPanel(mAwayPanels.GetCurrent(), 0);
-        mPlayerInfoBar->SetPanel(mHomePanels.GetCurrent(), 1);
+        mPlayerInfoBar->SetPanel(mAwayPanels.GetCurrent(), cFEPlayerInfoBar::SIDE_LEFT);
+        mPlayerInfoBar->SetPanel(mHomePanels.GetCurrent(), cFEPlayerInfoBar::SIDE_RIGHT);
         mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true, false);
     }
     cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;

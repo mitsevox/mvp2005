@@ -84,6 +84,7 @@ void cFELineupPitching::OnEnter() {
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
     mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true,
                                 !mIsFranchise);
+    // The bar has no page with this title, so it stays where it is.
     mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, 3202);
     mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 3202);
     Get("DEFENSETITLE", true)->SetVisible(false);

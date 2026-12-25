@@ -24,7 +24,6 @@ public:
         SIDE_RIGHT,
         SIDE_NONE,
         NUM_SIDES = 2,
-        NO_SIDE = 5,
         PAD_ANY = -1,
         PAD_OWNER = -99 // the controller that the front end's settings name
     };
@@ -71,7 +70,7 @@ public:
                      CloseFunction onClose, int unused, bool showArrows, bool picksSide,
                      bool showHappiness, bool keepsStatSet);
     // Opens the bar with players of a running game, each with the club he plays for. Without a
-    // player the side is NO_SIDE.
+    // player the side is NO_TEAM_SIDE. set is a DatabaseStatSet.
     void ShowGamePlayers(cBackend* game, int side1, int player1, int side2, int player2,
                          bool takesButtons, int set, CloseFunction onClose, int unused,
                          bool showArrows, bool picksSide, bool unused2, bool keepsStatSet,
@@ -88,7 +87,7 @@ public:
 
     // The controller of the user whose player it shows.
     void SetController(int pad) { mController = pad; }
-    // Turns to the page with this title, for the pitchers and for the others. 0 is the left side.
+    // Turns to the page with this title, for the pitchers and for the others.
     void SetPage(int side, int title);
     // Writes the scout's report on a player into a side of the bar, or into a screen's own group.
     static void ShowScouting(cFEGroup* side, unsigned int player);

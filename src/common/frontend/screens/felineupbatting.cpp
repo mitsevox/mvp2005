@@ -73,6 +73,7 @@ void cFELineupBatting::OnEnter() {
     mCanChangeLineup = !isFixed;
     mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true,
                                 !mIsFranchise);
+    // The bar has no page with this title, so it stays where it is.
     mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, 9281);
     mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9281);
     Get("LINEUPGROUP", true)->SetVisible(true);

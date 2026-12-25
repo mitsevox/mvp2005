@@ -195,8 +195,9 @@ void cFEFDraftPlayer::OnEnter() {
     UpdateNavBar();
     bool isInOffseason = IsInOffseason();
     bool isRookieDraft = mMode == MODE_ROOKIE_DRAFT && mActiveGrid == mUnsignedGrid;
-    mPlayerInfoBar->ShowPlayers(0, 0, false, !isInOffseason, OnInfoChanged, isRookieDraft, true,
-                                true, false, !mIsFranchise);
+    mPlayerInfoBar->ShowPlayers(0, 0, false,
+                                isInOffseason ? STATS_LAST_YEAR : STATS_THIS_YEAR, OnInfoChanged,
+                                isRookieDraft, true, true, false, !mIsFranchise);
     mPositionSpin->SetEnabled(true);
     mUnsignedGrid->SetEnabled(true);
     mTeamGrid->SetEnabled(true);

@@ -988,8 +988,7 @@ void cFEPlayerInfoBar::ShowScouting(cFEGroup* side, unsigned int player) {
                 if (wordings[row][i])
                     count++;
             }
-            int most = Min(count, 2);
-            int left = ((seed >> 8) + year) % most + 1;
+            int left = ((seed >> 8) + year) % Min(count, 2) + 1;
             if (age <= 23)
                 left = 1;
             int pick = ((seed >> 23) + year) % count;
@@ -1304,8 +1303,8 @@ cFEGroup* cFEPlayerInfoBar::FindSide(int pad, int* side) {
     return 0;
 }
 
-// With panels, shows the player before the one on the user's side. Otherwise the arrow lights up
-// and the screen picks the player.
+// With panels, shows the player before the one on the user's side. Otherwise the arrow lights up,
+// the one on the right when no side is selected, and the screen picks the player.
 bool cFEPlayerInfoBar::OnUp(int pad) {
     if (HasPanels()) {
         int side;
@@ -1834,6 +1833,8 @@ bool cFEPlayerInfoBar::Unk258(cFEElement* element, int cell, int row, int column
 }
 
 // Turns both lists of a side to a title. A list without it stays where it is.
+// EA's mistake: some screens ask for 3202, 9039, 9043 or 9281. No page has those titles, so the
+// bar stays on the page it was on.
 void cFEPlayerInfoBar::SetPage(int side, int title) {
     cFEGroup* group = side == SIDE_LEFT ? Get("LEFTPLAYER", true)->AsGroup()
                                         : Get("RIGHTPLAYER", true)->AsGroup();

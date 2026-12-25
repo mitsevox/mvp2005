@@ -50,6 +50,7 @@ void cFELineupPinchHitter::OnEnter() {
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
     mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true, false);
+    // The bar has no page with this title, so it stays where it is.
     mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, 9281);
     mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9281);
     mPlayerToReplace = cFESettings::Get()->mData.mUnk620;

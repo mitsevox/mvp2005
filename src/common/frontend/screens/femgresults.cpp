@@ -35,8 +35,8 @@ void cFEMGResults::OnEnter() {
     char text[128];
     mList = database->GetLabelRowWord(0);
     mEntry = database->CountPayloadEntries(mList) - 1;
-    infoBar->ShowPlayers(0, database->GetPayloadEntryFirstWord(mList, mEntry), false, 1, 0, 0,
-                         false, false, true, false);
+    infoBar->ShowPlayers(0, database->GetPayloadEntryFirstWord(mList, mEntry), false,
+                         STATS_THIS_YEAR, 0, 0, false, false, true, false);
     sprintf(text, "%d", database->GetPayloadEntryThirdWord(mList, mEntry));
     Get("SCOREVALUE", true)->AsText()->SetText(text);
     int miniGame = database->GetPayloadEntrySecondWord(mList, mEntry);

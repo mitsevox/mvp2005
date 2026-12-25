@@ -19,7 +19,7 @@ cFEMinigames::cFEMinigames(const char* name, bool visible, bool enabled, int x, 
 cFEMinigames::~cFEMinigames() {}
 
 // Shows the menu that fits. In a franchise each line says how often its game was played this
-// season, and the fifth time takes the game off the menu.
+// season, and after the fifth time it can't be picked any more.
 void cFEMinigames::OnEnter() {
     cFEMenuScreen::OnEnter();
     if (cFESettings::Get()->IsFranchise()) {

@@ -401,6 +401,7 @@ void cFEFPlayerContract::ShowDemands() {
     mTermList->SetNumber(years);
     mLevelList->SetIndex(level);
     mStatusList->SetIndex(GetRoleStatus(role, isPitcher));
+    // The bar has no page with this title, so it stays where it is.
     mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9039);
 }
 
