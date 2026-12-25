@@ -54,7 +54,7 @@ void cFEScreenData::SetToDefaults()
     mUnk4E8 = 0;
     mUnk4EC = 0;
     mUnk4F0 = 0;
-    mUnk4F4 = 0;
+    mEditedPlayer = 0;
     mUnk4F8 = -1;
     mUnk4FC = 0;
     mUnk500 = 0;

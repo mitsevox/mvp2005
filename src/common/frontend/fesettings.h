@@ -121,6 +121,7 @@ public:
     }
 
     // Values one screen leaves for the next.
+    void SetUnk070(int value) { mUnk070 = value; }
     void SetUnk580(int value) { mUnk580 = value; }
     void SetUnk588(int value) { mUnk588 = value; }
     void SetUnk614(int value, int pad)
@@ -186,7 +187,7 @@ public:
     int mUnk4E8;
     int mUnk4EC;
     int mUnk4F0;
-    int mUnk4F4;
+    int mEditedPlayer;            // 0x4F4 the player that CREATEAPLAYER changes
     int mUnk4F8;
     int mUnk4FC;
     int mUnk500;

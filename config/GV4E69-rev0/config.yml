@@ -373,6 +373,9 @@ block_relocations:
 # a use of the variable that stands first (a static of rcmp_vp6_codec.cpp).
 - source: .init:0x80003150
   end: .init:0x80003158
+# It clears .bss from its start in the same way, 0x80686860, where a static of unk_800034A0.cpp stands.
+- source: .init:0x80003134
+  end: .init:0x8000313C
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as
 # the address of logf's first constant (ef_log .sdata2, 0x806F0000). It is not a pointer.
 - source: .data:0x80646230
