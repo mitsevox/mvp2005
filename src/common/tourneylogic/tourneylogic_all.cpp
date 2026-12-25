@@ -12049,8 +12049,10 @@ static int sFilledPositions[NUM_FILLED_POSITIONS] = {
 };
 
 // Moves the players that are missing from the free agents to the list. For each position it takes the first healthy
-// ones who play it, by their first position and then by their second. Then it takes any hitters and any pitchers, as
-// many as are still missing or as it takes to fill the 25 places.
+// ones whose first position it is. EA's mistake: the pass for the second positions goes on where the first one stopped,
+// at the end of the free agents, so it takes nobody. Then it takes any hitters and any pitchers, hurt or not, as many
+// as are still missing. To the hitters it adds the number that the list was short of 25 at the start, or of fewer when
+// some places stay open.
 static void AddFreeAgents(cDatabaseTableManager* manager, cPickList<int>* players, int* missing,
                           cPickList<int>* freeAgents, int openPlaces)
 {
@@ -12306,8 +12308,8 @@ static void PickPlayers(cDatabaseTableManager* manager, cPickList<int>* players,
             }
         }
     }
-    // Then everybody gets a job at his first position, or else at his second, while one is open. Only a reliever gets
-    // it when he is hurt.
+    // Then everybody gets a job at his first position, or else at his second, while one is open. A second position of
+    // designated hitter comes before the first. Only relievers and the designated hitter get a job when they are hurt.
     for (i = 0; i < count; ++i) {
         unsigned int player = (*players)[i];
         if (!player)
@@ -12603,7 +12605,7 @@ static void RestoreRotation(cDatabaseTableManager* manager, unsigned int team, c
     }
     for (i = 0; i < NUM_ROTATION_PLACES; ++i)
         manager->SetStarter(team, rotation[i], i);
-    if ((unsigned int)next < NUM_ROTATION_PLACES)
+    if (next >= 0 && next < NUM_ROTATION_PLACES)
         manager->SetNextStarter(team, rotation[next]);
 }
 
@@ -13258,9 +13260,10 @@ void ReleaseExpiredPlayers(unsigned int organization)
 static int MakeTeam(cDatabaseTableManager* manager, unsigned int team, cPickList<int>* players);
 
 // Divides the players of an organization among its clubs, position by position. A club keeps as many players of each
-// position as it had. Those of the major league club are drawn from all the levels, and the lower levels have less of
-// a chance each week; the others go down in order. Tired pitchers are only in the draw when there are not enough
-// rested ones, and the injured stay where they were.
+// position as it had. Those of the major league club are drawn from all the levels, by odds that shift from the lower
+// levels to the upper ones over the weeks; the others go down in order. The injured stay where they were. Tired
+// pitchers stay out of the draw, but those with the most stamina get back into it while the count of the rested ones
+// is too low. That count only has the levels with odds above 0, and every tired pitcher of any level takes one off.
 int DividePlayers(unsigned int organization, int week, int withFreeAgents)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -13401,12 +13404,11 @@ int DividePlayers(unsigned int organization, int week, int withFreeAgents)
     return 1;
 }
 
-// The most players that MakeTeam has room for on the bench and in the bullpen.
+// The most players that MakeTeam has room for on the bench and in the bullpen. It does not check for more.
 enum { MAX_RESERVES = 12, MAX_RELIEVERS = 12 };
 
 // Makes a team of the players in a list and takes them out of it. The player with the lowest overall at a position
-// gets it, and the starters with the lowest overalls are the rotation, so that the others get their turn from the
-// bench.
+// gets it, and the starters with the lowest overalls are the rotation. The others are the bench and the bullpen.
 static int MakeTeam(cDatabaseTableManager* manager, unsigned int team, cPickList<int>* players)
 {
     unsigned int fielders[NUM_PICKED_FIELDERS];
@@ -13547,9 +13549,9 @@ inline float Pow(float base, float exponent)
     return Exp(Log(base) * exponent);
 }
 
-// Lists those who can take a place in the lineup of a team: the players on its own bench, or everybody in the
-// organization's clubs from its level on down. When there is nobody there, it is the free agent of the position with
-// the lowest overall. EA's mistake: for Single-A the Double-A club is read a second time.
+// Lists those who can take a place in the lineup of a team: the players on its own bench, or everybody in the clubs of
+// the organization below it. When there is nobody there, it is the free agent of the position with the lowest overall.
+// EA's mistake: for Single-A the Double-A club is read a second time, so that a Double-A club gets its own players.
 static void ListSubstitutes(unsigned int team, cPickList<int>* players, int source, unsigned int lineup, int position)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -13579,6 +13581,7 @@ static void ListSubstitutes(unsigned int team, cPickList<int>* players, int sour
             cPlayerList<3250> freeAgents;
             ListFreeAgents(&freeAgents, 0);
             RemoveInjuredPlayers(&freeAgents, 0);
+            // The count is that of all the free agents, so this only happens when there are none.
             if (!CountPlayersOfPosition(&freeAgents, position)) {
                 if (position)
                     RemovePitchers(&freeAgents);
@@ -13623,8 +13626,8 @@ static void ListSubstitutePitchers(unsigned int team, cPickList<int>* players, i
 }
 
 // Finds somebody for an open position in a lineup, on the bench or else in the clubs below. When he comes from
-// another club and the team is full, the player with the lowest overall on the bench goes there for him; a free
-// agent is signed for what he asks.
+// another club and the team is full, the player with the lowest overall on the bench goes there for him. A free agent
+// is signed for what he asks, and then that player is released.
 static void FillLineupPlace(unsigned int team, int position, unsigned int lineup)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
@@ -13697,9 +13700,8 @@ static unsigned int BringPitcher(unsigned int team, int isStarter)
             continue;
         SortByOverall(&players, 1);
         for (unsigned int i = 0; i < players.GetCount(); ++i) {
-            bool isStarting = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, players[i])
-                == POSITION_PITCHER;
-            if (isStarter == isStarting) {
+            int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, players[i]);
+            if (isStarter == (position == POSITION_PITCHER)) {
                 pitcher = players[i];
                 break;
             }
@@ -13724,8 +13726,9 @@ static unsigned int BringPitcher(unsigned int team, int isStarter)
     return pitcher;
 }
 
-// Fills every open place in the lineups, the rotation and the bullpen, with as few changes as possible. A team
-// without starters, or one that still lacks a fielder, is made again with its organization's rosters.
+// Fills every open place in the lineups, the rotation and the bullpen, and the designated hitter also in the two
+// lineups that don't need one. A team without starters, or one that still lacks a fielder, is made again with its
+// organization's rosters.
 void FixLineups(unsigned int team)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
