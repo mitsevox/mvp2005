@@ -55,6 +55,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/leagues.h"
 #include "common/database/staff.h"
+#include "common/database/zoneratings.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -2491,8 +2492,6 @@ struct cManagerRating {
     int mMoney;
 };
 extern const cManagerRating kManagerRatings[MAX_MANAGER_RATING + 1];
-// What counts for the happiness of the fans: winning, the ballpark and the stars.
-extern float gHappinessModifiers[3];
 
 // The player whom ChoosePlayer likes best so far.
 struct cDraftChoice {
@@ -20482,7 +20481,6 @@ void DeleteGoals(cPointsGoal* const* goals)
         delete goals[i];
 }
 
-// Builds one of each kind.
 // What an email's button opens, by action.
 const char* kEmailActionNames[] = {
     "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
@@ -20510,6 +20508,7 @@ int gTestChampionMail = 0;
 // The debug menu's "Increase Spam": the fan mail sends a letter every day.
 int gIncreaseSpam = 0;
 
+// Builds one of each kind.
 DatabaseEmailInbox::DatabaseEmailInbox()
 {
 }
@@ -23533,20 +23532,6 @@ extern const int lbl_80601C90[kNumSouvenirs];
 extern const PriceEffect lbl_80601CC8[8][2];
 // Which part of the seats a ticket price fills, by section and by how many steps it is above the lowest.
 extern const PriceEffect lbl_80601D88[kNumSeatSections][21];
-// Which part of the fans buys each good at its usual price.
-extern float lbl_806E0328[kNumConcessions];
-extern float lbl_806E035C[kNumSouvenirs];
-// How much stands, staff, stores and the stadium count in the rating of the ballpark.
-extern float lbl_806E03A0[4];
-// What a larger or a smaller payroll brings, as a part of the change.
-extern float lbl_806EF9B8;
-extern float lbl_806EF9BC;
-// How many fans come, by the club's record from bad to good,
-extern float lbl_806E02D8[9];
-// by how much the fans care,
-extern float lbl_806E02FC[6];
-// and by the strength of the visitors.
-extern float lbl_806E0314[5];
 
 int fn_805986F8(unsigned int team);
 float fn_80598764();
@@ -23924,8 +23909,8 @@ cStadiumUpgradeBase::cStadiumUpgradeBase(cOwnerLedger* ledger, int account, floa
 {
 }
 
-// The most levels that an upgrade can have.
-const int& kMaxLevels = 6;
+// The same limit, as AddLevel reads it.
+const int& kMaxLevels = kMaxUpgradeLevels;
 
 // Adds a level that the owner can buy once.
 void cStadiumUpgradeBase::AddLevel(int name, int description, float price, float yearlyCost, int limit)
@@ -24500,9 +24485,9 @@ void cOwnerFinances::UpdatePayrollRevenue(int isNewSeason)
             mPayroll = payroll;
         } else if (change > 4000000.0f || change < -4000000.0f) {
             if (change > 0.0f)
-                revenue = change * lbl_806EF9B8;
+                revenue = change * lbl_806EF9B8[0];
             else
-                revenue = change * lbl_806EF9BC;
+                revenue = change * lbl_806EF9B8[1];
             if (!mWasWarned && cSeason::Get()->GetCurrentDay() != calendar->GetFirstDay()) {
                 inbox->SendOwnerNews(10);
                 mWasWarned = 1;

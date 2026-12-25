@@ -197,13 +197,13 @@ GeomIntersection* NoTest(Geom* a, Geom* b, GeomIntersectionList* results) {
     return 0;
 }
 
-// GeomTests::sUnused's default, the same as NoTest.
+// GeomLib::sUnusedTests's default, the same as NoTest.
 GeomIntersection* UnusedTest(Geom* a, Geom* b, GeomIntersectionList* results) {
     return 0;
 }
 
-GeomTest GeomTests::sIntersection[12][12];
-GeomTest GeomTests::sUnused[12][12];
+GeomTest GeomLib::sTests[12][12];
+GeomTest GeomLib::sUnusedTests[12][12];
 
 // Set when InitIntersectionTests has run.
 int gIntersectionTestsReady = 0;
@@ -215,8 +215,8 @@ const char* gGeomDefaultName = "unnamed";
 void InitIntersectionTests() {
     for (int i = 0; i < 12; i++) {
         for (int j = 0; j < 12; j++) {
-            GeomTests::sIntersection[i][j] = NoTest;
-            GeomTests::sUnused[i][j] = UnusedTest;
+            GeomLib::sTests[i][j] = NoTest;
+            GeomLib::sUnusedTests[i][j] = UnusedTest;
         }
     }
     gIntersectionTestsReady = 1;
@@ -225,5 +225,5 @@ void InitIntersectionTests() {
 
 // Makes test the test for a shape of typeA against a shape of typeB.
 void RegisterTest(int typeA, int typeB, GeomTest test) {
-    GeomTests::sIntersection[typeA][typeB] = test;
+    GeomLib::sTests[typeA][typeB] = test;
 }
