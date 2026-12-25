@@ -3016,7 +3016,7 @@ void ListDraftOrder(cPickList<int>* teams)
 void ListChampion(cPickList<int>* teams, int level)
 {
     teams->Clear();
-    if (cSeason::Get()->GetPlayoffRound() == 10) {
+    if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_OVER) {
         int game = lbl_8061930C->CountGames(level) - 1;
         while (game >= 0
                && lbl_8061930C->GetGameTeam(game, TEAM_HOME, level)
@@ -4136,7 +4136,7 @@ void cSeasonAwards::GiveSeasonAwards()
 // Writes a division series into the list of honors when the user's club has just won it.
 void cSeasonAwards::GiveDivisionTitle()
 {
-    if (cSeason::Get()->GetPlayoffRound() == 1) {
+    if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_DIVISION_SERIES) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
@@ -4148,7 +4148,7 @@ void cSeasonAwards::GiveDivisionTitle()
 // Writes a league championship into the list of honors when the user's club has just won it.
 void cSeasonAwards::GiveLeagueTitle()
 {
-    if (cSeason::Get()->GetPlayoffRound() == 2) {
+    if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_LEAGUE_SERIES) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
@@ -4161,7 +4161,7 @@ void cSeasonAwards::GiveLeagueTitle()
 // has just won it.
 void cSeasonAwards::GiveWorldTitle()
 {
-    if (cSeason::Get()->GetPlayoffRound() == 10) {
+    if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_OVER) {
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
@@ -8433,22 +8433,22 @@ float cTeamGoals::Measure(int slot, int goal)
         return wins;
     }
     case TEAM_GOAL_WORLD_SERIES:
-        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() == 10
+        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_OVER
             && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 10)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_CHAMPIONSHIP_SERIES:
-        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 1
+        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() >= PLAYOFF_STAGE_LEAGUE_SERIES
             && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 6)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_DIVISION_SERIES:
-        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 0
+        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() >= PLAYOFF_STAGE_DIVISION_SERIES
             && int(mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1)) > 2)
             return 1.0f;
         return 0.0f;
     case TEAM_GOAL_PLAYOFFS:
-        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() > 0
+        if (cSeason::Get()->IsPlayoffs() && cSeason::Get()->GetPlayoffRound() >= PLAYOFF_STAGE_DIVISION_SERIES
             && mManager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1) > 0.0f)
             return 1.0f;
         return 0.0f;
@@ -17576,7 +17576,7 @@ void cSimulatorRunners::RunPlay(int offense, int defense)
     } else if (offense == kOffenseStealHome) {
         if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX)
             StealBase(BASE_THIRD, kStealByChance);
-    } else if (offense == kOffenseStealAll) {
+    } else if (offense == kOffenseDoubleSteal) {
         int outcome = kStealCaught;
         if (mState->GetBaseRunner(BASE_THIRD)->mRosterIndex != NO_ROSTER_INDEX) {
             StealBase(BASE_THIRD, outcome);

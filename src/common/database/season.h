@@ -592,7 +592,7 @@ public:
     void SetUpUserGame(int level, int isSimulated, int hasFanInterest);
     void ShowSimulatedGame();
     int SimulatePlay();
-    int SimulateTo(int inning, int unk1, int unk2);
+    int SimulateAtBat(int offensePlay, int defensePlay, int userSide);
     cBackend* ChooseFavorite();
     void SimulateRest();
     void FinishGame();

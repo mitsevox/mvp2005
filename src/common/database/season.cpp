@@ -61,7 +61,7 @@ void fn_80570138(cGameSimulator* simulator);
 void fn_80570170(cGameSimulator* simulator);
 void fn_805701AC(cGameSimulator* simulator);
 int fn_805701E4(cGameSimulator* simulator);
-void fn_805702CC(cGameSimulator* simulator, int inning, int unk1, int unk2);
+void fn_805702CC(cGameSimulator* simulator, int offensePlay, int defensePlay, int userSide);
 
 int fn_805421B8(cAudioNames* names, const char* name);
 
@@ -408,7 +408,7 @@ int cSeason::ArePlayoffsOver()
 {
     if (mStop == SEASON_STOP_END_OF_PLAYOFFS)
         return 1;
-    if (IsPlayoffs() && GetPlayoffRound() == 10)
+    if (IsPlayoffs() && GetPlayoffRound() == PLAYOFF_STAGE_OVER)
         return 1;
     return 0;
 }
@@ -1179,11 +1179,12 @@ int cSeason::SimulatePlay()
     return fn_805701E4(mData.mSimulator);
 }
 
-// Simulates the game up to an inning. Whether that ended it.
-int cSeason::SimulateTo(int inning, int unk1, int unk2)
+// Simulates one plate appearance with the orders of the user, whose club is on a side. Whether that ended the
+// game.
+int cSeason::SimulateAtBat(int offensePlay, int defensePlay, int userSide)
 {
     cGameSimulator* simulator = mData.mSimulator;
-    fn_805702CC(simulator, inning, unk1, unk2);
+    fn_805702CC(simulator, offensePlay, defensePlay, userSide);
     return simulator->mBackend->IsGameOver();
 }
 
@@ -1645,7 +1646,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
             mMovedGame.mHome = database->GetGameTeam(seasonGame, TEAM_HOME, level);
             mMovedGame.mAway = database->GetGameTeam(seasonGame, TEAM_AWAY, level);
             int newGame = data.mSchedule->MoveGame(level, seasonGame);
-            if (newGame != -1) {
+            if (newGame != kNoGame) {
                 mState = SEASON_STOPPED;
                 mStop = SEASON_STOP_RAINOUT;
                 mMovedGame.mGame = seasonGame;

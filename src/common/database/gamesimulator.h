@@ -194,7 +194,7 @@ enum eOffensePlay {
     kOffenseStealSecond = 5,
     kOffenseStealThird,
     kOffenseStealHome,
-    kOffenseStealAll
+    kOffenseDoubleSteal
 };
 
 enum eDefensePlay {
