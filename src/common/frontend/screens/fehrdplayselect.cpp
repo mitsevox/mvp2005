@@ -3,6 +3,9 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/playerlists.h"
+#include "common/database/playersort.h"
+#include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/fenavbar.h"
@@ -13,6 +16,10 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fecontrollerselect.h"
+#include "common/frontend/screens/festadium.h"
+
+#include <stdlib.h>
+#include <string.h>
 
 // Gives each side its four panels.
 cFEHrdPlaySelect::cFEHrdPlaySelect(const char* name, bool visible, bool enabled, int x, int y,
@@ -132,6 +139,150 @@ void cFEHrdPlaySelect::Update()
     ShowProfile(TEAM_AWAY, 0);
 }
 
+// Hands both clubs with their players to the minigame, and goes on to it.
+void cFEHrdPlaySelect::OnConfirm()
+{
+    cBackend* awayGame = lbl_806192E0->mGames[0];
+    cBackend* homeGame = lbl_806192E0->mGames[1];
+    cGameSettings* awaySettings = awayGame->mSettings;
+    cGameSettings* homeSettings = homeGame->mSettings;
+    cDatabaseTableManager* database = lbl_8061930C;
+    cPlayerList<40> players;
+    unsigned int homeTeam = mHomeTeam.GetTeam();
+    unsigned int awayTeam = mAwayTeam.GetTeam();
+    int homeID = cFESettings::FindTeam(homeTeam);
+    int awayID = cFESettings::FindTeam(awayTeam);
+    if (awaySettings->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN
+        || awaySettings->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL) {
+        ListPitchers(&players, homeTeam);
+        SortByPitchingSplit(players, PITCHING_STRIKEOUTS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    } else {
+        ListTeamPlayers(&players, homeTeam);
+        SortByBattingSplit(players, BATTING_HOME_RUNS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    }
+    cFEGridGroup* homeGrid = Get("HOMEPLAYERS", true)->AsGridGroup();
+    int homePlayer = players[homeGrid->GetRow() - 1];
+    if (database->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN) {
+        ListPitchers(&players, awayTeam);
+        SortByPitchingSplit(players, PITCHING_STRIKEOUTS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    } else {
+        ListTeamPlayers(&players, awayTeam);
+        SortByBattingSplit(players, BATTING_HOME_RUNS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    }
+    int homePitcher = 0;
+    int awayPitcher = 0;
+    cFEGridGroup* awayGrid = Get("AWAYPLAYERS", true)->AsGridGroup();
+    int awayPlayer = players[awayGrid->GetRow() - 1];
+    cFESettings::Get()->mData.mUnk538 = homePlayer;
+    cFESettings::Get()->mData.mUnk534 = awayPlayer;
+    cFESettings::Get()->GetData()->mUnk540 = homeGrid->GetRow();
+    cFESettings::Get()->GetData()->mUnk53C = awayGrid->GetRow();
+    if (awaySettings->mSceneType == kSceneTypeHomeRunShowdown) {
+        homePitcher = FindPitcher(homeTeam, database, homePlayer, &players);
+        awayPitcher = FindPitcher(awayTeam, database, homePlayer, &players);
+    } else if (awaySettings->mSceneType == kSceneTypePitcherShowdown) {
+        homePitcher = homePlayer;
+        awayPitcher = awayPlayer;
+    } else if (awaySettings->mSceneType == kSceneTypeDuel) {
+        homePitcher = homePlayer;
+        awayPitcher = FindPitcher(awayTeam, database, homePlayer, &players);
+    }
+    cFESettings::Get()->mData.mUnk548 = homePitcher;
+    cFESettings::Get()->mData.mUnk544 = awayPitcher;
+    awayGame->Reset();
+    homeGame->Reset();
+    if (awaySettings->mSceneType == kSceneTypeHomeRunShowdown) {
+        awayGame->mGame.mState->SetupMatchup(awayTeam, awayPitcher, awayPlayer);
+        homeGame->mGame.mState->SetupMatchup(homeTeam, homePitcher, homePlayer);
+    } else if (awaySettings->mSceneType == kSceneTypePitcherShowdown) {
+        awayGame->mGame.mState->SetupPitcher(awayTeam, awayPitcher);
+        homeGame->mGame.mState->SetupPitcher(homeTeam, homePitcher);
+    }
+    char homePicture[16];
+    cFEShapeList* homeJersey = GetPath("HOMETEAM/HOMEJERSEY/SG/HOMEJERSEY")->AsShapeList();
+    int homeIndex = homeJersey->GetIndex();
+    strcpy(homePicture, homeJersey->GetTextureAt(homeIndex));
+    TextureSetSource homeUniform(homeID, 0);
+    if (!strcmp(homePicture, "unis"))
+        homeUniform.mVariantKey = 0;
+    else
+        homeUniform.SetVariantLetter(homePicture[3]);
+    homeSettings->mUniforms[TEAM_HOME] = homeUniform;
+    cFESettings::Get()->mData.mUnk530 = homeIndex;
+    char awayPicture[16];
+    cFEShapeList* awayJersey = GetPath("AWAYTEAM/AWAYJERSEY/SG/AWAYJERSEY")->AsShapeList();
+    int awayIndex = awayJersey->GetIndex();
+    strcpy(awayPicture, awayJersey->GetTextureAt(awayIndex));
+    TextureSetSource awayUniform(awayID, 0);
+    if (!strcmp(awayPicture, "unis"))
+        awayUniform.mVariantKey = 0;
+    else
+        awayUniform.SetVariantLetter(awayPicture[3]);
+    awaySettings->mUniforms[TEAM_AWAY] = awayUniform;
+    cFESettings::Get()->mData.mUnk52C = awayIndex;
+    int park = GetTeamBallpark(homeID);
+    int timeOfDay = GetRandom(3);
+    int stadium = GetStadium(park, timeOfDay);
+    int climate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, homeTeam);
+    cBackend* game = lbl_806192E0->mGames[0];
+    game->mConditions->mClimate = climate;
+    game->mConditions->SetStadium(stadium);
+    game->SetTimeOfDay(timeOfDay);
+    game->mConditions->mWindSpeed = GetBallparkWindSpeed(park);
+    game->mConditions->mWindDirection = GetBallparkWindDirection(park);
+    int awayRow = Get("AWAYDIFFICULTY", true)->AsGridGroup()->GetRow();
+    int homeRow = Get("HOMEDIFFICULTY", true)->AsGridGroup()->GetRow();
+    int awayDifficulty = DIFFICULTY_ROOKIE;
+    int homeDifficulty = DIFFICULTY_ROOKIE;
+    switch (awayRow) {
+    case 0:
+        awayDifficulty = DIFFICULTY_ROOKIE;
+        break;
+    case 1:
+        awayDifficulty = DIFFICULTY_PRO;
+        break;
+    case 2:
+        awayDifficulty = DIFFICULTY_ALLSTAR;
+        break;
+    case 3:
+        awayDifficulty = DIFFICULTY_MVP;
+        break;
+    }
+    switch (homeRow) {
+    case 0:
+        homeDifficulty = DIFFICULTY_ROOKIE;
+        break;
+    case 1:
+        homeDifficulty = DIFFICULTY_PRO;
+        break;
+    case 2:
+        homeDifficulty = DIFFICULTY_ALLSTAR;
+        break;
+    case 3:
+        homeDifficulty = DIFFICULTY_MVP;
+        break;
+    }
+    if (mAwayPanels.GetController() == 5 || mAwayPanels.GetController() == -1)
+        awaySettings->SetDifficulty(TEAM_AWAY, homeDifficulty);
+    else
+        awaySettings->SetDifficulty(TEAM_AWAY, awayDifficulty);
+    if (mHomePanels.GetController() == 5 || mHomePanels.GetController() == -1)
+        homeSettings->SetDifficulty(TEAM_HOME, awayDifficulty);
+    else
+        homeSettings->SetDifficulty(TEAM_HOME, homeDifficulty);
+    if (cFESettings::Get()->GetStamp() == FE_STAMP_PITCHERSHOWDOWN) {
+        cFEScreenName name;
+        name = "ADV_PSHOW";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    } else if (cFESettings::Get()->GetStamp() == FE_STAMP_BATTERPITCHERDUEL) {
+        cFEScreenName name;
+        name = "ADV_BPD";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    } else {
+        cFEManager::Get()->GoToNextScreen(this);
+    }
+}
+
 // The game takes the controllers of the two sides at once.
 void cFEHrdPlaySelect::StoreControllers()
 {
@@ -143,6 +294,33 @@ void cFEHrdPlaySelect::StoreControllers()
         settings->SetController(TEAM_HOME, select->FindController(TEAM_HOME));
         OnControllersStored();
     }
+}
+
+// Picks who throws to a batter: the first pitcher of the club's list who throws with the other hand
+// than the batter bats with, or else any of its five starters. The list goes by strikeouts in the
+// pitcher showdown and by the home runs that the players hit in the other minigames.
+unsigned int cFEHrdPlaySelect::FindPitcher(unsigned int team, cDatabaseTableManager* database,
+                                           unsigned int batter, cPickList<int>* players)
+{
+    int bats = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_BATS, batter);
+    if (database->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN) {
+        ListPitchers(players, team);
+        SortByPitchingSplit(*players, PITCHING_STRIKEOUTS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    } else {
+        ListTeamPlayers(players, team);
+        SortByBattingSplit(*players, BATTING_HOME_RUNS, STATS_THIS_YEAR, ALL_STAT_SPLITS, true);
+    }
+    bool isFound = false;
+    players->First();
+    for (unsigned int i = 1; i < players->GetCount() + 1; i++, players->Unk30()) {
+        unsigned int player = players->Get();
+        if (player == batter || !database->IsPitcher(player)
+            || database->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, player) == bats)
+            continue;
+        isFound = true;
+        break;
+    }
+    return isFound ? players->Get() : database->GetStarter(team, rand() % 5);
 }
 
 // Stops the pictures that are still on their way.

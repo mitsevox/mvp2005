@@ -95,6 +95,7 @@ public:
     bool IsVisible() const { return mVisible; }
     bool IsEnabled() const { return mEnabled; }
     bool IsHighlighted() const { return mHighlighted; }
+    void SetUnkBit8(bool value) { mUnkBit8 = value; }
     void SetFollowsPointer(bool follows) { mFollowsPointer = follows; }
     eFEElementType GetElementType() const { return mType; }
 

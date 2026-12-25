@@ -162,6 +162,7 @@
 #include "common/frontend/screens/fegameplayoptions.cpp"
 #include "common/frontend/screens/fetuningoptions.cpp"
 #include "common/frontend/screens/febackimage.cpp"
+#include "common/frontend/screens/febackground.cpp"
 
 #include "realcore/realmath/random.h"
 

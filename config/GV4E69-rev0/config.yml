@@ -115,6 +115,11 @@ add_relocations:
   type: ha
   target: lbl_8061977C
   addend: 0
+# The manager of the screens in OnConfirm of cFEHrdPlaySelect: the low half sits after a branch.
+- source: .text:0x8050FA54
+  type: ha
+  target: _10cFEManager.sManager
+  addend: 0
 # The language texts in GetHandText of cFEIngameRoster: the low half sits after a branch.
 - source: .text:0x8010A7D0
   type: ha

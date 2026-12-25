@@ -7,6 +7,7 @@
 #include "common/database/databasedescriptorops.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databaselocale.h"
+#include "common/database/databasenodetree.h"
 #include "common/database/databasepacking.h"
 #include "common/database/databasepairedrows.h"
 #include "common/database/databaserows.h"
@@ -1160,38 +1161,6 @@ bool cDatabaseTableManager::HasExtendedKey(unsigned int key) const
         return true;
     return false;
 }
-
-class DatabaseNodeTree;
-
-// The manager allocates this owner for the tree and its shared attachment pool.
-class DatabaseNodeTreeOwner
-{
-public:
-    DatabaseNodeTreeOwner();
-    virtual ~DatabaseNodeTreeOwner();
-    int ReadAttachmentKind1(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
-    int ReadAttachmentKind2(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
-    void WriteAttachmentKind1(int key, int attachmentKey, int relatedKey,
-                              const DatabaseTreeAttachmentPayload& input);
-    void WriteAttachmentKind2(int key, int attachmentKey, int relatedKey,
-                              const DatabaseTreeAttachmentPayload& input);
-    void MergeAttachmentKind1(int key, int attachmentKey, int relatedKey,
-                              const DatabaseTreeAttachmentPayload& input);
-    void MergeAttachmentKind2(int key, int attachmentKey, int relatedKey,
-                              const DatabaseTreeAttachmentPayload& input);
-    int SumAttachmentKind1(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
-    int SumAttachmentKind2(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
-    int CollectSortedAttachmentKeys(int key, unsigned short* output);
-    int CollectRelatedKeys(int nodeKey, int attachmentKey, unsigned int* output);
-    int CollectFilteredRelatedKeys(int nodeKey, int attachmentKey, int filter, unsigned int* output);
-    void LoadTreeArchive();
-    void EraseNode(int key);
-    void ResetTree();
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-private:
-    DatabaseNodeTree* mTree;
-};
 
 // Normalizes the selected field in an auxiliary secondary row.
 float cDatabaseTableManager::GetAuxiliarySecondaryNormalizedFieldByRow(int field, unsigned int row, int secondary) const

@@ -8,7 +8,7 @@
 class cFEShapeList;
 class cFETextList;
 
-// The winners of the playoff series, with their records. In progress.
+// The winners of the playoff series, with their records.
 class cFEChampions : public cFEMenuScreen {
 public:
     cFEChampions(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -23,10 +23,10 @@ public:
     virtual bool OnNext(int pad);
     virtual bool OnNextReleased(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk230(int value, int value2);
+    virtual void Unk230(int level, int team);
 
-    // Shows the winner of a playoff series.
-    void ShowSeries(int series, int league);
+    void ShowSeries(int level, int league);
+    void ShowWinner(int league);
 
 private:
     cFESpinGroup* mSeriesSpin;

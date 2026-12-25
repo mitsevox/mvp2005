@@ -27,13 +27,6 @@
 // Empties the groups of files that the caches have on order.
 extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 
-// Whether a club belongs to the organization of the user.
-inline bool IsUserTeam(unsigned int organization, unsigned int team) {
-    if (IsAffiliate(organization, team))
-        return true;
-    return false;
-}
-
 // Starts at the first round, without any series.
 cFEPlayoffTree::cFEPlayoffTree(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)

@@ -270,6 +270,7 @@ public:
 
     // The one block, created on first use.
     static cFESettings* Get();
+    cFEScreenData* GetData() { return &mData; }
     void Reset();
 
     int GetStamp() const { return mStamp; }
