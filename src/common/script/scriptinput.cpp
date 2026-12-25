@@ -1,7 +1,6 @@
 // Lets the controllers skip the scripts shown on the scene's main view.
 #include "scriptinput.h"
 #include "scriptcommandcontext.h"
-#include "scriptpresentation.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "gc/exception/gameloop.h"

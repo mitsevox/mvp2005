@@ -45,8 +45,6 @@ const TextureSetProfile* GetTextureSetProfile(int index);
 void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
 
 extern ResourceTagStore* lbl_8061EA68;
-extern const int lbl_805C94A0[SCRIPT_COUNT]; // how many events each script needs
-extern int lbl_805C9758[SCRIPT_COUNT];       // how many variants each script has
 extern int lbl_80621518;                     // whether the menu or the demo started the script
 extern int g3DOverrideFrame;
 
@@ -92,7 +90,6 @@ extern int gDebugCameraShown;
 extern bool gDifferentRandomWhenReloading;
 extern bool gDisableEndPlayTimer;
 extern bool gDisableHeadTracking;
-extern bool gDisableJumbotronContent;
 extern bool gDisableNewUserControlLocomotion;
 extern bool gDisablePlayerCollisionVolumes;
 extern int gDisplayAnimationLists;
@@ -2587,8 +2584,8 @@ void cScriptMenuPage::HandleButton(int button)
     gUseJumbotron = mUseJumbotron.GetValue();
     gScriptToPlay = mTypes.GetValue();
     int script = gScriptToPlay;
-    mNumberOfParameters.SetValue(lbl_805C94A0[script]);
-    int variations = lbl_805C9758[script];
+    mNumberOfParameters.SetValue(gScriptEventCounts[script]);
+    int variations = GetScriptVariantCount(script);
     if (mVariationNumberToPlay.GetValue() > variations)
         mVariationNumberToPlay.SetValue(variations);
     gVariationNumberToPlay = mVariationNumberToPlay.GetValue();

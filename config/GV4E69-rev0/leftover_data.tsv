@@ -42,6 +42,14 @@ common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E540C	0x805E543C	path strin
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5470	0x805E5480	floats 0, 0, 900, 0, after constraintgroup.cpp's path
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5820	0x805E5830	floats 1e-5, 0, -1e-5, 1, before ClosestPointOnSegment's constant
 common/geomlib/geomlib_all.cpp	.rodata	filler	0x805E5888	0x805E5888	our object pads 4 bytes before RayToObb's double 1e-5; with the leftovers in place it needs none
+common/script/script_all.cpp	.rodata	leftover	0x805C6004	0x805C6034	path string of geomsphere.h, from an inline the scripts never use
+common/script/script_all.cpp	.rodata	leftover	0x805C6034	0x805C6068	path string of geomspheremesh.h, from an inline the scripts never use
+common/script/script_all.cpp	.rodata	leftover	0x805C6068	0x805C6098	path string of geomskeleton.h, from an inline the scripts never use
+common/script/script_all.cpp	.rodata	leftover	0x805C6138	0x805C6158	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC)
+common/script/script_all.cpp	.rodata	leftover	0x805C6158	0x805C61D8	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names
+common/script/script_all.cpp	.rodata	leftover	0x805C61FC	0x805C6240	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/script/script_all.cpp	.rodata	shared	0x805C6240	0x805C6244	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
+common/script/script_all.cpp	.rodata	leftover	0x805C7C94	0x805C7C9C	floats 1, 0 of a function the linker dropped, between the texts of cDepthOfFieldParameters::Register and the name of cBlendDepthOfField
 common/camera/camera_all.cpp	.rodata	leftover	0x805E2474	0x805E24A4	path string of geomsphere.h, from an inline the cameras never use
 common/camera/camera_all.cpp	.rodata	leftover	0x805E24A4	0x805E24D8	path string of geomspheremesh.h, from an inline the cameras never use
 common/camera/camera_all.cpp	.rodata	leftover	0x805E24D8	0x805E2508	path string of geomskeleton.h, from an inline the cameras never use

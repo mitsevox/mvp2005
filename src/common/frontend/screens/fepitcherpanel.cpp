@@ -5,12 +5,10 @@
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/feplayerdata.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
-
-// Whether the ratings on the screen are those of the visitors.
-extern int lbl_8061B2B8;
 
 // Finds the half of the screen that belongs to the side.
 void cFEPitcherPanel::Init()
@@ -143,7 +141,7 @@ int cFEPitcherPanel::GetPlayerCount()
 void cFEPitcherPanel::ShowPitcher()
 {
     int row = mList->GetRow();
-    lbl_8061B2B8 = mIsHome == 0;
+    gLineupSide = mIsHome == 0;
     ShowPitcherRatings(mInfo, mPitchers[row], 1, 0);
 }
 
@@ -198,7 +196,7 @@ void cFEPitcherPanel::FillList()
             mPitcherCount++;
         }
     }
-    lbl_8061B2B8 = mIsHome == 0;
+    gLineupSide = mIsHome == 0;
     mList->SetRowCount(mPitcherCount, false);
     mList->Init();
     ShowPlayerRows(mPitchers, mRoles, mPitcherCount, 0, mList, 0, 0, 1, 1, 0);

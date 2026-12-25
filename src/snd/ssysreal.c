@@ -4,8 +4,10 @@
 extern "C" {
 void SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay);
 void REAL_addexit(void (*callback)());
-extern int lbl_80625460;
 }
+
+// Whether the sound task runs already.
+extern "C" int gSoundTaskAdded = 0;
 
 void SNDREAL_exithandler();
 
@@ -22,9 +24,9 @@ void SNDREAL_abortmsg(char *) {
 // Registers the sound task once and arranges for sound teardown at exit.
 extern "C" int SNDSYS_vectortoreal() {
     sndgs.sso.vec.abortmsg = SNDREAL_abortmsg;
-    if (!lbl_80625460) {
+    if (!gSoundTaskAdded) {
         SYNCTASK_add(SNDREAL_systemtask, 0, 1);
-        lbl_80625460 = 1;
+        gSoundTaskAdded = 1;
     }
     REAL_addexit(SNDREAL_exithandler);
     return 0;

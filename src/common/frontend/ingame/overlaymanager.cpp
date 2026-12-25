@@ -4,8 +4,12 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/debug/debugpages.h"
 #include "common/deleteandclear.h"
 #include "realcore/realmem.h"
+
+// The one manager, while a game is on.
+cOverlayManager* cOverlayManager::sManager = 0;
 
 // The list starts empty.
 cFEEventHandlerList::cFEEventHandlerList() : mCount(0), mScene(0) {

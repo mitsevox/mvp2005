@@ -2,7 +2,7 @@
 // files in turn. The names of the folder and of the file are ours: EA's are not in the binary
 // (docs/filemap.md "The remaining game objects").
 #include "common/main/tp.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/animation/animationmarkers.h"
 #include "common/database/ingamedata/ingameteam.h"

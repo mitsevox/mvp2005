@@ -9,10 +9,12 @@
 class cScriptCommandContext;
 struct TimelineEvent;
 
-// Shared event names used by script command registration.
-extern const char* lbl_8061BE0C;
-// The game event behind each of those names.
-extern const int lbl_8061BD88[33];
+// The lists the commands offer in the script editor: the actors, the umpire's signals and the events,
+// and the game event behind each of those.
+extern const char* gActorNames;
+extern const char* gUmpireSignalNames;
+extern int gScriptEventTypes[33];
+extern const char* gScriptEventNames;
 // The event picked in the debug menu.
 TimelineEvent* GetCurrentScriptEvent();
 

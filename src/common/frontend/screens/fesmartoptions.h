@@ -14,9 +14,9 @@ class cFEPopup;
 #define NUM_OPTIONS(options) (sizeof(options) / sizeof((options)[0]))
 
 // Set once the player has kept options of their own. Until then they follow the difficulty.
-extern int lbl_8061A308;
-inline int AreOptionsKept() { return lbl_8061A308; }
-inline void SetOptionsKept(int kept) { lbl_8061A308 = kept; }
+extern int gOptionsKept;
+inline int AreOptionsKept() { return gOptionsKept; }
+inline void SetOptionsKept(int kept) { gOptionsKept = kept; }
 
 // A menu of options, one in each row (feoptionrow.h). The screens derived from it say which.
 class cFESmartOptions : public cFEMenuScreen {
