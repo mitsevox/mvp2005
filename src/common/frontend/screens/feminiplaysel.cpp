@@ -55,10 +55,10 @@ void cFEMiniPlaySel::Init() {
     }
     mPanels.SetController(mPanels.GetController());
     if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING)
-        mPlayerInfoBar->SetPage(1, 9311);
+        mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9311);
     else if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING ||
              cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING_UNTIMED)
-        mPlayerInfoBar->SetPage(1, 9310);
+        mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, 9310);
 }
 
 // The title is the one of the minigame. Outside a franchise the bar offers a random pick.

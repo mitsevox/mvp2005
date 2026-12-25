@@ -40,6 +40,11 @@ add_relocations:
   type: ha
   target: lbl_8061977C
   addend: 0
+# The language texts in ShowContract of cFEPlayerInfoBar: the low half sits after a branch.
+- source: .text:0x8012930C
+  type: ha
+  target: lbl_8061977C
+  addend: 0
 # Two loads of the bases of the batting averages in GetBattingAverage: the low halves sit after a
 # branch, so dtk leaves these two high halves as plain numbers.
 - source: .text:0x80074118

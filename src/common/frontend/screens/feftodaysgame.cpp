@@ -71,7 +71,8 @@ void cFEFTodaysGame::OnEnter() {
     navBar->Attach(this);
     navBar->AddBack();
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, Unk804A7284, 0, 0, 1, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, Unk804A7284, 0, false, true, true,
+                                false);
     mGameImpact = GetPath("ANIMFROMRIGHT1/MAIN/TEAMMATCHUP/GAMEIMPACT")->AsGroup();
     mGameImpact->SetVisible(false);
     FindGame(cFESettings::Get()->mData.GetUnk600Payload());

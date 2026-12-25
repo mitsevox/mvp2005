@@ -113,6 +113,7 @@
 #include "common/frontend/screens/feinfomenu.cpp"
 #include "common/frontend/screens/felinescorepopup.cpp"
 #include "common/frontend/fenavbar.cpp"
+#include "common/frontend/feplayerinfobar.cpp"
 #include "common/frontend/screens/festaffinfobar.cpp"
 #include "common/frontend/fepopup.cpp"
 #include "common/frontend/fecardaccess.cpp"
