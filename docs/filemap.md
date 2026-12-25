@@ -344,11 +344,28 @@ rejected these cuts as a cycle until `tools/dol_split.py` ([compiler.md](compile
 more edges are exact since then: the start of `screens_all` in both sections, where the last item of
 `debug_all` ends.
 
+**`.data` (2026-12-25).** The class tables do not stand between the objects' data: the linker pools them
+behind everything (docs/compiler.md). So `.data` is in the order of the `.text` too, each object from
+a multiple of 8 on. `tools/research/gamedata.py` checks the cuts:
+
+- **The debug pages' pair.** `debughitpage.h`, the header of the debug menu's pages, defines two floats,
+  0.1 and 0. 18 objects have the texts of the pages in their `.rodata`. 0.1 and then 0 stand at 22
+  places in `.data`. Code reads four of them as settings (0x8061D470, 0x8061F78C, 0x8061F7D4 and
+  0x8062077C). The other 18 are the pairs, one in each of the 18 objects and mostly at its start.
+- **Pointers to texts.** Each points into the `.rodata` of its own object, without an exception.
+- **Reads** settle the rest.
+
+Four game objects (`unk_800034A0`, `unk_8000C840`, `unk_80175810`, `unk_80323B3C`) have no `.data`: nothing they
+read lies there, and no bytes are left between their neighbours'. The first object with `.data` is
+`gc/discdrive.cpp` at 0x8060F128; nothing reads the eight zero bytes before it, and they have no owner. Two edges are
+provisional: that start, since the zeros can be `discdrive.cpp`'s own, and whether `gReplayActive` (0x80620298)
+ends `timelinesamples`'s data or starts the debug object's.
+
 Left in dtk's auto units:
 
-- **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
-  their own, so read order alone can't cut it. It needs its own method. The seven `gc` files have
-  theirs since they link (2026-12-23): it stands in the order of their `.text`.
+- **The two mode-code objects' `.data`**: `screens_all` 0x806215B8 to 0x80622810 and `tourneylogic_all`
+  from there to 0x80622E38. `gamedata.py` proves these cuts like the others; `splits.txt` does not have
+  the two ranges yet.
 - **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
   `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects static
   members of classes that are defined without a value there from every object, so it belongs to no

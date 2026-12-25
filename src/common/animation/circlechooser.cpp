@@ -5,8 +5,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-// In progress: cCircleChooser::sName ("cCircleChooser", 0x8061E66C) belongs here; the object's
-// .data is not split yet, so its definition waits for that split.
+// In progress: cCircleChooser::sName ("cCircleChooser", 0x8061E66C) belongs here.
 
 cCircleList::cCircleList() {
     mCount = 0;
