@@ -6,7 +6,7 @@
 // (0x8023BD88); its end is open.
 #include "common/main/tp.h"
 #include "common/script/scriptrequest.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/animation/animationmarkers.h"
 #include "common/database/ingamedata/ingameteam.h"

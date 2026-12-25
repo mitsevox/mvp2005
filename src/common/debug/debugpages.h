@@ -8,7 +8,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/database/gametuning.h"
 #include "common/frontend/feingame.h"
-#include "common/script/scriptpresentation.h"
+#include "common/script/depthoffieldparameters.h"
 #include "gc/exception/gameloop.h"
 #include "common/debug/debughitpage.h"
 #include "common/ai/general/emotionmixer.h"
