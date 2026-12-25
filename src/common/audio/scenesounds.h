@@ -704,7 +704,6 @@ extern const int gCrowdDepths[4];
 // The crowd's reactions to a play of the side that it is against.
 extern const int gOpposingCrowdKinds[NUM_CROWD_KINDS];
 
-// The pitcher's spot, in feet.
-static const COORD3 kMoundPositionInFeet = Scale(kMoundPosition, 1.0f / 12.0f);
+#include "common/ai/general/moundinfeet.h"
 
 #endif

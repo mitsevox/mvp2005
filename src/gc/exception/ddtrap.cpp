@@ -16,7 +16,7 @@
 #include <stdio.h>
 #include <string.h>
 
-extern int gDebugEnabled;
+extern bool gDebugEnabled;
 extern cExceptionHandler* gExceptionHandler;
 extern const char* gExceptionNames[17];
 extern char gUnknownExceptionName[];

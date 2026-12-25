@@ -267,7 +267,7 @@ extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
 extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
 extern "C" void PollMediaAfterResourceError(const char* path);
 
-extern ResourceReadStatus lbl_8068B4F8;
+extern ResourceReadStatus gResourceReadStatus;
 extern ResourcePoller* lbl_8061EAE4;
 extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length);
 extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, int flags);
@@ -407,12 +407,12 @@ extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int le
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_loadat(path, buffer, length);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -427,12 +427,12 @@ extern "C" int ResourceFileExists(const char* path, int)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_exists(path);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -447,12 +447,12 @@ extern "C" int GetResourceFileSize(const char* path)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_size(path);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -467,12 +467,12 @@ extern "C" void* LoadResourceArchiveHeader(const char* path, int flags)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_loadbigheader(path, flags);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -487,12 +487,12 @@ extern "C" void* LoadPackedResourceFile(const char* path, int flags)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_loadpacked(path, flags);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -507,12 +507,12 @@ extern "C" int LoadPackedResourceIntoBuffer(const char* path, void* buffer, int 
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_loadpackedat(path, buffer, length);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -527,12 +527,12 @@ extern "C" int GetPackedResourceSize(const char* path)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = FILE_sizepackz(path);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -581,12 +581,12 @@ extern "C" void* LoadResourceFile(const char* path, int* length, int flags)
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = ReadResourceFile(path, length, flags);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;
@@ -601,12 +601,12 @@ extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, in
     int tries = 1;
     int error;
     do {
-        SetResourceReadError(&lbl_8068B4F8, 0);
+        SetResourceReadError(&gResourceReadStatus, 0);
         result = ReadResourceFileWithExtraFlag(path, length, flags);
-        error = lbl_8068B4F8.GetError();
+        error = gResourceReadStatus.GetError();
     } while (error && --tries > 0);
 
-    error = lbl_8068B4F8.GetError();
+    error = gResourceReadStatus.GetError();
     if (error) {
         PollMediaAfterResourceError(path);
         return 0;

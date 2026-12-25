@@ -21,6 +21,9 @@ class TextureRenderContext;
 class ViewPort;
 }
 
+// The memory for the animations being played, in bytes: the pool of EAGL's animation library.
+#define ANIMATION_POOL_SIZE 0x43238
+
 class cPresentationView;
 class cRenderClientPool;
 class cTPScene;

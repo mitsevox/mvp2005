@@ -221,7 +221,7 @@ extern bool gEverybodyBreakBatCheatPlayer;
 extern bool gEverybodyPowerHitterCheatPlayer;
 
 // Nonzero while the game's debug features are on.
-extern int gDebugEnabled;
+extern bool gDebugEnabled;
 
 // A head's skin tone, and whether it is modelled as it was in the 2004 game.
 int GetHeadSkinTone(int head);

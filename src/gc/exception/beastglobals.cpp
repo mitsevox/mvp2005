@@ -19,7 +19,12 @@ extern bool gDisplayBoneEvents;
 extern bool gHideIndicators;
 extern bool gHideBall;
 extern float gMaxAITicksBetweenRenders;
-extern cSpline gPlayerRatingSpline;
+extern bool gDebugEnabled;
+
+// Set from the switch of the whole game when it starts.
+bool gDrawDebugText = gDebugEnabled;
+// Turns a player's rating into the number that the menus show.
+cSpline gPlayerRatingSpline;
 extern float gParticleStartDelay;
 extern float gParticleEndDelay;
 extern float gParticleYOffset;

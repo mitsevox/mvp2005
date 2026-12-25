@@ -11,6 +11,16 @@ enum eFrontendBigFile {
     BIGFILE_UNK3,     // unknown: no caller passes it
 };
 
+// The most the archives may hold together, in KB.
+#define BIG_FILE_LIMIT 4000
+
+// How much each archive holds, in KB, and whether together they hold more than they may.
+extern int gFrontendBigSize;
+extern int gFEOnlyBigSize;
+extern int gSharedBigSize;
+extern int gBigSizeUnk3;
+extern int gBigFilesOverLimit;
+
 void MeasureBigFile(void* archive, int which);
 void CheckBigFileLimit();
 const char* GetBigFileSizeText();

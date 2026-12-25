@@ -26,6 +26,9 @@ struct ResourceReadStatus {
     int error;
     MUTEX mutex;
 
+    ResourceReadStatus() : error(0) { MUTEX_create(&mutex); }
+    ~ResourceReadStatus() { MUTEX_destroy(&mutex); }
+
     int GetError()
     {
         MUTEX* lock = &mutex;

@@ -16,10 +16,22 @@
 #include "realcore/realsystem/mutex.h"
 #include "common/animation/animclientregistry.h"
 #include "common/audio/audio.h"
+#include "common/clamp.h"
+#include "common/debug/unk_80329908.h"
+#include "common/geomlib/geomlib.h"
+#include "common/render/debugtext.h"
+#include "common/render/movieplayer.h"
+#include "common/render/screeneffects.h"
+#include "common/script/scriptcommandcontext.h"
+#include "eagl/rendercontext.h"
+#include "gc/exception/stadiumcapture.h"
+#include "realcore/realsystem/synctask.h"
 #include "common/render/native_render_api.h"
 #include "common/input/controllers.h"
 #include "common/input/padinputmanager.h"
 #include "unk/platformruntime.h"
+
+cFrameRates gFrameRates;
 
 extern MUTEX gControllerMutex;
 extern int gControllerMutexCreated;
@@ -39,19 +51,38 @@ extern int gFramesInWindow;
 extern int gTicksPerSecond;
 extern float gUnspentTime;
 extern int gFirstFrame;
+extern int gFrameTicks; // how many ticks this frame makes up for
+
+// Figures for programmers. Nothing sets the ones that are not on the debug pages.
+extern bool gDrawFPSCounter;
+extern bool gDisplayFullPerfInfo;
+extern int gShowBuildDate;         // the build's date and the time played go with the frame rate
+extern int gCaptureFreeMemory;     // cFreeMemoryCapture works
+extern int gCaptureFrameRate;      // cFrameRateCapture works
+extern int gMostAnimationPoolUsed; // the most the animation library's pool has held, in bytes
+extern int gPrintMemoryUse;        // print what is allocated once, after this frame
+
+extern int gDemoCount;     // how many demonstration games have been shown
+extern int gDrawingScenes; // the scenes are being drawn
+extern int lbl_8061E9F4;   // how many frames have been drawn
 
 extern unsigned int gIntervalStarts[3];
 extern unsigned int gIntervalEnds[3];
 extern float gCyclesPerTick;
 
 extern "C" {
-int MUTEX_create(MUTEX* mutex);
 unsigned int CPU_detect();
 
 void TraceProgress(const char* message);
 void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
 }
+
+namespace EAGLAnim {
+unsigned int GetUsedPoolSize();
+}
+
+void MEM_printdefaultclass();
 
 extern int lbl_8061B934;
 extern int gRunSpeedsMeasured[2];
@@ -280,6 +311,254 @@ void cGameLoop::ResetFrameStatistics()
     gFirstFrame = 1;
     CalibrateClock();
     gAudioStartDelay = 7;
+}
+
+// The most ticks that one drawn frame makes up for. The game runs slower than its clock after that.
+enum { kMostTicksInFrame = 3 };
+
+// The console's clock, in cycles a second.
+#define CLOCK_RATE 486000000.0f
+
+// Runs one drawn frame: works out how many sixtieths of a second have passed since the last one,
+// moves the menus and every scene forward by that many ticks, at most three, measures the frame
+// rate, prints the figures for programmers that are switched on, and draws the scenes.
+void cGameLoop::RunFrame()
+{
+    gGeomLib->Reset();
+    MarkIntervalEnd(0);
+    float frameTime = ReadElapsedInterval(0);
+    float updateTime = ReadElapsedInterval(1);
+    float drawTime = frameTime - updateTime;
+    float workTime = updateTime;
+    float elapsed = workTime + drawTime;
+    gUnspentTime += elapsed;
+    int ticks = (int)gUnspentTime;
+    gUnspentTime -= ticks;
+    gUnspentTime = MAX(gUnspentTime, 0.0f);
+    if (ticks <= 0) {
+        gUnspentTime = 0.0f;
+        ticks = 1;
+    }
+    MarkIntervalStart(0);
+    MarkIntervalStart(1);
+    int frameTicks = MIN(ticks, kMostTicksInFrame);
+    if (gFirstFrame) {
+        gFirstFrame = 0;
+        frameTicks = kMostTicksInFrame;
+    }
+    gFrameTicks = frameTicks;
+    int i;
+    for (i = 0; i < gAnimOwnerCount; ++i) {
+        cSceneBase* scene = GetRegisteredAnimOwner(i);
+        if (scene)
+            scene->mTicksLeft = frameTicks;
+    }
+
+    bool more = false;
+    bool wasMore = false;
+    int timeAdvanced = 0;
+    int inputTicksLeft = frameTicks;
+    do {
+        wasMore |= more;
+        more = false;
+        timeAdvanced = 0;
+        SYNCTASK_run(0);
+        bool readInput = false;
+        if (inputTicksLeft > 0) {
+            gRunningGameUpdate = 1;
+            UpdateInput();
+            readInput = true;
+            gRunningGameUpdate = 0;
+            if (--inputTicksLeft > 0)
+                more = true;
+        }
+
+        int count = gAnimOwnerCount;
+        int ticked = 0;
+        for (i = 1; i < count; ++i) {
+            cTPScene* scene = (cTPScene*)GetRegisteredAnimOwner(i);
+            if (scene && scene->mTicksLeft > 0 && !mPaused && !scene->mIsDisabled) {
+                scene->UpdateLayers();
+                TickScene(scene, i, &timeAdvanced, &ticked);
+                TickScripts(scene, i, &timeAdvanced);
+                if (mPaused)
+                    timeAdvanced = 1;
+            }
+        }
+        if (readInput)
+            AdvanceControllerSamplesWithoutInput();
+        for (i = 1; i < count; ++i) {
+            cTPScene* scene = (cTPScene*)GetRegisteredAnimOwner(i);
+            int left = scene->mTicksLeft;
+            if (scene && left > 0) {
+                if (--left > 0)
+                    more = true;
+                scene->mTicksLeft = left;
+                if (!mPaused && !scene->mIsDisabled) {
+                    while (!scene->IsBehind() && !timeAdvanced) {
+                        ticked = 0;
+                        TickScene(scene, i, &timeAdvanced, &ticked);
+                    }
+                }
+            }
+        }
+    } while (!timeAdvanced && more && !mExitCode);
+    if (mExitCode)
+        return;
+
+    if (timeAdvanced) {
+        for (i = 0; i < gAnimOwnerCount; ++i) {
+            cSceneBase* scene = GetRegisteredAnimOwner(i);
+            if (scene) {
+                while (scene->GetTime() >= scene->GetFrameTime()) {
+                    scene->AdvanceFrame();
+                    gRunningGameUpdate = 1;
+                    UpdateAnimOwner(i);
+                    gRunningGameUpdate = 0;
+                    RecordAnimOwner(i);
+                }
+            }
+        }
+    }
+    MarkIntervalEnd(1);
+    Unk80329908::Get()->Update();
+
+    const float textX = 0.55f;
+    const float rateY = 0.94f;
+    const float heapX = 0.55f;
+    const float heapY = 0.82f;
+    const float poolX = 0.55f;
+    const float poolY = 0.78f;
+    MarkIntervalEnd(2);
+    float rateTime = ReadElapsedInterval(2);
+    gRenderWindowTime += rateTime;
+    gTickWindowTime += rateTime;
+    gTicksInWindow += frameTicks;
+    ++gFramesInWindow;
+
+    unsigned int seconds = TIMER_getticks() / TIMER_getfrequency();
+    unsigned int hours = (unsigned int)(seconds * (1.0f / 3600.0f));
+    unsigned int minutes = (unsigned int)((seconds - hours * 3600) * (1.0f / 60.0f));
+    unsigned int secondsLeft = seconds - hours * 3600 - minutes * 60;
+    if (gTickWindowTime > 60.0f) {
+        gTicksPerSecond = gTicksInWindow;
+        gTicksInWindow = 0;
+        gTickWindowTime = 0.0f;
+    }
+    if (gRenderWindowTime > 10.0f) {
+        float rate = gFramesInWindow * 60 / gRenderWindowTime;
+        for (int i = cFrameRates::kRateCount - 1; i > 0; --i)
+            gFrameRates.mRates[i] = gFrameRates.mRates[i - 1];
+        gFrameRates.mRates[0] = rate;
+        float sum = 0.0f;
+        int lowest = 0;
+        for (int i = 0; i < cFrameRates::kRateCount; ++i) {
+            sum += gFrameRates.mRates[i];
+            if (gFrameRates.mRates[i] < gFrameRates.mRates[lowest])
+                lowest = i;
+        }
+        gFrameRates.mAverage = sum / cFrameRates::kRateCount;
+        gFrameRates.mLowest = gFrameRates.mRates[lowest];
+        gRenderWindowTime = 0.0f;
+        gFramesInWindow = 0;
+    }
+    MarkIntervalStart(2);
+
+    GetRegisteredAnimOwner(1);
+    cTPScene* scene = (cTPScene*)GetRegisteredAnimOwner(1);
+    if (scene) {
+        int frame = scene->mFrameCount;
+        int inGame = cFEManager::Get()->GetInGame();
+        if (gCaptureFreeMemory && cFreeMemoryCapture::Get()->IsDue(frame, inGame)) {
+            cFreeMemoryCapture::Get()->Write(scene->mBackend->mConditions->mStadium,
+                                             GetDefaultHeapMinimumFreeKiB(),
+                                             GetDefaultHeapMinimumLargestFreeBlockKiB(),
+                                             GetMainHeapMinimumFreeKiB(),
+                                             GetMainHeapMinimumLargestFreeBlockKiB());
+        }
+        if (gCaptureFrameRate) {
+            cFrameRateCapture::Get()->AddSample(
+                (int)gFrameRates.mAverage, scene->mBackend->mConditions->mStadium, frame, inGame,
+                scene->IsLivePlayShown());
+        }
+    }
+
+    if (gDrawFPSCounter && !gDisplayFullPerfInfo) {
+        PrintDebugText(textX, rateY, "fps:  %.0f", gFrameRates.mAverage);
+        if (gShowBuildDate) {
+            PrintDebugText(0.1f, 0.09f, "%s, %s", "Jan 14 2005", "20:39:09");
+            PrintDebugText(0.1f, 0.12f, "up: %d:%02d:%02d (%d)", hours, minutes, secondsLeft,
+                           gDemoCount);
+        }
+    } else if (gDisplayFullPerfInfo) {
+        int defaultFree = GetDefaultHeapFreeKiB();
+        int defaultLargest = GetDefaultHeapLargestFreeBlockKiB();
+        int mainFree = GetMainHeapFreeKiB();
+        int mainLargest = GetMainHeapLargestFreeBlockKiB();
+        int frontendFree = GetFrontendHeapFreeKiB();
+        int frontendLargest = GetFrontendHeapLargestFreeBlockKiB();
+        int used = EAGLAnim::GetUsedPoolSize();
+        if (used > gMostAnimationPoolUsed)
+            gMostAnimationPoolUsed = used;
+        PrintDebugText(poolX, poolY, "E: %d / %d(%d)", used / 1024,
+                       ANIMATION_POOL_SIZE / 1024, gMostAnimationPoolUsed / 1024);
+        if (cPresentationTransition::Get()->IsFadingOut())
+            PrintDebugText(0.85f, 0.14f, "CAMERA LOCKED");
+        if (scene && scene->mIsDisabled)
+            PrintDebugText(0.85f, 0.17f, "SCENE DISABLED");
+        PrintDebugText(0.35f, 0.92f, "Up: %d:%02d:%02d (%d)", hours, minutes, secondsLeft,
+                       gDemoCount);
+        PrintDebugText(0.3f, 0.94f, "EAGL fps: %.2f",
+                       CLOCK_RATE / EAGLInternal::RenderContextPrivate::gFrameCycles);
+        PrintDebugText(textX, rateY, "fps:  %.0f  %d", gFrameRates.mAverage, gTicksPerSecond);
+        PrintDebugText(heapX, heapY, "m:  %d   %d  p: %d  %d", defaultFree, defaultLargest,
+                       GetDefaultHeapMinimumFreeKiB(), GetDefaultHeapMinimumLargestFreeBlockKiB());
+        PrintDebugText(heapX, heapY + 0.04f, "b:  %d   %d  p: %d  %d", mainFree, mainLargest,
+                       GetMainHeapMinimumFreeKiB(), GetMainHeapMinimumLargestFreeBlockKiB());
+        PrintDebugText(heapX, heapY + 0.08f, "f:  %d   %d  p: %d  %d", frontendFree,
+                       frontendLargest, GetFrontendHeapMinimumFreeKiB(),
+                       GetFrontendHeapMinimumLargestFreeBlockKiB());
+        PrintDebugText(0.05f, 0.05f, "%s, %s", "Jan 14 2005", "20:39:09");
+        PrintDebugText(textX + 0.15f, rateY, "VM:  %d  %dms  (%d)",
+                       GetArchiveMemoryClass()->GetPageFaultCount(),
+                       GetArchiveMemoryClass()->GetPageFaultTime() / 1000,
+                       GetArchiveMemoryClass()->GetFramesOverFaultLimit());
+        if (gBigFilesOverLimit) {
+            PrintDebugText(0.55f, 0.7f, "Big files over limit %d by %dKB", BIG_FILE_LIMIT,
+                           gFrontendBigSize + gFEOnlyBigSize + gSharedBigSize + gBigSizeUnk3
+                               - BIG_FILE_LIMIT);
+        }
+        cTPScene* scene = (cTPScene*)GetRegisteredAnimOwner(1);
+        if (scene) {
+            PrintDebugText(0.68f, 0.05f, "r %.3f", scene->GetTime());
+            PrintDebugText(0.82f, 0.05f, "a %.2f", scene->GetFrameTime());
+            scene->GetLayerPlayback(cSceneBase::kMainLayer)->DrawTrackStates();
+        }
+    }
+
+    bool draw = !mSkipDrawing;
+    if (IsBlank())
+        draw = false;
+    if (draw) {
+        cSceneBase* scene = GetRegisteredAnimOwner(1);
+        float time = 0.0f;
+        float newestTime = 0.0f;
+        if (scene) {
+            time = scene->GetTime();
+            newestTime = scene->GetFrameTime();
+        }
+        if (mPaused == 1 || time <= newestTime) {
+            gDrawingScenes = 1;
+            DrawAnimOwners();
+            gDrawingScenes = 0;
+            cMoviePlayer::Get()->RestartIfNeeded();
+            ++lbl_8061E9F4;
+        }
+    }
+    if (gPrintMemoryUse) {
+        gPrintMemoryUse = 0;
+        MEM_printdefaultclass();
+    }
 }
 
 // Does nothing in this build.

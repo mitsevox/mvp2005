@@ -947,7 +947,7 @@ void cSceneRenderer::Draw(int prepareModels)
     if (gDrawReflections) {
         for (int slot = 1; slot <= 2; ++slot) {
             cTPScene* scene = static_cast<cTPScene*>(GetRegisteredAnimOwner(slot));
-            if (scene && !scene->mIsHidden)
+            if (scene && !scene->mIsDisabled)
                 scene->UpdateSphereMap(cSceneBase::kMainLayer);
         }
     }
@@ -972,7 +972,7 @@ void cSceneRenderer::Draw(int prepareModels)
         }
         unused[slot] = -1.0f;
         cTPScene* scene = static_cast<cTPScene*>(GetRegisteredAnimOwner(slot));
-        if (scene && !scene->mIsHidden) {
+        if (scene && !scene->mIsDisabled) {
             CheckFarPlayers(scene);
             for (int i = 0; i < cSceneBase::kLayerCount; ++i) {
                 cPresentationView* view = scene->GetLayer(i);
@@ -1001,7 +1001,7 @@ void cSceneRenderer::Draw(int prepareModels)
     screen->mViewPort->EndView();
     for (int slot = 1; slot <= 2; ++slot) {
         cTPScene* scene = static_cast<cTPScene*>(GetRegisteredAnimOwner(slot));
-        if (scene && !scene->mIsHidden && !gFirstGameLoop->IsPaused()) {
+        if (scene && !scene->mIsDisabled && !gFirstGameLoop->IsPaused()) {
             for (int i = 0; i < cSceneBase::kLayerCount; ++i) {
                 cPresentationView* view = scene->GetLayer(i);
                 if (view && view->mVisible && view->mIsPiP && gDrawPiPWindows)
