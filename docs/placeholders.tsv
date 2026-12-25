@@ -152,8 +152,6 @@ declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
 declared	cScenePair::PairSlot17	src/common/ai/scenes/scenepair.h
 declared	cScenePair::PairSlot18	src/common/ai/scenes/scenepair.h
 declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
-declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
-declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
 declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
 declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h

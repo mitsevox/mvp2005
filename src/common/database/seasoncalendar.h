@@ -58,6 +58,8 @@ const int kNoDivision = 26;
 
 // What one team did in the games against another. Both count when teams are level in the standings.
 struct cHeadToHeadRecord {
+    cHeadToHeadRecord() : mRuns(0), mRunsAllowed(0), mWinsAgainst(0), mRunsAgainst(0) {}
+
     unsigned int mTeam;            // 0x0
     unsigned short mRuns;          // 0x4 in all games
     unsigned short mRunsAllowed;   // 0x6
