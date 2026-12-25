@@ -558,7 +558,7 @@ public:
     {
         mPlayers.mPitcherRatings.WriteInt(field, rosterIndex, value);
     }
-    void SetPlayerRating(int field, unsigned int rosterIndex, int value)
+    void SetPlayerRating(int field, unsigned char rosterIndex, int value)
     {
         mPlayers.mPlayerRatings.WriteInt(field, rosterIndex, value);
     }
