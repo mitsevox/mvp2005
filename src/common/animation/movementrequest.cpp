@@ -16,7 +16,8 @@ int ReportDebugMessage(const char* format, ...);
 
 extern unsigned int lbl_806242B0;
 // The goal debug page's "Option One" to "Option Five": the first three are the speeds, in miles an
-// hour, up to which a player counts as crawling, slow and middling. Nothing reads the last two.
+// hour, up to which a player counts as crawling, slow and middling. The page shows and changes the
+// last two as well, but no movement uses them.
 float gGoalOptionOne = 1.0f;
 float gGoalOptionTwo = 6.0f;
 float gGoalOptionThree = 12.0f;

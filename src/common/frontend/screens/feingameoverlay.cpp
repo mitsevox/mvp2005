@@ -1011,7 +1011,8 @@ void cFEIngameOverlay::SetPitchHistoryShown(cTPScene* scene, bool shown) {
                         float size = 1.9f;
                         if (scene->GetLayerCamera(cSceneBase::kMainLayer)->IsPitcherView())
                             size = 3.8f;
-                        scene->mPitchMeter->DrawPicture(PICTURE_CROSSING, color, point, size);
+                        scene->mPitchMeter->DrawPicture(cPitchMeter::PICTURE_CROSSING, color,
+                                                        point, size);
                         COORD3 screen =
                             scene->GetLayer(cSceneBase::kMainLayer)->ProjectToScreen(point);
                         int x = screen.x * cFEManager::Get()->GetScreenWidth();
