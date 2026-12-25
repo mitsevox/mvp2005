@@ -105,11 +105,19 @@ extern int gIsHomeRunShowdown;
 // It is one or the other.
 extern int gIsShowdown;
 
+// What the interval timers measure.
+enum eInterval {
+    INTERVAL_FRAME,      // a whole frame, which says how many ticks the next one makes up for
+    INTERVAL_UPDATE,     // the updates before the drawing
+    INTERVAL_FRAME_RATE, // a whole frame, for the frame rate
+    INTERVAL_COUNT
+};
+
 extern "C" {
 // Formats a line for the programmer and, when debugging is on, hands it to the function that prints it.
 int ReportDebugMessage(const char* format, ...);
 
-// Interval timers: 0 a whole frame, 1 the updates before drawing, 2 a whole frame for the frame rate.
+// Time an interval (eInterval).
 void MarkIntervalStart(int index);
 void MarkIntervalEnd(int index);
 float ReadElapsedInterval(int index);

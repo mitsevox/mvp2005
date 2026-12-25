@@ -12,6 +12,7 @@
 #include "gamelib/tunables.h"
 #include "gc/exception/bigfilesizes.h"
 #include "gc/exception/gameloop.h"
+#include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/mutex.h"
 #include "common/animation/animclientregistry.h"
@@ -23,7 +24,9 @@
 #include "common/render/movieplayer.h"
 #include "common/render/screeneffects.h"
 #include "common/script/scriptcommandcontext.h"
+#include "eagl/eaglanim.h"
 #include "eagl/rendercontext.h"
+#include "gc/exception/builddate.h"
 #include "gc/exception/stadiumcapture.h"
 #include "realcore/realsystem/synctask.h"
 #include "common/render/native_render_api.h"
@@ -43,7 +46,8 @@ extern int gSceneTickCount;
 extern int gScriptTickCount;
 extern int gAudioStartDelay;
 
-// Frame statistics. Rates are averaged over a window that ends when enough time has passed.
+// Frame statistics. Rates are averaged over a window that ends when enough time has passed. The
+// times are in sixtieths of a second.
 extern float gRenderWindowTime;
 extern float gTickWindowTime;
 extern int gTicksInWindow;
@@ -66,8 +70,8 @@ extern int gDemoCount;     // how many demonstration games have been shown
 extern int gDrawingScenes; // the scenes are being drawn
 extern int lbl_8061E9F4;   // how many frames have been drawn
 
-extern unsigned int gIntervalStarts[3];
-extern unsigned int gIntervalEnds[3];
+extern unsigned int gIntervalStarts[INTERVAL_COUNT];
+extern unsigned int gIntervalEnds[INTERVAL_COUNT];
 extern float gCyclesPerTick;
 
 extern "C" {
@@ -77,12 +81,6 @@ void TraceProgress(const char* message);
 void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
 }
-
-namespace EAGLAnim {
-unsigned int GetUsedPoolSize();
-}
-
-void MEM_printdefaultclass();
 
 extern int lbl_8061B934;
 extern int gRunSpeedsMeasured[2];
@@ -182,7 +180,7 @@ void CalibrateClock()
 {
     float clock = CPU_detect();
     gCyclesPerTick = clock / 60.0f;
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < INTERVAL_COUNT; ++i) {
         MarkIntervalStart(i);
         MarkIntervalEnd(i);
     }
@@ -316,6 +314,10 @@ void cGameLoop::ResetFrameStatistics()
 // The most ticks that one drawn frame makes up for. The game runs slower than its clock after that.
 enum { kMostTicksInFrame = 3 };
 
+// How long the ticks and the drawn frames are counted for, in sixtieths of a second.
+#define TICK_WINDOW 60.0f
+#define RENDER_WINDOW 10.0f
+
 // The console's clock, in cycles a second.
 #define CLOCK_RATE 486000000.0f
 
@@ -325,9 +327,9 @@ enum { kMostTicksInFrame = 3 };
 void cGameLoop::RunFrame()
 {
     gGeomLib->Reset();
-    MarkIntervalEnd(0);
-    float frameTime = ReadElapsedInterval(0);
-    float updateTime = ReadElapsedInterval(1);
+    MarkIntervalEnd(INTERVAL_FRAME);
+    float frameTime = ReadElapsedInterval(INTERVAL_FRAME);
+    float updateTime = ReadElapsedInterval(INTERVAL_UPDATE);
     float drawTime = frameTime - updateTime;
     float workTime = updateTime;
     float elapsed = workTime + drawTime;
@@ -339,8 +341,8 @@ void cGameLoop::RunFrame()
         gUnspentTime = 0.0f;
         ticks = 1;
     }
-    MarkIntervalStart(0);
-    MarkIntervalStart(1);
+    MarkIntervalStart(INTERVAL_FRAME);
+    MarkIntervalStart(INTERVAL_UPDATE);
     int frameTicks = MIN(ticks, kMostTicksInFrame);
     if (gFirstFrame) {
         gFirstFrame = 0;
@@ -355,7 +357,7 @@ void cGameLoop::RunFrame()
     }
 
     bool more = false;
-    bool wasMore = false;
+    bool wasMore = false; // an earlier round left ticks; nothing in the game asks
     int timeAdvanced = 0;
     int inputTicksLeft = frameTicks;
     do {
@@ -389,6 +391,7 @@ void cGameLoop::RunFrame()
             AdvanceControllerSamplesWithoutInput();
         for (i = 1; i < count; ++i) {
             cTPScene* scene = (cTPScene*)GetRegisteredAnimOwner(i);
+            // The game reads the ticks before it asks whether there is a scene.
             int left = scene->mTicksLeft;
             if (scene && left > 0) {
                 if (--left > 0)
@@ -420,7 +423,7 @@ void cGameLoop::RunFrame()
             }
         }
     }
-    MarkIntervalEnd(1);
+    MarkIntervalEnd(INTERVAL_UPDATE);
     Unk80329908::Get()->Update();
 
     const float textX = 0.55f;
@@ -429,8 +432,8 @@ void cGameLoop::RunFrame()
     const float heapY = 0.82f;
     const float poolX = 0.55f;
     const float poolY = 0.78f;
-    MarkIntervalEnd(2);
-    float rateTime = ReadElapsedInterval(2);
+    MarkIntervalEnd(INTERVAL_FRAME_RATE);
+    float rateTime = ReadElapsedInterval(INTERVAL_FRAME_RATE);
     gRenderWindowTime += rateTime;
     gTickWindowTime += rateTime;
     gTicksInWindow += frameTicks;
@@ -440,12 +443,13 @@ void cGameLoop::RunFrame()
     unsigned int hours = (unsigned int)(seconds * (1.0f / 3600.0f));
     unsigned int minutes = (unsigned int)((seconds - hours * 3600) * (1.0f / 60.0f));
     unsigned int secondsLeft = seconds - hours * 3600 - minutes * 60;
-    if (gTickWindowTime > 60.0f) {
+    // The ticks are counted over a second, the frames over a sixth of one.
+    if (gTickWindowTime > TICK_WINDOW) {
         gTicksPerSecond = gTicksInWindow;
         gTicksInWindow = 0;
         gTickWindowTime = 0.0f;
     }
-    if (gRenderWindowTime > 10.0f) {
+    if (gRenderWindowTime > RENDER_WINDOW) {
         float rate = gFramesInWindow * 60 / gRenderWindowTime;
         for (int i = cFrameRates::kRateCount - 1; i > 0; --i)
             gFrameRates.mRates[i] = gFrameRates.mRates[i - 1];
@@ -462,7 +466,7 @@ void cGameLoop::RunFrame()
         gRenderWindowTime = 0.0f;
         gFramesInWindow = 0;
     }
-    MarkIntervalStart(2);
+    MarkIntervalStart(INTERVAL_FRAME_RATE);
 
     GetRegisteredAnimOwner(1);
     cTPScene* scene = (cTPScene*)GetRegisteredAnimOwner(1);
@@ -486,7 +490,7 @@ void cGameLoop::RunFrame()
     if (gDrawFPSCounter && !gDisplayFullPerfInfo) {
         PrintDebugText(textX, rateY, "fps:  %.0f", gFrameRates.mAverage);
         if (gShowBuildDate) {
-            PrintDebugText(0.1f, 0.09f, "%s, %s", "Jan 14 2005", "20:39:09");
+            PrintDebugText(0.1f, 0.09f, "%s, %s", BUILD_DATE, BUILD_TIME);
             PrintDebugText(0.1f, 0.12f, "up: %d:%02d:%02d (%d)", hours, minutes, secondsLeft,
                            gDemoCount);
         }
@@ -518,7 +522,7 @@ void cGameLoop::RunFrame()
         PrintDebugText(heapX, heapY + 0.08f, "f:  %d   %d  p: %d  %d", frontendFree,
                        frontendLargest, GetFrontendHeapMinimumFreeKiB(),
                        GetFrontendHeapMinimumLargestFreeBlockKiB());
-        PrintDebugText(0.05f, 0.05f, "%s, %s", "Jan 14 2005", "20:39:09");
+        PrintDebugText(0.05f, 0.05f, "%s, %s", BUILD_DATE, BUILD_TIME);
         PrintDebugText(textX + 0.15f, rateY, "VM:  %d  %dms  (%d)",
                        GetArchiveMemoryClass()->GetPageFaultCount(),
                        GetArchiveMemoryClass()->GetPageFaultTime() / 1000,

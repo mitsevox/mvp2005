@@ -39,6 +39,9 @@ struct ResourceReadStatus {
     }
 };
 
+// Whether a file could be read, for all that reads files through the asset manager.
+extern ResourceReadStatus gResourceReadStatus;
+
 // In progress. The archive queries establish the 0x3C stride.
 struct ResourceArchiveRecord {
     char* data;

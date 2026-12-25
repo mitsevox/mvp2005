@@ -10,7 +10,7 @@
 #include "common/render/stadiumrender.h"
 #include "gamelib/animlib/animgraph.h"
 #include "common/script/scriptrequest.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/ai/general/emotionmixer.h"
 #include "common/ai/general/skilltunables.h"
 #include "common/camera/camerasettings.h"

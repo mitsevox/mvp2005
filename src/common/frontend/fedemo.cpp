@@ -33,10 +33,14 @@ enum { FRAMES_PER_SECOND = 60 };
 // The soak test of the scripted scenes, which nothing turns on, and whether its scenes run now.
 static int sSceneSoak = 0;
 static int sSceneSoakRuns = 0;
+// How many games the demonstrations prepared, for the programmers' messages, and how many
+// demonstrations began, which nothing reads.
 static int sNumSoaks = 0;
 static int sNumDemos = 0;
+// Where the time of the demonstration is printed on the screen.
 static float sTimeX = 0.55f;
 static float sTimeY = 0.74f;
+// The ballpark and the team of the last demonstration; the next one takes the next.
 static int sNextStadium = 0;
 static int sNextTeam = 0;
 

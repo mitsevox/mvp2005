@@ -7,6 +7,8 @@
 // #line. Built inside exception_all.cpp.
 #include "eagl/device.h"
 #include "gamelib/gamelib.h"
+#include "gc/exception/builddate.h"
+#include "gc/exception/debugswitch.h"
 #include "gc/exception/exceptionreport.h"
 #include "gc/exception/mapfile.h"
 #include "realcore/realfile/syncfile.h"
@@ -16,7 +18,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern bool gDebugEnabled;
 extern cExceptionHandler* gExceptionHandler;
 extern const char* gExceptionNames[17];
 extern char gUnknownExceptionName[];
@@ -432,7 +433,7 @@ void cExceptionHandler::ReportSystem()
     unsigned int seconds = time - hours * 3600;
     seconds -= minutes * 60;
 
-    sprintf(text, "Build: %s, %s", "Jan 14 2005", "20:39:09");
+    sprintf(text, "Build: %s, %s", BUILD_DATE, BUILD_TIME);
     OSReport("\n%s\n", text);
     PrintActiveVideoFrameBuffer(1, 20, text);
     WriteDiagnosticLog(text);

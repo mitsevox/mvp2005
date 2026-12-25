@@ -267,7 +267,6 @@ extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
 extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
 extern "C" void PollMediaAfterResourceError(const char* path);
 
-extern ResourceReadStatus gResourceReadStatus;
 extern ResourcePoller* lbl_8061EAE4;
 extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length);
 extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, int flags);

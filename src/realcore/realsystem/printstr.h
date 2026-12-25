@@ -19,7 +19,7 @@ struct PRINTDEVICE {
     unsigned int : 31;
 };
 
-extern PRINTDEVICE lbl_8062EE60[8];
+extern PRINTDEVICE gPrintDevices[8];
 
 extern "C" {
 void PRINT_setdeviceflag(int device, int enabled);

@@ -30,6 +30,7 @@
 #include "gamelib/gamelib.h"
 #include "gamelib/gamelibhooks.h"
 #include "gamelib/tunables.h"
+#include "gc/exception/debugswitch.h"
 #include "gc/exception/exceptionreport.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realfile/filesys.h"
@@ -38,6 +39,7 @@
 #include "common/audio/audio.h"
 #include "common/render/beastscalability.h"
 #include "common/debug/debugpages.h"
+#include "common/script/scriptmanager.h"
 #include "common/render/debugtext.h"
 #include "common/render/gputimer.h"
 #include "common/audio/gamesounds.h"
@@ -127,7 +129,6 @@ extern bool gDrawFPSCounter;
 extern const char* lbl_8061B9A8;
 extern int lbl_8061B988;
 extern int lbl_8061B9AC;
-extern bool gDisableJumbotronContent;
 extern int gDisableCheckSwings;
 extern bool gDisplaySwingLines;
 extern bool gDisplayCheckSwingLines;
@@ -140,7 +141,6 @@ extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int lbl_8061FF3C;
 extern int gReturnsToStart;
-extern bool gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
 extern cLevelOfDetail* lbl_8068F1F8;
 extern cPad* lbl_8061B984;

@@ -19,13 +19,12 @@
 #include "common/render/beastlight.h"
 #include "common/render/beastscalability.h"
 #include "common/render/native_render_model.h"
+#include "gamelib/tunables.h"
 #include "common/render/particles.h"
 #include "common/render/stadiumrender.h"
-#include "common/script/scriptflow.h"
-#include "common/script/scriptpresentation.h"
+#include "common/script/depthoffieldparameters.h"
+#include "common/script/scriptrecord.h"
 #include "gc/exception/beastglobals.h"
-
-void ConfigureTuningMemberCapacity(int capacity);
 
 // Makes one record of each of these 33 classes. A record puts itself on gamelib's list when it is
 // made.

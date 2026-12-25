@@ -3,6 +3,7 @@
 #include "common/spline.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/beastglobals.h"
+#include "gc/exception/debugswitch.h"
 #include <stdio.h>
 
 // The settings, each named after the text it is registered with.
@@ -19,11 +20,9 @@ extern bool gDisplayBoneEvents;
 extern bool gHideIndicators;
 extern bool gHideBall;
 extern float gMaxAITicksBetweenRenders;
-extern bool gDebugEnabled;
 
 // Set from the switch of the whole game when it starts.
 bool gDrawDebugText = gDebugEnabled;
-// Turns a player's rating into the number that the menus show.
 cSpline gPlayerRatingSpline;
 extern float gParticleStartDelay;
 extern float gParticleEndDelay;

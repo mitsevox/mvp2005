@@ -19,6 +19,7 @@
 #include "gamelib/animlib/warpslots.h"
 #include "gamelib/corelib/libnode.h"
 #include "gamelib/tunables.h"
+#include "gc/exception/debugswitch.h"
 #include "common/render/native_render_resources.h"
 
 // The runner slot associated with a base (0 is first, 3 is home).
@@ -219,9 +220,6 @@ extern int gOverrideHeadIndex;
 extern bool gEverybodyBreakBatCheatPlayer;
 // The debug menu's "Everybody Power Hitter Cheat Player": every player has the power hitter cheat.
 extern bool gEverybodyPowerHitterCheatPlayer;
-
-// Nonzero while the game's debug features are on.
-extern bool gDebugEnabled;
 
 // A head's skin tone, and whether it is modelled as it was in the 2004 game.
 int GetHeadSkinTone(int head);
@@ -1488,6 +1486,14 @@ enum eLookState {
 
 // What a fielder has to react to, worked out from the ball as it leaves the bat.
 struct cBallReaction {
+    cBallReaction(int slowBall)
+    {
+        mAlternate = 0;
+        mPassingBall = 0;
+        mSlowBall = slowBall;
+        mFastBall = 0;
+    }
+
     int mSlowBall;    // 0x0 the ball is slow
     int mFastBall;    // 0x4 the ball is fast
     int mPassingBall; // 0x8 the ball's path passes within 20 feet of the fielder

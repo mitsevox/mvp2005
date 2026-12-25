@@ -30,6 +30,7 @@
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fesmartoptions.h"
 #include "common/spline.h"
+#include "gc/exception/beastglobals.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realfile/locatbig.h"
 #include "realcore/realfile/syncfile.h"
@@ -48,7 +49,6 @@ extern "C" {
 char* BIG_entryname(const void* header, int index, char* destination);
 }
 
-extern cSpline gPlayerRatingSpline;
 extern ResourceTagStore* lbl_8061EA68;
 
 void LoadTemporaryArchiveBuffer();
@@ -323,16 +323,18 @@ int GetWeekdayAbbreviationId(int weekday)
     return 0x1A7A;
 }
 
+// The text that GetOrdinalText wrote last.
+extern unsigned short gOrdinalText[16];
+
 // Writes a place in an order, such as "21st". The text is there until the next call.
 unsigned short* GetOrdinalText(int number)
 {
-    static unsigned short text[8];
     unsigned short format[8];
     unsigned short suffix[8];
     USTR_frombytes(format, (const unsigned char*)"%d%s");
     if (number <= 0) {
-        USTR_frombytes(text, (const unsigned char*)"---");
-        return text;
+        USTR_frombytes(gOrdinalText, (const unsigned char*)"---");
+        return gOrdinalText;
     } else {
         switch (number) {
         case 11:
@@ -357,9 +359,9 @@ unsigned short* GetOrdinalText(int number)
             }
             break;
         }
-        USTR_sprintf(text, format, number, suffix);
+        USTR_sprintf(gOrdinalText, format, number, suffix);
     }
-    return text;
+    return gOrdinalText;
 }
 
 // Shows how a team ranks among the teams of its level: four upright meters, the higher the better,
