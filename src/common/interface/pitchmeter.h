@@ -18,6 +18,21 @@ extern int gMeterBackground[3];
 extern int gFatigueStart[3];
 extern int gFatigueEnd[3];
 
+// The pictures that are drawn over the plate.
+enum ePicture {
+    PICTURE_WHITE,
+    PICTURE_ZONE_CORNER,
+    PICTURE_CURSOR,
+    PICTURE_CROSSING,
+    PICTURE_GRID_TARGET,
+    PICTURE_TARGET,
+    PICTURE_TARGET_HOT,
+    PICTURE_TARGET_EVEN,
+    PICTURE_TARGET_COLD,
+    PICTURE_ARROW,
+    NUM_PICTURES
+};
+
 // The four corners of a picture placed in the world, in the order around it.
 struct cPictureCorners {
     COORD3 mCorners[4];
@@ -89,7 +104,7 @@ public:
     // Gets the meter ready for the next pitch.
     void Prepare();
     // Draws one of the interface's pictures facing the pitcher.
-    void DrawPicture(int picture, const cFloatColor& color, const COORD3& position, float size);
+    void DrawPicture(int picture, cFloatColor color, COORD3 position, float size);
     // Remembers where the pitch comes over the plate.
     void RecordCrossing();
     // Draws the strike zone and the batter's hot and cold cells.

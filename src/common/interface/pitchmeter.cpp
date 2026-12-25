@@ -156,20 +156,7 @@ static struct cPitchTypeName {
     COORD2 mPosition;
 } sPitchTypeNames[6];
 
-// The pictures, by their names in the game's art.
-enum ePicture {
-    PICTURE_WHITE,
-    PICTURE_ZONE_CORNER,
-    PICTURE_CURSOR,
-    PICTURE_CROSSING,
-    PICTURE_GRID_TARGET,
-    PICTURE_TARGET,
-    PICTURE_TARGET_HOT,
-    PICTURE_TARGET_EVEN,
-    PICTURE_TARGET_COLD,
-    PICTURE_ARROW,
-    NUM_PICTURES
-};
+// Their names in the game's art.
 static const char* sPictureNames[NUM_PICTURES] = { "PIBG", "SZNL", "Bal2", "PNCH", "pnon",
                                                    "ptxx", "pred", "pwht", "pblu", "arrw" };
 EAGL::TAR* gPictures[NUM_PICTURES];
@@ -328,8 +315,8 @@ void cPitchMeter::LoadPictures()
     mPicturesLoaded = 1;
 }
 
-void cPitchMeter::DrawPicture(int picture, const cFloatColor& color, const COORD3& position,
-                              float size)
+// The picture is a square that lies in the plane of the strike zone.
+void cPitchMeter::DrawPicture(int picture, cFloatColor color, COORD3 position, float size)
 {
     cPictureCorners corners;
     const float depth = 0.0f;
