@@ -272,7 +272,7 @@ inline void cInGameSituation::Reset()
         mBases[base].Clear();
 }
 
-// The odds of winning for a club with this record against one with this winning percentage.
-extern "C" float fn_8057BC94(int games, int wins, float percentage);
+// How a club's record compares with what is expected at a winning percentage.
+float GetRecordOdds(int games, int wins, float percentage);
 
 #endif

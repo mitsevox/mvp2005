@@ -23,11 +23,8 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
 
-extern "C" int fn_801E8C1C(cFielderAIPrivate* ai, int slot, int* base, cPlayer** runner);
-extern "C" int fn_801E8EF4(cFielderAIPrivate* ai, int slot, cPlayer** runner);
 extern "C" void fn_80201864(cLivePlayAI* ai);
 extern "C" float fn_80218DCC(cLivePlayAI* ai, cPlayer* fielder, cPlayer* receiver, int option);
-extern "C" bool fn_801E8810(cFielderAIPrivate* ai, float time, int slot, int base, float* push);
 extern "C" void fn_80206B08(FieldingPredictor* predictor);
 extern "C" void fn_80208C84(FieldingPredictor* predictor, int sliding, int option);
 extern "C" bool fn_801F5394(cLivePlayAI* ai, cPlayer* fielder, COORD3* move, float* push);
@@ -60,15 +57,6 @@ static inline float GetPickupTime(cPlayer* player)
     if (goal != 0)
         return goal->GetPickupTime();
     return -1.0f;
-}
-
-// Markers that show where a task sends a fielder. This build draws nothing.
-static inline void DrawDebugSphere(const COORD3&, const cFloatColor&, float)
-{
-}
-
-static inline void DrawDebugCylinder(const COORD3&, const cFloatColor&, float, float)
-{
 }
 
 // Sorts candidate slots by the primary score alone.
@@ -316,35 +304,35 @@ int CompareAssignmentOptions(const void* left, const void* right)
 {
     const AssignmentOption* a = (const AssignmentOption*)left;
     const AssignmentOption* b = (const AssignmentOption*)right;
-    if (a->mUnk4 == 7)
+    if (a->mKind == OPTION_COMEBACKER)
         return -1;
-    if (b->mUnk4 == 7)
+    if (b->mKind == OPTION_COMEBACKER)
         return 1;
-    bool close = Abs(a->mUnkC - b->mUnkC) < 0.01f;
-    if (a->mUnk4 == 1) {
-        if (b->mUnk4 != 1)
+    bool close = Abs(a->mRankTime - b->mRankTime) < 0.01f;
+    if (a->mKind == OPTION_CATCH) {
+        if (b->mKind != OPTION_CATCH)
             return -1;
         if (close) {
-            if (a->mUnk10 > b->mUnk10)
+            if (a->mDistance > b->mDistance)
                 return 1;
-            if (a->mUnk10 < b->mUnk10)
+            if (a->mDistance < b->mDistance)
                 return -1;
             return 0;
         }
-        if (a->mUnkC > b->mUnkC)
+        if (a->mRankTime > b->mRankTime)
             return 1;
         return -1;
     }
-    if (b->mUnk4 == 1)
+    if (b->mKind == OPTION_CATCH)
         return 1;
     if (!close) {
-        if (a->mUnkC > b->mUnkC)
+        if (a->mRankTime > b->mRankTime)
             return 1;
         return -1;
     }
-    if (a->mUnk10 > b->mUnk10)
+    if (a->mDistance > b->mDistance)
         return 1;
-    if (a->mUnk10 < b->mUnk10)
+    if (a->mDistance < b->mDistance)
         return -1;
     return 0;
 }
@@ -2417,7 +2405,7 @@ void cLivePlayAI::UpdateTask2(int slot, FielderTaskRecord* record)
     float time = fielder->mNodes618[0]->GetTimeToEvent(0x2F71A764, 0);
     if (user == 1 && controls->mUnk4 == 1) {
         float push = 0.0f;
-        if (!fn_801E8810(mFielderAI, time, fielder->mInt460, task.mTargetBase, &push))
+        if (!mFielderAI->UpdateThrowMeter(time, fielder->mInt460, task.mTargetBase, &push))
             controls->mUnk4 = 0;
     }
     if (ball->IsLooseInHand() == 1)
@@ -3790,7 +3778,7 @@ void cLivePlayAI::UpdateTask29(int slot, FielderTaskRecord* record)
         QueueTask41();
         return;
     }
-    if (mPredictions.mUnk5D4 > 0.0f && mPredictions.mUnk5D4 < mScene->GetFrameTime()) {
+    if (mPredictions.mOverWallTime > 0.0f && mPredictions.mOverWallTime < mScene->GetFrameTime()) {
         SelectTaskFielder(slot);
         ClearBothBaseAssignments(slot);
         ClearTrackedFielderSlot(slot);
@@ -4198,7 +4186,7 @@ bool cLivePlayAI::FindSpotOffBaseLines(int slot, COORD3* spot)
     COORD3 here = Flatten(GetDefender(slot)->GetPosition());
     *spot = here;
     if (!KeepNearMound(spot))
-        *spot = Unk801F492C(*spot, spot, 168.0f);
+        *spot = KeepOffBaseLines(*spot, spot, 168.0f);
     const float near = 24.0f * 24.0f;
     return FlatDistanceSquared(here, *spot) > near;
 }
@@ -4419,12 +4407,12 @@ bool cLivePlayAI::ApplyUserBaseCommand(int slot)
     bool applied = false;
     int base = -1;
     cPlayer* runner = 0;
-    if (fn_801E8C1C(mFielderAI, slot, &base, &runner) == 1) {
+    if (mFielderAI->ReadBaseRun(slot, &base, &runner) == 1) {
         applied = true;
         SelectTaskFielder(slot);
         ClearSelectedTasks(0, 0);
         QueueTask46(base, runner);
-    } else if (fn_801E8EF4(mFielderAI, slot, &runner) == 1) {
+    } else if (mFielderAI->FindRunnerToChase(slot, &runner) == 1) {
         applied = true;
         SelectTaskFielder(slot);
         ClearSelectedTasks(0, 0);
@@ -4633,10 +4621,10 @@ int cLivePlayAI::ChooseNextUserFielder(int slot)
     if (mTimes.mElapsed == 0.0f) {
         if (!IsFielderInView(slot)) {
             if (mSituation.mOptions.mCount > 1) {
-                choice = mSituation.mOptions.mOptions[1].mUnk0;
+                choice = mSituation.mOptions.mOptions[1].mSlot;
                 if (mSituation.mOptions.mCount > 2 && slot == INFIELD_PITCHER
                     && choice == INFIELD_CATCHER
-                    && mSituation.mOptions.mOptions[2].mUnk0 == INFIELD_FIRSTBASE)
+                    && mSituation.mOptions.mOptions[2].mSlot == INFIELD_FIRSTBASE)
                     choice = INFIELD_FIRSTBASE;
             } else {
                 choice = FindNearestFielder(slot, 1, 1);
@@ -4646,7 +4634,7 @@ int cLivePlayAI::ChooseNextUserFielder(int slot)
             if (record) {
                 FielderTask* task = &record->mList.mTasks[0];
                 if (task && task->mUnkBC && mSituation.mOptions.mCount > 1)
-                    choice = mSituation.mOptions.mOptions[1].mUnk0;
+                    choice = mSituation.mOptions.mOptions[1].mSlot;
             }
         }
     }
@@ -4998,7 +4986,7 @@ void cLivePlayAI::UpdateTask42(int slot, FielderTaskRecord* record)
     }
     if ((mPredictions.mUnk0 == 1 || mPredictions.mUnk4 == 1) && mPredictions.mUnk8 == 0
         && mSituation.mSelectedFielderSlot != -1) {
-        float left = mPredictions.mUnk5CC - mScene->GetFrameTime();
+        float left = mPredictions.mGroundTime - mScene->GetFrameTime();
         float arrival = GetDefender(mSituation.mSelectedFielderSlot)
                             ->GetFieldingTime(mSituation.mUnk7C, &mSituation.mUnk7C, 3, 10, 0, 0);
         if (left > 0.8f) {
@@ -5211,7 +5199,7 @@ void cLivePlayAI::UpdateTask47(int slot, FielderTaskRecord* record)
     }
     int runBase = -1;
     cPlayer* runBaseRunner = 0;
-    if (fn_801E8C1C(mFielderAI, slot, &runBase, &runBaseRunner) == 1) {
+    if (mFielderAI->ReadBaseRun(slot, &runBase, &runBaseRunner) == 1) {
         SelectTaskFielder(slot);
         ClearSelectedTasks(0, 0);
         QueueTask46(runBase, runBaseRunner);
@@ -5221,7 +5209,7 @@ void cLivePlayAI::UpdateTask47(int slot, FielderTaskRecord* record)
     if (covered != -1)
         TakeBackLeftBase(covered, slot);
     int play = mScene->mUnk700->mRunnerAI->mUnkC;
-    int chasing = fn_801E8EF4(mFielderAI, slot, &runner);
+    int chasing = mFielderAI->FindRunnerToChase(slot, &runner);
     if (runner != task.mTargetPlayer)
         task.mTargetPlayer = runner;
     COORD3 point = gNoCoords;
