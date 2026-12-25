@@ -20,17 +20,17 @@ void cEmailSubMenu::Update() {
     int category;
     for (category = 0; category < kNumCategories / 2; ++category) {
         sprintf(text, "Cat%d: %d", category + 1, 0);
-        lbl_8061FEDC->DrawTextAtPixel(150, y, text, 1, cAssetManager::kReservedFont);
+        gRenderManager->DrawTextAtPixel(150, y, text, 1, cAssetManager::kReservedFont);
         y += 20;
     }
     y = 110;
     for (; category < kNumCategories; ++category) {
         sprintf(text, "Cat%d: %d", category + 1, 0);
-        lbl_8061FEDC->DrawTextAtPixel(440, y, text, 1, cAssetManager::kReservedFont);
+        gRenderManager->DrawTextAtPixel(440, y, text, 1, cAssetManager::kReservedFont);
         y += 20;
     }
     sprintf(text, "Total Emails: %d", 0);
-    lbl_8061FEDC->DrawTextAtPixel(240, 350, text, 1, cAssetManager::kReservedFont);
+    gRenderManager->DrawTextAtPixel(240, 350, text, 1, cAssetManager::kReservedFont);
 }
 
 // Shows the two switches as they are.
