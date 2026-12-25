@@ -601,7 +601,12 @@ public:
     unsigned int mCount;
     DatabaseIndexedRow* mRows;
 
-    DatabaseIndexedRow* GetRow(unsigned int key) const;
+    // The callers supply a key that resolves to an existing row.
+    DatabaseIndexedRow* GetRow(unsigned int key) const
+    {
+        int index = FindRowIndex(key);
+        return mRows + index;
+    }
     // The players on a team, and the one at a place.
     unsigned char GetWordCount(unsigned int key) const { return mRows[FindRowIndex(key)].mPlayers.GetCount(); }
     unsigned int GetWord(unsigned int key, unsigned char place) const

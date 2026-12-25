@@ -1,6 +1,7 @@
 // The recordings of the names that a game needs: of the players on the two teams, of the teams, and of the
 // ballpark. Each name has a bank of its own in an archive. The file's name is ours.
 #include "common/audio/audio.h"
+#include "common/audio/soundstream.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,6 +32,8 @@ const char* gPaTeamData = "AUDIO/spch_pa/tnamedat.big";
 const char* gPbpPlayerData = "AUDIO/spch_pbp/pnamedat.big";
 const char* gPbpTeamData = "AUDIO/spch_pbp/tnamedat.big";
 const char* gPbpStadiumData = "AUDIO/spch_pbp/stdnmdat.big";
+
+PlayerNames* gPlayerNames = 0;
 
 // Puts the numbers of the names in order, for qsort.
 static int CompareNames(const void* a, const void* b)
