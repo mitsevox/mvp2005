@@ -4,6 +4,8 @@
 #include "snd/cmn/sndunpack.h"
 #include "snd/stretch.h"
 
+struct MIXCREATEOPTS;
+
 // In progress. The maps name the voice record and retail accesses fix its filter and callback offsets.
 struct SNDMIXVOICE {
     unsigned char state;
@@ -23,8 +25,14 @@ struct SNDMIXVOICE {
     HPFSTATE *highpass;
 };
 
-extern SNDMIXVOICE *lbl_806AA4B0;
-extern void (*lbl_806AA2D8)(int voice);
+// The mixer the driver calls, installed when the game links the main CPU mixer.
+extern void (*lbl_806AA4C8)(MIXCREATEOPTS *options);
+extern void (*lbl_806AA4CC)();
+extern void (*lbl_806AA4D0)(void **outputs, int frames);
+extern void (*lbl_806AA4D4)(int, int, int, int, int, void *, int, int, int, int, int, int, int, int);
+extern void (*lbl_806AA4D8)(int voice);
+extern void (*lbl_806AA4DC)(int voice);
+extern void (*lbl_806AA4E0)(int voice, int pitch);
 
 extern "C" void MIX_stop(int voice);
 
@@ -33,8 +41,15 @@ struct MIXFXNODE {
     MIXFXNODE *next;
 };
 
-extern float *lbl_806AA2C4;
+// In progress. The input buffer of each effect bus.
+struct MIXFXBUFFERS {
+    float **inputs;
+    int unk04;      // Cleared whenever a voice plays into a bus.
+    char pad08[8]; // State after the buffer pointers.
+};
+
 extern MIXFXNODE **lbl_806AA2C0;
+extern MIXFXBUFFERS lbl_806AA2C4;
 extern int lbl_806262B0;
 
 #endif
