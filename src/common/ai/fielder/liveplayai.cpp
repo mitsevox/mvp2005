@@ -471,8 +471,8 @@ bool cLivePlayAI::RestartLivePlay(cFielderCommandSet*)
     return act;
 }
 
-// Gives the fielders their first tasks for the play. On a batted ball it also sets how long the user
-// has before the game helps their fielder.
+// Gives the fielders their first tasks for the play. On a batted ball it also sets how long the
+// game runs the user's fielder for them.
 void cLivePlayAI::AssignFirstTasks(cFielderCommandSet* commands)
 {
     switch (mSituation.mUnk4) {
@@ -2491,7 +2491,7 @@ void cLivePlayAI::AdjustCatchPoint(cPlayer* fielder)
                 task.mUnk24 = 1;
         }
         task.mUnk44 = nearest;
-        task.mUnkC8 |= 0x20;
+        task.mUnkC8 |= THROW_ZONE_NONE;
     }
     task.mUnk84 = passTime + mScene->GetFrameTime();
     mSituation.SelectFielder(fielder->mInt460, task.mUnk84, task.mUnk44);

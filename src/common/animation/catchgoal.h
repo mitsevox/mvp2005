@@ -13,7 +13,7 @@ enum eThrowZone {
     THROW_ZONE_LEFT = 4,    // a quarter of the zone towards its left edge
     THROW_ZONE_RIGHT = 8,   // a quarter of the zone towards its right edge
     THROW_ZONE_MIDDLE = 16, // neither side
-    THROW_ZONE_NONE = 32,   // the throw goes to a point, not to a fielder
+    THROW_ZONE_NONE = 32,   // the throw goes to a point, or comes too far from the fielder
     THROW_ZONE_CENTER = THROW_ZONE_MIDDLE | THROW_ZONE_CHEST
 };
 

@@ -642,7 +642,7 @@ void cLivePlayAI::QueueBaseCoverTask(int base, int recordAssignment)
         QueueWatchTask(-1.0f, 1, 2);
         return;
     }
-    int slide = 0;
+    bool slide = false;
     FielderAssignmentState* assignment = &mPredictions.mAssignments[mTaskFielderSlot];
     if (recordAssignment == 1)
         mSituation.mBaseAssignments90.SetSlot(base, mTaskFielderSlot);
@@ -653,7 +653,7 @@ void cLivePlayAI::QueueBaseCoverTask(int base, int recordAssignment)
     task->mUnk80 = -1.0f;
     task->mUnkC = 2;
     task->mTargetBase = base;
-    if (slide == 1)
+    if (slide == true)
         task->mUnk8 = 1;
     else
         task->mUnk8 = 3;
@@ -858,11 +858,12 @@ void cLivePlayAI::AssignSelectedFielderToFirstBase(int value)
     QueueTask19(value);
 }
 
-// Has the selected fielder take over the base of another one, who is needed elsewhere. A base the
-// selected fielder covers or backs up already they go on to cover. They take the base the other one
-// covers when that one is over 10 feet from it and they are less than 10 feet further away. Failing
-// that, they take the base the other one backs up when that one is over 20 feet from it, with the
-// same 10 feet. When they take neither they look for another job.
+// Has the selected fielder take over the base of another one, who is needed elsewhere. They take
+// the base the other one covers when that one is over 10 feet from it and they are less than 10
+// feet further away. Failing that, they take the base the other one backs up when that one is over
+// 20 feet from it, with the same 10 feet. When they take neither they look for another job, and a
+// base they covered or backed up before stays recorded as one they cover. The task they get for
+// that base never lasts: the list is emptied again on every path.
 void cLivePlayAI::TradeBaseCover(int slot)
 {
     cPlayer* fielder = GetDefender(mTaskFielderSlot);
@@ -1412,19 +1413,19 @@ int cLivePlayAI::ChooseCatchPlay(cPlayer* catcher, int base, cPlayer* runner, in
     } else if (runner) {
         bool forced = runner->GetForceBase(0) == base;
         const float close = 0.35f;
-        const float late = -0.75f;
-        float lead = ballTime - runnerTime;
+        const float early = -0.75f;
+        float behind = ballTime - runnerTime;
         if (!forced && (animation == 28 || mSituation.mInRundown == 1)) {
             if (runner->IsHeadingIntoSlide() == 1)
                 play = 4;
             else
                 play = 6;
-        } else if (lead < late) {
+        } else if (behind < early) {
             if (forced == true)
                 play = 3;
             else
                 play = 4;
-        } else if (lead < close) {
+        } else if (behind < close) {
             if (forced == true) {
                 if (base == BASE_FIRST)
                     play = 2;
@@ -1580,7 +1581,7 @@ int cLivePlayAI::PlanThrow(cPlayer* fielder, cPlayer* receiver, int base, int* a
         }
     }
     if (play != 7)
-        *time = arrival < catchTime ? catchTime : arrival;
+        *time = MAX(catchTime, arrival);
     else
         *time = arrival;
     if (play != 7)
@@ -1593,7 +1594,8 @@ int cLivePlayAI::PlanThrow(cPlayer* fielder, cPlayer* receiver, int base, int* a
 }
 
 // Has the selected fielder throw to another fielder, who covers the given base or, with -1, stands
-// where they are, and has that fielder catch the ball. Does nothing when no catch can be planned.
+// where they are, and has that fielder catch the ball. Does nothing for a throw of less than six
+// feet.
 // The throw meter starts when the user has the fielding team, or when the throw's animation is one
 // of the kinds 17 to 22 and the defense is on a controller. The animation 28 has no meter.
 void cLivePlayAI::QueueThrow(int receiver, int base, int hurry, int kind)
@@ -1773,7 +1775,8 @@ void cLivePlayAI::QueueReturnToPitcher()
 }
 
 // Has the selected fielder, the catcher, throw to a base a runner is stealing, and tells the game.
-// The user makes the throw on their own. With no runner stealing it they wait for one frame.
+// The user makes the throw on their own. With no runner stealing it, or three outs, they wait for
+// one frame.
 void cLivePlayAI::ThrowOnSteal(int base)
 {
     if (IsUserFielding() == 1) {
