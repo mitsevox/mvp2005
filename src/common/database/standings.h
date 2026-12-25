@@ -34,15 +34,24 @@ enum eDivisionRace {
     RACE_CLINCHED
 };
 
+// What the place of a club is worth once nothing can change it. The runner-up counts in the leagues that send
+// two clubs of a division to the playoffs.
+enum eDivisionFinish {
+    FINISH_OPEN = -1,
+    FINISH_WINNER,
+    FINISH_WILD_CARD = 2,
+    FINISH_RUNNER_UP
+};
+
 // One club's place in its division. In progress, like the one above.
 struct cDivisionStanding : public cWildCardStanding {
     int operator==(const cDivisionStanding& other) const
     {
-        return other.mUnk1C == mUnk1C && mRace == other.mRace && cWildCardStanding::operator==(other);
+        return other.mFinish == mFinish && mRace == other.mRace && cWildCardStanding::operator==(other);
     }
 
-    int mUnk1C;  // 0x1C
-    int mRace;   // 0x20 eDivisionRace
+    int mFinish;  // 0x1C eDivisionFinish
+    int mRace;    // 0x20 eDivisionRace
 };
 
 // Clubs in order, best first, with up to two that are left out of the count.

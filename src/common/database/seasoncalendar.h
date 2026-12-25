@@ -120,37 +120,4 @@ private:
     unsigned int mAllStarTeams[8];                        // 0x10 two for each level
 };
 
-// How long a playoff series can get. Two of them have five games, with the home games in another
-// order.
-enum eSeriesLength {
-    kOneGame,
-    kBestOfThree,
-    kBestOfFive,
-    kBestOfFiveSplit,
-    kBestOfSeven
-};
-
-// Makes the schedules of a season. In progress: only the playoffs are known.
-class cScheduleBuilder {
-public:
-    void AddPlayoffSeries(int level, int length, unsigned int higher, unsigned int lower, int flag);
-
-private:
-    enum { kMaxGames = 8 };
-
-    int GetGames(int length) const;
-
-    cDatabaseTableManager* mManager;                      // 0x00
-    char mPad04[0x24];
-    DatabasePairedRowArray* mSchedules[kTeamLevelCount];  // 0x28
-};
-
-// A team and the number that decides its place in the playoffs.
-struct cSeededTeam {
-    unsigned int mTeam;
-    float mValue;
-};
-
-int CompareSeededTeams(const void* first, const void* second);
-
 #endif

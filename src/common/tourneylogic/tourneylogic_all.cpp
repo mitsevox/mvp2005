@@ -75,6 +75,19 @@ extern int gIsContractTableLoaded;
 extern ContractTable gContractTable;
 extern cRandomGenerator gDatabaseRandom;
 
+// The schedules in the game's files, which are read from a buffer: one for the majors, Triple-A, Double-A,
+// Single-A and spring training. The last function sorts a schedule by day and time.
+void LoadScheduleBuffer();
+void ReleaseScheduleBuffer();
+extern "C" {
+void fn_8052BAA8(DatabasePairedRowArray* schedule, int number);
+void fn_8052BAFC(DatabasePairedRowArray* schedule, int number);
+void fn_8052BB50(DatabasePairedRowArray* schedule, int number);
+void fn_8052BBA4(DatabasePairedRowArray* schedule, int number);
+void fn_8052BBF8(DatabasePairedRowArray* schedule, int number);
+void fn_8052C1C8(DatabasePairedRowArray* schedule);
+}
+
 void SetSwingRatings(unsigned int player);
 void ScaleDatabaseParts(int* first, int* second, int* third, int total);
 
@@ -14334,10 +14347,1512 @@ int cStaffDemands::IsAcceptable(unsigned int organization, unsigned int staff, i
     return isAcceptable;
 }
 
+cSeasonSchedule* cSeasonSchedule::sInstance = 0;
+int cSeasonSchedule::sNumInstances = 0;
+
+// Takes the schedules of the database, and sets how many games the series of each round can have.
+cSeasonSchedule::cSeasonSchedule()
+{
+    if (sInstance) {
+        delete this;
+    } else {
+        sInstance = this;
+        ++sNumInstances;
+        mManager = lbl_8061930C;
+        for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+            mSchedules[level] = mManager->GetPairedRows(level);
+        mTieBreakerGames = 1;
+        mDivisionSeriesGames = 5;
+        mLeagueSeriesGames = 7;
+        mWorldSeriesGames = 7;
+        mTripleAGames = 5;
+        mSingleAGames = 3;
+        mDoubleAGames = 5;
+        mSingleAFinalGames = 5;
+        mTexasFinalGames = 7;
+    }
+}
+
+cSeasonSchedule::~cSeasonSchedule()
+{
+    sInstance = 0;
+    --sNumInstances;
+}
+
+// Makes the schedules of 2005, in the franchise modes only.
+void cSeasonSchedule::StartFirstYear()
+{
+    if (cFESettings::Get()->IsFranchise() == true)
+        MakeRegularSeason(2005);
+}
+
+// Goes on after the last game: with the next round in the playoffs, with the first round when the standings
+// are clear, or else with the games that break the ties.
+void cSeasonSchedule::SchedulePlayoffs()
+{
+    if (IsPlayoffs() == 1) {
+        int lastDay = -1;
+        for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+            int day = mSchedules[level]->GetDay(mSchedules[level]->GetCount() - 1);
+            if (lastDay == -1 || day > lastDay)
+                lastDay = day;
+        }
+        for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+            AddNextRound(level, lastDay + 1);
+    } else {
+        cSeason* season = cSeason::Get();
+        cStandings* majors = season->GetMajorLeagueStandings();
+        cStandings* tripleA = season->GetTripleAStandings();
+        cStandings* doubleA = season->GetDoubleAStandings();
+        cStandings* singleA = season->GetSingleAStandings();
+        if (IsRegularSeason() == true && IsRegularSeasonDecided(majors, tripleA, doubleA, singleA) == 1) {
+            MakeFirstRound(majors, tripleA, (cSplitSeasonStandings*)doubleA, (cSplitSeasonStandings*)singleA);
+        } else if (IsRegularSeason()) {
+            AddMajorTieBreakers();
+            AddTripleATieBreakers();
+            AddDoubleATieBreakers();
+            AddSingleATieBreakers();
+        }
+    }
+}
+
+// Makes the spring training of the year after the schedule of the majors.
+void cSeasonSchedule::ScheduleSpringTraining()
+{
+    DatabasePairedRowBoundary next = mSchedules[kTeamLevelMajor]->GetCodeBoundary();
+    MakeSpringTraining(GetDayDate(next.mDay).year + 1);
+}
+
+// Makes the regular season of the year whose spring training is on the schedule.
+void cSeasonSchedule::ScheduleRegularSeason()
+{
+    MakeRegularSeason(GetDayDate(mSchedules[kTeamLevelMajor]->GetDay(0)).year);
+}
+
+// Only the majors play in spring. There are two schedules, which take turns.
+void cSeasonSchedule::MakeSpringTraining(int year)
+{
+    LoadScheduleBuffer();
+    for (int level = kTeamLevelAAA; level <= kTeamLevelA; ++level)
+        mSchedules[level]->Clear();
+    int number = year - 2005;
+    DatabasePairedRowArray* majors = mSchedules[kTeamLevelMajor];
+    int firstDay = GetFirstSpringDay(year);
+    fn_8052BBF8(majors, number % 2);
+    majors->RebaseSortKeys(firstDay);
+    ReleaseScheduleBuffer();
+}
+
+// Reads the schedules of a year. The majors have six that take turns, Triple-A and Double-A have four and
+// Single-A has two. The minors start four days later.
+void cSeasonSchedule::MakeRegularSeason(int year)
+{
+    LoadScheduleBuffer();
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+        mSchedules[level]->Clear();
+    int number = year - 2005;
+    int firstDay = GetOpeningDay(year);
+    int firstMinorDay = firstDay + 4;
+    fn_8052BAA8(mSchedules[kTeamLevelMajor], number % 6);
+    SetAllStarTeams(mSchedules[kTeamLevelMajor], (unsigned short)year);
+    mSchedules[kTeamLevelMajor]->RebaseSortKeys(firstDay);
+    int tripleANumber = number % 4;
+    fn_8052BAFC(mSchedules[kTeamLevelAAA], tripleANumber);
+    mSchedules[kTeamLevelAAA]->RebaseSortKeys(firstMinorDay);
+    fn_8052BB50(mSchedules[kTeamLevelAA], number % 4);
+    mSchedules[kTeamLevelAA]->RebaseSortKeys(firstMinorDay);
+    fn_8052BBA4(mSchedules[kTeamLevelA], number % 2);
+    mSchedules[kTeamLevelA]->RebaseSortKeys(firstMinorDay);
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
+        fn_8052C1C8(mSchedules[level]);
+    ReleaseScheduleBuffer();
+}
+
+// The league whose ballpark has the all-star game this year is at home in it.
+void cSeasonSchedule::SetAllStarTeams(DatabasePairedRowArray* schedule, int year)
+{
+    unsigned int game = 0;
+    unsigned int host = cFESettings::GetTeamKey(GetBallparkTeam(GetAllStarBallpark(year), 0, 0));
+    int league = mManager->ReadLookupIntByKey(TEAM_LEAGUE, host);
+    unsigned int home = GetAllStarTeam(league);
+    unsigned int away = GetAllStarOpponent(league);
+    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+    unsigned int count = schedule->GetCount();
+    for (; game < count; ++game) {
+        if (calendar->IsAllStarGame(schedule, game) == 1) {
+            schedule->SetTeam(game, TEAM_HOME, home);
+            schedule->SetTeam(game, TEAM_AWAY, away);
+        }
+    }
+}
+
+int cSeasonSchedule::IsRegularSeasonDecided(cStandings* majors, cStandings* tripleA, cStandings* doubleA,
+                                            cStandings* singleA)
+{
+    int areMajors = IsMajorSeasonDecided(majors);
+    int isTripleA = IsTripleASeasonDecided(tripleA);
+    int isDoubleA = IsDoubleASeasonDecided((cSplitSeasonStandings*)doubleA);
+    int isSingleA = IsSingleASeasonDecided((cSplitSeasonStandings*)singleA);
+    return areMajors && isTripleA && isDoubleA && isSingleA;
+}
+
+// After the last game: whether each division has its winner, and each league a wild card. That club has to be
+// further ahead than half the games that it and the next one still have to play.
+int cSeasonSchedule::IsMajorSeasonDecided(cStandings* standings)
+{
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelMajor];
+    if (schedule->IsPlayed(schedule->GetLastIndex()) == true) {
+        for (eDivision division = DIVISION_AMERICAN_FIRST; division <= DIVISION_NATIONAL_LAST; ++division) {
+            if (standings->GetDivision(division)->GetCounted(0).mRace != RACE_CLINCHED)
+                return 0;
+        }
+        for (eLeague league = LEAGUE_AMERICAN; league <= LEAGUE_NATIONAL; ++league) {
+            if (HasLeagueWildCard(league) == 1) {
+                cWildCardStandings* race = standings->GetWildCardRace(league);
+                unsigned int first = race->GetCounted(0).mTeam;
+                float firstBehind = race->GetCounted(0).mGamesBehind;
+                float firstLeft = cSeason::Get()->mCalendar->CountGamesLeft(first);
+                unsigned int second = race->GetCounted(1).mTeam;
+                float lead = race->GetCounted(1).mGamesBehind - firstBehind;
+                float secondLeft = cSeason::Get()->mCalendar->CountGamesLeft(second);
+                if (lead <= (secondLeft + firstLeft) * 0.5f)
+                    return 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// The same for Triple-A.
+int cSeasonSchedule::IsTripleASeasonDecided(cStandings* standings)
+{
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelAAA];
+    if (schedule->IsPlayed(schedule->GetLastIndex()) == true) {
+        for (eDivision division = DIVISION_INTERNATIONAL_FIRST; division <= DIVISION_PACIFIC_COAST_LAST; ++division) {
+            if (standings->GetDivision(division)->GetCounted(0).mRace != RACE_CLINCHED)
+                return 0;
+        }
+        for (eLeague league = LEAGUE_INTERNATIONAL; league <= LEAGUE_PACIFIC_COAST; ++league) {
+            if (HasLeagueWildCard(league) == 1) {
+                cWildCardStandings* race = standings->GetWildCardRace(league);
+                unsigned int first = race->GetCounted(0).mTeam;
+                float firstBehind = race->GetCounted(0).mGamesBehind;
+                float firstLeft = cSeason::Get()->mCalendar->CountGamesLeft(first);
+                unsigned int second = race->GetCounted(1).mTeam;
+                float lead = race->GetCounted(1).mGamesBehind - firstBehind;
+                float secondLeft = cSeason::Get()->mCalendar->CountGamesLeft(second);
+                if (lead <= (secondLeft + firstLeft) * 0.5f)
+                    return 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// The same for Double-A: both halves need a winner, or without halves the first two places.
+int cSeasonSchedule::IsDoubleASeasonDecided(cSplitSeasonStandings* standings)
+{
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelAA];
+    if (schedule->IsPlayed(schedule->GetLastIndex()) == true) {
+        for (eDivision division = DIVISION_EASTERN_FIRST; division <= DIVISION_TEXAS_LAST; ++division) {
+            cDivisionStandings* firstHalf = standings->GetFirstHalf(division);
+            if (firstHalf->GetCounted(0).mRace != RACE_CLINCHED)
+                return 0;
+            if (HasDivisionHalves(division) == 1) {
+                if (standings->GetSecondHalf(division)->GetCounted(0).mRace != RACE_CLINCHED)
+                    return 0;
+            } else if (firstHalf->GetCounted(1).mRace != RACE_CLINCHED) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// The same for Single-A, where some divisions have a wild card too.
+int cSeasonSchedule::IsSingleASeasonDecided(cSplitSeasonStandings* standings)
+{
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelA];
+    if (schedule->IsPlayed(schedule->GetLastIndex()) == true) {
+        for (eDivision division = DIVISION_CALIFORNIA_FIRST; division <= DIVISION_A_3_LAST; ++division) {
+            cDivisionStandings* firstHalf = standings->GetFirstHalf(division);
+            if (firstHalf->GetCounted(0).mFinish != FINISH_WINNER)
+                return 0;
+            if (HasDivisionHalves(division) == 1) {
+                if (standings->GetSecondHalf(division)->GetCounted(0).mFinish != FINISH_WINNER)
+                    return 0;
+                if (HasDivisionWildCard(division) == 1
+                    && standings->GetWildCard(division)->GetCounted(0).mFinish != FINISH_WILD_CARD)
+                    return 0;
+            } else if (firstHalf->GetCounted(1).mFinish != FINISH_RUNNER_UP) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+int cSeasonSchedule::ArePlayoffsDecided()
+{
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        if (!IsLastRoundOver(level))
+            return 0;
+    }
+    return 1;
+}
+
+// Whether every series of the last round has its winner.
+int cSeasonSchedule::IsLastRoundOver(int level)
+{
+    switch (level) {
+    case kTeamLevelMajor:
+        return IsWorldSeriesOver();
+    case kTeamLevelAAA:
+        return IsTripleAFinalOver();
+    case kTeamLevelAA:
+        return IsDoubleAFinalOver();
+    case kTeamLevelA:
+        return IsSingleAFinalOver();
+    }
+    return 1;
+}
+
+// The World Series comes after four division series and two league series.
+int cSeasonSchedule::IsWorldSeriesOver()
+{
+    unsigned int first = mDivisionSeriesGames * 4 + mLeagueSeriesGames * 2;
+    if (mSchedules[kTeamLevelMajor]->GetCount() < first + mWorldSeriesGames)
+        return 0;
+    return GetSeriesWinner(first, mWorldSeriesGames, kTeamLevelMajor) != 0;
+}
+
+// The final of each of the two leagues comes after four series.
+int cSeasonSchedule::IsTripleAFinalOver()
+{
+    int length = mTripleAGames;
+    unsigned int first = length * 4;
+    if (mSchedules[kTeamLevelAAA]->GetCount() < first + length * 2)
+        return 0;
+    unsigned int firstWinner = GetSeriesWinner(first, length, kTeamLevelAAA);
+    unsigned int secondWinner = GetSeriesWinner(first + 1, length, kTeamLevelAAA);
+    return firstWinner && secondWinner;
+}
+
+// The finals of the three leagues come after six series.
+int cSeasonSchedule::IsDoubleAFinalOver()
+{
+    int length = mDoubleAGames;
+    int texasLength = mTexasFinalGames;
+    unsigned int first = (length + length + length) * 2;
+    if (mSchedules[kTeamLevelAA]->GetCount() < first + (length + length + texasLength))
+        return 0;
+    unsigned int firstWinner = GetSeriesWinner(first, length, kTeamLevelAA);
+    unsigned int secondWinner = GetSeriesWinner(first + 1, length, kTeamLevelAA);
+    unsigned int thirdWinner = GetSeriesWinner(first + 2, texasLength, kTeamLevelAA);
+    return firstWinner && secondWinner && thirdWinner;
+}
+
+// Single-A plays three rounds.
+int cSeasonSchedule::IsSingleAFinalOver()
+{
+    int first = GetNumPlayoffSeries(PLAYOFF_ROUND_DIVISION, kTeamLevelA);
+    first *= GetPlayoffSeriesLength(PLAYOFF_ROUND_DIVISION, LEAGUE_CALIFORNIA);
+    first += GetNumPlayoffSeries(PLAYOFF_ROUND_LEAGUE, kTeamLevelA)
+        * GetPlayoffSeriesLength(PLAYOFF_ROUND_LEAGUE, LEAGUE_CALIFORNIA);
+    unsigned int end = first + GetNumPlayoffSeries(PLAYOFF_ROUND_FINAL, kTeamLevelA)
+        * GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CALIFORNIA);
+    if (mSchedules[kTeamLevelA]->GetCount() < end)
+        return 0;
+    unsigned int firstWinner = GetSeriesWinner(
+        first, GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CALIFORNIA), kTeamLevelA);
+    unsigned int secondWinner = GetSeriesWinner(
+        first + 1, GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CAROLINA), kTeamLevelA);
+    unsigned int thirdWinner = GetSeriesWinner(
+        first + 2, GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_A_3), kTeamLevelA);
+    return firstWinner && secondWinner && thirdWinner;
+}
+
+// How likely a game is rained out from February to May, for each climate zone.
+static const float kRainoutChances[4][4] = {
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0167f, 0.0083f, 0.0042f, 0.0021f },
+    { 0.1f, 0.05f, 0.025f, 0.0125f },
+    { 0.1333f, 0.0667f, 0.0333f, 0.0167f },
+};
+
+// Draws whether a game cannot be played, from March to May of a season in which that is allowed. In a league
+// with two halves no game is, nor is one of the owner's games that has a promotion.
+int cSeasonSchedule::IsRainedOut(unsigned int league, int game)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (manager->GetSavedGameOptions()->mUnk1EC && IsSpringTraining() != true) {
+        if (HasLeagueHalves(league) == 1)
+            return 0;
+        int level = GetLeagueLevel(league);
+        unsigned int home = mSchedules[level]->GetTeam(game, TEAM_HOME);
+        if (level == kTeamLevelMajor && manager->GetSavedGameOptions()->mGameMode == GAMEMODE_OWNERMODE
+            && manager->ReadPayloadIntByKey(ORG_TEAM_MLB, manager->GetLabelRowWord(0)) == home
+            && manager->GetOwnerFinances()->GetPromotions()->HasPromotion(game) == true)
+            return 0;
+        PackedCalendarDate date = GetDayDate(mSchedules[level]->GetDay(game));
+        if (date.month >= 3 && date.month <= 5) {
+            int climate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
+            float chance = kRainoutChances[climate][date.month - 2];
+            float roll = GetRandomFraction();
+            return roll < chance;
+        }
+    }
+    return 0;
+}
+
+// Looks for a day on which the two clubs can play the game. When they meet again later, they play two games
+// on that day, and an evening game there moves to the night. Otherwise it is the next day on which neither of
+// them plays, away from the all-star game.
+int cSeasonSchedule::MoveGame(int level, int game)
+{
+    unsigned int count = mSchedules[level]->GetCount();
+    int oldDay = mSchedules[level]->GetDay(game);
+    int newDay = oldDay;
+    int lastDay = newDay;
+    int isBusy;
+    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+    int newGame = game;
+    unsigned int i = game;
+    int home = mSchedules[level]->GetTeam(game, TEAM_HOME);
+    int away = mSchedules[level]->GetTeam(game, TEAM_AWAY);
+    int time = mSchedules[level]->GetTime(game);
+    while (i < count) {
+        int day = mSchedules[level]->GetDay(i);
+        if (day > lastDay) {
+            lastDay = day;
+            int numGames = calendar->CountGames(day, level);
+            isBusy = 0;
+            while (mSchedules[level]->GetDay(i) == day && numGames <= 17) {
+                int otherHome = mSchedules[level]->GetTeam(i, TEAM_HOME);
+                int otherAway = mSchedules[level]->GetTeam(i, TEAM_AWAY);
+                if ((otherHome == home && otherAway == away) || (otherHome == away && otherAway == home)) {
+                    newDay = oldDay;
+                    if (isBusy != 1) {
+                        isBusy = 1;
+                        newDay = day;
+                        int timeOfDay = GetTimeOfDay(mSchedules[level]->GetTime(i));
+                        mSchedules[level]->SetTeam(game, TEAM_HOME, otherHome);
+                        mSchedules[level]->SetTeam(game, TEAM_AWAY, otherAway);
+                        switch (timeOfDay) {
+                        case TIME_DAY:
+                            time = GetGameStartTime(TIME_NIGHT);
+                            break;
+                        case TIME_EVENING:
+                            mSchedules[level]->SetDate(i, newDay, GetGameStartTime(TIME_NIGHT));
+                            time = GetGameStartTime(TIME_DAY);
+                            break;
+                        case TIME_NIGHT:
+                            time = GetGameStartTime(TIME_DAY);
+                            break;
+                        default:
+                            time = GetGameStartTime(TIME_DAY);
+                            break;
+                        }
+                    }
+                } else if (otherHome == home || otherAway == home || otherHome == away || otherAway == away) {
+                    isBusy = 1;
+                }
+                ++i;
+                if (i >= count)
+                    break;
+            }
+            if (!isBusy) {
+                cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+                if (!calendar->HasAllStarGame(day - 1, level) && !calendar->HasAllStarGame(day, level)
+                    && !calendar->HasAllStarGame(day + 1, level))
+                    newDay = day;
+            }
+        } else {
+            ++i;
+        }
+        if (oldDay != newDay) {
+            mSchedules[level]->SetDate(game, newDay, time);
+            fn_8052C1C8(mSchedules[level]);
+            for (unsigned int j = game; j < count; ++j) {
+                if (mSchedules[level]->GetDay(j) == newDay && mSchedules[level]->GetTime(j) == time
+                    && (mSchedules[level]->GetTeam(j, TEAM_HOME) == home
+                        || mSchedules[level]->GetTeam(j, TEAM_AWAY) == home)
+                    && (mSchedules[level]->GetTeam(j, TEAM_AWAY) == away
+                        || mSchedules[level]->GetTeam(j, TEAM_HOME) == away)) {
+                    newGame = j;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    if (newGame == game && mSchedules[level]->GetDay(newGame) == oldDay)
+        return kNoGame;
+    return newGame;
+}
+
+// Whether the schedule is neither for the playoffs nor for spring training.
+bool cSeasonSchedule::IsRegularSeason()
+{
+    int isPlayoffs = IsPlayoffs();
+    int isSpring = IsSpringTraining();
+    return !isPlayoffs && !isSpring;
+}
+
+// The four division series of the majors take turns at the start of the playoffs, so the first two clubs meet
+// again in every fourth game.
+int cSeasonSchedule::IsPlayoffs()
+{
+    unsigned int games[2] = { 4, 8 };
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int home = manager->GetGameTeam(0, TEAM_HOME, kTeamLevelMajor);
+    int away = manager->GetGameTeam(0, TEAM_AWAY, kTeamLevelMajor);
+    for (unsigned int i = 0; i < 2; ++i) {
+        unsigned int game = games[i];
+        if (game >= manager->CountGames(kTeamLevelMajor))
+            return 0;
+        int otherAway = manager->GetGameTeam(game, TEAM_AWAY, kTeamLevelMajor);
+        int otherHome = manager->GetGameTeam(game, TEAM_HOME, kTeamLevelMajor);
+        if (!((otherAway == home && otherHome == away) || (otherAway == away && otherHome == home)))
+            return 0;
+    }
+    return 1;
+}
+
+// Whether the last game of the majors comes before the opening day of its year.
+bool cSeasonSchedule::IsSpringTraining()
+{
+    int lastDay = mSchedules[kTeamLevelMajor]->GetDay(mSchedules[kTeamLevelMajor]->GetCount() - 1);
+    PackedCalendarDate date = GetDayDate(lastDay);
+    return lastDay < GetOpeningDay(date.year);
+}
+
+int cSeasonSchedule::AddTieBreakers(int day)
+{
+    if (!IsRegularSeason())
+        return 0;
+        for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+            int wasAdded = 0;
+            unsigned int last = mSchedules[level]->GetCount() - 1;
+            int lastDay = mSchedules[level]->GetDay(last);
+            if (mSchedules[level]->IsPlayed(last) == true && (day - lastDay >= 0 && day - lastDay <= 3)) {
+                switch (level) {
+                case kTeamLevelMajor:
+                    wasAdded = AddMajorTieBreakers();
+                    break;
+                case kTeamLevelAAA:
+                    wasAdded = AddTripleATieBreakers();
+                    break;
+                case kTeamLevelAA:
+                    wasAdded = AddDoubleATieBreakers();
+                    break;
+                case kTeamLevelA:
+                    wasAdded = AddSingleATieBreakers();
+                    break;
+                }
+                if (wasAdded == 1)
+                    DateTieBreakers(level);
+            }
+            if (wasAdded)
+                return 1;
+    }
+    return 0;
+}
+
+int cSeasonSchedule::GetSpringTrainingWeek(int day)
+{
+    int firstDay = GetFirstSpringDay(GetDayDate(day).year);
+    if (day < firstDay)
+        return -1;
+    int daysIn = day - firstDay;
+    if (daysIn <= 6)
+        return 0;
+    if (daysIn <= 13)
+        return 1;
+    if (daysIn <= 20)
+        return 2;
+    return 3;
+}
+
+int cSeasonSchedule::GetFirstSpringDay(unsigned short year)
+{
+    return FindNextGregorianWeekday(GetDayNumber(PackedCalendarDate(kSeasonDate0.day, kSeasonDate0.month, year)), 0);
+}
+
+int cSeasonSchedule::GetOpeningDay(unsigned short year)
+{
+    return FindNextGregorianWeekday(GetDayNumber(PackedCalendarDate(kSeasonDate1.day, kSeasonDate1.month, year)), 0);
+}
+
+// Fills the four schedules with the first round of the playoffs, from the first Tuesday after the last game of
+// the majors on. The series of a day start five minutes apart, but the majors' have times of their own.
+void cSeasonSchedule::MakeFirstRound(cStandings* majors, cStandings* tripleA, cSplitSeasonStandings* doubleA,
+                                     cSplitSeasonStandings* singleA)
+{
+    int day = FindNextGregorianWeekday(
+        mSchedules[kTeamLevelMajor]->GetDay(mSchedules[kTeamLevelMajor]->GetLastIndex()) + 1, 2);
+    AddDivisionSeries(majors);
+    AddTripleASeries(tripleA);
+    AddSplitSeasonSeries(kTeamLevelAA, doubleA);
+    AddSplitSeasonSeries(kTeamLevelA, singleA);
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        int round = GetFirstPlayoffRound(level);
+        eLeague firstLeague = NUM_LEAGUES;
+        eLeague lastLeague = NUM_LEAGUES;
+        GetLevelLeagues(level, &firstLeague, &lastLeague);
+        int length = GetPlayoffSeriesLength(round, firstLeague);
+        int numSeries = GetNumPlayoffSeries(round, level);
+        for (int series = 0; series < numSeries; ++series) {
+            HoursAndMinutes time(19, series * 5 + 5);
+            if (level == kTeamLevelMajor) {
+                switch (series) {
+                case 0:
+                    time.hours = 13;
+                    time.minutes = 5;
+                    break;
+                case 1:
+                    time.hours = 13;
+                    time.minutes = 10;
+                    break;
+                case 2:
+                    time.hours = 19;
+                    time.minutes = 5;
+                    break;
+                default:
+                    time.hours = 19;
+                    time.minutes = 10;
+                    break;
+                }
+            } else if (level == kTeamLevelA) {
+                time.hours = 13;
+            }
+            SetSeriesDates(day, HoursAndMinutesToMinutes(time), series * length, length, level);
+        }
+        fn_8052C1C8(mSchedules[level]);
+    }
+}
+
+// The winners of the three divisions and the wild card, for each of the two leagues.
+void cSeasonSchedule::AddDivisionSeries(cStandings* standings)
+{
+    mSchedules[kTeamLevelMajor]->Clear();
+    unsigned int first = (*standings->GetDivision(DIVISION_AMERICAN_FIRST))[0].mTeam;
+    unsigned int second = (*standings->GetDivision(DIVISION_AMERICAN_SECOND))[0].mTeam;
+    unsigned int third = (*standings->GetDivision(DIVISION_AMERICAN_LAST))[0].mTeam;
+    unsigned int wildCard = (*standings->GetWildCardRace(LEAGUE_AMERICAN))[0].mTeam;
+    AddLeagueDivisionSeries(first, second, third, wildCard);
+    first = (*standings->GetDivision(DIVISION_NATIONAL_FIRST))[0].mTeam;
+    second = (*standings->GetDivision(DIVISION_NATIONAL_SECOND))[0].mTeam;
+    third = (*standings->GetDivision(DIVISION_NATIONAL_LAST))[0].mTeam;
+    wildCard = (*standings->GetWildCardRace(LEAGUE_NATIONAL))[0].mTeam;
+    AddLeagueDivisionSeries(first, second, third, wildCard);
+}
+
+// The International League has three divisions and a wild card, the Pacific Coast League has four divisions.
+void cSeasonSchedule::AddTripleASeries(cStandings* standings)
+{
+    mSchedules[kTeamLevelAAA]->Clear();
+    unsigned int first = (*standings->GetDivision(DIVISION_INTERNATIONAL_FIRST))[0].mTeam;
+    unsigned int second = (*standings->GetDivision(DIVISION_INTERNATIONAL_LAST))[0].mTeam;
+    unsigned int third = (*standings->GetDivision(DIVISION_INTERNATIONAL_SECOND))[0].mTeam;
+    unsigned int fourth = (*standings->GetWildCardRace(LEAGUE_INTERNATIONAL))[0].mTeam;
+    AddPlayoffSeries(kTeamLevelAAA, kBestOfFiveSplit, first, second, 0);
+    AddPlayoffSeries(kTeamLevelAAA, kBestOfFiveSplit, third, fourth, 0);
+    unsigned int winner1 = (*standings->GetDivision(DIVISION_PACIFIC_COAST_FIRST))[0].mTeam;
+    unsigned int winner2 = (*standings->GetDivision(DIVISION_PACIFIC_COAST_SECOND))[0].mTeam;
+    unsigned int winner3 = (*standings->GetDivision(DIVISION_PACIFIC_COAST_THIRD))[0].mTeam;
+    unsigned int winner4 = (*standings->GetDivision(DIVISION_PACIFIC_COAST_LAST))[0].mTeam;
+    AddPlayoffSeries(kTeamLevelAAA, kBestOfFive, winner1, winner2, 0);
+    AddPlayoffSeries(kTeamLevelAAA, kBestOfFive, winner3, winner4, 0);
+}
+
+// The first round of Double-A or Single-A, league by league.
+void cSeasonSchedule::AddSplitSeasonSeries(int level, cSplitSeasonStandings* standings)
+{
+    mSchedules[level]->Clear();
+    eLeague firstLeague = NUM_LEAGUES;
+    eLeague lastLeague = NUM_LEAGUES;
+    GetLevelLeagues(level, &firstLeague, &lastLeague);
+    for (eLeague league = firstLeague; league <= lastLeague; ++league) {
+        if (HasLevelDivisionWildCards(level) == 1)
+            AddHalfWinnerSeries(league, standings);
+        else
+            AddDivisionFinals(league, standings);
+    }
+}
+
+// The winner of the first half goes through the round without an opponent: it plays against itself. The winner
+// of the second half plays the wild card of its division, or itself where there is none.
+void cSeasonSchedule::AddHalfWinnerSeries(eLeague league, cSplitSeasonStandings* standings)
+{
+    int level = GetLeagueLevel(league);
+    eDivision firstDivision = NUM_DIVISIONS;
+    eDivision lastDivision = NUM_DIVISIONS;
+    GetLeagueDivisions(league, &firstDivision, &lastDivision);
+    for (eDivision division = firstDivision; division <= lastDivision; ++division) {
+        if (HasDivisionWildCard(division) == 1) {
+            unsigned int winner = standings->GetFirstHalf(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfThree, winner, winner, 0);
+            unsigned int second = standings->GetSecondHalf(division)->GetCounted(0).mTeam;
+            unsigned int wildCard = standings->GetWildCard(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfThree, second, wildCard, 0);
+        } else {
+            unsigned int winner = standings->GetFirstHalf(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfThree, winner, winner, 0);
+            unsigned int second = standings->GetSecondHalf(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfThree, second, second, 0);
+        }
+    }
+}
+
+// The winners of the two halves play for a division, or its first two clubs where the season is not split.
+void cSeasonSchedule::AddDivisionFinals(eLeague league, cSplitSeasonStandings* standings)
+{
+    int level = GetLeagueLevel(league);
+    eDivision firstDivision = NUM_DIVISIONS;
+    eDivision lastDivision = NUM_DIVISIONS;
+    GetLeagueDivisions(league, &firstDivision, &lastDivision);
+    for (eDivision division = firstDivision; division <= lastDivision; ++division) {
+        if (HasLeagueHalves(league) == 1) {
+            unsigned int first = standings->GetFirstHalf(division)->GetCounted(0).mTeam;
+            unsigned int second = standings->GetSecondHalf(division)->GetCounted(0).mTeam;
+            AddPlayoffSeries(level, kBestOfFiveSplit, first, second, 0);
+        } else {
+            unsigned int first = standings->GetDivision(division)->GetCounted(0).mTeam;
+            unsigned int second = standings->GetDivision(division)->GetCounted(1).mTeam;
+            AddPlayoffSeries(level, kBestOfFiveSplit, first, second, 0);
+        }
+    }
+}
+
+void cSeasonSchedule::AddNextRound(int level, int day)
+{
+    switch (level) {
+    case kTeamLevelMajor:
+        AddNextMajorRound(day);
+        break;
+    case kTeamLevelAAA:
+        AddNextTripleARound(day);
+        break;
+    case kTeamLevelAA:
+        AddNextDoubleARound(day);
+        break;
+    case kTeamLevelA:
+        AddNextSingleARound(day);
+        break;
+    }
+}
+
+// Puts the games of a series on one day after the other, with a day off when the home team changes.
+void cSeasonSchedule::SetSeriesDates(int day, int time, int game, int length, int level)
+{
+    unsigned int home = mSchedules[level]->GetTeam(game, TEAM_HOME);
+    int daysOff = 0;
+    for (int i = 0; i < length; ++i) {
+        unsigned int nextHome = mSchedules[level]->GetTeam(game + i, TEAM_HOME);
+        if (nextHome != home) {
+            home = nextHome;
+            ++daysOff;
+        }
+        int nextDay = day + i + daysOff;
+        mSchedules[level]->SetDate(game + i, nextDay, time);
+    }
+}
+
+// One game between the first two clubs of a division that are level. The first one is at home.
+void cSeasonSchedule::BreakDivisionTie(cStandings* standings, eDivision division)
+{
+    cDivisionStanding first = standings->GetDivision(division)->GetCounted(0);
+    cDivisionStanding second = standings->GetDivision(division)->GetCounted(1);
+    if (first.mGamesBehind == second.mGamesBehind)
+        AddPlayoffSeries(GetDivisionLevel(division), kOneGame, first.mTeam, second.mTeam, 1);
+}
+
+// The same for the wild card of a league, once the divisions of both clubs have their winners.
+void cSeasonSchedule::BreakWildCardTie(cStandings* standings, eLeague league)
+{
+    if (HasLeagueWildCard(league) == 1) {
+        cWildCardStanding first = standings->GetWildCardRace(league)->GetCounted(0);
+        cWildCardStanding second = standings->GetWildCardRace(league)->GetCounted(1);
+        if (first.mGamesBehind == second.mGamesBehind) {
+            int firstDivision = mManager->ReadLookupIntByKey(TEAM_DIVISION, first.mTeam);
+            int secondDivision = mManager->ReadLookupIntByKey(TEAM_DIVISION, second.mTeam);
+            cDivisionStanding firstWinner = standings->GetDivision(firstDivision)->GetCounted(0);
+            cDivisionStanding secondWinner = standings->GetDivision(secondDivision)->GetCounted(0);
+            int areDecided = firstWinner.mFinish == FINISH_WINNER && secondWinner.mFinish == FINISH_WINNER;
+            if (areDecided == 1)
+                AddPlayoffSeries(GetLeagueLevel(league), kOneGame, first.mTeam, second.mTeam, 1);
+        }
+    }
+}
+
+void cSeasonSchedule::BreakDoubleATie(cSplitSeasonStandings* standings, eDivision division)
+{
+    if (division >= DIVISION_EASTERN_FIRST && division <= DIVISION_EASTERN_LAST)
+        BreakEasternTie(standings, division);
+    else if (division >= DIVISION_SOUTHERN_FIRST && division <= DIVISION_SOUTHERN_LAST)
+        BreakSouthernTie(standings, division);
+    else if (division >= DIVISION_TEXAS_FIRST && division <= DIVISION_TEXAS_LAST)
+        BreakTexasTie(standings, division);
+}
+
+// The Eastern League's season is not split, and the second and third clubs of a division play for the last
+// place in the playoffs. A coin toss decides who is at home.
+void cSeasonSchedule::BreakEasternTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    cDivisionStanding first = (*standings->GetDivision(division))[1];
+    cDivisionStanding second = (*standings->GetDivision(division))[2];
+    if (first.mGamesBehind == second.mGamesBehind && first.mFinish != FINISH_WINNER) {
+        if (GetRandomFraction() < 0.5f)
+            AddPlayoffSeries(kTeamLevelAA, kOneGame, first.mTeam, second.mTeam, 1);
+        else
+            AddPlayoffSeries(kTeamLevelAA, kOneGame, second.mTeam, first.mTeam, 1);
+    }
+}
+
+void cSeasonSchedule::BreakTexasTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    BreakSecondHalfTie(standings, division);
+}
+
+void cSeasonSchedule::BreakSouthernTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    BreakSecondHalfTie(standings, division);
+}
+
+void cSeasonSchedule::BreakSingleATie(cSplitSeasonStandings* standings, eDivision division)
+{
+    BreakSecondHalfTie(standings, division);
+    BreakDivisionWildCardTie(standings, division);
+}
+
+// One game between the first two clubs of the second half when it has no winner. A coin toss decides who is
+// at home.
+void cSeasonSchedule::BreakSecondHalfTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    if (HasDivisionHalves(division) == 1) {
+        cDivisionStanding first = standings->GetSecondHalf(division)->GetCounted(0);
+        cDivisionStanding second = standings->GetSecondHalf(division)->GetCounted(1);
+        if (first.mFinish != FINISH_WINNER) {
+            unsigned int home = first.mTeam;
+            unsigned int away = second.mTeam;
+            if (GetRandomFraction() < 0.5f) {
+                home = second.mTeam;
+                away = first.mTeam;
+            }
+            AddPlayoffSeries(GetDivisionLevel(division), kOneGame, home, away, 1);
+        }
+    }
+}
+
+// The same for the wild card of a division, once the second half has its winner.
+void cSeasonSchedule::BreakDivisionWildCardTie(cSplitSeasonStandings* standings, eDivision division)
+{
+    if (HasDivisionWildCard(division) == 1) {
+        cDivisionStanding winner = standings->GetSecondHalf(division)->GetCounted(0);
+        if (winner.mFinish == FINISH_WINNER) {
+            cDivisionStanding first = standings->GetWildCard(division)->GetCounted(0);
+            cDivisionStanding second = standings->GetWildCard(division)->GetCounted(1);
+            if (first.mFinish == FINISH_OPEN) {
+                unsigned int home = first.mTeam;
+                unsigned int away = second.mTeam;
+                if (GetRandomFraction() < 0.5f) {
+                    home = second.mTeam;
+                    away = first.mTeam;
+                }
+                AddPlayoffSeries(GetDivisionLevel(division), kOneGame, home, away, 1);
+            }
+        }
+    }
+}
+
+// The games that break ties have no day yet. They come after the last game that has one.
+void cSeasonSchedule::DateTieBreakers(DatabaseTeamLevel level)
+{
+    unsigned int count = mSchedules[level]->GetCount();
+    unsigned int last = 0;
+    int lastDay = -1;
+    HoursAndMinutes startTime(19, 5);
+    if (level == kTeamLevelA)
+        startTime.hours = 13;
+    int time = HoursAndMinutesToMinutes(startTime);
+    unsigned int i;
+    for (i = count - 1; i != 0; --i) {
+        int day = mSchedules[level]->GetDay(i);
+        if (day != 0) {
+            last = i;
+            lastDay = day;
+            break;
+        }
+    }
+    for (i = last + 1; i < count; ++i)
+        mSchedules[level]->SetDate(i, lastDay + 1, time);
+}
+
+// In the round that each level is in, which shows in the number of its games.
+void cSeasonSchedule::DropDecidedGames()
+{
+    unsigned int i;
+    if (IsPlayoffs()) {
+        unsigned int numSeries = 0;
+        int first = 0;
+        int length = 0;
+        numSeries = 0;
+        first = 0;
+        length = 0;
+        const int count = mSchedules[kTeamLevelMajor]->GetCount();
+        int divisionEnd = mDivisionSeriesGames * 4;
+        int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+        int worldEnd = leagueEnd + mWorldSeriesGames;
+        if (count == worldEnd) {
+            length = mWorldSeriesGames;
+            first = leagueEnd;
+            numSeries = 1;
+        } else if (count == leagueEnd) {
+            length = mLeagueSeriesGames;
+            first = divisionEnd;
+            numSeries = 2;
+        } else if (count == divisionEnd) {
+            length = mDivisionSeriesGames;
+            first = 0;
+            numSeries = 4;
+        }
+        for (i = 0; i < numSeries; ++i)
+            GetSeriesWinner(first + i, length, kTeamLevelMajor);
+
+        numSeries = 0;
+        first = 0;
+        length = 0;
+        int seriesGames = mTripleAGames;
+        const int tripleACount = mSchedules[kTeamLevelAAA]->GetCount();
+        int tripleAFirstEnd = seriesGames * 4;
+        int tripleAFinalEnd = tripleAFirstEnd + seriesGames * 2;
+        if (tripleACount == tripleAFinalEnd) {
+            length = seriesGames;
+            first = tripleAFirstEnd;
+            numSeries = 2;
+        } else if (tripleACount == tripleAFirstEnd) {
+            length = seriesGames;
+            first = 0;
+            numSeries = 4;
+        }
+        for (i = 0; i < numSeries; ++i)
+            GetSeriesWinner(first + i, length, kTeamLevelAAA);
+
+        numSeries = 0;
+        first = 0;
+        const int doubleACount = mSchedules[kTeamLevelAA]->GetCount();
+        int doubleAFirstEnd = mDoubleAGames * 6;
+        int doubleAFinalEnd = doubleAFirstEnd + mDoubleAGames * 3 + 2;
+        if (doubleACount == doubleAFinalEnd) {
+            first = doubleAFirstEnd;
+            numSeries = 3;
+        } else if (doubleACount == doubleAFirstEnd) {
+            first = 0;
+            numSeries = 6;
+        }
+        cDatabaseTableManager* manager = lbl_8061930C;
+        for (i = 0; i < numSeries; ++i) {
+            unsigned int team = mSchedules[kTeamLevelAA]->GetTeam(first + i, TEAM_HOME);
+            if (doubleACount == doubleAFinalEnd && team != 0 && manager->ReadLookupIntByKey(TEAM_LEAGUE, team) == LEAGUE_TEXAS)
+                length = mTexasFinalGames;
+            else
+                length = mDoubleAGames;
+            GetSeriesWinner(first + i, length, kTeamLevelAA);
+        }
+
+        numSeries = 0;
+        first = 0;
+        length = 0;
+        int singleAFirstEnd = GetNumPlayoffSeries(PLAYOFF_ROUND_DIVISION, kTeamLevelA)
+            * GetPlayoffSeriesLength(PLAYOFF_ROUND_DIVISION, LEAGUE_CALIFORNIA);
+        int singleASecondEnd = singleAFirstEnd
+            + GetNumPlayoffSeries(PLAYOFF_ROUND_LEAGUE, kTeamLevelA)
+                * GetPlayoffSeriesLength(PLAYOFF_ROUND_LEAGUE, LEAGUE_CALIFORNIA);
+        int singleAFinalEnd = singleASecondEnd
+            + GetNumPlayoffSeries(PLAYOFF_ROUND_FINAL, kTeamLevelA)
+                * GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CALIFORNIA);
+        const int singleACount = mSchedules[kTeamLevelA]->GetCount();
+        if (singleACount == singleAFinalEnd) {
+            length = mSingleAFinalGames;
+            first = singleASecondEnd;
+            numSeries = GetNumPlayoffSeries(PLAYOFF_ROUND_FINAL, kTeamLevelA);
+        } else if (singleACount == singleASecondEnd) {
+            length = mSingleAGames;
+            first = singleAFirstEnd;
+            numSeries = GetNumPlayoffSeries(PLAYOFF_ROUND_LEAGUE, kTeamLevelA);
+        } else if (singleACount == singleAFirstEnd) {
+            length = mSingleAGames;
+            first = 0;
+            numSeries = GetNumPlayoffSeries(PLAYOFF_ROUND_DIVISION, kTeamLevelA);
+        }
+        for (i = 0; i < numSeries; ++i)
+            GetSeriesWinner(first + i, length, kTeamLevelA);
+    }
+}
+
+int cSeasonSchedule::IsLastRound(int game, int level)
+{
+    if (!IsPlayoffs())
+        return 0;
+    unsigned int first = 0;
+    switch (level) {
+    case kTeamLevelMajor:
+        first = mDivisionSeriesGames * 4 + mLeagueSeriesGames * 2;
+        break;
+    case kTeamLevelAAA:
+        first = mTripleAGames * 4;
+        break;
+    case kTeamLevelAA:
+        first = mDoubleAGames * 6;
+        break;
+    case kTeamLevelA:
+        first = mSingleAGames * 18;
+        break;
+    }
+    return game >= first;
+}
+
+int cSeasonSchedule::CanWinSeries(int game, int side, int level)
+{
+    if (IsPlayoffs()) {
+        switch (level) {
+        case kTeamLevelMajor:
+            return CanWinMajorSeries(game, side);
+        case kTeamLevelAAA:
+            return CanWinTripleASeries(game, side);
+        case kTeamLevelAA:
+            return CanWinDoubleASeries(game, side);
+        case kTeamLevelA:
+            return CanWinSingleASeries(game, side);
+        }
+    }
+    return 0;
+}
+
+int cSeasonSchedule::CanWinMajorSeries(unsigned int game, int side)
+{
+    unsigned int first = 0;
+    unsigned int end = 0;
+    unsigned int length = 0;
+    unsigned int divisionEnd = mDivisionSeriesGames * 4;
+    unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+    unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
+    if (game < divisionEnd) {
+        length = mDivisionSeriesGames;
+        first = 0;
+        end = divisionEnd;
+    } else if (game < leagueEnd) {
+        length = mLeagueSeriesGames;
+        first = divisionEnd;
+        end = leagueEnd;
+    } else if (game < worldEnd) {
+        length = mWorldSeriesGames;
+        first = leagueEnd;
+        end = worldEnd;
+    } else {
+        return 0;
+    }
+
+    unsigned int home = mSchedules[kTeamLevelMajor]->GetTeam(game, TEAM_HOME);
+    unsigned int away = mSchedules[kTeamLevelMajor]->GetTeam(game, TEAM_AWAY);
+    int homeWins = 0;
+    int awayWins = 0;
+    for (unsigned int i = first; i < end; ++i) {
+        unsigned int gameHome = mSchedules[kTeamLevelMajor]->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = mSchedules[kTeamLevelMajor]->GetTeam(i, TEAM_AWAY);
+        if (gameHome == home && gameAway == away) {
+            if (mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_AWAY))
+                ++homeWins;
+            else if (mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_HOME))
+                ++awayWins;
+        } else if (gameHome == away && gameAway == home) {
+            if (mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_AWAY))
+                ++awayWins;
+            else if (mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelMajor]->GetRuns(i, TEAM_HOME))
+                ++homeWins;
+        }
+    }
+    if (homeWins + 1.0f >= length * 0.5f && side == TEAM_HOME)
+        return 1;
+    if (awayWins + 1.0f >= length * 0.5f && side == TEAM_AWAY)
+        return 1;
+    return 0;
+}
+
+int cSeasonSchedule::CanWinTripleASeries(unsigned int game, int side)
+{
+    unsigned int first = 0;
+    unsigned int end = 0;
+    unsigned int firstEnd = mTripleAGames * 4;
+    unsigned int finalEnd = firstEnd + mTripleAGames * 2;
+    unsigned int length = mTripleAGames;
+    if (game < firstEnd) {
+        end = firstEnd;
+    } else if (game < finalEnd) {
+        first = firstEnd;
+        end = finalEnd;
+    } else {
+        return 0;
+    }
+
+    unsigned int home = mSchedules[kTeamLevelAAA]->GetTeam(game, TEAM_HOME);
+    unsigned int away = mSchedules[kTeamLevelAAA]->GetTeam(game, TEAM_AWAY);
+    int homeWins = 0;
+    int awayWins = 0;
+    for (unsigned int i = first; i < end; ++i) {
+        unsigned int gameHome = mSchedules[kTeamLevelAAA]->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = mSchedules[kTeamLevelAAA]->GetTeam(i, TEAM_AWAY);
+        if (gameHome == home && gameAway == away) {
+            if (mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_AWAY))
+                ++homeWins;
+            else if (mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_HOME))
+                ++awayWins;
+        } else if (gameHome == away && gameAway == home) {
+            if (mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_AWAY))
+                ++awayWins;
+            else if (mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelAAA]->GetRuns(i, TEAM_HOME))
+                ++homeWins;
+        }
+    }
+    if (homeWins + 1.0f >= length * 0.5f && side == TEAM_HOME)
+        return 1;
+    if (awayWins + 1.0f >= length * 0.5f && side == TEAM_AWAY)
+        return 1;
+    return 0;
+}
+
+int cSeasonSchedule::CanWinDoubleASeries(unsigned int game, int side)
+{
+    unsigned int first = 0;
+    unsigned int end = 0;
+    unsigned int firstEnd = mDoubleAGames * 6;
+    unsigned int finalEnd = firstEnd + mDoubleAGames * 3 + 2;
+    unsigned int length = mDoubleAGames;
+    if (game < firstEnd) {
+        end = firstEnd;
+    } else if (game < finalEnd) {
+        first = firstEnd;
+        end = finalEnd;
+    } else {
+        return 0;
+    }
+
+    unsigned int home = mSchedules[kTeamLevelAA]->GetTeam(game, TEAM_HOME);
+    unsigned int away = mSchedules[kTeamLevelAA]->GetTeam(game, TEAM_AWAY);
+    int homeWins = 0;
+    int awayWins = 0;
+    for (unsigned int i = first; i < end; ++i) {
+        unsigned int gameHome = mSchedules[kTeamLevelAA]->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = mSchedules[kTeamLevelAA]->GetTeam(i, TEAM_AWAY);
+        if (gameHome == home && gameAway == away) {
+            if (mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_AWAY))
+                ++homeWins;
+            else if (mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_HOME))
+                ++awayWins;
+        } else if (gameHome == away && gameAway == home) {
+            if (mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_AWAY))
+                ++awayWins;
+            else if (mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelAA]->GetRuns(i, TEAM_HOME))
+                ++homeWins;
+        }
+    }
+    if (homeWins + 1.0f >= length * 0.5f && side == TEAM_HOME)
+        return 1;
+    if (awayWins + 1.0f >= length * 0.5f && side == TEAM_AWAY)
+        return 1;
+    return 0;
+}
+
+int cSeasonSchedule::CanWinSingleASeries(unsigned int game, int side)
+{
+    unsigned int first = 0;
+    unsigned int end = 0;
+    unsigned int length = 0;
+    unsigned int firstEnd = mSingleAGames * 12;
+    unsigned int secondEnd = mSingleAGames * 18;
+    unsigned int finalEnd = secondEnd + mSingleAFinalGames * 3;
+    if (game < firstEnd) {
+        first = 0;
+        end = firstEnd;
+        length = mSingleAGames;
+    } else if (game < secondEnd) {
+        first = firstEnd;
+        end = secondEnd;
+        length = mSingleAGames;
+    } else if (game < finalEnd) {
+        first = secondEnd;
+        end = finalEnd;
+        length = mSingleAFinalGames;
+    } else {
+        return 0;
+    }
+
+    unsigned int home = mSchedules[kTeamLevelA]->GetTeam(game, TEAM_HOME);
+    unsigned int away = mSchedules[kTeamLevelA]->GetTeam(game, TEAM_AWAY);
+    int homeWins = 0;
+    int awayWins = 0;
+    for (unsigned int i = first; i < end; ++i) {
+        unsigned int gameHome = mSchedules[kTeamLevelA]->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = mSchedules[kTeamLevelA]->GetTeam(i, TEAM_AWAY);
+        if (gameHome == home && gameAway == away) {
+            if (mSchedules[kTeamLevelA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelA]->GetRuns(i, TEAM_AWAY))
+                ++homeWins;
+            else if (mSchedules[kTeamLevelA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelA]->GetRuns(i, TEAM_HOME))
+                ++awayWins;
+        } else if (gameHome == away && gameAway == home) {
+            if (mSchedules[kTeamLevelA]->GetRuns(i, TEAM_HOME) > mSchedules[kTeamLevelA]->GetRuns(i, TEAM_AWAY))
+                ++awayWins;
+            else if (mSchedules[kTeamLevelA]->GetRuns(i, TEAM_AWAY) > mSchedules[kTeamLevelA]->GetRuns(i, TEAM_HOME))
+                ++homeWins;
+        }
+    }
+    if (homeWins + 1.0f >= length * 0.5f && side == TEAM_HOME)
+        return 1;
+    if (awayWins + 1.0f >= length * 0.5f && side == TEAM_AWAY)
+        return 1;
+    return 0;
+}
+
+unsigned int cSeasonSchedule::GetSeriesWinner(unsigned int game, int length, int level)
+{
+    DatabasePairedRowArray* schedule = mSchedules[level];
+    int needed = (length + 1) / 2;
+    unsigned int count = schedule->GetCount();
+    unsigned int winner = 0;
+    int homeWins = 0;
+    int awayWins = 0;
+    unsigned int home = schedule->GetTeam(game, TEAM_HOME);
+    unsigned int away = schedule->GetTeam(game, TEAM_AWAY);
+    for (unsigned int i = game; i < count; ++i) {
+        unsigned int gameHome = schedule->GetTeam(i, TEAM_HOME);
+        unsigned int gameAway = schedule->GetTeam(i, TEAM_AWAY);
+        if ((gameHome == home && gameAway == away) || (gameHome == away && gameAway == home)) {
+            if (winner) {
+                schedule->SetTeam(i, TEAM_HOME, 0);
+                schedule->SetTeam(i, TEAM_AWAY, 0);
+            } else if (schedule->IsPlayed(i) == true) {
+                unsigned int homeRuns = schedule->GetRuns(i, TEAM_HOME);
+                unsigned int awayRuns = schedule->GetRuns(i, TEAM_AWAY);
+                if (homeRuns > awayRuns) {
+                    if (gameHome == home)
+                        ++homeWins;
+                    else
+                        ++awayWins;
+                } else if (awayRuns > homeRuns) {
+                    if (gameAway == home)
+                        ++homeWins;
+                    else
+                        ++awayWins;
+                }
+            }
+            if (!winner) {
+                if (homeWins >= needed)
+                    winner = home;
+                else if (awayWins >= needed)
+                    winner = away;
+            }
+        }
+    }
+    return winner;
+}
+
+// Adds the games that break the ties of the majors, unless the standings are clear.
+int cSeasonSchedule::AddMajorTieBreakers()
+{
+    cStandings* standings = cSeason::Get()->GetMajorLeagueStandings();
+    if (IsMajorSeasonDecided(standings) == 1)
+        return 0;
+    for (eDivision division = DIVISION_AMERICAN_FIRST; division <= DIVISION_NATIONAL_LAST; ++division)
+        BreakDivisionTie(standings, division);
+    BreakWildCardTie(standings, LEAGUE_AMERICAN);
+    BreakWildCardTie(standings, LEAGUE_NATIONAL);
+    return 1;
+}
+
+int cSeasonSchedule::AddTripleATieBreakers()
+{
+    cStandings* standings = cSeason::Get()->GetTripleAStandings();
+    if (IsTripleASeasonDecided(standings) == 1)
+        return 0;
+    for (eDivision division = DIVISION_INTERNATIONAL_FIRST; division <= DIVISION_PACIFIC_COAST_LAST; ++division)
+        BreakDivisionTie(standings, division);
+    BreakWildCardTie(standings, LEAGUE_INTERNATIONAL);
+    return 1;
+}
+
+int cSeasonSchedule::AddDoubleATieBreakers()
+{
+    cSplitSeasonStandings* standings = (cSplitSeasonStandings*)cSeason::Get()->GetDoubleAStandings();
+    if (IsDoubleASeasonDecided(standings) == 1)
+        return 0;
+    for (eDivision division = DIVISION_EASTERN_FIRST; division <= DIVISION_TEXAS_LAST; ++division)
+        BreakDoubleATie(standings, division);
+    return 1;
+}
+
+int cSeasonSchedule::AddSingleATieBreakers()
+{
+    cSplitSeasonStandings* standings = (cSplitSeasonStandings*)cSeason::Get()->GetSingleAStandings();
+    if (IsSingleASeasonDecided(standings) == 1)
+        return 0;
+    for (eDivision division = DIVISION_CALIFORNIA_FIRST; division <= DIVISION_A_3_LAST; ++division)
+        BreakSingleATie(standings, division);
+    return 1;
+}
+
+// Tells the round from the number of games. The World Series is over once one of its clubs has won more than
+// ten games in the playoffs: three, four and four.
+int cSeasonSchedule::GetPlayoffStage()
+{
+    int stage = PLAYOFF_STAGE_NONE;
+    DatabasePairedRowArray* schedule = mSchedules[kTeamLevelMajor];
+    unsigned int divisionEnd = mDivisionSeriesGames * 4;
+    unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+    unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
+    unsigned int count = schedule->GetCount();
+    if (count <= divisionEnd) {
+        stage = PLAYOFF_STAGE_DIVISION_SERIES;
+    } else if (count <= leagueEnd) {
+        stage = PLAYOFF_STAGE_LEAGUE_SERIES;
+    } else if (count <= worldEnd) {
+        stage = PLAYOFF_STAGE_WORLD_SERIES;
+        if (schedule->IsPlayed(leagueEnd) == true) {
+            unsigned int home = schedule->GetTeam(leagueEnd, TEAM_HOME);
+            unsigned int away = schedule->GetTeam(leagueEnd, TEAM_AWAY);
+            int awayWins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, away, 1);
+            int homeWins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, home, 1);
+            if (awayWins > 10 || homeWins > 10)
+                stage = PLAYOFF_STAGE_OVER;
+        }
+    }
+    return stage;
+}
+
+// Schedules the league series or the World Series, on the given day or two days after the last game. In the
+// first the club with the better record is at home, in the other the club of the league that won the all-star
+// game.
+void cSeasonSchedule::AddNextMajorRound(int day)
+{
+    if (!IsWorldSeriesOver()) {
+        unsigned int divisionEnd = mDivisionSeriesGames * 4;
+        unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+        unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
+        unsigned int secondSeries = divisionEnd + mLeagueSeriesGames;
+        unsigned int worldSeries = secondSeries + mLeagueSeriesGames;
+        HoursAndMinutes startTime(19, 5);
+        int time = HoursAndMinutesToMinutes(startTime);
+        unsigned int count = mSchedules[kTeamLevelMajor]->GetCount();
+        int nextDay = mSchedules[kTeamLevelMajor]->GetDay(count - 1) + 2;
+        int firstDay;
+        if (day <= nextDay)
+            firstDay = nextDay;
+        else
+            firstDay = day;
+        if (count < leagueEnd) {
+            unsigned int first = GetSeriesWinner(0, mDivisionSeriesGames, kTeamLevelMajor);
+            unsigned int second = GetSeriesWinner(1, mDivisionSeriesGames, kTeamLevelMajor);
+            unsigned int third = GetSeriesWinner(2, mDivisionSeriesGames, kTeamLevelMajor);
+            unsigned int fourth = GetSeriesWinner(3, mDivisionSeriesGames, kTeamLevelMajor);
+            cSeededTeam teams[4] = {
+                { first, mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, first, 0) },
+                { second, mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, second, 0) },
+                { third, mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, third, 0) },
+                { fourth, mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, fourth, 0) },
+            };
+            if (teams[1].mValue > teams[0].mValue) {
+                cSeededTeam team = teams[0];
+                teams[0] = teams[1];
+                teams[1] = team;
+            }
+            if (teams[3].mValue > teams[2].mValue) {
+                cSeededTeam team = teams[2];
+                teams[2] = teams[3];
+                teams[3] = team;
+            }
+            AddPlayoffSeries(kTeamLevelMajor, kBestOfSeven, teams[0].mTeam, teams[1].mTeam, 0);
+            AddPlayoffSeries(kTeamLevelMajor, kBestOfSeven, teams[2].mTeam, teams[3].mTeam, 0);
+            SetSeriesDates(firstDay, time, divisionEnd, mLeagueSeriesGames, kTeamLevelMajor);
+            SetSeriesDates(firstDay, time + 5, secondSeries, mLeagueSeriesGames, kTeamLevelMajor);
+            fn_8052C1C8(mSchedules[kTeamLevelMajor]);
+        } else if (count < worldEnd) {
+            unsigned int home = GetSeriesWinner(divisionEnd, mLeagueSeriesGames, kTeamLevelMajor);
+            unsigned int away = GetSeriesWinner(divisionEnd + 1, mLeagueSeriesGames, kTeamLevelMajor);
+            int league = mManager->ReadLookupIntByKey(TEAM_LEAGUE, home);
+            unsigned int homeAllStars = GetAllStarTeam(league);
+            unsigned int awayAllStars = GetAllStarOpponent(league);
+            int homeWins = (int)mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, homeAllStars, 0);
+            int awayWins = (int)mManager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, awayAllStars, 0);
+            if (awayWins > homeWins) {
+                unsigned int team = home;
+                home = away;
+                away = team;
+            }
+            AddPlayoffSeries(kTeamLevelMajor, kBestOfSeven, home, away, 0);
+            SetSeriesDates(firstDay, time, worldSeries, mWorldSeriesGames, kTeamLevelMajor);
+            fn_8052C1C8(mSchedules[kTeamLevelMajor]);
+        }
+    }
+}
+
+// Schedules the finals of the two Triple-A leagues.
+void cSeasonSchedule::AddNextTripleARound(int day)
+{
+    if (!IsTripleAFinalOver()) {
+        int length = mTripleAGames;
+        int firstFinal = length * 4;
+        HoursAndMinutes startTime(19, 5);
+        int time = HoursAndMinutesToMinutes(startTime);
+        int nextDay = mSchedules[kTeamLevelAAA]->GetDay(mSchedules[kTeamLevelAAA]->GetCount() - 1) + 2;
+        int firstDay;
+        if (day <= nextDay)
+            firstDay = nextDay;
+        else
+            firstDay = day;
+        int secondFinal = firstFinal + length;
+        unsigned int first = GetSeriesWinner(0, mTripleAGames, kTeamLevelAAA);
+        unsigned int second = GetSeriesWinner(1, mTripleAGames, kTeamLevelAAA);
+        unsigned int third = GetSeriesWinner(2, mTripleAGames, kTeamLevelAAA);
+        unsigned int fourth = GetSeriesWinner(3, mTripleAGames, kTeamLevelAAA);
+        AddPlayoffSeries(kTeamLevelAAA, kBestOfFiveSplit, first, second, 0);
+        AddPlayoffSeries(kTeamLevelAAA, kBestOfFive, third, fourth, 0);
+        SetSeriesDates(firstDay, time, firstFinal, length, kTeamLevelAAA);
+        SetSeriesDates(firstDay, time + 1, secondFinal, length, kTeamLevelAAA);
+        fn_8052C1C8(mSchedules[kTeamLevelAAA]);
+    }
+}
+
+// Schedules the finals of the three Double-A leagues.
+void cSeasonSchedule::AddNextDoubleARound(int day)
+{
+    if (!IsDoubleAFinalOver()) {
+        int length = mDoubleAGames;
+        int texasLength = mTexasFinalGames;
+        int firstFinal = (length + length + length) * 2;
+        HoursAndMinutes startTime(19, 5);
+        int time = HoursAndMinutesToMinutes(startTime);
+        int nextDay = mSchedules[kTeamLevelAA]->GetDay(mSchedules[kTeamLevelAA]->GetCount() - 1) + 2;
+        int firstDay;
+        if (day <= nextDay)
+            firstDay = nextDay;
+        else
+            firstDay = day;
+        int secondFinal = firstFinal + length;
+        int thirdFinal = secondFinal + length;
+        unsigned int first = GetSeriesWinner(0, mDoubleAGames, kTeamLevelAA);
+        unsigned int second = GetSeriesWinner(1, mDoubleAGames, kTeamLevelAA);
+        unsigned int third = GetSeriesWinner(2, mDoubleAGames, kTeamLevelAA);
+        unsigned int fourth = GetSeriesWinner(3, mDoubleAGames, kTeamLevelAA);
+        unsigned int fifth = GetSeriesWinner(4, mDoubleAGames, kTeamLevelAA);
+        unsigned int sixth = GetSeriesWinner(5, mDoubleAGames, kTeamLevelAA);
+        AddPlayoffSeries(kTeamLevelAA, kBestOfFiveSplit, first, second, 0);
+        AddPlayoffSeries(kTeamLevelAA, kBestOfFiveSplit, third, fourth, 0);
+        AddPlayoffSeries(kTeamLevelAA, kBestOfSeven, fifth, sixth, 0);
+        SetSeriesDates(firstDay, time, firstFinal, length, kTeamLevelAA);
+        SetSeriesDates(firstDay, time + 5, secondFinal, length, kTeamLevelAA);
+        SetSeriesDates(firstDay, time + 10, thirdFinal, texasLength, kTeamLevelAA);
+        fn_8052C1C8(mSchedules[kTeamLevelAA]);
+    }
+}
+
+// Schedules the second or the third round of Single-A.
+void cSeasonSchedule::AddNextSingleARound(int day)
+{
+    if (!IsSingleAFinalOver()) {
+        unsigned int firstEnd = GetNumPlayoffSeries(PLAYOFF_ROUND_DIVISION, kTeamLevelA)
+            * GetPlayoffSeriesLength(PLAYOFF_ROUND_DIVISION, LEAGUE_CALIFORNIA);
+        unsigned int secondEnd = firstEnd
+            + GetNumPlayoffSeries(PLAYOFF_ROUND_LEAGUE, kTeamLevelA)
+                * GetPlayoffSeriesLength(PLAYOFF_ROUND_LEAGUE, LEAGUE_CALIFORNIA);
+        unsigned int finalEnd = secondEnd
+            + GetNumPlayoffSeries(PLAYOFF_ROUND_FINAL, kTeamLevelA)
+                * GetPlayoffSeriesLength(PLAYOFF_ROUND_FINAL, LEAGUE_CALIFORNIA);
+        HoursAndMinutes startTime(13, 5);
+        int time = HoursAndMinutesToMinutes(startTime);
+        unsigned int count = mSchedules[kTeamLevelA]->GetCount();
+        int nextDay = mSchedules[kTeamLevelA]->GetDay(count - 1) + 2;
+        int firstDay;
+        if (day <= nextDay)
+            firstDay = nextDay;
+        else
+            firstDay = day;
+        if (count < secondEnd) {
+            unsigned int team1 = GetSeriesWinner(0, mSingleAGames, kTeamLevelA);
+            unsigned int team2 = GetSeriesWinner(1, mSingleAGames, kTeamLevelA);
+            unsigned int team3 = GetSeriesWinner(2, mSingleAGames, kTeamLevelA);
+            unsigned int team4 = GetSeriesWinner(3, mSingleAGames, kTeamLevelA);
+            unsigned int team5 = GetSeriesWinner(4, mSingleAGames, kTeamLevelA);
+            unsigned int team6 = GetSeriesWinner(5, mSingleAGames, kTeamLevelA);
+            unsigned int team7 = GetSeriesWinner(6, mSingleAGames, kTeamLevelA);
+            unsigned int team8 = GetSeriesWinner(7, mSingleAGames, kTeamLevelA);
+            unsigned int team9 = GetSeriesWinner(8, mSingleAGames, kTeamLevelA);
+            unsigned int team10 = GetSeriesWinner(9, mSingleAGames, kTeamLevelA);
+            unsigned int team11 = GetSeriesWinner(10, mSingleAGames, kTeamLevelA);
+            unsigned int team12 = GetSeriesWinner(11, mSingleAGames, kTeamLevelA);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team1, team2, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team3, team4, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team5, team6, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team7, team8, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team9, team10, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfThree, team11, team12, 0);
+            int length = mSingleAGames;
+            SetSeriesDates(firstDay, time, firstEnd, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 5, firstEnd + length, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 10, firstEnd + length * 2, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 15, firstEnd + length * 3, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 20, firstEnd + length * 4, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 25, firstEnd + length * 5, length, kTeamLevelA);
+            fn_8052C1C8(mSchedules[kTeamLevelA]);
+        } else if (count < finalEnd) {
+            unsigned int team1 = GetSeriesWinner(firstEnd, mSingleAGames, kTeamLevelA);
+            unsigned int team2 = GetSeriesWinner(firstEnd + 1, mSingleAGames, kTeamLevelA);
+            unsigned int team3 = GetSeriesWinner(firstEnd + 2, mSingleAGames, kTeamLevelA);
+            unsigned int team4 = GetSeriesWinner(firstEnd + 3, mSingleAGames, kTeamLevelA);
+            unsigned int team5 = GetSeriesWinner(firstEnd + 4, mSingleAGames, kTeamLevelA);
+            unsigned int team6 = GetSeriesWinner(firstEnd + 5, mSingleAGames, kTeamLevelA);
+            AddPlayoffSeries(kTeamLevelA, kBestOfFive, team1, team2, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfFive, team3, team4, 0);
+            AddPlayoffSeries(kTeamLevelA, kBestOfFive, team5, team6, 0);
+            int length = mSingleAFinalGames;
+            SetSeriesDates(firstDay, time, secondEnd, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 5, secondEnd + length, length, kTeamLevelA);
+            SetSeriesDates(firstDay, time + 10, secondEnd + length * 2, length, kTeamLevelA);
+            fn_8052C1C8(mSchedules[kTeamLevelA]);
+        }
+    }
+}
+
+// The best of the division winners, by this season's record, plays the wild card. When those two come from the
+// same division, it plays the third division winner instead.
+void cSeasonSchedule::AddLeagueDivisionSeries(unsigned int first, unsigned int second, unsigned int third,
+                                              unsigned int wildCard)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cSeededTeam teams[4] = {
+        { first, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, first, 1) },
+        { second, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, second, 1) },
+        { third, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, third, 1) },
+        { wildCard, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, wildCard, 1) },
+    };
+    qsort(teams, 3, sizeof(cSeededTeam), CompareSeededTeams);
+    int division = manager->ReadLookupIntByKey(TEAM_DIVISION, teams[0].mTeam);
+    if (division == manager->ReadLookupIntByKey(TEAM_DIVISION, teams[3].mTeam)) {
+        cSeededTeam team = teams[2];
+        teams[2] = teams[3];
+        teams[3] = team;
+    }
+    AddPlayoffSeries(kTeamLevelMajor, kBestOfFiveSplit, teams[0].mTeam, teams[3].mTeam, 0);
+    AddPlayoffSeries(kTeamLevelMajor, kBestOfFiveSplit, teams[1].mTeam, teams[2].mTeam, 0);
+}
+
 // Adds the games of a series to the schedule of a level. The better team is at home in the first and
 // the last games, except that it opens a series of three, and one of the two kinds of five, on the road.
-void cScheduleBuilder::AddPlayoffSeries(int level, int length, unsigned int higher,
-                                        unsigned int lower, int flag)
+void cSeasonSchedule::AddPlayoffSeries(int level, int length, unsigned int higher, unsigned int lower,
+                                       int isTieBreaker)
 {
     unsigned int home[kMaxGames];
     unsigned int away[kMaxGames];
@@ -14366,16 +15881,16 @@ void cScheduleBuilder::AddPlayoffSeries(int level, int length, unsigned int high
         away[2] = away[3] = away[4] = higher;
         break;
     }
-    bool isFlagged = flag == 1;
+    bool isMarked = isTieBreaker == 1;
     for (unsigned int i = 0; i < games; ++i)
-        mSchedules[level]->Append(home[i], away[i], 0, 0, isFlagged);
-    int unk = flag != 1;
+        mSchedules[level]->Append(home[i], away[i], 0, 0, isMarked);
+    int unk = isTieBreaker != 1;
     mManager->ChooseNextStarter(higher, unk);
     mManager->ChooseNextStarter(lower, unk);
 }
 
 // The most games a series can take.
-int cScheduleBuilder::GetGames(int length) const
+int cSeasonSchedule::GetGames(int length) const
 {
     int games = 1;
     switch (length) {
@@ -15160,14 +16675,13 @@ void cSplitSeasonStandings::UpdateFirstHalf(cPickList<int>* teams, int division)
         cStandings::UpdateDivision(teams, division);
 }
 
-// Most divisions leave the first club of the first half out of the second, but only while mUnk1C of its entry,
-// which is not known, is 0.
+// Most divisions leave the winner of the first half out of the second.
 void cSplitSeasonStandings::UpdateSecondHalf(cPickList<int>* teams, int division)
 {
     if (HasDivisionHalves(division) == 1) {
         cDivisionStandings* first = GetFirstHalf(division);
         cDivisionStandings* second = GetSecondHalf(division);
-        if (!CanDivisionWinBothHalves(division) && !first->GetCounted(0).mUnk1C)
+        if (!CanDivisionWinBothHalves(division) && first->GetCounted(0).mFinish == FINISH_WINNER)
             second->Skip(first->GetCounted(0).mTeam);
         UpdateHalf(teams, division, 1, second);
     }

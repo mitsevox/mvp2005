@@ -15,6 +15,7 @@
 #include "common/database/playerprogress.h"
 #include "common/database/playoffs.h"
 #include "common/database/seasoncalendar.h"
+#include "common/database/seasonschedule.h"
 #include "common/database/standings.h"
 #include "common/database/teamgoals.h"
 #include "common/database/tradeteam.h"
@@ -148,16 +149,6 @@ struct cSeasonPoints {
 
     int mWasShown; // the user has been told how many there are
     cSeasonProfilePoints mProfiles[NUM_PROFILES]; // 0x4
-};
-
-// The season's schedule of games for the four levels. In progress.
-class cSeasonSchedule {
-public:
-    cSeasonSchedule();
-    ~cSeasonSchedule();
-
-private:
-    char mPad00[0x38];
 };
 
 // Plays a game without showing it. In progress.

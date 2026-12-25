@@ -62,26 +62,6 @@ void fn_805701AC(cGameSimulator* simulator);
 int fn_805701E4(cGameSimulator* simulator);
 void fn_805702CC(cGameSimulator* simulator, int inning, int unk1, int unk2);
 
-// The schedule.
-void fn_80564E6C(cSeasonSchedule* schedule);
-void fn_80564EB0(cSeasonSchedule* schedule);
-void fn_8056503C(cSeasonSchedule* schedule);
-void fn_80565090(cSeasonSchedule* schedule);
-int fn_805653B4(cSeasonSchedule* schedule, cStandings* majors, cStandings* tripleA, cStandings* doubleA,
-                cStandings* singleA);
-int fn_80565BFC(cSeasonSchedule* schedule);
-int fn_80565FD4(cSeasonSchedule* schedule, unsigned int league, int game);
-int fn_80566144(cSeasonSchedule* schedule, int level, int game);
-bool fn_80566520(cSeasonSchedule* schedule);
-int fn_80566570(cSeasonSchedule* schedule);
-bool fn_80566674(cSeasonSchedule* schedule);
-int fn_805666E0(cSeasonSchedule* schedule, int day);
-int fn_8056681C(cSeasonSchedule* schedule, int day);
-void fn_8056808C(cSeasonSchedule* schedule);
-int fn_805683AC(cSeasonSchedule* schedule, int game, int level);
-int fn_80568464(cSeasonSchedule* schedule, int game, int isAway, int level);
-int fn_80569128(cSeasonSchedule* schedule);
-
 int fn_805421B8(cAudioNames* names, const char* name);
 
 }
@@ -249,7 +229,7 @@ void cSeason::ClientSlot5()
             unsigned int count = database->CountPayloadRows();
             unsigned int user = lbl_8061930C->GetLabelRowWord(0);
             int today = database->GetCurrentDay();
-            int week = fn_8056681C(data.mSchedule, today);
+            int week = data.mSchedule->GetSpringTrainingWeek(today);
             for (unsigned int row = 0; row < count; ++row) {
                 unsigned int organization = database->GetPayloadRowKey(row);
                 if (organization != user && database->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
@@ -534,7 +514,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
         EndOffseason();
     if (mKind != SEASON_MANAGER)
         database->PrepareSecondaryRows();
-    fn_80564E6C(data.mSchedule);
+    data.mSchedule->StartFirstYear();
     mDay = mFirstDay = lbl_8061930C->GetCurrentDay();
     mDaysToGo = 0;
     SetFirstRoles();
@@ -662,7 +642,7 @@ void cSeason::StartRegularSeason(int)
     mStep = SEASON_STEP_START_DAY;
     cDatabaseTableManager* database = lbl_8061930C;
     if (IsSpringTraining() == true) {
-        fn_80565090(mData.mSchedule);
+        mData.mSchedule->ScheduleRegularSeason();
         lbl_8061930C->GetOwnerFinances()->StartSeason();
         mState = SEASON_STOPPED;
         mStop = SEASON_STOP_REGULAR_SEASON;
@@ -684,7 +664,7 @@ void cSeason::StartSpringTraining(int)
     cDatabaseTableManager* database = lbl_8061930C;
     database->ClearSecondaryRows();
     database->ResetPayloadEntries(database->GetLabelRowWord(0));
-    fn_8056503C(mData.mSchedule);
+    mData.mSchedule->ScheduleSpringTraining();
     database->GetOwnerFinances()->StartSeason();
     mPhase = SEASON_PHASE_SPRING_TRAINING;
     mDay = database->GetCurrentDay();
@@ -715,8 +695,8 @@ void cSeason::EndRegularSeason(int)
 {
     cSeasonData& data = mData;
     CountAwards(0);
-    fn_80564EB0(data.mSchedule);
-    if (!fn_80566520(data.mSchedule)) {
+    data.mSchedule->SchedulePlayoffs();
+    if (!data.mSchedule->IsRegularSeason()) {
         cDatabaseTableManager* database = lbl_8061930C;
         database->PrepareSecondaryRows();
         database->ClearSecondaryRows();
@@ -911,25 +891,25 @@ void cSeason::RemoveManagers()
 // Whether spring training is being played.
 bool cSeason::IsSpringTraining() const
 {
-    return fn_80566674(mData.mSchedule);
+    return mData.mSchedule->IsSpringTraining();
 }
 
 // Whether the regular season is being played.
 bool cSeason::IsRegularSeason() const
 {
-    return fn_80566520(mData.mSchedule);
+    return mData.mSchedule->IsRegularSeason();
 }
 
 // Whether the playoffs are being played.
 int cSeason::IsPlayoffs() const
 {
-    return fn_80566570(mData.mSchedule);
+    return mData.mSchedule->IsPlayoffs();
 }
 
 // The round of the playoffs that is played now.
 int cSeason::GetPlayoffRound() const
 {
-    return fn_80569128(mData.mSchedule);
+    return mData.mSchedule->GetPlayoffStage();
 }
 
 // Whether it is the offseason.
@@ -1437,7 +1417,7 @@ void cSeason::StartDay()
         UpdatePhase();
     cSeasonData& data = mData;
     int day = database->GetCurrentDay();
-    if (fn_805666E0(data.mSchedule, day) == 1) {
+    if (data.mSchedule->AddTieBreakers(day) == 1) {
         mState = SEASON_STOPPED;
         mStop = SEASON_STOP_TARGET_DAY;
         return;
@@ -1502,14 +1482,14 @@ void cSeason::EndDay()
         cStandings* tripleA = GetTripleAStandings();
         cStandings* doubleA = GetDoubleAStandings();
         cStandings* singleA = GetSingleAStandings();
-        if (fn_805653B4(mData.mSchedule, majors, tripleA, doubleA, singleA) == 1) {
+        if (mData.mSchedule->IsRegularSeasonDecided(majors, tripleA, doubleA, singleA) == 1) {
             mState = SEASON_STOPPED;
             mStop = SEASON_STOP_END_OF_REGULAR_SEASON;
         }
         break;
     }
     case SEASON_PHASE_PLAYOFFS:
-        if (fn_80565BFC(mData.mSchedule) == 1) {
+        if (mData.mSchedule->ArePlayoffsDecided() == 1) {
             if (AreAllSchedulesOver() == 1) {
                 mState = SEASON_STOPPED;
                 mStop = SEASON_STOP_END_OF_PLAYOFFS;
@@ -1548,11 +1528,11 @@ void cSeason::SetKindFromSections(unsigned int sections)
 void cSeason::UpdatePhase()
 {
     cSeasonData& data = mData;
-    if (fn_80566570(data.mSchedule) == 1)
+    if (data.mSchedule->IsPlayoffs() == 1)
         mPhase = SEASON_PHASE_PLAYOFFS;
-    else if (fn_80566520(data.mSchedule) == true)
+    else if (data.mSchedule->IsRegularSeason() == true)
         mPhase = SEASON_PHASE_REGULAR;
-    else if (fn_80566674(data.mSchedule) == true)
+    else if (data.mSchedule->IsSpringTraining() == true)
         mPhase = SEASON_PHASE_SPRING_TRAINING;
 }
 
@@ -1573,13 +1553,13 @@ void cSeason::StartNextPhase()
             break;
         case SEASON_PHASE_PLAYOFFS: {
             cSeasonData& data = mData;
-            if (fn_80565BFC(data.mSchedule) == 1) {
+            if (data.mSchedule->ArePlayoffsDecided() == 1) {
                 EndPlayoffs(mKind);
             } else {
                 cSeasonAwards* awards = data.mAwards;
                 awards->GiveDivisionTitle();
                 awards->GiveLeagueTitle();
-                fn_80564EB0(data.mSchedule);
+                data.mSchedule->SchedulePlayoffs();
                 mPreviousStep = mStep;
                 mStep = SEASON_STEP_START_DAY;
                 mState = SEASON_IDLE;
@@ -1658,12 +1638,12 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     int league = database->ReadLookupIntByKey(TEAM_LEAGUE, home);
     if (!calendar->IsAllStarGame(seasonGame, level)) {
         cSeasonData& data = mData;
-        if (fn_80565FD4(data.mSchedule, league, seasonGame) == 1) {
+        if (data.mSchedule->IsRainedOut(league, seasonGame) == 1) {
             mMovedGame.mDay = database->GetGameDay(seasonGame, level);
             mMovedGame.mTime = database->GetGameTime(seasonGame, level);
             mMovedGame.mHome = database->GetGameTeam(seasonGame, TEAM_HOME, level);
             mMovedGame.mAway = database->GetGameTeam(seasonGame, TEAM_AWAY, level);
-            int newGame = fn_80566144(data.mSchedule, level, seasonGame);
+            int newGame = data.mSchedule->MoveGame(level, seasonGame);
             if (newGame != -1) {
                 mState = SEASON_STOPPED;
                 mStop = SEASON_STOP_RAINOUT;
@@ -1816,7 +1796,7 @@ void cSeason::PlayNextGame()
     if (isOver == 1) {
         EndDay();
     } else {
-        fn_8056808C(mData.mSchedule);
+        mData.mSchedule->DropDecidedGames();
         unsigned int home = database->GetGameTeam(nextGame, TEAM_HOME, nextLevel);
         unsigned int away = database->GetGameTeam(nextGame, TEAM_AWAY, nextLevel);
         if (!home || !away) {
@@ -2238,9 +2218,9 @@ void cSeason::SetBullpenRest()
         int level = game->mConditions->mLevel;
         int seasonGame = game->mConditions->mSeasonGame;
         cSeasonData& data = mData;
-        int isLastRound = fn_805683AC(data.mSchedule, seasonGame, level);
-        int isAwayDeciding = fn_80568464(data.mSchedule, seasonGame, 1, level);
-        int isHomeDeciding = fn_80568464(data.mSchedule, seasonGame, 0, level);
+        int isLastRound = data.mSchedule->IsLastRound(seasonGame, level);
+        int isAwayDeciding = data.mSchedule->CanWinSeries(seasonGame, TEAM_AWAY, level);
+        int isHomeDeciding = data.mSchedule->CanWinSeries(seasonGame, TEAM_HOME, level);
         int decidingStakes = isLastRound ? 5 : 3;
         int otherStakes = isLastRound ? 4 : 2;
         awayStakes = isAwayDeciding ? decidingStakes : otherStakes;
