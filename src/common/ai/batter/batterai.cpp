@@ -3,7 +3,16 @@
 // batter_all.cpp (the batter object is one unit). EA's random-call line numbers are set with
 // #line.
 #include <cmath>
+#include "common/main/tp.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/render/stadiumrender.h"
+#include "gamelib/animlib/animgraph.h"
 #include "common/ai/general/gameplayheaders.h"
+#include "common/ai/general/skilltunables.h"
+#include "common/camera/camerasettings.h"
+#include "gamelib/animlib/animinfo.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/general/gameevent.h"
 #include "common/animation/actiongoal2.h"
@@ -548,8 +557,8 @@ void cBatterAI::ShakeController(int controller) {
         share = CLAMP(share, 0.0f, 1.0f);
         const float low = 0.6f;
         const float high = 1.0f;
-        int frames = (int)(share * 10.0f) + 4;
         float strength = low + share * (high - low);
+        int frames = (int)(share * 10.0f) + 4;
         StartControllerRumble(controller, RUMBLE_GAME, frames, strength);
     }
 }
@@ -601,10 +610,10 @@ void cBatterAI::GetSwingChooserCoordinates(float* x, float* y) {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter && batter->SceneSlot4())
         adjustment = -adjustment;
-    const float verticalScale = 0.28f;
-    const float verticalOffset = 0.4f;
     adjustment /= mScene->mBall->mZoneHalfWidth;
     *x = (point.x + adjustment) * 0.3f + 0.5f;
+    const float verticalScale = 0.28f;
+    const float verticalOffset = 0.4f;
     *y = point.y * verticalScale + verticalOffset;
 }
 
@@ -871,11 +880,11 @@ void cBatterAI::ReadSwingDirection(float* x, float* y) {
     if (!HasNoBatterPad()) {
         ReadSwingStick(x, y);
         if (mScene->GetLayerCamera(cSceneBase::kMainLayer)->IsPitcherView())
-            *x = -*x;
+            *x *= -1.0f;
         *x = CLAMP(*x, -1.0f, 1.0f);
         *y = CLAMP(*y, -1.0f, 1.0f);
         if (!mScene->GetCurrentBatter()->Unk80256AF8())
-            *x = -*x;
+            *x *= -1.0f;
     }
 }
 
@@ -2685,12 +2694,16 @@ COORD2 cBatterAI::GetAdjustedPitchTarget() {
 
 // The lower horizontal limit for the current batter's orientation.
 float cBatterAI::GetBatterMinX() {
-    return !mScene->GetCurrentBatter()->SceneSlot4() ? -1.25f : -1.5f;
+    if (mScene->GetCurrentBatter()->SceneSlot4())
+        return -1.5f;
+    return -1.25f;
 }
 
 // The upper horizontal limit for the current batter's orientation.
 float cBatterAI::GetBatterMaxX() {
-    return !mScene->GetCurrentBatter()->SceneSlot4() ? 1.5f : 1.25f;
+    if (mScene->GetCurrentBatter()->SceneSlot4())
+        return 1.25f;
+    return 1.5f;
 }
 
 // How low a pitch the batter can reach, the bottom of the strike zone being -1.
@@ -3316,9 +3329,9 @@ void cBatterAI::GetSwingEventTimes(cPlayer* batter, float* time8, float* time9, 
 void cBatterAI::JudgeTiming() {
     cPlayer* batter = mScene->GetCurrentBatter();
     cBallActor* ball = mScene->mBall;
-    mSwing.mRate = 1.0f;
     const float pull = 1.0f / 240.0f;
     const float push = 1.0f / 240.0f;
+    mSwing.mRate = 1.0f;
     if (ball->mAction == 2) {
         const float earliest[6] = {0.15666667f, 0.18055557f, 0.17388889f,
                                    0.16111112f, 0.16111112f, 0.0f};
