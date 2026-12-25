@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The options menu. In progress.
+// The options menu.
 class cFEOptions : public cFEMenuScreen {
 public:
     cFEOptions(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -22,7 +22,7 @@ public:
     virtual bool OnUpReleased(int pad);
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
 private:

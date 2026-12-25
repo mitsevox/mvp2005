@@ -18,7 +18,7 @@ void cFEStartingPitcher::OnCancel()
 // Gives each side its panel, and finds the colours of the clubs in the layout.
 void cFEStartingPitcher::Init()
 {
-    cFESettings::Get()->mData.SetUnk648(1);
+    cFESettings::Get()->mData.SetShowsGameStats(1);
     mCanSwitchSides = 1;
     mAwayPanels.Add(&mAwayPitcher);
     mHomePanels.Add(&mHomePitcher);
@@ -78,7 +78,7 @@ void cFEStartingPitcher::OnExit()
 {
     cOnDemandManager::Get()->CancelLoads();
     cFETwoTeamScreen::OnExit();
-    cFESettings::Get()->mData.SetUnk648(0);
+    cFESettings::Get()->mData.SetShowsGameStats(0);
 }
 
 // Opens the rotation, or does what every two-team screen does.
