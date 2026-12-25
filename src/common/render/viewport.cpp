@@ -3,6 +3,9 @@
 #include "common/clamp.h"
 #include "common/render/native_render_model.h"
 
+const char* gViewportTypeName = "cViewport";
+const char* gFullScreenViewportName = "defaultview";
+
 // The middle of the screen and all of it.
 cViewport::cViewport() : cTunables(0xE33E6A08)
 {
