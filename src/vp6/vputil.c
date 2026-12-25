@@ -147,7 +147,10 @@ void FilterBlock2dSecondPass(const int *source, short *dest, int pitch, int step
 }
 
 // Shared storage for up to eleven rows of eight intermediate word samples.
-extern int lbl_8069C340[11 * 8];
+int lbl_8069C340[11 * 8];
+// The inverse transform for each number of coefficients a block can have, in two sets.
+VP6_IDCT lbl_8069C4A0[65];
+VP6_IDCT lbl_8069C5A4[65];
 // Two weights for each fractional eighth of a pixel.
 extern int lbl_8062453C[8][2];
 

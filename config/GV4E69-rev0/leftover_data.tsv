@@ -191,3 +191,6 @@ common/interface/interface_all.cpp	.rodata	leftover	0x805E7630	0x805E7674	floats
 common/interface/interface_all.cpp	.rodata	leftover	0x805E76B4	0x805E76B8	the padding before the int-to-float double at 0x805E76B8, which our object needs only once the leftovers are in place
 common/interface/interface_all.cpp	.rodata	leftover	0x805E7788	0x805E779C	floats 100, 12, 0, -1000 and 1 of a function the linker dropped behind FindEvent, the last of animationpreview.cpp
 common/interface/interface_all.cpp	.rodata	filler	0x805E7850	0x805E7850	our object pads 4 bytes at its end; with the leftovers in place it ends at a multiple of 8
+vp6/quantize.c	.rodata	leftover	0x80607668	0x80607A68	four more tables of 64 step sizes, which no code left in the game reads
+vp6/quantize.c	.rodata	leftover	0x80607B68	0x80608068	step size tables, which no code left in the game reads
+vp6/quantize.c	.rodata	leftover	0x80608268	0x80608390	a zigzag order of 64 positions and five doubles for number conversions, of functions the game does not have

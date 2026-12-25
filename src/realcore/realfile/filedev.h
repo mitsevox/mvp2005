@@ -44,7 +44,7 @@ struct DVDReadState {
     volatile int requestOffset;
     volatile int requestLength;
     int mUnk4C[5];
-    unsigned char bounce[0x4000];
+    unsigned char bounce[0x8000];
 };
 
 void initfiledev();

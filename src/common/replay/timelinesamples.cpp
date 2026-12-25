@@ -27,7 +27,8 @@ extern const float kCloseBaseMargin = 0.15f;
 extern const float kExcitingBaseMargin = 0.25f;
 extern const TimelineEvent kNoEvent = { TIMELINE_EVENT_NONE, 0.0f, -1, -1, 1000000.0f, 0 };
 
-extern int gReplayActive;
+// Set while a replay is shown. A play's recording clears it.
+int gReplayActive = 0;
 
 // Compare the event kind, start time, and arguments used when finding an existing event.
 bool TimelineEvent::SameKey(const TimelineEvent& other) const
