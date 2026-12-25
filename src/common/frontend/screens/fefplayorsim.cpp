@@ -82,7 +82,7 @@ void cFEFPlayOrSim::OnEnter() {
     GetPath("PORTRAITS/PLAYERFRAME/AWAYLOGOSFADE")->AsShapeList()->SelectTeam(awayTeam, false);
     GetPath("PORTRAITS/PLAYERFRAME/HOMELOGOSFADE")->AsShapeList()->SelectTeam(homeTeam, false);
     if (cFESettings::Get()->mStamp == FE_STAMP_SIM_RESUME_AFTER_INTERVENE)
-        cSeason::Get()->SimulateRest();
+        cSeason::Get()->SetUpSimulator();
 }
 
 // Stops loading the faces. The team of the user gets the controller that chose, the other none.

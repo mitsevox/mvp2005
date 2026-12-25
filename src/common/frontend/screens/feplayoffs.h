@@ -21,5 +21,7 @@ int GetPlayoffStatusText(int status);
 int GetPlayoffRoundText(int round, int league, int half);
 int GetChampionsRoundText(int round, int league, int half);
 int GetPlayoffTrophy(int league);
+// Tells the front end's settings how the series stands that a playoff game belongs to.
+void SetGameSeries(unsigned int game, int level);
 
 #endif
