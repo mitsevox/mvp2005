@@ -26,9 +26,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// The names of the pictures of the stadiums.
-extern const char* lbl_8061A5AC[];
-
 // What the ballparks are like, by their numbers: how many seats they have.
 static const int sCapacities[] = {
     49115, 45050, 49033, 50345, 43500, 40120, 50449, 56000, 34898, 42059, 48678, 43389,
@@ -311,9 +308,9 @@ void cFEStadium::ShowPictures() {
     cFEGroup* art;
     if (IsLocked(mNames->GetValue())) {
         if (sRewardKnown[reward]) {
-            cFEPictureFader::Get()->ShowStadium(mPicture1, lbl_8061A5AC[stadium], mPicture2,
-                                                lbl_8061A5AC[nextStadium], fadeSpeed, true);
-            strcpy(mPictureName, lbl_8061A5AC[stadium]);
+            cFEPictureFader::Get()->ShowStadium(mPicture1, gStadiumPictureNames[stadium], mPicture2,
+                                                gStadiumPictureNames[nextStadium], fadeSpeed, true);
+            strcpy(mPictureName, gStadiumPictureNames[stadium]);
             art = Get("SEMILOCKEDART", true)->AsGroup();
             art->SetVisible(true);
             Get("LOCKEDART", true)->SetVisible(false);
@@ -326,9 +323,9 @@ void cFEStadium::ShowPictures() {
             Get("UNLOCKEDART", true)->SetVisible(false);
         }
     } else {
-        cFEPictureFader::Get()->ShowStadium(mPicture1, lbl_8061A5AC[stadium], mPicture2,
-                                            lbl_8061A5AC[nextStadium], fadeSpeed, true);
-        strcpy(mPictureName, lbl_8061A5AC[stadium]);
+        cFEPictureFader::Get()->ShowStadium(mPicture1, gStadiumPictureNames[stadium], mPicture2,
+                                            gStadiumPictureNames[nextStadium], fadeSpeed, true);
+        strcpy(mPictureName, gStadiumPictureNames[stadium]);
         Get("LOCKEDART", true)->SetVisible(false);
         Get("SEMILOCKEDART", true)->SetVisible(false);
         Get("UNLOCKEDART", true)->SetVisible(true);

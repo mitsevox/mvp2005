@@ -15,7 +15,7 @@ void InitHeapPools();
 
 // The heap every game object is allocated from.
 extern cMemHeap* gMainHeap;
-extern cMemHeap* lbl_8061A5A8;
+extern cMemHeap* gMenuHeap;
 
 // Allocation from a heap: new (gMainHeap) T. size is in bytes.
 void* operator new(unsigned int size, cMemHeap* heap);

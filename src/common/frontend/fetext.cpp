@@ -13,7 +13,7 @@
 #include <string.h>
 
 // An empty text.
-extern unsigned short lbl_8061AC58[];
+unsigned short gNoText[] = { 0 };
 
 // A field that a player types in has room for 399 letters. Other texts get it as needed.
 cFEText::cFEText(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
@@ -119,7 +119,7 @@ void cFEText::Draw()
 const unsigned short* cFEText::GetText()
 {
     if (mEditable || mTextId == -1 || mUpperCase)
-        return mText ? mText : lbl_8061AC58;
+        return mText ? mText : gNoText;
     return lbl_8061977C->GetText(mTextId);
 }
 
