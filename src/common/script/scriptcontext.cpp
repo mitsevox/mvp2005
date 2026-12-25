@@ -3,7 +3,6 @@
 #include "scriptcommand.h"
 #include "scriptevent.h"
 #include "scriptflow.h"
-#include "scriptpresentation.h"
 
 #include "common/ai/bench/benchai.h"
 #include "common/ai/player/player.h"

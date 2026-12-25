@@ -98,15 +98,16 @@ gc/exception/exception_all.cpp:
 
 common/script/script_all.cpp:
 	.text       start:0x80150E1C end:0x8016FF40
+	.ctordtor   start:0x805A2BF4 end:0x805A2BF8 align:4
 	.rodata     start:0x805C5FC0 end:0x805CAE00
 	.data       start:0x8061BD78 end:0x8061C668
-	.bss        start:0x8068B708 end:0x8068BBE4
+	.bss        start:0x8068B708 end:0x8068B87C
 
 unk/unk_8016FF40.cpp:
 	.text       start:0x8016FF40 end:0x80175810
 	.rodata     start:0x805CAE00 end:0x805CB458
 	.data       start:0x8061C668 end:0x8061C678
-	.bss        start:0x8068BBE4 end:0x8068BC98
+	.bss        start:0x8068B87C end:0x8068BC98
 
 unk/unk_80175810.cpp:
 	.text       start:0x80175810 end:0x80176620

@@ -181,6 +181,12 @@ enum ScriptId {
     SCRIPT_COUNT
 };
 
+// How many events and how many variants each script has.
+extern const int gScriptEventCounts[SCRIPT_COUNT];
+extern const int gScriptVariantCounts[SCRIPT_COUNT];
+
+inline int GetScriptVariantCount(int script) { return gScriptVariantCounts[script]; }
+
 // Hashed names of the scripts that game code looks for, variant number included.
 enum ScriptNameHash {
     SCRIPTHASH_PAN_01 = 0x0DDDB385,
