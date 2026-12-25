@@ -8,9 +8,9 @@
 
 #include <string.h>
 
-extern OSMutex FileMutex;
+FileDeviceState gFileDevice;
+OSMutex FileMutex;
 
-extern FileDeviceState gFileDevice;
 extern unsigned short lbl_806EEA90;
 
 static FILEOPERATION_def* reserveop();
