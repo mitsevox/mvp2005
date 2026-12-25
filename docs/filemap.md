@@ -338,8 +338,9 @@ a multiple of 8 on. `tools/research/gamedata.py` checks the cuts:
 
 Four game objects (`unk_800034A0`, `unk_8000C840`, `unk_80175810`, `unk_80323B3C`) have no `.data`: nothing they
 read lies there, and no bytes are left between their neighbours'. The first object with `.data` is
-`gc/discdrive.cpp` at 0x8060F128; nothing reads the eight zero bytes before it, and they have no owner. One edge is
-provisional: whether `gReplayActive` (0x80620298) ends `timelinesamples`'s data or starts the debug object's.
+`gc/discdrive.cpp` at 0x8060F128; nothing reads the eight zero bytes before it, and they have no owner. Two edges are
+provisional: that start, since the zeros can be `discdrive.cpp`'s own, and whether `gReplayActive` (0x80620298)
+ends `timelinesamples`'s data or starts the debug object's.
 
 Left in dtk's auto units:
 
