@@ -13,7 +13,7 @@
 #include "common/frontend/screens/fetkeyboard.h"
 #include "common/database/databaselocale.h"
 #include "common/audio/audio.h"
-#include "unk/unk_8016FF40.h"
+#include "common/memorycard/recordcallbackdriver.h"
 #include "common/audio/volumes.h"
 
 // Takes over what is to be done and starts the driver.
@@ -69,13 +69,13 @@ void cFESaveSys::OnEnter() {
 void cFESaveSys::Update() {
     cFEMenuScreen::Update();
     cTextRecordSource* source = mDriver->RebuildTextSource();
-    if (mDriver->GetUnk118()) {
-        mDriver->Unk801722D0();
+    if (mDriver->NeedsRestart()) {
+        mDriver->Restart();
         if (mKeyboard->IsVisible())
             mKeyboard->OnBack(0);
     }
     if (source) {
-        if (source->GetUnk04()) {
+        if (source->HasText()) {
             CloseQuestion();
             StopTyping();
             if (source->GetMode() == cTextRecordSource::MODE_QUESTION) {
@@ -391,9 +391,9 @@ void cFESaveSys::SetUpDriver() {
         mDriver->SetInputText(0);
     }
     if (mSections == SECTIONS_SETTINGS)
-        mDriver->SetUnk48(1);
+        mDriver->SetIsOptions(1);
     if ((mSections & SECTIONS_SEASON) && mAction == ACTION_LOAD)
-        mDriver->SetUnk4C(1);
+        mDriver->SetIsSeasonLoad(1);
 }
 
 // Leaves by one of the ways out of the screen.

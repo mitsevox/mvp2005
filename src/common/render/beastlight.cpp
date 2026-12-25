@@ -279,7 +279,8 @@ void cBeastLight::UpdateLight(unsigned int area, float* sky, float* stadium, flo
         flags.SetAmbient(flagColour);
     } else {
         for (i = 0; i < NUM_FLAG_LIGHTS; ++i) {
-            EAGL::FloatColour flagColour(gDefaultFlagLightColours[i].x, gDefaultFlagLightColours[i].y, gDefaultFlagLightColours[i].z, 1.0f);
+            EAGL::FloatColour flagColour(gDefaultFlagLightColours[i].x, gDefaultFlagLightColours[i].y,
+                                         gDefaultFlagLightColours[i].z, 1.0f);
             COORD4 direction;
             direction.x = gDefaultFlagLightDirections[i].x;
             direction.y = gDefaultFlagLightDirections[i].y;

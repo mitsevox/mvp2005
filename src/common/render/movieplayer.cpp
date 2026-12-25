@@ -11,9 +11,6 @@
 
 #include <string.h>
 
-extern "C" void* MEM_allocalign(const char* name, int size, int alignment, int offset,
-                                int memoryClass);
-
 // The size of the buffer that a movie is read through.
 enum { kMovieBufferSize = 0x132000 };
 

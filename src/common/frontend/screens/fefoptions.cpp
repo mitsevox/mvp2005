@@ -16,11 +16,6 @@
 
 #include <string.h>
 
-extern "C" {
-// The week of spring training that a day falls in, from 0 to 3, or -1 before it.
-int fn_8056681C(cSeasonSchedule* schedule, int day);
-}
-
 // Starts with nothing looked up or chosen.
 cFEFOptions::cFEFOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
                          int height, int layer)
@@ -166,7 +161,7 @@ void cFEFOptions::OnAutoSelectAnswer(int choice, cFEMenuScreen* owner) {
         tables->SetPayloadHighFlag(tables->GetLabelRowWord(0), true);
         unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
         int day = lbl_8061930C->GetCurrentDay();
-        int week = fn_8056681C(season->mData.mSchedule, day);
+        int week = season->mData.mSchedule->GetSpringTrainingWeek(day);
         DividePlayers(organization, week, 1);
     }
 }

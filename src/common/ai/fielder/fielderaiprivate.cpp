@@ -46,14 +46,6 @@ static inline int ReadBaseControl(int controller)
 // The name is ours.
 extern const float gRubberDistance;
 
-// The goal of a standing player's action, or 0 when the player is doing something else.
-static inline cActionGoalUnk2* GetStandGoal(cPlayerAction* action)
-{
-    if (action != 0)
-        return action->mKind == 2 ? (cActionGoalUnk2*)action->mPayload : 0;
-    return 0;
-}
-
 // Picks the standing pose for a fielder from their slot and the state of the play. The point is
 // not used.
 int ChooseStandPose(cPlayer* fielder, const COORD3&)
@@ -1296,11 +1288,11 @@ bool cFielderAIPrivate::RollCatch(float distance, cPlayer* catcher, int inDirt)
     float chance = 0.0f;
     if (inDirt) {
         if (distance < FEET_SQUARED(3.0f))
-            chance = nearLeast + (nearMost - nearLeast) * catcher->mFielding;
+            chance = nearLeast + (nearMost - nearLeast) * catcher->GetFielding();
         else
-            chance = farLeast + (farMost - farLeast) * catcher->mFielding;
+            chance = farLeast + (farMost - farLeast) * catcher->GetFielding();
     } else {
-        chance = airLeast + (airMost - airLeast) * catcher->mFielding;
+        chance = airLeast + (airMost - airLeast) * catcher->GetFielding();
     }
 #line 2702 "/mvp2004/source/common/ai/fielder/fielderaiprivate.cpp"
     return catcher->mScene->RandomFloat(100.0f, __FILE__, __LINE__) < chance;
@@ -1726,7 +1718,7 @@ cPlayerAction* CatchBallAction(cTPScene*, cPlayer* fielder, cFielderCommand* com
     return first;
 }
 
-// Command 20: catches the ball with the two extra points that set catch flag 19.
+// Command 20: catches the ball at a wall, given by the way out of it and a point on it.
 cPlayerAction* CatchBallAction20(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
@@ -1753,7 +1745,7 @@ cPlayerAction* CatchBallAction20(cTPScene*, cPlayer* fielder, cFielderCommand* c
     return first;
 }
 
-// Command 21: catches the ball with the two extra points that set catch flag 20.
+// Command 21: leaps at a wall, given as for command 20, to catch the ball.
 cPlayerAction* CatchBallAction21(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
@@ -1800,7 +1792,7 @@ cPlayerAction* MoveFielderAction22(cTPScene*, cPlayer* fielder, cFielderCommand*
     return first;
 }
 
-// Command 23: catches the ball at the catch point with catch flag 12 set.
+// Command 23: goes for the ball at the catch point and fails to catch it.
 cPlayerAction* CatchBallAction23(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     COORD3 point = command->GetCatchPoint();

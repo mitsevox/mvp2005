@@ -788,7 +788,7 @@ void cScriptReplay::Begin(cScriptCommandContext* context, int, float, float, flo
         float time = scene->GetLiveTime();
         if (mUseEvent) {
             view->SetReplay(1);
-            TimelineEvent event = lbl_805EBA10;
+            TimelineEvent event = kNoEvent;
             const ScriptDispatchArguments& arguments = view->mPlayback->mArguments;
             int kind = lbl_8061BD88[mEvent];
             switch (kind) {

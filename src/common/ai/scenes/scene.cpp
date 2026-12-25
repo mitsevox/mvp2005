@@ -2432,12 +2432,10 @@ float cSceneReplay::GetPitchTime()
     return pitch.IsSet() ? pitch.mStart : -1.0f;
 }
 
-extern "C" int fn_80326C20(cTimelineSamples* samples);
-
 int cSceneReplay::CanReplay()
 {
     cTimelineSamples& samples = mScene->mSamples;
-    if (!fn_80326C20(&samples))
+    if (!samples.HasReplay())
         return 0;
     if (!mScene->GetLayerPlayback(cTPScene::kMainLayer)->Unk8016AEEC())
         return 0;

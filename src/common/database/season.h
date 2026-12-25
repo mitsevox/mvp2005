@@ -15,10 +15,13 @@
 #include "common/database/playerprogress.h"
 #include "common/database/playoffs.h"
 #include "common/database/seasoncalendar.h"
+#include "common/database/seasonschedule.h"
 #include "common/database/standings.h"
 #include "common/database/teamgoals.h"
 #include "common/database/tradeteam.h"
 #include "gamelib/corelib/hashtable.h"
+
+class cGameSimulator;
 
 // The honors an organization collects over the years.
 enum eHonor {
@@ -148,29 +151,6 @@ struct cSeasonPoints {
 
     int mWasShown; // the user has been told how many there are
     cSeasonProfilePoints mProfiles[NUM_PROFILES]; // 0x4
-};
-
-// The season's schedule of games for the four levels. In progress.
-class cSeasonSchedule {
-public:
-    cSeasonSchedule();
-    ~cSeasonSchedule();
-
-private:
-    char mPad00[0x38];
-};
-
-// Plays a game without showing it. In progress.
-class cGameSimulator {
-public:
-    cGameSimulator();
-    ~cGameSimulator();
-
-    char mPad00[8];
-    cBackend* mBackend; // 0x08 the scorekeeper of the game being played
-    int mPad0C;
-    int mActive;        // 0x10 a game is being played
-    char mPad14[0x108];
 };
 
 // What keeps a club from playing.
@@ -612,7 +592,7 @@ public:
     void SetUpUserGame(int level, int isSimulated, int hasFanInterest);
     void ShowSimulatedGame();
     int SimulatePlay();
-    int SimulateTo(int inning, int unk1, int unk2);
+    int SimulateAtBat(int offensePlay, int defensePlay, int userSide);
     cBackend* ChooseFavorite();
     void SimulateRest();
     void FinishGame();
