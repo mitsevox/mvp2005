@@ -93,6 +93,8 @@ extern cFrameRates gFrameRates;
 // The game is one of the pitcher showdowns, or one of the home run showdowns.
 extern int gIsPitcherShowdown;
 extern int gIsHomeRunShowdown;
+// It is one or the other.
+extern int gIsShowdown;
 
 extern "C" {
 // Formats a line for the programmer and, when debugging is on, hands it to the function that prints it.

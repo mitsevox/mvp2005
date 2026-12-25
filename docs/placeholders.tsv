@@ -10,7 +10,6 @@ class	LivePlayUnk20	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk58	src/common/ai/fielder/liveplaydata.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	Unk80308C74	src/common/render/native_render_api.h
-class	Unk8030B000	src/common/render/scenerender.h
 class	Unk80329908	src/common/debug/unk_80329908.h
 class	Unk80329AAC	src/common/debug/unk_80329908.h
 class	Unk8033CAB4	src/common/curves.cpp
@@ -119,7 +118,6 @@ declared	cFielderCommand::GetUnk24	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk4C	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
-declared	cFlagRender::ClientSlot5	src/common/render/scenerender.h
 declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
 declared	cGoalMovement::GetUnk80	src/common/animation/movementgoal.h
 declared	cGoalMovement::SetUnk78	src/common/animation/movementgoal.h
@@ -692,6 +690,8 @@ symbol	ClientSlot5__17cAnimationPreview	0x80302024
 symbol	ClientSlot5__10cDebugText	0x80303F28
 symbol	Slot3__18cActorRenderClient	0x803043D0
 symbol	ClientSlot5__12cCrowdRender	0x80306B58
+symbol	ClientSlot5__11cFlagRender	0x803091B4
+symbol	ClientSlot5__15cJumbotronActor	0x8030B088
 symbol	Slot8__16cParticleEmitter	0x8030C584
 symbol	Slot8__9cFxSystem	0x8030CCC4
 symbol	ClientSlot5__16cParticleManager	0x8030D2E4
