@@ -6,6 +6,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/audio/crowd.h"
+#include "common/clamp.h"
 #include "common/deleteandclear.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_resources.h"
@@ -17,7 +18,7 @@
 
 #include <string.h>
 
-// The films of the pictures. In this game only their textures differ.
+// The films of the pictures. In this game only their textures differ, and Idle and Clap have the same one.
 enum {
     CROWD_FILM_IDLE,
     CROWD_FILM_CLAP,
@@ -233,7 +234,8 @@ int cCrowdRender::FindTransition()
 }
 
 // Has everyone do something else: the pictures one of the first two films, and each half of the models an
-// animation of its own. They change over when the one that they are in lets them.
+// animation of its own. They change over when the one that they are in lets them. The two films look the same,
+// so only the models show the crowd's mood.
 void cCrowdRender::SetAnimation(int animation)
 {
     int first = CROWD_MODEL_SIT1;
@@ -273,6 +275,8 @@ void cCrowdRender::SetAnimation(int animation)
 //
 // The models do the same with a position below 0: the last animation counts up to 0 while it goes back,
 // and then the next one starts.
+//
+// The test that the frame is not below 0 changes nothing, because the one after it asks for more.
 void cCrowdRender::ClientSlot5()
 {
     if (!mOwner)
@@ -493,6 +497,8 @@ static inline EAGL::ViewPort* GetCurrentViewPort()
 //
 // Whether the animation loops is asked of the first half only, but the two halves always do things that go
 // on in the same way.
+//
+// isInside, position and the start in the first loop get a value that is always replaced before it is used.
 void cCrowdRender::Draw3D()
 {
     if (GetScene()->mDrawnLayer->mKind != cPresentationView::kScreenView)
@@ -566,8 +572,7 @@ void cCrowdRender::Draw3D()
                                                 frame = CROWD_MODEL_EMPTY_FRAME;
                                             if (gOverride3DCrowdFrame)
                                                 frame = g3DOverrideFrame;
-                                            if (frame > CROWD_MODEL_LAST_FRAME)
-                                                frame = CROWD_MODEL_LAST_FRAME;
+                                            frame = MIN(frame, CROWD_MODEL_LAST_FRAME);
                                             blocks->mSlots[index].mStates[k].mFrame = frame;
                                         }
                                     }
@@ -597,7 +602,8 @@ void cCrowdRender::Draw3D()
                                         half = (k >> 1) & 1;
                                         if (half == mUpdatedHalf) {
                                             // A place before the start of the loop is still at the end of
-                                            // the round before.
+                                            // the round before. In the animation that goes back, a place
+                                            // past its end comes in again at the start of the next one's loop.
                                             const float& offset = blocks->mSlots[index].mUVOffsets[k].mValue.z;
                                             float position = 0.0f;
                                             if (positions[half] < 0.0f) {
@@ -628,8 +634,7 @@ void cCrowdRender::Draw3D()
                                                 frame = CROWD_MODEL_EMPTY_FRAME;
                                             if (gOverride3DCrowdFrame)
                                                 frame = g3DOverrideFrame;
-                                            if (frame > CROWD_MODEL_LAST_FRAME)
-                                                frame = CROWD_MODEL_LAST_FRAME;
+                                            frame = MIN(frame, CROWD_MODEL_LAST_FRAME);
                                             blocks->mSlots[index].mStates[k].mFrame = frame;
                                         }
                                     }
@@ -692,17 +697,22 @@ void cCrowdRender::SetTrack(int track, const unsigned int* from, const unsigned 
     state->mWeight = weight;
 }
 
-// The track shows what track 1 does.
+// The track shows what the main layer's does.
 void cCrowdRender::CopyTrack(int track)
 {
     cPoseTrack* state = &mTracks[track];
-    *state = mTracks[1];
+    *state = mTracks[cSceneBase::kMainLayer];
 }
 
-// Shows what is between the two samples of a track. What can't be mixed comes from the nearer one. When the
-// film has changed then the seats also get its texture.
+// Shows what is between the two samples of a track. What can't be mixed comes from the nearer one. Then the
+// seats get the texture of the film that is shown.
 //
-// The kind of the texture is looked at first, but the same is done with all of them.
+// Two tests look at what the crowd does now and not at what is shown, which can differ in a replay. Whether an
+// animation goes back and forth is asked of the one of now, so a sample can be mixed in the wrong way. And the
+// texture is put in when the seats don't have that of the film of now: while the two films differ it is put in
+// again for every picture, or not at all when the seats already have the one of now.
+//
+// The kind of the texture is looked at too, but the same is done with all of them.
 void cCrowdRender::ApplyTrack(int track)
 {
     if (!mIsShown)
@@ -827,13 +837,13 @@ void RenderModelSlot::Add(const MATRIX4& place, const COORD4& colour, int pictur
 // Tests the supplied point against the lower X and Z limits through the origin.
 bool RenderModelSlot::IsPositive(const COORD3& point)
 {
-    return !(point.x < 0.0f) && point.z >= 0.0f;
+    return point.x >= 0.0f && point.z >= 0.0f;
 }
 
 // Tests the supplied point against the upper X and Z limits through the origin.
 bool RenderModelSlot::IsNegative(const COORD3& point)
 {
-    return !(point.x > 0.0f) && point.z <= 0.0f;
+    return point.x <= 0.0f && point.z <= 0.0f;
 }
 
 // Makes room for the spectators of a block and lets the model read their places, colours, pictures and

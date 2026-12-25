@@ -35,7 +35,7 @@ struct cCrowdModelPose {
     float mPosition; // how far the animation is, from 0 to 1. Below 0 the last one is going back
     int mPrevious;
     int mAnimation;
-    int mIsForward;
+    int mIsForward; // in an animation that loops: that it has not come round for the first time yet
 };
 
 // What the spectators do at a time.
