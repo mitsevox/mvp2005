@@ -3,15 +3,15 @@
 
 GCC 2.95 puts a class's vtable in its own `.gnu.linkonce.d._vt.<class>` section, and SN's ngcld
 gathered those after every object's .data: all of MVP's vtables sit together at the end of .data
-(0x806492A8..0x80686800), after the libraries' data. Functions the compiler writes itself (an
+(0x806492A8..0x80686860), after the libraries' data. Functions the compiler writes itself (an
 implicit constructor or destructor, an inline member it could not inline) go the same way: each
 in a weak `.gnu.linkonce.t.<symbol>` section, and ngcld kept one copy of each at the end of the
 game code's .text, after the last game static-init function (0x80341478..0x803414A4) and
 before EA's libraries (docs/compiler.md "Compiler-made functions"). dtk splits each DOL section by
 address in one link order, so a game unit (early in .text) cannot own a vtable or a pooled
-function (both late, after other units) without a cycle. Until they get units of their own,
-they stay in dtk's asm, named in symbols.txt (`_vt.<class>`, or the function's mangled name), and
-the object links against them:
+function (both late, after other units) without a cycle. They have units of their own there
+(linkonce/pool.s and linkonce/vtables/), named in symbols.txt (`_vt.<class>`, or the function's
+mangled name), and the object links against them:
 
   * every .gnu.linkonce.d.* and .gnu.linkonce.t.* section loses its ALLOC flag (and WRITE), so
     the linker places nothing;

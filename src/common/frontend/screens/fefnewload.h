@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The choice between a new franchise and a saved one, in franchise or owner mode. In progress.
+// The choice between a new franchise and a saved one, in franchise or owner mode.
 class cFEFNewLoad : public cFEMenuScreen {
 public:
     cFEFNewLoad(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -26,7 +26,7 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void Unk238();
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
 private:
