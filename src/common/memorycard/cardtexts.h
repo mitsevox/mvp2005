@@ -113,7 +113,7 @@ private:
         NUM_WORDS
     };
 
-    // The pieces of text that GetWordText gives. Only six have a text, the others have a blank one.
+    // The pieces of text that GetWordText gives. Only five have a text, the others get TEXT_NONE.
     enum {
         PIECE_CARD,
         PIECE_UNK1,

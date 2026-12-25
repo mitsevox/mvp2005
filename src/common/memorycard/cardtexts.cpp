@@ -126,8 +126,9 @@ void cTextRecordWorkspace::SetName(const unsigned short* text) {
         mWords[WORD_NAME][0] = 0;
 }
 
-// Writes how much room there is and how much is needed. Where a limit is asked for, 50,000 blocks
-// and more have a text of their own.
+// Writes how much room there is and how much is needed. Where a limit is asked for, the count of
+// free blocks stops at 50,000. GetWordText has no text for either word of the free blocks, so both
+// come out as the text for nothing.
 void cTextRecordWorkspace::SetBlocks(int freeBlocks, int neededBlocks, bool limit) {
     if (freeBlocks >= MANY_BLOCKS && limit)
         USTR_sprintf(mWords[WORD_FREE_BLOCKS], GetWordText(PIECE_MANY_FREE_BLOCKS), MANY_BLOCKS);
@@ -585,7 +586,7 @@ cTextRecordSource* cTextRecordCollection::CreateMessage(const unsigned short* te
     return mSource;
 }
 
-// Shows what is done in a step. Reading, writing and deleting have the console's own messages.
+// Shows what is done in a step. Reading and writing the card has none here.
 cTextRecordSource* cTextRecordCollection::CreateStepMessage(int step) {
     if (step == CARD_STEP_TRANSFER) {
         return 0;

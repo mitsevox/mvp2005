@@ -545,7 +545,8 @@ void cRecordCallbackDriver::ListFiles() {
     SetPendingCallback(CARD_STEP_PICK_FILE, &cRecordCallbackDriver::ShowFiles);
 }
 
-// Shows the files, unless the name is given. A line for a new file is there for a save.
+// Shows the files, for a save with a line for a new one. When the name is given there is no list,
+// except for a save of a name that is not on the card: that one has only the line for a new file.
 void cRecordCallbackDriver::ShowFiles() {
     bool hasRoom = false;
     bool isAny = false;
