@@ -7,9 +7,6 @@
 extern SNDSTREAMSTATE lbl_8069CADC;
 extern int gFxBusCount;
 
-// Registered teardown hook for the live stream slots.
-extern int (*lbl_8069CA44)();
-
 namespace Snd {
 void StreamRemoveFaders(SNDSTREAMCHANNEL *stream);
 void StreamFader(void *pClientData);

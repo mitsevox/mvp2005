@@ -3,6 +3,8 @@
 #include "snd/sndmixer.h"
 #include "snd/sndstream.h"
 
+MIXUNPACKREGISTRY lbl_806AA2D4;
+
 // Fades the previous sample out across the first sixteen samples of the next mix block.
 void MIXI_interpolateto0(float *previous, float *output) {
     output[0] += *previous * (16.0f / 17.0f);
@@ -61,7 +63,7 @@ void SNDI_Delete(void *memory) {
 
 // Starts the voice with its current gains so the first block needs no transition.
 extern "C" void MIX_play(int index) {
-    SNDMIXVOICE *voice = &lbl_806AA4B0[index];
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
     voice->gainChanged = 0;
     voice->lastSample = 0.0f;
     int i;
@@ -77,5 +79,5 @@ extern "C" void MIX_play(int index) {
 // Stops the software voice before notifying the driver that the voice can be reused.
 void MIXI_stop(int voice) {
     MIX_stop(voice);
-    lbl_806AA2D8(voice);
+    lbl_806AA2D4.freeVoice(voice);
 }

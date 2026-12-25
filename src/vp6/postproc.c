@@ -7,6 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Clips a pixel value from -256 to 511 to the range of a byte.
+unsigned char LimitVal_VP31[768];
+
 // Build the signed clipping lookup and select the revision-specific filter limits.
 void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int *legacyScale,
                         unsigned int version)

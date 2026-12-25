@@ -4,6 +4,14 @@
 #include "snd/sndmixer.h"
 #include "snd/sndstream.h"
 
+// In progress. Gets each slice of mixed sound when the library has a log callback.
+struct MIXSLICELOG {
+    void (*callback)(void **outputs, int frames);
+    char pad04[4]; // State after the callback.
+};
+
+MIXSLICELOG lbl_806AA4C0;
+
 // Carries the last audible sample into the output tails before releasing a voice.
 extern "C" void MIX_stop(int index) {
     SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
@@ -40,7 +48,7 @@ extern "C" void SNDMIX_setwetgain(int voice, int channel, float gain) {
 
 // Installs a custom filter in the selected software voice's chain.
 extern "C" void MIX_filteradd(int index, int channel, SNDFILTERDEF *filter) {
-    SNDMIXVOICE *voice = &lbl_806AA4B0[index];
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
     SNDFILTERLINK *link = (SNDFILTERLINK *)SNDMEMI_allocz(filter->statesize);
     filter->filterinit(link, filter->id, channel);
     link->priority = filter->priority;
@@ -52,7 +60,7 @@ extern "C" void MIX_filteradd(int index, int channel, SNDFILTERDEF *filter) {
 
 // Returns the unpacker's current frame or -1 when the voice does not publish a cursor.
 extern "C" int MIX_getframe(int index) {
-    SNDMIXVOICE *voice = &lbl_806AA4B0[index];
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
     if (voice->getFrame) {
         return voice->getFrame(voice->unpack);
     }
@@ -83,7 +91,7 @@ extern "C" void MIX_setpitch(int index, int pitch) {
 
 // Changes the playback time ratio when the voice has a stretch filter.
 extern "C" void MIX_settimemult(int index, int multiplier) {
-    SNDMIXVOICE *voice = &lbl_806AA4B0[index];
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
     if (voice->stretch) {
         SFILTER_timestretchsetratio(voice->stretch, multiplier);
     }
@@ -91,7 +99,7 @@ extern "C" void MIX_settimemult(int index, int multiplier) {
 
 // Updates the voice's high-pass cutoff or removes the filter when the cutoff is disabled.
 extern "C" void MIX_sethighpass(int index, int cutoff) {
-    SNDMIXVOICE *voice = &lbl_806AA4B0[index];
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
     if (cutoff > 0) {
         if (!voice->highpass) {
             voice->highpass = (HPFSTATE *)SNDMEMI_allocz(0x58);
@@ -114,7 +122,7 @@ extern "C" void MIX_sethighpass(int index, int cutoff) {
 
 // Updates the voice's low-pass cutoff, bypassing the filter at full bandwidth.
 extern "C" void MIX_setlowpass(int index, float factor) {
-    SNDMIXVOICE *voice = &lbl_806AA4B0[index];
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
     if (factor < 1.0f) {
         if (!voice->lowpass) {
             voice->lowpass = (LPFRCSTATE *)SNDMEMI_allocz(sizeof(LPFRCSTATE));

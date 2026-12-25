@@ -1,5 +1,6 @@
 #include <string.h>
 
+#include "snd/satospkr.h"
 #include "snd/sndstream.h"
 #include "snd/ssys.h"
 
@@ -7,6 +8,10 @@
 int gOptionsReady = 0;
 // The outputs that the console has.
 int gOutputCaps = 0;
+
+float lbl_8069CBA8[5];
+unsigned char lbl_8069CBBC;
+Snd::FoldDownTarget Snd::gFoldDownTarget;
 
 // Copies the current options, initializing defaults and output capabilities the first time.
 int SNDSYS_getopts(SNDSYSOPTS *opts) {

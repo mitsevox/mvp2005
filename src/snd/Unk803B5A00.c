@@ -6,6 +6,10 @@
 // The memory copy that the decoders use.
 void *(*gDecoderMemCpy)(void *, const void *, unsigned int) = memcpy;
 
+// What the Coda decoder gets its work memory from, and gives it back to.
+void *(*lbl_806AA884)(unsigned int);
+void (*lbl_806AA888)(void *);
+
 namespace Snd {
 
 // Installs the allocator for Coda decoder work memory.

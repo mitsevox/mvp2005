@@ -2,8 +2,6 @@
 #include "pb_globals.h"
 #include "vputil.h"
 
-// The frame each coding mode predicts from: 0 for none, 1 for the last frame, 2 for the golden frame.
-extern const int lbl_806093B8[10];
 // The weights of the inverse transform: the last rounding bias, then cos(n * pi / 16) for n from 1 to 7.
 float IdctCosinesGC[8] = {8.0f, 0.98078525f, 0.9238795f, 0.8314696f, 0.70710677f, 0.55557024f, 0.38268343f, 0.19509032f};
 
@@ -36,15 +34,52 @@ extern float lbl_806EE9D0;
 // Half of what a pair of blend weights adds up to, 64, to round to the nearest pixel.
 extern float lbl_806EE9D4;
 // The sideways blend of a block and of the row below it, waiting to be blended downward.
-extern short lbl_8069C7A8[9][8];
-// Masks that keep the low bits of a word.
-extern const unsigned int lbl_806093F8[33];
-// The smallest value of each coefficient token.
-extern const int lbl_80609204[12];
-// Scan band of each coefficient position.
-extern const int lbl_80609234[65];
+short lbl_8069C7A8[9][8];
 // Which dequantization table each block of a macroblock uses: luma or chroma.
 extern const unsigned char lbl_806EFC40[6];
+
+// The smallest value of each coefficient token.
+const int lbl_80609204[12] = {
+     0,  1,  2,  3,  4,  5,  7, 11, 19, 35, 67,  0
+};
+
+// Scan band of each coefficient position.
+const int lbl_80609234[65] = {
+    -1,  0,  1,  1,  1,  2,  2,  2,  2,  2,  2,  3,  3,  3,  3,  3,
+     3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,
+     3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,
+     3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,  3,
+     3
+};
+
+const unsigned char lbl_80609338[64] = {
+     0,  0,  1,  1,  1,  2,  2,  2,  2,  2,  2,  3,  3,  4,  4,  4,
+     5,  5,  5,  5,  6,  6,  7,  7,  7,  7,  7,  8,  8,  9,  9,  9,
+     9,  9,  9, 10, 10, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12,
+    12, 13, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15
+};
+
+const unsigned char lbl_80609378[64] = {
+     0,  1,  0,  1,  1,  2,  5,  3,  2,  2,  2,  2,  4,  7,  8, 10,
+     9,  7,  5,  4,  2,  3,  5,  6,  8,  9, 11, 12, 13, 12, 11, 10,
+     9,  7,  5,  4,  6,  7,  9, 11, 12, 12, 13, 13, 14, 12, 11,  9,
+     7,  9, 11, 12, 14, 14, 14, 15, 13, 11, 13, 15, 15, 15, 15, 15
+};
+
+// The frame each of the ten coding modes predicts from: 0 for none, 1 for the last frame, 2 for the
+// golden frame.
+const int lbl_806093B8[16] = {
+    1, 0, 1, 1, 1, 2, 2, 1, 2, 2
+};
+
+// Masks that keep the low bits of a word.
+const unsigned int lbl_806093F8[33] = {
+    0x00000000, 0x00000001, 0x00000003, 0x00000007, 0x0000000F, 0x0000001F, 0x0000003F, 0x0000007F,
+    0x000000FF, 0x000001FF, 0x000003FF, 0x000007FF, 0x00000FFF, 0x00001FFF, 0x00003FFF, 0x00007FFF,
+    0x0000FFFF, 0x0001FFFF, 0x0003FFFF, 0x0007FFFF, 0x000FFFFF, 0x001FFFFF, 0x003FFFFF, 0x007FFFFF,
+    0x00FFFFFF, 0x01FFFFFF, 0x03FFFFFF, 0x07FFFFFF, 0x0FFFFFFF, 0x1FFFFFFF, 0x3FFFFFFF, 0x7FFFFFFF,
+    0xFFFFFFFF
+};
 
 // The next word of the stream, which need not be aligned.
 #define NEXT_WORD(p) (((unsigned int)(p)[0] << 24) + ((unsigned int)(p)[1] << 16) + \

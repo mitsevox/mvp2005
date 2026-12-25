@@ -18,7 +18,6 @@
 
 extern void (*lbl_80624248)();
 extern int (*lbl_80624220)(const char*);
-extern char lbl_80693E8C[1024];
 extern const float lbl_80605708;
 extern unsigned int lbl_80624224;
 extern const char lbl_80605504[];
@@ -222,16 +221,17 @@ int PrintDiagnostic(const char* text)
 // Formats a diagnostic for the active destination. A null format clears the message.
 int ReportDiagnostic(const char* format, ...)
 {
+    static char message[1024];
     if (format) {
         va_list args;
         va_start(args, format);
-        vsprintf(lbl_80693E8C, format, args);
+        vsprintf(message, format, args);
         va_end(args);
     } else {
-        lbl_80693E8C[0] = '\0';
+        message[0] = '\0';
     }
     if (lbl_80624220) {
-        lbl_80624220(lbl_80693E8C);
+        lbl_80624220(message);
     }
     return 0;
 }

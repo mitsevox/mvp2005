@@ -2,7 +2,6 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 
-extern unsigned int lbl_8069CAD4;
 // The tick on which the timer clients last ran.
 unsigned int gLastVariableTimerTick = 0;
 
@@ -16,6 +15,11 @@ void (*gMutexLockFn)() = SNDSYSI_defaultmutexlock;
 void (*gMutexUnlockFn)() = SNDSYSI_defaultmutexunlock;
 
 } // namespace Snd
+
+// The clients the driver runs at a rate of its own, the tick it last asked for and its length.
+CListDStack Snd::gVariableTimerList;
+unsigned int lbl_8069CAD4;
+float Snd::gVariableTimerPeriod;
 
 // Runs variable-rate timer clients once per tick, allowing each to unlink itself.
 void SNDSYSI_variabletimerservice() {

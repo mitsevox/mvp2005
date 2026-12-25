@@ -10,6 +10,90 @@ ldscript_template: config/GV4E69-rev0/ldscript.tpl
 mw_comment_version: 11
 
 add_relocations:
+# The sound driver's state in SNDDRV_restoredma, SNDDRV_initmixer and SNDPLATFORM_downloadcomplete: the code goes 64 KB past its start
+# and back, and the address between belongs to the disc file code.
+- source: .text:0x803AEC8C
+  type: ha
+  target: lbl_8069E200
+  addend: 0x10000
+- source: .text:0x803AEC94
+  type: l
+  target: lbl_8069E200
+  addend: 0x10000
+- source: .text:0x803AEF20
+  type: ha
+  target: lbl_8069E200
+  addend: 0x10000
+- source: .text:0x803AEF24
+  type: l
+  target: lbl_8069E200
+  addend: 0x10000
+- source: .text:0x803B1214
+  type: ha
+  target: lbl_8069E200
+  addend: 0x10000
+- source: .text:0x803B121C
+  type: l
+  target: lbl_8069E200
+  addend: 0x10000
+# The angles of a sound's channels, by speaker arrangement and channel count: the count starts at 1, so the
+# code's addresses stand one row before the table.
+- source: .text:0x803A9A80
+  type: ha
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803A9A88
+  type: l
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803A9A90
+  type: ha
+  target: lbl_80609910
+  addend: 0x8A
+- source: .text:0x803A9A94
+  type: l
+  target: lbl_80609910
+  addend: 0x8A
+- source: .text:0x803AACC4
+  type: ha
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803AACCC
+  type: l
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803AAD2C
+  type: ha
+  target: lbl_80609910
+  addend: 0x8A
+- source: .text:0x803AAD34
+  type: l
+  target: lbl_80609910
+  addend: 0x8A
+- source: .text:0x803AADE8
+  type: ha
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803AADEC
+  type: l
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803ACE70
+  type: ha
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803ACE74
+  type: l
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803B3E24
+  type: ha
+  target: lbl_80609910
+  addend: -6
+- source: .text:0x803B3E2C
+  type: l
+  target: lbl_80609910
+  addend: -6
 # The constant that turns an int into a float in Arrange of cFEPopup: the low half sits after a
 # branch.
 - source: .text:0x801333B8

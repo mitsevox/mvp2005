@@ -5,6 +5,10 @@
 // Whether the effects buffers are there.
 int gEffectsReady = 0;
 
+// The effects of each bus and the memory their buffers share.
+MIXFXNODE **lbl_806AA2C0;
+MIXFXBUFFERS lbl_806AA2C4;
+
 // Sets the number of output channels for the supported GameCube sound modes.
 Snd::Result SNDPLATFORM_ModeSetUp(SNDSYSOPTS *options, Snd::OutputMode mode) {
     switch (mode) {
@@ -24,7 +28,7 @@ Snd::Result SNDPLATFORM_ModeSetUp(SNDSYSOPTS *options, Snd::OutputMode mode) {
 // Releases the mixer effects lists and their shared gain allocation.
 extern "C" void MIX_destroyFxglobals() {
     if (gEffectsReady) {
-        SNDMEMI_free(lbl_806AA2C4);
+        SNDMEMI_free(lbl_806AA2C4.inputs);
         for (int i = 0; i < gFxBusCount; ++i) {
             MIXFXNODE *node = lbl_806AA2C0[i];
             if (node) {

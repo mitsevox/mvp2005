@@ -3,6 +3,8 @@
 #include "snd/cmn/sndarammem.h"
 #include "snd/cmn/sndcmn.h"
 
+SNDARAMSTATE sndaram;
+
 // Reserves the allocation table in main memory before sample downloads begin.
 void SNDARAM_init(int capacity) {
     SNDSYS_entercritical();

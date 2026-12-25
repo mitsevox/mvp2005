@@ -4,7 +4,7 @@
 unsigned int SNDIrandseedorig[6] = {
     0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64,
 };
-extern unsigned int SNDIrandseed[6];
+unsigned int SNDIrandseed[6];
 
 // Reseeds the six generator words from their original offsets.
 void SNDI_randomseed(unsigned int seed) {

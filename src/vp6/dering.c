@@ -33,6 +33,9 @@ int DeringLimitsUnread[64] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
+// How strongly a block is filtered, by quantizer index, for the filter's first two versions.
+int lbl_8069C6A8[64];
+
 #define SATURATE_PIXEL(v) ((v) < 0 ? 0 : ((v) > 255 ? 255 : (v)))
 
 // Weigh one pixel against its left, upper, lower and right neighbors. The five weights add up to 128.

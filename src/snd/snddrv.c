@@ -1,9 +1,9 @@
 // Both SN maps place the GameCube sound driver in snddrv.o.
 // Its retail edges remain provisional beside 0x803AE124 and 0x803B1320.
-#include "realcore/realsystem/osmutex.h"
 #include "snd/cmn/sndarammem.h"
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
+#include "snd/sndmixer.h"
 
 #include <string.h>
 
@@ -30,11 +30,9 @@ int MIX_getframe(int voice);
 void SNDSYS_linkmaincpumixer();
 }
 
-extern OSMutex lbl_806AA030;
-extern SNDDRVSTATE lbl_8069E200;
-extern void (*lbl_806AA4C8)(MIXCREATEOPTS *);
-extern void (*lbl_806AA4CC)();
-extern void (*lbl_806AA4DC)(int);
+// The effect bus input that the driver filled last, with the samples of a callback.
+float *lbl_8069E1E0;
+SNDDRVSTATE lbl_8069E200 __attribute__((aligned(32)));
 
 // How loud a sound is in the four speakers (front left, front right, back left, back right), by its
 // angle in 256 steps.
@@ -677,7 +675,7 @@ int SNDPLATFORM_downloadcomplete(int handle) {
 
 // Creates the GameCube mutex that serializes changes to the sound state.
 void SNDI_mutexalloc() {
-    OSInitMutex(&lbl_806AA030);
+    OSInitMutex(&lbl_8069E200.mutex);
 }
 
 // Leaves the driver-owned GameCube mutex storage in place during sound shutdown.
@@ -685,10 +683,10 @@ void SNDI_mutexfree() {}
 
 // Acquires the shared sound-state lock.
 void SNDI_mutexlock() {
-    OSLockMutex(&lbl_806AA030);
+    OSLockMutex(&lbl_8069E200.mutex);
 }
 
 // Releases the shared sound-state lock.
 void SNDI_mutexunlock() {
-    OSUnlockMutex(&lbl_806AA030);
+    OSUnlockMutex(&lbl_8069E200.mutex);
 }
