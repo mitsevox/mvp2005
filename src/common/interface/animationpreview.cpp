@@ -15,8 +15,8 @@
 #include "gamelib/animlib/animinfo.h"
 
 static cAnimationPreview* sPreview = 0;
-// Set while the preview runs: the scene is then drawn as a replay is, the AI holds still, and a ball
-// thrown keeps the speed that was asked for.
+// Set while the preview runs: the AI holds still, the players to draw are picked as in a replay, a
+// thrown ball gets the speed that was asked for, and the quick menu does not open.
 int gAnimationPreviewOn = 0;
 // Where the texts start, as parts of the screen: the animations and the help.
 static float sListX = 0.06f;

@@ -121,14 +121,16 @@ void cFielderMarkers::Update()
 {
     fn_803188FC(lbl_8061FF44, 4);
     lbl_8061FF44->mUnk2C = 4;
-    if (mScene->mDrawnTrack == 1) {
+    if (mScene->mDrawnTrack == cSceneBase::kMainLayer) {
         if (!mPicturesLoaded)
             LoadPictures();
-        if (mScene->mReplay->IsActive() || mScene->GetLayerPlayback(1)->GetPlaybackActive()) {
+        if (mScene->mReplay->IsActive() ||
+            mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive()) {
             HideThrowMeter();
             HideMarks();
             mFielders.Find(mScene);
-            if (!mScene->GetLayerPlayback(1)->GetPlaybackActive() && GetSceneType() != 10) {
+            if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() &&
+                GetSceneType() != kSceneTypePreviewStadium) {
                 DrawSelectedFielders();
                 ShowNextFielder();
                 DrawSecondFielders();
@@ -168,7 +170,7 @@ inline void cFielderMarkers::cFielders::Clear()
 
 void cFielderMarkers::cFielders::Find(cTPScene* scene)
 {
-    if (GetSceneType() != 10) {
+    if (GetSceneType() != kSceneTypePreviewStadium) {
         mFielderAI = scene->mUnk700->mFielderAI;
         for (cPositionIterator i(scene, POSITIONS_FIELDERS);
              i.GetPosition() != cPositionIterator::END; ++i) {
@@ -232,10 +234,10 @@ int cFielderMarkers::DrawArrow(cPlayer* player, int kind, COORD3* place, float* 
     if (!player || scene->mDrawnLayer->mViewport->mLowDetail)
         return 0;
 
-    COORD3 position = player->GetTrackPosition(1);
+    COORD3 position = player->GetTrackPosition(cSceneBase::kMainLayer);
     position.y += 21.0f;
     COORD3 onScreen = scene->mDrawnLayer->ProjectToScreen(position);
-    int isHidden = player->GetShownLevel(1) == 4;
+    int isHidden = player->GetShownLevel(cSceneBase::kMainLayer) == 4;
     float left = 0.08f;
     float right = 0.92f;
     float top = 0.08f;
@@ -271,7 +273,7 @@ int cFielderMarkers::DrawArrow(cPlayer* player, int kind, COORD3* place, float* 
                 color = cFloatColor(255, 80, 0, 255);
             else
                 color = cFloatColor(255, 255, 0, 255);
-            COORD3 way = Subtract(position, scene->mBall->GetTrackPosition(1));
+            COORD3 way = Subtract(position, scene->mBall->GetTrackPosition(cSceneBase::kMainLayer));
             float distance = Length(way);
             float near = RangePosition(960.0f, distance, 1320.0f);
             near = 1.0f - CLAMP(near, 0.0f, 1.0f);
@@ -310,9 +312,10 @@ void cFielderMarkers::ShowNextFielder()
                         cOverlayManager::sManager->ShowPart(FEHANDLER_PART_NEXT_FIELDER, true,
                                                             &button);
                     } else {
-                        COORD3 head = next->GetTrackPosition(1);
+                        COORD3 head = next->GetTrackPosition(cSceneBase::kMainLayer);
                         head.y += 102.0f;
-                        COORD3 button = mScene->GetLayer(1)->ProjectToScreen(head);
+                        COORD3 button =
+                            mScene->GetLayer(cSceneBase::kMainLayer)->ProjectToScreen(head);
                         cOverlayManager::sManager->ShowPart(FEHANDLER_PART_NEXT_FIELDER, true,
                                                             &button);
                     }
@@ -345,7 +348,7 @@ void cFielderMarkers::DrawSelectedFielders()
                     COORD3 position = ((const cPlayer*)player)->GetPose()->GetPosition();
                     position.y = GetRingGroundHeight(mScene, position);
                     SetRingHeight(position.y);
-                    if (player->GetShownLevel(1) != 4) {
+                    if (player->GetShownLevel(cSceneBase::kMainLayer) != 4) {
                         if (mScene->mUnk700->mFielderAI->HasBothLivePlayFlags() &&
                             player->mInt460 == 0)
                             return;
@@ -394,9 +397,9 @@ void cFielderMarkers::DrawSecondFielders()
                     isSecond = player->Unk8024394C();
                 if (isSecond) {
                     cRenderManager* render = lbl_8061FEDC;
-                    if (player->GetShownLevel(1) != 4) {
+                    if (player->GetShownLevel(cSceneBase::kMainLayer) != 4) {
                         unsigned int color = cFloatColor(1.0f, 0.0f, 0.0f, 0.6f, 1.0f).PackRgba();
-                        COORD3 position = player->GetTrackPosition(1);
+                        COORD3 position = player->GetTrackPosition(cSceneBase::kMainLayer);
                         const float half = 35.0f;
                         const float height = GetRingHeight();
                         COORD3 corners[4] = { { -half, height, -half },
@@ -511,10 +514,10 @@ void cFielderMarkers::UpdateCutoffThrow()
                      i.GetPosition() != cPositionIterator::END; ++i) {
                     cPlayer* player = mFielders.mPlayers[i.GetPosition()];
                     if (player) {
-                        cPlayerRunnerWatch* watch = player;
-                        if (watch->mInt78 == 1) {
+                        cPlayerRunnerWatch& watch = *player;
+                        if (watch.mInt78 == 1) {
                             mCutoffThrower = player->mInt460;
-                            if (watch->mInt7C == 1)
+                            if (watch.mInt7C == 1)
                                 ShowCutoffThrow();
                             else
                                 HideCutoffThrow();
@@ -586,7 +589,8 @@ void cFielderMarkers::PaintThrowMeter(cPlayer* thrower)
 {
     if ((thrower && thrower->mInt460 == 0 && mScene->mUnk700->mFielderAI->HasBothLivePlayFlags())
         || mScene->mBackend->mSettings->mUnk130 != 1
-        || mScene->GetLayerPlayback(1)->GetPlaybackActive() || mScene->mReplay->IsActive()) {
+        || mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive()
+        || mScene->mReplay->IsActive()) {
         mMeterShown = 0;
         return;
     }
@@ -596,7 +600,7 @@ void cFielderMarkers::PaintThrowMeter(cPlayer* thrower)
     COORD3 position = thrower->GetPosition();
     const float above = 80.0f;
     position.y += above;
-    COORD3 place = mScene->GetLayer(1)->ProjectToScreen(position);
+    COORD3 place = mScene->GetLayer(cSceneBase::kMainLayer)->ProjectToScreen(position);
     static COORD3 sPlace = gZeroCoord3;
     COORD3 way = Subtract(place, sPlace);
     if (!isNew)
@@ -612,7 +616,7 @@ void cFielderMarkers::PaintThrowMeter(cPlayer* thrower)
         palette[i] = background;
     float width = 1.0f - throwing->mUnk10;
     const float softness = 0.15f;
-    PaintPaletteBand(cFloatColor(start), cFloatColor(end), palette, 1.0f, width, softness, 0.0f);
+    PaintPaletteBand(start, end, palette, 1.0f, width, softness, 0.0f);
     cFloatColor line(255, 255, 255, 255);
     float power = MIN(throwing->GetUnk8(), 0.99f);
     int first = (int)((1.0f - power) * 255.0f);

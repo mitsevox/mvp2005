@@ -19,7 +19,8 @@ The figures say how much of the instructions is like the target, with ours of th
 | `*(mViews + i)` | 78.2%, 238 instructions. |
 | `show` set in both arms of the first if | 59.7%, 241 instructions. |
 | An `i` for each loop | 87.4%, 238 instructions. |
-| Without `unused` at the top | 82.5%, 235 instructions. The target loads a 0.35 that nothing reads. |
-| `unused` further down, or in one of the loops | 77.3% to 89.5%, 238 instructions. |
+| `duration` as a number | 82.5%, 235 instructions. The target loads the 0.35 at the top. |
+| `duration` not const | 82.3%, 243 instructions. |
+| `duration` in the first loop, or where it is used | 84.5%, 238 instructions, and 86.0%, 239 instructions. |
 | `left` declared before `right` | 91.2%, 238 instructions. |
 | `part` in one step | 92.0%, 236 instructions. |

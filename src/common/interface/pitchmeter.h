@@ -167,7 +167,7 @@ private:
     void UpdatePastPitches();
     cFloatColor GetRatingColor(float rating);
     void DrawPitchingGrid();
-    // The strike zone's nine cells, from the top left, by row.
+    // The strike zone's nine cells, from the top left, by column.
     COORD2 GetCellCenter(const COORD2& bottomRight, const COORD2& topLeft);
     // The cells stand a little nearer to the pitcher than the zone's corners.
     float GetZoneDepth();

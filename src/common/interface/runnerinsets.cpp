@@ -109,9 +109,9 @@ void cRunnerInsets::LoadPictures()
     mPicturesLoaded = 1;
 }
 
-// Sorts the runners by the base they go for. A runner with no such base counts for first base once the
-// distance to it is less than 70 feet. When two runners have the same base, the one behind gets the base
-// before it.
+// Sorts the runners by the base they had last. The batter, who has had none, counts for first base
+// once the distance to it is less than 70 feet. When two runners have the same base, the one behind
+// gets the base before it.
 void cRunnerInsets::FindRunners()
 {
     cRunnerAI* runnerAI = mScene->mUnk700->mRunnerAI;
@@ -120,12 +120,12 @@ void cRunnerInsets::FindRunners()
 
     for (cPlayer* runner = runnerAI->GetLeadingRunnerBySlot(); runner;
          runner = runnerAI->GetRunnerBehind(runner, 0)) {
-        unsigned int base = BASE_HOME;
+        int base = BASE_HOME;
         if (runner->GetTargetBase() >= 0)
             base = runner->GetTargetBase();
         else if (Length(Subtract(runner->GetPosition(), kBasePositions[BASE_FIRST])) < 840.0f)
             base = BASE_FIRST;
-        if (base <= BASE_THIRD) {
+        if (base >= BASE_FIRST && base <= BASE_THIRD) {
             if (!mWanted[base]) {
                 mWanted[base] = runner;
             } else {
@@ -174,7 +174,7 @@ bool cRunnerInsets::IsOnLeft()
 // Puts the runners in the pictures. A runner who goes on to the next base takes the picture along.
 void cRunnerInsets::MoveInsets()
 {
-    const float unused = 0.35f;
+    const float duration = 0.35f; // seconds that a picture takes to the next place
     int i;
     for (i = NUM_INSETS - 1; i >= 0; --i) {
         if (mWanted[i] != mShown[i]) {
@@ -188,7 +188,7 @@ void cRunnerInsets::MoveInsets()
                         mPlaces[i - 1] = i - 1;
                         mPlaces[i] = i;
                     } else {
-                        mPlaces[i - 1] += 1.0f / 21.0f;
+                        mPlaces[i - 1] += 1.0f / (duration * 60.0f);
                     }
                 } else {
                     mShown[i] = mWanted[i];
@@ -399,8 +399,8 @@ void cRunnerInsets::DrawIcons()
     }
 }
 
-// The button's top left corner: in the middle of the left edge of first base's picture and of the
-// right edge of the others.
+// The button's top left corner. Its middle is near the middle of the right edge of first base's
+// picture, and of the left edge of the others.
 COORD2 cRunnerInsets::GetButtonPosition(int inset)
 {
     COORD2 firstOffset = { -0.02f, 0.0f };
@@ -489,13 +489,13 @@ void cRunnerInsets::DrawRunnerMarks()
         start = GetBasePosition(from);
         switch (from) {
         case -1:
-        case 1:
-        case 3:
+        case BASE_SECOND:
+        case BASE_HOME:
         default:
             position.x = start.x;
             break;
-        case 0:
-        case 2:
+        case BASE_FIRST:
+        case BASE_THIRD:
             position.z = start.z;
             break;
         }
@@ -519,7 +519,7 @@ void cRunnerInsets::DrawRunnerMarks()
 // The base the runner had last, home for one who has had none.
 int cRunnerInsets::GetLastBase(cPlayer* runner)
 {
-    return runner->GetTargetBase() == -1 ? 3 : runner->GetTargetBase();
+    return runner->GetTargetBase() == -1 ? BASE_HOME : runner->GetTargetBase();
 }
 
 void cRunnerInsets::DrawDiamond()
@@ -538,12 +538,12 @@ cFloatColor cRunnerInsets::GetMarkColor(cPlayer* runner)
     cRunnerAI* runnerAI = mScene->mUnk700->mRunnerAI;
     cFloatColor color(0.7f, 0.7f, 0.7f, 1.0f, 1.0f);
     cFloatColor red(1.0f, 0.5f, 0.5f, 1.0f, 1.0f);
-    bool forced = runnerAI->HasLivePlayCacheFlag(runner);
-    bool waiting = runnerAI->HasRunnerBaseCacheEntry(runner);
+    bool held = runnerAI->HasLivePlayCacheFlag(runner);
+    bool sent = runnerAI->HasRunnerBaseCacheEntry(runner);
     bool pitched = mScene->GetCurrentID() > kStateStartOfPlay;
-    if (waiting == 1 && pitched)
+    if (sent == 1 && pitched)
         color = gColorWhite;
-    if (forced)
+    if (held)
         color = red;
     return color;
 }

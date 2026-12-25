@@ -1,4 +1,4 @@
-// animationpreview.h: a page that plays one player's animation again and again for the people who
+// animationpreview.h: a page that plays ten seconds of one player's animation for the people who
 // made the game, with the time and the camera on a controller. Nothing in this build starts it.
 // The class's name and the file's are ours.
 #ifndef ANIMATIONPREVIEW_H

@@ -9,9 +9,9 @@ The figures say how much of the instructions is like the target, with ours of th
 
 | C++ form | GV4E69-rev0 |
 | --- | --- |
-| The colors passed by their names, without `cFloatColor(...)` around them | 81.1%, 763 instructions. |
-| Only the colors of the two lines by their names | 92.7%, 830 instructions. |
-| Only the two colors of fatigue by their names | 80.7%, 834 instructions. |
+| `good` and `best` worked out in the calls | 74.8%, 830 instructions. |
+| The two colors of fatigue made in the call | 36.4%, 829 instructions. |
+| `accuracyWidth` in place of both calls of `GetAccuracyWidth()` in the band | 88.2%, 841 instructions. |
 | `accuracyWidth` tested in place of `GetAccuracyWidth()` | 95.9%, 846 instructions. |
 | `GetPerfectWidth()` kept in a local | 94.2%, 845 instructions. |
 | `trail` as a float | 55.5%, 846 instructions. |

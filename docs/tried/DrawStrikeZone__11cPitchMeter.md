@@ -17,6 +17,7 @@ The figures say how much of the instructions is like the target, with ours of th
 | `color` copied from another local that `GetCell` fills | 99.2%, 1,764 instructions. |
 | The alpha read into a local | 99.0%, 1,766 instructions. |
 | The alpha set to 0 in an else | 98.5%, 1,772 instructions. |
-| Without `unused` at the top | 57.8%, 1,763 instructions. The target keeps a 0.0 on the stack that nothing reads. |
+| Without `nearer`, or with 0.0f in its place in the sum | 57.8%, 1,763 instructions. The target keeps a 0.0 on the stack. |
+| `nearer` not const | 96.9%, 1,766 instructions. |
 | The two limits of the alpha with MIN | 98.2%, 1,762 instructions. |
 | `full` copied from `alpha` | 98.3%, 1,760 instructions. |

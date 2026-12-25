@@ -420,7 +420,7 @@ void cPitchMeter::ClientSlot5()
         && mScene->GetLayerCamera(cTPScene::kMainLayer)->IsBattingView() && phase)
         mMeterShown = 1;
 
-    mCursorTime = MIN(gFrameStep * (1.0f / 60.0f) + mCursorTime, sPitchLocFadeTime);
+    mCursorTime = MIN(mCursorTime + gFrameStep * (1.0f / 60.0f), sPitchLocFadeTime);
     switch (mCursorState) {
     case CURSOR_HIDDEN:
     case CURSOR_GONE:
@@ -440,7 +440,7 @@ void cPitchMeter::ClientSlot5()
     RecordCrossing();
     if (mCursorState != CURSOR_GONE && mCursorState != CURSOR_HIDDEN)
         mCrossingKnown = 0;
-    mZoneTime = MIN(gFrameStep * (1.0f / 60.0f) + mZoneTime, sPitchLocFadeTime);
+    mZoneTime = MIN(mZoneTime + gFrameStep * (1.0f / 60.0f), sPitchLocFadeTime);
 
     ShowPitchTypes();
     if (sUseMeter)
@@ -483,7 +483,7 @@ void cPitchMeter::RecordCrossing()
 // batter, the cursor and the target, and the trail of a ball that was hit.
 void cPitchMeter::Update()
 {
-    if (mScene->mDrawnTrack != 1)
+    if (mScene->mDrawnTrack != cTPScene::kMainLayer)
         return;
     if (!mPicturesLoaded)
         LoadPictures();
@@ -638,8 +638,8 @@ void cPitchMeter::DrawStrikeZone()
     lbl_8061FF74->mGroup = mZoneGroup;
     static unsigned int sCornerColor = cFloatColor(1.0f, 1.0f, 1.0f, 0.375f, 1.0f).PackRgba();
     cPictureCorners corners;
-    float unused = 0.0f;
-    float depth = gBatPlane;
+    const float nearer = 0.0f;
+    float depth = gBatPlane + nearer;
     float size = 2.0f;
     cDepthOfField& depthOfField = lbl_8061FEDC->GetDepthOfField();
     cGameSettings* settings = mScene->mBackend->mSettings;
@@ -928,7 +928,8 @@ void cPitchMeter::DrawCursor()
 }
 
 // Marks where the last pitch came over the plate, and where this one is going once it is thrown
-// badly, in the color of the zone's rating. The pitching minigame always shows it.
+// badly, in the color of the zone's rating. In the pitching minigame the second mark stands only
+// while the grid shows a miss, in the color of the pitch.
 void cPitchMeter::DrawTarget()
 {
     lbl_8061FF74->mGroup = mGroup;
@@ -1071,7 +1072,7 @@ void cPitchMeter::UpdateAim(int controller, COORD2* aim, const COORD2* previous)
     const float most = 1.1f;
     float angle = ReadControllerAngle(controller, CONTROL_PITCH_AIM);
     float push = ReadControllerValue(controller, CONTROL_PITCH_AIM);
-    if (IsControllerControlActive(controller, CONTROL_KEEP_AIM)) {
+    if (IsControllerControlActive(controller, CONTROL_AIM_FAR)) {
         if (push == 0.0f) {
             push = 0.8f;
             angle = -1.5708f;
@@ -1116,7 +1117,7 @@ void cPitchMeter::UpdateAim(int controller, COORD2* aim, const COORD2* previous)
         strength = beyondY;
     if (strength > 0.0f && mCursorState != CURSOR_APPEARING && mCursorState != CURSOR_HIDDEN
         && strength > 0.2f) {
-        strength = ClampBetween(0.35f, strength * 0.25000003f + 0.35f, 0.6f);
+        strength = ClampBetween(0.35f, strength * (0.6f - 0.35f) + 0.35f, 0.6f);
         StartControllerRumble(controller, RUMBLE_GAME, 20, strength);
     }
 }
@@ -1270,8 +1271,9 @@ void cPitchMeter::StopLine(cPitcherAI::DeliveryInput* input)
     }
 }
 
-// Moves the line with the pitcher's windup, or with the pickoff to a base: it is at the top halfway
-// and back at the accuracy mark when the ball leaves the hand.
+// Moves the line with the pitcher's windup: it is at the top half a second before the end, and at
+// the bottom at the end. The end is five frames before the ball leaves the hand, but not before 1.5
+// seconds. In a pickoff the line only rises, until two frames before the ball leaves the hand.
 void cPitchMeter::MoveLine(int controller, cPitcherAI::DeliveryInput* input)
 {
     if (mMode != MODE_THROWING)
@@ -1316,7 +1318,7 @@ void cPitchMeter::MoveLine(int controller, cPitcherAI::DeliveryInput* input)
         last = end = release;
         top = end;
     }
-    mMeterTime = gFrameStep * (1.0f / 60.0f) + mMeterTime;
+    mMeterTime += gFrameStep * (1.0f / 60.0f);
     mMeterStarted = 1;
     if (sPitchControl != PITCH_CONTROL_METER)
         return;
@@ -1519,10 +1521,10 @@ void cPitchMeter::ShowGameStatus()
     cOverlayManager::sManager->Show(FEHANDLER_VIEW_GAME_STATUS);
 }
 
-// The meter is a picture whose 255 colors run along it, from 1 at the bottom to 0 at the top. This
-// paints the colors: the power that is set with a tail behind it, the band of full power at the
-// top, the places where the line has to stop, and the lines themselves. The other picture around it
-// is left clear.
+// The meter is a picture whose 255 colors run along it, from 1 at the top to 255 at the bottom.
+// This paints the colors: the power that is set with a tail behind it, the band of full power at
+// the top, the places where the line has to stop, and the lines themselves. The other picture around
+// it is left clear.
 void cPitchMeter::PaintMeter(int shown, int state, float line, float power, float stop)
 {
     cFEPitchDisplay* display = cOverlayManager::sManager->GetPitchDisplay(mScene);
@@ -1565,8 +1567,8 @@ void cPitchMeter::PaintMeter(int shown, int state, float line, float power, floa
                 part = (float)(first + trail - i) / trail;
             inner[i] = powerBase * part + tail * (1.0f - part);
         }
-        PaintPaletteBand(cFloatColor(fatigueStart), cFloatColor(fatigueEnd), inner, 1.0f,
-                         powerWidth, powerEdge, sFatigueBGBlend);
+        PaintPaletteBand(fatigueStart, fatigueEnd, inner, 1.0f, powerWidth, powerEdge,
+                         sFatigueBGBlend);
         float visible = sAccuracyZoneVisible;
         if (state > METER_POWER_SET || line > visible) {
             float part = 1.0f;
@@ -1574,20 +1576,20 @@ void cPitchMeter::PaintMeter(int shown, int state, float line, float power, floa
                 part = (line - visible) / (1.0f - visible);
             cFloatColor good = powerBase + (imperfect - powerBase) * part;
             if (GetAccuracyWidth() > 0.0f)
-                PaintPaletteBand(cFloatColor(good), cFloatColor(background), inner,
-                                 sAccuracyPosition, GetAccuracyWidth(), sAccuracyEdge, 0.0f);
+                PaintPaletteBand(good, background, inner, sAccuracyPosition, GetAccuracyWidth(),
+                                 sAccuracyEdge, 0.0f);
             cFloatColor best = powerBase + (perfect - powerBase) * part;
             if (GetPerfectWidth() > 0.0f)
-                PaintPaletteBand(cFloatColor(best), cFloatColor(background), inner,
-                                 sAccuracyPosition, GetPerfectWidth(), sAccuracyEdge, 0.0f);
+                PaintPaletteBand(best, background, inner, sAccuracyPosition, GetPerfectWidth(),
+                                 sAccuracyEdge, 0.0f);
         }
         if (state > METER_RISING || line > visible) {
             cFloatColor powerLine(sPowerLine[0], sPowerLine[1], sPowerLine[2], 255);
             cFloatColor meterLine(sMeterPosLine[0], sMeterPosLine[1], sMeterPosLine[2], 255);
-            PaintPaletteBand(cFloatColor(powerLine), cFloatColor(background), inner, filled,
-                             sLineWidth, sLineEdgeWidth, 0.0f);
-            PaintPaletteBand(cFloatColor(meterLine), cFloatColor(background), inner, line,
-                             sLineWidth, sLineEdgeWidth, 0.0f);
+            PaintPaletteBand(powerLine, background, inner, filled, sLineWidth, sLineEdgeWidth,
+                             0.0f);
+            PaintPaletteBand(meterLine, background, inner, line, sLineWidth, sLineEdgeWidth,
+                             0.0f);
         }
         display->SetPitchColors(1, 255, outer + 1, inner + 1);
     }
