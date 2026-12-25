@@ -3,7 +3,7 @@
 #include "common/animation/actiongoal2.h"
 #include "common/animation/chooser.h"
 #include "common/script/scriptcommandcontext.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 
 // Creates an idle command whose settings come from registration and the tuning hooks.
 cScriptIdleGoal::cScriptIdleGoal() : cScriptCommand(TYPE_ID)

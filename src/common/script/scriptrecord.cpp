@@ -1,5 +1,5 @@
 // The script records: the commands each track of a script runs, read from the tuning files.
-#include "scriptflow.h"
+#include "scriptrecord.h"
 #include "scriptcommandcontext.h"
 #include "common/ai/player/player.h"
 #include "gamelib/gamelib.h"

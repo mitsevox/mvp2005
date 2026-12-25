@@ -3,6 +3,11 @@
 
 #include "common/script/scriptcommand.h"
 
+// The kinds of transition between two pictures.
+const char* gTransitionNames =
+    "CrossFade,ttFadeToWhite,ttFadeToBlack,ttFadeFromWhite,ttFadeFromBlack,"
+    "ttFadeToWhiteThenFadeBack,ttFadeToBlackThenFadeBack,";
+
 // Covers the cut between two scenes with a wipe.
 class cTransitionWipe : public cScriptCommand {
 public:

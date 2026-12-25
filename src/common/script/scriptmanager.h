@@ -116,6 +116,9 @@ struct ScriptVariantWeights {
     float* mWeights; // one per variant, adding up to 1
 };
 
+// Keeps the big screen from showing scripts when set.
+extern bool gDisableJumbotronContent;
+
 // Picks the scripts that play between pitches: it follows what the game raises, records it for the
 // replays and keeps in mind what there is to show.
 class cScriptManager : public cLibNodeUser {

@@ -1,6 +1,3 @@
-// The states of the gameplay camera that a blend can start from or end at.
-const char* gGameplayCameraNames = "InPlay,BatterPitcher,Bunt,IntentionalWalk,";
-
 #include "common/script/blendcameras.h"
 
 #include "common/ai/scenes/scene.h"

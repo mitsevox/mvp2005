@@ -3,7 +3,7 @@
 #include "common/ai/bench/benchai.h"
 #include "common/animation/chooser.h"
 #include "common/script/scriptcommandcontext.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 
 // Starts a run command at full running speed with no special destination.
 cScriptRunGoal::cScriptRunGoal() : cScriptCommand(TYPE_ID)

@@ -2,7 +2,7 @@
 
 #include "common/ai/player/player.h"
 #include "common/script/scriptcommandcontext.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 
 // Leaves the animation unspecified until the script supplies a key.
 cPlayAnimation::cPlayAnimation() : cScriptCommand(TYPE_ID), mAnimationState(0)

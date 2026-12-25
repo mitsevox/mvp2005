@@ -184,6 +184,7 @@ enum ScriptId {
 // How many events and how many variants each script has.
 extern const int gScriptEventCounts[SCRIPT_COUNT];
 extern const int gScriptVariantCounts[SCRIPT_COUNT];
+extern const int gScriptHasResources[SCRIPT_COUNT];
 
 inline int GetScriptVariantCount(int script) { return gScriptVariantCounts[script]; }
 

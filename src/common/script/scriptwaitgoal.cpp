@@ -1,7 +1,7 @@
 #include "common/script/scriptwaitgoal.h"
 
 #include "common/animation/chooser.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 
 // Starts with zero wait bounds and no selected delay.
 cScriptWaitGoal::cScriptWaitGoal() : cScriptCommand(0x243A95F5)

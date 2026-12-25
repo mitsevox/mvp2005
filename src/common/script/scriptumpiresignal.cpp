@@ -4,7 +4,7 @@
 #include "common/ai/umpire/umpireactor.h"
 #include "common/animation/chooser.h"
 #include "common/script/scriptcommandcontext.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 
 // Leaves the umpire signal unspecified until the script selects one.
 cScriptUmpireSignal::cScriptUmpireSignal() : cScriptCommand(TYPE_ID), mUmpireSignal(0)

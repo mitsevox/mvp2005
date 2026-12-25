@@ -16,7 +16,7 @@
 #include "common/script/playerattributes.h"
 #include "common/script/playmanagerargumentscript.h"
 #include "common/script/scriptcrowdcameraflash.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/script/scriptidlegoal.h"
 #include "common/script/scriptloadanimations.h"
 #include "common/script/scriptparticleeffect.h"

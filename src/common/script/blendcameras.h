@@ -5,6 +5,9 @@
 #include "common/script/scriptcommand.h"
 #include "common/spline.h"
 
+// The states of the gameplay camera that a blend can start from or end at.
+const char* gGameplayCameraNames = "InPlay,BatterPitcher,Bunt,IntentionalWalk,";
+
 // Moves the view from one camera to another.
 class cBlendCameras : public cScriptCommand {
 public:

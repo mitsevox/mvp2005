@@ -2,7 +2,7 @@
 
 #include "common/ai/player/player.h"
 #include "common/script/scriptcommandcontext.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "gamelib/gamelib.h"
 
 // Starts with no subroutine queued by this command.

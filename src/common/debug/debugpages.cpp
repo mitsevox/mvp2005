@@ -89,7 +89,6 @@ extern int gDebugCameraShown;
 extern bool gDifferentRandomWhenReloading;
 extern bool gDisableEndPlayTimer;
 extern bool gDisableHeadTracking;
-extern bool gDisableJumbotronContent;
 extern bool gDisableNewUserControlLocomotion;
 extern bool gDisablePlayerCollisionVolumes;
 extern int gDisplayAnimationLists;

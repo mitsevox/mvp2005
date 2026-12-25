@@ -7,7 +7,7 @@
 #include <string.h>
 
 // How many events each script needs.
-extern const int gScriptEventCounts[SCRIPT_COUNT] = {
+const int gScriptEventCounts[SCRIPT_COUNT] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 20
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 40
@@ -20,7 +20,7 @@ extern const int gScriptEventCounts[SCRIPT_COUNT] = {
 };
 
 // How many variants each script comes in.
-extern const int gScriptVariantCounts[SCRIPT_COUNT] = {
+const int gScriptVariantCounts[SCRIPT_COUNT] = {
     15, 1, 1, 1, 1, 3, 1, 2, 4, 4, 3, 3, 2, 2, 10, 3, 1, 1, 1, 1, // 0
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 20
     1, 1, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, // 40
@@ -211,7 +211,7 @@ const char* gScriptNames[SCRIPT_COUNT] = {
 };
 
 // Whether each script has resources of its own to load.
-extern const int gScriptHasResources[SCRIPT_COUNT] = {
+const int gScriptHasResources[SCRIPT_COUNT] = {
     0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 0
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 20
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 40

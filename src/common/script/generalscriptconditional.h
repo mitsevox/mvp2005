@@ -4,6 +4,9 @@
 #include "common/script/scriptcommand.h"
 #include "common/script/scriptcommandcontext.h"
 
+// The sides of the field that a condition can ask the hit for.
+const char* gHitSideNames = "LEFTSIDE,RIGHTSIDE,";
+
 // Selects a nested sequence using game and player conditions.
 class cGeneralScriptConditional : public cScriptCommand {
 public:

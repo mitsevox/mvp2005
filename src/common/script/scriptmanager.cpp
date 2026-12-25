@@ -1358,8 +1358,8 @@ void cScriptManager::StartPlateCross()
         ScriptId script = SCRIPT_HOMERUN_GENERIC_PLATE_CROSS;
         int side = batter->mInt708;
         cInGameTeam* team = game->GetTeam(side);
-        int score = game->mGame.GetState()->GetTeam(side)->GetRuns();
-        int otherScore = game->mGame.GetState()->GetTeam(!side)->GetRuns();
+        int score = game->GetTeam(side)->GetRuns();
+        int otherScore = game->GetTeam(!side)->GetRuns();
         if (team->mRecord.mKey == 0xB87DA69 && (score == otherScore || score == otherScore + 1))
             script = SCRIPT_HOMERUN_REDSOX_PLATE_CROSS;
         switch (batter->cPlayerRatings::Get(PLAYERATTRIB_AUDIOID)) {

@@ -1,9 +1,3 @@
-// The ways a player can move to the place, one for each style of the move goal.
-const char* gMoveStyleNames =
-    "normal,cover,tag,pre_o-b,advance,-,-,dugout_L,dugout_R,retreat,ret2lea,feet_f,feet_fL,feet_fR,"
-    "head_fL,head_fR,head_f,overrun,round,short,norm_md,-,tag_dbl_p,tag_dbl_cas,tag_frm_catch,"
-    "stop_frm_catch,?,";
-
 #include "common/script/scriptreachgoal.h"
 
 #include "common/ai/general/locationobject.h"
@@ -13,7 +7,7 @@ const char* gMoveStyleNames =
 #include "common/animation/movegoal.h"
 #include "common/animation/sceneobject.h"
 #include "common/script/scriptcommandcontext.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 
 // Starts the reach command with no base destination or speed override.
 cScriptReachGoal::cScriptReachGoal() : cScriptCommand(TYPE_ID)

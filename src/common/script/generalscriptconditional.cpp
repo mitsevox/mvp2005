@@ -1,6 +1,3 @@
-// The sides of the field that a condition can ask the hit for.
-const char* gHitSideNames = "LEFTSIDE,RIGHTSIDE,";
-
 #include "common/script/generalscriptconditional.h"
 
 #include "common/ai/physics/ball.h"

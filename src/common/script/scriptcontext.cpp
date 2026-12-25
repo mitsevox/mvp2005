@@ -2,7 +2,7 @@
 #include "scriptcommandcontext.h"
 #include "scriptcommand.h"
 #include "scriptevent.h"
-#include "scriptflow.h"
+#include "scriptrecord.h"
 
 #include "common/ai/bench/benchai.h"
 #include "common/ai/player/player.h"

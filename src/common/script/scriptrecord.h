@@ -1,5 +1,5 @@
-#ifndef SCRIPT_FLOW_H
-#define SCRIPT_FLOW_H
+#ifndef SCRIPT_RECORD_H
+#define SCRIPT_RECORD_H
 
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptcommand.h"

@@ -6,7 +6,7 @@
 #include "common/script/scriptmanager.h"
 #include "gamelib/gamelib.h"
 
-// Never set, so the command has no type id that a script file could ask for.
+// The type id: the hash of the name, by which a script file asks for the command. The constructor sets it.
 unsigned int gPlayManagerArgumentScriptType = 0;
 
 extern int lbl_80621518;           // The debug menu or the demo started the script.

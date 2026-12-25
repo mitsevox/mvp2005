@@ -3,7 +3,7 @@
 #include "common/script/scriptrequest.h"
 #include "common/script/scriptinput.h"
 #include "common/ai/general/locationobject.h"
-#include "common/script/scriptflow.h"
+#include "common/script/scriptrecord.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/render/stadiumrender.h"
 #include "gamelib/animlib/animgraph.h"

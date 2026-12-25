@@ -1,8 +1,3 @@
-// The kinds of transition between two pictures.
-const char* gTransitionNames =
-    "CrossFade,ttFadeToWhite,ttFadeToBlack,ttFadeFromWhite,ttFadeFromBlack,"
-    "ttFadeToWhiteThenFadeBack,ttFadeToBlackThenFadeBack,";
-
 #include "common/script/transitionwipe.h"
 
 #include "common/render/native_render_api.h"

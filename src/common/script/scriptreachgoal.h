@@ -4,6 +4,12 @@
 #include "common/script/scriptcommand.h"
 #include "realcore/realmath.h"
 
+// The ways a player can move to the place, one for each style of the move goal.
+const char* gMoveStyleNames =
+    "normal,cover,tag,pre_o-b,advance,-,-,dugout_L,dugout_R,retreat,ret2lea,feet_f,feet_fL,feet_fR,"
+    "head_fL,head_fR,head_f,overrun,round,short,norm_md,-,tag_dbl_p,tag_dbl_cas,tag_frm_catch,"
+    "stop_frm_catch,?,";
+
 // Moves the actor to a scripted reach destination.
 class cScriptReachGoal : public cScriptCommand {
 public:
