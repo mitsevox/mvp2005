@@ -5,15 +5,27 @@
 #include "common/animation/chooser.h"
 #include "common/animation/movementgoal.h"
 
+// Which part of the zone in front of the fielder a throw is meant for, as bits: a height with a
+// side. The names are ours.
+enum eThrowZone {
+    THROW_ZONE_CHEST = 1,   // the middle height
+    THROW_ZONE_LOW = 2,     // a quarter of the zone lower
+    THROW_ZONE_LEFT = 4,    // a quarter of the zone towards its left edge
+    THROW_ZONE_RIGHT = 8,   // a quarter of the zone towards its right edge
+    THROW_ZONE_MIDDLE = 16, // neither side
+    THROW_ZONE_NONE = 32,   // the throw goes to a point, not to a fielder
+    THROW_ZONE_CENTER = THROW_ZONE_MIDDLE | THROW_ZONE_CHEST
+};
+
 // What a play at a base hands its catch goal. The name is ours. In progress: the kinds of play and
 // the values passed with them are unresolved.
 struct cBasePlaySetup {
-    int mUnk00;           // 0x00: not set by fielding
+    cPlayer* mThrower;    // 0x00: who makes the throw; only set when a catch is worked out ahead
     COORD3 mBasePoint;    // 0x04: where the fielder goes
     COORD3 mUnk10;        // 0x10: gNoCoords from fielding
     float mHeading;       // 0x1C: the way the fielder faces, in radians
     int mUnk20;           // 0x20: the kind of play at the base
-    int mUnk24;           // 0x24: value supplied by the fielding command
+    int mUnk24;           // 0x24: the part of the zone the throw is meant for, eThrowZone bits
     int mUnk28;           // 0x28: value supplied by the fielding command
     int mUnk2C;           // 0x2C: value supplied by the fielding command
 };

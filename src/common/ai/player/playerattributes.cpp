@@ -417,7 +417,7 @@ int Unk8024F5CC(int rating)
 }
 
 // The settings of the classes in player.h, in the order of the records player.cpp makes of them.
-float cPlayerFieldingTuning::sUnkD55C = 1.0f;
+float cPlayerFieldingTuning::sReturnExtraFeet = 1.0f;
 float cPlayerFieldingTuning::sThrowTargetFeet = 5.0f;
 float cPlayerFieldingTuning::sUnkD564 = 6.0f;
 float cPlayerFieldingTuning::sUnkD568 = 10.0f;
@@ -460,8 +460,8 @@ float cPlayerFieldingTuning::sRelayFeet = 130.0f;
 float cPlayerModelScaleTuning::sReferenceSizeFeet = 5.75f;
 
 const char* cThrowMeterTunables::sClassName = "Throw_Meter";
-float cThrowMeterTunables::sUnkD600 = 0.35f;
-float cThrowMeterTunables::sUnkD604 = 0.9f;
+float cThrowMeterTunables::sWorstThrowMeter = 0.35f;
+float cThrowMeterTunables::sBestThrowMeter = 0.9f;
 float cThrowMeterTunables::sUnkD608 = 0.2f;
 float cThrowMeterTunables::sUnkD60C = 1.0f;
 float cThrowMeterTunables::sUnkD610 = 0.6f;

@@ -8,7 +8,9 @@
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/animation/actiongoal5.h"
+#include "common/animation/catchgoal.h"
 #include "common/animation/chooser.h"
+#include "common/clamp.h"
 
 extern "C" void fn_8020D5D4(FielderSlotRules* rules, cBallActor* ball, cPlayer* fielder,
                             const float* delay, BallMeetingPoint* meeting);
@@ -972,7 +974,7 @@ int FieldingPredictor::ChooseMode2Action()
         play = 68;
         if (mScene->mBall->mAttachedPlayer == mScene->mPlayers[INFIELD_CATCHER])
             play = 67;
-    } else if (mScene->mUnk700->mCatchCode != 10) {
+    } else if (mScene->mUnk700->mCatchCode != PITCH_CATCH_NONE) {
         play = 67;
     }
     return play;
@@ -1422,6 +1424,112 @@ float cLivePlayAI::GetThrowTime(cBallActor* ball, cPlayer* player, const COORD3&
     if (throwSpeed)
         *throwSpeed = speed;
     return time;
+}
+
+// How good a fielder's throw can be expected to be, from 0 to 1: 0.3 of it for how easy the throw
+// is, half for the fielder's accuracy, and 0.2 for the distance, which counts for less the nearer
+// it is to 400 feet, or to 150 feet for the throws other than 2 to 5. Up to 0.3 more or less by a
+// difficulty setting for how well the user's or the computer's players throw.
+float cLivePlayAI::RateThrow(cPlayer* fielder, COORD3 target, int animation)
+{
+    cPlayerAction* action = fielder->TakePooledActions(1);
+    cActionGoalUnk5* goal = action->StartThrow();
+    goal->SetDestination(target);
+    goal->SelectAnimation(animation);
+    goal->SetUnk38(kPaceSprint);
+    goal->SetUnk34(kPaceSprint);
+    goal->SetUnk40(9);
+    int difficulty = goal->GetThrowDifficulty(fielder);
+    ReturnOwnedActionChain(action);
+    float ease = 0.0f;
+    switch (difficulty) {
+    case 0:
+        ease = 1.0f;
+        break;
+    case 1:
+        ease = 0.9f;
+        break;
+    case 2:
+        ease = 0.7f;
+        break;
+    case 3:
+        ease = 0.5f;
+        break;
+    case 4:
+        ease = 0.2f;
+        break;
+    }
+    float distance = FlatDistanceSquared(fielder->mPosition, target);
+    float closeness = 0.0f;
+    switch (animation) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        closeness = 1.0f - distance / FEET_SQUARED(400.0f);
+        break;
+    default:
+        closeness = 1.0f - distance / FEET_SQUARED(150.0f);
+        break;
+    }
+    float accuracy = fielder->mThrowAccuracy;
+    const float accuracyShare = 0.5f;
+    const float easeShare = 0.3f;
+    const float closenessShare = 0.2f;
+    float rating = accuracy * accuracyShare + ease * easeShare + closeness * closenessShare;
+    int selector = TUNING_USER_THROW_ACCURACY;
+    if (fielder->HasNoController() == 1)
+        selector = TUNING_CPU_THROW_ACCURACY;
+    float tuning = fielder->GetTuningBlend(selector);
+    tuning = Interpolate(-0.3f, tuning, 0.3f);
+    rating += tuning;
+    rating = CLAMP(rating, 0.0f, 1.0f);
+    return rating;
+}
+
+// Works out a fielder's catch of a throw before it is made: how many seconds it takes, and where
+// the glove meets the ball. With no point to catch at, the fielder catches standing where they
+// are. For play 7 the ball is caught at the point, for the others the fielder goes to the point.
+int cLivePlayAI::PredictCatch(cPlayer* thrower, cPlayer* fielder, int base, int play, int sides,
+                              int spot, int miss, COORD3 point, COORD3 facing, float* time,
+                              COORD3* glove, int quick, int unused)
+{
+    int found;
+    if (point == gNoCoords) {
+        cPlayerAction* action = fielder->TakePooledActions(1);
+        action->StartCatch()->SetStanding();
+        action->SetUnk38(kPaceSprint);
+        float eventTime = 0.0f;
+        found = action->PredictEvent(&eventTime, glove, 0, 0);
+        ReturnOwnedActionChain(action);
+        *time = eventTime;
+    } else {
+        cBasePlaySetup setup;
+        setup.mUnk20 = play;
+        setup.mUnk28 = spot;
+        setup.mUnk2C = miss;
+        setup.mUnk24 = sides;
+        setup.mThrower = thrower;
+        int pace;
+        if (play == 7) {
+            pace = kPaceRun;
+            setup.mUnk10 = point;
+            setup.mBasePoint = gNoCoords;
+        } else {
+            pace = kPaceSprint;
+            setup.mBasePoint = point;
+            setup.mUnk10 = gNoCoords;
+        }
+        setup.mHeading = GetHeading(facing);
+        cPlayerAction* action = fielder->TakePooledActions(1);
+        cCatchGoal* goal = action->StartCatch();
+        goal->SetUnk38(pace);
+        goal->SetUnk40(9);
+        goal->SetBasePlay(setup);
+        found = goal->GetCatchAtBase(time, glove, quick, 0, unused);
+        ReturnOwnedActionChain(action);
+    }
+    return found;
 }
 
 // Stops at the first qualifying runner, starting with the lead runner.

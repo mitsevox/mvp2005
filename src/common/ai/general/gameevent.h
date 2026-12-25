@@ -986,7 +986,8 @@ public:
 // The ball is thrown to the base a runner is stealing.
 class cStealThrowEvent : public cGameEvent {
 public:
-    cStealThrowEvent();
+    cStealThrowEvent() : cGameEvent(PLAYEREVENT_STEAL_THROW) {}
+    virtual ~cStealThrowEvent() {}
 
     void SetBase(int base);
 

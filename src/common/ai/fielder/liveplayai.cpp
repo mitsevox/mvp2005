@@ -29,11 +29,9 @@ extern "C" void fn_801F8530(FieldingAssignmentOptions* options, int index);
 extern "C" void fn_801F86B0(FieldingAssignmentOptions* options, int slot);
 extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
 extern "C" void fn_801EF59C(cLivePlayAI* ai, int option);
-extern "C" void fn_802296D0(cLivePlayAI* ai, int option);
 extern "C" bool fn_801F4580(cLivePlayAI* ai, cPlayer* runner, int base);
 extern "C" void fn_8021AA44(cLivePlayAI* ai, int base, int slot);
 extern "C" void fn_8022C778(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
-extern "C" void fn_8022D304(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
 extern float lbl_8061D02C;
 int CompareAssignmentOptions(const void* left, const void* right);
 extern "C" void fn_801F8E50(FieldingAssignmentOptions* options);
@@ -57,10 +55,6 @@ extern "C" CoverageJobSpot fn_8020FF00(cLivePlayAI* ai, cBallActor* ball, cPlaye
                                        cPlayer* player, int job, int team,
                                        const COORD3& position, int context, int);
 extern "C" void fn_802126B8(cLivePlayAI* ai, int option);
-extern "C" void fn_80214040(cLivePlayAI* fielder);
-extern "C" void fn_80219328(cLivePlayAI* fielder);
-extern "C" void fn_802195D4(cLivePlayAI* ai, int base);
-extern "C" void fn_8021C4E0(cLivePlayAI* ai);
 
 // The four fielders who usually cover each base, by slot.
 static const int kBaseCoverSlots[NUM_BASES][4] = {
@@ -260,7 +254,7 @@ bool cLivePlayAI::SwitchToPitcher(cBallActor*, cPlayer* fielder)
         mSituation.mSelectedFielderSlot = INFIELD_PITCHER;
         SelectTaskFielder(INFIELD_PITCHER);
         ClearSelectedTasks(0, 0);
-        fn_802296D0(this, 0);
+        QueueTask42(0);
         SetAssistTime(0.4f);
         return true;
     }
@@ -706,7 +700,7 @@ void cLivePlayAI::UpdateTasks(cFielderCommandSet* commands)
                     fn_8022C778(this, it.GetPosition(), record);
                     break;
                 case 49:
-                    fn_8022D304(this, it.GetPosition(), record);
+                    UpdateTask49(it.GetPosition(), record);
                     break;
                 }
             }
@@ -1955,7 +1949,7 @@ void cLivePlayAI::EndPlayForThirdOut(int slot)
          it.GetPosition() != cPositionIterator::END; ++it) {
         SelectTaskFielder(it.GetPosition());
         ClearSelectedTasks(1, 1);
-        fn_8021C4E0(this);
+        QueueTask30();
     }
     mSituation.mUnk0 = 6;
 }
@@ -2503,8 +2497,8 @@ void cLivePlayAI::AdjustCatchPoint(cPlayer* fielder)
     mSituation.SelectFielder(fielder->mInt460, task.mUnk84, task.mUnk44);
 }
 
-// Counts down the time the user has to move their fielder. When it runs out, the game moves the
-// fielder for them.
+// Counts down the time the game runs the user's fielder for them. When it runs out, the fielder is
+// the user's to move.
 void cLivePlayAI::UpdateAssistTime()
 {
     if (mAssistTime > 0.0f) {
@@ -2705,7 +2699,7 @@ void cLivePlayAI::StandardPitchCoverage()
     QueueTask1();
 
     SelectTaskFielder(INFIELD_CATCHER);
-    fn_80219328(this);
+    QueueReturnToPitcher();
 
     SelectTaskFielder(INFIELD_FIRSTBASE);
     QueueTask14(2, 2);
@@ -2967,13 +2961,13 @@ void cLivePlayAI::CoverCenterFieldSingleBasesEmpty()
     AssignSelectedFielderToBase(0);
 
     SelectTaskFielder(INFIELD_SECONDBASE);
-    fn_80214040(this);
+    CoverSecondFromMiddle();
 
     SelectTaskFielder(INFIELD_THIRDBASE);
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    fn_80214040(this);
+    CoverSecondFromMiddle();
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
     QueueTask29(3, 4);
@@ -5055,7 +5049,7 @@ void cLivePlayAI::CoverSecondStealFromCatcher()
     QueueWatchTask(-1.0f, 1, 2);
 
     SelectTaskFielder(INFIELD_CATCHER);
-    fn_802195D4(this, 1);
+    ThrowOnSteal(BASE_SECOND);
     AssignSelectedFielderToBase(3);
 
     Disable();
@@ -5094,7 +5088,7 @@ void cLivePlayAI::CoverThirdStealFromCatcher()
     QueueWatchTask(-1.0f, 1, 2);
 
     SelectTaskFielder(INFIELD_CATCHER);
-    fn_802195D4(this, 2);
+    ThrowOnSteal(BASE_THIRD);
     AssignSelectedFielderToBase(3);
 
     Disable();
@@ -5505,7 +5499,7 @@ void cDefensiveLineup::LoadDefensiveRoster()
 }
 
 // Whether a batted ball comes off the bat at 65 miles an hour or more.
-bool cLivePlayAI::IsHardHitBall(int, COORD3 velocity)
+bool cLivePlayAI::IsHardHitBall(cPlayer*, COORD3 velocity)
 {
     bool hard;
     if (mBall->mAction == 1) {

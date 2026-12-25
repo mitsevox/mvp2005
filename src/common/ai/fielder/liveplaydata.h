@@ -105,6 +105,7 @@ struct FielderTask {
     bool UsesCatchAnimation();
     bool HasBallTarget();
     bool IsSkippedInBallTaskSearch();
+    int GetCode() const { return mCode; }
 
     int mCode;                    // 0x00 code used to dispatch the task
     int mUnk4;                    // 0x04 cleared when made

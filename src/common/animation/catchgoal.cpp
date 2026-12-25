@@ -2253,7 +2253,7 @@ void cCatchGoal::SetBasePlay(const cBasePlaySetup& setup)
 {
     mBasePlay = setup;
     mHasBasePlay = 1;
-    if (setup.mUnk24 & 0x20)
+    if (setup.mUnk24 & THROW_ZONE_NONE)
         mHasBasePlay = 0;
     if (mHasBasePlay && mBasePlay.mUnk2C == 3
         && !(mBasePlay.mUnk28 >= 4 && mBasePlay.mUnk28 <= 6))
@@ -2771,13 +2771,13 @@ COORD2 cCatchGoal::GetSpot(int group, unsigned int sides, int spot, int miss)
         x = -x;
     }
     if (group >= 0 && group <= 4) {
-        point.y = sides & 2 ? point.y - 0.25f : point.y;
-        point.x = sides & 4 ? point.x - 0.25f : point.x;
-        point.x = sides & 8 ? point.x + 0.25f : point.x;
+        point.y = sides & THROW_ZONE_LOW ? point.y - 0.25f : point.y;
+        point.x = sides & THROW_ZONE_LEFT ? point.x - 0.25f : point.x;
+        point.x = sides & THROW_ZONE_RIGHT ? point.x + 0.25f : point.x;
         point.y += y;
         point.x += x;
     } else if (group == 5) {
-        point.y = sides & 2 ? point.y - 0.25f : point.y;
+        point.y = sides & THROW_ZONE_LOW ? point.y - 0.25f : point.y;
         point.y += y;
     }
     return point;
