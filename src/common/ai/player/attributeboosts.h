@@ -1,6 +1,5 @@
-// attributeboosts.h: what each rating gains in a game of the majors and of the minor leagues. The
-// tables stand in front of the debug menu's statics in the player object's .data, so a header read
-// before debugpages.h holds them. The file name is ours.
+// attributeboosts.h: what each rating gains when a game starts, in the majors and in the minor leagues.
+// The file name is ours.
 #ifndef ATTRIBUTEBOOSTS_H
 #define ATTRIBUTEBOOSTS_H
 
