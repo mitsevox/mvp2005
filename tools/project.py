@@ -178,6 +178,9 @@ class ProjectConfig:
         # SN Systems' linker (ngcld.exe) under compilers/, e.g. "ProDG/3.9.3". When set, the DOL is
         # linked with it and a GNU-style link script instead of mwld (docs/compiler.md "Linker").
         self.sn_linker: Optional[str] = None
+        # (address, section name) when the linker put the code from that address on after objects its
+        # data comes before: dtk splits the DOL with that code as a section of its own (tools/dol_split.py).
+        self.late_text: Optional[Tuple[int, str]] = None
         self.version: Optional[str] = None  # Version name
         self.warn_missing_config: bool = False  # Warn on missing unit configuration
         self.warn_missing_source: bool = False  # Warn on missing source file
@@ -1136,6 +1139,19 @@ def generate_build_ninja(
                     f" && {cmd.replace('{out}', str(obj.src_obj_path))}" for cmd in post_build
                 )
                 build_implcit = [*build_implcit, *(obj.options["post_build_implicit"] or [])]
+            if prodg:
+                # Last, so that objdiff can compare all the data.
+                comparable = config.tools_dir / "comparable_data.py"
+                variables["post_build"] = (
+                    variables.get("post_build", "")
+                    + f" && $python {comparable} --unit {obj.name} {obj.src_obj_path}"
+                )
+                build_implcit = [
+                    *build_implcit,
+                    comparable,
+                    config.tools_dir / "strip_unused.py",
+                    *(Path("config") / config.version / name for name in ("splits.txt", "symbols.txt")),
+                ]
             n.comment(f"{obj.name}: {lib_name} (linked {obj.completed})")
             n.build(
                 outputs=obj.src_obj_path,
@@ -1599,9 +1615,16 @@ def generate_build_ninja(
     ###
     build_config_path = build_path / "config.json"
     n.comment("Split DOL into relocatable objects")
+    split_cmd = f"{dtk} dol split $in $out_dir"
+    split_implicit: List[Optional[Path]] = [dtk]
+    if config.late_text:
+        dol_split = Path("tools") / "dol_split.py"
+        cut, name = config.late_text
+        split_cmd = f"$python {dol_split} --dtk {dtk} --cut {cut:#x} --name {name} $in $out_dir"
+        split_implicit.append(dol_split)
     n.rule(
         name="split",
-        command=f"{dtk} dol split $in $out_dir",
+        command=split_cmd,
         description="SPLIT $in",
         depfile="$out_dir/dep",
         deps="gcc",
@@ -1610,7 +1633,7 @@ def generate_build_ninja(
         inputs=config.config_path,
         outputs=build_config_path,
         rule="split",
-        implicit=dtk,
+        implicit=split_implicit,
         variables={"out_dir": build_path},
     )
     n.newline()

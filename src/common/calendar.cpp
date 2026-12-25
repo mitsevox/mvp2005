@@ -137,7 +137,7 @@ extern "C" int GetTimeOfDay(int minutes)
 }
 
 // How many days a month has. January is month 0.
-extern "C" int GetDaysInMonth(int month, unsigned short year)
+extern "C" unsigned int GetDaysInMonth(int month, unsigned short year)
 {
     if (month == 1) {
         unsigned char days = kDaysInMonths[month] + (IsGregorianLeapYear(year) == 1);

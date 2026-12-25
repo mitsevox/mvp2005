@@ -32,6 +32,17 @@ says what was measured.
   section, so the list stays asm and names the unit's exit function. `tools/init_lists.py` checks that the
   list holds the function the object asks for and lets the list see it. The game never runs the list: ngcld
   dropped libgcc's function for it.
+- **The mode code's place (2026-12-25).** The menu screens and the franchise code
+  (`screens_all`, `tourneylogic_all`) stand last in `.text`, after the SDK, while their `.rodata`, `.data`
+  and `.bss` stand between the game's and the libraries'. One order of the objects with a plain `*(.text)`
+  cannot give that. EA's link script very likely named this code apart, because the game uses its memory for
+  other things while it does not run: the constructor of `cResourceMemoryPools` (0x802BB0E4) knows the
+  start and the end of both pieces of code and the files to load them from again,
+  `frontend_codeoverlay.bin` and `database_codeoverlay.bin`. Our script names the two objects
+  (`EXCLUDE_FILE` in `ldscript.tpl`). dtk wants one order for all sections, so `tools/dol_split.py` hands
+  it the original with that code listed as a section of its own (`config.late_text` in `configure.py`), and
+  `splits.txt` and `symbols.txt` keep the one `.text`. In dtk's own messages that section is `text`, without
+  the dot.
 - All small data, `.sdata2` included, is reached through r13. r2 is loaded (0x807069C0) but never
   used as a base. Nintendo's GX library, compiled by CodeWarrior, reaches `__GXData` in `.sdata2`
   through r13 as well, so the linker rewrote its r2 relocations: SN's linker does that, CodeWarrior's
@@ -228,8 +239,8 @@ Two build rules came with it (`GameObject` in `configure.py`):
   The dropped member's constants stay at the end of the object's `.rodata`, so extra constants there
   mean a helper is not a member of such a class (geomlib's `ScaleMeshArrays`, 2026-12-22).
 - **Data of dropped functions (2026-12-22).** ngcld drops an unused function but not its strings and
-  constants. `tools/leftover_data.py` copies those listed in `leftover_data.tsv` into a Matching
-  unit's object ([fidelity.md](fidelity.md) rule 4). It also drops the padding our object needs
+  constants. `tools/leftover_data.py` copies those listed in `leftover_data.tsv` into the unit's
+  object ([fidelity.md](fidelity.md) rule 4). It also drops the padding our object needs
   before a double only because the pieces before it are missing.
 - **Strings of header inlines (2026-12-22).** Our own object has them too: ProDG writes the strings
   of every inline a file's headers define, used or not, at the start of its `.rodata` in definition

@@ -57,9 +57,6 @@ void ReleaseTemporaryArchiveBuffer();
 // How many players and pitchers an organization needs before the season starts.
 enum { MIN_ORGANIZATION_PLAYERS = 85, MIN_ORGANIZATION_PITCHERS = 24 };
 
-// The one team that has a uniform to unlock, by its place in sTeamNames: Boston.
-enum { SPECIAL_UNIFORM_TEAM = 4 };
-
 void MeasureText(const unsigned short* text, FONT* font, float* left, float* width);
 
 static const int sMonthNameIds[12] = {

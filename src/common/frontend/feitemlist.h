@@ -44,6 +44,7 @@ public:
     void SelectTeamByKey(unsigned int key) { SelectValue(key); }
     int FindTeamKey(unsigned int key) { return FindValue(key); }
     unsigned int GetTeamKey() { return GetValue(); }
+    unsigned int GetTeamKeyAt(int index) { return GetValueAt(index); }
     // Puts another team in the place of the entry that shows.
     void SetTeamKey(unsigned int key) { SetValue(key); }
     virtual int GetTeam() { return GetValue(); }
