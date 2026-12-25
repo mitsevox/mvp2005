@@ -57516,12 +57516,12 @@ name	0x8060260C	-	kTeamRivals	inferred	-	-	T3 (E6). The constructor of cTeamRiva
 data	0x8060260C	0x80602BDC	kTeamRivals	target	exact	exact	124 rows of three words, the two counts of the loops.
 name	0x80622A48	-	gIsContractTableLoaded	inferred	-	-	T3 (E6). ContractTable::Load does nothing when it is set, and sets it (0x80534548). The name is ours.
 data	0x80622A48	0x80622A4C	gIsContractTableLoaded	target	exact	exact	One word: Load reads and writes four bytes.
-name	0x80622BEC	-	noStatus.6364 (GetPlayerStatus)	inferred	-	-	T3 (E6). GetPlayerStatus returns its address for a player without an offer (0x80548D50). A static variable inside the function, like noContract of GetPlayerContract (0x80692E38). The name is ours.
+name	0x80622BEC	-	noStatus.6451 (GetPlayerStatus)	inferred	-	-	T3 (E6). GetPlayerStatus returns its address for a player without an offer (0x80548D50). A static variable inside the function, like noContract of GetPlayerContract (0x80692E38). The name is ours.
 data	0x80622BEC	0x80622BF0	noStatus (GetPlayerStatus)	target	exact	exact	One word: the callers read four bytes. Nothing reads the word after it; our object does not have it.
 data	0x80622BF0	0x80622BF4	lbl_80622BF0	target	exact	exact	One word of zero that nothing known reads, between the word that GetPlayerStatus returns and the one that GetPlayerTeam reads. A guess: the word of a GetPlayerRound that EA's linker dropped, since GetRound by place has no partner by player. Written between GetPlayerContract and GetPlayerTeam in the form of the others, it leaves this word here.
-name	0x80622BF4	-	noTeam.6372 (GetPlayerTeam)	inferred	-	-	T3 (E6). GetPlayerTeam returns the word for a player without an offer (0x80548DE4). A static variable inside the function, like noContract of GetPlayerContract (0x80692E38). The name is ours.
+name	0x80622BF4	-	noTeam.6459 (GetPlayerTeam)	inferred	-	-	T3 (E6). GetPlayerTeam returns the word for a player without an offer (0x80548DE4). A static variable inside the function, like noContract of GetPlayerContract (0x80692E38). The name is ours.
 data	0x80622BF4	0x80622BF8	noTeam (GetPlayerTeam)	target	exact	exact	One word: the function reads four bytes.
-name	0x80692E38	-	noContract.6368 (GetPlayerContract)	inferred	-	-	T3 (E6). GetPlayerContract returns its address for a player without an offer (0x80548D9C). It stands before the file's own variables, so it is a static variable inside the function. The name is ours.
+name	0x80692E38	-	noContract.6455 (GetPlayerContract)	inferred	-	-	T3 (E6). GetPlayerContract returns its address for a player without an offer (0x80548D9C). It stands before the file's own variables, so it is a static variable inside the function. The name is ours.
 data	0x80692E38	0x80692E44	noContract (GetPlayerContract)	target	exact	exact	cContract has 12 bytes. No code reads the 0x14 bytes behind it, up to kHomeToMound at 0x80692E58. A guess for the first 12: the empty contract of a dropped GetPlayerUserContract, as with lbl_80622BF0. What the other 8 are is not known.
 name	0x80692F54	-	gContractTable	inferred	-	-	T3 (E6). Ask loads the table and reads the years from it (0x80563F7C). The start-up code runs its constructor. The name is ours.
 data	0x80692F54	0x80693C7C	gContractTable	target	exact	exact	8 bytes of a table with a class pointer and 28 times five entries of 24 bytes: 0xD28.
@@ -63432,7 +63432,7 @@ name	0x80599D30	-	CheckTradeRules__FPC15DatabaseLinkRowi	inferred	-	-	T3 (E6). C
 function	0x80599D30	0x8059A028	CheckTradeRules__FPC15DatabaseLinkRowi	target	exact	exact	The original entry, terminal return and owning comparison object are unchanged.
 name	0x80622BE8	-	gLastTradeTeam	inferred	-	-	T3 (E6). ResetTradeSearch stores -1 in it, and FindTradeOffer starts at the club after it and stores each index it comes to. The name is ours.
 data	0x80622BE8	0x80622BEC	gLastTradeTeam	target	exact	exact	One word, saved with four bytes.
-name	0x80692668	-	problem.6192 (CheckTrade)	inferred	-	-	T3 (E6). CheckTrade writes each of its texts there and stores the address at its third argument. It stands before the file's own variables, where GCC 2.95 puts the static variables inside functions, so it is one of CheckTrade. The name is ours.
+name	0x80692668	-	problem.6279 (CheckTrade)	inferred	-	-	T3 (E6). CheckTrade writes each of its texts there and stores the address at its third argument. It stands before the file's own variables, where GCC 2.95 puts the static variables inside functions, so it is one of CheckTrade. The name is ours.
 data	0x80692668	0x80692E38	problem (CheckTrade)	target	exact	exact	1,000 characters of two bytes, up to the next object.
 name	0x80692F08	-	sTradeMaker	inferred	-	-	T3 (E6). FindTradeOffer and IsTradeAccepted pass its address to the functions of cTradeMaker, and the start-up function runs the constructor on it (0x805A1628). The name is ours.
 data	0x80692F08	0x80692F50	sTradeMaker	target	exact	exact	0x48 bytes, the size of the class.
