@@ -231,7 +231,8 @@ void cFEFsimperinning::OnNavBar(int command, int pad) {
     }
 }
 
-// Turns the speed back, down to the slowest, or moves left among the moments to step in.
+// Turns the speed back, down to the slowest, or moves left among the three ways to go on: with the
+// simulation, with one plate appearance at a time, or in the game itself.
 bool cFEFsimperinning::OnLeft(int pad) {
     switch (mMode) {
     case MODE_WATCH:
@@ -258,7 +259,7 @@ bool cFEFsimperinning::OnLeftReleased(int pad) {
     return true;
 }
 
-// Turns the speed on, up to the fastest, or moves right among the moments to step in.
+// Turns the speed on, up to the fastest, or moves right among the three ways to go on.
 bool cFEFsimperinning::OnRight(int pad) {
     switch (mMode) {
     case MODE_WATCH:
