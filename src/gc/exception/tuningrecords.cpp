@@ -27,7 +27,8 @@
 
 void ConfigureTuningMemberCapacity(int capacity);
 
-// Makes one record of every kind. A record puts itself on gamelib's list when it is made.
+// Makes one record of each of these 33 classes. A record puts itself on gamelib's list when it is
+// made.
 void CreateTuningRecords()
 {
     ConfigureTuningMemberCapacity(445);
