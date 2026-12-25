@@ -64,9 +64,6 @@ bool gAbbrvSwingCalcs = false;
 int gUnk8061CBCC = 0;
 // Keeps the player from holding up a swing.
 int gDisableCheckSwings = 0;
-// Nothing in the game reads these two.
-float gUnk8061CBD4 = 0.1f;
-int gUnk8061CBD8 = 0;
 // What the last swing was worked out from.
 cSwingRecord gSwingRecord;
 

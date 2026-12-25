@@ -12,6 +12,7 @@ Sections:
 unk/unk_800034A0.cpp:
 	.text       start:0x800034A0 end:0x800042B0
 	.rodata     start:0x805A2DA0 end:0x805A3128
+	.data       start:0x8060F120 end:0x8060F128
 	.bss        start:0x80686860 end:0x806868FC
 
 gc/discdrive.cpp:
@@ -68,16 +69,19 @@ gc/virtualmemory.cpp:
 common/audio/audio_all.cpp:
 	.text       start:0x8000F598 end:0x8006902C
 	.rodata     start:0x805A4360 end:0x805B1DE8
+	.data       start:0x806164E0 end:0x80618FC0
 	.bss        start:0x80686CCC end:0x80687640
 
 unk/unk_8006902C.cpp:
 	.text       start:0x8006902C end:0x80069F0C
 	.rodata     start:0x805B1DE8 end:0x805B2B78
+	.data       start:0x80618FC0 end:0x80618FC8
 	.bss        start:0x80687640 end:0x80687704
 
 common/database/database_all.cpp:
 	.text       start:0x80069F0C end:0x800A8910
 	.rodata     start:0x805B2B78 end:0x805B6E20
+	.data       start:0x80618FC8 end:0x80619968
 	.bss        start:0x80687704 end:0x806878CC
 
 common/frontend/frontend_all.cpp:
@@ -89,16 +93,19 @@ common/frontend/frontend_all.cpp:
 gc/exception/exception_all.cpp:
 	.text       start:0x80147EBC end:0x80150E1C
 	.rodata     start:0x805C3D68 end:0x805C5FC0
+	.data       start:0x8061B878 end:0x8061BD78
 	.bss        start:0x80687CE4 end:0x8068B708
 
 common/script/script_all.cpp:
 	.text       start:0x80150E1C end:0x8016FF40
 	.rodata     start:0x805C5FC0 end:0x805CAE00
+	.data       start:0x8061BD78 end:0x8061C668
 	.bss        start:0x8068B708 end:0x8068BBE4
 
 unk/unk_8016FF40.cpp:
 	.text       start:0x8016FF40 end:0x80175810
 	.rodata     start:0x805CAE00 end:0x805CB458
+	.data       start:0x8061C668 end:0x8061C678
 	.bss        start:0x8068BBE4 end:0x8068BC98
 
 unk/unk_80175810.cpp:
@@ -139,30 +146,33 @@ common/ai/player/player_all.cpp:
 common/ai/runner/runner_all.cpp:
 	.text       start:0x80256F9C end:0x8026C65C
 	.rodata     start:0x805D9EA8 end:0x805DBAD8
+	.data       start:0x8061E4C8 end:0x8061E638
 	.bss        start:0x8068CD54 end:0x8068CE60
 
 common/animation/animation_all.cpp:
 	.text       start:0x8026C65C end:0x802ACDB4
 	.rodata     start:0x805DBAD8 end:0x805DED88
+	.data       start:0x8061E638 end:0x8061E968
 	.bss        start:0x8068CE60 end:0x8068D90C
 
 common/assetmanager/assetmanager_all.cpp:
 	.text       start:0x802ACDB4 end:0x802CB808
 	.rodata     start:0x805DED88 end:0x805E2430
+	.data       start:0x8061E968 end:0x8061ECA0
 	.bss        start:0x8068D90C end:0x8068DAF4
 
 common/camera/camera_all.cpp:
 	.text       start:0x802CB808 end:0x802D73E8
 	.ctordtor   start:0x805A2C20 end:0x805A2C24 align:4
 	.rodata     start:0x805E2430 end:0x805E4360
-	.data       start:0x8061ECA8 end:0x8061EDF8
+	.data       start:0x8061ECA0 end:0x8061EDF0
 	.bss        start:0x8068DAF4 end:0x8068DE70
 
 common/input/input_all.cpp:
 	.text       start:0x802D73E8 end:0x802DE370
 	.ctordtor   start:0x805A2C24 end:0x805A2C28 align:4
 	.rodata     start:0x805E4360 end:0x805E51C8
-	.data       start:0x8061EDF8 end:0x8061F680
+	.data       start:0x8061EDF0 end:0x8061F680
 	.bss        start:0x8068DE70 end:0x8068DF38
 
 common/geomlib/geomlib_all.cpp:
@@ -175,12 +185,14 @@ common/geomlib/geomlib_all.cpp:
 common/interface/interface_all.cpp:
 	.text       start:0x802F3ABC end:0x80303AC4
 	.rodata     start:0x805E5940 end:0x805E7850
+	.data       start:0x8061F698 end:0x8061F940
 	.bss        start:0x8068DFB4 end:0x8068E1C0
 	.bss        start:0x806E0DD8 end:0x806E0FA4 align:4 common
 
 common/render/render_all.cpp:
 	.text       start:0x80303AC4 end:0x80323B3C
 	.rodata     start:0x805E7850 end:0x805EA980
+	.data       start:0x8061F940 end:0x80620290
 	.bss        start:0x8068E1C0 end:0x806914A0
 
 unk/unk_80323B3C.cpp:
@@ -191,11 +203,13 @@ unk/unk_80323B3C.cpp:
 unk/unk_803249D4.cpp:
 	.text       start:0x803249D4 end:0x80328234
 	.rodata     start:0x805EACB8 end:0x805EBAC0
+	.data       start:0x80620290 end:0x806202A0
 	.bss        start:0x80691550 end:0x80691614
 
 common/debug/debug_all.cpp:
 	.text       start:0x80328234 end:0x803414A4
 	.rodata     start:0x805EBAC0 end:0x805F3568
+	.data       start:0x806202A0 end:0x806215B8
 	.bss        start:0x80691614 end:0x80691DFC
 
 linkonce/pool.s:

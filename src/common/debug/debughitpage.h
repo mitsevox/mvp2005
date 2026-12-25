@@ -125,7 +125,8 @@ extern bool gWindActive;
 extern COORD2 gCurrentWind;
 extern COORD2 gBaselineWind;
 
-// The steps of the lines that set a step, and of those that are only shown.
+// The steps of the lines that set a step, and of those that are only shown. Each object that reads
+// this header has its own two.
 static float gIncrementStep = 0.1f;
 static float gNoStep = 0.0f;
 
