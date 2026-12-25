@@ -8,6 +8,7 @@
 #include "common/animation/sceneobject.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/umpire/umpireai.h"
+#include "common/assetmanager/skeletonnodes.h"
 #include "gamelib/corelib/geometry.h"
 
 extern "C" {
@@ -18,7 +19,6 @@ extern unsigned int lbl_806242B0;
 extern float gGoalOptionOne;
 extern float gGoalOptionTwo;
 extern float gGoalOptionThree;
-extern signed char gNoNode;  // the nodes a move is measured by
 
 // The larger of a and b.
 #define MAX(a, b) ((a) > (b) ? (a) : (b))

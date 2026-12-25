@@ -1,6 +1,7 @@
 // Reach selection uses the movement goal initialized by action kind 10. Retail names this file
 // through the path referenced at 0x8028D174. Its extent inside animation_all is provisional.
 // The random call's __LINE__ value is EA's, set with #line.
+#include "common/assetmanager/skeletonnodes.h"
 #include "common/animation/movegoal.h"
 #include "common/animation/chooser.h"
 #include "common/ai/physics/ball.h"
@@ -9,7 +10,6 @@
 extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
 bool IsNearBase(const COORD3& position);
 extern "C" unsigned int lbl_806242B4;
-extern signed char gNoNode;
 // How near a point a goal of each mode may be, squared, to count as being there.
 extern float lbl_8061E700[];
 extern int lbl_8061E76C;

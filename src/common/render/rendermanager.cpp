@@ -1,6 +1,7 @@
 // rendermanager.cpp: starting and ending a picture, what is drawn over it, and the loading screens.
 // Built inside render_all.cpp; the file name is ours.
 #include "common/ai/scenes/presentationview.h"
+#include "common/assetmanager/framecount.h"
 #include "common/camera/cameraview.h"
 #include "eagl/device.h"
 #include "eagl/dlopen.h"
@@ -58,8 +59,6 @@ extern GXRenderModeObj GXNtsc480IntDf;
 // Whether the players' states are written on the screen, and how far down the next line goes.
 extern bool gDisplayLodStats;
 extern float gLodStatsY;
-// The picture's number since the game started.
-extern int gFrameCount;
 // Set in the debug menu to stop waiting for the television's refresh, and what was last applied.
 extern bool gForceVSyncOff;
 extern bool lbl_8061FF10;

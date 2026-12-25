@@ -9,6 +9,7 @@
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
+#include "common/assetmanager/framecount.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/assetmanager/skeletonnodes.h"
 #include "common/render/stadiumanims.h"
@@ -218,6 +219,9 @@ inline unsigned int GetRgb5a3Blue(int isOpaque, const unsigned short* color)
     return isOpaque ? (unsigned char)((*color & 0x1F) << 3) : (unsigned char)((*color & 0xF) << 4);
 }
 
+// The layers of a model's textures: 1 to 7 are dirt, 8 to 11 rips, 12 a label. 0 is not used.
+enum { kTextureLayerCount = 13 };
+
 // Whether one layer of a model takes the texture that a key asks for.
 struct TextureLayerSwitch {
     TextureLayerSwitch() : mOn(1) {}
@@ -254,7 +258,7 @@ struct AssetTextureKey {
     int mHideName;
     int mForceOverride;
     int mBoneProfile;
-    TextureLayerSwitch mLayerOverride[13];
+    TextureLayerSwitch mLayerOverride[kTextureLayerCount];
 };
 
 // Write the name of the file that holds the texture a key asks for.
@@ -388,7 +392,7 @@ struct ModelTextureId {
             unsigned int mTextureSetSlot : 1;
             unsigned int mBodyType : 2;
             unsigned int mUnused0 : 6;
-            unsigned int mLayerOverride : 13;
+            unsigned int mLayerOverride : kTextureLayerCount;
             unsigned int mShinGuard : 2;
             unsigned int mElbowGuard : 2;
             unsigned int mLeftHanded : 1;
@@ -1454,8 +1458,6 @@ extern cAssetManager* gAssetManager;
 // The one store of tags, and the one poller of the stadium's files and moving textures.
 extern ResourceTagStore* gResourceTags;
 extern ResourcePoller* gResourcePoller;
-// The frames drawn so far.
-extern int gFrameCount;
 // How many bones have a shape.
 extern int gNumShapedNodes;
 // Gives every player long sleeves when set. The debug menu sets it.

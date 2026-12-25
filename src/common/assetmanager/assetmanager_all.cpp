@@ -2485,7 +2485,8 @@ static const TextureSetClass gTextureSetClasses[12] = {
     { 0x40, 0x00 }, { 0x0C, 0x00 }, { 0x80, 0x00 }, { 0x20, 0x00 }, { 0x82, 0x00 }, { 0x88, 0x00 },
     { 0x48, 0x00 }, { 0x00, 0x00 }, { 0x08, 0x00 }, { 0x10, 0x00 }, { 0x28, 0x00 }, { 0x98, 0x00 },
 };
-static const TextureSetProfile gTextureSetProfiles[431] = {
+enum { kTextureSetProfileCount = 431 };
+static const TextureSetProfile gTextureSetProfiles[kTextureSetProfileCount] = {
     { 0, 0, 1, 0 }, { 0, 1, 1, 0 }, { 0, 2, 1, 0 }, { 0, 6, 2, 0 }, { 0, 7, 2, 0 }, { 0, 8, 128, 0 },
     { 0, 9, 128, 0 }, { 0, 10, 129, 2 }, { 0, 14, 0, 5 }, { 19, 0, 3, 0 }, { 19, 1, 3, 0 },
     { 19, 2, 3, 0 }, { 19, 3, 4, 0 }, { 19, 6, 5, 1 }, { 19, 7, 5, 1 }, { 19, 8, 6, 2 }, { 19, 9, 7, 2 },
@@ -3251,7 +3252,7 @@ const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey)
 {
     unsigned char source = sourceKey;
     unsigned char variant = variantKey;
-    for (int index = 0; index < 431; ++index) {
+    for (int index = 0; index < kTextureSetProfileCount; ++index) {
         if (gTextureSetProfiles[index].mSourceKey == source &&
             gTextureSetProfiles[index].mVariantKey == variant)
             return &gTextureSetProfiles[index];
@@ -3309,12 +3310,12 @@ bool cAssetTextureSet::LacksClassFlag08()
 
 extern int mb_default;
 
-// The names of the twelve marks that dirt leaves on a model. The first is not used.
-const char* gLayerSlotNames[13] = {
+// The names of a model's texture layers: seven dirt marks, four rips and a label.
+const char* gLayerSlotNames[kTextureLayerCount] = {
     "", "dbtl", "dbtr", "dcht", "dlll", "dllr", "dlul", "dlur", "drfl", "drfr", "drpl", "drpr", "mlbl",
 };
 // The texture for each of those.
-const char* gLayerTextureNames[13] = {
+const char* gLayerTextureNames[kTextureLayerCount] = {
     "", "dbtl", "dbtl", "dcht", "dcht", "dcht", "dbtl", "dbtl", "dbtl", "dbtl", "dbtl", "dbtl", "mlbl",
 };
 
@@ -3582,7 +3583,7 @@ void cAssetTextureCache::LoadPlayerTextures()
 // Apply the named cached textures to the model's twelve auxiliary slots.
 void cAssetTextureCache::BindCachedModelLayers(EAGL::Model* model, const AssetTextureKey* key)
 {
-    for (int layer = 1; layer <= 12; ++layer) {
+    for (int layer = 1; layer < kTextureLayerCount; ++layer) {
         SHAPE* shape = FindCachedTexture(&key->mLayerOverride[layer].mOn, gLayerTextureNames[layer]);
         if (!shape) {
             shape = mFallbackShape;
@@ -5154,7 +5155,7 @@ void ModelTextureId::Set(const AssetTextureKey* key)
     mFields.mJerseyNumber = key->mJerseyNumber & 0x7F;
     mFields.mTextureSetSlot = key->mTextureSetSlot;
     mFields.mBodyType = key->mBodyType & 3;
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < kTextureLayerCount; i++) {
         if (key->mLayerOverride[i].mOn)
             mFields.mLayerOverride |= 1 << i;
     }

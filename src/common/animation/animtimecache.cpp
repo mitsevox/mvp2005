@@ -1,9 +1,9 @@
 #include "common/animation/animtimecache.h"
 #include "common/animation/chooser.h"
+#include "common/assetmanager/skeletonnodes.h"
 #include <string.h>
 
 extern unsigned int lbl_806242B4;
-extern signed char gNoNode;
 
 // Forgets every answer, for a player starting a new action.
 void cAnimationTimeCache::Init(cPlayer* player)

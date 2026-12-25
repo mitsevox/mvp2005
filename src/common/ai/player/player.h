@@ -1494,8 +1494,6 @@ struct cBallReaction {
     int mAlternate;   // 0xC use the alternate delays
 };
 
-extern signed char gNoNode;
-
 class cThrowMeterTunables;
 
 // A player on the field, of any role: the batter, the fielders, the pitcher and the runners

@@ -2,6 +2,7 @@
 #include "common/main/tp.h"
 #include "unk/platformruntime.h"
 #include "common/ai/general/basedirections.h"
+#include "common/assetmanager/framecount.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 
@@ -47,8 +48,6 @@ extern "C" void FlushVirtualMemoryPages()
 {
     VMStoreAllPages();
 }
-
-extern int gFrameCount;
 
 // The time spent on loading pages, in all.
 unsigned int gPageFaultTime = 0;

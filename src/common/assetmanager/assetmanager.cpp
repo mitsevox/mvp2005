@@ -54,7 +54,6 @@
 #include "common/render/native_render_model.h"
 #include "common/testhash.h"
 #include "unk/platformruntime.h"
-#include "common/render/particles.h"
 #include "common/render/rain.h"
 #include "common/render/scenerender.h"
 #include <assert.h>
