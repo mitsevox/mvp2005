@@ -211,6 +211,7 @@ common/render/render_all.cpp:
 
 unk/unk_80323B3C.cpp:
 	.text       start:0x80323B3C end:0x803249D4
+	.ctordtor   start:0x805A2C34 end:0x805A2C38 align:4
 	.rodata     start:0x805EA980 end:0x805EACB8
 	.bss        start:0x806914A0 end:0x80691550
 

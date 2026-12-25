@@ -4,6 +4,7 @@
 #ifndef COMMON_DATABASE_INGAMEDATA_INGAMESTATE_H
 #define COMMON_DATABASE_INGAMEDATA_INGAMESTATE_H
 
+#include "common/database/ingamedata/gamerecordrows.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/ingamedata/teamside.h"
 
