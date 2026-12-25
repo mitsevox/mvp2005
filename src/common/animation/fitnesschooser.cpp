@@ -17,7 +17,7 @@
 extern "C" {
 }
 
-// In progress: the object's data is not split yet, so these wait for that split.
+// In progress: these belong here.
 extern float lbl_8061E684;      // 0.4f: heights count less than ground distance
 extern float lbl_8061E688;      // 10.0f: inches added to a tag's reach
 extern float lbl_8061E68C;      // 25.0f: degrees a tag is turned to either side
