@@ -11164,6 +11164,12 @@ static void ChangePitchSpeed(cDatabaseTableManager* manager, int typeField, int 
     manager->WriteExtendedIntByKey(speedField, player, speed);
 }
 
+// The value a share of the way through a column's range.
+static inline float GetValueInRange(float share, const float& lowest, const float& highest)
+{
+    return lowest + (highest - lowest) * share;
+}
+
 // What a rating of 0 to 100 becomes in a year, in the numbers that its column holds. A column that goes over 100
 // only counts up to it.
 static inline float ProgressRating(const cProgressTable* table, cDatabaseTableManager* manager, int field, float rating,
@@ -11172,8 +11178,7 @@ static inline float ProgressRating(const cProgressTable* table, cDatabaseTableMa
     float changed = table->Change(rating, age, stars, shift, sizeShift);
     float highest = MIN((float)manager->GetAuxiliaryFieldMaximum(field), 100.0f);
     float lowest = manager->GetAuxiliaryFieldMinimum(field);
-    float share = changed * 0.01f;
-    changed = lowest + (highest - lowest) * share;
+    changed = GetValueInRange(changed * 0.01f, lowest, highest);
     changed = CLAMP(changed, lowest, highest);
     return changed;
 }
@@ -11185,8 +11190,7 @@ static inline float ProgressSideRating(const cProgressTable* table, cDatabaseTab
     float changed = table->Change(rating, age, stars, shift, sizeShift);
     float highest = MIN((float)manager->GetAuxiliarySecondaryFieldMaximum(field), 100.0f);
     float lowest = manager->GetAuxiliarySecondaryFieldMinimum(field);
-    float share = changed * 0.01f;
-    changed = lowest + (highest - lowest) * share;
+    changed = GetValueInRange(changed * 0.01f, lowest, highest);
     changed = CLAMP(changed, lowest, highest);
     return changed;
 }
@@ -11198,8 +11202,7 @@ static inline float ProgressPitchingRating(const cProgressTable* table, cDatabas
     float changed = table->Change(rating, age, stars, shift, sizeShift);
     float highest = MIN((float)manager->GetExtendedFieldMaximum(field), 100.0f);
     float lowest = manager->GetExtendedFieldMinimum(field);
-    float share = changed * 0.01f;
-    changed = lowest + (highest - lowest) * share;
+    changed = GetValueInRange(changed * 0.01f, lowest, highest);
     changed = CLAMP(changed, lowest, highest);
     return changed;
 }
@@ -15326,10 +15329,16 @@ float cStandings::GetGamesBehind(int division, unsigned int team)
     return 0.0f;
 }
 
-// Works out a division: its order, whether the first club has won it, and which of the others are out. Clubs that are
-// level after more games than the season has are told apart by their last games. The clubs' chances are measured
-// against the first club as it was before that. When the next game can end the race and the second club is level, it is
-// marked as able to clinch too, but the loop at the end marks it as facing elimination.
+enum {
+    kMostGamesBehind = 163, // more than any club can be behind
+    kMaxRaceClubs = 24
+};
+
+// Works out a division: its order, whether the first club has won it, and which of the others are out. The test of the
+// last games is never reached: once the first two have both played more games than the season has, GetChase says that
+// the first one can't be caught. IsBehind has told them apart by then, in SortDivision. When the next game can end the
+// race and the second club is level, it is marked as able to clinch too, but the loop at the end marks it as facing
+// elimination.
 void cStandings::UpdateDivision(cPickList<int>* teams, int division)
 {
     cDivisionStandings* standings = GetDivision(division);
@@ -15390,14 +15399,14 @@ void cStandings::UpdateDivision(cPickList<int>* teams, int division)
 // Works out the wild card race of a league: all clubs but the first of each division, best first, of which the race
 // lists four. A club that can't be caught has won the wild card, unless it can still win its division. Then it is
 // only known that it and the first club of that division are both in. While any club after the first one can still
-// catch up, no club of the league counts as out.
+// catch up, no club of the league counts as out. The records of the race have no runs.
 void cStandings::UpdateWildCardRace(int league)
 {
     cWildCardStanding standing;
-    cWildCardStanding values[24];
+    cWildCardStanding values[kMaxRaceClubs];
     unsigned int i = 0, j;
-    cPickListBase<cWildCardStanding> clubs(values, 24);
-    float best = 163.0f;
+    cPickListBase<cWildCardStanding> clubs(values, kMaxRaceClubs);
+    float best = kMostGamesBehind;
     for (i = 0; i < NUM_LEAGUE_DIVISIONS; ++i) {
         int division = league * NUM_LEAGUE_DIVISIONS + i;
         unsigned int count = GetDivision(division)->GetCount();
@@ -15496,10 +15505,10 @@ void cStandings::UpdateWildCardRace(int league)
 }
 
 // Lists the clubs of a division with their records so far, in the order of the list of teams. The best one is no games
-// behind. 163 is more than any club can be behind.
+// behind.
 void cStandings::FillDivision(cDivisionStandings* standings, cPickList<int>* teams, int division)
 {
-    float least = 163.0f;
+    float least = kMostGamesBehind;
     standings->Clear();
     unsigned int count = teams->GetCount();
     for (unsigned int i = 0; i < count; ++i) {
@@ -15741,7 +15750,9 @@ inline int cStandings::LosesTiebreak(const cDivisionStanding& first, const cDivi
 
 // Works out a division of the Eastern League, from which the first two clubs go to the playoffs. When the two are level
 // at the end of the season, LosesTiebreak decides which one is first. The third club is the one that both have to stay
-// ahead of. It and those after it are out once they can't catch the first club, though two go through.
+// ahead of. It and those after it are out once they can't catch the first club, though two go through. The first club
+// only counts as the winner of the division when the second can't catch it, so after a tie it stays open which of the
+// two is which.
 void cStandings::UpdateEasternDivision(int division)
 {
     cDivisionStandings* standings = GetDivision(division);
@@ -15871,8 +15882,11 @@ void cSplitSeasonStandings::UpdateSecondHalf(cPickList<int>* teams, int division
     }
 }
 
-// Works out one half of the season of a division, much like UpdateDivision. Two clubs that are level when both have
-// played all games of the half go to SettleHalf.
+// Works out one half of the season of a division: its order, whether the first club has won it, and which of the others
+// are out. Unlike in UpdateDivision, no club is marked as able to clinch with the next game. When the club that is left
+// out of the second half stands above the first of the others, the loop also comes to that first one, and it faces
+// elimination as well when it is level with the second and the two have at most one game left in all. Two clubs that are
+// level when both have played all games of the half go to SettleHalf.
 void cSplitSeasonStandings::UpdateHalf(cPickList<int>* teams, int division, int half, cDivisionStandings* standings)
 {
     cDivisionStanding standing;
@@ -16027,7 +16041,7 @@ void cSplitSeasonStandings::FillWildCard(cPickList<int>* teams, int division, cD
 // season has counted, and the runs are added up from the games on the schedule.
 void cSplitSeasonStandings::FillHalf(cDivisionStandings* standings, cPickList<int>* teams, int division, int half)
 {
-    float least = 163.0f;
+    float least = kMostGamesBehind;
     int firstGame = -1;
     int lastGame = -1;
     GetDivisionHalf(division, half, &firstGame, &lastGame);
@@ -16035,7 +16049,7 @@ void cSplitSeasonStandings::FillHalf(cDivisionStandings* standings, cPickList<in
     int games = GetDivisionGames(division) / 2;
     unsigned int count = teams->GetCount();
     for (unsigned int i = 0; i < count; ++i) {
-        int team = (*teams)[i];
+        unsigned int team = (*teams)[i];
         int played = 0;
         int runs = 0;
         int runsAllowed = 0;
@@ -16195,7 +16209,7 @@ void cTripleAStandings::Update()
     UpdateWildCardRace(LEAGUE_INTERNATIONAL);
 }
 
-// The same for Double-A.
+// The same for Double-A. It has no wild card race.
 void cDoubleAStandings::Update()
 {
     cTeamList<40> teams;
@@ -16220,7 +16234,7 @@ void cDoubleAStandings::Update()
     UpdateDivision(&teams, DIVISION_TEXAS_LAST);
 }
 
-// The same for Single-A.
+// The same for Single-A, which has no such race either. UpdateDivision works out the wild cards of its divisions.
 void cSingleAStandings::Update()
 {
     cTeamList<40> teams;

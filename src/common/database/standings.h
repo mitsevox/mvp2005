@@ -24,11 +24,11 @@ struct cWildCardStanding {
     }
 
     unsigned int mTeam;  // 0x00
-    int mGames;          // 0x04 that it plays in the season
+    int mGames;          // 0x04 that it plays in the season, or in one half of it
     int mWins;           // 0x08
     int mLosses;         // 0x0C
     float mGamesBehind;  // 0x10
-    int mRuns;           // 0x14
+    int mRuns;           // 0x14 the last two are not set in a wild card race of a league
     int mRunsAllowed;    // 0x18
 };
 
@@ -47,7 +47,9 @@ enum ePlayoffPlace {
     PLAYOFFS_DIVISION_WINNER,    // of the season or of a half of it
     PLAYOFFS_WILD_CARD,          // of its league
     PLAYOFFS_DIVISION_WILD_CARD, // of its division
-    PLAYOFFS_PLACE_OPEN          // it is in, but not known as what; the second of an Eastern League division stays so
+    // It is in, but not known as what. In the Eastern League the second club of a division stays so, and after a tie
+    // the first one too.
+    PLAYOFFS_PLACE_OPEN
 };
 
 // Whether a club can still be caught by another, for GetChase.
