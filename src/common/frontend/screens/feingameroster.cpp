@@ -693,8 +693,8 @@ void cFEIngameRoster::OnMessageRead(int choice, cFEMenuScreen* owner) {}
 // Takes the players out of the bar with the details.
 void cFEIngameRoster::CloseInfoBar() {
     mInfoBar->ShowGamePlayers(GetSceneAt(0)->mBackend, cFEPlayerInfoBar::NO_SIDE, 0,
-                              cFEPlayerInfoBar::NO_SIDE, 0, 1, 1, OnInfoBarClosed, 0, 1, 0, 1, 0,
-                              0);
+                              cFEPlayerInfoBar::NO_SIDE, 0, true, 1, OnInfoBarClosed, 0, true,
+                              false, true, false, false);
     OnInfoBarClosed();
 }
 
@@ -774,7 +774,8 @@ bool cFEIngameRoster::OnButton3(int pad) {
             int playerID = mLineupPlayers[mLineup->GetRow()];
             if (playerID) {
                 mInfoBar->ShowGamePlayers(backend, mSide, playerID, cFEPlayerInfoBar::NO_SIDE, 0,
-                                          1, 1, OnInfoBarClosed, 0, 1, 0, 1, 0, 0);
+                                          true, 1, OnInfoBarClosed, 0, true, false, true, false,
+                                          false);
                 isOpen = true;
                 mBench->SetHighlighted(false);
                 mLineup->SetHighlighted(true);
@@ -786,7 +787,8 @@ bool cFEIngameRoster::OnButton3(int pad) {
             int playerID = mBenchPlayers[mBench->GetRow()];
             if (playerID) {
                 mInfoBar->ShowGamePlayers(backend, cFEPlayerInfoBar::NO_SIDE, 0, mSide, playerID,
-                                          1, 1, OnInfoBarClosed, 0, 1, 0, 1, 0, 0);
+                                          true, 1, OnInfoBarClosed, 0, true, false, true, false,
+                                          false);
                 isOpen = true;
                 mLineup->SetHighlighted(false);
                 mBench->SetHighlighted(true);
@@ -888,8 +890,8 @@ void cFEIngameRoster::Unk240() {
             mInfoBar->GetPlayer1()) {
             if (mLineupPlayers[mLineup->GetRow()] != mInfoBar->GetPlayer1())
                 mInfoBar->ShowGamePlayers(backend, mSide, mLineupPlayers[mLineup->GetRow()],
-                                          cFEPlayerInfoBar::NO_SIDE, 0, 1, 1, OnInfoBarClosed, 0,
-                                          1, 0, 1, 0, 0);
+                                          cFEPlayerInfoBar::NO_SIDE, 0, true, 1, OnInfoBarClosed, 0,
+                                          true, false, true, false, false);
             if (!mLineupPlayers[mLineup->GetRow()])
                 mLineup->SetEnabled(true);
         }
@@ -902,8 +904,8 @@ void cFEIngameRoster::Unk240() {
             mInfoBar->GetPlayer2()) {
             if (mBenchPlayers[mBench->GetRow()] != mInfoBar->GetPlayer2())
                 mInfoBar->ShowGamePlayers(backend, cFEPlayerInfoBar::NO_SIDE, 0, mSide,
-                                          mBenchPlayers[mBench->GetRow()], 1, 1, OnInfoBarClosed,
-                                          0, 1, 0, 1, 0, 0);
+                                          mBenchPlayers[mBench->GetRow()], true, 1, OnInfoBarClosed,
+                                          0, true, false, true, false, false);
             if (!mBenchPlayers[mBench->GetRow()])
                 mBench->SetEnabled(true);
         }

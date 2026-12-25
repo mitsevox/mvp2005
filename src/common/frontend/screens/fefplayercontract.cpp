@@ -105,7 +105,7 @@ void cFEFPlayerContract::OnEnter() {
     mTermList->SetRange("%.0f Y", 1.0f, 7.0f, 1.0f);
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->FindScreen("PLAYERINFOBAR");
     bool isRookie = mIsRookie;
-    mPlayerInfoBar->ShowPlayers(0, mPlayer, 0, 1, 0, isRookie, 0, 0, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, mPlayer, false, 1, 0, isRookie, false, false, true, false);
     mPlayerInfoBar->SelectSide(1, false);
     FillStatusList();
     ShowDemands();

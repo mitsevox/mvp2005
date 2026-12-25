@@ -63,7 +63,7 @@ void cFEFPromoteDemote::OnEnter() {
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mNavBar->Attach(this);
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 1, 1, !mIsFranchise);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, true, true, !mIsFranchise);
     cFEGroup* teams = Get("TEAMS", true)->AsGroup();
     cFEGroup* art = Get("ART2", true)->AsGroup();
     mLeftLogos = teams->Get("LEFTLOGO", true)->AsShapeList();

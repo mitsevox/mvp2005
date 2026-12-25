@@ -96,7 +96,7 @@ bool cFEFOffSeasonMenu::OnDownReleased(int pad) {
 
 // Runs the command of the selected row.
 bool cFEFOffSeasonMenu::OnAccept(int pad) {
-    cFESettings::Get()->mData.mUnk638 = 0;
+    cFESettings::Get()->mData.mIsRetirement = 0;
     SetUnk130(0);
     OnNavBar(mCell->GetRow(), 0);
     return true;

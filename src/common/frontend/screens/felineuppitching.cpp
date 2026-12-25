@@ -82,7 +82,7 @@ void cFELineupPitching::OnEnter() {
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 1, 1, !mIsFranchise);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, true, true, !mIsFranchise);
     mPlayerInfoBar->SetPage(0, 3202);
     mPlayerInfoBar->SetPage(1, 3202);
     Get("DEFENSETITLE", true)->SetVisible(false);

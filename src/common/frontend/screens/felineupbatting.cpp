@@ -71,7 +71,7 @@ void cFELineupBatting::OnEnter() {
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
     bool isFixed = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_LINEUP_CHANGE);
     mCanChangeLineup = !isFixed;
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 1, 1, !mIsFranchise);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, true, true, !mIsFranchise);
     mPlayerInfoBar->SetPage(0, 9281);
     mPlayerInfoBar->SetPage(1, 9281);
     Get("LINEUPGROUP", true)->SetVisible(true);

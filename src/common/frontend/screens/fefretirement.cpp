@@ -16,7 +16,7 @@ void cFEFRetirement::Init() {
 // Forgets where the screen was opened from.
 void cFEFRetirement::OnExit() {
     cFEMenuScreen::OnExit();
-    cFESettings::Get()->mData.mUnk638 = 0;
+    cFESettings::Get()->mData.mIsRetirement = 0;
 }
 
 // Moves up in the list of players.

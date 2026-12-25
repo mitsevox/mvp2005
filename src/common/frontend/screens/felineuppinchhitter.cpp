@@ -49,7 +49,7 @@ void cFELineupPinchHitter::OnEnter() {
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
-    mPlayerInfoBar->ShowPlayers(0, 0, 0, 1, 0, 0, 1, 1, 1, 0);
+    mPlayerInfoBar->ShowPlayers(0, 0, false, 1, 0, 0, true, true, true, false);
     mPlayerInfoBar->SetPage(0, 9281);
     mPlayerInfoBar->SetPage(1, 9281);
     mPlayerToReplace = cFESettings::Get()->mData.mUnk620;

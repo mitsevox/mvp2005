@@ -96,8 +96,6 @@ declared	cFELeaders::Unk240	src/common/frontend/screens/feleaders.h
 declared	cFEManager::GetUnkC0	src/common/frontend/femanager.h
 declared	cFEManager::SetUnkC0	src/common/frontend/femanager.h
 declared	cFEPitchDisplay::Unk10	src/common/frontend/ingame/fepitchdisplay.h
-declared	cFEPlayerInfoBar::Unk2D0	src/common/frontend/feplayerinfobar.h
-declared	cFEPlayerInfoBar::Unk2D8	src/common/frontend/feplayerinfobar.h
 declared	cFEPlayerStats::Unk240	src/common/frontend/screens/feplayerstats.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk4C4	src/common/frontend/fesettings.h
@@ -347,6 +345,10 @@ symbol	Unk238__15cFEIngameRoster	0x8010E4BC
 symbol	Unk248__17cFEIngameSettingsP10cFEElement	0x80114368
 symbol	Unk248__17cFEIGMiniSettingsP10cFEElement	0x80117838
 symbol	Unk258__17cFELineScorePopupP10cFEElementiii	0x80124F1C
+symbol	Unk238__16cFEPlayerInfoBar	0x8012CDC0
+symbol	Unk240__16cFEPlayerInfoBar	0x8012CEF4
+symbol	Unk248__16cFEPlayerInfoBarP10cFEElement	0x8012DEEC
+symbol	Unk258__16cFEPlayerInfoBarP10cFEElementiii	0x8012E078
 symbol	Unk238__15cFEStaffInfoBar	0x80130EFC
 symbol	Unk240__15cFEStaffInfoBar	0x80130F00
 symbol	Unk248__15cFEStaffInfoBarP10cFEElement	0x80131198

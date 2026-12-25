@@ -177,11 +177,11 @@ void cFEQuickMenu::ShowSelectedPlayer() {
         mInfoBar->SetController(cFEPlayerInfoBar::PAD_OWNER);
         cBackend* backend = GetSceneAt(0)->mBackend;
         if (gBattingHudLeftHanded)
-            mInfoBar->ShowGamePlayers(backend, cFEPlayerInfoBar::NO_SIDE, 0, side, player, 0, 1, 0,
-                                      0, 1, 0, 0, 0, 1);
+            mInfoBar->ShowGamePlayers(backend, cFEPlayerInfoBar::NO_SIDE, 0, side, player, false, 1,
+                                      0, 0, true, false, false, false, true);
         else
-            mInfoBar->ShowGamePlayers(backend, side, player, cFEPlayerInfoBar::NO_SIDE, 0, 0, 1, 0,
-                                      0, 1, 0, 0, 0, 1);
+            mInfoBar->ShowGamePlayers(backend, side, player, cFEPlayerInfoBar::NO_SIDE, 0, false, 1,
+                                      0, 0, true, false, false, false, true);
     }
 }
 
