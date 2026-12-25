@@ -1,6 +1,8 @@
 // Both SN maps place the packet-player API in spktplay.o.
 #include "snd/cmn/sndcmn.h"
 
+SNDPACKETSTATE sndpps;
+
 // Returns the index of the source backed by the highest-numbered voice.
 int SNDPKTPLAYI_gethighchannel(int voice, int channels) {
     int highestVoice = -1;

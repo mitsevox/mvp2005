@@ -1445,6 +1445,13 @@ private:
 
 extern cAssetManager* lbl_8061E978;
 
+// The screen where a player is created calls these two when it opens and closes. They do nothing.
+void LoadCreatePlayerBuffer();
+void ReleaseCreatePlayerBuffer();
+
+// Whether the uniform is one of the game's and its class has mask 0x08 clear.
+bool ProfileLacksClassFlag08(int sourceKey, int variantKey);
+
 // A list of up to 25 entries, which nothing fills or reads in this build.
 enum { kUnk8061EA00Count = 25 };
 extern int lbl_8061EA00[kUnk8061EA00Count];

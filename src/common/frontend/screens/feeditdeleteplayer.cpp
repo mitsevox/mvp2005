@@ -45,7 +45,7 @@ void cFEEditDeletePlayer::OnEnter() {
         if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
             mGrid->SetSelection(0, 1);
         } else {
-            SelectPlayer(cFESettings::Get()->mData.mUnk4F4);
+            SelectPlayer(cFESettings::Get()->mData.mEditedPlayer);
             mGrid->SetSelection(0, 1);
         }
     }
@@ -94,7 +94,7 @@ void cFEEditDeletePlayer::OnNavBar(int command, int pad) {
     }
     case PLAYER_GRID_EDIT: {
         cFEScreenData& data = cFESettings::Get()->mData;
-        data.mUnk4F4 = GetSelectedPlayer();
+        data.mEditedPlayer = GetSelectedPlayer();
         StartEdit();
         break;
     }
