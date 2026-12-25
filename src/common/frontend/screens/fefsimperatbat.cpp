@@ -2025,7 +2025,7 @@ void cFEFsimperatbat::PinchHitForPitcher() {
         int pitcher = mTeams[mBattingSide]->mLineup.mPositions[POSITION_PITCHER];
         int position = mTeams[mBattingSide]->GetPrimaryPosition(pitcher);
         if (batter == pitcher && (position == POSITION_PITCHER || position == POSITION_RELIEVER)) {
-            fn_80572710(cSeason::Get()->mData.mSimulator);
+            cSeason::Get()->mData.mSimulator->ConsiderPinchHitter();
             if (batter != mTeams[mBattingSide]->GetCurrentBatterIndex()) {
                 cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
                 FormatPlayerName(hitterName, mTeams[mBattingSide]->GetCurrentBatterID(), 0);
@@ -2491,12 +2491,12 @@ void cFEFsimperatbat::OnUnavailableAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         if (isPitcher == true) {
             if (screen->mGame->mGame.mState->mState.GetBattingSide() == screen->mUserSide)
-                fn_80572710(cSeason::Get()->mData.mSimulator);
+                cSeason::Get()->mData.mSimulator->ConsiderPinchHitter();
             else
-                fn_80572CB0(cSeason::Get()->mData.mSimulator);
+                cSeason::Get()->mData.mSimulator->ChangePitcher();
         } else {
             int position = team->FindPositionByRosterIndex(index);
-            fn_80571F4C(cSeason::Get()->mData.mSimulator, screen->mUserSide, position);
+            cSeason::Get()->mData.mSimulator->ReplacePlayer(screen->mUserSide, position);
         }
         cFESettings::Get()->mData.mPlayerToReplace = 0;
         screen->PlayAtBat(0, kOffenseSwingAway, kDefenseNormal);
