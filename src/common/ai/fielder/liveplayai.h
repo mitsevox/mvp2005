@@ -24,6 +24,18 @@ struct cFielderAIUnkC4 {
     cFielderAIUnkC4(cTPScene* scene);
     void Reset(cTPScene* scene);
     void ClearReleasedBaseControl();
+    void SetUnk8(float value) { mUnk8 = value; }
+    void SetUnk10(float value) { mUnk10 = value; }
+    void SetUnk14(float value) { mUnk14 = value; }
+    // Starts the throw meter of a fielder.
+    void Start(cPlayer* fielder, int kind)
+    {
+        mControlledFielder = fielder;
+        mUnk4 = kind;
+        SetUnk8(0.0f);
+        SetUnk18(fielder, 0.0f);
+    }
+    void SetUnk18(cPlayer*, float value) { mUnk18 = value; }
 
     cTPScene* mScene;            // 0x00 the scene that owns the defensive controller
     int mUnk4;                   // 0x04 word cleared on reset
@@ -334,7 +346,17 @@ public:
     float PredictPickoffTime(int base);
     float GetThrowTime(cBallActor* ball, cPlayer* player, const COORD3& from, const COORD3& to,
                        float* throwSpeed);
+    float RateThrow(cPlayer* fielder, COORD3 target, int animation);
+    int PredictCatch(cPlayer* thrower, cPlayer* fielder, int base, int play, int sides, int spot,
+                     int miss, COORD3 point, COORD3 facing, float* time, COORD3* glove, int quick,
+                     int unused);
     int ChooseThrowAnimation(cPlayer* player, COORD3 target, int base, int hurry, int kind);
+    int ChooseCatchPlay(cPlayer* catcher, int base, cPlayer* runner, int animation,
+                        float runnerTime, float ballTime);
+    COORD3 GetThrowTarget(cPlayer* fielder, cPlayer* receiver, int base, int play, int* sides,
+                          int kind);
+    int PlanThrow(cPlayer* fielder, cPlayer* receiver, int base, int* animation, float* time,
+                  int* sides, COORD3* catchPoint, COORD3* target, COORD3* facing, int kind);
     cPlayer* FindNearestOtherFielder(const COORD3& point, cPlayer** excluded, int count);
     void TrimOutfieldBackups();
     int ChooseFirstCatchSlot();
@@ -399,7 +421,7 @@ protected:
     int Unk801F4EF4(int base, int slot);
     void UpdatePlayTimeLimit();
     void ClearSelectedTasks(int clearCoverage, int);
-    bool SwitchFielder(int slot, int manual);
+    bool SwitchFielder(int slot, int assisted);
     bool UpdateFielderSwitch();
     int FindNearestFielder(int exceptSlot, int infielders, int check);
     void PredictBattedBall();
@@ -428,7 +450,7 @@ protected:
     void Unk801F1CA0();
     void Unk801F7EA4();
     void NotifyRunnerWatches(int reason);
-    bool IsHardHitBall(int unused, COORD3 velocity);
+    bool IsHardHitBall(cPlayer* unused, COORD3 velocity);
     float GetBallDistanceFromHome();
     bool IsAnyFielderInCode20To27();
     void QueueTask1();
@@ -453,6 +475,7 @@ protected:
     void QueueHurtTask(int kind);
     void QueueTask38(float time);
     void QueueTask41();
+    void QueueTask42(int later);
     void QueueTask43(int start);
     void ResetFirstTaskOptions();
     void AssignSelectedFielderToBase(int base);
@@ -463,7 +486,7 @@ protected:
     void QueueAlternateBaseTask(int base, int taskMode, int taskOption);
     void AssignSelectedFielderToSecondaryBase(int base);
     void AssignSelectedFielderToFirstBase(int value);
-    void EvaluateAdditionalFielderTask(int value);
+    void QueueTask19(int base);
     void QueueOutfieldBackup(int taskMode, int taskOption);
     void QueueLeftFieldBackup(int taskMode, int taskOption);
     void QueueRightFieldBackup(int taskMode, int taskOption);
@@ -548,6 +571,7 @@ protected:
     bool CanTakeBase(int base, int slot);
     void QueueTask35(const COORD3* point, int base, int first, int second);
     void QueueTask36(const COORD3* point, int base, int first, int second);
+    void QueueTask30();
     void QueueTask33(cPlayer* runner);
     void UpdateTask16(int slot, FielderTaskRecord* record);
     void UpdateTask17(int slot, FielderTaskRecord* record);
@@ -560,12 +584,25 @@ protected:
     void UpdateTask41(int slot, FielderTaskRecord* record);
     void FindOutfielderJob(int slot, FielderTaskRecord* record);
     void FindCatcherJob(int slot, FielderTaskRecord* record);
-    void Unk802186FC(COORD3 target, int base, int hurry, int option);
+    void StartThrowMeter(cPlayer* fielder, int animation, COORD3 target);
+    void QueueThrow(int receiver, int base, int hurry, int kind);
+    void QueueThrowToPoint(COORD3 target, int base, int hurry, int kind);
+    void QueueThrowCatch(int play, int base, int sides, float time, int spot, int miss,
+                         COORD3 point, COORD3 glove, COORD3 facing, int kind);
+    void CoverSecondFromMiddle();
+    void TradeBaseCover(int slot);
+    void QueueReturnToPitcher();
+    void ThrowOnSteal(int base);
+    void QueueTask8(cPlayer* target);
     void Unk80229EF8(int slot, int base, int otherSlot, int option);
     void UpdateTask42(int slot, FielderTaskRecord* record);
     void UpdateTask43(int slot, FielderTaskRecord* record);
     void UpdateTask46(int slot, FielderTaskRecord* record);
     void UpdateTask47(int slot, FielderTaskRecord* record);
+    void UpdateTask49(int slot, FielderTaskRecord* record);
+    void QueueTask49(COORD3* point, int option, int mode);
+    bool StartUserCatch(int slot, float time, COORD3* point);
+    float GetCatchAssistTime(cPlayer* fielder);
     void UpdateSelectedCatchTime(int slot);
     void UpdateFielderOnBall();
 
@@ -576,7 +613,7 @@ protected:
     int mUnkBC;                   // 0x0BC flag with an unknown purpose
     int mUnkC0;                   // 0x0C0 state code that gates the selected fielder
     cFielderAIUnkC4 mBaseControls; // 0x0C4 defending-side control history
-    float mAssistTime;            // 0x0E8 seconds the user has before the game moves their fielder
+    float mAssistTime;            // 0x0E8 seconds the game still runs the user's fielder for them
     float mUnkEC;                 // 0x0EC cleared on reset
     float mWindDownTime;          // 0x0F0 random seconds set as the play winds down, else -1
     float mPlayTimeLeft;          // 0x0F4 seconds before the play is called over

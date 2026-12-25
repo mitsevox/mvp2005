@@ -6,6 +6,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"
+#include "common/animation/catchgoal.h"
 #include "common/animation/chooser.h"
 
 // Finds somebody to cover the base of a fielder who goes for the batted ball, when it is some
@@ -240,7 +241,7 @@ void FielderTask::Reset()
     mUnkB0 = 0;
     mTargetPlayer = 0;
     mUnk88 = 0.0f;
-    mUnkC8 = 17;
+    mUnkC8 = THROW_ZONE_CENTER;
     mRemainingTime = 0.0f;
     mUnk8C = 0.0f;
     mUnkCC = -1;

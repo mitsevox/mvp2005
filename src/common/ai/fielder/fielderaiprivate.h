@@ -306,6 +306,12 @@ private:
     float mFieldingDistance;      // 0x7B8 negative when the cached distance is unavailable
 };
 
+// Whether a point is to the left of a line from home plate, looking out from there.
+static inline bool IsLeftOf(COORD3 line, COORD3 point)
+{
+    return line.x * point.z - line.z * point.x < 0.0f;
+}
+
 inline void cFielderAI::ForgetRecentFielders()
 {
     mPrivate->mRecentFielders.Reset();
