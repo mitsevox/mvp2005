@@ -41,6 +41,8 @@ enum eGameCalendarCommand {
     GAME_CALENDAR_SHOW_PROMOTIONS
 };
 
+int cFEGameCalendarCell::sShowsPromotions = 0;
+
 // Hides the sign of a promotion before the square shows its day again.
 void cFEGameCalendarCell::Refresh() {
     mPromotion->SetVisible(false);

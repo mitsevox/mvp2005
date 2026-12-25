@@ -5,9 +5,12 @@
 // How often the rosters are written to a file while the seasons are played.
 enum eDumpSpan { DUMPSPAN_NONE, DUMPSPAN_DAY, DUMPSPAN_MONTH, DUMPSPAN_YEAR, NUM_DUMPSPANS };
 
-extern const char* sDumpSpanNames[NUM_DUMPSPANS];
+static const char* sDumpSpanNames[NUM_DUMPSPANS] = {"None", "Day", "Month", "Year"};
 
-extern int gDumpSpan; // the eDumpSpan that was chosen; nothing reads it
+int gDumpSpan = DUMPSPAN_NONE; // the eDumpSpan that was chosen; nothing reads it
+
+// How many years "Sim Year" plays.
+int gSimYearCount = 1;
 
 // Opens the page at its first line.
 void cSimLogSubMenu::Enter() {
