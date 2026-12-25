@@ -14,10 +14,11 @@ Two things in the objects of SN's compiler hide data that is the same as the ori
 
 objdiff gives a section 100% when each named symbol of the original's has an identical partner in ours,
 wherever that stands and whatever else ours holds. So a section is left as the compiler made it unless it
-can be the original's: not longer, with only zeros after the original's last symbol, and with every symbol
-that symbols.txt names at the same offset. In a section that passes, a byte that differs, a constant that
-is missing and a pointer to another place still keep the score below 100%. The one thing this can not
-tell from a gap is a last constant of zero that symbols.txt does not name and that ours lacks.
+can be the original's: not longer, with every symbol that symbols.txt names at the same offset, and with
+main.dol's bytes wherever symbols.txt names nothing, for objdiff does not look there. In a section that
+passes, a byte that differs, a constant that is missing and a pointer to another place still keep the
+score below 100%. The one thing this can not tell from a gap is a last constant of zero that symbols.txt
+does not name and that ours lacks.
 
 usage: comparable_data.py --unit <unit> <object>   (tools/project.py runs it last for every ProDG object)
 """
@@ -26,6 +27,7 @@ import os
 import re
 import struct
 
+import leftover_data
 from strip_unused import ROOT, SHT_NOBITS, SHT_RELA, STB_LOCAL, STT_OBJECT, VER, Elf, unit_ranges
 
 SHF_ALLOC, SHF_EXECINSTR = 0x2, 0x4
@@ -33,10 +35,20 @@ END = "data_end"
 
 
 def originals(unit):
-    """{section: (size, named, offsets)} of the unit's data ranges in the game: the range's size, the end of
-    the last symbol symbols.txt has there, and where each of those symbols stands, from the range's start."""
-    ranges = {s: spans[0] for s, spans in (unit_ranges(unit) or {}).items() if s != ".text" and len(spans) == 1}
-    found = {section: (end - start, 0, {}) for section, (start, end) in ranges.items()}
+    """{section: (size, named, offsets, unnamed)} of the unit's data ranges in the game: the range's size, the
+    end of the last symbol symbols.txt has there, where each of those symbols stands, from the range's start,
+    and the bytes that no symbol covers, {offset: byte}."""
+    ranges = {
+        s: spans[0]
+        for s, spans in (unit_ranges(unit) or {}).items()
+        if s not in (".text", ".bss", ".sbss") and len(spans) == 1
+    }
+    if not ranges:
+        return {}
+    dol = leftover_data.Dol(leftover_data.DOL)
+    found = {
+        section: (end - start, 0, {}, dict(enumerate(dol.read(start, end)))) for section, (start, end) in ranges.items()
+    }
     with open(os.path.join(ROOT, "config", VER, "symbols.txt")) as f:
         for line in f:
             m = re.match(r"^(\S+) = (\.\w+):0x(\w+);(?:.*\bsize:0x(\w+))?", line)
@@ -44,9 +56,12 @@ def originals(unit):
                 start, end = ranges[m[2]]
                 address = int(m[3], 16)
                 if start <= address < end:
-                    size, named, offsets = found[m[2]]
-                    offsets[m[1]] = address - start
-                    found[m[2]] = size, max(named, address + int(m[4] or "0", 16) - start), offsets
+                    size, named, offsets, unnamed = found[m[2]]
+                    offset, length = address - start, int(m[4] or "0", 16)
+                    offsets[m[1]] = offset
+                    for covered in range(offset, offset + length):
+                        unnamed.pop(covered, None)
+                    found[m[2]] = size, max(named, offset + length), offsets, unnamed
     return found
 
 
@@ -66,13 +81,13 @@ def clear_addends(elf, sections):
 
 
 def can_be_original(elf, section, original):
-    """Whether the section has room for everything in the original's, with nothing out of place."""
-    size, named, offsets = original
+    """Whether nothing that objdiff does not look at differs from the original's section."""
+    size, named, offsets, unnamed = original
     content = elf.contents[section]
     entries, names = elf.symbols()
     return not named or (
         len(content) <= size
-        and not any(content[named:])
+        and all(byte == (content[offset] if offset < len(content) else 0) for offset, byte in unnamed.items())
         and all(offsets.get(n, e[1]) == e[1] for e, n in zip(entries, names) if e[5] == section)
     )
 
@@ -102,7 +117,7 @@ def make_comparable(elf, originals):
     """Whether there was a section to change."""
     ends = {}
     for section in data_sections(elf):
-        original = originals.get(elf.names[section], (0, 0, {}))
+        original = originals.get(elf.names[section], (0, 0, {}, {}))
         if can_be_original(elf, section, original):
             ends[section] = min(original[1] or len(elf.contents[section]), len(elf.contents[section]))
     if ends:
