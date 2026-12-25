@@ -82,4 +82,15 @@ private:
     void FillPiPLayers();
 };
 
+// Lines of the debug menu: how long the graphics chip works, the flashes in the crowd and how bright they are,
+// the graph of the frame rate, and the umpires in a pitcher showdown.
+extern bool gShowGPUTimer;
+extern bool gDrawFlashes;
+extern float gFlashIntensity;
+extern bool gDrawFrameRateGraph;
+extern bool gDrawPRSUmpires;
+// How much of the ballpark is drawn: the seats, and the player's shadow on the mound.
+extern bool gDrawSeats;
+extern int gDrawMoundShadow;
+
 #endif

@@ -12,8 +12,10 @@
 #include <dolphin/os.h>
 #include <stdlib.h>
 
+bool gDrawRain = true;
 // The render method's first input. Only the first number is not 0.
-extern int lbl_8061FDD0[4][4];
+int gRainParameters[4][4] = {{3, 0, 0, 0}};
+cRain* gRain = 0;
 
 // A random number from 0 to 1.
 static inline float RandomFraction()
@@ -114,7 +116,7 @@ void cRain::Initialize(cStadium* stadium)
     mDrawArray.SetGeoPrim(&mGeoPrim);
     mDrawArray.Lock();
     mDrawArray.SetParamName("Parameters");
-    mDrawArray.SetVar("Parameters", lbl_8061FDD0, sizeof(lbl_8061FDD0[0]), 1);
+    mDrawArray.SetVar("Parameters", gRainParameters, sizeof(gRainParameters[0]), 1);
     mDrawArray.SetVar("Coordinates", mCoordinates, sizeof(COORD3), numVertices);
     mDrawArray.SetVar("Colours", mColours, sizeof(EAGL::Colour), numVertices);
     mState.SetPrimitiveType(EAGL::PT_LINELIST);

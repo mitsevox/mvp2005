@@ -2,11 +2,14 @@
 // render_all.cpp; the file name is ours.
 #include "common/render/beastscalability.h"
 
+cLevelOfDetail* gLevelOfDetail = 0;
+const char* gScalabilityTypeName = "cBeastScalability";
+
 // There is one for the whole game.
 cLevelOfDetail::cLevelOfDetail()
 {
     mScalability = 0;
-    lbl_8061FF64 = this;
+    gLevelOfDetail = this;
 }
 
 // The record belongs to the list of tuning records.
