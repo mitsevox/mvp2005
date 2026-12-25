@@ -18,6 +18,9 @@
 // The record of cAudioAIMixer that the game uses.
 static const unsigned int kAudioAINameHash = HashString("audioai", 0);
 
+// How the crowd tells the depth of a hit.
+static const int gCrowdDepths[4] = {CROWD_DEPTH_INFIELD, CROWD_DEPTH_SHALLOW, CROWD_DEPTH_SHALLOW, CROWD_DEPTH_DEEP};
+
 // Starts with the limits of the field that the tuning record gives.
 SceneSounds::SceneSounds(int mode)
 {

@@ -11,6 +11,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/animation/animationmarkers.h"
 #include "common/animation/chooser.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
 #include "common/input/controllers.h"

@@ -13,7 +13,643 @@ extern "C" int ReportDebugMessage(const char* format, ...);
 void LoadUnk802B912C(const char* path);
 void ReleaseUnk802B9180();
 
+// EA's names of the spoken lines, by their numbers. Nothing reads them.
+const char* gSpeechEventNames[] = {
+    "2_out_hit",
+    "3_outs_in_row",
+    "3rd_out_ends_bttm_of_inning",
+    "3rd_out_ends_top_of_inning",
+    "7th_inning_stretch",
+    "ARDgtRctMdBstEjct",
+    "ARDgtRctMdBstNEjct",
+    "ARDgtRctMdPnltyEjct",
+    "ARDgtRctMdPnltyNEjct",
+    "ARMngApprchUmp",
+    "ARMngArgsDscsnEjct",
+    "ARMngArgsDscsnNEjct",
+    "ARMngArgsDsgrmEjct",
+    "ARMngArgsDsgrmNEjct",
+    "ARMngArgsFghtEjct",
+    "ARMngArgsFghtNEjct",
+    "EA_promo",
+    "Walk_Pitch_was_Corner_strike",
+    "Walk_Pitch_was_High_low_strike",
+    "announcer_intro",
+    "announcer_intro_allstar_game",
+    "announcer_intro_playoff",
+    "approach_save_milestone",
+    "backhanded_catch",
+    "bad_swing_cc",
+    "balk",
+    "ball_LTT",
+    "ball_LTT_Pitcher",
+    "ball_LTT_batter",
+    "ball_bounces_off_player",
+    "ball_cc",
+    "ball_cc_batter",
+    "ball_cc_pitcher",
+    "ball_drifts_foul",
+    "ball_dropped_runner_safe",
+    "ball_hits_wall",
+    "ball_just_foul_of_pole",
+    "ball_just_hr_of_pole",
+    "ball_lands_fair",
+    "ball_lands_fair_barley",
+    "ball_lands_foul",
+    "ball_lands_foul_LTT",
+    "ball_lands_foul_barley",
+    "ball_level_1",
+    "ball_level_1_batter",
+    "ball_level_1_pitcher",
+    "ball_short_of_wall",
+    "ball_short_of_wall_cc",
+    "ball_tipped_off_glove",
+    "ball_tipped_off_glove_cc",
+    "ball_w_checked_swing",
+    "ball_wcheckswing_cc",
+    "bases_and_outs",
+    "batted_ball_hits_runner",
+    "batterCurrentSeasonStat",
+    "batterPreviousSeasonStat",
+    "batter_accolade",
+    "batter_current_2b",
+    "batter_current_3b",
+    "batter_current_avg_hr_rbi",
+    "batter_current_hits",
+    "batter_current_runs_scored",
+    "batter_current_stolen_bases",
+    "batter_footspeed",
+    "batter_footspeed_cc",
+    "batter_hits_and_at_bats",
+    "batter_hits_in_game",
+    "batter_intro",
+    "batter_intro_cc",
+    "batter_intro_gleadoff",
+    "batter_intro_w_hits_atbats",
+    "batter_intro_w_solo_stat",
+    "batter_previous_avg_hr_rbi",
+    "batting_order",
+    "bean",
+    "bean_almost_cc",
+    "bean_cc",
+    "blowout",
+    "bobble",
+    "bobble_for_error",
+    "broken_bat_cc",
+    "bunt",
+    "buntUnsuccessfulRnrNoAdvnc_cc",
+    "bunt_cc",
+    "bunt_for_hit_bunter_putout_cc",
+    "bunt_pre_cc",
+    "bunt_pre_pitcher_at_bat_cc",
+    "bunt_pstply",
+    "bunt_rnnr_out",
+    "bunt_unsuccessful_rnr_no_advnc",
+    "bunt_with_putout",
+    "bunt_withdrawn",
+    "bunting_ability",
+    "bunting_strikeout_cc",
+    "catch_barehanded",
+    "catch_bouncing_ball",
+    "catch_for_out",
+    "catch_for_out_at_wall",
+    "catch_for_out_cc",
+    "catch_for_out_cc_Batter",
+    "catch_for_out_cc_Fielder",
+    "catch_for_out_difficult",
+    "catch_for_out_difficult_cc",
+    "catch_for_out_easy",
+    "catch_for_out_foul",
+    "catch_for_out_foul_difficult",
+    "catch_for_out_nomove_cc",
+    "catch_for_out_not",
+    "catcher_blocks_pitch",
+    "charge_mound",
+    "closer_pitches_2nd_inning_cc",
+    "collision",
+    "collision_ball_in",
+    "collision_ball_out",
+    "collision_runner_out_cc",
+    "collision_runner_safe_cc",
+    "contact_hitter",
+    "count",
+    "count_postpitch_LTT",
+    "cyYoungAward",
+    "cycle_pre_cc",
+    "defensive_alignment",
+    "diving_catch",
+    "diving_catch_cc",
+    "diving_catch_not",
+    "diving_catch_not_cc",
+    "double",
+    "double_cc",
+    "double_cc_batter",
+    "double_cc_fielder",
+    "double_cc_pitcher",
+    "double_excited",
+    "double_groundrule",
+    "double_groundrule_cc",
+    "double_rbi",
+    "double_rbi_cc",
+    "double_steal_with_single_putout",
+    "double_werror_cc",
+    "doubleplay",
+    "doubleplay_cc",
+    "doubleplay_excited",
+    "doubleplay_pre_cc",
+    "doubleplay_stat",
+    "dropped_ball",
+    "ejection",
+    "error",
+    "error_cc",
+    "error_stat",
+    "error_throw_cc",
+    "excessive_pickoff_attempt",
+    "field_groundball",
+    "field_groundball_for_out_cc",
+    "fielder_positioning",
+    "fielder_ready_to_catch_hit_ball",
+    "fielders_choice",
+    "final_out",
+    "final_score",
+    "firmament_opacity_comment",
+    "first_pitch_of_game",
+    "first_pitch_of_game_ball",
+    "first_pitch_of_game_strike",
+    "first_run_of_game",
+    "fldrMovesToCtchHitBllDiff",
+    "fldrMovesToCtchHitBllEasy",
+    "foot_off_bag_catch",
+    "force_out",
+    "force_out_excited",
+    "foul_catchable",
+    "foul_cc",
+    "foul_multi_w2strikes_cc",
+    "foul_obvious",
+    "foul_obvious_LTT",
+    "foul_off_catcher",
+    "foul_off_foot",
+    "foul_pop",
+    "foul_tip",
+    "game_ending_homerun",
+    "game_win_series",
+    "grandslam",
+    "grandslam_cc",
+    "hit",
+    "hit_LTT",
+    "hit_and_run_cc",
+    "hit_and_run_no_hit_batter_cc",
+    "hit_and_run_not_cc",
+    "hit_and_run_pre_cc",
+    "hit_ball_gets_through_infield",
+    "hit_ball_passes_fielder",
+    "hit_behind_runner_cc",
+    "hit_broken_bat",
+    "hit_by_pitch_injury_cc",
+    "hit_by_pitch_stat",
+    "hit_catchable",
+    "hit_catchable_excited",
+    "hit_cc",
+    "hit_excited",
+    "hit_for_cycle_cc",
+    "hit_not_cc",
+    "hit_not_off_bad_pitch_cc",
+    "hit_off_bad_pitch_cc",
+    "hit_outcome_prediction",
+    "hit_outcome_prediction_excited",
+    "hit_potential_hr",
+    "hit_potential_hr_foul",
+    "hit_scores_walk_cc",
+    "hit_uncatchable",
+    "hit_uncatchable_LTT",
+    "hit_uncatchable_excited",
+    "hitless_inning",
+    "hits_and_runs",
+    "homerun_robbing_catch",
+    "hr",
+    "hr_back_to_back_cc",
+    "hr_cc",
+    "hr_in_game_stat_cc",
+    "hr_inside_park",
+    "hr_inside_park_cc",
+    "hr_inside_park_werror_cc",
+    "hr_obvious",
+    "hr_obvious_cc",
+    "hr_off_1st_pitch_cc",
+    "hr_off_pole",
+    "hr_off_pole_cc",
+    "incoming_player_comment_cc",
+    "infield_fly",
+    "infield_fly_out_cc",
+    "injury",
+    "jumping_catch",
+    "long_at_bat",
+    "many_balls_cc_catcher",
+    "many_balls_cc_pitcher",
+    "milestone",
+    "mnyPtchsOfSameType",
+    "mnyPtchsOfSameTypePstBall",
+    "mnyPtchsOfSameTypePstStrk",
+    "mound_visit",
+    "mound_visit_effectiveness",
+    "mow_pattern_comment",
+    "multi_runner_tagup",
+    "no_hitter",
+    "no_hitter_possible",
+    "no_hitter_possible_cc",
+    "on_deck",
+    "on_deck_cc",
+    "out_called_safe_cc",
+    "out_which_forces_extra_innings",
+    "outfielder_arm_power",
+    "outgoing_player_comment_cc",
+    "over_shoulder_catch",
+    "passed_ball_strike_3",
+    "penultimate_inning",
+    "penultimate_inning_cc",
+    "penultimate_out",
+    "penultimate_worldSeriesWin",
+    "perfect_game_cc",
+    "phase1_pitcher_comment",
+    "picked_off",
+    "picked_off_excited",
+    "pickoff_attempt",
+    "pickoff_attempt_catcher_cc",
+    "pickoff_attempt_cc",
+    "pitch_intro_LTT",
+    "pitch_intro_level_1",
+    "pitcherArmAngle",
+    "pitcherBBper9innings",
+    "pitcherBestPitch",
+    "pitcherERA",
+    "pitcherInningsandAverages",
+    "pitcherKinSeason",
+    "pitcherKper9Innings",
+    "pitcherNumberofGoodPitches",
+    "pitcherNumberofPitches",
+    "pitcherPitchList",
+    "pitcherRatedPitch",
+    "pitcherSize",
+    "pitcherStamina",
+    "pitcherWinsandLosses",
+    "pitcher_batting",
+    "pitcher_catches_comebacker",
+    "pitcher_reaches_7th_inning",
+    "pitcher_vrs_8th_hitter",
+    "pitcher_vrs_pitcher_cc",
+    "pitcher_warmup",
+    "pitchersYearsInLeague",
+    "pitchout",
+    "player_fails_fundamentals_cc",
+    "pregame_analysis",
+    "ptcom_no_stuff_cc",
+    "ptcom_stuff_cc",
+    "putout_difficult",
+    "putout_easy",
+    "putout_unsucessful",
+    "rbi_stat",
+    "reach_via_wildpitch",
+    "replay",
+    "rnnr_advncs_via_wild_pitch",
+    "rnnrs_advnc_scr_via_wild_pitch",
+    "rnnrs_advnc_via_wild_pitch",
+    "rolaidsReliefAward",
+    "round_base",
+    "run_moves_cc",
+    "rundown",
+    "rundown_out_cc",
+    "runner_advances_from_1b_to_3b",
+    "runner_advances_from_2b_to_hp",
+    "runner_retreats",
+    "runner_stops",
+    "runner_takes_extra_base_cc",
+    "runner_takes_extra_base_not_cc",
+    "running_catch",
+    "running_catch_cc",
+    "runs_allowed_stat",
+    "runscore",
+    "runscore_2nd_or_3rd_in_play",
+    "runscore_bb",
+    "runscore_go_ahead",
+    "runscore_ibb",
+    "runscore_post_play",
+    "runscore_tie",
+    "runscore_via_wild_pitch",
+    "sacfly",
+    "sacfly_cc",
+    "sacfly_not_cc",
+    "sacfly_not_wout_cc",
+    "sacfly_pre_cc",
+    "sacfly_runscore",
+    "safe_call",
+    "safe_call_excited",
+    "safe_call_more_than_one_runner",
+    "safe_called_out_cc",
+    "saving_pitcher",
+    "score_cc",
+    "score_team_catches_up_cc",
+    "score_team_increases_lead_cc",
+    "score_team_leads",
+    "score_team_trails",
+    "scoring_opportunity_cc",
+    "send_runner_cc",
+    "single_cc",
+    "single_excited",
+    "single_infield",
+    "single_infield_clsply_cc",
+    "single_infield_nothrow_cc",
+    "single_rbi",
+    "single_stat",
+    "single_via_checkswing_cc",
+    "single_via_checkswing_w_rnnr_cc",
+    "slide_to_kill_doubleplay",
+    "slide_to_kill_dp_bad_throw",
+    "slide_to_kill_dp_no_throw",
+    "slide_to_kill_dp_unsuccessful",
+    "sliding_catch",
+    "sngl",
+    "stadium_fly_in",
+    "starting_lineup_away_team",
+    "starting_lineup_home_team",
+    "starting_pitcher_intro",
+    "starting_pitcher_intro_awytm",
+    "steal_attempt",
+    "steal_attempt_2_runners",
+    "steal_pre_cc",
+    "stolen_base",
+    "stolen_base_bigleadoff_cc",
+    "stolen_base_cc",
+    "stolen_base_dblstl",
+    "stolen_base_stat_cc",
+    "stolen_base_stat_ptchr",
+    "stolen_base_stat_rnnr",
+    "stolen_base_unsuccessful_cc",
+    "stolen_base_wno_throw",
+    "strike_LTT",
+    "strike_LTT_batter",
+    "strike_LTT_pitcher",
+    "strike_cc",
+    "strike_cc_batter",
+    "strike_cc_pitcher",
+    "strike_failed_checkswing",
+    "strike_fouled_bunt_cc",
+    "strike_level_1",
+    "strike_level_1_batter",
+    "strike_level_1_pitcher",
+    "strike_misexecuted_swing_cc",
+    "strike_missed_bunt",
+    "strike_obvious_ball",
+    "strike_wcheckswing_cc",
+    "strikeout_3pitch_cc",
+    "strikeout_3pitch_level_1",
+    "strikeout_cc",
+    "strikeout_cc_pitcher",
+    "strikeout_foul_bunt",
+    "strikeout_foul_bunt_cc",
+    "strikeout_foul_tip",
+    "strikeout_from_ahead_cc",
+    "strikeout_from_behind_cc",
+    "strikeout_level_1",
+    "strikeout_level_1_batter",
+    "strikeout_level_1_pitcher",
+    "strikeout_on_obvious_ball_cc",
+    "strikeouts_in_game",
+    "strikeouts_in_game_batter_cc",
+    "strikeouts_in_season_pitcher_cc",
+    "strkeout_cc_batter",
+    "substitutionHndnsMtchup",
+    "substitutionHndnsMtchup_cc",
+    "substitution_batter",
+    "substitution_doubleswitch",
+    "substitution_fielder",
+    "substitution_multiplayer",
+    "substitution_pitcher",
+    "substitution_runner",
+    "success_vrs_left_handers",
+    "success_vrs_right_handers",
+    "switch_hitters_best_side",
+    "tagged_out",
+    "tagged_out_excited",
+    "tagged_out_in_rundown",
+    "tagup",
+    "team_in_first_place_cc",
+    "team_in_last_place_cc",
+    "team_leads_cc",
+    "team_matchup",
+    "team_matchup_playoff",
+    "team_trails_cc",
+    "temperature_comment",
+    "throw_1b_to_pitcher",
+    "throw_bad_for_out_cc",
+    "throw_base_to_base",
+    "throw_beats_steal_cc",
+    "throw_catcher_to_base",
+    "throw_cutoff_for_out_cc",
+    "throw_cutoff_to_base",
+    "throw_for_out_cc",
+    "throw_misses_fielder",
+    "throw_outfldr_to_base",
+    "throw_outfldr_to_cutoff",
+    "too_many_balls_cc",
+    "too_many_mistake_pitches_cc",
+    "too_many_walks_cc",
+    "triple",
+    "triple_bad_fielding",
+    "triple_cc",
+    "triple_excited",
+    "triple_rbi",
+    "triple_slowrunner",
+    "triple_werror_cc",
+    "tripleplay",
+    "tripleplay_cc",
+    "ump_swing_check",
+    "underperforming_batter",
+    "unsuccessful_squeezeplay",
+    "walk",
+    "walk_1stpitch_ball_cc",
+    "walk_1stpitch_strike_cc",
+    "walk_4_pitch",
+    "walk_after_many_pitches_cc",
+    "walk_cc",
+    "walk_intentional",
+    "walk_intentional_cc",
+    "walk_leadoff_batter",
+    "walks_pitcher_multi_cc",
+    "walks_stat",
+    "walks_stat_cc",
+    "wall_climbing_catch_cc",
+    "warning",
+    "wild_pitch",
+    "wild_pitch_ball_to_backstop",
+    "wind_comment",
+    "winning_loosing_pitcher",
+    "wins_in_row_post",
+    "wins_in_row_pre",
+    "world_series_ending_homerun",
+    "wrigley_groundrule_double",
+    "SPEECH_EVENTS_NUM",
+    "SPEECH_EVENT_START_PLAY",
+    "SPEECH_EVENT_AFTER_AUTO_PLAY",
+};
+
 static const char* gSpeechDBPath = "AUDIO/SPEECHDB/SPEECHDB.BIG";
+
+// Allocates the backing entries before initializing their slot indexes.
+EntryRing::EntryRing(unsigned int capacity)
+{
+    mCapacity = capacity;
+    mWrite = 0;
+    mRead = 0;
+    mpEntries = new ((cMemHeap*)0) RingEntry[capacity];
+    MEM_validateclasses();
+    Reset();
+}
+
+// The ring owns its backing array independently of the receiver's lifetime.
+EntryRing::~EntryRing()
+{
+    if (mpEntries) {
+        delete[] mpEntries;
+        mpEntries = 0;
+    }
+}
+
+// Empties the history. Every entry keeps its place, and has no event.
+void EntryRing::Reset()
+{
+    mWrite = 0;
+    mRead = 0;
+    for (unsigned int i = 0; i < mCapacity; i++) {
+        mpEntries[i].Clear(i);
+    }
+}
+
+// Inserting into a full history discards its oldest entry.
+void EntryRing::Append(float timestamp, int key)
+{
+    mpEntries[mWrite].Set(timestamp, key);
+    mWrite = (mWrite + 1) % mCapacity;
+    if (mWrite == mRead) {
+        mRead = (mWrite + 1) % mCapacity;
+    }
+}
+
+// The newest entry is immediately before the next insertion slot.
+RingEntry* EntryRing::Latest()
+{
+    RingEntry* entry = 0;
+    if (HasEntries()) {
+        entry = At(GetIndexBefore(mWrite));
+    }
+    return entry;
+}
+
+// The read cursor marks the oldest entry still in the history.
+RingEntry* EntryRing::Oldest()
+{
+    RingEntry* entry = 0;
+    if (HasEntries()) {
+        entry = At(mRead);
+    }
+    return entry;
+}
+
+// Before the write cursor wraps, only the interval between the two cursors is addressable.
+RingEntry* EntryRing::At(unsigned int index)
+{
+    RingEntry* entry = 0;
+    bool valid;
+    if (mWrite < mRead) {
+        valid = index < mCapacity;
+    } else {
+        valid = index < mWrite && index >= mRead;
+    }
+    if (valid) {
+        entry = &mpEntries[index];
+    }
+    return entry;
+}
+
+// An entry carries its slot index so the scan can step back across the wrap.
+RingEntry* EntryRing::Previous(const RingEntry* entry)
+{
+    RingEntry* previous = 0;
+    if (entry && mWrite != mRead) {
+        previous = At(GetIndexBefore(entry->mIndex));
+    }
+    return previous;
+}
+
+// Search backward from a supplied slot or the newest entry, stopping at the read cursor.
+RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
+{
+    RingEntry* entry = Latest();
+    if (HasEntries()) {
+        if (firstIndex) {
+            entry = At(*firstIndex);
+        }
+        RingEntry* oldest = Oldest();
+        while (entry && entry->mKey != key && entry != oldest) {
+            entry = Previous(entry);
+        }
+        if (entry && entry->mKey != key) {
+            entry = 0;
+        }
+    }
+    return entry;
+}
+
+// The part of the history to search for the play that is on: from the newest entry back to the last play that was
+// left to the computer, or, without one, to the last start of a play. When the newest entry is itself such a play,
+// the search starts before it. An empty history goes the same way and is read through a null pointer.
+void EntryRing::FindPlayRange(RingEntry** stop, RingEntry** current)
+{
+    *stop = 0;
+    *current = Latest();
+    if (*current && (*current)->mKey != SPEECH_EVENT_AFTER_AUTO_PLAY) {
+        *stop = FindLatest(SPEECH_EVENT_AFTER_AUTO_PLAY, 0);
+    } else {
+        unsigned int previous = GetIndexBefore((*current)->mIndex);
+        *stop = FindLatest(SPEECH_EVENT_AFTER_AUTO_PLAY, &previous);
+    }
+    if (!*stop) {
+        *stop = FindLatest(SPEECH_EVENT_START_PLAY, 0);
+    }
+}
+
+// Searches backward from the current position through the boundary entry, inclusive.
+RingEntry* EntryRing::FindInLatestRange(int key)
+{
+    RingEntry* stop;
+    RingEntry* current;
+    FindPlayRange(&stop, &current);
+    while (current && current->mKey != key && current != stop)
+        current = Previous(current);
+    if (current && current->mKey != key)
+        current = 0;
+    return current;
+}
+
+EntryRing* gSaidLineHistory;
+EntryRing* gSpeechEventHistory;
+
+// Notes when a line was said, in the game's seconds.
+void RecordSpeechEvent(int event)
+{
+    if (gSpeechEventHistory) {
+        gSpeechEventHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
+    }
+}
+
+// Both histories must be clear of the requested key.
+bool IsKeyAbsentFromHistories(int key)
+{
+    bool found = false;
+    if (gSaidLineHistory->FindLatest(key, 0) || gSpeechEventHistory->FindLatest(key, 0)) {
+        found = true;
+    }
+    return !found;
+}
 
 // The number that the database has for each event of SpeechEvent.
 unsigned short gSpeechEventIds[SPEECH_EVENTS_NUM] = {
@@ -397,10 +1033,6 @@ const char* gSpeechTrackerNames[NUM_SPEECH_TRACKERS] = {
     "\"count\"",
 };
 
-// Two histories for the commentary's own questions: the events said and those asked for.
-extern EntryRing* lbl_80687600;
-extern EntryRing* lbl_80687604;
-
 // Return what is counted for a category, and report a category that the database does not count.
 cPeriodSpeechTracker<SPEECH_PERIOD_PLAY>* cSpeechDB::GetPlayTracker(int category)
 {
@@ -518,8 +1150,8 @@ cSpeechDB::cSpeechDB(Commentator* commentary)
     Reset();
     mpCandidates = new ((cMemHeap*)0) cSpeechCandidateList(40);
     mpRequests = new ((cMemHeap*)0) cSpeechRequestRing(20);
-    lbl_80687600 = new ((cMemHeap*)0) EntryRing(40);
-    lbl_80687604 = new ((cMemHeap*)0) EntryRing(40);
+    gSaidLineHistory = new ((cMemHeap*)0) EntryRing(40);
+    gSpeechEventHistory = new ((cMemHeap*)0) EntryRing(40);
     MEM_validateclasses();
     mLastIsVirtual = 0;
     mLastEvent = SPEECH_EVENTS_NUM;
@@ -536,13 +1168,13 @@ cSpeechDB::~cSpeechDB()
         delete mpRequests;
         mpRequests = 0;
     }
-    if (lbl_80687600) {
-        delete lbl_80687600;
-        lbl_80687600 = 0;
+    if (gSaidLineHistory) {
+        delete gSaidLineHistory;
+        gSaidLineHistory = 0;
     }
-    if (lbl_80687604) {
-        delete lbl_80687604;
-        lbl_80687604 = 0;
+    if (gSpeechEventHistory) {
+        delete gSpeechEventHistory;
+        gSpeechEventHistory = 0;
     }
 }
 
@@ -642,11 +1274,11 @@ void cSpeechDB::Say(SpeechRequest* request, PlayState* play)
 
 void cSpeechDB::ResetHistories()
 {
-    if (lbl_80687600) {
-        lbl_80687600->Reset();
+    if (gSaidLineHistory) {
+        gSaidLineHistory->Reset();
     }
-    if (lbl_80687604) {
-        lbl_80687604->Reset();
+    if (gSpeechEventHistory) {
+        gSpeechEventHistory->Reset();
     }
 }
 
@@ -656,11 +1288,11 @@ void cSpeechDB::RecordPlay(int started)
     if (!started) {
         event = SPEECH_EVENT_AFTER_AUTO_PLAY;
     }
-    if (lbl_80687600) {
-        lbl_80687600->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
+    if (gSaidLineHistory) {
+        gSaidLineHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
-    if (lbl_80687604) {
-        lbl_80687604->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
+    if (gSpeechEventHistory) {
+        gSpeechEventHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
 }
 
@@ -693,8 +1325,8 @@ void cSpeechDB::OnEventSaid(int eventId)
         mLastVirtualEvent = NUM_VIRTUAL_SPEECH_EVENTS;
         mLastEvent = event;
     }
-    if (lbl_80687600) {
-        lbl_80687600->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), mLastEvent);
+    if (gSaidLineHistory) {
+        gSaidLineHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), mLastEvent);
     }
 
     if (!entry || !entry->mRequest.mIsVirtual) {
@@ -1088,75 +1720,6 @@ float cSpeechDB::CheckConstraint(int trigger, int category, int constraint, Play
     }
     return 0.0f;
 }
-
-// The tuning value that says how often the commentators talk at each moment. They always do where it is
-// NUM_TUNINGS.
-static const int kSpeechTriggerTunings[NUM_SPEECH_TRIGGERS] = {
-    SPEECH_FREQ_AfterFoul,
-    SPEECH_FREQ_BeforeFirstPitch,
-    SPEECH_FREQ_AfterBall,
-    SPEECH_FREQ_AfterStrike,
-    SPEECH_FREQ_AfterStrikeOut,
-    SPEECH_FREQ_AfterPitcherIntro,
-    SPEECH_FREQ_StartOfPlay,
-    SPEECH_FREQ_StrikeOut,
-    SPEECH_FREQ_Strike,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    SPEECH_FREQ_AfterBunt,
-    NUM_TUNINGS,
-    SPEECH_FREQ_AfterOutInPlay,
-    SPEECH_FREQ_Ball,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    SPEECH_FREQ_PitchInitiated,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    NUM_TUNINGS,
-    SPEECH_FREQ_Count,
-};
 
 // Marks a condition that must hold. The game does not test it.
 #define SPEECH_CHECK(cond) ((void)(cond))
