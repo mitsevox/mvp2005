@@ -55,7 +55,7 @@ void cFEFRetirement::ListRetired(const cPickList<int>* from, cPickList<int>* ret
 // a reason. The rows of the user's own players are lit.
 void cFEFRetirement::OnEnter() {
     cFEMenuScreen::OnEnter();
-    cFESettings::Get()->mData.mUnk638 = 1;
+    cFESettings::Get()->mData.mIsRetirement = 1;
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddBack(COMMAND_BACK);
