@@ -76,17 +76,12 @@ extern "C" void DCStoreRange(void* address, unsigned int size);
 
 extern "C" void ReleaseResourcePoller();
 ResourcePoller* GetResourcePoller(cTPScene* scene);
-extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern "C" int FindOtherFile(char* buffer, const char* path, int size);
 EAGL::Model* FindModel(EAGL::DynamicLoader* loader, const char* shapes, EAGLAnim::Skeleton** skeleton);
-extern cRenderClientPool* lbl_8061FF44;
 
 void* FindRenderVariable(const char* name, bool& found);
 
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);
-
-// Where the light that throws the players' shadows is.
-extern COORD3 gShadowLightPosition;
 
 extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiumScoreboard* scoreboard,
                             cTPScene* scene);
@@ -214,7 +209,7 @@ void cAssetManager::LoadPreloadAssets()
             gUseAnimationArchive = true;
             FILESYS_addbigsync(animations, 0, 0, &mAnimationArchive);
         }
-        lbl_8061FEDC->DrawLoadingProgress(2, 17.6f / 41.0f);
+        gRenderManager->DrawLoadingProgress(2, 17.6f / 41.0f);
         LoadStartupArchiveBuffer();
         LoadPurgeArchiveBuffer();
         LoadStadiumLightingIndex();
@@ -248,7 +243,7 @@ void cAssetManager::LoadPreloadAssets()
         LoadBallModel();
         mTextureCache.LoadPlayerTextures();
         mPackedAssetCache.LoadModels();
-        lbl_8061FEDC->DrawLoadingProgress(2, 22.6f / 41.0f);
+        gRenderManager->DrawLoadingProgress(2, 22.6f / 41.0f);
         SetActorLighting(0);
         LoadAnimationBankList();
     }
@@ -664,7 +659,7 @@ bool cAssetManager::LoadAnimationBanks(char* names, int permanent)
     int remaining = strlen(names);
     do {
         ++count;
-        lbl_8061FEDC->DrawLoadingProgress(2, 0.6f + 0.3f * (count / 10.0f));
+        gRenderManager->DrawLoadingProgress(2, 0.6f + 0.3f * (count / 10.0f));
         CopyGraphicToken(names, remaining, name, sizeof(name), &nameLength);
         names += nameLength + 1;
         remaining -= nameLength + 1;
@@ -1249,8 +1244,8 @@ void cAssetManager::ReleaseShapeFile(const char* path, int releaseBuffer)
 void cAssetManager::ReleaseAllShapes()
 {
     unsigned int i;
-    if (lbl_8061FEDC)
-        lbl_8061FEDC->GetClientPool()->ClearQueues();
+    if (gRenderManager)
+        gRenderManager->GetClientPool()->ClearQueues();
     ReleaseResourceArchiveCache(&mArchiveCache);
     for (i = 0; i < kTextureCount; ++i) {
         DestroyTexture(mTextures[i]);
@@ -1835,7 +1830,7 @@ void ResourceTagStore::CullModel(EAGL::Model* model, ResourceModelVisibility* vi
                 group->mIsVisible = 1;
                 COORD3 min, max;
                 group->GetBounds(min, max);
-                if (lbl_8061FEDC->GetViewVolume()->IsBoxVisible(min, max))
+                if (gRenderManager->GetViewVolume()->IsBoxVisible(min, max))
                     group->mIsVisible = 1;
                 else
                     group->mIsVisible = 0;
@@ -2327,14 +2322,14 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     stadiumModel.SetModel(mStadiumModel);
     stadiumModel.FindGroups(gStadiumSectionNames, NUM_STADIUM_SECTIONS, 0);
     stadiumClient->SetModel(stadiumModel);
-    fn_80314B8C(lbl_8061FEDC, mStadiumModel, scene->mScoreboard, scene);
+    fn_80314B8C(gRenderManager, mStadiumModel, scene->mScoreboard, scene);
     cActorRenderClient* fieldClient = new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_FIELD, stadium, scene, 0, 0);
     RenderModelSnapshot fieldModel;
     fieldModel.SetModel(mFieldModel);
     fieldModel.FindGroups(gFieldGroupNames, NUM_FIELD_GROUPS, 1);
     fieldClient->SetModel(fieldModel);
-    fn_80314B8C(lbl_8061FEDC, mFieldModel, scene->mScoreboard, scene);
+    fn_80314B8C(gRenderManager, mFieldModel, scene->mScoreboard, scene);
     cActorRenderClient* shadowClient = new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_MOUND, stadium, scene, 0, 0);
     RenderModelSnapshot shadowModel;
@@ -2342,7 +2337,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     shadowModel.FindGroups(gFieldGroupNames, NUM_FIELD_GROUPS, 0);
     shadowClient->SetModel(shadowModel);
     new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_SKY, stadium, scene, mSkyModel, 0);
-    fn_80314B8C(lbl_8061FEDC, mSkyModel, scene->mScoreboard, scene);
+    fn_80314B8C(gRenderManager, mSkyModel, scene->mScoreboard, scene);
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_JUMBOTRON, *actor, scene, mJumbotronModel, 0);
     if (mNetModel) {
@@ -2377,35 +2372,35 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     }
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_REMOVABLE, stadium, scene, mRemovableModel, 0);
-    fn_80314B8C(lbl_8061FEDC, mRemovableModel, scene->mScoreboard, scene);
+    fn_80314B8C(gRenderManager, mRemovableModel, scene->mScoreboard, scene);
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_ALPHA_BLEND, stadium, scene, mAlphaBlendModel, 0);
-    fn_80314B8C(lbl_8061FEDC, mAlphaBlendModel, scene->mScoreboard, scene);
+    fn_80314B8C(gRenderManager, mAlphaBlendModel, scene->mScoreboard, scene);
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_COLOUR_ADD, stadium, scene, mColourAddModel, 0);
-    fn_80314B8C(lbl_8061FEDC, mColourAddModel, scene->mScoreboard, scene);
+    fn_80314B8C(gRenderManager, mColourAddModel, scene->mScoreboard, scene);
     // This model has a client already when there is one, and so it is drawn twice.
     new ((cMemHeap*)0) cActorRenderClient(
             STADIUM_PART_USER_ALIGNED, stadium, scene, mUserAlignedModel, 0);
-    fn_80314B8C(lbl_8061FEDC, mUserAlignedModel, scene->mScoreboard, scene);
+    fn_80314B8C(gRenderManager, mUserAlignedModel, scene->mScoreboard, scene);
     if (store->mIsOwnerBallpark) {
         new ((cMemHeap*)0) cActorRenderClient(STADIUM_PART_TRACK, stadium, scene, mTrackModel, 0);
-        fn_80314B8C(lbl_8061FEDC, mTrackModel, scene->mScoreboard, scene);
+        fn_80314B8C(gRenderManager, mTrackModel, scene->mScoreboard, scene);
         int background = store->mBackground;
         if (background == 0) {
             new ((cMemHeap*)0) cActorRenderClient(
                     STADIUM_PART_BACKGROUND0, stadium, scene, mBackground0Model, 0);
-            fn_80314B8C(lbl_8061FEDC, mBackground0Model, scene->mScoreboard, scene);
+            fn_80314B8C(gRenderManager, mBackground0Model, scene->mScoreboard, scene);
         }
         if (background == 1) {
             new ((cMemHeap*)0) cActorRenderClient(
                     STADIUM_PART_BACKGROUND1, stadium, scene, mBackground1Model, 0);
-            fn_80314B8C(lbl_8061FEDC, mBackground1Model, scene->mScoreboard, scene);
+            fn_80314B8C(gRenderManager, mBackground1Model, scene->mScoreboard, scene);
         }
         if (background == 2) {
             new ((cMemHeap*)0) cActorRenderClient(
                     STADIUM_PART_BACKGROUND2, stadium, scene, mBackground2Model, 0);
-            fn_80314B8C(lbl_8061FEDC, mBackground2Model, scene->mScoreboard, scene);
+            fn_80314B8C(gRenderManager, mBackground2Model, scene->mScoreboard, scene);
         }
     }
     if (mCameramenModel) {
@@ -2844,7 +2839,7 @@ void cFilmGrain::Reset()
 // Takes the grain out of what is waiting to be drawn.
 void cFilmGrain::ClearQueue()
 {
-    fn_803188FC(lbl_8061FF44, 5);
+    gRenderClientPool->RemoveGroup(cRenderClientPool::FILM_GRAIN_GROUP);
 }
 
 // Lets go of the picture of the grain.
@@ -2896,9 +2891,9 @@ void cFilmGrain::Draw()
         }
         mPhase += mSpeed * (mElapsed / 0.01666f);
     }
-    cRenderManager* render = lbl_8061FEDC;
-    fn_803188FC(lbl_8061FF44, 5);
-    lbl_8061FF44->mUnk2C = 5;
+    cRenderManager* render = gRenderManager;
+    gRenderClientPool->RemoveGroup(cRenderClientPool::FILM_GRAIN_GROUP);
+    gRenderClientPool->mGroup = cRenderClientPool::FILM_GRAIN_GROUP;
     render->DrawStamp(mTexture, corners, mTextureCorners, 255, color, true, true);
 }
 
@@ -2953,9 +2948,9 @@ int cStadiumAssets::Load(int stadium, float attendance)
     if (!WaitForStadiumFile(path))
         return 0;
     Unk802ACDB4();
-    lbl_8061FEDC->DrawLoadingProgress(1, 3.9f / 17.0f);
-    lbl_8061FEDC->DrawLoadingProgress(3, 13.0f / 35.0f);
-    lbl_8061FEDC->DrawLoadingProgress(5, 39.0f / 113.0f);
+    gRenderManager->DrawLoadingProgress(1, 3.9f / 17.0f);
+    gRenderManager->DrawLoadingProgress(3, 13.0f / 35.0f);
+    gRenderManager->DrawLoadingProgress(5, 39.0f / 113.0f);
     LoadUnk802B8F6C(path);
     int unused[kFileCount]; // Only cleared.
     void* images[kFileCount];

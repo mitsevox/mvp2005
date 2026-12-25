@@ -8,7 +8,7 @@
 #include "common/render/native_render_api.h"
 #include "gc/exception/gameloop.h"
 
-extern int gDrawJumbotron; // on. No known code sets it.
+int gDrawJumbotron = 1; // on. No known code sets it.
 
 // Has nothing of its own to set up.
 cJumbotronActor::cJumbotronActor(cTPScene* scene) : cAnimActor(7, scene)
@@ -34,8 +34,16 @@ void cJumbotronActor::Update()
         picture->mTime = GetScene()->GetTime();
         picture->Update();
         if (part && gDrawJumbotron) {
-            lbl_8061FEDC->CaptureJumbotronPicture();
+            gRenderManager->CaptureJumbotronPicture();
             part->Draw();
         }
     }
+}
+
+// Joins the actor's model.
+cActorModelPart::cActorModelPart(cActorModel* model, int id)
+{
+    model->AddPart(this, 0);
+    mId = id;
+    mUnk00 = 0;
 }

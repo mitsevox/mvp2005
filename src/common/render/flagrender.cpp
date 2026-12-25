@@ -25,12 +25,14 @@ enum {
 };
 
 // The frames of each, and how many it shows a second. The tables have a last entry that belongs to none.
-extern int gFlagFirstFrames[NUM_FLAG_ANIMS + 1];
-extern int gFlagLastFrames[NUM_FLAG_ANIMS + 1];
-extern float gFlagFrameRates[NUM_FLAG_ANIMS + 1];
+int gFlagFirstFrames[NUM_FLAG_ANIMS + 1] = {1, 17, 33, 43, 48};
+int gFlagLastFrames[NUM_FLAG_ANIMS + 1] = {16, 32, 48, 43, 48};
+float gFlagFrameRates[NUM_FLAG_ANIMS + 1] = {10.0f, 10.0f, 10.0f, 1.0f, 1.0f};
+// The name of the animation, which nothing reads.
+const char* gFlagAnimationName = "FlagAnimation";
 
 // Worked out of them by Reset.
-extern float gFlagLengths[NUM_FLAG_ANIMS]; // from the first frame to the last
+float gFlagLengths[NUM_FLAG_ANIMS]; // from the first frame to the last
 
 // The flags have no model until the ballpark is loaded, which also tells how strong the wind is.
 cFlagRender::cFlagRender(cTPScene* scene) : cAnimClient(16, scene)

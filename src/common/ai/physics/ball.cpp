@@ -171,7 +171,6 @@ extern COORD4 GlobalDiffuse;
 extern bool gDrawPlayers;
 // How much of the way to its new place the ball in a hand is drawn, when it is smoothed.
 extern float gHeldBallSmoothing;
-extern cSharedRenderClient* lbl_8061FF74;
 
 extern "C" {
 void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
@@ -338,8 +337,8 @@ void cBallActor::Update()
         area.z = 1.0f;
         area.w = 1.0f;
         cFloatColor color(1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-        lbl_8061FF74->mGroup = mOwnerSlot;
-        lbl_8061FEDC->GetDepthOfField().DrawQuad(gAssetManager->GetBallSpriteTexture(), area, a, b,
+        gSharedRenderClient->mGroup = mOwnerSlot;
+        gRenderManager->GetDepthOfField().DrawQuad(gAssetManager->GetBallSpriteTexture(), area, a, b,
                                                  c, d, color);
     }
     COORD4 diffuse = GlobalDiffuse;
@@ -2340,7 +2339,7 @@ void cBallActor::DrawShadow()
     area.y = 0.0f;
     area.z = 1.0f;
     area.w = 1.0f;
-    cDepthOfField& effects = lbl_8061FEDC->GetDepthOfField();
+    cDepthOfField& effects = gRenderManager->GetDepthOfField();
     cStadium* stadium = mScene->mStadium;
     cFloatColor color(1.0f, 1.0f, 1.0f, strength, 1.0f);
     if (!stadium->HasLight())
@@ -2350,7 +2349,7 @@ void cBallActor::DrawShadow()
     FindShadowPoint(light, position, shadow);
     GetShadowCorners(position.y, shadow, a, b, c, d);
     const cFloatColor& tint = color;
-    lbl_8061FF74->mGroup = mOwnerSlot;
+    gSharedRenderClient->mGroup = mOwnerSlot;
     effects.DrawQuad(gAssetManager->GetBallShadowTexture(), area, a, b, c, d, tint);
 }
 

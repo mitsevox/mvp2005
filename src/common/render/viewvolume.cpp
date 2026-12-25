@@ -9,6 +9,9 @@
 
 #include <math.h>
 
+// Nothing uses it.
+COORD3 gUnusedCorners[8];
+
 // Works the volume out again for the view port that is in use: the one of the texture that is being drawn,
 // or the screen's. When a part of the view port is off the screen, the volume is only as wide and as high
 // as the part that is left.

@@ -57,7 +57,7 @@ cFECredits::~cFECredits() {
 // Finds everything on the screen. A widescreen picture has the film somewhere else.
 void cFECredits::OnEnter() {
     cFEMenuScreen::OnEnter();
-    if (lbl_8061FEDC->GetWideAspectMode() && !lbl_8061FEDC->GetWideAspectOverride()) {
+    if (gRenderManager->GetWideAspectMode() && !gRenderManager->GetWideAspectOverride()) {
         lbl_806221E8 = 520.0f;
         lbl_806221EC = 180.0f;
         lbl_806221F0 = 680.0f;
