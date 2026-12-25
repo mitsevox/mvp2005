@@ -343,6 +343,55 @@ void cFEPopup::Restore(int age) {
     delete saved;
 }
 
+// Keeps copies of the text and of the lines. The text can have today's date in front.
+void cFEPopup::SetTexts(const unsigned short* text, int choiceCount, const unsigned short* choice1,
+                        const unsigned short* choice2, const unsigned short* choice3,
+                        const unsigned short* choice4, int withDate) {
+    if (mText) {
+        delete mText;
+        mText = 0;
+    }
+    if (text) {
+        if (withDate) {
+            PackedCalendarDate today = GetDayDate(cSeason::Get()->GetCurrentDay());
+            unsigned short date[40];
+            FormatDate(&today, date, 0);
+            int length = USTR_strlen(text) + USTR_strlen(date) +
+                         USTR_strlen(lbl_8061977C->GetText(9107)) + 2;
+            mText = new ((cMemHeap*)0x100) unsigned short[length];
+            unsigned short* copy = new ((cMemHeap*)0x100) unsigned short[USTR_strlen(text) + 1];
+            USTR_strcpy(copy, text);
+            USTR_substitute2(mText, lbl_8061977C->GetText(9107), date, copy);
+            delete copy;
+        } else {
+            mText = new ((cMemHeap*)0x100) unsigned short[USTR_strlen(text) + 1];
+            USTR_strcpy(mText, text);
+        }
+    } else {
+        mText = 0;
+    }
+    if (mChoiceCount <= 0)
+        return;
+    int length = USTR_strlen(choice1);
+    USTR_strncpy(mChoiceTexts[0], choice1, length);
+    mChoiceTexts[0][64] = 0;
+    if (mChoiceCount <= 1)
+        return;
+    length = USTR_strlen(choice2);
+    USTR_strncpy(mChoiceTexts[1], choice2, length);
+    mChoiceTexts[1][64] = 0;
+    if (mChoiceCount <= 2)
+        return;
+    length = USTR_strlen(choice3);
+    USTR_strncpy(mChoiceTexts[2], choice3, length);
+    mChoiceTexts[2][64] = 0;
+    if (mChoiceCount <= 3)
+        return;
+    length = USTR_strlen(choice4);
+    USTR_strncpy(mChoiceTexts[3], choice4, length);
+    mChoiceTexts[3][64] = 0;
+}
+
 // Fills the text and the lines. A blank keeps the text's place when there is none.
 void cFEPopup::ShowTexts() {
     cFEText* text = Get("MAINTEXT", true)->AsText();
@@ -355,6 +404,266 @@ void cFEPopup::ShowTexts() {
     Get("OPTION1", true)->AsTextButton()->SetText(mChoiceTexts[1]);
     Get("OPTION2", true)->AsTextButton()->SetText(mChoiceTexts[2]);
     Get("OPTION3", true)->AsTextButton()->SetText(mChoiceTexts[3]);
+}
+
+// The font of a text.
+inline FONT* GetTextFont(cFEText* text) {
+    cAssetManager* assets = lbl_8061E978;
+    return assets->GetFont(text->GetFont());
+}
+
+// Makes the box as wide and as high as its text and its lines need, and puts them in their places.
+void cFEPopup::Arrange(int hasArt, int textGap, int choiceGap, int top, int bottom, int side,
+                       int width) {
+    cFEElement* frame = 0;
+    int centerX;
+    int centerY;
+    int grown = 0;
+    int height;
+    cFEText* text = Get("MAINTEXT", true)->AsText();
+    cFEText* options[MAX_CHOICES] = {
+        Get("OPTION0", true)->AsText(), Get("OPTION1", true)->AsText(),
+        Get("OPTION2", true)->AsText(), Get("OPTION3", true)->AsText()};
+    centerX = mAreaWidth / 2;
+    centerY = mAreaHeight / 2;
+    cFEGridGroup* grid = Get("GRID", true)->AsGridGroup();
+    if (hasArt) {
+        float left;
+        float optionWidth;
+        float widest = 0.0f;
+        float textWidth = 0.0f;
+        int lineHeight = 0;
+        cFEElement* animation = GetPath("POPUPGRP/SAVEANIM/BASEBALL");
+        int buttonWidth = Get("PLAYNOWBUT", true)->AsButton()->mWidth;
+        frame = Get("FRAME", true);
+        int textMargin = side + 24;
+        int optionMargin = buttonWidth + (side + 12) * 2 + 10;
+        int animationWidth = animation->mWidth * 2 + 12;
+        int optionsWidth;
+        int innerWidth;
+        int optionX;
+        int textX;
+        widest = 0.0f;
+        FONT* font = GetTextFont(options[0]);
+        for (int i = 0; i < mChoiceCount; ++i) {
+            MeasureText(options[i]->GetText(), font, &left, &optionWidth);
+            if (widest < optionWidth)
+                widest = optionWidth;
+        }
+        widest += optionMargin;
+        MeasureText(text->GetText(), GetTextFont(text), &left, &textWidth);
+        textWidth += textMargin;
+        if (width != -1) {
+            mWidth = width;
+            mWidth = CLAMP(mWidth, 230, 500);
+            optionsWidth = mWidth - optionMargin;
+            innerWidth = mWidth - textMargin;
+            optionX = centerX - (optionsWidth - buttonWidth + 10) / 2;
+            if (mKind == KIND_WAIT && animation)
+                innerWidth -= animationWidth;
+            textX = mAreaX + (centerX - innerWidth / 2);
+            text->SetWidth(innerWidth);
+            height = 0;
+            if (mText)
+                height = text->GetWrappedHeight();
+            height += top;
+            height += bottom;
+            height += 24;
+            if (mChoiceCount > 0) {
+                lineHeight = grid->Get("BACKING", true)->mHeight;
+                height += mChoiceCount * lineHeight + (mChoiceCount - 1) * choiceGap;
+            }
+            if (mText && mChoiceCount)
+                height += textGap;
+        } else if (widest > textWidth) {
+            mWidth = (int)widest;
+            if (mKind == KIND_WAIT && animation)
+                mWidth += animationWidth;
+            mWidth = CLAMP(mWidth, 230, 500);
+            optionsWidth = mWidth - optionMargin;
+            innerWidth = mWidth - textMargin;
+            optionX = centerX - (optionsWidth - buttonWidth + 10) / 2;
+            if (mKind == KIND_WAIT && animation)
+                innerWidth -= animationWidth;
+            textX = mAreaX + (centerX - innerWidth / 2);
+            text->SetWidth(innerWidth);
+            height = 0;
+            if (mText)
+                height = text->GetWrappedHeight() + textGap;
+            height += top;
+            height += bottom;
+            height += 24;
+            lineHeight = grid->Get("BACKING", true)->mHeight;
+            height += mChoiceCount * lineHeight + (mChoiceCount - 1) * choiceGap;
+        } else {
+            mWidth = (int)textWidth;
+            if (mKind == KIND_WAIT && animation)
+                mWidth += animationWidth;
+            mWidth = CLAMP(mWidth, 230, 500);
+            for (;;) {
+                optionsWidth = mWidth - optionMargin;
+                innerWidth = mWidth - textMargin;
+                optionX = centerX - (optionsWidth - buttonWidth + 10) / 2;
+                if ((mKind == KIND_WAIT || mIsSaving) && animation)
+                    innerWidth -= animationWidth;
+                textX = mAreaX + (centerX - innerWidth / 2);
+                text->SetWidth(innerWidth);
+                height = text->GetWrappedHeight();
+                if (mChoiceCount) {
+                    height += textGap;
+                    lineHeight = grid->Get("BACKING", true)->mHeight;
+                    height += mChoiceCount * lineHeight + (mChoiceCount - 1) * choiceGap;
+                }
+                height += top;
+                height += bottom;
+                height += 24;
+                float shape;
+                if (mKind == KIND_WAIT && animation)
+                    shape = (float)(mWidth - animationWidth) / (float)height;
+                else
+                    shape = (float)mWidth / (float)height;
+                if (shape > 2.2f && mWidth - 100 >= MAX((int)widest, 230) && !grown) {
+                    if (mWidth % 100 == 0)
+                        mWidth -= 100;
+                    else
+                        mWidth -= mWidth % 100;
+                    continue;
+                }
+                if (shape < 1.2f && mWidth + 100 <= 500) {
+                    grown = 1;
+                    mWidth = mWidth / 100 * 100 + 100;
+                    continue;
+                }
+                break;
+            }
+        }
+        if (height < 64)
+            height = 64;
+        else if (height > 480)
+            height = 480;
+        frame->SetWidth(mWidth);
+        frame->SetX(mAreaX + (centerX - mWidth / 2));
+        frame->SetHeight(height);
+        int frameY = centerY - height / 2;
+        frame->SetY(frameY);
+        text->SetX(textX);
+        if (mChoiceCount)
+            text->SetY(frameY + top + 12);
+        else
+            text->SetY(centerY - text->GetWrappedHeight() / 2);
+        int frameEnd = centerY + height / 2;
+        for (int i = 0; i < mChoiceCount; ++i) {
+            cFEGroup* cell = grid->GetCell(i, 0);
+            cell->SetHeight(lineHeight);
+            cell->SetX(GetAreaX(5) + (optionX - buttonWidth));
+            int below = mChoiceCount - 1;
+            int y = frameEnd - (lineHeight + choiceGap) * (below - i) - 12;
+            cell->SetY(y - (lineHeight + bottom));
+            int backingWidth = optionsWidth + buttonWidth + 5;
+            cell->SetWidth(backingWidth);
+            cell->GetType(FEELEMENT_TEXT_BUTTON, true)->SetWidth(optionsWidth);
+            cell->GetType(FEELEMENT_TEXT_BUTTON, true)->SetX(mAreaX + optionX);
+            cell->Get("BACKING", true)->AsButton()->SetAllWidths(backingWidth);
+            cell->Get("BACKING", true)->SetX(GetAreaX(5) + (optionX - buttonWidth));
+            cell->Get("PLAYNOWBUT", true)->SetX(mAreaX + (optionX - buttonWidth));
+        }
+        if (animation) {
+            animation->SetX(GetAreaX(24) + (centerX - mWidth / 2));
+            animation->SetY(centerY - height / 2 + 24);
+        }
+        PlaceBackground(mWidth, height);
+    } else {
+        int minWidth = 0;
+        cFEShape* first = Get("F1", true)->AsShape();
+        cFEShape* last = Get("F9", true)->AsShape();
+        mWidth = 0;
+        first->SetX(160);
+        first->SetY(161);
+        last->SetX(438);
+        last->SetY(284);
+        frame = Get("FC1", true);
+        int border = first->mWidth + last->mWidth;
+        float measured;
+        float shape;
+        float unused;
+        float widest = 0.0f;
+        float left;
+        for (int i = 0; i < mChoiceCount; ++i) {
+            MeasureText(options[i]->GetText(), GetTextFont(options[i]), &left,
+                        &measured);
+            if (measured > widest) {
+                widest = measured;
+                minWidth = (int)measured + border;
+                mWidth = minWidth;
+            }
+        }
+        bool fixed = false;
+        if (width != -1) {
+            mWidth = width;
+            fixed = true;
+        } else {
+            MeasureText(text->GetText(), GetTextFont(text), &left, &measured);
+            if (measured > mWidth)
+                mWidth = (int)measured + border;
+        }
+        if (mWidth < 230)
+            mWidth = 230;
+        if (mWidth > 500)
+            mWidth = 500;
+        int innerWidth;
+        int textX;
+        int lineHeight;
+        for (;;) {
+            innerWidth = mWidth - border;
+            textX = centerX - innerWidth / 2 - (last->mWidth - first->mWidth) / 2;
+            text->SetWidth(innerWidth);
+            if (mText) {
+                height = text->GetWrappedHeight() + textGap;
+                height += top;
+                height += bottom;
+            } else {
+                height = top + bottom;
+            }
+            lineHeight = grid->GetCell(0, 0)->mHeight;
+            height += mChoiceCount * lineHeight + (mChoiceCount - 1) * choiceGap;
+            shape = (float)mWidth / (float)height;
+            if (shape > 2.2f && mWidth - 100 >= minWidth && !grown && !fixed) {
+                if (mWidth % 100 == 0)
+                    mWidth -= 100;
+                else
+                    mWidth -= mWidth % 100;
+                continue;
+            }
+            if (shape < 1.2f) {
+                grown = 1;
+                mWidth = mWidth / 100 * 100 + 100;
+                continue;
+            }
+            break;
+        }
+        frame->SetWidth(mWidth);
+        frame->SetX(centerX - mWidth / 2);
+        frame->SetHeight(height);
+        frame->SetY(centerY - height / 2);
+        text->SetX(textX);
+        text->SetY(first->mY + top);
+        int frameEnd = last->mY + last->mHeight;
+        for (int i = 0; i < MAX_CHOICES; ++i) {
+            cFEGroup* cell = grid->GetCell(i, 0);
+            cell->SetX(textX);
+            int below = mChoiceCount - 1;
+            int y = frameEnd - (lineHeight + choiceGap) * (below - i);
+            cell->SetY(y - (lineHeight + bottom));
+            cell->SetWidth(innerWidth);
+            cell->GetType(FEELEMENT_TEXT_BUTTON, true)->SetWidth(innerWidth);
+            cell->GetType(FEELEMENT_TEXT_BUTTON, true)->SetX(textX);
+            int buttonWidth = mWidth - 48;
+            cell->Get("BU1", true)->AsButton()->SetAllWidths(buttonWidth);
+            cell->Get("BU1", true)->SetX(centerX - buttonWidth / 2);
+            cell->Get("BU2", true)->AsButton()->SetAllWidths(buttonWidth);
+            cell->Get("BU2", true)->SetX(centerX - buttonWidth / 2);
+        }
+    }
 }
 
 // Puts the backgrounds of both looks in the middle, a border of 12 smaller than the box, and a

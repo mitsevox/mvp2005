@@ -118,6 +118,7 @@ private:
                   const unsigned short* choice4, int withDate);
     void ShowTexts();
     void Arrange(int hasArt, int textGap, int choiceGap, int top, int bottom, int side, int width);
+    int GetAreaX(int margin) const { return mAreaX + margin; }
     void PlaceBackground(int width, int height);
     bool TakeSaved(Saved* saved, int age);
     void SetMayLeave(cFEPopupBackCallback mayLeave);
