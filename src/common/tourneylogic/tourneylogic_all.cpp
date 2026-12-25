@@ -13262,8 +13262,9 @@ static int MakeTeam(cDatabaseTableManager* manager, unsigned int team, cPickList
 // Divides the players of an organization among its clubs, position by position. A club keeps as many players of each
 // position as it had. Those of the major league club are drawn from all the levels, by odds that shift from the lower
 // levels to the upper ones over the weeks; the others go down in order. The injured stay where they were. Tired
-// pitchers stay out of the draw, but those with the most stamina get back into it while the count of the rested ones
-// is too low. That count only has the levels with odds above 0, and every tired pitcher of any level takes one off.
+// pitchers stay out of the draw, but those with the least stamina left get back into it first while the count of the
+// rested ones is too low. That count only has the levels with odds above 0, and every tired pitcher of any level takes
+// one off.
 int DividePlayers(unsigned int organization, int week, int withFreeAgents)
 {
     cDatabaseTableManager* manager = lbl_8061930C;

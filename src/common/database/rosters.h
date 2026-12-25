@@ -30,8 +30,8 @@ void RebuildTeam(unsigned int team);
 // Fills the open places in the lineups, the rotation and the bullpen of a team.
 void FixLineups(unsigned int team);
 // Divides the players of an organization among its clubs for a week of spring training, 0 to 3. For any other week, as
-// for the -1 before spring training, the major league club only draws from its own players. The answer is 0 when
-// FixRosters fails, which it never does, and otherwise 1.
+// for the -1 before spring training, the major league club only draws from its own players and the tired starting
+// pitchers of all the clubs. The answer is 0 when FixRosters fails, which it never does, and otherwise 1.
 int DividePlayers(unsigned int organization, int week, int withFreeAgents);
 
 // Finds somebody in a list of players for a position in the field. round goes from 0 up to 5.
