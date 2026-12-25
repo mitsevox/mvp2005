@@ -9,7 +9,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import comparable_data
 import strip_unused
-from comparable_data import compared_size, make_comparable, named_ends
+from comparable_data import make_comparable, originals
 from strip_unused import Elf
 from test_literal_check import code, elf
 
@@ -73,27 +73,53 @@ class ComparableData(unittest.TestCase):
         self.assertEqual(bytes(obj.contents[obj.index(".text")]), code(BLR))
 
     def test_zeros_between_files_are_left_out(self):
-        self.assertEqual(compared_size(b"\x01" * 13 + bytes(3), 13, 16), 13)
+        obj = self.object(b"\x01" * 13 + bytes(3), code(0, 4))
+        make_comparable(obj, {".rodata": (16, 13, {})})
+        self.assertEqual(self.ends(obj)[".rodata"], (12, 1, 1))
 
-    def test_other_ends_are_compared_whole(self):
-        for content, named, size in (
-            (b"\x01" * 16, 13, 16),  # a byte that is not zero
-            (b"\x01" * 12 + bytes(4), 12, 12),  # a zero too many
-            (b"\x01" * 9, 13, 16),  # a constant too few
-            (b"\x01" * 8 + bytes(8), 8, 16),  # more zeros than a gap has
-            (bytes(16), 0, 0),  # no name or range in the original
+    def test_a_missing_constant_is_compared(self):
+        obj = self.object(b"\x01" * 12, code(0, 4))
+        make_comparable(obj, {".rodata": (20, 16, {})})
+        self.assertEqual(self.ends(obj)[".rodata"], (11, 1, 1))
+
+    def tables(self, data, first, second):
+        """An object whose .data has two named tables of 4 bytes, the first a pointer."""
+        path = self.root / "a.o"
+        elf(path, [(".rodata", 1, bytes(4)), (".data", 1, data)],
+            [("", 0, 0, 0, 3, 1), ("sFirst", first, 4, 1, 1, 2), ("sSecond", second, 4, 1, 1, 2)],
+            {2: [(first, ADDR32, 1, 4)]})
+        obj = Elf(path.read_bytes())
+        for name in (".rodata", ".data"):
+            obj.sections[obj.index(name)][2] = ALLOC
+        obj.sections[obj.index(".symtab")][7] = 2
+        return obj
+
+    def test_a_section_that_can_not_be_the_originals_is_left_alone(self):
+        original = {".data": (16, 8, {"sFirst": 0, "sSecond": 4})}
+        obj = self.tables(code(4, 7), 0, 4)
+        make_comparable(obj, original)
+        self.assertEqual((bytes(obj.contents[2]), self.ends(obj)[".data"]), (code(0, 7), (7, 1, 1)))
+        for data, first, second in (
+            (code(4, 7, 0, 0, 0), 0, 4),  # longer than the original's
+            (code(4, 7, 1), 0, 4),        # a byte behind the original's last symbol
+            (code(7, 4), 4, 0),           # the two tables in the other order
+            (code(4, 9, 7), 0, 8),        # something between them
         ):
-            self.assertEqual(compared_size(content, named, size), len(content))
+            obj = self.tables(data, first, second)
+            make_comparable(obj, original)
+            self.assertEqual(bytes(obj.contents[2]), data)
+            self.assertNotIn(".data", self.ends(obj))
 
-    def test_named_ends_come_from_the_unit_alone(self):
+    def test_originals_come_from_the_unit_alone(self):
         config = self.root / "config" / strip_unused.VER
         config.mkdir(parents=True)
         (config / "splits.txt").write_text(SPLITS)
         (config / "symbols.txt").write_text(SYMBOLS)
         with mock.patch.object(strip_unused, "ROOT", str(self.root)), \
                 mock.patch.object(comparable_data, "ROOT", str(self.root)):
-            self.assertEqual(named_ends("a.cpp"), {".rodata": (13, 16), ".data": (8, 8)})
-            self.assertEqual(named_ends("b.cpp"), {})
+            self.assertEqual(originals("a.cpp"), {
+                ".rodata": (16, 13, {"lbl_80300000": 0, "lbl_80300004": 4}), ".data": (8, 8, {"sTable": 0})})
+            self.assertEqual(originals("b.cpp"), {})
 
 
 if __name__ == "__main__":
