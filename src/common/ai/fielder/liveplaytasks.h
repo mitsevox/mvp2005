@@ -8,7 +8,7 @@ class cFloatColor;
 class cLivePlayData;
 class cPlayer;
 
-// Markers that show where a task sends a fielder. This build draws nothing.
+// Markers that show where the fielders go. This build draws nothing.
 static inline void DrawDebugSphere(const COORD3&, const cFloatColor&, float)
 {
 }

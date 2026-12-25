@@ -11,8 +11,6 @@
 #include "common/clamp.h"
 #include "gc/exception/floatcolor.h"
 
-extern "C" bool fn_801F522C(cLivePlayAI* ai, float radius, const COORD3* from, const COORD3* to,
-                            COORD3* normal, COORD3* hit);
 extern "C" int fn_801F53A4(cLivePlayAI* ai, const COORD3* from, const COORD3* to, COORD3* normal,
                            COORD3* way);
 
@@ -74,7 +72,7 @@ void cLivePlayAI::FieldBall()
     from.y = height;
     to.y = height;
     COORD3 hit = gZeroCoord3;
-    if (fn_801F522C(this, 0.0f, &from, &to, &normal, &hit) == 1) {
+    if (FindWallBetween(&from, &to, &normal, &hit, 0.0f) == 1) {
         FieldBallAtWall(&hit, &normal);
         return;
     }
@@ -262,7 +260,7 @@ void cLivePlayAI::CatchFly()
     to.y = height;
     COORD3 hit = gZeroCoord3;
     COORD3 normal = gZeroCoord3;
-    if (fn_801F522C(this, 0.0f, &from, &to, &normal, &hit) == 1) {
+    if (FindWallBetween(&from, &to, &normal, &hit, 0.0f) == 1) {
         CatchFlyAtWall(&hit, &normal);
         return;
     }
@@ -388,7 +386,7 @@ void cLivePlayAI::AimWallCatch(FielderTask* task)
     to.y = height;
     COORD3 normal;
     bool blocked = false;
-    if (fn_801F522C(this, 0.0f, &from, &to, &normal, 0))
+    if (FindWallBetween(&from, &to, &normal, 0, 0.0f))
         blocked = true;
     if (!blocked || task->mUnk44.y > 120.0f) {
         COORD3 point = mPredictions.mTenFeetPoint;
@@ -516,7 +514,7 @@ void cLivePlayAI::LeapAtWall()
     COORD3 hit = gZeroCoord3;
     from.y = height;
     to.y = height;
-    if (!fn_801F522C(this, 0.0f, &from, &to, &normal, &hit)) {
+    if (!FindWallBetween(&from, &to, &normal, &hit, 0.0f)) {
         normal = out;
         normal.y = 0.0f;
     }

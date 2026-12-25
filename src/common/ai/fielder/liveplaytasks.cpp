@@ -24,13 +24,8 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
 
-extern "C" int fn_801E8C1C(cFielderAIPrivate* ai, int slot, int* base, cPlayer** runner);
-extern "C" int fn_801E8EF4(cFielderAIPrivate* ai, int slot, cPlayer** runner);
-extern "C" int fn_801F4FAC(cLivePlayAI* ai, int base, float* angles);
-extern "C" int fn_801F5C00(cLivePlayAI* ai, cPlayer* fielder);
 int CompareLivePlayAngles(const void* left, const void* right);
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
-extern "C" bool fn_801E8810(cFielderAIPrivate* ai, float time, int slot, int base, float* push);
 extern "C" void fn_80206B08(FieldingPredictor* predictor);
 extern "C" void fn_80208C84(FieldingPredictor* predictor, int sliding, int option);
 extern "C" bool fn_801F5394(cLivePlayAI* ai, cPlayer* fielder, COORD3* move, float* push);
@@ -316,35 +311,35 @@ int CompareAssignmentOptions(const void* left, const void* right)
 {
     const AssignmentOption* a = (const AssignmentOption*)left;
     const AssignmentOption* b = (const AssignmentOption*)right;
-    if (a->mUnk4 == 7)
+    if (a->mKind == OPTION_COMEBACKER)
         return -1;
-    if (b->mUnk4 == 7)
+    if (b->mKind == OPTION_COMEBACKER)
         return 1;
-    bool close = Abs(a->mUnkC - b->mUnkC) < 0.01f;
-    if (a->mUnk4 == 1) {
-        if (b->mUnk4 != 1)
+    bool close = Abs(a->mRankTime - b->mRankTime) < 0.01f;
+    if (a->mKind == OPTION_CATCH) {
+        if (b->mKind != OPTION_CATCH)
             return -1;
         if (close) {
-            if (a->mUnk10 > b->mUnk10)
+            if (a->mDistance > b->mDistance)
                 return 1;
-            if (a->mUnk10 < b->mUnk10)
+            if (a->mDistance < b->mDistance)
                 return -1;
             return 0;
         }
-        if (a->mUnkC > b->mUnkC)
+        if (a->mRankTime > b->mRankTime)
             return 1;
         return -1;
     }
-    if (b->mUnk4 == 1)
+    if (b->mKind == OPTION_CATCH)
         return 1;
     if (!close) {
-        if (a->mUnkC > b->mUnkC)
+        if (a->mRankTime > b->mRankTime)
             return 1;
         return -1;
     }
-    if (a->mUnk10 > b->mUnk10)
+    if (a->mDistance > b->mDistance)
         return 1;
-    if (a->mUnk10 < b->mUnk10)
+    if (a->mDistance < b->mDistance)
         return -1;
     return 0;
 }
@@ -1766,14 +1761,15 @@ void cLivePlayAI::QueueCancelThrowTask(int kind)
     RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
 }
 
-// How pressing a throw from one fielder to another is, from 0.2 to 1. A short toss and a throw to
-// no base on a steal or a pickoff rate 1.
+// How pressing a throw from one fielder to another is, 1 at most. A short toss and a throw to no
+// base on a steal or a pickoff rate 1.
 // On a steal or a pickoff the margin is how much sooner the ball gets to the base than the runner,
 // and the throw rates 0.8 when the runner has another base in mind. For the rest it is the margin
 // of the out they go for. An out that is not close rates 0.3 with no runners left, 0.65 with one
 // or with two out, else 0.7. A relay rates 0.9. A force falls from 1 with no margin to 0.2, 0.7 or,
 // in a double play on the batter, 0.85 with 3.5 seconds, and a tag to 0.4 or 0.7 with 2 seconds;
-// the lower figure is for one runner or two out. A tag on a steal adds 0.02.
+// the lower figure is for one runner or two out. It keeps falling past those times. A tag on a
+// steal adds 0.02.
 float cLivePlayAI::GetThrowUrgency(cPlayer* thrower, cPlayer* receiver, int kind)
 {
     int runners = CountRunnersForTest(0);
@@ -2277,7 +2273,7 @@ COORD3 cLivePlayAI::GetWayFromBase(int base, int, int otherSlot)
     if (GroundLengthSquared(now) > far)
         return Normalize(now);
     float angles[4];
-    int count = fn_801F4FAC(this, base, angles);
+    int count = GetBasePathHeadings(base, angles);
     angles[count++] = angle;
     qsort(angles, count, sizeof(float), CompareLivePlayAngles);
     float widest = 0.0f;
@@ -2674,7 +2670,7 @@ void cLivePlayAI::UpdateTask2(int slot, FielderTaskRecord* record)
     float time = fielder->mNodes618[0]->GetTimeToEvent(0x2F71A764, 0);
     if (user == 1 && controls->mUnk4 == 1) {
         float push = 0.0f;
-        if (!fn_801E8810(mFielderAI, time, fielder->mInt460, task.mTargetBase, &push))
+        if (!mFielderAI->UpdateThrowMeter(time, fielder->mInt460, task.mTargetBase, &push))
             controls->mUnk4 = 0;
     }
     if (ball->IsLooseInHand() == 1)
@@ -4458,7 +4454,7 @@ bool cLivePlayAI::FindSpotOffBaseLines(int slot, COORD3* spot)
     COORD3 here = Flatten(GetDefender(slot)->GetPosition());
     *spot = here;
     if (!KeepNearMound(spot))
-        *spot = Unk801F492C(*spot, spot, 168.0f);
+        *spot = KeepOffBaseLines(*spot, spot, 168.0f);
     const float near = 24.0f * 24.0f;
     return FlatDistanceSquared(here, *spot) > near;
 }
@@ -4656,8 +4652,9 @@ bool cLivePlayAI::IsSteeringToBall(int slot)
     return toBall >= limit;
 }
 
-// Whether the stick steers any of the user's fielders, the game's or their own, within 60 degrees
-// of the ball or of the way they face.
+// Whether the stick steers one of the user's fielders, the game's or their own, within 60 degrees
+// of the ball or of the way they face. It looks only at those nearest to where they can first meet
+// the ball: up to three, none more than 1.2 times as far from there as the nearest.
 bool cLivePlayAI::IsSteeringAnyToBall()
 {
     LivePlayRank ranks[9];
@@ -4873,12 +4870,12 @@ bool cLivePlayAI::ApplyUserBaseCommand(int slot)
     bool applied = false;
     int base = -1;
     cPlayer* runner = 0;
-    if (fn_801E8C1C(mFielderAI, slot, &base, &runner) == 1) {
+    if (mFielderAI->ReadBaseRun(slot, &base, &runner) == 1) {
         applied = true;
         SelectTaskFielder(slot);
         ClearSelectedTasks(0, 0);
         QueueTask46(base, runner);
-    } else if (fn_801E8EF4(mFielderAI, slot, &runner) == 1) {
+    } else if (mFielderAI->FindRunnerToChase(slot, &runner) == 1) {
         applied = true;
         SelectTaskFielder(slot);
         ClearSelectedTasks(0, 0);
@@ -5057,9 +5054,9 @@ int cLivePlayAI::FindNextUserFielder(int check)
         AssignmentOption* first = &mSituation.mOptions.mOptions[0];
         AssignmentOption* second = &mSituation.mOptions.mOptions[1];
         if (first && second) {
-            int other = second->mUnk0;
+            int other = second->mSlot;
             if (other == current)
-                other = first->mUnk0;
+                other = first->mSlot;
             return other;
         }
     }
@@ -5275,10 +5272,10 @@ int cLivePlayAI::ChooseNextUserFielder(int slot)
     if (mTimes.mElapsed == 0.0f) {
         if (!IsFielderInView(slot)) {
             if (mSituation.mOptions.mCount > 1) {
-                choice = mSituation.mOptions.mOptions[1].mUnk0;
+                choice = mSituation.mOptions.mOptions[1].mSlot;
                 if (mSituation.mOptions.mCount > 2 && slot == INFIELD_PITCHER
                     && choice == INFIELD_CATCHER
-                    && mSituation.mOptions.mOptions[2].mUnk0 == INFIELD_FIRSTBASE)
+                    && mSituation.mOptions.mOptions[2].mSlot == INFIELD_FIRSTBASE)
                     choice = INFIELD_FIRSTBASE;
             } else {
                 choice = FindNearestFielder(slot, 1, 1);
@@ -5288,7 +5285,7 @@ int cLivePlayAI::ChooseNextUserFielder(int slot)
             if (record) {
                 FielderTask* task = &record->mList.mTasks[0];
                 if (task && task->mFailsToCatch && mSituation.mOptions.mCount > 1)
-                    choice = mSituation.mOptions.mOptions[1].mUnk0;
+                    choice = mSituation.mOptions.mOptions[1].mSlot;
             }
         }
     }
@@ -5308,10 +5305,10 @@ float cLivePlayAI::GetElapsedFieldingTime()
 }
 
 // Switches the user to the fielder nearest a batted ball, or nearest the point to field it at. It
-// does so only while the user does not push the stick and the game runs no fielder for them, twice
-// a second or at once when the camera does not show the current one, and not for a ball over 6.5
-// feet up while it does. The nearest fielder has to be within 25 feet, or to be in view when the
-// current one is not.
+// does so only while the user does not push the stick and the game runs no fielder for them, every
+// 0.4 seconds or at once when the camera does not show the current one, and not for a ball over
+// 6.5 feet up while it does. The nearest fielder has to be within 25 feet, or to be in view when
+// the current one is not.
 void cLivePlayAI::SwitchToNearestFielder()
 {
     if (mBall->mAction != BALL_HIT)
@@ -5520,7 +5517,7 @@ void cLivePlayAI::ThrowToFielder(int slot, int base, int receiver, int fake)
         }
     }
     if (kind == 0 && base == BASE_FIRST)
-        kind = fn_801F5C00(this, fielder);
+        kind = CheckSlideIntoThrower(fielder);
     if (kind == 0) {
         if (mScene->mUnk700->mCatchCode == PITCH_CATCH_PITCHOUT)
             kind = 6;
@@ -5798,7 +5795,7 @@ void cLivePlayAI::UpdateTask42(int slot, FielderTaskRecord* record)
     }
     if ((mPredictions.mUnk0 == 1 || mPredictions.mUnk4 == 1) && mPredictions.mUnk8 == 0
         && mSituation.mSelectedFielderSlot != -1) {
-        float left = mPredictions.mUnk5CC - mScene->GetFrameTime();
+        float left = mPredictions.mGroundTime - mScene->GetFrameTime();
         float arrival = GetDefender(mSituation.mSelectedFielderSlot)
                             ->GetFieldingTime(mSituation.mUnk7C, &mSituation.mUnk7C, 3, 10, 0, 0);
         if (left > 0.8f) {
@@ -6011,7 +6008,7 @@ void cLivePlayAI::UpdateTask47(int slot, FielderTaskRecord* record)
     }
     int runBase = -1;
     cPlayer* runBaseRunner = 0;
-    if (fn_801E8C1C(mFielderAI, slot, &runBase, &runBaseRunner) == 1) {
+    if (mFielderAI->ReadBaseRun(slot, &runBase, &runBaseRunner) == 1) {
         SelectTaskFielder(slot);
         ClearSelectedTasks(0, 0);
         QueueTask46(runBase, runBaseRunner);
@@ -6021,7 +6018,7 @@ void cLivePlayAI::UpdateTask47(int slot, FielderTaskRecord* record)
     if (covered != -1)
         TakeBackLeftBase(covered, slot);
     int play = mScene->mUnk700->mRunnerAI->mUnkC;
-    int chasing = fn_801E8EF4(mFielderAI, slot, &runner);
+    int chasing = mFielderAI->FindRunnerToChase(slot, &runner);
     if (runner != task.mTargetPlayer)
         task.mTargetPlayer = runner;
     COORD3 point = gNoCoords;
