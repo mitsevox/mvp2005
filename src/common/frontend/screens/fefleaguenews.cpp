@@ -544,7 +544,7 @@ void cFEFLeagueNews::ListTransactions(const cTransaction* transactions, int coun
                 unsigned short day = 0;
                 database->CopyLinkRowHeader(transactions[i].mRow, &first, &second, &day);
                 int side = 0;
-                int isAcquired = 1;
+                bool isAcquired = true;
                 if (!team) {
                     if (first == mUserTeam || second == mUserTeam)
                         isUser = true;
@@ -558,10 +558,10 @@ void cFEFLeagueNews::ListTransactions(const cTransaction* transactions, int coun
                         isUser = true;
                     if (database->GetOrganization(first) == database->GetOrganization(team)) {
                         USTR_frombytes(message, (const unsigned char*)"");
-                        isAcquired = 1;
+                        isAcquired = true;
                         USTR_strcpy(format, gLocale->GetText(13139));
                     } else {
-                        isAcquired = 0;
+                        isAcquired = false;
                         database->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION,
                                                       database->GetOrganization(first), text);
                         USTR_frombytes(message, (const unsigned char*)text);
@@ -569,7 +569,7 @@ void cFEFLeagueNews::ListTransactions(const cTransaction* transactions, int coun
                         USTR_strcpy(format, gLocale->GetText(13147));
                     }
                 }
-                for (int j = 0; j <= 1; ++j) {
+                for (int j = 0; j < 2; ++j) {
                     int players = database->CountLinkRowSectionValues(transactions[i].mRow, side);
                     for (int k = 0; k < players; ++k) {
                         unsigned int player =
@@ -1130,12 +1130,12 @@ void cFEFLeagueNews::ShowAllStars() {
             return;
         }
         cSeasonAwards* awards = cSeason::Get()->GetAwards();
-        cAwardCandidate candidates[5];
+        cAwardCandidate candidates[kAllStarCandidates];
         int count = 0;
         memset(candidates, 0, sizeof(candidates));
         cDatabaseTableManager* database = gDatabase;
         cFEGridGroup* grid = mAwardsGrid->AsGridGroup();
-        grid->SetRowCount(5, false);
+        grid->SetRowCount(kAllStarCandidates, false);
         grid->Init();
         grid->Get("TITLESALLSTAR", true)->AsGroup()->Get("VOTES", true)->SetVisible(false);
         int league = mVoteLeagueList->GetValue();
@@ -1145,33 +1145,37 @@ void cFEFLeagueNews::ShowAllStars() {
         switch (mAllStarVoting->Get("POSITIONS", true)->AsTextList()->GetIndex()) {
         case 0:
             count = awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_CATCHER,
-                                           5, candidates, 1.0f, 0);
+                                           kAllStarCandidates, candidates, 1.0f, 0);
             break;
         case 1:
-            count = awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet,
-                                           POSITION_FIRST_BASE, 5, candidates, 1.0f, 0);
+            count =
+                awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_FIRST_BASE,
+                                       kAllStarCandidates, candidates, 1.0f, 0);
             break;
         case 2:
-            count = awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet,
-                                           POSITION_SECOND_BASE, 5, candidates, 1.0f, 0);
+            count =
+                awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_SECOND_BASE,
+                                       kAllStarCandidates, candidates, 1.0f, 0);
             break;
         case 3:
-            count = awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet,
-                                           POSITION_THIRD_BASE, 5, candidates, 1.0f, 0);
+            count =
+                awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_THIRD_BASE,
+                                       kAllStarCandidates, candidates, 1.0f, 0);
             break;
         case 4:
-            count = awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet,
-                                           POSITION_SHORTSTOP, 5, candidates, 1.0f, 0);
+            count =
+                awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_SHORTSTOP,
+                                       kAllStarCandidates, candidates, 1.0f, 0);
             break;
         case 5:
-            awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_LEFT_FIELD, 5,
-                                   candidates, 1.0f, 0);
-            awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_CENTER_FIELD, 5,
-                                   candidates, 1.0f, 0);
-            awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_RIGHT_FIELD, 5,
-                                   candidates, 1.0f, 0);
+            awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_LEFT_FIELD,
+                                   kAllStarCandidates, candidates, 1.0f, 0);
+            awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_CENTER_FIELD,
+                                   kAllStarCandidates, candidates, 1.0f, 0);
+            awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_RIGHT_FIELD,
+                                   kAllStarCandidates, candidates, 1.0f, 0);
             count = awards->RankAtPosition(AWARD_ALL_STAR_TEAM, &teams, mStatSet, POSITION_OUTFIELD,
-                                           5, candidates, 1.0f, 0);
+                                           kAllStarCandidates, candidates, 1.0f, 0);
             break;
         }
         int row = 0;
@@ -1219,7 +1223,7 @@ void cFEFLeagueNews::ShowAllStars() {
                 grid->SetCellText(row, 4, wideText, FEELEMENT_TEXT_BUTTON);
             }
             USTR_frombytes(wideText, (const unsigned char*)"");
-            for (; row < 5; ++row) {
+            for (; row < kAllStarCandidates; ++row) {
                 grid->SetCellText(row, 0, wideText, FEELEMENT_TEXT_BUTTON);
                 grid->SetCellText(row, 1, wideText, FEELEMENT_TEXT_BUTTON);
                 grid->SetCellText(row, 2, wideText, FEELEMENT_TEXT_BUTTON);
@@ -1295,13 +1299,15 @@ void cFEFLeagueNews::ShowAwardRace(int topic) {
     cTeamList<130> teams;
     ListTeams(&teams, levels);
     teams.Rewind();
-    cAwardCandidate candidates[10];
+    cAwardCandidate candidates[kRaceCandidates];
     memset(candidates, 0, sizeof(candidates));
     int count = 0;
     if (topic == LEAGUE_NEWS_MVP)
-        count = cSeason::Get()->GetAwards()->RankMVP(&teams, mStatSet, 1.0f, 10, candidates);
+        count = cSeason::Get()->GetAwards()->RankMVP(&teams, mStatSet, 1.0f, kRaceCandidates,
+                                                     candidates);
     else if (topic == LEAGUE_NEWS_CY_YOUNG)
-        count = cSeason::Get()->GetAwards()->RankCyYoung(&teams, mStatSet, 1.0f, 10, candidates);
+        count = cSeason::Get()->GetAwards()->RankCyYoung(&teams, mStatSet, 1.0f, kRaceCandidates,
+                                                         candidates);
     int row = 0;
     if (!count) {
         mStatement->SetVisible(true);
@@ -1340,7 +1346,7 @@ void cFEFLeagueNews::ShowAwardRace(int topic) {
             grid->SetCellText(row, 3, line, FEELEMENT_TEXT_BUTTON);
         }
         USTR_frombytes(line, (const unsigned char*)"");
-        for (; row < 10; ++row) {
+        for (; row < kRaceCandidates; ++row) {
             grid->SetCellText(row, 0, line, FEELEMENT_TEXT_BUTTON);
             grid->SetCellText(row, 1, line, FEELEMENT_TEXT_BUTTON);
             grid->SetCellText(row, 2, line, FEELEMENT_TEXT_BUTTON);
@@ -1586,27 +1592,27 @@ void cFEFLeagueNews::GetNextScreen(char* name) {}
 
 // Whether up and down move the table: those of the award races and of the all-star voting fit on
 // the screen, the all-star teams don't.
-int cFEFLeagueNews::CanScroll() {
+bool cFEFLeagueNews::CanScroll() {
     switch (mTopic) {
     case LEAGUE_NEWS_TEAM_TRANSACTIONS:
-        return 1;
+        return true;
     case LEAGUE_NEWS_TEAM_INJURIES:
-        return 1;
+        return true;
     case LEAGUE_NEWS_TEAM_SUSPENSIONS:
-        return 1;
+        return true;
     case LEAGUE_NEWS_TRANSACTIONS:
-        return 1;
+        return true;
     case LEAGUE_NEWS_INJURIES:
-        return 1;
+        return true;
     case LEAGUE_NEWS_SUSPENSIONS:
-        return 1;
+        return true;
     case LEAGUE_NEWS_ALL_STARS:
         return mShowsAllStars;
     case LEAGUE_NEWS_CY_YOUNG:
-        return 0;
+        return false;
     case LEAGUE_NEWS_MVP:
-        return 0;
+        return false;
     default:
-        return 1;
+        return true;
     }
 }

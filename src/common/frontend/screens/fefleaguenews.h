@@ -12,8 +12,8 @@ class cFEText;
 class cFETextList;
 class cFEVScroll;
 
-// The franchise's league news: the trades, signings and releases, the injuries and the suspensions of
-// a team or a league, the all-star voting and the races for the Cy Young and MVP awards.
+// The franchise's league news: the trades, signings and releases, the injuries and the suspensions
+// of a team or a league, the all-star voting and the races for the Cy Young and MVP awards.
 class cFEFLeagueNews : public cFEMenuScreen {
 public:
     // A trade, a signing or a release in the list of moves.
@@ -23,11 +23,16 @@ public:
         int mKind;
         int mRow; // of the database's list of such moves
         int mDay;
-        unsigned int mTeam; // that signed or released the player, or the team whose moves are listed
+        // The team that signed or released the player, or the one whose moves are listed.
+        unsigned int mTeam;
     };
 
     // The most moves that are listed.
     enum { kMaxTransactions = 90 };
+
+    // How many players are listed at a position of the all-star voting, and in the race for an
+    // award.
+    enum { kAllStarCandidates = 5, kRaceCandidates = 10 };
 
     cFEFLeagueNews(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer);
@@ -69,7 +74,7 @@ public:
     void ShowAwardRace(int topic);
     void ShowLevel();
     void LightUserRows(int unk);
-    int CanScroll();
+    bool CanScroll();
 
 private:
     cFEFTopBar* mTopBar;
@@ -83,8 +88,8 @@ private:
     cFETextList* mTeamList;
     cFESpinGroup* mLevelSpin; // the level of play of the teams in mTeamList
     cFETextList* mLevelList;
-    // The league of LEAGUE_NEWS_TRANSACTIONS to LEAGUE_NEWS_MVP; for LEAGUE_NEWS_ALL_STARS only once
-    // the teams are picked.
+    // The league of LEAGUE_NEWS_TRANSACTIONS to LEAGUE_NEWS_MVP; for LEAGUE_NEWS_ALL_STARS only
+    // once the teams are picked.
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
     cFETextList* mVoteLeagueList; // the league of the all-star voting
@@ -96,7 +101,7 @@ private:
     cFEGroup* mAllStarTitles;
     cFEText* mStatement; // stands in the place of an empty table
     cFEElement* mAwardRowLights[5];
-    char mPad19C[0x14]; // Not read yet.
+    char mPad19C[0x14]; // Nothing reads or writes it. Perhaps the lights of five more rows.
     cFEElement* mTransactionRowLights[13];
     int mUserRows[9];    // a bit for each row that is about the user's club: 288 rows, unchecked
     int mTopic;          // eLeagueNewsTopic

@@ -285,7 +285,6 @@ void cFEPlayerStats::UpdateList(int isNewList) {
     unsigned short name[32];
     char text[500];
     float average;
-    int position;
     int stat;
     int kind = mKind;
     unsigned int team = mTeamLogos->GetTeamKey();
@@ -331,7 +330,7 @@ void cFEPlayerStats::UpdateList(int isNewList) {
         }
         for (unsigned int i = 0; i < players.GetCount(); ++i, players.Step()) {
             int index = 0;
-            int player = players.Get();
+            unsigned int player = players.Get();
             int row;
             if (!isNewList)
                 row = FindPlayer(oldPlayers, rowCount, player);
@@ -347,7 +346,8 @@ void cFEPlayerStats::UpdateList(int isNewList) {
             }
             ++index;
             if (sBattingStatColumns[index].mInMinors || isMajors) {
-                position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                int position =
+                    database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 grid->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
             }
             ++index;
@@ -500,7 +500,7 @@ void cFEPlayerStats::UpdateList(int isNewList) {
         }
         for (unsigned int i = 0; i < players.GetCount(); ++i, players.Step()) {
             int index = 0;
-            int player = players.Get();
+            unsigned int player = players.Get();
             int row;
             if (!isNewList)
                 row = FindPlayer(oldPlayers, rowCount, player);
@@ -516,7 +516,8 @@ void cFEPlayerStats::UpdateList(int isNewList) {
             }
             ++index;
             if (sPitchingStatColumns[index].mInMinors || isMajors) {
-                position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                int position =
+                    database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 grid->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
             }
             ++index;
@@ -763,7 +764,7 @@ void cFEPlayerStats::UpdateList(int isNewList) {
         }
         for (unsigned int i = 0; i < players.GetCount(); ++i, players.Step()) {
             int index = 0;
-            int player = players.Get();
+            unsigned int player = players.Get();
             int row;
             if (!isNewList)
                 row = FindPlayer(oldPlayers, rowCount, player);
@@ -779,7 +780,8 @@ void cFEPlayerStats::UpdateList(int isNewList) {
             }
             ++index;
             if (sFieldingStatColumns[index].mInMinors || isMajors) {
-                position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                int position =
+                    database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 grid->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
             }
             ++index;
@@ -847,7 +849,7 @@ void cFEPlayerStats::UpdateList(int isNewList) {
         }
         for (unsigned int i = 0; i < players.GetCount(); ++i, players.Step()) {
             int index = 0;
-            int player = players.Get();
+            unsigned int player = players.Get();
             int row;
             if (!isNewList)
                 row = FindPlayer(oldPlayers, rowCount, player);
@@ -863,7 +865,8 @@ void cFEPlayerStats::UpdateList(int isNewList) {
             }
             ++index;
             if (sBaserunningStatColumns[index].mInMinors || isMajors) {
-                position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                int position =
+                    database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 grid->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
             }
             ++index;
