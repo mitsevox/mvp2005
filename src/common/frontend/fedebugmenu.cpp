@@ -16,7 +16,15 @@
 
 // What can be asked for as the film of a celebration: none, "Don't Override", or one of the two.
 enum { NUM_TRANSITION_CHOICES = 3 };
-extern const char* sTransitionNames[NUM_TRANSITION_CHOICES];
+static const char* sTransitionNames[NUM_TRANSITION_CHOICES] = {"Don't Override", "TSGENERIC", "TSCELEBRATE"};
+
+// The lines of the two pages that simulate years. Their text shows the date that has been reached.
+cMenuAction* gSimDateLabel = 0;
+cMenuAction* gOwnerSimDateLabel = 0;
+
+// "Injure Players Frequently", and whether a game records the controllers.
+bool gInjureOften = false;
+bool gRecordsControllers = false;
 
 // The switches and numbers of the game that the lines show and change.
 extern bool gDrawFPSCounter;
@@ -24,7 +32,6 @@ extern bool gDrawDebugText;
 extern bool gDrawXboxSafeZone;
 extern bool gDrawFrameRateGraph;
 extern bool gShowHappinessDebug;
-extern bool gInjureOften;
 extern int gComputerBudgetChange;
 extern bool gUsesForcedStrength;  // the strength of every club is forced to the next number
 extern float gForcedStrength;
@@ -33,7 +40,6 @@ extern bool lbl_8061EAA0;  // the look of the field is forced to the next number
 extern int lbl_8061EAA4;
 extern bool lbl_8061EAA8;  // the look of the sky is forced to the next number
 extern int lbl_8061EAAC;
-extern bool gRecordsControllers;  // the controllers are recorded
 
 // Fills the page.
 cFEDebugMenu::cFEDebugMenu(cMenuPages* parent)

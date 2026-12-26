@@ -15,7 +15,12 @@
 extern "C" void StartTextFile(const char* name);
 extern "C" void AppendTextFile(const char* name, const char* text, int length);
 
-extern const char* sPersonalityNames[NUM_PERSONALITIES];
+// The record and how many days are in it.
+DiagnosticSample* gHappinessSamples = 0;
+int gNumHappinessSamples = 0;
+
+// What "Personality" offers.
+static const char* sPersonalityNames[NUM_PERSONALITIES] = {"Selfish", "S/T", "T/S", "Team"};
 
 // Opens the page with the first personality and the first step of the share of games won.
 void cHappinessSubMenu::Enter() {

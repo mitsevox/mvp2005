@@ -31,9 +31,6 @@ const float kMenuTop = 0.15f;
 const float kMenuBottom = 0.75f;
 const float kMenuMargin = 0.05f;
 
-// The controller mask while the menu is down.
-extern int lbl_8062042C;
-
 // Shows a text that the caller keeps.
 void cMenuLabel::SetLabel(const char* label)
 {
@@ -713,8 +710,8 @@ int cMenuChoice::HandleButton(int button)
 void cMenuChoice::Draw()
 {
     char text[64];
-    const char* before = "";
-    const char* after = "";
+    const char* before = "\0";
+    const char* after = "\0";
     if (mChoice > 0)
         before = "<";
     if (mChoice < mCount - 1)
@@ -786,14 +783,19 @@ void cMenuKeyedChoice::SetValue(int value)
     }
 }
 
-extern const char* const* lbl_80691DC4;
+// The names that the sort compares.
+const char* const* gSortedNames;
+// Nothing in the game reads these three.
+int gUnk80691DC8;
+int gUnk80691DCC;
+int gUnk80691DD0;
 
 // Sorts indices by their associated strings without moving the strings during comparison.
 int CompareStringIndices(const void* left, const void* right)
 {
     const int first = *(const int*)left;
     const int second = *(const int*)right;
-    return strcmp(lbl_80691DC4[first], lbl_80691DC4[second]);
+    return strcmp(gSortedNames[first], gSortedNames[second]);
 }
 
 // Puts an array in the order that a list of indices gives.
@@ -815,7 +817,7 @@ void SortNamedKeys(int* keys, const char** names, int count)
     for (int index = 0; index < count; ++index) {
         order[index] = index;
     }
-    lbl_80691DC4 = names;
+    gSortedNames = names;
     qsort(order, count, sizeof(int), CompareStringIndices);
     Reorder(order, keys, count);
     Reorder(order, names, count);
@@ -947,13 +949,9 @@ void cMenuPlayer::Draw()
     cInGameTeam* team = backend->GetTeam(backend->GetBattingSide());
     char firstBuffer[32] = "";
     char lastBuffer[32] = "";
-    const char* first = Get()
-        ? team->GetPlayerText(0, team->FindRosterIndex(Get(), 1), firstBuffer)
-        : " none";
-    const char* last = Get()
-        ? team->GetPlayerText(1, team->FindRosterIndex(Get(), 1), lastBuffer)
-        : "";
-    sprintf(text, "<%s %s>", first, last);
+    sprintf(text, "<%s %s>",
+            Get() ? team->GetPlayerText(0, team->FindRosterIndex(Get(), 1), firstBuffer) : " none",
+            Get() ? team->GetPlayerText(1, team->FindRosterIndex(Get(), 1), lastBuffer) : "");
     float x = 0.78f - cRenderManager::Get()->MeasureTextWidthFraction((const unsigned char*)text);
     DrawLabel(x);
     cRenderManager::Get()->DrawText(x, GetY(), text, mCurrent, MENU_FONT);
@@ -992,20 +990,28 @@ cOwningMenuPages::~cOwningMenuPages()
 // Closes the menu if this page is the one that is open.
 cMenuPages::~cMenuPages()
 {
-    if (this == lbl_80620410) {
+    if (this == gOpenMenuPage) {
         lbl_80620414 = 0;
-        lbl_80620410 = 0;
+        gOpenMenuPage = 0;
     }
 }
 
-// Reads the controllers: while the menu is up only the one that brought it up counts. The menu is
-// opened with two controls that are held together.
+// The page that is open.
+cMenuPages* gOpenMenuPage = 0;
+int gUnk8062041C = 0;
+int gUnk80620420 = 0;
+// The two controls that open the menu, either of them.
+int gDebugMenuFirstControl = 27;
+int gDebugMenuSecondControl = 28;
+
+// Reads the controllers: while the menu is up only the one that brought it up counts. Either of
+// two controls opens the menu.
 eMenuButton ReadMenuButton()
 {
     for (int i = 0; i <= 3; ++i) {
         if (lbl_80620418 == -1 || !lbl_80620414 || i == lbl_80620418) {
-            if (IsControllerControlActive(i, lbl_80620424)
-                || IsControllerControlActive(i, lbl_80620428)) {
+            if (IsControllerControlActive(i, gDebugMenuFirstControl)
+                || IsControllerControlActive(i, gDebugMenuSecondControl)) {
                 if (!lbl_80620414)
                     lbl_80620418 = i;
                 return MENU_OPEN;
@@ -1041,6 +1047,9 @@ eMenuButton ReadMenuButton()
     return MENU_NONE;
 }
 
+// The controller mask while the menu is down.
+int gClosedMenuControllers = 1;
+
 // Adds a line and makes room for it.
 void cMenuPages::AddItem(cMenuItem* item)
 {
@@ -1060,9 +1069,9 @@ void cMenuPages::AddMenu(cMenuPages* menu)
 // Makes this the open page.
 void cMenuPages::Open()
 {
-    if (lbl_80620410 && lbl_80620414)
-        lbl_80620410->Leave();
-    lbl_80620410 = this;
+    if (gOpenMenuPage && lbl_80620414)
+        gOpenMenuPage->Leave();
+    gOpenMenuPage = this;
     Enter();
 }
 
@@ -1197,7 +1206,7 @@ void cMenuPages::Show()
     lbl_80620414 = 1;
     Enter();
     if (gControlSet)
-        lbl_8062042C = gControlSet;
+        gClosedMenuControllers = gControlSet;
     QueueControlSet(CONTROLS_DEBUG_MENU);
 }
 
@@ -1206,7 +1215,7 @@ void cMenuPages::Hide()
 {
     lbl_80620414 = 0;
     Leave();
-    QueueControlSet(lbl_8062042C);
+    QueueControlSet(gClosedMenuControllers);
 }
 
 // Finds the widest line. A page is at least half as wide as the screen.

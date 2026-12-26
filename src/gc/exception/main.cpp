@@ -68,12 +68,6 @@ void FreeTuningMembers();
 void ResetThrowErrorSpline();
 cCollisionResource* GetCollisionResource();
 
-// Two sets of tables: an entry for "Apt", and four numbers that are all 0 in both.
-extern const Unk805F31CC lbl_805F31CC[1];
-extern const Unk805F31CC lbl_805F31EC[1];
-extern const int lbl_805F320C[4];
-extern const int lbl_805F321C[4];
-
 // The game's tables for the library. In progress.
 class Unk8065D448 : public Unk803579C0 {
 public:
@@ -95,11 +89,11 @@ public:
     virtual int Slot8() { return 1; }
     virtual const Unk805F31CC* Slot9()
     {
-        return mSet == 0 ? lbl_805F31CC : lbl_805F31EC;
+        return mSet == 0 ? &gUnk805F31CC : &gUnk805F31EC;
     }
-    virtual const int* Slot10()
+    virtual const Unk805F320C* Slot10()
     {
-        return mSet == 0 ? lbl_805F320C : lbl_805F321C;
+        return mSet == 0 ? &gUnk805F320C : &gUnk805F321C;
     }
     // Always 1, 1, 1 and 2.
     virtual int Slot11() { return 1; }
@@ -144,7 +138,6 @@ void RefreshHeapFreeSpaceSamples();
 void RegisterFrontEndStates();
 void StartResetPolling();
 void REAL_addexit(void (*callback)());
-void Unk8032D36C();
 void EnsureRenderClientPool(int alternate);
 }
 
@@ -653,7 +646,7 @@ int StartGame()
         lbl_8061B99C = new ((cMemHeap*)0) cDebugMenu;
         lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B99C, 0);
     }
-    Unk8032D36C();
+    ReadDebugSettings();
     renderManager->mLoadingBar = 0;
     cFEManager::Get()->Init(FE_GAMESTATE_INGAME);
     renderManager->RestoreScreenClear();

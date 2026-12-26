@@ -34,9 +34,9 @@ int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned in
 extern const int sPitcherRoles[4][NUM_PITCHER_ROLES];
 extern const int sHitterRoles[4][NUM_HITTER_ROLES];
 // The texts for them, and for the levels.
-extern int sPitcherStatusTexts[NUM_PITCHER_ROLES];
-extern int sHitterStatusTexts[NUM_HITTER_ROLES];
-extern const int sRoleLevelTexts[];
+static int sPitcherStatusTexts[NUM_PITCHER_ROLES] = {16206, 20031, 16203, 16204, 16205};
+static int sHitterStatusTexts[NUM_HITTER_ROLES] = {16200, 16201, 16202, 16199};
+static int sRoleLevelTexts[] = {23066, 16313, 16312, 16311};
 // How much more a player wants after one offer that was too low, and after two.
 extern const float sOfferMarkups[3];
 
