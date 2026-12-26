@@ -267,20 +267,20 @@ void cRenderClientPool::RotateQuad(cRenderQuad* quad, float angle)
 }
 
 void cRenderClientPool::AddTexture(EAGL::TAR* texture, const COORD4* area, float x, float y,
-                                   float width, float height, float angle, unsigned char layer,
-                                   const cFloatColor& colour, int alternate, cTPScene* scene,
-                                   bool absolute, bool keepX, int scaleFirst)
+                                   float width, float height, unsigned char layer,
+                                   const cFloatColor& colour, int alternate, float angle,
+                                   cTPScene* scene, bool absolute, bool keepX, int scaleFirst)
 {
-    AddTexture(texture, area, x, y, width, height, angle, layer, colour.PackRgba(), alternate, scene,
+    AddTexture(texture, area, x, y, width, height, layer, colour.PackRgba(), alternate, angle, scene,
                absolute, keepX, scaleFirst);
 }
 
 // A picture that is turned is given in pixels of a screen of 640 by 480, so that it keeps its shape, and is
 // not fitted to a wide screen. One that is not turned is given in parts of the screen.
 void cRenderClientPool::AddTexture(EAGL::TAR* texture, const COORD4* area, float x, float y,
-                                   float width, float height, const float angle, unsigned char layer,
-                                   unsigned int colour, int alternate, cTPScene* scene, bool absolute,
-                                   bool keepX, int scaleFirst)
+                                   float width, float height, unsigned char layer,
+                                   unsigned int colour, int alternate, const float angle,
+                                   cTPScene* scene, bool absolute, bool keepX, int scaleFirst)
 {
     COORD4 textureArea = *area;
     textureArea.z += textureArea.x;

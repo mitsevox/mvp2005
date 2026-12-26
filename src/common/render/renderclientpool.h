@@ -53,10 +53,10 @@ public:
     // Queues a rectangle with a part of a texture. area is the corner to start at, then the width and
     // height. angle turns it round its middle. With a scene that scene is drawn instead of the picture.
     void AddTexture(EAGL::TAR* texture, const COORD4* area, float x, float y, float width, float height,
-                    float angle, unsigned char layer, const cFloatColor& colour, int alternate,
+                    unsigned char layer, const cFloatColor& colour, int alternate, float angle,
                     cTPScene* scene, bool absolute, bool keepX, int scaleFirst);
     void AddTexture(EAGL::TAR* texture, const COORD4* area, float x, float y, float width, float height,
-                    float angle, unsigned char layer, unsigned int colour, int alternate,
+                    unsigned char layer, unsigned int colour, int alternate, float angle,
                     cTPScene* scene, bool absolute, bool keepX, int scaleFirst);
     // Queues a texture, by its corners on the screen and in the texture.
     void AddTexture(EAGL::TAR* texture, const COORD2* corners, const COORD2* textureCorners,

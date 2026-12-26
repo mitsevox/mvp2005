@@ -22,3 +22,13 @@ each loop.
 | A `short` as the number of the entry in the inner loops | 226 instructions, 58.7% |
 | The number of entries read in each test, no `entryCount` | 224 instructions, 55.9% |
 | `entry = entries; entry += k;` in the inner loops | 220 instructions, 70.5%. Not used: the two steps would be there only for the score. |
+
+A second look, with changes in the collider manager's class as well. The third column is the share of equal
+lines when the names of r14 to r31 are left out, worked out by a script of our own, not by trial.py; the
+committed code has 91.2% there.
+
+| Form | Instructions | Registers aside |
+| --- | --- | --- |
+| `const cEntry* GetEntries() const { return mEntries; }` in the class, and `colliders->GetEntries()[j]` and `[k]`. The three loops count and step as the target's do, but the address is still made again in each | 221 | 91.6% |
+| The entries and their number as a list object inside the manager (at 0x28), reached through a reference: `list.GetEntries()[j]` or `list.GetEntry(j)` in the outer loop and `list.mEntries[k]` in the inner ones. The address is made once, but the number is read through it and the outer loop steps a pointer | 220 | 95.9%, the best |
+| 900 drawn at random out of all mixes of: the entries as a local pointer, the list, or the manager itself; element by index, by accessor or by `*(entries + k)`; the entry as a reference, a pointer, a copy, one pointer for all loops, or none; `j` and `k` declared inside or outside of the loops; an unsigned number of entries. Not all of them compile | | 95.9% at most |
