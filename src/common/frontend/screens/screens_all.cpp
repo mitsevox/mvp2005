@@ -3,6 +3,7 @@
 // not in the binary (docs/filemap.md "The remaining game objects").
 #include "common/frontend/screens/screens_all.h"
 
+#include "common/frontend/screens/fedebugactions.cpp"
 #include "common/frontend/happytrack.cpp"
 #include "common/frontend/screens/fecalendarcell.cpp"
 #include "common/frontend/screens/fecalendar.cpp"
