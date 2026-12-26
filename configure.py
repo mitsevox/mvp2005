@@ -954,35 +954,35 @@ config.libs = [
     # each between two static-init ends (docs/filemap.md "The gameplay objects"). No source yet;
     # their flags are unproven, so the geomlib flags are only a placeholder until one matches.
     # The rest of EA's game code, one object per stretch between two static-init ends, each with one
-    # header block (docs/filemap.md "The remaining game objects"). Names are ours. An object
-    # stays in unk/ until a source path or its code says what it is; gc/ has the GameCube's own code.
+    # header block (docs/filemap.md "The remaining game objects"). Names are ours; gc/ has
+    # the GameCube's own code.
     # Flags are the geomlib placeholder, as for gameplay.
     GameLib(
         "game",
         [
-            GameObject(Matching, "unk/unk_800034A0.cpp"),
-            GameObject(Matching, "unk/unk_805A3060.cpp"),
+            GameObject(Matching, "gc/arampool.cpp"),
+            GameObject(Matching, "gc/graphicsconstants.cpp"),
             GameObject(Matching, "gc/discdrive.cpp"),
             GameObject(Matching, "gc/debugfont.cpp"),
             GameObject(Matching, "gc/cardsession.cpp"),
             GameObject(Matching, "gc/nativepad.cpp"),
             GameObject(Matching, "gc/textscreen.cpp"),
-            GameObject(Matching, "unk/unk_8000C840.cpp"),
+            GameObject(Matching, "gc/headersonly.cpp"),
             GameObject(Matching, "gc/platformmemory.cpp"),
             GameObject(Matching, "gc/virtualmemory.cpp"),
             GameObject(NonMatching, "common/audio/audio_all.cpp"),
-            GameObject(Matching, "unk/unk_8006902C.cpp"),
+            GameObject(Matching, "common/headersonly1.cpp"),
             GameObject(NonMatching, "common/database/database_all.cpp"),
             GameObject(NonMatching, "common/frontend/frontend_all.cpp"),
             GameObject(Matching, "gc/exception/exception_all.cpp"),
             GameObject(Matching, "common/memorycard/memorycard_all.cpp"),
-            GameObject(Matching, "unk/unk_80175810.cpp"),
+            GameObject(Matching, "common/headersonly2.cpp"),
             GameObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
             GameObject(Matching, "common/camera/camera_all.cpp"),
             GameObject(Matching, "common/input/input_all.cpp"),
             GameObject(NonMatching, "common/interface/interface_all.cpp"),
             GameObject(Matching, "common/render/render_all.cpp"),
-            GameObject(Matching, "unk/unk_80323B3C.cpp"),
+            GameObject(Matching, "common/headersonly3.cpp"),
             GameObject(Matching, "common/replay/timelinesamples.cpp"),
             GameObject(NonMatching, "common/debug/debug_all.cpp"),
             GameObject(NonMatching, "common/frontend/screens/screens_all.cpp"),

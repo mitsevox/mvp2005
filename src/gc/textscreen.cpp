@@ -1,7 +1,7 @@
 // The diagnostic text screen: letters drawn straight into the picture that the TV shows, for the crash
 // report and for the disc functions' warnings.
-#include "unk/platformruntime.h"
-#include "unk/videoframebuffer.h"
+#include "gc/platformruntime.h"
+#include "gc/textscreen.h"
 
 #include "dolphin/gx/GXFrameBuffer.h"
 #include "dolphin/os/OSCache.h"

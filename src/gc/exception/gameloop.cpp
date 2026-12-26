@@ -37,7 +37,7 @@
 #include "common/render/native_render_api.h"
 #include "common/input/controllers.h"
 #include "common/input/padinputmanager.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/debug/debugsettings.h"
 #include <stdio.h>
 

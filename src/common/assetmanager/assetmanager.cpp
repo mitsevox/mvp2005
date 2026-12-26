@@ -55,7 +55,7 @@
 #include "common/render/beastlight.h"
 #include "common/render/renderclientpool.h"
 #include "common/testhash.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/render/rain.h"
 #include "common/render/scenerender.h"
 #include "common/debug/debugsettings.h"

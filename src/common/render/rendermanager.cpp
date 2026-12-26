@@ -33,7 +33,7 @@
 #include "realcore/realsystem/inittmr.h"
 #include "realgraph/realfont/font.h"
 #include "realgraph/realshape/shape.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
 

@@ -1,6 +1,6 @@
 // The font for what the game shows before any file is loaded. The file name is ours.
 #include "realgraph/realfont/font.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 
 extern FONT* gDebugFont;
 

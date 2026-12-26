@@ -24,7 +24,7 @@
 #include "gc/exception/mapfile.h"
 #include "realcore/realmath.h"
 #include "realcore/realmem.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include <dolphin/os/OSThread.h>
 #include <string.h>
 

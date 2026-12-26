@@ -9,7 +9,7 @@
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/realsystem.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 
 #include <dolphin/os/OSReset.h>
 #include <stdio.h>

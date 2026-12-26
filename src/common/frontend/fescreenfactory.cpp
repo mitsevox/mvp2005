@@ -244,7 +244,7 @@
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
 #include "common/render/native_render_api.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 
 #include <stdio.h>
 #include <stdlib.h>

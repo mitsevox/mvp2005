@@ -1,7 +1,7 @@
 // The disc drive and the reset button: the message for a disc problem, and restarting the console. The game
 // asks for both while it waits for a file.
 #include "common/main/tp.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/ai/general/fieldpoints.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/render/stadiumrender.h"

@@ -9,13 +9,13 @@ Sections:
 	.sbss       type:bss align:4
 	.sdata2     type:rodata align:4
 
-unk/unk_800034A0.cpp:
+gc/arampool.cpp:
 	.text       start:0x800034A0 end:0x800042B0
 	.ctordtor   start:0x805A2BC4 end:0x805A2BC8 align:4
 	.rodata     start:0x805A2DA0 end:0x805A3060
 	.bss        start:0x80686860 end:0x806868FC
 
-unk/unk_805A3060.cpp:
+gc/graphicsconstants.cpp:
 	.rodata     start:0x805A3060 end:0x805A3128
 
 gc/discdrive.cpp:
@@ -50,7 +50,7 @@ gc/textscreen.cpp:
 	.rodata     start:0x805A3B38 end:0x805A3B58
 	.data       start:0x80615850 end:0x806164B8
 
-unk/unk_8000C840.cpp:
+gc/headersonly.cpp:
 	.text       start:0x8000C840 end:0x8000D650
 	.ctordtor   start:0x805A2BD4 end:0x805A2BD8 align:4
 	.rodata     start:0x805A3B58 end:0x805A3DD8
@@ -77,7 +77,7 @@ common/audio/audio_all.cpp:
 	.bss        start:0x80686CCC end:0x80687640
 	.bss        start:0x806E0270 end:0x806E02B8 align:4 common
 
-unk/unk_8006902C.cpp:
+common/headersonly1.cpp:
 	.text       start:0x8006902C end:0x80069F0C
 	.ctordtor   start:0x805A2BE4 end:0x805A2BE8 align:4
 	.rodata     start:0x805B1DE8 end:0x805B2B78
@@ -118,7 +118,7 @@ common/memorycard/memorycard_all.cpp:
 	.data       start:0x8061C668 end:0x8061C678
 	.bss        start:0x8068B87C end:0x8068BC98
 
-unk/unk_80175810.cpp:
+common/headersonly2.cpp:
 	.text       start:0x80175810 end:0x80176620
 	.ctordtor   start:0x805A2BFC end:0x805A2C00 align:4
 	.rodata     start:0x805CB458 end:0x805CB6D8
@@ -213,7 +213,7 @@ common/render/render_all.cpp:
 	.bss        start:0x8068E1C0 end:0x806914A0
 	.bss        start:0x806E0FA4 end:0x806E2184 align:4 common
 
-unk/unk_80323B3C.cpp:
+common/headersonly3.cpp:
 	.text       start:0x80323B3C end:0x803249D4
 	.ctordtor   start:0x805A2C34 end:0x805A2C38 align:4
 	.rodata     start:0x805EA980 end:0x805EACB8

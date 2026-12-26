@@ -13,8 +13,8 @@
 #include "gc/exception/mapfile.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realsystem/inittmr.h"
-#include "unk/platformruntime.h"
-#include "unk/videoframebuffer.h"
+#include "gc/platformruntime.h"
+#include "gc/textscreen.h"
 #include <stdio.h>
 #include <string.h>
 

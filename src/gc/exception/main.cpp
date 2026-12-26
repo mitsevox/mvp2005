@@ -80,7 +80,7 @@
 #include "realcore/realfile/filesys.h"
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include <dolphin/dvd.h>
 #include <dolphin/pad.h>
 #include <stdlib.h>

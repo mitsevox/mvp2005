@@ -2,9 +2,9 @@
  *
  * Bends a character's mesh to its skeleton. Up to three bones pull on each group of vertices.
  * SkinGenerateMatrices blends the matrices of a group's bones by weight, takes the result into
- * camera space and writes it to the graphics chip as the group's position matrix. The two functions
- * in Unk803EA338.s call it once for each group. It is hand-written assembly with its own register
- * rules, so only those callers can use it.
+ * camera space and writes it to the graphics chip as the group's position matrix.
+ * SkinGeneratePosMatrices and SkinGeneratePosNormalAndNormTexMapMatrices call it once for each
+ * group. It is hand-written assembly with its own register rules, so only those callers can use it.
  *
  * In:   r3   the group's three weights, as floats. The lowest byte of each is its bone's number.
  *       r5   the bones' matrices, 64 bytes each

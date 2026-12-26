@@ -1,5 +1,5 @@
-#ifndef UNK_PLATFORM_RUNTIME_H
-#define UNK_PLATFORM_RUNTIME_H
+#ifndef GC_PLATFORMRUNTIME_H
+#define GC_PLATFORMRUNTIME_H
 
 typedef void (*PlatformPageStatsCallback)(unsigned long virtualAddress, unsigned long physicalAddress,
     unsigned long pageNumber, unsigned long missLatency, int swappedOut);

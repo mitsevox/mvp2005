@@ -8,7 +8,7 @@
 #include "common/render/native_render_api.h"
 #include "eagl/rendercontext.h"
 #include "realcore/realsystem/inittmr.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 
 #include <stdlib.h>
 

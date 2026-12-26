@@ -1,7 +1,7 @@
 // The GameCube's controllers: what is pressed, where the sticks are, and the rumble motor.
 #include "common/main/tp.h"
 #include "gc/nativepad.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/ai/general/basedirections.h"
 #include "common/clamp.h"
 #include "gamelib/gamelib.h"
