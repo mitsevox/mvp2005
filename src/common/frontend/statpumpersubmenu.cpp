@@ -1,5 +1,6 @@
 #include "common/frontend/statpumpersubmenu.h"
 
+#include "common/database/components/datalookup.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/playerlists.h"
@@ -9,15 +10,6 @@
 #include "gc/exception/gameloop.h"
 
 #include <string.h>
-
-// EA's names of the statistics (common/database/database_all.cpp).
-extern const char* gBatStatColumns[];
-extern const char* gSplitBatStatColumns[];
-extern const char* gBatCareerColumns[];
-extern const char* gFieldStatColumns[];
-extern const char* gPitchCareerColumns[];
-extern const char* gPitchStatColumns[];
-extern const char* gSplitPitchStatColumns[];
 
 cPlayerStatPumperSubMenu* cPlayerStatPumperSubMenu::sInstance = 0;
 

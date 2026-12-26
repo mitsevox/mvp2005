@@ -5,6 +5,7 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/leagues.h"
 #include "common/database/playerlists.h"
 #include "common/frontend/fegridgroup.h"
@@ -288,7 +289,7 @@ void cFESearchTbs::ShowSelectedPlayer() {
     unsigned int player = mPlayers.GetCount() ? mPlayers[row] : 0;
     if (mPlayerInfoBar->GetPlayer2())
         mPlayerInfoBar->SetPlayer2(player);
-    mPlayerInfo->ShowPlayer(player, true, 2, true, false, 0, false);
+    mPlayerInfo->ShowPlayer(player, true, ALL_STAT_SPLITS, true, false, 0, false);
 }
 
 // Offers what can be done with a player of the list, if the search found any.

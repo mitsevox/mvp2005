@@ -221,10 +221,10 @@ void cBackend::SaveToSeason()
     int awayID = mGame.GetState()->mTeams[TEAM_AWAY].mRecord.mKey;
     int homeRuns = mGame.GetState()->mTeams[TEAM_HOME].GetRuns();
     int awayRuns = mGame.GetState()->mTeams[TEAM_AWAY].GetRuns();
-    // The schedule marks some of its games, whose wins and losses have columns of their own.
-    int marked = database->GetGameMark(mConditions->mSeasonGame, mConditions->mLevel);
-    int wins = marked ? TEAM_RECORD_ROW_MARKED_WINS : TEAM_RECORD_ROW_WINS;
-    int losses = !marked ? TEAM_RECORD_ROW_LOSSES : TEAM_RECORD_ROW_MARKED_LOSSES;
+    // The second half of the season has columns of its own.
+    int isSecondHalf = database->GetGameSeasonHalf(mConditions->mSeasonGame, mConditions->mLevel);
+    int wins = isSecondHalf ? TEAM_RECORD_ROW_SECOND_HALF_WINS : TEAM_RECORD_ROW_WINS;
+    int losses = !isSecondHalf ? TEAM_RECORD_ROW_LOSSES : TEAM_RECORD_ROW_SECOND_HALF_LOSSES;
     if (homeRuns > awayRuns) {
         database->WriteLookupPairIntByKey(
             wins, homeID, 1, database->ReadLookupPairIntByKey(wins, homeID, 1) + 1);

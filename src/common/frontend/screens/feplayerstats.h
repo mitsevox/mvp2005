@@ -78,7 +78,7 @@ public:
     // Lists the players of the chosen team and sorts them as before.
     void OnTeamChanged();
     // Lists the players and their statistics.
-    void UpdateList(int keepRow);
+    void UpdateList(int isNewList);
     // Sorts the players by the given column.
     void SortByColumn(int column);
     // Shows the selected player in the panel.
@@ -97,7 +97,7 @@ private:
     // Lists the teams that a level's playoffs started with and returns how many there are.
     int ListPlayoffTeams(unsigned int* teams, int level);
     bool IsTeamListed(const unsigned int* teams, int count, unsigned int team);
-    static int FindTeam(const unsigned int* teams, int count, unsigned int team);
+    static int FindPlayer(const unsigned int* players, int count, unsigned int player);
 
     cFEGridGroup* mCell;
     cFESpinGroup* mTeamSpin;

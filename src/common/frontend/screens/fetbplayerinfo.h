@@ -11,7 +11,7 @@ class cFEShapeList;
 class cFEText;
 
 // The panel with the details of the player who is selected on a franchise screen: face, statistics
-// and contract. In progress.
+// and contract.
 class cFETbPlayerInfo : public cFEMenuScreen {
 public:
     cFETbPlayerInfo(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -24,8 +24,8 @@ public:
     void Hide();
     // Shows or hides an element, if there is one.
     static void SetElementVisible(cFEElement* element, bool visible);
-    void ShowPlayer(unsigned int player, bool unk1, int unk2, bool unk3, bool unk4, int unk5,
-                    bool unk6);
+    void ShowPlayer(unsigned int player, bool isThisYear, int split, bool showsContract,
+                    bool showsDemands, int showsOffers, bool usesMajors);
 
 private:
     cFEText* mName;

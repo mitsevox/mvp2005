@@ -411,10 +411,10 @@ unsigned int cDatabaseTableManager::TransferSections(char* buffer, unsigned int 
         TransferSectionMarker(cursor, transfer);
     }
     if (SelectTransferSection(sections, SECTION_SCHEDULES, copySections, transfer)) {
-        fn_8052C520(mPairedRows[kTeamLevelMajor], cursor, transfer);
-        fn_8052C520(mPairedRows[kTeamLevelAAA], cursor, transfer);
-        fn_8052C520(mPairedRows[kTeamLevelAA], cursor, transfer);
-        fn_8052C520(mPairedRows[kTeamLevelA], cursor, transfer);
+        mPairedRows[kTeamLevelMajor]->TransferText(cursor, transfer);
+        mPairedRows[kTeamLevelAAA]->TransferText(cursor, transfer);
+        mPairedRows[kTeamLevelAA]->TransferText(cursor, transfer);
+        mPairedRows[kTeamLevelA]->TransferText(cursor, transfer);
         TransferSectionMarker(cursor, transfer);
     }
     if (SelectTransferSection(sections, SECTION_OWNER_FINANCES, copySections, transfer)) {

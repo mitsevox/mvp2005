@@ -5,6 +5,8 @@
 
 #include <string.h>
 
+class cDataLookup;
+
 // In progress. The binary index transfer uses this shared byte cursor interface.
 class DatabaseBufferTransfer {
 public:
@@ -98,7 +100,7 @@ unsigned int HashQualifiedTableKey(const char* text, int length);
 unsigned int HashTableKey(const char* text, int length);
 extern const char* gEmptyText;
 // The columns of all tables by their names.
-extern cHashTable* gColumns;
+extern cDataLookup* gColumns;
 extern "C" float ReadNormalizedDatabaseField(cDatabaseIndex* index, int field, unsigned int row);
 extern "C" float NormalizeDatabaseFieldValue(cDatabaseIndex* index, int field, int value);
 

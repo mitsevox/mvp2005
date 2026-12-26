@@ -19,12 +19,17 @@ struct cFESeries {
     int mLength;     // the most games it can take
 };
 
-// The pages of the league news that a message can open.
+// The topics of the league news. The first three are about one team, the others about a league. A
+// transaction is a trade, a signing or a release.
 enum eLeagueNewsTopic {
-    LEAGUE_NEWS_TRADES,
+    LEAGUE_NEWS_TEAM_TRANSACTIONS,
+    LEAGUE_NEWS_TEAM_INJURIES,
+    LEAGUE_NEWS_TEAM_SUSPENSIONS,
+    LEAGUE_NEWS_TRANSACTIONS,
     LEAGUE_NEWS_INJURIES,
-    LEAGUE_NEWS_SUSPENSIONS = 5,
-    LEAGUE_NEWS_CY_YOUNG = 7,
+    LEAGUE_NEWS_SUSPENSIONS,
+    LEAGUE_NEWS_ALL_STARS,
+    LEAGUE_NEWS_CY_YOUNG,
     LEAGUE_NEWS_MVP
 };
 
