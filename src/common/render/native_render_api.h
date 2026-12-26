@@ -26,6 +26,7 @@ class ViewPort;
 
 class cPresentationView;
 class cRenderClientPool;
+class cStadiumScoreboard;
 class cTPScene;
 struct SHAPE;
 struct SHAPEFILE;
@@ -183,6 +184,8 @@ inline void cDepthOfFieldBlend::Clear()
 // Called with the models of the players, the bats and the ball when they are loaded and when the ballpark's
 // light changes. Does nothing in this build.
 void LightModel(EAGL::Model* model);
+// Makes the view of a camera that stands at a point and looks at another.
+void BuildLookAt(MATRIX4* view, const COORD3* from, const COORD3* at, const COORD3* upwards);
 
 // The part of the render manager that other libraries can call: they draw a picture of their own on
 // the screen, and text in the font that is always loaded.
@@ -245,6 +248,8 @@ public:
     void StartLoadingBar(int bar);
     void FinishLoadingBar(int bar);
     void Unk80316BC0(int);
+    // Tells the ballpark's texture animations which offsets of a model they move. The scoreboard is not used.
+    void SetUpMovingTextures(EAGL::Model* model, cStadiumScoreboard* scoreboard, cTPScene* scene);
     void RestoreScreenClear();
     // Makes the texture that the shadows under the players are drawn into.
     void CreateTextureTarget();
@@ -272,8 +277,8 @@ public:
     // Draws a texture on its own picture, positions as fractions of the screen.
     void DrawTexture(EAGL::TAR* texture, float x, float y, float width, float height, int whole, int clear);
     void DrawSwingNumbersBox();
-    // Draws a white frame around a small picture.
-    void DrawPiPFrame(float width, float nearPlane, float farPlane);
+    // Cuts a small picture to a diamond.
+    void DrawPiPDiamond(float width, float nearPlane, float farPlane);
     // Shows the part of the picture that an Xbox game may count on being seen.
     void DrawXboxSafeZone();
     EAGL::ViewPort* NewViewPort();
@@ -395,7 +400,7 @@ public:
 
 private:
     EAGL::TAR* mBackBufferCopy; // 0x58 meant for a copy of the picture so far; always 0
-    EAGL::DrawGouraud* mPiPFrameDraw; // 0x5C what draws the frame of a small picture
+    EAGL::DrawGouraud* mPiPDraw; // 0x5C what cuts a small picture to its shape
     int mDepthWrites; // 0x60 whether what is drawn is written to the depth buffer
     int mUnk64;
     cViewVolume mViewVolume; // 0x68 never set at start-up
@@ -412,7 +417,7 @@ private:
     float mLoadingBarWidth;
     float mLoadingBarHeight;
     cLoadingScreenManager mLoadingScreens; // 0x1F0
-    int mUnk1F8;
+    int mDisableFog; // 0x1F8 a setting that nothing reads
     int mUnk1FC;
     int mUnk200;
     int mWideAspectMode;

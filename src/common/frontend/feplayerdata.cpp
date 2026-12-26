@@ -686,3 +686,8 @@ void FindPlayerTeam(cInGameTeam** teams, int* side, unsigned int player)
         *side = NO_TEAM_SIDE;
     }
 }
+
+// Each pitch of a pitcher, from his fastball on.
+const cPitchColumnPair gPitchColumns[5] = {
+    { -1, 0 }, { 6, 1 }, { 11, 2 }, { 16, 3 }, { 21, 4 },
+};

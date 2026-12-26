@@ -1126,7 +1126,7 @@ int cResourceMemoryPools::GetCapacity(int pool)
     return mRegions[pool].mUsableCapacity;
 }
 
-extern "C" void fn_8043FDC0();
+void DumpMemory();
 extern "C" void fn_8052A220();
 extern char lbl_8052A208[];
 extern char lbl_805A2BB0[];
@@ -1136,7 +1136,7 @@ extern const char lbl_805E1040[];
 // Describes each backing span and records its original checksum before any reuse.
 cResourceMemoryPools::cResourceMemoryPools()
 {
-    unsigned int firstAddress = reinterpret_cast<unsigned int>(fn_8043FDC0);
+    unsigned int firstAddress = reinterpret_cast<unsigned int>(DumpMemory);
     char* first = reinterpret_cast<char*>(firstAddress);
     mRegions[0].mBase = first;
     mRegions[0].mBackingSize = reinterpret_cast<unsigned int>(lbl_8052A208) - firstAddress;

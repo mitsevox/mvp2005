@@ -131,6 +131,10 @@ public:
         mRecordReasons = 0;
     }
 
+    // Keeps the reasons of the lists queued from now on, or no longer does.
+    void StartRecordingReasons() { SetRecordReasons(1); }
+    void StopRecordingReasons() { SetRecordReasons(0); }
+
     void Append(const cScriptRequestList& list);
     void Prepend(const cScriptRequestList& list);
     bool StartsWithTransition();
@@ -141,7 +145,7 @@ public:
     void Clear();
     void RecordReason(const cScriptRequestList& list);
     void ClearRecordedReasons();
-    void SetRecordReasons(int record);
+    void SetRecordReasons(int record) { mRecordReasons = record; }
 
     // Reports whether lists wait for the current scripts to finish.
     bool HasLists() const { return !IsEmpty(); }

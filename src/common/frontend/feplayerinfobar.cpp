@@ -85,9 +85,11 @@ static cPlayerInfoPage sPitcherPages[] = {
 bool gShowHappinessDebug = false;
 
 // The roles that a contract promises, and the levels of play in front of them.
-static const int sHitterRoleTexts[NUM_HITTER_ROLES] = { 16199, 16202, 16201, 16200 };
-static const int sPitcherRoleTexts[NUM_PITCHER_ROLES] = { 16205, 16204, 16203, 20031, 16206 };
-static const int sPromisedLevelTexts[] = { 16311, 16312, 16313, 23066 };
+namespace {
+const int sHitterRoleTexts[NUM_HITTER_ROLES] = { 16199, 16202, 16201, 16200 };
+const int sPitcherRoleTexts[NUM_PITCHER_ROLES] = { 16205, 16204, 16203, 20031, 16206 };
+const int sPromisedLevelTexts[] = { 16311, 16312, 16313, 23066 };
+}
 
 // The bar starts out empty, with no side selected.
 cFEPlayerInfoBar::cFEPlayerInfoBar(const char* name, bool visible, bool enabled, int x, int y,
@@ -230,14 +232,6 @@ void cFEPlayerInfoBar::Update() {
         SelectSide(SIDE_NONE, false);
 }
 
-// Keeps the titles of the pages dark on both sides.
-inline void cFEPlayerInfoBar::DarkenTitles() {
-    GetPath("LEFTPLAYER/HSPIN/SG1/BATTERS")->SetHighlighted(false);
-    GetPath("LEFTPLAYER/HSPIN/SG1/PITCHERS")->SetHighlighted(false);
-    GetPath("RIGHTPLAYER/HSPIN/SG1/BATTERS")->SetHighlighted(false);
-    GetPath("RIGHTPLAYER/HSPIN/SG1/PITCHERS")->SetHighlighted(false);
-}
-
 // Fills the bar with players of a game, and selects a side that has one when the user does not
 // pick the side.
 void cFEPlayerInfoBar::ShowGamePlayers(cBackend* game, int side1, int player1, int side2,
@@ -296,8 +290,12 @@ void cFEPlayerInfoBar::ShowGamePlayers(cBackend* game, int side1, int player1, i
     FillPageLists();
     ShowSides();
     ShowPages();
-    if (mTitlesDark)
-        DarkenTitles();
+    if (mTitlesDark) {
+        GetPath("LEFTPLAYER/HSPIN/SG1/BATTERS")->SetHighlighted(false);
+        GetPath("LEFTPLAYER/HSPIN/SG1/PITCHERS")->SetHighlighted(false);
+        GetPath("RIGHTPLAYER/HSPIN/SG1/BATTERS")->SetHighlighted(false);
+        GetPath("RIGHTPLAYER/HSPIN/SG1/PITCHERS")->SetHighlighted(false);
+    }
 }
 
 // Fills the bar with players from the database, and selects a side that has one when the user does
@@ -347,8 +345,12 @@ void cFEPlayerInfoBar::ShowPlayers(unsigned int player1, unsigned int player2, b
     FillPageLists();
     ShowSides();
     ShowPages();
-    if (mTitlesDark)
-        DarkenTitles();
+    if (mTitlesDark) {
+        GetPath("LEFTPLAYER/HSPIN/SG1/BATTERS")->SetHighlighted(false);
+        GetPath("LEFTPLAYER/HSPIN/SG1/PITCHERS")->SetHighlighted(false);
+        GetPath("RIGHTPLAYER/HSPIN/SG1/BATTERS")->SetHighlighted(false);
+        GetPath("RIGHTPLAYER/HSPIN/SG1/PITCHERS")->SetHighlighted(false);
+    }
 }
 
 // Shows each player that there is, with an animation when his side was hidden, and hides the whole
@@ -1779,8 +1781,12 @@ void cFEPlayerInfoBar::SelectSide(int side, bool always) {
                 ->OnNextReleased();
         }
     }
-    if (mTitlesDark == true)
-        DarkenTitles();
+    if (mTitlesDark == true) {
+        GetPath("LEFTPLAYER/HSPIN/SG1/BATTERS")->SetHighlighted(false);
+        GetPath("LEFTPLAYER/HSPIN/SG1/PITCHERS")->SetHighlighted(false);
+        GetPath("RIGHTPLAYER/HSPIN/SG1/BATTERS")->SetHighlighted(false);
+        GetPath("RIGHTPLAYER/HSPIN/SG1/PITCHERS")->SetHighlighted(false);
+    }
 }
 
 // The side that is selected.

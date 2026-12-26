@@ -2,15 +2,6 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/sndmixer.h"
 
-extern "C" {
-void MIX_create(MIXCREATEOPTS *options);
-void MIX_destroy();
-void MIX_audioslice(void **outputs, int frames);
-void MIX_playinit(int, int, int, int, int, void *, int, int, int, int, int, int, int, int);
-void MIX_play(int voice);
-void MIX_setpitch(int voice, int pitch);
-}
-
 // Connects the sound driver to the main CPU mixer.
 extern "C" void SNDSYS_linkmaincpumixer() {
     lbl_806AA4C8 = MIX_create;

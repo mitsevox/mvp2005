@@ -24,6 +24,7 @@
 #include "common/database/playoffs.h"
 #include "common/database/rosters.h"
 #include "common/database/season.h"
+#include "common/database/teamgoals.h"
 #include "common/frontend/beastfeteamgoals.h"
 #include "common/frontend/feingame.h"
 #include "common/deleteandclear.h"
@@ -19940,12 +19941,12 @@ float cStadiumFactors::GetDoubles(unsigned int team) const
 void cStandings::Clear()
 {
     for (unsigned int i = 0; i < NUM_DIVISIONS; ++i) {
-        mDivisions[i].Clear();
-        mDivisions[i].cDivisionStandings::ClearSkipped();
+        mDivisions[i].mList.Clear();
+        mDivisions[i].mList.cDivisionStandings::ClearSkipped();
     }
     for (unsigned int i = 0; i < NUM_WILD_CARD_RACES; ++i) {
-        mWildCards[i].Clear();
-        mWildCards[i].cWildCardStandings::ClearSkipped();
+        mWildCards[i].mList.Clear();
+        mWildCards[i].mList.cWildCardStandings::ClearSkipped();
     }
 }
 
@@ -20478,10 +20479,10 @@ void cSplitSeasonStandings::Clear()
 {
     cStandings::Clear();
     for (unsigned int i = 0; i < NUM_DIVISIONS; ++i) {
-        mSecondHalf[i].Clear();
-        mSecondHalf[i].cDivisionStandings::ClearSkipped();
-        mDivisionWildCards[i].Clear();
-        mDivisionWildCards[i].cDivisionStandings::ClearSkipped();
+        mSecondHalf[i].mList.Clear();
+        mSecondHalf[i].mList.cDivisionStandings::ClearSkipped();
+        mDivisionWildCards[i].mList.Clear();
+        mDivisionWildCards[i].mList.cDivisionStandings::ClearSkipped();
     }
 }
 

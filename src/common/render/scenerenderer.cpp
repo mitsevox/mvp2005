@@ -875,7 +875,7 @@ void cSceneRenderer::DrawLayer(float* unused, int slot, int track, bool isPiP)
         view->SetUpOrthographic();
         view->mViewPort->BeginView();
         view->Clear();
-        gRenderManager->DrawPiPFrame(width, view->GetNearPlane(), view->GetFarPlane());
+        gRenderManager->DrawPiPDiamond(width, view->GetNearPlane(), view->GetFarPlane());
         view->mViewPort->EndView();
     }
     if (kind != cPresentationView::kScreenView)

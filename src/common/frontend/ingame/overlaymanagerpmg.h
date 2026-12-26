@@ -54,6 +54,9 @@ public:
     virtual void Leave();
 
 private:
+    void Restart() { mTime = 0.0f; }
+    void Advance() { mTime += 1.0f / 60.0f; }
+
     cPitchingGrid* mGrid; // 0x1C
     float mTime;          // 0x20
     float mDuration;      // 0x24 below 0 for no end
@@ -68,6 +71,9 @@ public:
     virtual void Leave();
 
 private:
+    void Restart() { mTime = 0.0f; }
+    void Advance() { mTime += 1.0f / 60.0f; }
+
     cPitchingGrid* mGrid; // 0x1C
     float mTime;          // 0x20
     float mDuration;      // 0x24 below 0 for no end
@@ -82,12 +88,9 @@ public:
     virtual void Leave();
 
 private:
+    void Restart() { mTime = 0.0f; }
+    void Advance() { mTime += 1.0f / 60.0f; }
     float GetDuration() const { return mDuration; }
-    // How much of the step is over, from 0 to 1.
-    float GetProgress() const {
-        float progress = mTime / GetDuration();
-        return CLAMP(progress, 0.0f, 1.0f);
-    }
 
     cPitchingGrid* mGrid; // 0x1C
     float mTime;          // 0x20
@@ -103,12 +106,9 @@ public:
     virtual void Leave();
 
 private:
+    void Restart() { mTime = 0.0f; }
+    void Advance() { mTime += 1.0f / 60.0f; }
     float GetDuration() const { return mDuration; }
-    // How much of the step is over, from 0 to 1.
-    float GetProgress() const {
-        float progress = mTime / GetDuration();
-        return CLAMP(progress, 0.0f, 1.0f);
-    }
 
     cPitchingGrid* mGrid; // 0x1C
     float mTime;          // 0x20
@@ -124,12 +124,9 @@ public:
     virtual void Leave();
 
 private:
+    void Restart() { mTime = 0.0f; }
+    void Advance() { mTime += 1.0f / 60.0f; }
     float GetDuration() const { return mDuration; }
-    // How much of the step is over, from 0 to 1.
-    float GetProgress() const {
-        float progress = mTime / GetDuration();
-        return CLAMP(progress, 0.0f, 1.0f);
-    }
 
     cPitchingGrid* mGrid; // 0x1C
     float mTime;          // 0x20
@@ -145,6 +142,9 @@ public:
     virtual void Leave();
 
 private:
+    void Restart() { mTime = 0.0f; }
+    void Advance() { mTime += 1.0f / 60.0f; }
+
     cPitchingGrid* mGrid; // 0x1C
     float mTime;          // 0x20
     float mDuration;      // 0x24 below 0 for no end
@@ -260,7 +260,6 @@ public:
     int mShown;                              // 0xAA8
 
 private:
-    void GetTopLeft(int column, int row, COORD2& corner) const;
     cCellPlace* GetPlace(int column, int row) { return &mPlaces[column][row]; }
 };
 

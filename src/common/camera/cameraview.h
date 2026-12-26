@@ -16,7 +16,6 @@ class cCameraView : public cSceneObject {
 public:
     // scene may be 0, for a camera that is moved by hand.
     cCameraView(cTPScene* scene);
-    virtual ~cCameraView();
     float GetProjectionScale() const;
     void SetProjectionScale(float scale) { mProjectionScale = scale; }
     // The runner that the view follows.

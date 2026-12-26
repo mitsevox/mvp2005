@@ -3,15 +3,6 @@
 
 #include "common/frontend/feshape.h"
 
-// The nine parts by column, by row, and in order.
-static const char* sLeftParts[] = {"F1", "F4", "F7"};
-static const char* sMiddleParts[] = {"F2", "F5", "F8"};
-static const char* sRightParts[] = {"F3", "F6", "F9"};
-static const char* sTopParts[] = {"F1", "F2", "F3"};
-static const char* sCenterParts[] = {"F4", "F5", "F6"};
-static const char* sBottomParts[] = {"F7", "F8", "F9"};
-static const char* sParts[] = {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"};
-
 // A new frame has no parts; Init finds them.
 cFEFrame::cFEFrame(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                    int height, bool followsPointer, bool flag8, bool flag9, float alpha)
@@ -55,6 +46,15 @@ void cFEFrame::Init()
     else
         InitParts(mSelectedParts);
 }
+
+// The nine parts by column, by row, and in order.
+static const char* sLeftParts[] = {"F1", "F4", "F7"};
+static const char* sMiddleParts[] = {"F2", "F5", "F8"};
+static const char* sRightParts[] = {"F3", "F6", "F9"};
+static const char* sTopParts[] = {"F1", "F2", "F3"};
+static const char* sCenterParts[] = {"F4", "F5", "F6"};
+static const char* sBottomParts[] = {"F7", "F8", "F9"};
+static const char* sParts[] = {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"};
 
 // Shows the parts of the state the frame is in, or the normal ones where it has none for it.
 void cFEFrame::Draw()

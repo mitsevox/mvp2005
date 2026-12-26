@@ -78,24 +78,24 @@ void cFETwoTeamScreen::Init()
     mHomePanels.Attach(this, 1, home);
     if (mProfilePopup)
         mProfilePopup->SetPanels(&mAwayPanels, &mHomePanels);
-    mHomePanels.ForEach(&cFEPanel::Init);
-    mAwayPanels.ForEach(&cFEPanel::Init);
+    mHomePanels.ForEach(&cFEScreen::Init);
+    mAwayPanels.ForEach(&cFEScreen::Init);
 }
 
 // Opens the panels of both sides.
 void cFETwoTeamScreen::OnEnter()
 {
     cFEPanelScreen::OnEnter();
-    mHomePanels.ForEach(&cFEPanel::OnEnter);
-    mAwayPanels.ForEach(&cFEPanel::OnEnter);
+    mHomePanels.ForEach(&cFEScreen::OnEnter);
+    mAwayPanels.ForEach(&cFEScreen::OnEnter);
 }
 
 // Leaves the panels of both sides.
 void cFETwoTeamScreen::OnExit()
 {
     cFEPanelScreen::OnExit();
-    mHomePanels.ForEach(&cFEPanel::OnExit);
-    mAwayPanels.ForEach(&cFEPanel::OnExit);
+    mHomePanels.ForEach(&cFEScreen::OnExit);
+    mAwayPanels.ForEach(&cFEScreen::OnExit);
 }
 
 // The panel of the user, or the user without an opponent goes over to the other side.

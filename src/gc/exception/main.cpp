@@ -16,6 +16,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/season.h"
 #include "common/deleteandclear.h"
+#include "common/frontend/fedebugmenu.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/ingame/overlaymanagerbmg.h"
 #include "common/frontend/ingame/overlaymanagerpmg.h"

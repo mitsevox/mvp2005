@@ -10,7 +10,7 @@
 #include "common/frontend/screens/feteampanel.h"
 #include "common/frontend/screens/fetwoteamscreen.h"
 
-// Each side goes through its club, its player, the jersey and how hard the game is. In progress.
+// Each side goes through its club, its player, the jersey and how hard the game is.
 class cFEHrdPlaySelect : public cFETwoTeamScreen {
 public:
     cFEHrdPlaySelect(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -26,6 +26,9 @@ public:
     virtual void StoreControllers();
 
 private:
+    unsigned int FindPitcher(unsigned int team, cDatabaseTableManager* database,
+                             unsigned int batter, cPickList<int>* players);
+
     cFETeamPanel mAwayTeam;
     cFETeamPanel mHomeTeam;
     cFEPlayersPanel mAwayPlayers;
