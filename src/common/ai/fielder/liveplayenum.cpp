@@ -2396,7 +2396,7 @@ bool FielderSlotRules::IsHeadedFor(COORD3 from, COORD3 direction, COORD3 to, flo
     return along > limit;
 }
 
-// Empties the list.
+// Frees the array.
 void LivePlayEnum::Clear()
 {
     if (mPlays) {

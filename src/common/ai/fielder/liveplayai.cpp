@@ -416,7 +416,7 @@ void cLivePlayAI::CreditOut(cPlayer* runner, cPlayer* fielder, int kind)
     const int last = GetLastFielderSlot();
     if (last != -1 && kind != OUT_STRIKEOUT)
         GetDefender(last)->CreditPutOut(runner);
-    int previous = GetPreviousFielderSlot();
+    const int previous = GetPreviousFielderSlot();
     if (previous != -1 && last != -1 && kind != OUT_STRIKEOUT)
         GetDefender(previous)->CreditAssist(runner, GetDefender(last));
     if (runner->mInt2C != -1)
@@ -3215,14 +3215,14 @@ void cLivePlayAI::UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball)
 }
 
 // Has the runner watch of a fielder who picks the ball up or catches it follow every runner.
-// Nothing happens on a foul ball, or while the fielder leaps or dives for the ball. Nor does it for
-// a ball faster than 90 miles an hour, one caught up in something, or a hit that is over the wall or
-// has struck a foul pole before it came down.
+// Nothing happens on a foul ball, or while the fielder makes an all-out play for the ball. Nor does
+// it for a ball faster than 90 miles an hour, one caught up in something, or a hit that is over the
+// wall or has struck a foul pole before it came down.
 void cLivePlayAI::UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball)
 {
     if (mSituation.mUnk18 == 1)
         return;
-    if (IsLeapingOrDiving(fielder, ball))
+    if (IsPlayingAllOut(fielder, ball))
         return;
     cPlayerAction* action = fielder->GetFirstAction();
     cUserPickupBallGoal* pickup = action ? action->GetPickup() : 0;
@@ -3285,9 +3285,9 @@ bool cLivePlayAI::RollSlideTakesOutThrower(cPlayer* fielder)
     return hurt;
 }
 
-// Whether the fielder is in one of the animations in which they leap, dive or slide for the ball, or
-// go up the wall after it.
-bool cLivePlayAI::IsLeapingOrDiving(cPlayer* fielder, cBallActor* ball)
+// Whether the fielder is in one of the animations of an all-out play for the ball: a leap, a dive, a
+// slide, a climb at the wall, or a catch at full pace.
+bool cLivePlayAI::IsPlayingAllOut(cPlayer* fielder, cBallActor* ball)
 {
     if (!fielder)
         return false;
@@ -3619,8 +3619,8 @@ bool cLivePlayAI::FindWallBetween(const COORD3* from, const COORD3* to, COORD3* 
     return found;
 }
 
-// Would turn the way a user's stick sends a fielder, and says that it has. Only the room for what
-// it worked with is left, so the fielder goes where the stick points.
+// Would change the way a user's stick sends a fielder, and say whether it has. It never does, so the
+// fielder goes where the stick points.
 bool cLivePlayAI::AdjustStickMove(cPlayer* fielder, COORD3* move, float* push)
 {
     COORD3 points[15];

@@ -545,7 +545,7 @@ protected:
     void EndPlayForThirdOut(int slot);
     cPlayer* GetBallPlayerFor(cBallActor* ball, cPlayer* player);
     bool RollSlideTakesOutThrower(cPlayer* fielder);
-    bool IsLeapingOrDiving(cPlayer* fielder, cBallActor* ball);
+    bool IsPlayingAllOut(cPlayer* fielder, cBallActor* ball);
     bool CanPutOutAtBase(cPlayer* runner, int base);
     float FindNearestBaseLinePoint(int base, int nextBase, COORD3 point, COORD3* nearest);
     bool FindWallBetween(const COORD3* from, const COORD3* to, COORD3* normal, COORD3* hit,
