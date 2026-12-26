@@ -3354,8 +3354,8 @@ void HotColdZoneTable::LoadFromText(const char* path)
             ++cursor;
         ++cursor;
         while (cursor < end) {
-            char hand;
-            if ((hand = *cursor) == 'r' || hand == 'R' || hand == 'l' || hand == 'L') {
+            const char hand = *cursor;
+            if (hand == 'r' || hand == 'R' || hand == 'l' || hand == 'L') {
                 int split;
                 if (hand == 'r' || hand == 'R')
                     split = 1;
@@ -12769,15 +12769,14 @@ int (*kGoalPickers[cTeamGoals::kNumGoals])(int tier, unsigned int seed, int isLo
 // tries the next one is taken as it is.
 int cTeamGoals::GetGoal(int slot)
 {
-    int salt = 0;
     int tier = GetTier();
     unsigned int tries = 0;
-    int i = 0;
+    int salt = 0;
     int goals[kNumGoals];
     int set = mManager->ReadPayloadValueByKey(15, mOrganization);
     int key = GetGoalSeed(mOrganization) * 0xFEEDBEEF;
     cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(tier);
-    while (i < kNumGoals) {
+    for (int i = 0; i < kNumGoals; ++salt) {
         int seed;
         if (i < kNumLongGoals)
             seed = key * ((set + 3) / 3 * 3 + 1);
@@ -12792,16 +12791,17 @@ int cTeamGoals::GetGoal(int slot)
             if (goals[other] == goal)
                 break;
         }
-        if (other < 0) {
-            if (i == slot) {
-                if (IsMinors(i) || !tunables || tunables->IsUsed(goal))
-                    return goal;
-            } else {
-                goals[i++] = goal;
-            }
+        if (other >= 0) {
+            ++tries;
+            continue;
+        }
+        if (i == slot) {
+            if (IsMinors(i) || !tunables || tunables->IsUsed(goal))
+                return goal;
+        } else {
+            goals[i++] = goal;
         }
         ++tries;
-        ++salt;
     }
     return -1;
 }
@@ -14478,8 +14478,10 @@ void cOffseason::ChooseProspects()
     opening.month = 3;
     opening.year = GetDayDate(day).year;
     day = GetDayNumber(opening);
+    unsigned int prospect;
     for (unsigned int i = 0; i < players.GetCount(); ++i) {
         unsigned int player = players.GetPicked();
+        prospect = player;
         int canBeProspect = CanBeProspect(player, day);
         int isProspect = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, player);
         if (!canBeProspect) {
@@ -14488,9 +14490,9 @@ void cOffseason::ChooseProspects()
         } else if (!isProspect) {
             int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player);
             if (stars == 4 && !best.IsFull())
-                best.Append(player);
+                best.Append(prospect);
             else if (stars == 3)
-                good.Append(player);
+                good.Append(prospect);
         } else {
             ++numProspects;
         }
@@ -14500,11 +14502,13 @@ void cOffseason::ChooseProspects()
     for (int i = 0; i < numOpen; ++i) {
         if (best.GetCount()) {
             unsigned int place = rand() % best.GetCount();
-            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, best[place], 1);
+            prospect = best[place];
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, prospect, 1);
             best.Remove(place);
         } else if (good.GetCount()) {
             unsigned int place = rand() % good.GetCount();
-            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, good[place], 1);
+            prospect = good[place];
+            manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOPPROSPECT, prospect, 1);
             good.Remove(place);
         } else {
             break;
@@ -15667,10 +15671,8 @@ void cDraftPool::Fill()
     for (unsigned int row = 1; row < mNumRows; ++row) {
         if (mIsTaken[row] || mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, row))
             continue;
-        int isPitcher = 0;
         int position = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_PRIMARY_POSITION, row);
-        if (position == POSITION_PITCHER || position == POSITION_RELIEVER)
-            isPitcher = 1;
+        const int isPitcher = position == POSITION_PITCHER || position == POSITION_RELIEVER;
         if (isPitcher && mNumPitchers > kMaxPitchers)
             isOldOnly = 1;
         if (IsLeaving(row, 5, isOldOnly)) {
@@ -16854,7 +16856,9 @@ int WouldMakeRoster(unsigned int team, unsigned int player, int level, int* plac
     int i;
     for (i = 0; i < kTeamLevelCount; ++i) {
         cPlayerList<120> teamPlayers;
-        ListRosterPlayers(&teamPlayers, teams[i]);
+        unsigned int club = 0;
+        club = teams[i];
+        ListRosterPlayers(&teamPlayers, club);
         players.AppendList(teamPlayers);
     }
     players.Append(player);
@@ -17242,8 +17246,8 @@ void ActivatePlayer(unsigned int team, unsigned int list, unsigned int place)
         unsigned int club = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
         if (manager->CountTeamPlayers(club) < 25) {
             manager->RemoveDisabledPlayer(team, list, player);
-            isPlaced = 1;
             manager->AddTeamPlayer(club, player);
+            isPlaced = 1;
             break;
         }
     }
@@ -17628,15 +17632,17 @@ int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank
     float salary;
     unsigned int years;
     int role;
-    for (int i = affordable.GetCount() - 1; i >= 0; --i) {
+    int count = affordable.GetCount();
+    for (int i = count - 1; i >= 0; --i) {
         demands->Ask(team, affordable[i], &salary, &years, &role, 1, 0);
         if (salary > moneyLeft)
             affordable.Remove(i);
     }
-    if (affordable.GetCount() == 0)
+    count = affordable.GetCount();
+    if (count == 0)
         return 0;
-    if (rank >= (int)affordable.GetCount())
-        rank = affordable.GetCount() - 1;
+    if (rank >= count)
+        rank = count - 1;
     SortByOverall(&affordable, 1);
     choice->mPlayer = affordable[rank];
     choice->mIndex = players->Find(choice->mPlayer);
@@ -17649,7 +17655,7 @@ int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank
 // A salary is stored as a number of steps of 33,000 dollars over 100,000. These work in thousands.
 static inline float GetLowestThousands() { return 100.0f; }
 static inline float GetThousandsPerStep() { return 33.0f; }
-static inline float GetHighestThousands() { return GetLowestThousands() + GetThousandsPerStep() * 255.0f; }
+#define HIGHEST_THOUSANDS (GetLowestThousands() + GetThousandsPerStep() * 255.0f)
 
 static inline float StepsToThousands(int steps)
 {
@@ -18101,7 +18107,7 @@ float GetMarketValue(cDatabaseTableManager* manager, float overall, int age, int
         rank = CLAMP(rank, 0.0f, 1200.0f);
         value = Exp(9.0f - Sqrt(rank) * 0.1474583f);
     }
-    float highest = GetHighestThousands();
+    float highest = HIGHEST_THOUSANDS;
     value = CLAMP(value, 0.0f, highest);
     return value;
 }
@@ -18247,7 +18253,7 @@ void cPlayerDemands::Ask(unsigned int team, unsigned int player, float* salary, 
     }
     mLowestSalary = manager->GetSalary(ThousandsToSteps(mLowestSalary));
     // EA's mistake: GetSalary takes steps and this passes thousands, so the limit is far above any salary.
-    float highest = GetHighestThousands();
+    float highest = HIGHEST_THOUSANDS;
     mSalary = Min(Max(mSalary, GetLowestThousands()), manager->GetSalary((int)highest));
     mSalary = manager->GetSalary(ThousandsToSteps(mSalary));
     int fewest = gContractTable.GetFewestYears(age, stars);
@@ -18336,7 +18342,7 @@ int cPlayerDemands::IsAcceptable(unsigned int player, unsigned int team, float s
     bool isGoodRole = false;
     if (mPlayer == player) {
         // EA's mistake again: thousands where GetSalary takes steps.
-        float highest = gDatabase->GetSalary((int)GetHighestThousands());
+        float highest = gDatabase->GetSalary((int)HIGHEST_THOUSANDS);
         float least = MIN(mLowestSalary * (markup + 1.0f), highest);
         isEnough = salary >= least;
         if (years >= mFewestYears && years <= mMostYears) {
@@ -20336,6 +20342,7 @@ int cSeasonCalendar::IsDayPlayed(int day, int level) const
                 if (last < first)
                     return 1;
             }
+            return manager->IsGamePlayed(last, level);
         }
         return manager->IsGamePlayed(last, level);
     }
@@ -24765,21 +24772,23 @@ float GetNormalArea(float deviations)
 
 // Counts the wins and losses in the games that fit, up to a number of games, and the share won. A team
 // without a game has a share of 1.
-void GetTeamRecord(int* wins, int* losses, float* share, unsigned int game, int search, unsigned int team,
-                   int opponents, int side, unsigned int opponent, int division, int count)
+void GetTeamRecord(int* wins, int* losses, float* share, const unsigned int game, const int search,
+                   const unsigned int team, const int opponents, const int side, const unsigned int opponent,
+                   const int division, int count)
 {
     *wins = 0;
     *losses = 0;
     *share = 1.0f;
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    while ((game = calendar->FindGame(game, search, kGamePlayed, kLevelOfTeam, team, opponents, side, opponent,
+    unsigned int next = game;
+    while ((next = calendar->FindGame(next, search, kGamePlayed, kLevelOfTeam, team, opponents, side, opponent,
                                       division)) != kNoGame) {
-        if (calendar->DidWin(game, team))
+        if (calendar->DidWin(next, team))
             ++*wins;
         else
             ++*losses;
         if (search == kSearchForward)
-            ++game;
+            ++next;
         if (count == 1)
             break;
         --count;
@@ -31747,18 +31756,18 @@ cTicketPrices::cTicketPrices(cOwnerLedger* ledger, int name) : cOwnerPrices(ledg
 void cTicketPrices::RecordSales()
 {
     int seats[kNumSeatSections];
-    int section = 0;
-    int capacity = 0;
     cSeatingUpgrade* seating = (cSeatingUpgrade*)gDatabase->GetOwnerStadium()->GetUpgrade(1);
     cOwnerAttendance* attendance = gDatabase->GetOwnerFinances()->mAttendance;
     int game = mLedger->GetGame(mLedger->GetLastGame());
     int free[kNumSeatSections] = { 0 };
+    int section = 0;
+    int capacity = 0;
     float shares[kNumSeatSections];
     for (section = 0; section < kNumSeatSections; ++section) {
         seats[section] = seating->GetSectionSeats(section);
         capacity += seats[section];
     }
-    for (int section = 0; section < kNumSeatSections - 1; ++section)
+    for (section = 0; section < kNumSeatSections - 1; ++section)
         shares[section] = (float)seats[section] / (float)capacity;
     cOwnerPromotions* promotions = gDatabase->GetOwnerFinances()->mPromotions;
     if (promotions->HasPromotion(game)) {
@@ -31766,7 +31775,7 @@ void cTicketPrices::RecordSales()
         if (promotion->mItem == kPromotionFreeTickets) {
             int tickets = promotion->mLots * promotions->GetLotSize(kPromotionFreeTickets);
             int left = tickets;
-            for (int section = 0; section < kNumSeatSections - 1; ++section) {
+            for (section = 0; section < kNumSeatSections - 1; ++section) {
                 free[section] = (int)(shares[section] * tickets + 0.5f);
                 left -= free[section];
             }

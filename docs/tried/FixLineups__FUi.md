@@ -23,6 +23,9 @@ figure.
 | `starters` in a struct, or `&starters[0]` for the call | 95.4%, 195 instructions. |
 | A local for the next starter | 95.4%, 195 instructions. |
 | The loop over the positions from the catcher on, without the test for the pitcher | 85.1%, 193 instructions. |
+| `starters[i]` by a conditional expression with the same call on both sides | 90.5%, 196 instructions. The two addresses are there, and a compare is left over. |
+| A flag set in the copy loop when a place is empty, which nothing reads | 95.4%, 195 instructions. The test is gone before the addresses are joined. |
+| An empty `do { } while (0)`, as a removed debug macro leaves one, in the copy or behind it | 95.4%, 195 instructions; no place in the function gives more. |
 
 A label between the copy and the call to `AddStarter` would keep the compiler from joining the two addresses. None of
 the forms above leaves one there.
