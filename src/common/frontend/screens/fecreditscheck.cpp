@@ -75,7 +75,7 @@ void cFECreditsCheck::OnEnter() {
     mProfile = database->GetSelectedStoredRow();
     database->CopyRowLabel(mProfile, name, 9);
     mUser->Get("USERNAME", true)->AsText()->SetText(name);
-    sprintf(number, "%d", database->GetRowColumn(mProfile, 8));
+    sprintf(number, "%d", database->GetRowColumn(mProfile, PROFILE_CREDITS));
     mUser->Get("CREDITS", true)->AsText()->SetText(number);
 
     mCategory = CREDITS_GAMES;

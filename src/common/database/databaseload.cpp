@@ -246,7 +246,7 @@ void cDatabaseTableManager::LoadRosters()
 // Resets both allocated collections together.
 void cDatabaseTableManager::ClearLinkAndCompactRows()
 {
-    fn_8059A580(mLinkRows);
+    mLinkRows->Clear();
     mCompactRows->Clear();
 }
 
@@ -427,7 +427,7 @@ unsigned int cDatabaseTableManager::TransferSections(char* buffer, unsigned int 
         TransferSectionMarker(cursor, transfer);
     }
     if (SelectTransferSection(sections, SECTION_PROFILE_HEADERS, copySections, transfer)) {
-        fn_805A0270(mRows, cursor, transfer);
+        mRows->TransferProfile(cursor, transfer);
         TransferSectionMarker(cursor, transfer);
         if (transfer.GetMode() == 0 && transfer.GetSkipCopy() == 0 && sections != MENU_SECTIONS)
             ClearStoredRowDirty(mRows->GetSavedRow());
