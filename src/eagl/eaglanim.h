@@ -1848,6 +1848,8 @@ private:
 
 // Empties the memory that the playing animations are made in.
 void ResetPool();
+// How much of it is used, in bytes.
+unsigned int GetUsedPoolSize();
 
 // Makes the players and gives them their memory.
 extern MemoryPoolManager* gMemoryPoolManager;

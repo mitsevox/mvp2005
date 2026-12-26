@@ -16,7 +16,7 @@ void fn_8052ADDC(DatabaseQuantizedValueBank* bank);
 class DatabaseQuantizedValues {
 public:
     DatabaseQuantizedValues() { fn_8052A220(this); }
-    virtual ~DatabaseQuantizedValues();
+    virtual ~DatabaseQuantizedValues() {}
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     int Quantize(float value, float origin);
     float Expand(int index, float origin);

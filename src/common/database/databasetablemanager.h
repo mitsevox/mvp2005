@@ -789,11 +789,11 @@ public:
     void UpdateRowColumn(unsigned int row, int field, unsigned int value);
     void AccumulateRowCounters(unsigned int row, unsigned int amount);
     int SetRowStatusFlag(unsigned int row, int field);
-    int TrySetRowPrimaryFlag(unsigned int row, int field, int omitThreshold);
-    int TrySetRowSecondaryFlag(unsigned int row, int field, int omitThreshold);
-    int TrySetRowExtendedFlag(unsigned int row, int field, int omitThreshold);
-    int TrySetRowTailFlag(unsigned int row, int field, int omitThreshold);
-    int TrySetRowAuxiliaryFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowPrimaryFlag(unsigned int row, int field, int isFree);
+    int TrySetRowSecondaryFlag(unsigned int row, int field, int isFree);
+    int TrySetRowExtendedFlag(unsigned int row, int field, int isFree);
+    int TrySetRowTailFlag(unsigned int row, int field, int isFree);
+    int TrySetRowAuxiliaryFlag(unsigned int row, int field, int isFree);
     int GetRowPrimaryFlag(unsigned int row, int field) const;
     int GetRowFlag60Bit8(unsigned int row, int field) const;
     int GetRowSecondaryFlag(unsigned int row, int field) const;
@@ -809,7 +809,7 @@ public:
     unsigned int GetRowSectionCount(unsigned int row, int section) const;
     unsigned int GetRowSectionEntryHalfword(unsigned int row, int section, int index) const;
     unsigned int GetRowSectionEntryWord(unsigned int row, int section, int index) const;
-    void IncrementRowCounterPairs(unsigned int row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair);
+    void IncrementRowCounterPairs(unsigned int row, int won, int againstComputer, int inPlayoffs);
     unsigned int GetRowTailFlagThreshold(unsigned int row, int field) const;
     void AppendRowSectionEntry(unsigned int row, int section, int first, int second, int third);
     int GetRowSectionType(unsigned int row, int section) const;

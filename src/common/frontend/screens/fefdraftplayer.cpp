@@ -48,7 +48,7 @@ void cFEFDraftPlayer::OnEnter() {
     mIsFinishing = 0;
     mIsDraftOver = 0;
     if (cFESettings::Get()->IsFranchise()) {
-        if (cFESettings::Get()->mData.mUnk580)
+        if (cFESettings::Get()->mData.mFantasyDraftMode)
             mMode = MODE_FANTASY_DRAFT;
         else if (cSeason::Get()->mStop == SEASON_STOP_USER_PICK)
             mMode = MODE_ROOKIE_DRAFT;
@@ -216,7 +216,7 @@ void cFEFDraftPlayer::Update() {
     cPlayerDraft* draft = season->GetDraft();
     if (draft->IsDone()) {
         if (!cFESettings::Get()->IsOwner())
-            cFESettings::Get()->mData.SetUnk580(0);
+            cFESettings::Get()->mData.SetFantasyDraftMode(0);
         mIsDraftOver = 1;
         mPositionList->SetIndex(mPositionList->GetCount() - 1);
         cFESettings::Get()->mData.mUnk500 = -1;

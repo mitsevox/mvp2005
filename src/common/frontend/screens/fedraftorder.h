@@ -12,7 +12,7 @@ class cFEPopup;
 class cFETextList;
 
 // The order in which the teams pick, or the picks made so far, one round at a time. A franchise
-// shows it for the amateur draft and for the fantasy draft. In progress.
+// shows it for the amateur draft and for the fantasy draft.
 class cFEDraftOrder : public cFEMenuScreen {
 public:
     cFEDraftOrder(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -36,14 +36,20 @@ public:
     virtual void Unk238();
     virtual void Unk240();
 
-    void Unk80448334();
+    // Shows the player of the selected pick in the information bar, or closes the bar when the turn
+    // is still open.
+    void ShowPlayerInfo();
     // Clears the player information bar and offers it on the navigation bar again.
     void HidePlayerInfo();
     // Fills the list of rounds and the picks of the chosen one.
     void UpdateRounds();
     static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
+    static void OnAdvanceAnswer(int choice, cFEMenuScreen* owner);
 
 private:
+    // What the button of the navigation bar does: shows or hides the player information bar.
+    enum eCommand { COMMAND_INFO };
+
     cFEGridGroup* mPicks;
     char mPad138[0x4]; // Not read yet.
     cFETextList* mRoundList;
@@ -51,10 +57,10 @@ private:
     cFEPlayerInfoBar* mPlayerInfoBar;
     cFEFTopBar* mTopBar;
     cFEPopup* mPopup;
-    int mUnk150;
-    int mUnk154;
-    int mUnk158;
-    int mUnk15C;
+    bool mIsReview;          // the picks made so far, not the order before the draft
+    bool mIsStaffDraft;      // the order of the draft of the staff
+    bool mAsksBeforeLeaving; // the staff has been drafted already, so going back undoes it
+    bool mHasRounds;         // there is more than one round to choose from
     int mShownRounds;
 };
 

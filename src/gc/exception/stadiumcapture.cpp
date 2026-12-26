@@ -2,13 +2,11 @@
 // exception_all.cpp; the file name is ours.
 #include "common/ai/general/stadium.h"
 #include "gamelib/gamelib.h"
+#include "gc/exception/builddate.h"
 #include "gc/exception/stadiumcapture.h"
 #include "realcore/realfile/syncfile.h"
 #include <stdio.h>
 #include <string.h>
-
-// The day this disc was built, part of each spreadsheet's file name.
-#define BUILD_DATE "Jan 14 2005"
 
 extern cFrameRateCapture* gFrameRateCapture;
 extern cFreeMemoryCapture* gFreeMemoryCapture;

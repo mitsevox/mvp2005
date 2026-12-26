@@ -53,6 +53,7 @@
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
+#include "gc/exception/beastglobals.h"
 #include "common/calendar.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/leagues.h"
@@ -79,7 +80,7 @@ inline float Min(float a, float b)
 float GetRandomFraction();
 
 // The debug menu's "Injure Players Frequently": every play that can hurt a player does.
-extern int gInjureOften;
+extern bool gInjureOften;
 
 // The schedules in the game's files, which are read from a buffer: one for the majors, Triple-A, Double-A,
 // Single-A and spring training. The last function sorts a schedule by day and time.
@@ -2447,8 +2448,6 @@ unsigned int DatabaseEmailReader::GetPlayer() const
         return 0;
     return mEmail.mFirstWord;
 }
-
-extern cSpline gPlayerRatingSpline;
 
 // Text with its own storage.
 template <int N> struct DatabaseTextBuffer {
@@ -9024,7 +9023,7 @@ static int GetPitcherRole(int isStarter, int starts, unsigned int team, int game
 // How happy the fans of the user's club are, from 0 to 1.
 float gFanHappiness = 0.0f;
 // While this is on, the fans are as happy as gForcedFanHappiness says.
-int gIsFanHappinessForced = 0;
+bool gIsFanHappinessForced = false;
 float gForcedFanHappiness = 0.5f;
 
 // The most that each part can add to the happiness of a player, by his personality. One who has not
@@ -19943,11 +19942,11 @@ void cStandings::Clear()
 {
     for (unsigned int i = 0; i < NUM_DIVISIONS; ++i) {
         mDivisions[i].mList.Clear();
-        mDivisions[i].mList.cDivisionStandings::ClearSkipped();
+        mDivisions[i].mList.ClearSkipped();
     }
     for (unsigned int i = 0; i < NUM_WILD_CARD_RACES; ++i) {
         mWildCards[i].mList.Clear();
-        mWildCards[i].mList.cWildCardStandings::ClearSkipped();
+        mWildCards[i].mList.ClearSkipped();
     }
 }
 
@@ -20481,9 +20480,9 @@ void cSplitSeasonStandings::Clear()
     cStandings::Clear();
     for (unsigned int i = 0; i < NUM_DIVISIONS; ++i) {
         mSecondHalf[i].mList.Clear();
-        mSecondHalf[i].mList.cDivisionStandings::ClearSkipped();
+        mSecondHalf[i].mList.ClearSkipped();
         mDivisionWildCards[i].mList.Clear();
-        mDivisionWildCards[i].mList.cDivisionStandings::ClearSkipped();
+        mDivisionWildCards[i].mList.ClearSkipped();
     }
 }
 
@@ -22057,9 +22056,9 @@ const char* kEmailActionNames[] = {
 };
 
 // The debug menu's "Test Champion Mail": the mail about a title comes whether or not it has been won.
-int gTestChampionMail = 0;
+bool gTestChampionMail = false;
 // The debug menu's "Increase Spam": the fan mail sends a letter every day.
-int gIncreaseSpam = 0;
+bool gIncreaseSpam = false;
 
 // Builds one of each kind.
 DatabaseEmailInbox::DatabaseEmailInbox()
@@ -25086,9 +25085,10 @@ extern const PriceEffect lbl_80601CC8[8][2];
 // Which part of the seats a ticket price fills, by section and by how many steps it is above the lowest.
 extern const PriceEffect lbl_80601D88[kNumSeatSections][21];
 
-int fn_805986F8(unsigned int team);
-float fn_80598764();
-float fn_8059889C(unsigned int team);
+// How good the fans want the ballpark to be, from 0 to 9, by the year of owner mode.
+extern const signed char kExpectedBallparkGrades[15];
+// The least share of its games that a club of each payroll tier should win.
+extern const float kExpectedWinShares[6];
 }
 
 // Sets up the choices for the look of the ballpark, and what each level of an upgrade costs.
@@ -25693,7 +25693,7 @@ void cSeatingUpgrade::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 cOwnerFinances::cOwnerFinances()
     : mLedger(0), mStands(0), mStaff(0), mStores(0), mPromotions(0), mTicketPrices(0), mConcessionPrices(0),
       mSouvenirPrices(0), mUnk20(0), mDay(-1), mNews(0), mAttendance(0), mNextPayrollDay(0), mPayrollRevenue(0.0f),
-      mLastPayrollDay(0), mWasWarned(0), mUnkB8(0.0f), mPayroll(0.0f), mHasStartingBalance(0)
+      mLastPayrollDay(0), mWasWarned(0), mStarPower(0.0f), mPayroll(0.0f), mHasStartingBalance(0)
 {
     for (int year = 0; year < kMaxOwnerYears; ++year)
         mYearBalances[year] = 0.0f;
@@ -25849,7 +25849,7 @@ void cOwnerFinances::Reset()
 {
     if (cFESettings::Get()->IsOwner() != true)
         return;
-    mUnkB8 = 0.0f;
+    mStarPower = 0.0f;
     mPayroll = 0.0f;
     for (int year = 0; year < kMaxOwnerYears; ++year)
         mYearBalances[year] = 0.0f;
@@ -25968,7 +25968,7 @@ void cOwnerFinances::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mPayrollRevenue, sizeof(mPayrollRevenue));
     transfer.TransferBytes(cursor, &mLastPayrollDay, sizeof(mLastPayrollDay));
     transfer.TransferBytes(cursor, &mWasWarned, sizeof(mWasWarned));
-    transfer.TransferBytes(cursor, &mUnkB8, sizeof(mUnkB8));
+    transfer.TransferBytes(cursor, &mStarPower, sizeof(mStarPower));
     transfer.TransferBytes(cursor, &mPayroll, sizeof(mPayroll));
     transfer.TransferBytes(cursor, &mHasStartingBalance, sizeof(mHasStartingBalance));
 }
@@ -27799,7 +27799,7 @@ void cOwnerNews::SendSeasonNews()
 cOwnerAttendance::cOwnerAttendance() {}
 
 // The debug menu's "Override Attendance", and the part of the seats of each section that is filled while it is on.
-int gUsesForcedAttendance = 0;
+bool gUsesForcedAttendance = false;
 float gForcedAttendance[kNumSeatSections] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
 
 // Decides how many fans come to the game that is set up, section by section. The ticket price fills
@@ -27941,6 +27941,115 @@ float GetStarPower(unsigned int team)
     return (float)stars / ((float)count * 5.0f);
 }
 
+int GetRecordTier(unsigned int team);
+int GetRecordInterest(unsigned int team);
+float GetBallparkInterest();
+float GetBallparkGrade();
+float GetStarInterest(unsigned int team);
+float ScaleStarInterest(float change);
+
+// Says how good a club's record is, from 0 for the best to 6. Early in the season the record of the year before
+// counts too, less from day to day, until ten seventeenths of the season are over. In the owner's first year the
+// middle of what a club with its payroll should win stands in for that record. Outside the season only the last
+// finished record counts.
+int GetRecordTier(unsigned int team)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cSeason* season = cSeason::Get();
+    unsigned int user = manager->GetLabelRowWord(0);
+    cSeasonCalendar* calendar = season->mCalendar;
+    bool isSeason = season->IsRegularSeason();
+    float progress = season->IsRegularSeason() ? (season->GetCurrentDay() - calendar->GetFirstDay())
+                                                     / (float)(calendar->GetLastDay() - calendar->GetFirstDay())
+                                               : 1.0f;
+    int year = manager->ReadPayloadValueByKey(ORG_NUMYEARSIN, user);
+    int tier = manager->ReadLookupIntByKey(TEAM_PAYROLL_TIER, team);
+    float weight = Min(progress * 1.7f, 1.0f);
+    float now = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, isSeason ? 1 : 0);
+    float before;
+    if (year == 0) {
+        if (tier != 0)
+            before = (kExpectedWinShares[tier] + kExpectedWinShares[tier - 1]) * 0.5f;
+        else
+            before = kExpectedWinShares[tier] + (kExpectedWinShares[tier] - kExpectedWinShares[tier + 1]) * 0.5f;
+    } else {
+        before = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 0);
+    }
+    float share = Min(before * (1.0f - weight) + now * weight, 1.0f);
+    if (share >= 0.6f)
+        return 0;
+    if (share >= 0.55f)
+        return 1;
+    if (share >= 0.5f)
+        return 2;
+    if (share >= 0.45f)
+        return 3;
+    if (share >= 0.4f)
+        return 4;
+    if (share >= 0.35f)
+        return 5;
+    return 6;
+}
+
+// The fans' interest that a club's record brings, from 0 to 10. A club that wins as much as one with its payroll
+// should has 4, and each step above or below that is worth 1.
+int GetRecordInterest(unsigned int team)
+{
+    int tier = GetRecordTier(team);
+    int change = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, team) - tier;
+    if (change == 0)
+        return 4;
+    change += 4;
+    if (change < 0)
+        change = 0;
+    if (change > 10)
+        change = 10;
+    return change;
+}
+
+// The fans' interest that the ballpark brings or costs. They expect a better one as the years go by.
+float GetBallparkInterest()
+{
+    unsigned int year = GetDayDate(cSeason::Get()->mDay).year - kFirstOwnerYear;
+    year = MIN(year, 14);
+    int expected = kExpectedBallparkGrades[year];
+    float interest = GetBallparkGrade() - expected;
+    return interest;
+}
+
+// How good the ballpark is, from 0 to 9: 9 for a rating over 90 percent.
+float GetBallparkGrade()
+{
+    int rating = (int)(lbl_8061930C->GetOwnerFinances()->GetBallparkRating() * 100.0f + 0.5f);
+    if (rating > 90)
+        return 9.0f;
+    if (rating > 0)
+        return rating * (9.0f / 91.0f);
+    return 0.0f;
+}
+
+// The fans' interest that the club's stars bring or cost, by how much better they are than when it was
+// first asked.
+float GetStarInterest(unsigned int team)
+{
+    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    if (finances->GetStarPower() == 0.0f)
+        finances->SetStarPower(GetStarPower(team));
+    float change = GetStarPower(team) - lbl_8061930C->GetOwnerFinances()->GetStarPower();
+    change /= lbl_8061930C->GetOwnerFinances()->GetStarPower();
+    return ScaleStarInterest(change);
+}
+
+// Turns the change of the stars into interest: 35 percent either way are worth 4, and a larger change no more.
+float ScaleStarInterest(float change)
+{
+    if (change <= -0.35f)
+        return -4.0f;
+    if (change < 0.35f)
+        return change * (4.0f / 0.35f);
+    return 4.0f;
+}
+
 // Rounds to the nearest whole number.
 inline float Round(const float& value)
 {
@@ -27948,7 +28057,7 @@ inline float Round(const float& value)
 }
 
 // The debug menu's "Override OwnerRating", and the "Fake OwnerRating" that is used while it is on.
-int gUsesForcedOwnerRating = 0;
+bool gUsesForcedOwnerRating = false;
 int gForcedOwnerRating = 4;
 
 // Returns how much the fans care about a team, from 0 to 10. A club that owes more than 10 million
@@ -27957,8 +28066,8 @@ int GetFanInterest(unsigned int team)
 {
     int interest;
     if (!gUsesForcedOwnerRating) {
-        interest = fn_805986F8(team);
-        float change = fn_80598764() + fn_8059889C(team);
+        interest = GetRecordInterest(team);
+        float change = GetBallparkInterest() + GetStarInterest(team);
         change = Round(change);
         interest += (int)change;
     } else {
@@ -27972,6 +28081,12 @@ int GetFanInterest(unsigned int team)
         && lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance() < -10000000.0f)
         interest = 4;
     return interest;
+}
+
+// The text for how much the fans care about a team.
+int GetFanInterestText(unsigned int team)
+{
+    return GetManagerRatingText(GetFanInterest(team));
 }
 
 // The fields of a trainer, in the order of eTrainerAttrib. Nothing reads the table.
@@ -28020,14 +28135,7 @@ void DatabasePairedRow::SetHeaderValue(int value)
     if (value == 0)
         value = 0x21C;
     value -= 0x21C;
-    int encoded;
-    if (value > 0x383)
-        encoded = 0x383;
-    else if (value < 0)
-        encoded = 0;
-    else
-        encoded = value;
-    mHeaderBits.mEncodedValue = encoded;
+    mHeaderBits.mEncodedValue = CLAMP(value, 0, 0x383);
 }
 
 // Sets the isolated header flag from the incoming flag value.
@@ -28711,6 +28819,13 @@ const DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int 
     return &mRows[row];
 }
 
+// How long the first and the last name of the staff can be, by table: hitting coaches, pitching coaches,
+// scouts and trainers.
+extern const int lbl_8060133C[2];
+extern const int lbl_80601374[2];
+extern const int lbl_806015D8[2];
+extern const int lbl_806022A4[2];
+
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1StorageRow* destination, const DatabaseTable1Index::Row* source)
 {
@@ -28720,6 +28835,52 @@ extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1Storage
     destination->mFields.mFirstCode = source->mColumn11;
     destination->mFields.mSecondCode = source->mColumn12;
     return destination;
+}
+
+// Makes up a hitting coach from a compact row, in the same way as a manager (UnpackDatabaseTable0Row). The year of
+// birth, the pay and the length of the contract have places of their own; the names, the day of birth, the looks and
+// the ratings are cut out of the same two numbers.
+DatabaseTable1Index::Row* UnpackDatabaseTable1Row(DatabaseTable1Index::Row* destination,
+                                                 const DatabaseTable1StorageRow* source)
+{
+    MEM_clear(destination, sizeof(*destination));
+    PickName(destination->mFirstText, lbl_8060133C[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, lbl_8060133C[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+
+    int baseYear = GetDayDate(1).year;
+    unsigned short year = source->mFields.mYearOffset + baseYear;
+    int month = (source->mFields.mTraits >> 10 & 15) % 12;
+    unsigned char day = (source->mFields.mTraits >> 4 & 31) % GetDaysInMonth(month, year) + 1;
+    PackedCalendarDate birthday(day, month + 1, year);
+    destination->mColumn0 = GetDayNumber(birthday);
+    destination->mColumn8 = source->mFields.mTraits >> 14;
+    destination->mColumn11 = source->mFields.mFirstCode;
+    destination->mColumn12 = source->mFields.mSecondCode;
+    destination->mColumn1 = (source->mFields.mTraits & 7) + 21;
+    destination->mColumn2 = (source->mFields.mMoreTraits >> 29) * 5 + 80;
+    destination->mColumn3 = (source->mFields.mMoreTraits & 127) % 100;
+    destination->mColumn4 = (source->mFields.mTraits >> 8 & 63) % 15 + 901;
+    destination->mColumn5 = (source->mFields.mMoreTraits >> 20 & 15) % 10;
+    destination->mColumn6 = (source->mFields.mMoreTraits >> 15 & 7) % 7;
+    destination->mColumn7 = source->mFields.mMoreTraits >> 8 & 7;
+    destination->mColumn13 = ScaleStaffRating((source->mFields.mTraits & 0x3F8) >> 3);
+    destination->mColumn14 = ScaleStaffRating((source->mFields.mMoreTraits & 0x3F800000) >> 23);
+    destination->mColumn15 = ScaleStaffRating((source->mFields.mMoreTraits & 0x7F000) >> 12);
+    destination->mColumn16 = ScaleStaffRating((source->mFields.mMoreTraits & 0x3F8) >> 3);
+    return destination;
+}
+
+// How many of a hitting coach's columns count as ratings. The fourth one, discipline, is left out.
+int GetHittingCoachRatingCount()
+{
+    return 3;
+}
+
+// The columns of a hitting coach's ratings.
+int GetHittingCoachRatingColumn(int index)
+{
+    const int columns[] = { HITTINGCOACH_POWER, HITTINGCOACH_CONTACT, HITTINGCOACH_BUNTING };
+    return columns[index];
 }
 
 // Copies the complete compact row into this record.
@@ -28772,6 +28933,54 @@ extern "C" DatabaseTable2StorageRow* PackDatabaseTable2Row(DatabaseTable2Storage
     return destination;
 }
 
+// Makes up a pitching coach from a compact row, in the same way as a manager (UnpackDatabaseTable0Row). The year of
+// birth, the pay and the length of the contract have places of their own; the names, the day of birth, the looks and
+// the ratings are cut out of the same two numbers.
+DatabaseTable2Index::Row* UnpackDatabaseTable2Row(DatabaseTable2Index::Row* destination,
+                                                 const DatabaseTable2StorageRow* source)
+{
+    MEM_clear(destination, sizeof(*destination));
+    PickName(destination->mFirstText, lbl_80601374[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, lbl_80601374[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+
+    int baseYear = GetDayDate(1).year;
+    unsigned short year = source->mFields.mYearOffset + baseYear;
+    int month = (source->mFields.mTraits >> 10 & 15) % 12;
+    unsigned char day = (source->mFields.mTraits >> 4 & 31) % GetDaysInMonth(month, year) + 1;
+    PackedCalendarDate birthday(day, month + 1, year);
+    destination->mColumn0 = GetDayNumber(birthday);
+    destination->mColumn1 = source->mFields.mTraits >> 14;
+    destination->mColumn11 = source->mFields.mFirstCode;
+    destination->mColumn12 = source->mFields.mSecondCode;
+    destination->mColumn2 = (source->mFields.mTraits & 7) + 21;
+    destination->mColumn3 = (source->mFields.mMoreTraits >> 29) * 5 + 80;
+    destination->mColumn4 = (source->mFields.mMoreTraits & 127) % 100;
+    destination->mColumn5 = (source->mFields.mTraits >> 8 & 63) % 15 + 901;
+    destination->mColumn6 = (source->mFields.mMoreTraits >> 20 & 15) % 10;
+    destination->mColumn7 = (source->mFields.mMoreTraits >> 15 & 7) % 7;
+    destination->mColumn8 = source->mFields.mMoreTraits >> 8 & 7;
+    destination->mColumn13 = ScaleStaffRating((source->mFields.mTraits & 0x3F8) >> 3);
+    destination->mColumn14 = ScaleStaffRating(source->mFields.mMoreTraits >> 25);
+    destination->mColumn15 = ScaleStaffRating((source->mFields.mMoreTraits & 0xFE0000) >> 17);
+    destination->mColumn16 = ScaleStaffRating((source->mFields.mMoreTraits & 0xFE00) >> 9);
+    destination->mColumn17 = ScaleStaffRating((source->mFields.mMoreTraits & 0xFE) >> 1);
+    return destination;
+}
+
+// How many of a pitching coach's columns are ratings.
+int GetPitchingCoachRatingCount()
+{
+    return 5;
+}
+
+// The columns of a pitching coach's ratings.
+int GetPitchingCoachRatingColumn(int index)
+{
+    const int columns[] = { PITCHINGCOACH_CONTROL, PITCHINGCOACH_CONTACT, PITCHINGCOACH_BUNTING,
+                            PITCHINGCOACH_BUNTING_2, PITCHINGCOACH_BUNTING_3 };
+    return columns[index];
+}
+
 // Copies the complete compact row into this record.
 DatabaseTable2StorageRow& DatabaseTable2StorageRow::CopyFrom(const DatabaseTable2StorageRow& source)
 {
@@ -28819,6 +29028,37 @@ extern "C" DatabaseTable3StorageRow* PackDatabaseTable3Row(DatabaseTable3Storage
     destination->mFields.mYearOffset = rowYear - baseYear;
     destination->mFields.mFirstCode = source->mField9;
     destination->mFields.mSecondCode = source->mField5;
+    return destination;
+}
+
+// Makes up a scout from a compact row, in the same way as a manager (UnpackDatabaseTable0Row). The year of
+// birth, the pay and the length of the contract have places of their own; the names, the day of birth, the face and
+// the ratings are cut out of the same two numbers.
+DatabaseTable3Index::Row* UnpackDatabaseTable3Row(DatabaseTable3Index::Row* destination,
+                                                 const DatabaseTable3StorageRow* source)
+{
+    MEM_clear(destination, sizeof(*destination));
+    PickName(destination->mFirstText, lbl_806015D8[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, lbl_806015D8[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+
+    int baseYear = GetDayDate(1).year;
+    unsigned short year = source->mFields.mYearOffset + baseYear;
+    int month = (source->mFields.mTraits >> 10 & 15) % 12;
+    unsigned char day = (source->mFields.mTraits >> 4 & 31) % GetDaysInMonth(month, year) + 1;
+    PackedCalendarDate birthday(day, month + 1, year);
+    destination->mField0 = GetDayNumber(birthday);
+    destination->mField6 = source->mFields.mTraits >> 14;
+    destination->mField9 = source->mFields.mFirstCode;
+    destination->mField5 = source->mFields.mSecondCode;
+    destination->mField1 = (source->mFields.mTraits & 7) + 21;
+    destination->mField2 = (source->mFields.mMoreTraits >> 29) * 5 + 80;
+    destination->mField7 = (source->mFields.mMoreTraits & 127) % 100;
+    destination->mField8 = source->mFields.mTraits >> 8 & 63;
+    destination->mField10 = ScaleStaffRating((source->mFields.mTraits & 0x3F8) >> 3);
+    destination->mField11 = ScaleStaffRating((source->mFields.mMoreTraits & 0x7F000000) >> 24);
+    destination->mField12 = ScaleStaffRating((source->mFields.mMoreTraits & 0x7F0000) >> 16);
+    destination->mField13 = ScaleStaffRating((source->mFields.mMoreTraits & 0x7F00) >> 8);
+    destination->mField14 = ScaleStaffRating(source->mFields.mMoreTraits & 127);
     return destination;
 }
 
@@ -28870,6 +29110,49 @@ extern "C" DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4Storage
     destination->mFields.mFirstCode = source->mField8;
     destination->mFields.mSecondCode = source->mField9;
     return destination;
+}
+
+// Makes up a trainer from a compact row, in the same way as a manager (UnpackDatabaseTable0Row). The year of
+// birth, the pay and the length of the contract have places of their own; the names, the day of birth, the face and
+// the ratings are cut out of the same two numbers.
+DatabaseTable4Index::Row* UnpackDatabaseTable4Row(DatabaseTable4Index::Row* destination,
+                                                 const DatabaseTable4StorageRow* source)
+{
+    MEM_clear(destination, sizeof(*destination));
+    PickName(destination->mFirstText, lbl_806022A4[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, lbl_806022A4[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+
+    int baseYear = GetDayDate(1).year;
+    unsigned short year = source->mFields.mYearOffset + baseYear;
+    int month = (source->mFields.mTraits >> 10 & 15) % 12;
+    unsigned char day = (source->mFields.mTraits >> 4 & 31) % GetDaysInMonth(month, year) + 1;
+    PackedCalendarDate birthday(day, month + 1, year);
+    destination->mField0 = GetDayNumber(birthday);
+    destination->mField5 = source->mFields.mTraits >> 14;
+    destination->mField8 = source->mFields.mFirstCode;
+    destination->mField9 = source->mFields.mSecondCode;
+    destination->mField1 = (source->mFields.mTraits & 7) + 21;
+    destination->mField2 = (source->mFields.mMoreTraits >> 29) * 5 + 80;
+    destination->mField3 = (source->mFields.mMoreTraits & 127) % 100;
+    destination->mField4 = source->mFields.mTraits >> 8 & 63;
+    destination->mField10 = ScaleStaffRating((source->mFields.mTraits & 0x3F8) >> 3);
+    destination->mField11 = ScaleStaffRating((source->mFields.mMoreTraits & 0x3F800000) >> 23);
+    destination->mField12 = ScaleStaffRating((source->mFields.mMoreTraits & 0x7F000) >> 12);
+    destination->mField13 = ScaleStaffRating((source->mFields.mMoreTraits & 0x3F8) >> 3);
+    return destination;
+}
+
+// How many of a trainer's columns count as ratings: only the first of the four.
+int GetTrainerRatingCount()
+{
+    return 1;
+}
+
+// The column of a trainer's rating.
+int GetTrainerRatingColumn(int index)
+{
+    const int columns[] = { TRAINER_RECOVERY };
+    return columns[index];
 }
 
 // Copies the complete compact row into this record.
@@ -29189,6 +29472,42 @@ void DatabaseCompactRows::Clear()
         mRows[row].Clear();
 }
 
+// Adds a copy of an email. When all 32 places are in use, the one that runs out first makes room for it, or the
+// first one when none runs out. Returns its place.
+int DatabaseCompactRows::Add(const DatabaseCompactRow* row)
+{
+    int index = -1;
+    if (mCount == 32) {
+        unsigned int first = 0;
+        unsigned int firstExpiry = 0xFFFFFFFF;
+        for (unsigned int i = 0; i < mCount; ++i) {
+            unsigned int expiry = mRows[i].GetExpiry();
+            if (expiry != 0 && expiry < firstExpiry) {
+                firstExpiry = expiry;
+                first = i;
+            }
+        }
+        Remove(first);
+    }
+    if (mCount < 32) {
+        index = mCount;
+        mRows[mCount] = *row;
+        ++mCount;
+    }
+    return index;
+}
+
+// Takes an email out and moves the later ones up.
+void DatabaseCompactRows::Remove(unsigned int row)
+{
+    unsigned int last = mCount - 1;
+    unsigned int i;
+    for (i = row; i < last; ++i)
+        mRows[i] = mRows[i + 1];
+    mRows[i].Clear();
+    --mCount;
+}
+
 // Transfers the active count and all thirty-two fixed storage slots.
 void DatabaseCompactRows::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -29197,10 +29516,26 @@ void DatabaseCompactRows::Transfer(char*& cursor, DatabaseBufferTransfer& transf
         mRows[row].Transfer(cursor, transfer);
 }
 
-extern "C" void fn_8052E10C(DatabaseCompactRow* row, int firstCode, unsigned int firstWord,
-                            unsigned int secondWord, unsigned int thirdWord, signed char secondCode,
-                            signed char thirdCode, signed char fourthCode, signed char fifthCode,
-                            int timing);
+// Fills in an email without an expiry date: its kind, the three words and the four codes that its text needs,
+// and the day it came.
+extern "C" void WriteDatabaseCompactRow(DatabaseCompactRow* row, int firstCode, unsigned int firstWord,
+                                        unsigned int secondWord, unsigned int thirdWord, signed char secondCode,
+                                        signed char thirdCode, signed char fourthCode, signed char fifthCode,
+                                        int timing)
+{
+    row->mFirstWord = firstWord;
+    row->mSecondWord = secondWord;
+    row->mThirdWord = thirdWord;
+    row->mTiming.mDay = timing;
+    row->mTiming.mExpiry = 0;
+    row->mFlags.mKind = (signed char)firstCode;
+    row->mFlags.mExpires = 0;
+    row->mFlags.mReply = 0;
+    row->mFlags.mCodeX = secondCode;
+    row->mFlags.mCodeY = thirdCode;
+    row->mFlags.mCodeU = fourthCode;
+    row->mFlags.mCodeV = fifthCode;
+}
 
 // Splits the packed six-bit inputs before writing the compact row.
 extern "C" void WriteDatabaseCompactRowPackedCodes(DatabaseCompactRow* row, int firstCode, unsigned int firstWord,
@@ -29208,7 +29543,7 @@ extern "C" void WriteDatabaseCompactRowPackedCodes(DatabaseCompactRow* row, int 
                                                    unsigned int packedCodes, unsigned int fourthCode,
                                                    unsigned int fifthCode, int timing)
 {
-    fn_8052E10C(row, firstCode, firstWord, secondWord, thirdWord, packedCodes & 63,
+    WriteDatabaseCompactRow(row, firstCode, firstWord, secondWord, thirdWord, packedCodes & 63,
                 (packedCodes >> 6) & 63, fourthCode & 63, fifthCode & 63, timing);
 }
 
@@ -29221,7 +29556,7 @@ DatabasePackedCodesRow::DatabasePackedCodesRow(const DatabaseCompactRow& row)
 // Starts with one code and zero-valued payload words and timing.
 DatabasePackedCodesRow::DatabasePackedCodesRow(int code)
 {
-    fn_8052E10C(this, code, 0, 0, 0, 0, 0, 0, 0, 0);
+    WriteDatabaseCompactRow(this, code, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
 // Stores five separately supplied codes.
@@ -29230,7 +29565,7 @@ DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord
                                                signed char second, signed char third, signed char fourth,
                                                signed char fifth, int timing)
 {
-    fn_8052E10C(this, first, firstWord, secondWord, thirdWord, second, third, fourth, fifth, timing);
+    WriteDatabaseCompactRow(this, first, firstWord, secondWord, thirdWord, second, third, fourth, fifth, timing);
 }
 
 // Expands the packed codes before storing them in the row.
@@ -29259,7 +29594,7 @@ DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord
                                                signed char second, signed char third, signed char fourth,
                                                signed char fifth, int timing)
 {
-    fn_8052E10C(this, first, firstWord, (secondWordHigh << 16) | secondWord,
+    WriteDatabaseCompactRow(this, first, firstWord, (secondWordHigh << 16) | secondWord,
                 thirdWord, second, third, fourth, fifth, timing);
 }
 
@@ -29294,6 +29629,16 @@ float DatabaseTable1StorageIndex::ReadFloat(int, unsigned int)
     return value;
 }
 
+// The compact rows keep no single fields to write.
+void DatabaseTable1StorageIndex::WriteInt(int, unsigned int, int)
+{
+}
+
+// They keep no text either.
+void DatabaseTable1StorageIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
 // Returns the default upper bound for unexposed fields.
 int DatabaseTable2StorageIndex::GetFieldMaximum(int)
 {
@@ -29323,6 +29668,16 @@ float DatabaseTable2StorageIndex::ReadFloat(int, unsigned int)
 {
     const float value = 0.0f;
     return value;
+}
+
+// The compact rows keep no single fields to write.
+void DatabaseTable2StorageIndex::WriteInt(int, unsigned int, int)
+{
+}
+
+// They keep no text either.
+void DatabaseTable2StorageIndex::WriteText(int, unsigned int, const char*, int)
+{
 }
 
 // Returns the default upper bound for unexposed fields.
@@ -29356,6 +29711,16 @@ float DatabaseTable3StorageIndex::ReadFloat(int, unsigned int)
     return value;
 }
 
+// The compact rows keep no single fields to write.
+void DatabaseTable3StorageIndex::WriteInt(int, unsigned int, int)
+{
+}
+
+// They keep no text either.
+void DatabaseTable3StorageIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
 // Returns the default upper bound for unexposed fields.
 int DatabaseTable4StorageIndex::GetFieldMaximum(int)
 {
@@ -29387,12 +29752,20 @@ float DatabaseTable4StorageIndex::ReadFloat(int, unsigned int)
     return value;
 }
 
+// The compact rows keep no single fields to write.
+void DatabaseTable4StorageIndex::WriteInt(int, unsigned int, int)
+{
+}
+
+// They keep no text either.
+void DatabaseTable4StorageIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
 typedef float (DatabaseTable1Index::*Table1FloatReader)(unsigned int row);
 typedef float (DatabaseTable2Index::*Table2FloatReader)(unsigned int row);
 extern const Table1FloatReader lbl_8060130C[6];
 extern const Table2FloatReader lbl_80601344[6];
-extern const int lbl_8060133C[2];
-extern const int lbl_80601374[2];
 
 // Clears the entire packed record if the row is allocated.
 void DatabaseTable1Index::ClearRow(unsigned int row)
@@ -29484,6 +29857,66 @@ float DatabaseTable1Index::ReadFloat(int field, unsigned int row)
 {
     float value = (this->*lbl_8060130C[field])(row);
     return value;
+}
+
+// Stores a packed integer field within its recorded range.
+void DatabaseTable1Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case HITTINGCOACH_BIRTHDAY:
+        mRows[row].mColumn0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_HEIGHT:
+        mRows[row].mColumn1 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_WEIGHT:
+        mRows[row].mColumn2 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_JERSEYNUM:
+        mRows[row].mColumn3 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_FACE:
+        mRows[row].mColumn4 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_HAIRSTYLE:
+        mRows[row].mColumn5 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_HAIRCOLOUR:
+        mRows[row].mColumn6 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_FACIALHAIR:
+        mRows[row].mColumn7 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_STANDARD_NL:
+        mRows[row].mColumn8 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_LOADEDDB_NL:
+        mRows[row].mColumn9 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_REALLIFE_NL:
+        mRows[row].mColumn10 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_SALARY:
+        mRows[row].mColumn11 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_CONTRACTLEN:
+        mRows[row].mColumn12 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_POWER:
+        mRows[row].mColumn13 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_CONTACT:
+        mRows[row].mColumn14 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_BUNTING:
+        mRows[row].mColumn15 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case HITTINGCOACH_DISCIPLINE:
+        mRows[row].mColumn16 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    }
 }
 
 // Clips the text length to the selected column's storage and terminates the copy.
@@ -29616,6 +30049,69 @@ float DatabaseTable2Index::ReadFloat(int field, unsigned int row)
     return value;
 }
 
+// Stores a packed integer field within its recorded range.
+void DatabaseTable2Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case PITCHINGCOACH_BIRTHDAY:
+        mRows[row].mColumn0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_STANDARD_NL:
+        mRows[row].mColumn1 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_HEIGHT:
+        mRows[row].mColumn2 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_WEIGHT:
+        mRows[row].mColumn3 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_JERSEYNUM:
+        mRows[row].mColumn4 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_FACE:
+        mRows[row].mColumn5 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_HAIRSTYLE:
+        mRows[row].mColumn6 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_HAIRCOLOUR:
+        mRows[row].mColumn7 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_FACIALHAIR:
+        mRows[row].mColumn8 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_LOADEDDB_NL:
+        mRows[row].mColumn9 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_REALLIFE_NL:
+        mRows[row].mColumn10 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_SALARY:
+        mRows[row].mColumn11 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_CONTRACTLEN:
+        mRows[row].mColumn12 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_CONTROL:
+        mRows[row].mColumn13 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_CONTACT:
+        mRows[row].mColumn14 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_BUNTING:
+        mRows[row].mColumn15 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_BUNTING_2:
+        mRows[row].mColumn16 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case PITCHINGCOACH_BUNTING_3:
+        mRows[row].mColumn17 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
 // Clips the text length to the selected column's storage and terminates the copy.
 void DatabaseTable2Index::WriteText(int field, unsigned int row, const char* text, int length)
 {
@@ -29653,7 +30149,6 @@ unsigned int DatabaseTable2Index::CalculateChecksum() const
 
 typedef float (DatabaseTable3Index::*Table3FloatReader)(unsigned int row);
 extern const Table3FloatReader lbl_806015A8[6];
-extern const int lbl_806015D8[2];
 
 // Clears one existing row when its ordinal is in range.
 void DatabaseTable3Index::ClearRow(unsigned int row)
@@ -29832,7 +30327,6 @@ unsigned int DatabaseTable3Index::CalculateChecksum() const
 
 typedef float (DatabaseTable4Index::*Table4FloatReader)(unsigned int row);
 extern const Table4FloatReader lbl_80602274[6];
-extern const int lbl_806022A4[2];
 
 // Clears one existing row when its ordinal is in range.
 void DatabaseTable4Index::ClearRow(unsigned int row)
@@ -30004,8 +30498,8 @@ unsigned int DatabaseTable4Index::CalculateChecksum() const
 }
 
 extern const unsigned char lbl_806012B0[];
-extern "C" void fn_8059AD30(DatabaseStoredRow* row);
-extern "C" void fn_8059BABC(DatabaseStoredRow* row, int field, unsigned int value);
+// "*EMPTY*", the mark for a profile without a name.
+extern const unsigned short lbl_806022AC[];
 
 // Transfers the two values in a short section entry separately.
 extern "C" void TransferDatabaseStoredSectionWords(DatabaseStoredSectionWords* row, char*& cursor, DatabaseBufferTransfer& transfer)
@@ -30042,12 +30536,12 @@ extern "C" unsigned int ReadDatabaseStoredSectionTextField(const DatabaseStoredS
 {
     unsigned int value = 0;
     switch (field) {
-    case 0: value = row->mAttributes.mFields.mYearOffset; break;
-    case 1: value = row->mAttributes.mFields.mField1; break;
-    case 2: value = row->mAttributes.mFields.mField2; break;
-    case 3: value = row->mAttributes.mFields.mField3; break;
+    case HONOR_FIELD_YEAR: value = row->mAttributes.mFields.mYearOffset; break;
+    case HONOR_FIELD_POSITION: value = row->mAttributes.mFields.mPosition; break;
+    case HONOR_FIELD_LEAGUE: value = row->mAttributes.mFields.mLeague; break;
+    case HONOR_FIELD_DIVISION: value = row->mAttributes.mFields.mDivision; break;
     }
-    if (field == 0)
+    if (field == HONOR_FIELD_YEAR)
         value += 2004;
     return value;
 }
@@ -30107,9 +30601,102 @@ extern "C" void WriteDatabaseStoredRowLabel(DatabaseStoredRow* row, const unsign
 // Resets the existing row before storing its new label and word.
 extern "C" void ReplaceDatabaseStoredRowLabelAndWord(DatabaseStoredRow* row, const unsigned short* text, unsigned int word)
 {
-    fn_8059AD30(row);
+    row->Clear();
     WriteDatabaseStoredRowLabel(row, text, 0);
     WriteDatabaseStoredLabelWord(row, 0, word);
+}
+
+// Copies the name, cut to the capacity unless that is 0. A profile that still has the mark for an empty one gets
+// the name for a new profile first.
+void DatabaseStoredRow::CopyLabel(unsigned short* text, unsigned int capacity)
+{
+    if (USTR_strcmp(mLabel, lbl_806022AC) == 0)
+        USTR_sprintf(mLabel, lbl_8061977C->GetText(0x3BF0), 1);
+    unsigned int length = USTR_strlen(mLabel);
+    if (capacity > length || capacity == 0) {
+        USTR_strcpy(text, mLabel);
+    } else {
+        USTR_strncpy(text, mLabel, capacity);
+        text[capacity - 1] = 0;
+    }
+}
+
+// Makes this a new profile: no name, no games, no honors, nothing unlocked, and Boston as its club. EA marks it
+// as changed first, but the second clear takes the mark away again.
+void DatabaseStoredRow::Clear()
+{
+    SetDirty();
+    MEM_clear(mLabel, sizeof(mLabel));
+    MEM_clear(&mStatistics, sizeof(mStatistics) + sizeof(mLabelWord) + sizeof(mFlags));
+    mLabelWord = HashTableKey("Bos");
+    MEM_clear(mSectionCounts, sizeof(mSectionCounts) + sizeof(mUnknown52));
+    MEM_clear(&mRewards, sizeof(mRewards));
+    MEM_clear(mBitWords, sizeof(mBitWords));
+    for (unsigned int i = 0; i < 6; ++i)
+        ClearDatabaseStoredSectionText(&mTextEntries[i]);
+    for (unsigned int i = 0; i < 4; ++i)
+        mWordEntries[i].Clear();
+    mPayload.Reset();
+}
+
+// Counts a game that the user has played, and once more each if it was against the computer and if it was in the
+// playoffs.
+void DatabaseStoredRow::RecordGame(int won, int againstComputer, int inPlayoffs)
+{
+    SetColumn(PROFILE_GAMES, GetColumn(PROFILE_GAMES) + 1);
+    if (won)
+        SetColumn(PROFILE_WINS, GetColumn(PROFILE_WINS) + 1);
+    if (againstComputer) {
+        SetColumn(PROFILE_COMPUTER_GAMES, GetColumn(PROFILE_COMPUTER_GAMES) + 1);
+        if (won)
+            SetColumn(PROFILE_COMPUTER_WINS, GetColumn(PROFILE_COMPUTER_WINS) + 1);
+    }
+    if (inPlayoffs) {
+        SetColumn(PROFILE_PLAYOFF_GAMES, GetColumn(PROFILE_PLAYOFF_GAMES) + 1);
+        if (won)
+            SetColumn(PROFILE_PLAYOFF_WINS, GetColumn(PROFILE_PLAYOFF_WINS) + 1);
+    }
+}
+
+// Adds an honor to the profile: it is counted, and the last ones of some kinds are kept in full.
+void DatabaseStoredRow::AddHonor(int kind, int year, unsigned int team, unsigned int player)
+{
+    SetHonorCount(kind, CountDatabaseStoredSectionEntries(this, kind) + 1);
+    switch (kind) {
+    case HONOR_ENTRY_WORLD_SERIES:
+        StoreHonor(HONOR_ENTRY_TYPE_CLUB, 0, 3, mSectionCounts[HONOR_ENTRY_WORLD_SERIES], year, team, player);
+        break;
+    case HONOR_ENTRY_WORLD_SERIES_MVP:
+        StoreHonor(HONOR_ENTRY_TYPE_PLAYER, 0, 3, mSectionCounts[HONOR_ENTRY_WORLD_SERIES_MVP], year, team, player);
+        break;
+    case HONOR_ENTRY_LEAGUE_SERIES:
+        StoreHonor(HONOR_ENTRY_TYPE_CLUB, 3, 1, mSectionCounts[HONOR_ENTRY_LEAGUE_SERIES], year, team, player);
+        break;
+    case HONOR_ENTRY_MVP:
+        StoreHonor(HONOR_ENTRY_TYPE_PLAYER, 3, 1, mSectionCounts[HONOR_ENTRY_MVP], year, team, player);
+        break;
+    case HONOR_ENTRY_CY_YOUNG:
+        StoreHonor(HONOR_ENTRY_TYPE_PLAYER, 4, 1, mSectionCounts[HONOR_ENTRY_CY_YOUNG], year, team, player);
+        break;
+    case HONOR_ENTRY_ROOKIE:
+        StoreHonor(HONOR_ENTRY_TYPE_PLAYER, 5, 1, mSectionCounts[HONOR_ENTRY_ROOKIE], year, team, player);
+        break;
+    case HONOR_ENTRY_DIVISION_SERIES:
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_DIVISION_SERIES], year, team, player);
+        break;
+    case HONOR_ENTRY_RELIEVER:
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_RELIEVER], year, team, player);
+        break;
+    case HONOR_ENTRY_SILVER_SLUGGER:
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_SILVER_SLUGGER], year, team, player);
+        break;
+    case HONOR_ENTRY_GOLD_GLOVE:
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_GOLD_GLOVE], year, team, player);
+        break;
+    case HONOR_ENTRY_ALL_STAR_MVP:
+        StoreHonor(HONOR_ENTRY_TYPE_TOTAL, 0, 0, mSectionCounts[HONOR_ENTRY_ALL_STAR_MVP], year, team, player);
+        break;
+    }
 }
 
 // Returns the native entry limit for the selected section.
@@ -30135,39 +30722,102 @@ extern "C" int GetDatabaseStoredSectionCapacity(const DatabaseStoredRow*, int se
 extern "C" int GetDatabaseStoredSectionType(const DatabaseStoredRow*, int section)
 {
     switch (section) {
-    case 0: return 2;
-    case 1: return 1;
-    case 2: return 2;
-    case 3: return 1;
-    case 4: return 1;
-    case 5: return 1;
-    case 6: return 0;
-    case 7: return 0;
-    case 8: return 0;
-    case 9: return 0;
-    case 10: return 0;
+    case HONOR_ENTRY_WORLD_SERIES: return HONOR_ENTRY_TYPE_CLUB;
+    case HONOR_ENTRY_WORLD_SERIES_MVP: return HONOR_ENTRY_TYPE_PLAYER;
+    case HONOR_ENTRY_LEAGUE_SERIES: return HONOR_ENTRY_TYPE_CLUB;
+    case HONOR_ENTRY_MVP: return HONOR_ENTRY_TYPE_PLAYER;
+    case HONOR_ENTRY_CY_YOUNG: return HONOR_ENTRY_TYPE_PLAYER;
+    case HONOR_ENTRY_ROOKIE: return HONOR_ENTRY_TYPE_PLAYER;
+    case HONOR_ENTRY_DIVISION_SERIES: return HONOR_ENTRY_TYPE_TOTAL;
+    case HONOR_ENTRY_RELIEVER: return HONOR_ENTRY_TYPE_TOTAL;
+    case HONOR_ENTRY_SILVER_SLUGGER: return HONOR_ENTRY_TYPE_TOTAL;
+    case HONOR_ENTRY_GOLD_GLOVE: return HONOR_ENTRY_TYPE_TOTAL;
+    case HONOR_ENTRY_ALL_STAR_MVP: return HONOR_ENTRY_TYPE_TOTAL;
     }
     return 0;
+}
+
+// The place of the first entry that a kind of honor has in its list.
+inline int DatabaseStoredRow::GetHonorStart(int kind) const
+{
+    int start = 0;
+    switch (kind) {
+    case HONOR_ENTRY_WORLD_SERIES: start = 0; break;
+    case HONOR_ENTRY_WORLD_SERIES_MVP: start = 0; break;
+    case HONOR_ENTRY_LEAGUE_SERIES: start = 3; break;
+    case HONOR_ENTRY_MVP: start = 3; break;
+    case HONOR_ENTRY_CY_YOUNG: start = 4; break;
+    case HONOR_ENTRY_ROOKIE: start = 5; break;
+    case HONOR_ENTRY_DIVISION_SERIES: start = 0; break;
+    case HONOR_ENTRY_RELIEVER: start = 0; break;
+    case HONOR_ENTRY_SILVER_SLUGGER: start = 0; break;
+    case HONOR_ENTRY_GOLD_GLOVE: start = 0; break;
+    case HONOR_ENTRY_ALL_STAR_MVP: start = 0; break;
+    }
+    return start;
 }
 
 // Copies the selected section entry through the wide-text reader.
 extern "C" void CopyDatabaseStoredRowSectionText(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue)
 {
-    int start = 0;
-    switch (section) {
-    case 0: start = 0; break;
-    case 1: start = 0; break;
-    case 2: start = 3; break;
-    case 3: start = 3; break;
-    case 4: start = 4; break;
-    case 5: start = 5; break;
-    case 6: start = 0; break;
-    case 7: start = 0; break;
-    case 8: start = 0; break;
-    case 9: start = 0; break;
-    case 10: start = 0; break;
-    }
+    int start = row->GetHonorStart(section);
     CopyDatabaseStoredSectionText(&row->mTextEntries[start + index], output, forwardedValue);
+}
+
+// Reads one number of a player's honor: the year, the player's position, or the league or division of the club.
+unsigned int DatabaseStoredRow::GetHonorField(int kind, int index, int field) const
+{
+    int start = 0;
+    start = GetHonorStart(kind);
+    return ReadDatabaseStoredSectionTextField(&mTextEntries[start + index], field);
+}
+
+// The year of a club's honor.
+unsigned int DatabaseStoredRow::GetHonorYear(int kind, int index) const
+{
+    int start = 0;
+    start = GetHonorStart(kind);
+    return (mWordEntries + (start + index))->mFirstWord;
+}
+
+// The club of a club's honor.
+unsigned int DatabaseStoredRow::GetHonorTeam(int kind, int index) const
+{
+    int start = 0;
+    start = GetHonorStart(kind);
+    return (mWordEntries + (start + index))->mSecondWord;
+}
+
+// Keeps an honor in full. When there is no room left the oldest one goes. EA moves the entries from the first
+// one of the list on, not from the start of the kind, but the kinds that start later have one entry each and
+// so never move any.
+void DatabaseStoredRow::StoreHonor(int form, int start, int capacity, int count, int year, unsigned int team,
+                                   unsigned int player)
+{
+    int i;
+    int index = start + count - 1;
+    switch (form) {
+    case HONOR_ENTRY_TYPE_PLAYER:
+        if (count) {
+            if (count > capacity) {
+                for (i = 0; i < capacity - 1; ++i)
+                    mTextEntries[i] = mTextEntries[i + 1];
+                index = start + capacity - 1;
+            }
+            mTextEntries[index].Set(year, team, player);
+        }
+        break;
+    case HONOR_ENTRY_TYPE_CLUB:
+        if (count) {
+            if (count > capacity) {
+                for (i = 0; i < capacity - 1; ++i)
+                    mWordEntries[i] = mWordEntries[i + 1];
+                index = start + capacity - 1;
+            }
+            mWordEntries[index].Set(year, team);
+        }
+        break;
+    }
 }
 
 // Returns the count stored for the selected section.
@@ -30189,6 +30839,86 @@ extern "C" unsigned int CountDatabaseStoredSectionEntries(const DatabaseStoredRo
     }
 }
 
+// Sets how many honors of a kind the profile has.
+void DatabaseStoredRow::SetHonorCount(int kind, unsigned int count)
+{
+    switch (kind) {
+    case HONOR_ENTRY_WORLD_SERIES:
+        mSectionCounts[HONOR_ENTRY_WORLD_SERIES] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_WORLD_SERIES_MVP:
+        mSectionCounts[HONOR_ENTRY_WORLD_SERIES_MVP] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_LEAGUE_SERIES:
+        mSectionCounts[HONOR_ENTRY_LEAGUE_SERIES] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_MVP:
+        mSectionCounts[HONOR_ENTRY_MVP] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_CY_YOUNG:
+        mSectionCounts[HONOR_ENTRY_CY_YOUNG] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_ROOKIE:
+        mSectionCounts[HONOR_ENTRY_ROOKIE] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_DIVISION_SERIES:
+        mSectionCounts[HONOR_ENTRY_DIVISION_SERIES] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_RELIEVER:
+        mSectionCounts[HONOR_ENTRY_RELIEVER] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_SILVER_SLUGGER:
+        mSectionCounts[HONOR_ENTRY_SILVER_SLUGGER] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_GOLD_GLOVE:
+        mSectionCounts[HONOR_ENTRY_GOLD_GLOVE] = MIN(count, 65535);
+        SetDirty();
+        break;
+    case HONOR_ENTRY_ALL_STAR_MVP:
+        mSectionCounts[HONOR_ENTRY_ALL_STAR_MVP] = MIN(count, 65535);
+        SetDirty();
+        break;
+    }
+}
+
+// Reads one number of the profile. The credits are kept in steps of 25.
+unsigned int DatabaseStoredRow::GetColumn(int column) const
+{
+    unsigned int value = 0;
+    switch (column) {
+    case PROFILE_COLUMN_0: value = mStatistics.mColumn0; break;
+    case PROFILE_COLUMN_1: value = mStatistics.mColumn1; break;
+    case PROFILE_COLUMN_2: value = mStatistics.mColumn2; break;
+    case PROFILE_NO_HITTERS: value = mStatistics.mNoHitters; break;
+    case PROFILE_SHUTOUTS: value = mStatistics.mShutouts; break;
+    case PROFILE_PERFECT_GAMES: value = mStatistics.mPerfectGames; break;
+    case PROFILE_PLAYOFF_GAMES: value = mStatistics.mPlayoffGames; break;
+    case PROFILE_PLAYOFF_WINS: value = mStatistics.mPlayoffWins; break;
+    case PROFILE_CREDITS: value = mStatistics.mCredits; break;
+    case PROFILE_CREDITS_EARNED: value = mStatistics.mCreditsEarned; break;
+    case PROFILE_GAMES: value = mStatistics.mGames; break;
+    case PROFILE_WINS: value = mStatistics.mWins; break;
+    case PROFILE_COMPUTER_GAMES: value = mStatistics.mComputerGames; break;
+    case PROFILE_COMPUTER_WINS: value = mStatistics.mComputerWins; break;
+    }
+    switch (column) {
+    case PROFILE_CREDITS:
+    case PROFILE_CREDITS_EARNED:
+        value *= CREDITS_STEP;
+        break;
+    }
+    return value;
+}
+
 // Selector zero reads the stored label word.
 extern "C" unsigned int ReadDatabaseStoredLabelWord(const DatabaseStoredRow* row, int field)
 {
@@ -30196,6 +30926,75 @@ extern "C" unsigned int ReadDatabaseStoredLabelWord(const DatabaseStoredRow* row
     if (field == 0)
         word = row->mLabelWord;
     return word;
+}
+
+// Writes one number of the profile, or the largest one that there is room for.
+void DatabaseStoredRow::SetColumn(int column, unsigned int value)
+{
+    switch (column) {
+    case PROFILE_CREDITS:
+    case PROFILE_CREDITS_EARNED:
+        value /= CREDITS_STEP;
+        break;
+    }
+    switch (column) {
+    case PROFILE_COLUMN_0:
+        mStatistics.mColumn0 = MIN(value, 7);
+        SetDirty();
+        break;
+    case PROFILE_COLUMN_1:
+        mStatistics.mColumn1 = value != 0;
+        SetDirty();
+        break;
+    case PROFILE_COLUMN_2:
+        mStatistics.mColumn2 = MIN(value, 1023);
+        SetDirty();
+        break;
+    case PROFILE_NO_HITTERS:
+        mStatistics.mNoHitters = MIN(value, 16383);
+        SetDirty();
+        break;
+    case PROFILE_SHUTOUTS:
+        mStatistics.mShutouts = MIN(value, 16383);
+        SetDirty();
+        break;
+    case PROFILE_PERFECT_GAMES:
+        mStatistics.mPerfectGames = MIN(value, 16383);
+        SetDirty();
+        break;
+    case PROFILE_PLAYOFF_GAMES:
+        mStatistics.mPlayoffGames = MIN(value, 32767);
+        SetDirty();
+        break;
+    case PROFILE_PLAYOFF_WINS:
+        mStatistics.mPlayoffWins = MIN(value, 4095);
+        SetDirty();
+        break;
+    case PROFILE_CREDITS:
+        mStatistics.mCredits = MIN(value, 65535);
+        SetDirty();
+        break;
+    case PROFILE_CREDITS_EARNED:
+        mStatistics.mCreditsEarned = MIN(value, 65535);
+        SetDirty();
+        break;
+    case PROFILE_GAMES:
+        mStatistics.mGames = value;
+        SetDirty();
+        break;
+    case PROFILE_WINS:
+        mStatistics.mWins = value;
+        SetDirty();
+        break;
+    case PROFILE_COMPUTER_GAMES:
+        mStatistics.mComputerGames = value;
+        SetDirty();
+        break;
+    case PROFILE_COMPUTER_WINS:
+        mStatistics.mComputerWins = value;
+        SetDirty();
+        break;
+    }
 }
 
 // Selector zero updates the label word and marks the row dirty.
@@ -30210,20 +31009,305 @@ extern "C" void WriteDatabaseStoredLabelWord(DatabaseStoredRow* row, int field, 
 // Column two keeps its largest value while other columns accumulate.
 extern "C" void AccumulateDatabaseStoredColumn(DatabaseStoredRow* row, int field, unsigned int value)
 {
-    unsigned int oldValue = fn_8059B988(row, field);
-    if (field == 2) {
+    unsigned int oldValue = row->GetColumn(field);
+    if (field == PROFILE_COLUMN_2) {
         if (value > oldValue)
-            fn_8059BABC(row, 2, value);
+            row->SetColumn(PROFILE_COLUMN_2, value);
     } else {
-        fn_8059BABC(row, field, oldValue + value);
+        row->SetColumn(field, oldValue + value);
     }
 }
+
+// Gives the profile credits for the rewards. It never has more than a million to spend.
+void DatabaseStoredRow::AddCredits(unsigned int amount)
+{
+    unsigned int credits = GetColumn(PROFILE_CREDITS) + amount;
+    SetColumn(PROFILE_CREDITS, Min(1000000u, credits));
+    credits = GetColumn(PROFILE_CREDITS_EARNED) + amount;
+    SetColumn(PROFILE_CREDITS_EARNED, credits);
+}
+
+// Pays for a reward.
+void DatabaseStoredRow::SpendCredits(unsigned int amount)
+{
+    SetColumn(PROFILE_CREDITS, GetColumn(PROFILE_CREDITS) - amount);
+}
+
+// Unlocks a reward if the profile does not have it yet and can pay for it.
+#define BUY(reward) \
+    if (!mRewards.reward && price <= GetCredits()) { \
+        mRewards.reward = 1; \
+        SpendCredits(price); \
+        isBought = 1; \
+    }
+
+// Unlocks one of the uniforms, for its price or for nothing. Returns whether it did.
+int DatabaseStoredRow::BuyUniform(int uniform, int isFree)
+{
+    int isBought = 0;
+    unsigned int price = 0;
+    if (!isFree)
+        price = GetUniformPrice(uniform);
+    switch (uniform) {
+    case 0: BUY(mUniform0); break;
+    case 1: BUY(mUniform1); break;
+    case 2: BUY(mUniform2); break;
+    case 3: BUY(mUniform3); break;
+    case 4: BUY(mUniform4); break;
+    case 5: BUY(mUniform5); break;
+    case 6: BUY(mUniform6); break;
+    case 7: BUY(mUniform7); break;
+    case 8: BUY(mUniform8); break;
+    case 9: BUY(mUniform9); break;
+    case 10: BUY(mUniform10); break;
+    case 11: BUY(mUniform11); break;
+    case 12: BUY(mUniform12); break;
+    case 13: BUY(mUniform13); break;
+    case 14: BUY(mUniform14); break;
+    case 15: BUY(mUniform15); break;
+    case 16: BUY(mUniform16); break;
+    case 17: BUY(mUniform17); break;
+    case 18: BUY(mUniform18); break;
+    case 19: BUY(mUniform19); break;
+    case 20: BUY(mUniform20); break;
+    case 21: BUY(mUniform21); break;
+    case 22: BUY(mUniform22); break;
+    case 23: BUY(mUniform23); break;
+    case 24: BUY(mUniform24); break;
+    case 25: BUY(mUniform25); break;
+    case 26: BUY(mUniform26); break;
+    case 27: BUY(mUniform27); break;
+    case 28: BUY(mUniform28); break;
+    case 29: BUY(mUniform29); break;
+    case 30: BUY(mUniform30); break;
+    case 31: BUY(mUniform31); break;
+    case 32: BUY(mUniform32); break;
+    case 33: BUY(mUniform33); break;
+    case 34: BUY(mUniform34); break;
+    case 35: BUY(mUniform35); break;
+    case 36: BUY(mUniform36); break;
+    case 37: BUY(mUniform37); break;
+    case 38: BUY(mUniform38); break;
+    case 39: BUY(mUniform39); break;
+    case 40: BUY(mUniform40); break;
+    case 41: BUY(mUniform41); break;
+    case 42: BUY(mUniform42); break;
+    case 43: BUY(mUniform43); break;
+    case 44: BUY(mUniform44); break;
+    case 45: BUY(mUniform45); break;
+    case 46: BUY(mUniform46); break;
+    case 47: BUY(mUniform47); break;
+    case 48: BUY(mUniform48); break;
+    case 49: BUY(mUniform49); break;
+    case 50: BUY(mUniform50); break;
+    case 51: BUY(mUniform51); break;
+    case 52: BUY(mUniform52); break;
+    case 53: BUY(mUniform53); break;
+    case 54: BUY(mUniform54); break;
+    case 55: BUY(mUniform55); break;
+    case 56: BUY(mUniform56); break;
+    case 57: BUY(mUniform57); break;
+    case 58: BUY(mUniform58); break;
+    case 59: BUY(mUniform59); break;
+    case 60: BUY(mUniform60); break;
+    case 61: BUY(mUniform61); break;
+    case 62: BUY(mUniform62); break;
+    case 63: BUY(mUniform63); break;
+    case 64: BUY(mUniform64); break;
+    case 65: BUY(mUniform65); break;
+    case 66: BUY(mUniform66); break;
+    case 67: BUY(mUniform67); break;
+    case 68: BUY(mUniform68); break;
+    case 69: BUY(mUniform69); break;
+    case 70: BUY(mUniform70); break;
+    case 71: BUY(mUniform71); break;
+    case 72: BUY(mUniform72); break;
+    case 73: BUY(mUniform73); break;
+    case 74: BUY(mUniform74); break;
+    case 75: BUY(mUniform75); break;
+    case 76: BUY(mUniform76); break;
+    case 77: BUY(mUniform77); break;
+    case 78: BUY(mUniform78); break;
+    case 79: BUY(mUniform79); break;
+    case 80: BUY(mUniform80); break;
+    case 81: BUY(mUniform81); break;
+    case 82: BUY(mUniform82); break;
+    case 83: BUY(mUniform83); break;
+    case 84: BUY(mUniform84); break;
+    case 85: BUY(mUniform85); break;
+    case 86: BUY(mUniform86); break;
+    case 87: BUY(mUniform87); break;
+    case 88: BUY(mUniform88); break;
+    case 89: BUY(mUniform89); break;
+    case 90: BUY(mUniform90); break;
+    case 91: BUY(mUniform91); break;
+    case 92: BUY(mUniform92); break;
+    case 93: BUY(mUniform93); break;
+    case 94: BUY(mUniform94); break;
+    case 95: BUY(mUniform95); break;
+    case 96: BUY(mUniform96); break;
+    case 97: BUY(mUniform97); break;
+    case 98: BUY(mUniform98); break;
+    case 99: BUY(mUniform99); break;
+    case 100: BUY(mUniform100); break;
+    case 101: BUY(mUniform101); break;
+    case 102: BUY(mUniform102); break;
+    case 103: BUY(mUniform103); break;
+    case 104: BUY(mUniform104); break;
+    case 105: BUY(mUniform105); break;
+    case 106: BUY(mUniform106); break;
+    case 107: BUY(mUniform107); break;
+    case 108: BUY(mUniform108); break;
+    case 109: BUY(mUniform109); break;
+    case 110: BUY(mUniform110); break;
+    case 111: BUY(mUniform111); break;
+    case 112: BUY(mUniform112); break;
+    case 113: BUY(mUniform113); break;
+    case 114: BUY(mUniform114); break;
+    case 115: BUY(mUniform115); break;
+    case 116: BUY(mUniform116); break;
+    case 117: BUY(mUniform117); break;
+    case 118: BUY(mUniform118); break;
+    }
+    return isBought;
+}
+
+// Unlocks one of the ballparks in the same way.
+int DatabaseStoredRow::BuyBallpark(int ballpark, int isFree)
+{
+    int isBought = 0;
+    unsigned int price = 0;
+    if (!isFree)
+        price = GetBallparkPrice(ballpark);
+    switch (ballpark) {
+    case 0: BUY(mBallpark0); break;
+    case 1: BUY(mBallpark1); break;
+    case 2: BUY(mBallpark2); break;
+    case 3: BUY(mBallpark3); break;
+    case 4: BUY(mBallpark4); break;
+    case 5: BUY(mBallpark5); break;
+    case 6: BUY(mBallpark6); break;
+    case 7: BUY(mBallpark7); break;
+    case 8: BUY(mBallpark8); break;
+    case 9: BUY(mBallpark9); break;
+    case 10: BUY(mBallpark10); break;
+    case 11: BUY(mBallpark11); break;
+    case 12: BUY(mBallpark12); break;
+    case 13: BUY(mBallpark13); break;
+    case 14: BUY(mBallpark14); break;
+    }
+    return isBought;
+}
+
+// Unlocks one of the legends.
+int DatabaseStoredRow::BuyPlayer(int player, int isFree)
+{
+    int isBought = 0;
+    unsigned int price = 0;
+    if (!isFree)
+        price = GetPlayerPrice(player);
+    switch (player) {
+    case 0: BUY(mLegend0); break;
+    case 1: BUY(mLegend1); break;
+    case 2: BUY(mLegend2); break;
+    case 3: BUY(mLegend3); break;
+    case 4: BUY(mLegend4); break;
+    case 5: BUY(mLegend5); break;
+    case 6: BUY(mLegend6); break;
+    case 7: BUY(mLegend7); break;
+    case 8: BUY(mLegend8); break;
+    case 9: BUY(mLegend9); break;
+    case 10: BUY(mLegend10); break;
+    case 11: BUY(mLegend11); break;
+    case 12: BUY(mLegend12); break;
+    case 13: BUY(mLegend13); break;
+    case 14: BUY(mLegend14); break;
+    case 15: BUY(mLegend15); break;
+    case 16: BUY(mLegend16); break;
+    case 17: BUY(mLegend17); break;
+    case 18: BUY(mLegend18); break;
+    case 19: BUY(mLegend19); break;
+    case 20: BUY(mLegend20); break;
+    case 21: BUY(mLegend21); break;
+    case 22: BUY(mLegend22); break;
+    case 23: BUY(mLegend23); break;
+    case 24: BUY(mLegend24); break;
+    case 25: BUY(mLegend25); break;
+    case 26: BUY(mLegend26); break;
+    case 27: BUY(mLegend27); break;
+    case 28: BUY(mLegend28); break;
+    case 29: BUY(mLegend29); break;
+    case 30: BUY(mLegend30); break;
+    case 31: BUY(mLegend31); break;
+    case 32: BUY(mLegend32); break;
+    case 33: BUY(mLegend33); break;
+    case 34: BUY(mLegend34); break;
+    case 35: BUY(mLegend35); break;
+    case 36: BUY(mLegend36); break;
+    case 37: BUY(mLegend37); break;
+    case 38: BUY(mLegend38); break;
+    case 39: BUY(mLegend39); break;
+    case 40: BUY(mLegend40); break;
+    case 41: BUY(mLegend41); break;
+    case 42: BUY(mLegend42); break;
+    case 43: BUY(mLegend43); break;
+    case 44: BUY(mLegend44); break;
+    case 45: BUY(mLegend45); break;
+    case 46: BUY(mLegend46); break;
+    case 47: BUY(mLegend47); break;
+    case 48: BUY(mLegend48); break;
+    case 49: BUY(mLegend49); break;
+    case 50: BUY(mLegend50); break;
+    case 51: BUY(mLegend51); break;
+    case 52: BUY(mLegend52); break;
+    case 53: BUY(mLegend53); break;
+    case 54: BUY(mLegend54); break;
+    case 55: BUY(mLegend55); break;
+    case 56: BUY(mLegend56); break;
+    case 57: BUY(mLegend57); break;
+    case 58: BUY(mLegend58); break;
+    case 59: BUY(mLegend59); break;
+    case 60: BUY(mLegend60); break;
+    case 61: BUY(mLegend61); break;
+    case 62: BUY(mLegend62); break;
+    }
+    return isBought;
+}
+
+// Unlocks one of the two teams of legends.
+int DatabaseStoredRow::BuyTeam(int team, int isFree)
+{
+    int isBought = 0;
+    unsigned int price = 0;
+    if (!isFree)
+        price = GetTeamPrice(team);
+    switch (team) {
+    case 0: BUY(mLegendTeam0); break;
+    case 1: BUY(mLegendTeam1); break;
+    }
+    return isBought;
+}
+
+// Unlocks the last reward. Only the cheat that unlocks everything asks for it.
+int DatabaseStoredRow::BuyLastReward(int reward, int isFree)
+{
+    int isBought = 0;
+    unsigned int price = 0;
+    if (!isFree)
+        price = GetLastRewardPrice(reward);
+    switch (reward) {
+    case 0: BUY(mLastReward); break;
+    }
+    return isBought;
+}
+
+#undef BUY
 
 // Only selector zero sets the status bit. Returns one in every case.
 extern "C" int SetDatabaseStoredRowStatusFlag(DatabaseStoredRow* row, int field)
 {
-    if (field == 0 && !(row->mStatusFlags & 0x100))
-        row->mStatusFlags |= 0x100;
+    if (field == 0 && !row->mRewards.mSpecialUniform)
+        row->mRewards.mSpecialUniform = 1;
     return 1;
 }
 
@@ -30231,7 +31315,7 @@ extern "C" int SetDatabaseStoredRowStatusFlag(DatabaseStoredRow* row, int field)
 extern "C" int ReadDatabaseStoredRowStatusFlag(const DatabaseStoredRow* row, int field)
 {
     if (field == 0)
-        return (row->mStatusFlags >> 8) & 1;
+        return row->mRewards.mSpecialUniform;
     return 0;
 }
 
@@ -30239,21 +31323,21 @@ extern "C" int ReadDatabaseStoredRowStatusFlag(const DatabaseStoredRow* row, int
 extern "C" int ReadDatabaseStoredRowSecondaryFlag(const DatabaseStoredRow* row, int field)
 {
     switch (field) {
-    case 0: return (row->mStatusFlags >> 7) & 1;
-    case 1: return (row->mStatusFlags >> 6) & 1;
-    case 2: return (row->mStatusFlags >> 5) & 1;
-    case 3: return (row->mStatusFlags >> 4) & 1;
-    case 4: return (row->mStatusFlags >> 3) & 1;
-    case 5: return (row->mStatusFlags >> 2) & 1;
-    case 6: return (row->mStatusFlags >> 1) & 1;
-    case 7: return row->mStatusFlags & 1;
-    case 8: return (row->mSecondaryFlags >> 31) & 1;
-    case 9: return (row->mSecondaryFlags >> 30) & 1;
-    case 10: return (row->mSecondaryFlags >> 29) & 1;
-    case 11: return (row->mSecondaryFlags >> 28) & 1;
-    case 12: return (row->mSecondaryFlags >> 27) & 1;
-    case 13: return (row->mSecondaryFlags >> 26) & 1;
-    case 14: return (row->mSecondaryFlags >> 25) & 1;
+    case 0: return row->mRewards.mBallpark0 != 0;
+    case 1: return row->mRewards.mBallpark1 != 0;
+    case 2: return row->mRewards.mBallpark2 != 0;
+    case 3: return row->mRewards.mBallpark3 != 0;
+    case 4: return row->mRewards.mBallpark4 != 0;
+    case 5: return row->mRewards.mBallpark5 != 0;
+    case 6: return row->mRewards.mBallpark6 != 0;
+    case 7: return row->mRewards.mBallpark7 != 0;
+    case 8: return row->mRewards.mBallpark8 != 0;
+    case 9: return row->mRewards.mBallpark9 != 0;
+    case 10: return row->mRewards.mBallpark10 != 0;
+    case 11: return row->mRewards.mBallpark11 != 0;
+    case 12: return row->mRewards.mBallpark12 != 0;
+    case 13: return row->mRewards.mBallpark13 != 0;
+    case 14: return row->mRewards.mBallpark14 != 0;
     default: return 0;
     }
 }
@@ -30262,10 +31346,251 @@ extern "C" int ReadDatabaseStoredRowSecondaryFlag(const DatabaseStoredRow* row, 
 extern "C" int ReadDatabaseStoredRowTailFlag(const DatabaseStoredRow* row, int field)
 {
     switch (field) {
-    case 0: return (row->mTailFlags >> 25) & 1;
-    case 1: return (row->mTailFlags >> 24) & 1;
+    case 0: return row->mRewards.mLegendTeam0 != 0;
+    case 1: return row->mRewards.mLegendTeam1 != 0;
     default: return 0;
     }
+}
+
+// What a uniform costs.
+unsigned int DatabaseStoredRow::GetUniformPrice(int uniform) const
+{
+    switch (uniform) {
+    case 0: return 25;
+    case 1: return 25;
+    case 2: return 25;
+    case 3: return 25;
+    case 4: return 25;
+    case 5: return 25;
+    case 6: return 50;
+    case 7: return 50;
+    case 8: return 50;
+    case 9: return 50;
+    case 10: return 50;
+    case 11: return 50;
+    case 12: return 75;
+    case 13: return 75;
+    case 14: return 75;
+    case 15: return 75;
+    case 16: return 75;
+    case 17: return 75;
+    case 18: return 100;
+    case 19: return 100;
+    case 20: return 100;
+    case 21: return 100;
+    case 22: return 100;
+    case 23: return 100;
+    case 24: return 125;
+    case 25: return 125;
+    case 26: return 125;
+    case 27: return 125;
+    case 28: return 125;
+    case 29: return 125;
+    case 30: return 150;
+    case 31: return 150;
+    case 32: return 150;
+    case 33: return 150;
+    case 34: return 150;
+    case 35: return 150;
+    case 36: return 175;
+    case 37: return 175;
+    case 38: return 175;
+    case 39: return 175;
+    case 40: return 175;
+    case 41: return 200;
+    case 42: return 200;
+    case 43: return 200;
+    case 44: return 200;
+    case 45: return 200;
+    case 46: return 250;
+    case 47: return 250;
+    case 48: return 250;
+    case 49: return 250;
+    case 50: return 250;
+    case 51: return 300;
+    case 52: return 300;
+    case 53: return 300;
+    case 54: return 300;
+    case 55: return 300;
+    case 56: return 350;
+    case 57: return 350;
+    case 58: return 350;
+    case 59: return 350;
+    case 60: return 350;
+    case 61: return 400;
+    case 62: return 400;
+    case 63: return 400;
+    case 64: return 400;
+    case 65: return 400;
+    case 66: return 450;
+    case 67: return 450;
+    case 68: return 450;
+    case 69: return 450;
+    case 70: return 450;
+    case 71: return 500;
+    case 72: return 500;
+    case 73: return 500;
+    case 74: return 500;
+    case 75: return 500;
+    case 76: return 550;
+    case 77: return 550;
+    case 78: return 550;
+    case 79: return 550;
+    case 80: return 600;
+    case 81: return 600;
+    case 82: return 600;
+    case 83: return 600;
+    case 84: return 600;
+    case 85: return 650;
+    case 86: return 650;
+    case 87: return 650;
+    case 88: return 650;
+    case 89: return 700;
+    case 90: return 700;
+    case 91: return 700;
+    case 92: return 700;
+    case 93: return 750;
+    case 94: return 750;
+    case 95: return 750;
+    case 96: return 800;
+    case 97: return 800;
+    case 98: return 800;
+    case 99: return 800;
+    case 100: return 850;
+    case 101: return 850;
+    case 102: return 850;
+    case 103: return 850;
+    case 104: return 900;
+    case 105: return 900;
+    case 106: return 900;
+    case 107: return 900;
+    case 108: return 950;
+    case 109: return 950;
+    case 110: return 950;
+    case 111: return 950;
+    case 112: return 1000;
+    case 113: return 1000;
+    case 114: return 1000;
+    case 115: return 1000;
+    case 116: return 1000;
+    case 117: return 1000;
+    case 118: return 1000;
+    }
+    return 0;
+}
+
+// What a ballpark costs.
+unsigned int DatabaseStoredRow::GetBallparkPrice(int ballpark) const
+{
+    switch (ballpark) {
+    case 0: return 2500;
+    case 3: return 2500;
+    case 10: return 2500;
+    case 14: return 2500;
+    case 1: return 5000;
+    case 5: return 5000;
+    case 7: return 5000;
+    case 8: return 5000;
+    case 2: return 3000;
+    case 6: return 3000;
+    case 9: return 3000;
+    case 13: return 3000;
+    case 4: return 4000;
+    case 11: return 4000;
+    case 12: return 4000;
+    }
+    return 0;
+}
+
+// What a legend costs. The last two cost nothing.
+unsigned int DatabaseStoredRow::GetPlayerPrice(int player) const
+{
+    switch (player) {
+    case 0: return 2500;
+    case 1: return 2500;
+    case 2: return 2500;
+    case 3: return 2500;
+    case 4: return 2500;
+    case 5: return 2500;
+    case 6: return 2500;
+    case 7: return 2500;
+    case 8: return 2500;
+    case 9: return 2500;
+    case 10: return 2500;
+    case 11: return 3000;
+    case 12: return 3000;
+    case 13: return 3000;
+    case 14: return 3000;
+    case 15: return 3000;
+    case 16: return 3000;
+    case 17: return 3000;
+    case 18: return 3000;
+    case 19: return 3000;
+    case 20: return 3000;
+    case 21: return 3000;
+    case 22: return 3500;
+    case 23: return 3500;
+    case 24: return 3500;
+    case 25: return 3500;
+    case 26: return 3500;
+    case 27: return 3500;
+    case 28: return 3500;
+    case 29: return 3500;
+    case 30: return 3500;
+    case 31: return 3500;
+    case 32: return 3500;
+    case 33: return 3500;
+    case 34: return 3500;
+    case 35: return 3500;
+    case 36: return 3500;
+    case 37: return 4000;
+    case 38: return 4000;
+    case 39: return 4000;
+    case 40: return 4000;
+    case 41: return 4000;
+    case 42: return 4000;
+    case 43: return 4000;
+    case 44: return 4000;
+    case 45: return 4000;
+    case 46: return 4500;
+    case 47: return 4500;
+    case 48: return 4500;
+    case 49: return 4500;
+    case 50: return 4500;
+    case 51: return 4500;
+    case 52: return 4500;
+    case 53: return 4500;
+    case 54: return 4500;
+    case 55: return 4500;
+    case 56: return 4500;
+    case 57: return 4500;
+    case 58: return 5000;
+    case 59: return 5000;
+    case 60: return 5000;
+    case 61: return 0;
+    case 62: return 0;
+    }
+    return 0;
+}
+
+// The two teams of legends cost nothing.
+unsigned int DatabaseStoredRow::GetTeamPrice(int team) const
+{
+    switch (team) {
+    case 0: return 0;
+    case 1: return 0;
+    }
+    return 0;
+}
+
+// What the last reward costs.
+unsigned int DatabaseStoredRow::GetLastRewardPrice(int reward) const
+{
+    switch (reward) {
+    case 0:
+        return 10000;
+    }
+    return 0;
 }
 
 // Counts the set bits reported by the primary flag reader.
@@ -30356,9 +31681,9 @@ extern "C" int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsi
 // Transfers the fixed row blocks before the entry arrays and trailing payload.
 extern "C" void TransferDatabaseStoredRow(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
 {
-    transfer.TransferBytes(cursor, row->mColumnStorage,
-                           sizeof(row->mColumnStorage) + sizeof(row->mLabelWord) + sizeof(row->mFlags));
-    transfer.TransferBytes(cursor, &row->mPrimaryWord54, 7 * sizeof(row->mPrimaryWord54));
+    transfer.TransferBytes(cursor, &row->mStatistics,
+                           sizeof(row->mStatistics) + sizeof(row->mLabelWord) + sizeof(row->mFlags));
+    transfer.TransferBytes(cursor, &row->mRewards, sizeof(row->mRewards));
     transfer.TransferBytes(cursor, row->mSectionCounts, sizeof(row->mSectionCounts) + sizeof(row->mUnknown52));
     transfer.TransferBytes(cursor, row->mBitWords, sizeof(row->mBitWords));
     unsigned int index;
@@ -30383,6 +31708,59 @@ extern "C" void TransferDatabaseStoredRows(DatabaseStoredRows* rows, char*& curs
         TransferDatabaseStoredRow(&rows->mRows[i], cursor, transfer);
     if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
         rows->mReplacementRow = -1;
+}
+
+// Forgets all the profiles and makes a first one, PROF1.
+void DatabaseStoredRows::Clear()
+{
+    unsigned short label[12];
+    mCount = 0;
+    mReplacementRow = -1;
+    for (int i = 0; i < NUM_CONTROLLERS; ++i)
+        mControllerProfiles[i] = -1;
+    for (unsigned int i = 0; i < MAX_PROFILES; ++i)
+        mRows[i].Clear();
+    mSelectedRow = -1;
+    USTR_decodehex(label, (const unsigned char*)"PROF1");
+    int row = StoreDatabaseRowLabelAndWord(this, label, HashTableKey("Bos"));
+    if (row < (int)mCount)
+        mSelectedRow = row;
+}
+
+// Transfers one profile: the one that mReplacementRow names is saved, and a loaded one takes the place of the
+// profile with the same name or is added to the others, and is then the one in use. EA doesn't check that there is
+// room for another one: with four profiles in use, a load that names no place and brings no name in use writes an
+// empty profile past the end of the array.
+void DatabaseStoredRows::TransferProfile(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 1) {
+        if ((unsigned int)mReplacementRow < MAX_PROFILES)
+            TransferDatabaseStoredRow(&mRows[mReplacementRow], cursor, transfer);
+    } else {
+        DatabaseStoredRow profile;
+        if (!transfer.GetSkipCopy() && mReplacementRow == -1)
+            mReplacementRow = mCount;
+        if ((unsigned int)mReplacementRow < MAX_PROFILES)
+            TransferDatabaseStoredRow(&profile, cursor, transfer);
+        if (!transfer.GetSkipCopy()) {
+            unsigned short name[12];
+            profile.CopyLabel(name, 9);
+            for (unsigned int i = 0; i < mCount; ++i) {
+                unsigned short other[12];
+                mRows[i].CopyLabel(other, 9);
+                if (USTR_strcmp(name, other) == 0) {
+                    mReplacementRow = i;
+                    break;
+                }
+            }
+            MEM_copy(&mRows[mReplacementRow], &profile, sizeof(profile));
+            if (mReplacementRow == mCount)
+                mCount = mReplacementRow + 1;
+            if (mReplacementRow < (int)mCount)
+                mSelectedRow = mReplacementRow;
+            mReplacementRow = -1;
+        }
+    }
 }
 
 // Copies a bounded label and leaves its terminator in place.
@@ -30413,9 +31791,9 @@ extern "C" void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned s
 extern "C" void ClearDatabaseLabelRow(DatabaseLabelRow* row)
 {
     MEM_clear(row, sizeof(row->mText) + sizeof(row->mUnknown12));
-    row->mWord = 0;
-    row->mByte15 = 0;
     row->mByte14 = 0;
+    row->mByte15 = 0;
+    row->mWord = 0;
 }
 
 // Transfers the companion word, metadata bytes and label in serialized order.
@@ -30483,7 +31861,7 @@ extern "C" void RemoveDatabaseLinkSectionWord(DatabaseLinkRow* row, unsigned int
 // Initializes the link rows and both companion lists before resetting their contents.
 DatabaseLinkStore::DatabaseLinkStore()
 {
-    fn_8059A580(this);
+    Clear();
 }
 
 // Transfers the three counts before all fixed link and companion records.
@@ -30503,140 +31881,232 @@ void DatabaseLinkStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer
         TransferDatabaseLinkCompanionRow(&mSecondList[i], cursor, transfer);
 }
 
+// Empties the links and both lists.
+void DatabaseLinkStore::Clear()
+{
+    mSecondListCount = 0;
+    mFirstListCount = 0;
+    mLinkCount = 0;
+    for (unsigned int i = 0; i < 30; ++i)
+        ClearDatabaseLinkRow(&mRows[i]);
+    for (unsigned int i = 0; i < 30; ++i)
+        mFirstList[i].Clear();
+    for (unsigned int i = 0; i < 30; ++i)
+        mSecondList[i].Clear();
+}
+
+// Adds a copy of a link, or an empty one. The oldest link goes when all thirty are in use. Returns its place.
+unsigned int DatabaseLinkStore::AddLink(const DatabaseLinkRow* row)
+{
+    unsigned int index;
+    unsigned int i;
+    if (mLinkCount < 30) {
+        index = mLinkCount++;
+    } else {
+        for (i = 0; i < 29; ++i)
+            mRows[i] = mRows[i + 1];
+        index = 29;
+    }
+    ClearDatabaseLinkRow(&mRows[index]);
+    if (row) {
+        WriteDatabaseLinkRowKeysAndTag(&mRows[index], GetDatabaseLinkSectionKey(row, 0),
+                                       GetDatabaseLinkSectionKey(row, 1), row->mTag);
+        for (i = 0; i < 2; ++i) {
+            unsigned int count = CountDatabaseLinkSectionWords(row, i);
+            for (unsigned int j = 0; j < count; ++j)
+                AppendDatabaseLinkSectionWord(&mRows[index], i, GetDatabaseLinkSectionWord(row, i, j));
+        }
+    }
+    return index;
+}
+
+// Adds an entry to the first list and returns its place. EA counts only 29 of the 30 places: from then on the
+// oldest entry goes, the others move up and the new one gets the last place, which the count leaves out. The first
+// time that leaves an empty entry in front of it.
+unsigned int DatabaseLinkStore::AddToFirstList(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
+{
+    unsigned int index;
+    if (mFirstListCount < 29) {
+        index = mFirstListCount++;
+    } else {
+        for (unsigned int i = 0; i < 29; ++i)
+            mFirstList[i] = mFirstList[i + 1];
+        index = 29;
+    }
+    mFirstList[index].Clear();
+    mFirstList[index].Set(firstWord, secondWord, tag);
+    return index;
+}
+
+// The same for the second list.
+unsigned int DatabaseLinkStore::AddToSecondList(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
+{
+    unsigned int index;
+    if (mSecondListCount < 29) {
+        index = mSecondListCount++;
+    } else {
+        for (unsigned int i = 0; i < 29; ++i)
+            mSecondList[i] = mSecondList[i + 1];
+        index = 29;
+    }
+    mSecondList[index].Clear();
+    mSecondList[index].Set(firstWord, secondWord, tag);
+    return index;
+}
+
 // Clamps the selected entry attribute to the width of its stored field.
 extern "C" void WriteDatabaseStoredSectionTextField(DatabaseStoredSectionText* row, int field, unsigned int value)
 {
     switch (field) {
-    case 0: row->mAttributes.mFields.mYearOffset = value > 255 ? 255 : value; break;
-    case 1: row->mAttributes.mFields.mField1 = value > 31 ? 31 : value; break;
-    case 2: row->mAttributes.mFields.mField2 = value > 7 ? 7 : value; break;
-    case 3: row->mAttributes.mFields.mField3 = value > 31 ? 31 : value; break;
+    case HONOR_FIELD_YEAR: row->mAttributes.mFields.mYearOffset = value > 255 ? 255 : value; break;
+    case HONOR_FIELD_POSITION: row->mAttributes.mFields.mPosition = value > 31 ? 31 : value; break;
+    case HONOR_FIELD_LEAGUE: row->mAttributes.mFields.mLeague = value > 7 ? 7 : value; break;
+    case HONOR_FIELD_DIVISION: row->mAttributes.mFields.mDivision = value > 31 ? 31 : value; break;
     }
+}
+
+// Writes down who won an award: the first letter of the first name and up to 14 of the last name, the year, the
+// player's position, and the league and division of the club.
+void DatabaseStoredSectionText::Set(int year, unsigned int team, unsigned int player)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned short name[32];
+    manager->ReadAuxiliaryWideTextByKey(PLAYERTEXT_FIRSTNAME, player, name);
+    mPrefix = name[0];
+    manager->ReadAuxiliaryWideTextByKey(PLAYERTEXT_LASTNAME, player, name);
+    unsigned int length = USTR_strlen(name);
+    length = MIN(length, 14);
+    USTR_strncpy(mText, name, length);
+    WriteDatabaseStoredSectionTextField(this, HONOR_FIELD_YEAR, year - 2004);
+    WriteDatabaseStoredSectionTextField(this, HONOR_FIELD_POSITION,
+                                        manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player));
+    WriteDatabaseStoredSectionTextField(this, HONOR_FIELD_LEAGUE, manager->ReadLookupIntByKey(TEAM_LEAGUE, team));
+    WriteDatabaseStoredSectionTextField(this, HONOR_FIELD_DIVISION, manager->ReadLookupIntByKey(TEAM_DIVISION, team));
 }
 
 // Reads the selected primary flag from its stored word.
 extern "C" int ReadDatabaseStoredRowPrimaryFlag(const DatabaseStoredRow* row, int field)
 {
     switch (field) {
-    case 0: return (row->mPrimaryWord54 >> 31) & 1;
-    case 1: return (row->mPrimaryWord54 >> 30) & 1;
-    case 2: return (row->mPrimaryWord54 >> 29) & 1;
-    case 3: return (row->mPrimaryWord54 >> 28) & 1;
-    case 4: return (row->mPrimaryWord54 >> 27) & 1;
-    case 5: return (row->mPrimaryWord54 >> 26) & 1;
-    case 6: return (row->mPrimaryWord54 >> 25) & 1;
-    case 7: return (row->mPrimaryWord54 >> 24) & 1;
-    case 8: return (row->mPrimaryWord54 >> 23) & 1;
-    case 9: return (row->mPrimaryWord54 >> 22) & 1;
-    case 10: return (row->mPrimaryWord54 >> 21) & 1;
-    case 11: return (row->mPrimaryWord54 >> 20) & 1;
-    case 12: return (row->mPrimaryWord54 >> 19) & 1;
-    case 13: return (row->mPrimaryWord54 >> 18) & 1;
-    case 14: return (row->mPrimaryWord54 >> 17) & 1;
-    case 15: return (row->mPrimaryWord54 >> 16) & 1;
-    case 16: return (row->mPrimaryWord54 >> 15) & 1;
-    case 17: return (row->mPrimaryWord54 >> 14) & 1;
-    case 18: return (row->mPrimaryWord54 >> 13) & 1;
-    case 19: return (row->mPrimaryWord54 >> 12) & 1;
-    case 20: return (row->mPrimaryWord54 >> 11) & 1;
-    case 21: return (row->mPrimaryWord54 >> 10) & 1;
-    case 22: return (row->mPrimaryWord54 >> 9) & 1;
-    case 23: return (row->mPrimaryWord54 >> 8) & 1;
-    case 24: return (row->mPrimaryWord54 >> 7) & 1;
-    case 25: return (row->mPrimaryWord54 >> 6) & 1;
-    case 26: return (row->mPrimaryWord54 >> 5) & 1;
-    case 27: return (row->mPrimaryWord54 >> 4) & 1;
-    case 28: return (row->mPrimaryWord54 >> 3) & 1;
-    case 29: return (row->mPrimaryWord54 >> 2) & 1;
-    case 30: return (row->mPrimaryWord54 >> 1) & 1;
-    case 31: return row->mPrimaryWord54 & 1;
-    case 32: return (row->mPrimaryWord58 >> 31) & 1;
-    case 33: return (row->mPrimaryWord58 >> 30) & 1;
-    case 34: return (row->mPrimaryWord58 >> 29) & 1;
-    case 35: return (row->mPrimaryWord58 >> 28) & 1;
-    case 36: return (row->mPrimaryWord58 >> 27) & 1;
-    case 37: return (row->mPrimaryWord58 >> 26) & 1;
-    case 38: return (row->mPrimaryWord58 >> 25) & 1;
-    case 39: return (row->mPrimaryWord58 >> 24) & 1;
-    case 40: return (row->mPrimaryWord58 >> 23) & 1;
-    case 41: return (row->mPrimaryWord58 >> 22) & 1;
-    case 42: return (row->mPrimaryWord58 >> 21) & 1;
-    case 43: return (row->mPrimaryWord58 >> 20) & 1;
-    case 44: return (row->mPrimaryWord58 >> 19) & 1;
-    case 45: return (row->mPrimaryWord58 >> 18) & 1;
-    case 46: return (row->mPrimaryWord58 >> 17) & 1;
-    case 47: return (row->mPrimaryWord58 >> 16) & 1;
-    case 48: return (row->mPrimaryWord58 >> 15) & 1;
-    case 49: return (row->mPrimaryWord58 >> 14) & 1;
-    case 50: return (row->mPrimaryWord58 >> 13) & 1;
-    case 51: return (row->mPrimaryWord58 >> 12) & 1;
-    case 52: return (row->mPrimaryWord58 >> 11) & 1;
-    case 53: return (row->mPrimaryWord58 >> 10) & 1;
-    case 54: return (row->mPrimaryWord58 >> 9) & 1;
-    case 55: return (row->mPrimaryWord58 >> 8) & 1;
-    case 56: return (row->mPrimaryWord58 >> 7) & 1;
-    case 57: return (row->mPrimaryWord58 >> 6) & 1;
-    case 58: return (row->mPrimaryWord58 >> 5) & 1;
-    case 59: return (row->mPrimaryWord58 >> 4) & 1;
-    case 60: return (row->mPrimaryWord58 >> 3) & 1;
-    case 61: return (row->mPrimaryWord58 >> 2) & 1;
-    case 62: return (row->mPrimaryWord58 >> 1) & 1;
-    case 63: return row->mPrimaryWord58 & 1;
-    case 64: return (row->mPrimaryWord5C >> 31) & 1;
-    case 65: return (row->mPrimaryWord5C >> 30) & 1;
-    case 66: return (row->mPrimaryWord5C >> 29) & 1;
-    case 67: return (row->mPrimaryWord5C >> 28) & 1;
-    case 68: return (row->mPrimaryWord5C >> 27) & 1;
-    case 69: return (row->mPrimaryWord5C >> 26) & 1;
-    case 70: return (row->mPrimaryWord5C >> 25) & 1;
-    case 71: return (row->mPrimaryWord5C >> 24) & 1;
-    case 72: return (row->mPrimaryWord5C >> 23) & 1;
-    case 73: return (row->mPrimaryWord5C >> 22) & 1;
-    case 74: return (row->mPrimaryWord5C >> 21) & 1;
-    case 75: return (row->mPrimaryWord5C >> 20) & 1;
-    case 76: return (row->mPrimaryWord5C >> 19) & 1;
-    case 77: return (row->mPrimaryWord5C >> 18) & 1;
-    case 78: return (row->mPrimaryWord5C >> 17) & 1;
-    case 79: return (row->mPrimaryWord5C >> 16) & 1;
-    case 80: return (row->mPrimaryWord5C >> 15) & 1;
-    case 81: return (row->mPrimaryWord5C >> 14) & 1;
-    case 82: return (row->mPrimaryWord5C >> 13) & 1;
-    case 83: return (row->mPrimaryWord5C >> 12) & 1;
-    case 84: return (row->mPrimaryWord5C >> 11) & 1;
-    case 85: return (row->mPrimaryWord5C >> 10) & 1;
-    case 86: return (row->mPrimaryWord5C >> 9) & 1;
-    case 87: return (row->mPrimaryWord5C >> 8) & 1;
-    case 88: return (row->mPrimaryWord5C >> 7) & 1;
-    case 89: return (row->mPrimaryWord5C >> 6) & 1;
-    case 90: return (row->mPrimaryWord5C >> 5) & 1;
-    case 91: return (row->mPrimaryWord5C >> 4) & 1;
-    case 92: return (row->mPrimaryWord5C >> 3) & 1;
-    case 93: return (row->mPrimaryWord5C >> 2) & 1;
-    case 94: return (row->mPrimaryWord5C >> 1) & 1;
-    case 95: return row->mPrimaryWord5C & 1;
-    case 96: return (row->mStatusFlags >> 31) & 1;
-    case 97: return (row->mStatusFlags >> 30) & 1;
-    case 98: return (row->mStatusFlags >> 29) & 1;
-    case 99: return (row->mStatusFlags >> 28) & 1;
-    case 100: return (row->mStatusFlags >> 27) & 1;
-    case 101: return (row->mStatusFlags >> 26) & 1;
-    case 102: return (row->mStatusFlags >> 25) & 1;
-    case 103: return (row->mStatusFlags >> 24) & 1;
-    case 104: return (row->mStatusFlags >> 23) & 1;
-    case 105: return (row->mStatusFlags >> 22) & 1;
-    case 106: return (row->mStatusFlags >> 21) & 1;
-    case 107: return (row->mStatusFlags >> 20) & 1;
-    case 108: return (row->mStatusFlags >> 19) & 1;
-    case 109: return (row->mStatusFlags >> 18) & 1;
-    case 110: return (row->mStatusFlags >> 17) & 1;
-    case 111: return (row->mStatusFlags >> 16) & 1;
-    case 112: return (row->mStatusFlags >> 15) & 1;
-    case 113: return (row->mStatusFlags >> 14) & 1;
-    case 114: return (row->mStatusFlags >> 13) & 1;
-    case 115: return (row->mStatusFlags >> 12) & 1;
-    case 116: return (row->mStatusFlags >> 11) & 1;
-    case 117: return (row->mStatusFlags >> 10) & 1;
-    case 118: return (row->mStatusFlags >> 9) & 1;
+    case 0: return row->mRewards.mUniform0 != 0;
+    case 1: return row->mRewards.mUniform1 != 0;
+    case 2: return row->mRewards.mUniform2 != 0;
+    case 3: return row->mRewards.mUniform3 != 0;
+    case 4: return row->mRewards.mUniform4 != 0;
+    case 5: return row->mRewards.mUniform5 != 0;
+    case 6: return row->mRewards.mUniform6 != 0;
+    case 7: return row->mRewards.mUniform7 != 0;
+    case 8: return row->mRewards.mUniform8 != 0;
+    case 9: return row->mRewards.mUniform9 != 0;
+    case 10: return row->mRewards.mUniform10 != 0;
+    case 11: return row->mRewards.mUniform11 != 0;
+    case 12: return row->mRewards.mUniform12 != 0;
+    case 13: return row->mRewards.mUniform13 != 0;
+    case 14: return row->mRewards.mUniform14 != 0;
+    case 15: return row->mRewards.mUniform15 != 0;
+    case 16: return row->mRewards.mUniform16 != 0;
+    case 17: return row->mRewards.mUniform17 != 0;
+    case 18: return row->mRewards.mUniform18 != 0;
+    case 19: return row->mRewards.mUniform19 != 0;
+    case 20: return row->mRewards.mUniform20 != 0;
+    case 21: return row->mRewards.mUniform21 != 0;
+    case 22: return row->mRewards.mUniform22 != 0;
+    case 23: return row->mRewards.mUniform23 != 0;
+    case 24: return row->mRewards.mUniform24 != 0;
+    case 25: return row->mRewards.mUniform25 != 0;
+    case 26: return row->mRewards.mUniform26 != 0;
+    case 27: return row->mRewards.mUniform27 != 0;
+    case 28: return row->mRewards.mUniform28 != 0;
+    case 29: return row->mRewards.mUniform29 != 0;
+    case 30: return row->mRewards.mUniform30 != 0;
+    case 31: return row->mRewards.mUniform31 != 0;
+    case 32: return row->mRewards.mUniform32 != 0;
+    case 33: return row->mRewards.mUniform33 != 0;
+    case 34: return row->mRewards.mUniform34 != 0;
+    case 35: return row->mRewards.mUniform35 != 0;
+    case 36: return row->mRewards.mUniform36 != 0;
+    case 37: return row->mRewards.mUniform37 != 0;
+    case 38: return row->mRewards.mUniform38 != 0;
+    case 39: return row->mRewards.mUniform39 != 0;
+    case 40: return row->mRewards.mUniform40 != 0;
+    case 41: return row->mRewards.mUniform41 != 0;
+    case 42: return row->mRewards.mUniform42 != 0;
+    case 43: return row->mRewards.mUniform43 != 0;
+    case 44: return row->mRewards.mUniform44 != 0;
+    case 45: return row->mRewards.mUniform45 != 0;
+    case 46: return row->mRewards.mUniform46 != 0;
+    case 47: return row->mRewards.mUniform47 != 0;
+    case 48: return row->mRewards.mUniform48 != 0;
+    case 49: return row->mRewards.mUniform49 != 0;
+    case 50: return row->mRewards.mUniform50 != 0;
+    case 51: return row->mRewards.mUniform51 != 0;
+    case 52: return row->mRewards.mUniform52 != 0;
+    case 53: return row->mRewards.mUniform53 != 0;
+    case 54: return row->mRewards.mUniform54 != 0;
+    case 55: return row->mRewards.mUniform55 != 0;
+    case 56: return row->mRewards.mUniform56 != 0;
+    case 57: return row->mRewards.mUniform57 != 0;
+    case 58: return row->mRewards.mUniform58 != 0;
+    case 59: return row->mRewards.mUniform59 != 0;
+    case 60: return row->mRewards.mUniform60 != 0;
+    case 61: return row->mRewards.mUniform61 != 0;
+    case 62: return row->mRewards.mUniform62 != 0;
+    case 63: return row->mRewards.mUniform63 != 0;
+    case 64: return row->mRewards.mUniform64 != 0;
+    case 65: return row->mRewards.mUniform65 != 0;
+    case 66: return row->mRewards.mUniform66 != 0;
+    case 67: return row->mRewards.mUniform67 != 0;
+    case 68: return row->mRewards.mUniform68 != 0;
+    case 69: return row->mRewards.mUniform69 != 0;
+    case 70: return row->mRewards.mUniform70 != 0;
+    case 71: return row->mRewards.mUniform71 != 0;
+    case 72: return row->mRewards.mUniform72 != 0;
+    case 73: return row->mRewards.mUniform73 != 0;
+    case 74: return row->mRewards.mUniform74 != 0;
+    case 75: return row->mRewards.mUniform75 != 0;
+    case 76: return row->mRewards.mUniform76 != 0;
+    case 77: return row->mRewards.mUniform77 != 0;
+    case 78: return row->mRewards.mUniform78 != 0;
+    case 79: return row->mRewards.mUniform79 != 0;
+    case 80: return row->mRewards.mUniform80 != 0;
+    case 81: return row->mRewards.mUniform81 != 0;
+    case 82: return row->mRewards.mUniform82 != 0;
+    case 83: return row->mRewards.mUniform83 != 0;
+    case 84: return row->mRewards.mUniform84 != 0;
+    case 85: return row->mRewards.mUniform85 != 0;
+    case 86: return row->mRewards.mUniform86 != 0;
+    case 87: return row->mRewards.mUniform87 != 0;
+    case 88: return row->mRewards.mUniform88 != 0;
+    case 89: return row->mRewards.mUniform89 != 0;
+    case 90: return row->mRewards.mUniform90 != 0;
+    case 91: return row->mRewards.mUniform91 != 0;
+    case 92: return row->mRewards.mUniform92 != 0;
+    case 93: return row->mRewards.mUniform93 != 0;
+    case 94: return row->mRewards.mUniform94 != 0;
+    case 95: return row->mRewards.mUniform95 != 0;
+    case 96: return row->mRewards.mUniform96 != 0;
+    case 97: return row->mRewards.mUniform97 != 0;
+    case 98: return row->mRewards.mUniform98 != 0;
+    case 99: return row->mRewards.mUniform99 != 0;
+    case 100: return row->mRewards.mUniform100 != 0;
+    case 101: return row->mRewards.mUniform101 != 0;
+    case 102: return row->mRewards.mUniform102 != 0;
+    case 103: return row->mRewards.mUniform103 != 0;
+    case 104: return row->mRewards.mUniform104 != 0;
+    case 105: return row->mRewards.mUniform105 != 0;
+    case 106: return row->mRewards.mUniform106 != 0;
+    case 107: return row->mRewards.mUniform107 != 0;
+    case 108: return row->mRewards.mUniform108 != 0;
+    case 109: return row->mRewards.mUniform109 != 0;
+    case 110: return row->mRewards.mUniform110 != 0;
+    case 111: return row->mRewards.mUniform111 != 0;
+    case 112: return row->mRewards.mUniform112 != 0;
+    case 113: return row->mRewards.mUniform113 != 0;
+    case 114: return row->mRewards.mUniform114 != 0;
+    case 115: return row->mRewards.mUniform115 != 0;
+    case 116: return row->mRewards.mUniform116 != 0;
+    case 117: return row->mRewards.mUniform117 != 0;
+    case 118: return row->mRewards.mUniform118 != 0;
     default: return 0;
     }
 }
@@ -30645,69 +32115,69 @@ extern "C" int ReadDatabaseStoredRowPrimaryFlag(const DatabaseStoredRow* row, in
 extern "C" int ReadDatabaseStoredRowExtendedFlag(const DatabaseStoredRow* row, int field)
 {
     switch (field) {
-    case 0: return (row->mSecondaryFlags >> 24) & 1;
-    case 1: return (row->mSecondaryFlags >> 23) & 1;
-    case 2: return (row->mSecondaryFlags >> 22) & 1;
-    case 3: return (row->mSecondaryFlags >> 21) & 1;
-    case 4: return (row->mSecondaryFlags >> 20) & 1;
-    case 5: return (row->mSecondaryFlags >> 19) & 1;
-    case 6: return (row->mSecondaryFlags >> 18) & 1;
-    case 7: return (row->mSecondaryFlags >> 17) & 1;
-    case 8: return (row->mSecondaryFlags >> 16) & 1;
-    case 9: return (row->mSecondaryFlags >> 15) & 1;
-    case 10: return (row->mSecondaryFlags >> 14) & 1;
-    case 11: return (row->mSecondaryFlags >> 13) & 1;
-    case 12: return (row->mSecondaryFlags >> 12) & 1;
-    case 13: return (row->mSecondaryFlags >> 11) & 1;
-    case 14: return (row->mSecondaryFlags >> 10) & 1;
-    case 15: return (row->mSecondaryFlags >> 9) & 1;
-    case 16: return (row->mSecondaryFlags >> 8) & 1;
-    case 17: return (row->mSecondaryFlags >> 7) & 1;
-    case 18: return (row->mSecondaryFlags >> 6) & 1;
-    case 19: return (row->mSecondaryFlags >> 5) & 1;
-    case 20: return (row->mSecondaryFlags >> 4) & 1;
-    case 21: return (row->mSecondaryFlags >> 3) & 1;
-    case 22: return (row->mSecondaryFlags >> 2) & 1;
-    case 23: return (row->mSecondaryFlags >> 1) & 1;
-    case 24: return row->mSecondaryFlags & 1;
-    case 25: return (row->mExtendedFlags >> 31) & 1;
-    case 26: return (row->mExtendedFlags >> 30) & 1;
-    case 27: return (row->mExtendedFlags >> 29) & 1;
-    case 28: return (row->mExtendedFlags >> 28) & 1;
-    case 29: return (row->mExtendedFlags >> 27) & 1;
-    case 30: return (row->mExtendedFlags >> 26) & 1;
-    case 31: return (row->mExtendedFlags >> 25) & 1;
-    case 32: return (row->mExtendedFlags >> 24) & 1;
-    case 33: return (row->mExtendedFlags >> 23) & 1;
-    case 34: return (row->mExtendedFlags >> 22) & 1;
-    case 35: return (row->mExtendedFlags >> 21) & 1;
-    case 36: return (row->mExtendedFlags >> 20) & 1;
-    case 37: return (row->mExtendedFlags >> 19) & 1;
-    case 38: return (row->mExtendedFlags >> 18) & 1;
-    case 39: return (row->mExtendedFlags >> 17) & 1;
-    case 40: return (row->mExtendedFlags >> 16) & 1;
-    case 41: return (row->mExtendedFlags >> 15) & 1;
-    case 42: return (row->mExtendedFlags >> 14) & 1;
-    case 43: return (row->mExtendedFlags >> 13) & 1;
-    case 44: return (row->mExtendedFlags >> 12) & 1;
-    case 45: return (row->mExtendedFlags >> 11) & 1;
-    case 46: return (row->mExtendedFlags >> 10) & 1;
-    case 47: return (row->mExtendedFlags >> 9) & 1;
-    case 48: return (row->mExtendedFlags >> 8) & 1;
-    case 49: return (row->mExtendedFlags >> 7) & 1;
-    case 50: return (row->mExtendedFlags >> 6) & 1;
-    case 51: return (row->mExtendedFlags >> 5) & 1;
-    case 52: return (row->mExtendedFlags >> 4) & 1;
-    case 53: return (row->mExtendedFlags >> 3) & 1;
-    case 54: return (row->mExtendedFlags >> 2) & 1;
-    case 55: return (row->mExtendedFlags >> 1) & 1;
-    case 56: return row->mExtendedFlags & 1;
-    case 57: return (row->mTailFlags >> 31) & 1;
-    case 58: return (row->mTailFlags >> 30) & 1;
-    case 59: return (row->mTailFlags >> 29) & 1;
-    case 60: return (row->mTailFlags >> 28) & 1;
-    case 61: return (row->mTailFlags >> 27) & 1;
-    case 62: return (row->mTailFlags >> 26) & 1;
+    case 0: return row->mRewards.mLegend0 != 0;
+    case 1: return row->mRewards.mLegend1 != 0;
+    case 2: return row->mRewards.mLegend2 != 0;
+    case 3: return row->mRewards.mLegend3 != 0;
+    case 4: return row->mRewards.mLegend4 != 0;
+    case 5: return row->mRewards.mLegend5 != 0;
+    case 6: return row->mRewards.mLegend6 != 0;
+    case 7: return row->mRewards.mLegend7 != 0;
+    case 8: return row->mRewards.mLegend8 != 0;
+    case 9: return row->mRewards.mLegend9 != 0;
+    case 10: return row->mRewards.mLegend10 != 0;
+    case 11: return row->mRewards.mLegend11 != 0;
+    case 12: return row->mRewards.mLegend12 != 0;
+    case 13: return row->mRewards.mLegend13 != 0;
+    case 14: return row->mRewards.mLegend14 != 0;
+    case 15: return row->mRewards.mLegend15 != 0;
+    case 16: return row->mRewards.mLegend16 != 0;
+    case 17: return row->mRewards.mLegend17 != 0;
+    case 18: return row->mRewards.mLegend18 != 0;
+    case 19: return row->mRewards.mLegend19 != 0;
+    case 20: return row->mRewards.mLegend20 != 0;
+    case 21: return row->mRewards.mLegend21 != 0;
+    case 22: return row->mRewards.mLegend22 != 0;
+    case 23: return row->mRewards.mLegend23 != 0;
+    case 24: return row->mRewards.mLegend24 != 0;
+    case 25: return row->mRewards.mLegend25 != 0;
+    case 26: return row->mRewards.mLegend26 != 0;
+    case 27: return row->mRewards.mLegend27 != 0;
+    case 28: return row->mRewards.mLegend28 != 0;
+    case 29: return row->mRewards.mLegend29 != 0;
+    case 30: return row->mRewards.mLegend30 != 0;
+    case 31: return row->mRewards.mLegend31 != 0;
+    case 32: return row->mRewards.mLegend32 != 0;
+    case 33: return row->mRewards.mLegend33 != 0;
+    case 34: return row->mRewards.mLegend34 != 0;
+    case 35: return row->mRewards.mLegend35 != 0;
+    case 36: return row->mRewards.mLegend36 != 0;
+    case 37: return row->mRewards.mLegend37 != 0;
+    case 38: return row->mRewards.mLegend38 != 0;
+    case 39: return row->mRewards.mLegend39 != 0;
+    case 40: return row->mRewards.mLegend40 != 0;
+    case 41: return row->mRewards.mLegend41 != 0;
+    case 42: return row->mRewards.mLegend42 != 0;
+    case 43: return row->mRewards.mLegend43 != 0;
+    case 44: return row->mRewards.mLegend44 != 0;
+    case 45: return row->mRewards.mLegend45 != 0;
+    case 46: return row->mRewards.mLegend46 != 0;
+    case 47: return row->mRewards.mLegend47 != 0;
+    case 48: return row->mRewards.mLegend48 != 0;
+    case 49: return row->mRewards.mLegend49 != 0;
+    case 50: return row->mRewards.mLegend50 != 0;
+    case 51: return row->mRewards.mLegend51 != 0;
+    case 52: return row->mRewards.mLegend52 != 0;
+    case 53: return row->mRewards.mLegend53 != 0;
+    case 54: return row->mRewards.mLegend54 != 0;
+    case 55: return row->mRewards.mLegend55 != 0;
+    case 56: return row->mRewards.mLegend56 != 0;
+    case 57: return row->mRewards.mLegend57 != 0;
+    case 58: return row->mRewards.mLegend58 != 0;
+    case 59: return row->mRewards.mLegend59 != 0;
+    case 60: return row->mRewards.mLegend60 != 0;
+    case 61: return row->mRewards.mLegend61 != 0;
+    case 62: return row->mRewards.mLegend62 != 0;
     default: return 0;
     }
 }
@@ -31438,10 +32908,8 @@ extern "C" void WriteDatabaseLinkRowKeysAndTag(DatabaseLinkRow* row, unsigned in
 extern "C" unsigned int GetDatabaseFirstLinkListFirstWord(const DatabaseLinkStore* store, unsigned int row)
 {
     unsigned int word = 0;
-    if (row < store->mFirstListCount) {
-        const DatabaseLinkCompanionRow* entry = store->mFirstList + row;
-        word = entry->mFirstWord;
-    }
+    if (row < store->mFirstListCount)
+        word = (store->mFirstList + row)->mFirstWord;
     return word;
 }
 
@@ -31465,10 +32933,8 @@ extern "C" int HasDatabaseFirstLinkListFirstWord(const DatabaseLinkStore* store,
 extern "C" unsigned int GetDatabaseSecondLinkListFirstWord(const DatabaseLinkStore* store, unsigned int row)
 {
     unsigned int word = 0;
-    if (row < store->mSecondListCount) {
-        const DatabaseLinkCompanionRow* entry = store->mSecondList + row;
-        word = entry->mFirstWord;
-    }
+    if (row < store->mSecondListCount)
+        word = (store->mSecondList + row)->mFirstWord;
     return word;
 }
 
@@ -32126,6 +33592,27 @@ int DatabaseTable4Index::GetFieldMinimum(int field)
     return bound;
 }
 
+// The height, in inches: the table keeps it less 48.
+float DatabaseTable1Index::ReadHeight(unsigned int row)
+{
+    float height = ReadInt(HITTINGCOACH_HEIGHT, row) + 48;
+    return height;
+}
+
+// The weight, in pounds: the table keeps it less 100.
+float DatabaseTable1Index::ReadWeight(unsigned int row)
+{
+    float weight = ReadInt(HITTINGCOACH_WEIGHT, row) + 100;
+    return weight;
+}
+
+// The month of the date of birth.
+float DatabaseTable1Index::ReadDateMonth(unsigned int row)
+{
+    int birthday = ReadInt(HITTINGCOACH_BIRTHDAY, row);
+    return GetDayDate(birthday).month;
+}
+
 // Projects the packed date in the first column to its calendar year.
 float DatabaseTable1Index::ReadDateYear(unsigned int row)
 {
@@ -32138,6 +33625,35 @@ float DatabaseTable1Index::ReadDateDay(unsigned int row)
 {
     PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.day;
+}
+
+// What the hitting coach is paid, in dollars.
+float DatabaseTable1Index::ReadSalary(unsigned int row)
+{
+    int level = ReadInt(HITTINGCOACH_SALARY, row);
+    float salary = lbl_8061930C->GetStaffSalary(level);
+    return salary;
+}
+
+// The height, in inches: the table keeps it less 48.
+float DatabaseTable2Index::ReadHeight(unsigned int row)
+{
+    float height = ReadInt(PITCHINGCOACH_HEIGHT, row) + 48;
+    return height;
+}
+
+// The weight, in pounds: the table keeps it less 100.
+float DatabaseTable2Index::ReadWeight(unsigned int row)
+{
+    float weight = ReadInt(PITCHINGCOACH_WEIGHT, row) + 100;
+    return weight;
+}
+
+// The month of the date of birth.
+float DatabaseTable2Index::ReadDateMonth(unsigned int row)
+{
+    int birthday = ReadInt(PITCHINGCOACH_BIRTHDAY, row);
+    return GetDayDate(birthday).month;
 }
 
 // Projects the packed date in the first column to its calendar year.
@@ -32154,6 +33670,35 @@ float DatabaseTable2Index::ReadDateDay(unsigned int row)
     return date.day;
 }
 
+// What the pitching coach is paid, in dollars.
+float DatabaseTable2Index::ReadSalary(unsigned int row)
+{
+    int level = ReadInt(PITCHINGCOACH_SALARY, row);
+    float salary = lbl_8061930C->GetStaffSalary(level);
+    return salary;
+}
+
+// The height, in inches: the table keeps it less 48.
+float DatabaseTable3Index::ReadHeight(unsigned int row)
+{
+    float height = ReadInt(SCOUT_HEIGHT, row) + 48;
+    return height;
+}
+
+// The weight, in pounds: the table keeps it less 100.
+float DatabaseTable3Index::ReadWeight(unsigned int row)
+{
+    float weight = ReadInt(SCOUT_WEIGHT, row) + 100;
+    return weight;
+}
+
+// The month of the date of birth.
+float DatabaseTable3Index::ReadDateMonth(unsigned int row)
+{
+    int birthday = ReadInt(SCOUT_BIRTHDAY, row);
+    return GetDayDate(birthday).month;
+}
+
 // Projects the packed date in the first column to its calendar year.
 float DatabaseTable3Index::ReadDateYear(unsigned int row)
 {
@@ -32168,6 +33713,35 @@ float DatabaseTable3Index::ReadDateDay(unsigned int row)
     return date.day;
 }
 
+// What the scout is paid, in dollars.
+float DatabaseTable3Index::ReadSalary(unsigned int row)
+{
+    int level = ReadInt(SCOUT_SALARY, row);
+    float salary = lbl_8061930C->GetStaffSalary(level);
+    return salary;
+}
+
+// The height, in inches: the table keeps it less 48.
+float DatabaseTable4Index::ReadHeight(unsigned int row)
+{
+    float height = ReadInt(TRAINER_HEIGHT, row) + 48;
+    return height;
+}
+
+// The weight, in pounds: the table keeps it less 100.
+float DatabaseTable4Index::ReadWeight(unsigned int row)
+{
+    float weight = ReadInt(TRAINER_WEIGHT, row) + 100;
+    return weight;
+}
+
+// The month of the date of birth.
+float DatabaseTable4Index::ReadDateMonth(unsigned int row)
+{
+    int birthday = ReadInt(TRAINER_BIRTHDAY, row);
+    return GetDayDate(birthday).month;
+}
+
 // Projects the packed date in the first column to its calendar year.
 float DatabaseTable4Index::ReadDateYear(unsigned int row)
 {
@@ -32180,6 +33754,14 @@ float DatabaseTable4Index::ReadDateDay(unsigned int row)
 {
     PackedCalendarDate date = GetDayDate(ReadInt(0, row));
     return date.day;
+}
+
+// What the trainer is paid, in dollars.
+float DatabaseTable4Index::ReadSalary(unsigned int row)
+{
+    int level = ReadInt(TRAINER_SALARY, row);
+    float salary = lbl_8061930C->GetStaffSalary(level);
+    return salary;
 }
 
 // Skips the field and its following spaces when the separator is found.

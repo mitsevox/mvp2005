@@ -34,7 +34,7 @@ static cFESettings* sSettings = 0;
 int gOptionsKept = 0;
 
 // Starts with no stamp, the default team and every choice at its default.
-cFESettings::cFESettings() : mForcedManagerShare(0.75f), mIsManagerShareForced(0)
+cFESettings::cFESettings() : mForcedManagerShare(0.75f), mIsManagerShareForced(false)
 {
     Reset();
 }
@@ -65,8 +65,8 @@ void cFESettings::Reset()
 {
     mStamp = 0;
     mStampFlags = 0;
-    mUnk674 = 0;
-    mUnk678 = -1;
+    mGoesToOffseason = false;
+    mTestMovie = -1;
     mTeamKey = GetDefaultAwayTeamKey();
     LookUpTeams();
 }

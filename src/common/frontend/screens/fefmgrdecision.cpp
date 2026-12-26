@@ -328,7 +328,7 @@ void cFEFMgrDecision::RunCommand() {
     }
     if (mFranchiseGrid->GetRow() == 0) {
         int nextStep = mNextStep;
-        if (cFESettings::Get()->mUnk674)
+        if (cFESettings::Get()->mGoesToOffseason)
             mNextStep = STEP_START_OFFSEASON;
         FrontendAudio::Get()->Play(157);
         SetUnk130(1);
@@ -680,7 +680,7 @@ void cFEFMgrDecision::StartPlayoffs() {
 void cFEFMgrDecision::ShowPlayerProgress() {
     SetNextScreen("PLAYERPROGRESS");
     SetUnk130(1);
-    mSimulation->Unk8049A7E4();
+    mSimulation->FixOtherRosters();
 }
 
 // Finds the popup that plays the days and the one that asks.
