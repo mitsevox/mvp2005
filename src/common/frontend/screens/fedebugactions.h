@@ -20,7 +20,8 @@ void PlayNextSong();
 void SimulateBack();
 void ReleaseAllPlayers();
 
-// Where the date is shown while years are simulated: a line in each of the two menus with "Sim Year".
+// Where the date is shown while years are simulated: a line in each of the two menus with
+// "Sim Year".
 extern cMenuAction* gSimDateLabel;
 extern cMenuAction* gOwnerSimDateLabel;
 // How many years "Sim Year" plays.
