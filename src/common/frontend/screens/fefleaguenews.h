@@ -23,7 +23,7 @@ public:
         int mKind;
         int mRow; // of the database's list of such moves
         int mDay;
-        unsigned int mTeam; // that signed or released the player
+        unsigned int mTeam; // that signed or released the player, or the team whose moves are listed
     };
 
     // The most moves that are listed.
@@ -83,7 +83,9 @@ private:
     cFETextList* mTeamList;
     cFESpinGroup* mLevelSpin; // the level of play of the teams in mTeamList
     cFETextList* mLevelList;
-    cFESpinGroup* mLeagueSpin; // the league of topics 3 to 8
+    // The league of LEAGUE_NEWS_TRANSACTIONS to LEAGUE_NEWS_MVP; for LEAGUE_NEWS_ALL_STARS only once
+    // the teams are picked.
+    cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
     cFETextList* mVoteLeagueList; // the league of the all-star voting
     cFEVScroll* mActiveScroll;

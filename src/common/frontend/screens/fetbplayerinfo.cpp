@@ -81,7 +81,8 @@ void cFETbPlayerInfo::Hide() {
 // split is the pitching hand that a batter's numbers are for; every caller passes ALL_STAT_SPLITS.
 // In place of the contract the panel can tell what the player asks for (the free agents of the
 // draft screen, the rookies of the budget), or how the offers stand (the offer screen): the best
-// one, or the club that the player signed with. Without a player it hides itself.
+// one, or the club that the player signed with. A batter's fourth row, with 00/00 in it, is filled
+// in and then hidden. Without a player the panel hides itself.
 void cFETbPlayerInfo::ShowPlayer(unsigned int player, bool isThisYear, int split,
                                  bool showsContract, bool showsDemands, int showsOffers,
                                  bool usesMajors) {

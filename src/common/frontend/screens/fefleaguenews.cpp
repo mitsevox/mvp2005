@@ -330,7 +330,8 @@ static bool IsTeamInvolved(unsigned int team, unsigned int first, unsigned int s
 }
 
 // Lists the trades, signings and releases of the chosen team, the latest first. There is room for
-// 90, and nothing checks that there are no more.
+// 90, and nothing checks that there are no more. A signing or a release counts as one of the chosen
+// team, also when a farm team of its organization made it.
 void cFEFLeagueNews::ShowTeamTransactions() {
     cDatabaseTableManager* database = gDatabase;
     int count = 0;
@@ -1102,8 +1103,8 @@ void cFEFLeagueNews::ShowSuspensions() {
 // Shows the all-star voting. Until the teams are picked these are the five players of the chosen
 // league who lead at the chosen position; the voting opens on the first Sunday from May 15 on, and
 // before it the screen says when. After that it is the team of the league. The outfielders are one
-// position: left, center and right field are ranked first, but the ranking of all three together
-// replaces that. Players with the same share of the votes get the same place, with a T before it.
+// position: the left, center and right fielders and those who play all three are ranked into one
+// list. Players with the same score get the same place, with a T before it.
 void cFEFLeagueNews::ShowAllStars() {
     memset(mUserRows, 0, sizeof(mUserRows));
     cDatabaseTableManager* database = gDatabase;

@@ -278,7 +278,8 @@ int cFEPlayerStats::FindPlayer(const unsigned int* players, int count, unsigned 
 // that is shown: the pitchers alone for pitching, everyone for the other kinds. Below the majors
 // the columns that are not kept there are left out. A new list gets its size and starts in the
 // order of the roster; otherwise the players stay in the rows that they are sorted into. An empty
-// list can't be entered.
+// list can't be entered. The heading of the names is written from the table of the columns and at
+// the end once more, with another text.
 void cFEPlayerStats::UpdateList(int isNewList) {
     cPlayerList<40> players;
     unsigned short name[32];

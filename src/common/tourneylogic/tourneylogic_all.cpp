@@ -4638,7 +4638,7 @@ static int RankPlayers(int award, cPickList<int>* teams, int statLevel, int posi
                     if (appearances < share * needed)
                         continue;
                 }
-                fielding = manager->ReadAuxiliarySlotFloatByKey(1, player, statLevel);
+                fielding = manager->ReadAuxiliarySlotFloatByKey(FIELDING_PERCENTAGE, player, statLevel);
                 range = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_FIELDING, player);
                 value = fielding * 1000.0f + (range * 5.0f + 25.0f);
             } else if (award >= AWARD_SILVER_SLUGGER_P && award <= AWARD_SILVER_SLUGGER_OF) {
