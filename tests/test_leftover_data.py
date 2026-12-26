@@ -197,6 +197,33 @@ class Leftover(unittest.TestCase):
         relocations = obj.contents[obj.index(".rela.text")]
         self.assertEqual([struct.unpack_from(">i", relocations, at + 8)[0] for at in (0, 12)], [0, 8])
 
+    def test_objects_fill_a_room(self):
+        def problem(*objects):
+            known = {BASE + at: (f"sLost{at}", BASE + at + size) for at, size in objects}
+            return leftover_data.unfilled(BASE, BASE + 12, known)
+
+        self.assertIsNone(problem((0, 12)))
+        self.assertIsNone(problem((0, 8), (8, 4)))
+        self.assertIn("0x80300008", problem((0, 8)))
+        self.assertIn("0x80300004", problem((0, 4), (8, 4)))
+        self.assertIn("0x80300000", problem((0, 0)))  # a label without a size
+
+    def test_room_is_checked_with_the_list(self):
+        def load(size):
+            path = self.dir / "leftover_data.tsv"
+            (self.dir / "symbols.txt").write_text(
+                f"sLost = .bss:0x{BASE:X}; // type:object size:0x{size:X}\n"
+                f"sLast = .bss:0x{BASE + 12:X}; // type:object size:0x4\n")
+            row = ["a.cpp", ".bss", "room", f"0x{BASE:X}", f"0x{BASE + 12:X}", "why"]
+            path.write_text("\n".join("\t".join(r) for r in (leftover_data.COLUMNS, row)) + "\n")
+            with mock.patch.object(leftover_data, "LIST", path), mock.patch.object(
+                leftover_data, "unit_ranges", lambda unit: {".bss": [EXTENT]}
+            ), mock.patch.object(leftover_data, "CONFIG", str(self.dir)):
+                return leftover_data.load()
+
+        self.assertEqual(load(12), {"a.cpp": {".bss": [("room", BASE, BASE + 12)]}})
+        self.assertIn("no object of symbols.txt has the bytes from 0x80300008", self.fails(load, 8))
+
     def test_room_that_is_read_fails(self):
         read = dol(self.dir / "main.dol", code(LIS_R9, LWZ_R4 | 0x104), ORIGINAL)
         ranges = leftover_data.leftovers({".bss": [("room", BASE + 0x104, BASE + 0x108)]})

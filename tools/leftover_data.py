@@ -25,7 +25,7 @@ The rows, in address order for each section:
             moves there from the place of its first use, and no byte is copied.
   room      variables start..end of .bss that no code reads. .bss has no bytes in main.dol, so nothing
             is copied: our object only leaves the room (owner, 2026-12-26). The variables get their names
-            of symbols.txt there, because objdiff compares .bss by its symbols.
+            of symbols.txt there, because objdiff compares .bss by its symbols, and they must fill it.
 
 The build fails when a listed leftover is read. The tool looks through all of main.dol's code for
 instructions that make or use an address in it, and through the data for pointers to it. Code that
@@ -249,6 +249,16 @@ def split_object(edges, known, extent):
     return None
 
 
+def unfilled(start, end, known):
+    """What is wrong with a room: objects must fill it from its start to its end. Nothing else says what the
+    bytes are, for .bss has none to look at."""
+    while start < end:
+        if start not in known or known[start][1] <= start:
+            return f"no object of symbols.txt has the bytes from {start:#x}"
+        start = known[start][1]
+    return None
+
+
 def load():
     """{unit: {section: [(kind, start, end)]}}, checked."""
     problems = []
@@ -281,6 +291,8 @@ def load():
             if section not in known:
                 known[section] = objects(section)
             wrong = split_object((start, end), known[section], extents[0])
+            if kind == EMPTY:
+                wrong = wrong or unfilled(start, end, known[section])
             if wrong:
                 problems.append(where + wrong)
             previous = rows.setdefault(unit, {}).setdefault(section, [])
