@@ -13134,7 +13134,6 @@ static float GetClubHappiness(unsigned int team, int games, int isThisYear)
     cDatabaseTableManager* manager = gDatabase;
     if (gIsTeamHappinessKept && team == gKeptTeam)
         return gKeptTeamHappiness;
-    float* const kept = &gKeptTeamHappiness;
     if (games > 14) {
         unsigned int organization = manager->GetOrganization(team);
         int tier = manager->ReadLookupIntByKey(TEAM_STRENGTH_TIER, manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
@@ -13157,12 +13156,12 @@ static float GetClubHappiness(unsigned int team, int games, int isThisYear)
             hasWon = 1;
         }
         int happiness = kLastGameHappiness[interest][hasWon != 0] + kRecordHappiness[tier][step];
-        *kept = happiness;
+        gKeptTeamHappiness = happiness;
     } else {
-        *kept = kNewSeasonHappiness;
+        gKeptTeamHappiness = kNewSeasonHappiness;
     }
     gKeptTeam = team;
-    return *kept;
+    return gKeptTeamHappiness;
 }
 
 // The role that a hitter really has. One who bats less than the last step has the first role of the next
@@ -17656,7 +17655,7 @@ int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank
 // A salary is stored as a number of steps of 33,000 dollars over 100,000. These work in thousands.
 static inline float GetLowestThousands() { return 100.0f; }
 static inline float GetThousandsPerStep() { return 33.0f; }
-static inline float GetHighestThousands() { return GetLowestThousands() + GetThousandsPerStep() * 255.0f; }
+#define HIGHEST_THOUSANDS (GetLowestThousands() + GetThousandsPerStep() * 255.0f)
 
 static inline float StepsToThousands(int steps)
 {
@@ -18108,7 +18107,7 @@ float GetMarketValue(cDatabaseTableManager* manager, float overall, int age, int
         rank = CLAMP(rank, 0.0f, 1200.0f);
         value = Exp(9.0f - Sqrt(rank) * 0.1474583f);
     }
-    float highest = GetHighestThousands();
+    float highest = HIGHEST_THOUSANDS;
     value = CLAMP(value, 0.0f, highest);
     return value;
 }
@@ -18254,7 +18253,7 @@ void cPlayerDemands::Ask(unsigned int team, unsigned int player, float* salary, 
     }
     mLowestSalary = manager->GetSalary(ThousandsToSteps(mLowestSalary));
     // EA's mistake: GetSalary takes steps and this passes thousands, so the limit is far above any salary.
-    float highest = GetLowestThousands() + GetThousandsPerStep() * 255.0f;
+    float highest = HIGHEST_THOUSANDS;
     mSalary = Min(Max(mSalary, GetLowestThousands()), manager->GetSalary((int)highest));
     mSalary = manager->GetSalary(ThousandsToSteps(mSalary));
     int fewest = gContractTable.GetFewestYears(age, stars);
@@ -18343,7 +18342,7 @@ int cPlayerDemands::IsAcceptable(unsigned int player, unsigned int team, float s
     bool isGoodRole = false;
     if (mPlayer == player) {
         // EA's mistake again: thousands where GetSalary takes steps.
-        float highest = gDatabase->GetSalary((int)GetHighestThousands());
+        float highest = gDatabase->GetSalary((int)HIGHEST_THOUSANDS);
         float least = MIN(mLowestSalary * (markup + 1.0f), highest);
         isEnough = salary >= least;
         if (years >= mFewestYears && years <= mMostYears) {
