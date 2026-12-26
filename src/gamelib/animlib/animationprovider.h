@@ -31,6 +31,6 @@ public:
 };
 
 // The game's provider, set when it starts.
-extern cAnimationProvider* lbl_80624278;
+extern cAnimationProvider* gAnimationProvider;
 
 #endif

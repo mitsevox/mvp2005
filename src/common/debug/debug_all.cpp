@@ -375,7 +375,7 @@ extern "C" unsigned int GetFrontendHeapLargestFreeBlockKiB()
 }
 
 // The function that shows a message for the programmers.
-extern int (*lbl_80624220)(const char*);
+extern int (*gDiagnosticPrinter)(const char*);
 
 // Would tell the programmers how far the game has got. Nothing is left of it.
 extern "C" void TraceProgress(const char* text)
@@ -437,8 +437,8 @@ extern "C" int ReportDebugMessage(const char* format, ...)
         } else {
             message[0] = '\0';
         }
-        if (lbl_80624220)
-            lbl_80624220(message);
+        if (gDiagnosticPrinter)
+            gDiagnosticPrinter(message);
     }
     return 0;
 }

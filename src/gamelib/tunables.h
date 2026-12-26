@@ -140,12 +140,12 @@ private:
     HANDLE_def* mArchive;     // 0x18
 };
 
-extern cTunablesList* lbl_80624260;
+extern cTunablesList* gTunablesList;
 
 // Whether the list was created already.
 inline bool cTunablesList::Exists()
 {
-    return lbl_80624260 != 0;
+    return gTunablesList != 0;
 }
 
 #endif
