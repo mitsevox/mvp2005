@@ -25,6 +25,7 @@
 #include "gc/exception/basepositions.h"
 #include "gc/exception/gameloop.h"
 #include "gc/exception/positioniterator.h"
+#include "common/audio/ambientmixer.h"
 #include "common/audio/audio.h"
 #include "common/render/scenerender.h"
 #include "common/audio/speechdb.h"

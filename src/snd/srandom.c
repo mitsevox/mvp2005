@@ -1,4 +1,5 @@
 // Both SN maps place the seed and generator in srandom.o.
+#include "snd/cmn/sndcmn.h"
 
 // The offsets that a new seed is added to.
 unsigned int SNDIrandseedorig[6] = {

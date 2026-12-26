@@ -364,13 +364,10 @@ ends `timelinesamples`'s data or starts the debug object's.
 
 Left in dtk's auto units:
 
-- **The two mode-code objects' `.data`**: `screens_all` 0x806215B8 to 0x80622810 and `tourneylogic_all`
-  from there to 0x80622E38. `gamedata.py` proves these cuts like the others; `splits.txt` does not have
-  the two ranges yet.
-- **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
-  `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects static
-  members of classes that are defined without a value there from every object, so it belongs to no
-  object. A plain global without a value goes to its own object's `.bss`.
+- **The end of `vi.c`'s `.bss`.** The 0x68 bytes from 0x806E01A8 up to the common block at 0x806E0210 are
+  not placed. The common block itself is split between its objects (2026-12-25): the linker collects
+  the static members of classes that are defined without a value there, each with the first object
+  that mentions it (docs/compiler.md). A plain global without a value goes to its own object's `.bss`.
 - `.sdata`, `.sbss` and `.sdata2`: the game code is built with `-G0` and has no small-data (`sda21`) reads.
 
 ## The libraries' data (2026-12-25)

@@ -4,6 +4,7 @@
 
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
 #include "common/database/databasetablemanager.h"
