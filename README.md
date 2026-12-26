@@ -27,8 +27,8 @@ By area, at the same commit:
 
 | Area | Exact functions | Total | Code linked from source |
 |---|---:|---:|---:|
-| Game code | 20,390 | 20,490 | 37.2% |
-| EA's libraries | 2,496 | 2,544 | 63.9% |
+| Game code | 20,785 | 20,892 | 36.6% |
+| EA's libraries | 2,101 | 2,142 | 73.6% |
 | Nintendo SDK, C library and SN runtime | 1,116 | 1,116 | 100% |
 
 (Two 8-byte pieces that belong to no file make up the rest of the total.)
@@ -80,8 +80,8 @@ The project owner is **[mitsevox](https://github.com/mitsevox)**, who decides wh
 
 | Directory | Purpose |
 | --- | --- |
-| `src/common/`, `src/gc/` | The game: AI and player code (`ai/`), animation, audio and commentary, cameras, the season and franchise code (`database/`, `tourneylogic/`), menus (`frontend/`), rendering, scripted scenes, and the GameCube-specific parts (`src/gc/`). A file ending in `_all.cpp` builds its folder as one object, as EA did |
-| `src/eagl/`, `src/rendermethods/`, `src/realcore/`, `src/realgraph/`, `src/realmemcard/`, `src/gamelib/`, `src/snd/`, `src/csis/`, `src/spch/`, `src/rcmp/`, `src/vp6/` | EA's libraries: graphics and animation, system, memory card, sound, speech and movie playback |
+| `src/common/`, `src/gamelib/`, `src/gc/` | The game: AI and player code (`ai/`), animation, audio and commentary, cameras, the season and franchise code (`database/`, `tourneylogic/`), menus (`frontend/`), rendering, scripted scenes, the shared support code (`src/gamelib/`) and the GameCube-specific parts (`src/gc/`). A file ending in `_all.cpp` builds its folder as one object, as EA did |
+| `src/eagl/`, `src/rendermethods/`, `src/realcore/`, `src/realgraph/`, `src/realmemcard/`, `src/snd/`, `src/csis/`, `src/spch/`, `src/rcmp/`, `src/vp6/` | EA's libraries: graphics and animation, system, memory card, sound, speech and movie playback |
 | `src/dolphin/`, `src/libc/`, `src/libm/`, `src/libgcc/`, `src/libsn/` | The Nintendo SDK, the C and math libraries, and the GCC and SN runtimes |
 | `include/` | Headers shared between units |
 | `config/<id>/` | One target's toolkit inputs, `build.sha1`, `filemap.tsv` and `evidence.tsv`, the evidence behind the game's names and source forms |
