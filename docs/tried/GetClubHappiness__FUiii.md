@@ -15,11 +15,13 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | A `float` local set in both branches and stored after them | 91.4%, 116 instructions. |
 | An `int` local set in both branches, 13 in the second | 84.7%, 113 instructions. |
 | 13.0f stored before the test, or its branch first | 87.9%, 116 instructions, and 86.7%, 117. |
-| 13.0f from a `const float` local | 94.9%, 118 instructions. |
+| 13.0f from a `const float` local | 79.7%, 120 instructions. |
+| 13.0f from a `static const float` of the function, of the file, or a global | 95.3%, 117 instructions, as with the number itself. |
 | The team stored in each branch, after the happiness or before it | 80.2% and 82.8%, 116 instructions. |
 | A return in the first branch | 91.1%, 119 instructions. |
 | An inline setter that takes an `int` or a `float`, or a `float` and the team | 92.4%, 122 instructions; 86.1%, 121; 72.0%, 120. |
 | A pointer to the global for both stores | 77.3%, 117 instructions. |
 | The pointer for the second store only | Identical, but nothing except the match gives it a reason. |
 
-The first form is kept.
+The first form is kept, with the 13 as a static of the function: the constant stands in front of the double of the
+conversion (0x805FF3A0), which the number itself does not give.
