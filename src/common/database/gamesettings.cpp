@@ -139,7 +139,7 @@ void cGameSettings::Reset(int first)
     mDesignatedHitterRule = 0;
     mUnk30 = 1;
     mUnk34 = 1;
-    mUnk38 = 1;
+    mLandingSpotShown = 1;
     mUnk3C = 1;
     mUnk40 = 0;
     mBatterCard = BATTER_CARD_EITHER;
@@ -383,7 +383,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mDesignatedHitterRule, sizeof(mDesignatedHitterRule));
     transfer.TransferBytes(cursor, &mUnk30, sizeof(mUnk30));
     transfer.TransferBytes(cursor, &mUnk34, sizeof(mUnk34));
-    transfer.TransferBytes(cursor, &mUnk38, sizeof(mUnk38));
+    transfer.TransferBytes(cursor, &mLandingSpotShown, sizeof(mLandingSpotShown));
     transfer.TransferBytes(cursor, &mUnk3C, sizeof(mUnk3C));
     transfer.TransferBytes(cursor, &mUnk40, sizeof(mUnk40));
     transfer.TransferBytes(cursor, &mBatterCard, sizeof(mBatterCard));

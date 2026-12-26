@@ -46,9 +46,6 @@
 #include "gc/exception/gameglobals.h"
 #include "gc/exception/maingameloop.h"
 
-// The numbers of the players' heads go from 1 up to this.
-enum { kHighestHead = 900 };
-
 extern "C" int ReportDebugMessage(const char* format, ...);
 extern "C" void UpdateHeapFreeSpaceSamples();
 const TextureSetProfile* GetTextureSetProfile(int index);
@@ -130,8 +127,6 @@ extern bool gForceBindPoseFace;
 extern bool gForceBindPoseHands;
 extern bool gForceCooperstownBodyType;
 extern int gHardCatches;
-extern int gHeadFace2004Styles[kHighestHead + 1];
-extern int gHeadSkinTones[kHighestHead + 1];
 extern bool gHideBatter;
 extern int gIntentionalMisses;
 extern int gIntentionalTips;
@@ -1852,13 +1847,16 @@ void DumpJerseyInfo()
     }
 }
 
+int cHeadLooks::sSkinTones[HIGHEST_HEAD + 1];
+int cHeadLooks::sFace2004Styles[HIGHEST_HEAD + 1];
+
 // Looks up each head's skin tone, and whether it is the head of the 2004 game, from the players and
 // staff who have it, for the menu's choice of a head.
-void ReadHeadLooks()
+void cHeadLooks::Read()
 {
-    for (int i = 0; i <= kHighestHead; i++) {
-        gHeadSkinTones[i] = 0;
-        gHeadFace2004Styles[i] = 0;
+    for (int i = 0; i <= HIGHEST_HEAD; i++) {
+        sSkinTones[i] = 0;
+        sFace2004Styles[i] = 0;
     }
     if (gDebugEnabled) {
         {
@@ -1868,10 +1866,10 @@ void ReadHeadLooks()
             for (unsigned int i = 0; i < players.GetCount(); i++) {
                 int player = players.Get();
                 int head = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_FACE, player);
-                if (head <= kHighestHead) {
-                    gHeadSkinTones[head] =
+                if (head <= HIGHEST_HEAD) {
+                    sSkinTones[head] =
                         gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_SKIN_TONE, player);
-                    gHeadFace2004Styles[head] =
+                    sFace2004Styles[head] =
                         gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_FACE2004STYLE, player);
                 }
                 players.Step();
@@ -1884,10 +1882,10 @@ void ReadHeadLooks()
             for (unsigned int i = 0; i < staff.GetCount(); i++) {
                 int manager = staff.Get();
                 int head = gDatabase->ReadTable0IntByKey(MANAGER_FACE, manager);
-                if (head <= kHighestHead) {
-                    gHeadSkinTones[head] =
+                if (head <= HIGHEST_HEAD) {
+                    sSkinTones[head] =
                         gDatabase->ReadTable0IntByKey(MANAGER_SKINTONE, manager);
-                    gHeadFace2004Styles[head] =
+                    sFace2004Styles[head] =
                         gDatabase->ReadTable0IntByKey(MANAGER_FACE2004STYLE, manager);
                 }
                 staff.Step();
@@ -1897,15 +1895,15 @@ void ReadHeadLooks()
 }
 
 // The skin tone of the players with a head.
-int GetHeadSkinTone(int head)
+int cHeadLooks::GetSkinTone(int head)
 {
-    return gHeadSkinTones[head];
+    return sSkinTones[head];
 }
 
 // Whether the head is a head as it was in the 2004 game.
-int GetHeadFace2004Style(int head)
+int cHeadLooks::GetFace2004Style(int head)
 {
-    return gHeadFace2004Styles[head];
+    return sFace2004Styles[head];
 }
 
 // Lays out the page.
@@ -1914,7 +1912,7 @@ cPlayerRenderPage::cPlayerRenderPage(cMenuPages* parent)
       mOrbitCamera("Orbit Camera", &gOrbitCamera, gOrbitCamera),
       mOverridePlayerHead("Override Player Head", &gOverrideHead, gOverrideHead),
       mPlayerHeadNum("Player Head Num", &gOverrideHeadIndex, gOverrideHeadIndex, 1, 1,
-                     kHighestHead),
+                     cHeadLooks::HIGHEST_HEAD),
       mIrradianceBlock("Irradiance Block", 0, 1, 0, 2),
       mForceBindPoseAll("Force Bind Pose All", &gForceBindPoseAll, gForceBindPoseAll),
       mForceBindPoseBody("Force Bind Pose Body", &gForceBindPoseBody, gForceBindPoseBody),
@@ -2437,6 +2435,14 @@ cScenarioPage::cScenarioPage(cMenuPages* parent)
     mPlayers[3] = &mThirdBaseRunner;
 }
 
+// The play the CPU has been told to make on offence, kStrategyUndecided when it chooses for itself.
+static inline int GetForcedOffensiveStrategy()
+{
+    if (gForcedOffensiveStrategy == kStrategyUndecided)
+        return kStrategyUndecided;
+    return gForcedOffensiveStrategy;
+}
+
 // Clears the bases, the count and the score, and shows which play the CPU has been told to make on
 // offence.
 void cScenarioPage::ResetSituation()
@@ -2446,7 +2452,7 @@ void cScenarioPage::ResetSituation()
         cLineupSnapshot snapshot(scene);
         snapshot.ReadDebugScenario();
         snapshot.Restore();
-        mCPUOffensiveStrategy.SetValue(gForcedOffensiveStrategy);
+        mCPUOffensiveStrategy.SetValue(GetForcedOffensiveStrategy());
     }
 }
 

@@ -83,6 +83,8 @@ public:
     void SetGreen(float green) { mColor.y = CLAMP(green, 0.0f, 1.0f); }
     void SetBlue(float blue) { mColor.z = CLAMP(blue, 0.0f, 1.0f); }
     void SetAlpha(float alpha) { mColor.w = CLAMP(alpha, 0.0f, 1.0f); }
+    // For an alpha that is between 0 and 1 already.
+    void SetClampedAlpha(const float& alpha) { mColor.w = alpha; }
     void ScaleAlpha(float scale) { mColor.w *= scale; }
     // Takes a colour of four bytes: blue, red, green and alpha from the top.
     void SetBrga(unsigned int packed)

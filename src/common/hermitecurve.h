@@ -3,6 +3,7 @@
 #ifndef HERMITECURVE_H
 #define HERMITECURVE_H
 
+#include "common/parsable.h"
 #include "realcore/realmath.h"
 
 class cFloatColor;
@@ -55,6 +56,18 @@ private:
     float mRelativeTolerance;
     float mMaxDistanceRatioSquared;
     float mMinDistanceRatioSquared;
+};
+
+// Three numbers of a tuning record. No object of the class is made.
+class Unk8033CC0C : public cParsable {
+public:
+    virtual void Parse(const char* text, int size);
+    virtual ~Unk8033CC0C() {}
+
+private:
+    float mUnk4;
+    float mUnk8;
+    float mUnkC;
 };
 
 #endif

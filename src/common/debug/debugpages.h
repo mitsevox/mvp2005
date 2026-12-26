@@ -14,6 +14,42 @@
 #include "common/debug/debughitpage.h"
 #include "common/ai/general/emotionmixer.h"
 
+class cScenarioPage;
+
+// What the lines of the menu do.
+void RestartFromDebugMenu();
+void QuitFromDebugMenu();
+void ToggleReplay();
+void ToggleRealReplay();
+void UpdateMemoryNumbers();
+void UseGameCamera();
+void ToggleDebugCamera();
+void ToggleAssignmentsCamera();
+void ToggleCameraName();
+void ToggleStadiumViewer();
+void SaveDebugCameraLeft();
+void LoadDebugCameraLeft();
+void SaveDebugCameraCenter();
+void LoadDebugCameraCenter();
+void SaveDebugCameraRight();
+void LoadDebugCameraRight();
+void GetPlayerCurrentLocation();
+void PerformTeleport();
+
+// Whether each kind of injury always happens when it can.
+extern bool gForceInjury[NUM_INJURIES];
+// Where a player is put, which player, and the step of the lines that change the place.
+extern int gTeleportPlayer;
+extern COORD2 gTeleportLocation;
+extern float gTeleportStep;
+
+// The page of the situation, which is set up again when a play starts.
+extern cScenarioPage* gScenarioPage;
+
+// The fielders and runners by name, and their places in the scene.
+extern const char* gTeleportPlayerNames[kSlotLast + 1];
+extern int gTeleportPlayers[kSlotLast + 1];
+
 // The score, the count and the runners. Leaving the page sets the game to them.
 class cScenarioPage : public cMenuPages {
 public:
@@ -432,6 +468,25 @@ private:
     cMenuKeyedChoice mAlwaysPlay; // 0x3A8
 };
 
+// Moves a fielder to a place on the field.
+class cTeleportPage : public cOwningMenuPages {
+public:
+    cTeleportPage(cMenuPages* parent) : cOwningMenuPages(parent) { AddItems(); }
+    virtual ~cTeleportPage() {}
+
+    // Lays out the page.
+    void AddItems()
+    {
+        AddItem(new (0) cMenuKeyedChoice("TeleportPlayer", &gTeleportPlayer, gTeleportPlayerNames,
+                                         gTeleportPlayers, kSlotLast + 1, 0));
+        AddItem(new (0) cMenuAction("GetPlayerCurrentLocation", GetPlayerCurrentLocation));
+        AddItem(new (0) cMenuCoord2("TeleportLocation", &gTeleportLocation, 0, &gTeleportStep,
+                                    gZeroCoord2, MakeCoords(-9999.0f, -9999.0f),
+                                    MakeCoords(9999.0f, 9999.0f)));
+        AddItem(new (0) cMenuAction("PerformTeleport", PerformTeleport));
+    }
+};
+
 // How far each kind of pitch breaks.
 class cPitchTuningPage : public cOwningMenuPages {
 public:
@@ -441,7 +496,41 @@ public:
     virtual void Leave();
     virtual void HandleButton(int button);
 
-    void AddItems();
+    // Lays out the page.
+    void AddItems()
+    {
+        AddItem(new (0) cMenuLabel("-- Pitch Break Tuning --"));
+        AddItem(new (0) cMenuFloat("CHANGEUP", &gPitchSpinScales[PITCH_CHANGEUP], 1.0f, 0.01f, 0.0f,
+                                   1.0f));
+        AddItem(
+            new (0) cMenuFloat("CURVE", &gPitchSpinScales[PITCH_CURVE], 1.0f, 0.01f, 0.0f, 1.0f));
+        AddItem(new (0) cMenuFloat("KNUCKLE", &gPitchSpinScales[PITCH_KNUCKLE], 1.0f, 0.01f, 0.0f,
+                                   1.0f));
+        AddItem(new (0) cMenuFloat("SCREWBALL", &gPitchSpinScales[PITCH_SCREWBALL], 1.0f, 0.01f,
+                                   0.0f, 1.0f));
+        AddItem(
+            new (0) cMenuFloat("SINKER", &gPitchSpinScales[PITCH_SINKER], 1.0f, 0.01f, 0.0f, 1.0f));
+        AddItem(
+            new (0) cMenuFloat("SLIDER", &gPitchSpinScales[PITCH_SLIDER], 1.0f, 0.01f, 0.0f, 1.0f));
+        AddItem(new (0) cMenuFloat("SPLITTER", &gPitchSpinScales[PITCH_SPLITFINGER], 1.0f, 0.01f,
+                                   0.0f, 1.0f));
+        AddItem(new (0) cMenuFloat("TWOSFASTBALL", &gPitchSpinScales[PITCH_TWOSEAM], 1.0f, 0.01f,
+                                   0.0f, 1.0f));
+        AddItem(new (0) cMenuFloat("CUTFASTBALL", &gPitchSpinScales[PITCH_CUTTER], 1.0f, 0.01f,
+                                   0.0f, 1.0f));
+        AddItem(new (0) cMenuFloat("CIRCLE_CHANGE", &gPitchSpinScales[PITCH_CIRCLECHANGE], 1.0f,
+                                   0.01f, 0.0f, 1.0f));
+        AddItem(new (0) cMenuFloat("FORKBALL", &gPitchSpinScales[PITCH_FORKBALL], 1.0f, 0.01f, 0.0f,
+                                   1.0f));
+        AddItem(new (0) cMenuFloat("KNUCKLECURVE", &gPitchSpinScales[PITCH_KNUCKLECURVE], 1.0f,
+                                   0.01f, 0.0f, 1.0f));
+        AddItem(new (0) cMenuFloat("PALMBALL", &gPitchSpinScales[PITCH_PALMBALL], 1.0f, 0.01f, 0.0f,
+                                   1.0f));
+        AddItem(
+            new (0) cMenuFloat("SLURVE", &gPitchSpinScales[PITCH_SLURVE], 1.0f, 0.01f, 0.0f, 1.0f));
+        AddItem(new (0) cMenuFloat("FASTBALL", &gPitchSpinScales[PITCH_FASTBALL], 1.0f, 0.01f, 0.0f,
+                                   1.0f));
+    }
 };
 
 // Lines that are made while the page is open. In progress: nothing makes one, or the page itself.
@@ -686,22 +775,40 @@ private:
     cMenuInt mForcePMGScore;                     // 0xD04
 };
 
-// Moves a fielder to a place on the field.
-class cTeleportPage : public cOwningMenuPages {
-public:
-    cTeleportPage(cMenuPages* parent) : cOwningMenuPages(parent) { AddItems(); }
-    virtual ~cTeleportPage() {}
-
-    void AddItems();
-};
-
 // What the camera does, and a list of the controls that move it.
 class cCameraPage : public cOwningMenuPages {
 public:
     cCameraPage(cMenuPages* parent) : cOwningMenuPages(parent) { AddItems(); }
     virtual ~cCameraPage() {}
 
-    void AddItems();
+    // Lays out the page.
+    void AddItems()
+    {
+        cMenuPages* menu = this;
+        menu->AddItem(new (0) cMenuAction("GameCamera", UseGameCamera));
+        menu->AddItem(new (0) cMenuAction("DebugCamera", ToggleDebugCamera));
+        menu->AddItem(new (0) cMenuAction("AssignmentsCamera", ToggleAssignmentsCamera));
+        menu->AddItem(new (0) cMenuAction("ShowCameraName", ToggleCameraName));
+        menu->AddItem(new (0) cMenuAction("StadiumViewer", ToggleStadiumViewer));
+        menu->AddItem(new (0) cMenuAction("SaveDebugCameraLeft", SaveDebugCameraLeft));
+        menu->AddItem(new (0) cMenuAction("LoadDebugCameraLeft", LoadDebugCameraLeft));
+        menu->AddItem(new (0) cMenuAction("SaveDebugCameraCenter", SaveDebugCameraCenter));
+        menu->AddItem(new (0) cMenuAction("LoadDebugCameraCenter", LoadDebugCameraCenter));
+        menu->AddItem(new (0) cMenuAction("SaveDebugCameraRight", SaveDebugCameraRight));
+        menu->AddItem(new (0) cMenuAction("LoadDebugCameraRight", LoadDebugCameraRight));
+        ADD_PAGE(menu, "CameraHelp", cOwningMenuPages);
+        menu->AddItem(new (0) cMenuLabel("Rotation - L Analog"));
+        menu->AddItem(new (0) cMenuLabel("Forward/Back - R Analog Up/Down"));
+        menu->AddItem(new (0) cMenuLabel("Strafe L/R - R Analog L/R"));
+        menu->AddItem(new (0) cMenuLabel("Strafe U/D - DPad U/D"));
+        menu->AddItem(new (0) cMenuLabel("Zoom - DPad L/R"));
+        menu->AddItem(new (0) cMenuLabel("External View - Triangle"));
+        menu->AddItem(new (0) cMenuLabel("Debug Player - Select"));
+        menu->AddItem(new (0) cMenuLabel("Rotate Player - L1 + R Analog L/R"));
+        menu->AddItem(new (0) cMenuLabel("Ext View Pole Len - L1 + DPad U/D"));
+        menu->AddItem(new (0) cMenuLabel("Roll?"));
+        menu->AddItem(new (0) cMenuLabel("Slow Modifier - R1"));
+    }
 };
 
 // Makes a kind of injury happen whenever it can.
@@ -710,7 +817,35 @@ public:
     cTriggerInjuryPage(cMenuPages* parent) : cOwningMenuPages(parent) { AddItems(); }
     virtual ~cTriggerInjuryPage() {}
 
-    void AddItems();
+    // Lays out the page.
+    void AddItems()
+    {
+        AddItem(new (0) cMenuYesNo("BASE_RUNNING", &gForceInjury[INJURY_BASE_RUNNING], false));
+        AddItem(new (0) cMenuYesNo("FEETFIRST_SLIDING", &gForceInjury[INJURY_FEETFIRST_SLIDING],
+                                   false));
+        AddItem(new (0) cMenuYesNo("HEADFIRST_SLIDING", &gForceInjury[INJURY_HEADFIRST_SLIDING],
+                                   false));
+        AddItem(
+            new (0) cMenuYesNo("DOUBLEPLAY_THROW", &gForceInjury[INJURY_DOUBLEPLAY_THROW], false));
+        AddItem(
+            new (0) cMenuYesNo("PITCHER_STAMINA", &gForceInjury[INJURY_PITCHER_STAMINA], false));
+        AddItem(new (0) cMenuYesNo("PITCHER_THROW", &gForceInjury[INJURY_PITCHER_THROW], false));
+        AddItem(new (0) cMenuYesNo("PITCHER_COMEBACKER", &gForceInjury[INJURY_PITCHER_COMEBACKER],
+                                   false));
+        AddItem(new (0) cMenuYesNo("BATTER_PITCHER_BRAWL",
+                                   &gForceInjury[INJURY_BATTER_PITCHER_BRAWL], false));
+        AddItem(new (0) cMenuYesNo("DIVE_CATCH", &gForceInjury[INJURY_DIVE_CATCH], false));
+        AddItem(
+            new (0) cMenuYesNo("FIELDER_NEARWALL", &gForceInjury[INJURY_FIELDER_NEARWALL], false));
+        AddItem(new (0) cMenuYesNo("FIELDER_NEARDUGOUT", &gForceInjury[INJURY_FIELDER_NEARDUGOUT],
+                                   false));
+        AddItem(new (0) cMenuYesNo("HOME_TAG", &gForceInjury[INJURY_HOME_TAG], false));
+        AddItem(new (0) cMenuYesNo("WALL_CATCH", &gForceInjury[INJURY_WALL_CATCH], false));
+        AddItem(new (0) cMenuYesNo("BATTER_HITBYPITCH", &gForceInjury[INJURY_BATTER_HITBYPITCH],
+                                   false));
+        AddItem(new (0) cMenuYesNo("BATTER_HITBYFOULBALL",
+                                   &gForceInjury[INJURY_BATTER_HITBYFOULBALL], false));
+    }
 };
 
 // The pages that tune the game.
@@ -719,193 +854,102 @@ public:
     cTuningPage(cMenuPages* parent) : cOwningMenuPages(parent) { AddItems(); }
     virtual ~cTuningPage() {}
 
-    void AddItems();
+    // Lays out the page.
+    void AddItems()
+    {
+        cMenuPages* menu = this;
+        ADD_PAGE(menu, "Attribute_Tuning", cAttributeTuningPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "League_Tuning", cLeagueTuningPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Gameplay_Tuning", cGameplayTuningPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Pitch_Tuning", cPitchTuningPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Pitcher_Attribute", cPitcherAttributePage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Trigger Injury", cTriggerInjuryPage);
+    }
 };
 
-// What the lines of the menu do.
-void RestartFromDebugMenu();
-void QuitFromDebugMenu();
-void ToggleReplay();
-void ToggleRealReplay();
-void UpdateMemoryNumbers();
-void UseGameCamera();
-void ToggleDebugCamera();
-void ToggleAssignmentsCamera();
-void ToggleCameraName();
-void ToggleStadiumViewer();
-void SaveDebugCameraLeft();
-void LoadDebugCameraLeft();
-void SaveDebugCameraCenter();
-void LoadDebugCameraCenter();
-void SaveDebugCameraRight();
-void LoadDebugCameraRight();
-void GetPlayerCurrentLocation();
-void PerformTeleport();
+// The menu's pages for a game.
+class cDebugMenu : public cOwningMenuPages {
+public:
+    cDebugMenu() { AddPages(); }
+    virtual ~cDebugMenu() {}
 
-// Whether each kind of injury always happens when it can.
-extern bool gForceInjury[NUM_INJURIES];
-// Where a player is put, which player, and the step of the lines that change the place.
-extern int gTeleportPlayer;
-extern COORD2 gTeleportLocation;
-extern float gTeleportStep;
+    // Fills the menu with its pages.
+    void AddPages()
+    {
+        cMenuPages* menu = this;
+        menu->AddItem(new (0) cMenuAction("Restart", RestartFromDebugMenu));
+        menu->AddItem(new (0) cMenuAction("Quit", QuitFromDebugMenu));
+        ADD_PAGE(menu, "Debug_Hit", cDebugHitPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Camera", cCameraPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "ScriptMenu", cScriptMenuPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Scenario", cScenarioPage);
+        gScenarioPage = (cScenarioPage*)menu;
+        menu = menu->GetParent();
+        menu->AddItem(new (0) cMenuAction("Replay", ToggleReplay));
+        menu->AddItem(new (0) cMenuAction("RealReplay", ToggleRealReplay));
+        ADD_PAGE(menu, "Debug_FielderAI", cFielderDebugPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Teleport_Fielder", cTeleportPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Fielding", cFieldingPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Player_Render", cPlayerRenderPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Stadium Render", cStadiumRenderPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Render", cRenderPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Create-A-Venue", cCreateVenuePage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Misc", cMiscPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Batting", cBattingPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Tuning", cTuningPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Debug_Audio", cDebugAudioPage);
+        menu = menu->GetParent();
+        ADD_PAGE(menu, "Controllers", cControllersPage);
+        menu = menu->GetParent();
+        menu->AddItem(new (0) cMenuAction("MemNumberUpdate", UpdateMemoryNumbers));
+        SortItems();
+    }
+};
 
-// The page of the situation, which is set up again when a play starts.
-extern cScenarioPage* gScenarioPage;
+// Draws a debug menu over the game and passes the buttons to it.
+class cDebugMenuDisplay : public cAnimClient, public cMenuPages {
+public:
+    cDebugMenuDisplay(cMenuPages* menu, int alwaysShown);
+    virtual ~cDebugMenuDisplay() {}
 
-// The fielders and runners by name, and their places in the scene.
-extern const char* gTeleportPlayerNames[kSlotLast + 1];
-extern int gTeleportPlayers[kSlotLast + 1];
+    // Draws the page that is open.
+    virtual void Update()
+    {
+        if (gIsDebugMenuUp)
+            gOpenMenuPage->Update();
+    }
+    // Reads the controllers.
+    virtual void UpdateFrame()
+    {
+        if (gCanOpenDebugMenu == 1)
+            HandleButton(ReadMenuButton());
+    }
+    // Opens that page again.
+    virtual void Enter() { gOpenMenuPage->Enter(); }
+    virtual void HandleButton(int button);
 
-// Lays out the page.
-inline void cTeleportPage::AddItems()
-{
-    AddItem(new (0) cMenuKeyedChoice("TeleportPlayer", &gTeleportPlayer, gTeleportPlayerNames,
-                                     gTeleportPlayers, kSlotLast + 1, 0));
-    AddItem(new (0) cMenuAction("GetPlayerCurrentLocation", GetPlayerCurrentLocation));
-    AddItem(new (0) cMenuCoord2("TeleportLocation", &gTeleportLocation, 0, &gTeleportStep,
-                                gZeroCoord2, MakeCoords(-9999.0f, -9999.0f),
-                                MakeCoords(9999.0f, 9999.0f)));
-    AddItem(new (0) cMenuAction("PerformTeleport", PerformTeleport));
-}
-
-// Lays out the page.
-inline void cPitchTuningPage::AddItems()
-{
-    AddItem(new (0) cMenuLabel("-- Pitch Break Tuning --"));
-    AddItem(new (0) cMenuFloat("CHANGEUP", &gPitchSpinScales[PITCH_CHANGEUP], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("CURVE", &gPitchSpinScales[PITCH_CURVE], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("KNUCKLE", &gPitchSpinScales[PITCH_KNUCKLE], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SCREWBALL", &gPitchSpinScales[PITCH_SCREWBALL], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SINKER", &gPitchSpinScales[PITCH_SINKER], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SLIDER", &gPitchSpinScales[PITCH_SLIDER], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SPLITTER", &gPitchSpinScales[PITCH_SPLITFINGER], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("TWOSFASTBALL", &gPitchSpinScales[PITCH_TWOSEAM], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("CUTFASTBALL", &gPitchSpinScales[PITCH_CUTTER], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("CIRCLE_CHANGE", &gPitchSpinScales[PITCH_CIRCLECHANGE], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("FORKBALL", &gPitchSpinScales[PITCH_FORKBALL], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("KNUCKLECURVE", &gPitchSpinScales[PITCH_KNUCKLECURVE], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("PALMBALL", &gPitchSpinScales[PITCH_PALMBALL], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SLURVE", &gPitchSpinScales[PITCH_SLURVE], 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("FASTBALL", &gPitchSpinScales[PITCH_FASTBALL], 1.0f, 0.01f, 0.0f, 1.0f));
-}
-
-// Lays out the page.
-inline void cCameraPage::AddItems()
-{
-    cMenuPages* menu = this;
-    menu->AddItem(new (0) cMenuAction("GameCamera", UseGameCamera));
-    menu->AddItem(new (0) cMenuAction("DebugCamera", ToggleDebugCamera));
-    menu->AddItem(new (0) cMenuAction("AssignmentsCamera", ToggleAssignmentsCamera));
-    menu->AddItem(new (0) cMenuAction("ShowCameraName", ToggleCameraName));
-    menu->AddItem(new (0) cMenuAction("StadiumViewer", ToggleStadiumViewer));
-    menu->AddItem(new (0) cMenuAction("SaveDebugCameraLeft", SaveDebugCameraLeft));
-    menu->AddItem(new (0) cMenuAction("LoadDebugCameraLeft", LoadDebugCameraLeft));
-    menu->AddItem(new (0) cMenuAction("SaveDebugCameraCenter", SaveDebugCameraCenter));
-    menu->AddItem(new (0) cMenuAction("LoadDebugCameraCenter", LoadDebugCameraCenter));
-    menu->AddItem(new (0) cMenuAction("SaveDebugCameraRight", SaveDebugCameraRight));
-    menu->AddItem(new (0) cMenuAction("LoadDebugCameraRight", LoadDebugCameraRight));
-    ADD_PAGE(menu, "CameraHelp", cOwningMenuPages);
-    menu->AddItem(new (0) cMenuLabel("Rotation - L Analog"));
-    menu->AddItem(new (0) cMenuLabel("Forward/Back - R Analog Up/Down"));
-    menu->AddItem(new (0) cMenuLabel("Strafe L/R - R Analog L/R"));
-    menu->AddItem(new (0) cMenuLabel("Strafe U/D - DPad U/D"));
-    menu->AddItem(new (0) cMenuLabel("Zoom - DPad L/R"));
-    menu->AddItem(new (0) cMenuLabel("External View - Triangle"));
-    menu->AddItem(new (0) cMenuLabel("Debug Player - Select"));
-    menu->AddItem(new (0) cMenuLabel("Rotate Player - L1 + R Analog L/R"));
-    menu->AddItem(new (0) cMenuLabel("Ext View Pole Len - L1 + DPad U/D"));
-    menu->AddItem(new (0) cMenuLabel("Roll?"));
-    menu->AddItem(new (0) cMenuLabel("Slow Modifier - R1"));
-}
-
-// Lays out the page.
-inline void cTriggerInjuryPage::AddItems()
-{
-    AddItem(new (0) cMenuYesNo("BASE_RUNNING", &gForceInjury[INJURY_BASE_RUNNING], false));
-    AddItem(
-        new (0) cMenuYesNo("FEETFIRST_SLIDING", &gForceInjury[INJURY_FEETFIRST_SLIDING], false));
-    AddItem(
-        new (0) cMenuYesNo("HEADFIRST_SLIDING", &gForceInjury[INJURY_HEADFIRST_SLIDING], false));
-    AddItem(new (0) cMenuYesNo("DOUBLEPLAY_THROW", &gForceInjury[INJURY_DOUBLEPLAY_THROW], false));
-    AddItem(new (0) cMenuYesNo("PITCHER_STAMINA", &gForceInjury[INJURY_PITCHER_STAMINA], false));
-    AddItem(new (0) cMenuYesNo("PITCHER_THROW", &gForceInjury[INJURY_PITCHER_THROW], false));
-    AddItem(
-        new (0) cMenuYesNo("PITCHER_COMEBACKER", &gForceInjury[INJURY_PITCHER_COMEBACKER], false));
-    AddItem(new (0) cMenuYesNo("BATTER_PITCHER_BRAWL", &gForceInjury[INJURY_BATTER_PITCHER_BRAWL],
-                               false));
-    AddItem(new (0) cMenuYesNo("DIVE_CATCH", &gForceInjury[INJURY_DIVE_CATCH], false));
-    AddItem(new (0) cMenuYesNo("FIELDER_NEARWALL", &gForceInjury[INJURY_FIELDER_NEARWALL], false));
-    AddItem(
-        new (0) cMenuYesNo("FIELDER_NEARDUGOUT", &gForceInjury[INJURY_FIELDER_NEARDUGOUT], false));
-    AddItem(new (0) cMenuYesNo("HOME_TAG", &gForceInjury[INJURY_HOME_TAG], false));
-    AddItem(new (0) cMenuYesNo("WALL_CATCH", &gForceInjury[INJURY_WALL_CATCH], false));
-    AddItem(
-        new (0) cMenuYesNo("BATTER_HITBYPITCH", &gForceInjury[INJURY_BATTER_HITBYPITCH], false));
-    AddItem(new (0) cMenuYesNo("BATTER_HITBYFOULBALL", &gForceInjury[INJURY_BATTER_HITBYFOULBALL],
-                               false));
-}
-
-// Lays out the page.
-inline void cTuningPage::AddItems()
-{
-    cMenuPages* menu = this;
-    ADD_PAGE(menu, "Attribute_Tuning", cAttributeTuningPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "League_Tuning", cLeagueTuningPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Gameplay_Tuning", cGameplayTuningPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Pitch_Tuning", cPitchTuningPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Pitcher_Attribute", cPitcherAttributePage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Trigger Injury", cTriggerInjuryPage);
-}
-
-// Fills the menu with its pages.
-inline void cDebugMenu::AddPages()
-{
-    cMenuPages* menu = this;
-    menu->AddItem(new (0) cMenuAction("Restart", RestartFromDebugMenu));
-    menu->AddItem(new (0) cMenuAction("Quit", QuitFromDebugMenu));
-    ADD_PAGE(menu, "Debug_Hit", cDebugHitPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Camera", cCameraPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "ScriptMenu", cScriptMenuPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Scenario", cScenarioPage);
-    gScenarioPage = (cScenarioPage*)menu;
-    menu = menu->GetParent();
-    menu->AddItem(new (0) cMenuAction("Replay", ToggleReplay));
-    menu->AddItem(new (0) cMenuAction("RealReplay", ToggleRealReplay));
-    ADD_PAGE(menu, "Debug_FielderAI", cFielderDebugPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Teleport_Fielder", cTeleportPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Fielding", cFieldingPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Player_Render", cPlayerRenderPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Stadium Render", cStadiumRenderPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Render", cRenderPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Create-A-Venue", cCreateVenuePage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Misc", cMiscPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Batting", cBattingPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Tuning", cTuningPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Debug_Audio", cDebugAudioPage);
-    menu = menu->GetParent();
-    ADD_PAGE(menu, "Controllers", cControllersPage);
-    menu = menu->GetParent();
-    menu->AddItem(new (0) cMenuAction("MemNumberUpdate", UpdateMemoryNumbers));
-    SortItems();
-}
+private:
+    cMenuPages* mMenu; // 0x304
+    int mAlwaysShown;  // 0x308 whether it is there from the start and cannot be taken away
+};
 
 // Puts the menu away and lets the game go on.
 inline void HideDebugMenu()

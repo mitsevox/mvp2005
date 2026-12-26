@@ -238,19 +238,6 @@ public:
     static const char* sClassName;
 };
 
-// Where the names of the pitches to pick from are on the screen, filed under "pt".
-class BPPitchTypes : public cTunables {
-public:
-    BPPitchTypes();
-    virtual void Register();
-    virtual const char* GetName() { return sClassName; }
-    virtual unsigned int GetTypeId() { return 0x7A17F3A4; }
-    virtual cTunables* Create();
-    virtual void OnLoaded(unsigned int nameHash);
-
-    static const char* sClassName;
-};
-
 // Two records with nothing in them.
 class cBEASTBatterInterface : public cTunables {
 public:
@@ -276,6 +263,19 @@ public:
 
     static const char* sClassName;
     static unsigned int sTypeId;
+};
+
+// Where the names of the pitches to pick from are on the screen, filed under "pt".
+class BPPitchTypes : public cTunables {
+public:
+    BPPitchTypes();
+    virtual void Register();
+    virtual const char* GetName() { return sClassName; }
+    virtual unsigned int GetTypeId() { return 0x7A17F3A4; }
+    virtual cTunables* Create();
+    virtual void OnLoaded(unsigned int nameHash);
+
+    static const char* sClassName;
 };
 
 #endif

@@ -37,18 +37,6 @@ private:
 // Nothing uses it.
 Unk8033CB30 gUnk80691C3C;
 
-// Three numbers of a tuning record. No object of the class is made.
-class Unk8033CC0C : public cParsable {
-public:
-    virtual void Parse(const char* text, int size);
-    virtual ~Unk8033CC0C() {}
-
-private:
-    float mUnk4;
-    float mUnk8;
-    float mUnkC;
-};
-
 // Starts empty.
 Unk8033CAB4::Unk8033CAB4() : mUnk0(0), mUnk4(0), mUnk8(0)
 {
@@ -351,7 +339,7 @@ int VectorHermiteCurve::SelectSegment(float* parameter) const
 
 // Goes a distance in a straight line from a point on the curve to a later one, and returns where that
 // is along the curve. The step it takes is changed until the distance is close enough.
-float VectorHermiteCurve::Advance(int* found, float start, float distance)
+float VectorHermiteCurve::Advance(int* found, const float start, const float distance)
 {
     if (start < 0.0f) {
         *found = 0;
@@ -510,7 +498,29 @@ float VectorHermiteCurve::GetCurvature(int isSigned, float t)
     return curvature;
 }
 
-// Would draw the curve for the programmers. Nothing is left of it.
+// Whether the lines that help the programmers are drawn. Not in the shipping game.
+static inline bool AreDebugLinesDrawn()
+{
+    return false;
+}
+
+static inline void DrawDebugLine(cTPScene*, const COORD3&, const COORD3&, const cFloatColor&)
+{
+}
+
+// Draws the curve for the programmers from a point on it to its end, with a post 6 feet high at each
+// step.
 void VectorHermiteCurve::Draw(cTPScene* scene, const cFloatColor& colour, float start, float size)
 {
+    if (AreDebugLinesDrawn()) {
+        const COORD3 post = {0.0f, 6.0f, 0.0f};
+        float last = mPointCount - 1;
+        COORD3 from = EvaluatePosition(start);
+        for (float t = start; t < last; t += 0.01f) {
+            COORD3 to = EvaluatePosition(t);
+            DrawDebugLine(scene, from, to, colour);
+            DrawDebugLine(scene, to, Add(to, post), colour);
+            from = to;
+        }
+    }
 }
