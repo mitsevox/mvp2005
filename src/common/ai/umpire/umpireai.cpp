@@ -128,7 +128,7 @@ int cUmpireDecision::CanReplace(cPlayer* player) {
     return mScene->mBackend->mGame.mState->mTeams[side].HasBenchPlayer();
 }
 
-// Whether one swing can change who is ahead.
+// Whether the teams are at most one run apart.
 static inline bool IsCloseGame(int lead) {
     return lead >= -1 && lead <= 1;
 }
