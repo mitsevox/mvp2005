@@ -6,7 +6,7 @@
 PackedCalendarDate gFirstDay(1, 1, 1948);
 
 // The days in each month of a year that is not a leap year.
-extern const unsigned char kDaysInMonths[12];
+static const unsigned char kDaysInMonths[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 
 // Counts the days up to a date, with January 1, 1948 as day 1. A year below 100 is one of the 1900s.
 extern "C" int GetDayNumber(PackedCalendarDate date)
