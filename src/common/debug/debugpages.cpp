@@ -1,5 +1,5 @@
 // debugpages.cpp: what the debug menu's lines do, and its pages for all but batting: controllers,
-// fielders, sounds, tuning, pitching, players, drawing, the situation, scripts and the ballpark.
+// fielders, sounds, tuning, pitching, players, drawing, the situation and scripts.
 // Included by debug_all.cpp. The file name is ours.
 #include "common/debug/debugpages.h"
 #include "common/render/debugtext.h"
@@ -9,7 +9,9 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/ai/fielder/fieldersettings.h"
 #include "common/ai/pitcher/pitcherai.h"
+#include "common/ai/pitcher/pitcheraiprivate.h"
 #include "common/ai/runner/runnerai.h"
+#include "common/ai/team/offstrategymgr.h"
 #include "common/ai/team/teamai.h"
 #include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
@@ -35,7 +37,6 @@
 #include "common/render/actorrenderclient.h"
 #include "common/render/fog.h"
 #include "common/render/native_render_api.h"
-#include "common/render/particles.h"
 #include "unk/platformruntime.h"
 #include "common/render/rain.h"
 #include "common/render/scenerenderer.h"
@@ -48,10 +49,8 @@ enum { kHighestHead = 900 };
 extern "C" int ReportDebugMessage(const char* format, ...);
 extern "C" void UpdateHeapFreeSpaceSamples();
 const TextureSetProfile* GetTextureSetProfile(int index);
-void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
 
 extern int lbl_80621518;                     // whether the menu or the demo started the script
-extern int g3DOverrideFrame;
 
 // A place that the debug camera was left at.
 struct cDebugCameraPlace {
@@ -67,6 +66,24 @@ cDebugCameraPlace gDebugCameraRight;
 // Where the teleport page puts a player, on the ground.
 COORD2 gTeleportLocation = gZeroCoord2;
 
+// Which injuries the page makes certain.
+bool gForceInjury[NUM_INJURIES];
+// Whether each game's record is written out.
+bool gDumpGameLogs;
+// The side that the user always plays.
+int gAlwaysPlaySide;
+int gUnk80691DDC; // nothing in the game reads it
+// Two switches of the goals that move the players.
+bool gGoalDebugOptionOne;
+bool gGoalDebugOptionTwo;
+// The scripts and the recording of the scene that the script page works on, which of its events is
+// set, and whether its replays start and end with a transition.
+cScriptManager* gMenuScriptManager;
+cTimelineSamples* gReplaySamples;
+int gUnk80691DF0; // nothing in the game reads it
+int gCurrentScriptEvent;
+bool gUseAutoReplayTransitions;
+
 // The events that go with a script started from the menu.
 TimelineEvent gScriptEvents[3] = { kNoEvent, kNoEvent, kNoEvent };
 
@@ -74,38 +91,20 @@ TimelineEvent gScriptEvents[3] = { kNoEvent, kNoEvent, kNoEvent };
 extern bool gAllTaggingOn;
 extern bool gAlwaysMissBall;
 extern bool gAlwaysMissHitBall;
-extern int gAlwaysPlaySide;
 extern bool gAlwaysTipBall;
 extern bool gAlwaysTipHitBall;
-extern int gAutoDumpPitchingStats;
 extern bool gBallToRunnerTagging;
 extern int gBobbledCatches;
 extern bool gBobbleHitBallActive;
 extern bool gBodyToBodyTagging;
-extern int gCameraSelection;
-extern int gCurrentScriptEvent;
-extern bool gCycleGeometry;
-extern int gDebugCameraCenterSaved;
-extern int gDebugCameraLeftSaved;
-extern int gDebugCameraRightSaved;
-extern int gDebugCameraShown;
-extern bool gDifferentRandomWhenReloading;
 extern bool gDisableEndPlayTimer;
 extern bool gDisableHeadTracking;
 extern bool gDisablePlayerCollisionVolumes;
 extern int gDisplayAnimationLists;
-extern bool gDisplayCPULearning;
 extern bool gDisplayCollisionGeometry;
-extern bool gDisplayFullPerfInfo;
 extern bool gDisplayLodStats;
-extern bool gDisplayMemoryUsage;
 extern bool gDisplayNames;
 extern bool gDisplayPlayerLOD;
-extern bool gDisplayStadiumMarkers;
-extern bool gDontUpdateDugout;
-extern bool gDraw3DCrowd;
-extern bool gDraw3DCrowdInPlays;
-extern bool gDraw3DCrowdStatistics;
 extern bool gDrawBallPath;
 extern bool gDrawCameraMen;
 extern bool gDrawFPSCounter;
@@ -114,7 +113,6 @@ extern bool gDrawFocusRoleFuturePos;
 extern bool gDrawFocusRoleLookAtInfo;
 extern bool gDrawGameStatus;
 extern bool gDrawNet;
-extern bool gDrawParticles;
 extern bool gDrawPitchTypeSelection;
 extern bool gDrawPlayers;
 extern bool gDrawSelectedFielderIndicator;
@@ -123,132 +121,48 @@ extern bool gDrawStadium;
 extern bool gDrawVariableStrikeZone;
 extern int gDroppedCatches;
 extern bool gDropHitBallActive;
-extern bool gDumpGameLogs;
-extern bool gDynamicVsync;
-extern int gDynamicVsyncCutoff;
 extern int gEasyCatches;
-extern int gEjectTeamManager;
 extern bool gEnableFieldZoneLines;
 extern bool gEnablePerPlayerDebugText;
-extern bool gEnableStadiumMemoryQuota;
-extern int gEventToSearchFor;
 extern int gExtremeCatches;
 extern bool gExtremityTagging;
-extern int gFastForwardMaxInning;
 extern bool gFastOverlayTest;
 extern bool gForceBindPoseAll;
 extern bool gForceBindPoseBody;
 extern bool gForceBindPoseFace;
 extern bool gForceBindPoseHands;
 extern bool gForceCooperstownBodyType;
-extern int gForcePMGScore;
-extern int gForceRunnerLeadoffLength;
-extern int gForcedOffensiveStrategy;
-extern int gGameIntensity;
-extern bool gGoalDebugOptionOne;
-extern bool gGoalDebugOptionTwo;
 extern int gHardCatches;
 extern int gHeadFace2004Styles[kHighestHead + 1];
 extern int gHeadSkinTones[kHighestHead + 1];
-extern int gHide2DCrowd;
 extern bool gHideBatter;
-extern int gHittableRegions[9];
 extern int gIntentionalMisses;
 extern int gIntentionalTips;
-extern int gIrradianceBlock;
 extern bool gJamesOptimizationTest;
 extern cLineupSnapshot gLastPlaySnapshot;
 extern int gMediumCatches;
-extern cScriptManager* gMenuScriptManager;
 extern bool gMissNextBall;
 extern const char* gOffensiveStrategyNames[8];
 extern bool gOnlyPosedCollisionGeometry;
 extern bool gOrbitCamera;
-extern bool gOverRideCameraSelection;
-extern bool gOverRideGameIntensity;
-extern float gOverallPitchSpeedMod;
-extern bool gOverride3DCrowdFrame;
 extern bool gOverrideHatDecision;
-extern bool gOverridePitchAttributes;
 extern bool gOverrideRightFielderUniform;
-extern float gPAStreamGreedy;
 extern bool gPBCursorsVisible;
 extern bool gPBMetersVisible;
-extern float gPBPStreamGreedy;
-extern float gPitchAttributes;
 extern const char* gPitchRegionNames[11];
-extern float gPitchSpeed;
-extern COORD2 gPitchTarget;
-extern float gPitchTuningIncrement;
 extern int gPlayerLODMax;
-extern int gReduceStreamBufferSize;
 extern bool gReloadCurrentPlayOnRestart;
 extern int gReplayActive;
-extern cTimelineSamples* gReplaySamples;
 extern int gRoutineCatches;
-extern bool gScriptDemoLoopOn;
 extern bool gShowCatchStats;
-extern bool gShowClipBox;
 extern bool gShowDefensiveStrategy;
 extern bool gShowDirtOnUniform;
 extern bool gStadiumViewer;
 extern bool gTaggingVisualizeOn;
-extern int gTeamUniformChanged;
-extern int gTeamUniformForced;
-extern int gTeamUniformNum;
-extern int gTeamUniformTicks;
 extern bool gTipNextBall;
 extern int gUnintentionalMisses;
-extern bool gUseAutoReplayTransitions;
-extern bool gUseHomeDugout;
-extern bool gUseJumbotron;
 extern bool gUseSuperCheapField;
-extern int gVariationNumberToPlay;
 extern bool gWearingHat;
-extern const char* kAnimationListNames[4];
-extern const char* kAttributeNames[15];
-extern const char* kAwayAttributeNames[15];
-extern const COORD3 kBrightestIrradiance;
-extern const char* kControllerNames[5];
-extern int kControllers[5];
-extern const char* kCrowdAnimationNames[5];
-extern int kCrowdAnimations[5];
-extern const char* kCrowdLevelNames[4];
-extern const char* kEjectedManagerNames[3];
-extern const char* kErrorDirectionNames[12];
-extern int kErrorDirections[12];
-extern int kErrorSeverities[4];
-extern const char* kErrorSeverityNames[4];
-extern const char* kEventBaseNames[5];
-extern int kEventBases[5];
-extern const char* kEventRoleNames[23];
-extern int kEventRoles[23];
-extern const char* kFastForwardNames[3];
-extern int kFastForwardSteps[3];
-extern const char* kFieldingModeNames[4];
-extern int kFieldingModes[4];
-extern const char* kGameEventNames[199];
-extern int kGameEvents[199];
-extern const COORD2 kHighestPitchTarget;
-extern const char* kHomeAttributeNames[15];
-extern const char* kInvalidToChangeRunners;
-extern const char* kLeagueNames[4];
-extern const COORD2 kLowestPitchTarget;
-extern const COORD3 kMostOutsBallsStrikes;
-extern const char* kOKToChangeRunners;
-extern int kOffensiveStrategies[8];
-extern const int kPitchRegions[11];
-extern const int kPitchTypes[16];
-extern int kPitcherStuff[3];
-extern const char* kPitcherStuffNames[3];
-extern const char* kPlaySideNames[3];
-extern int kPlaySides[3];
-extern const char* kScriptEventNames[3];
-extern int kScriptEvents[3];
-extern const char* kScriptTypeNames[174];
-extern int kScriptTypes[174];
-extern const char* kSkillNames[4];
-extern const char* kTuningNames[89];
 
 extern int gUnk8061EDC0;
 
@@ -309,6 +223,35 @@ void ToggleDebugCamera()
     scene->GetLayerCamera(1)->mDebugCameraOn = on;
     CloseDebugMenu();
 }
+
+// The lines of the attribute boosts, for both teams, for the home team and for the away team.
+const char* kAttributeNames[NUM_ATTRS] = {
+    "UNUSED", "CONTACT", "POWER", "BUNTING", "SPEED", "THROWSTR", "THROWACC", "FIELDING", "RANGE",
+    "DURABILITY", "PLATEDISCIPLINE", "STEALAGGRESS", "BASERUNNING", "PITCHCONTROL", "PITCHERSTAMINA",
+};
+const char* kHomeAttributeNames[NUM_ATTRS] = {
+    "HOME_UNUSED", "HOME_CONTACT", "HOME_POWER", "HOME_BUNTING", "HOME_SPEED", "HOME_THROWSTR",
+    "HOME_THROWACC", "HOME_FIELDING", "HOME_RANGE", "HOME_DURABILITY", "HOME_PLATEDISCIPLINE",
+    "HOME_STEALAGGRESS", "HOME_BASERUNNING", "HOME_PITCHCONTROL", "HOME_PITCHERSTAMINA",
+};
+const char* kAwayAttributeNames[NUM_ATTRS] = {
+    "AWAY_UNUSED", "AWAY_CONTACT", "AWAY_POWER", "AWAY_BUNTING", "AWAY_SPEED", "AWAY_THROWSTR",
+    "AWAY_THROWACC", "AWAY_FIELDING", "AWAY_RANGE", "AWAY_DURABILITY", "AWAY_PLATEDISCIPLINE",
+    "AWAY_STEALAGGRESS", "AWAY_BASERUNNING", "AWAY_PITCHCONTROL", "AWAY_PITCHERSTAMINA",
+};
+// Whether the game loop writes the date and the time of the build on the screen. Nothing sets it.
+int gShowBuildDate = 0;
+// Whether all of the timing is shown.
+bool gDisplayFullPerfInfo = true;
+// The page of the situation.
+cScenarioPage* gScenarioPage = 0;
+// Which places of the debug camera are saved, and which is shown: 0 for none.
+int gDebugCameraLeftSaved = 0;
+int gDebugCameraCenterSaved = 0;
+int gDebugCameraRightSaved = 0;
+int gDebugCameraShown = 0;
+// The name of a replay, which nothing reads.
+char gUnk80620504[] = "ARHit1";
 
 // Remembers where the debug camera is, as the place to the left.
 void SaveDebugCameraLeft()
@@ -431,6 +374,14 @@ void UseGameCamera()
     scene->GetLayerCamera(1)->mDebugCameraOn = 0;
     CloseDebugMenu();
 }
+
+// Who has a team: nobody, or one of the controllers.
+const char* kControllerNames[5] = {"PLAYER_NONE", "PLAYER1", "PLAYER2", "PLAYER3", "PLAYER4"};
+static const int kControllers[5] = {-1, 0, 1, 2, 3};
+// Which side the user always plays.
+const char* kPlaySideNames[3] = {"NORMAL", "DEFENSE", "OFFENSE"};
+static const int kPlaySides[3] = {0, 1, 2};
+int gUnk8062052C = 0;
 
 // Lays out the page.
 cControllersPage::cControllersPage(cMenuPages* parent)
@@ -639,6 +590,9 @@ void cBatterInterfacesPage::Leave()
 {
 }
 
+// The animations that can be listed.
+const char* kAnimationListNames[4] = {"None", "Body", "Face", "Hands"};
+
 // Sets the game up for trying what a fielder does with the action stick: every ball is hit to the
 // same place, the fielders miss it, and the timer does not end the play.
 void SetActionStickOptions(bool on)
@@ -742,6 +696,17 @@ void cFielderDebugPage::Leave()
 {
 }
 
+// How greedily the two announcers' streams read ahead, and whether they do with less memory.
+float gPBPStreamGreedy = 0.33f;
+float gPAStreamGreedy = 0.33f;
+int gReduceStreamBufferSize = 0;
+// How full the ballpark is.
+const char* kCrowdLevelNames[4] = {
+    "Full Capacity Crowd", "3 Quarters Crowd", "Half Capacity Crowd", "Quarter Capacity Crowd",
+};
+int gUnk8062055C = 0;
+int gUnk80620560 = 0;
+
 // Lays out the page.
 cDebugAudioPage::cDebugAudioPage(cMenuPages* parent)
     : cMenuPages(parent),
@@ -788,7 +753,7 @@ cDebugAudioPage::cDebugAudioPage(cMenuPages* parent)
     AddItem(&mPBPStreamGreedy);
     AddItem(&mPAStreamGreedy);
     AddItem(&mReduceStreamBufferSize);
-    gEnableFieldZoneLines = false;
+    gEnableFieldZoneLines = lbl_80621580->GetInt("AudioEnableFieldZoneLines", 0);
 }
 
 // Takes a button and hands the values on to the game.
@@ -887,6 +852,9 @@ void cGoalTuningPage::Enter()
 void cGoalTuningPage::Leave()
 {
 }
+
+// The levels of the leagues that have a boost.
+const char* kLeagueNames[4] = {"MLB", "AAA", "AA", "A"};
 
 // Lays out the page.
 cLeagueTuningPage::cLeagueTuningPage(cMenuPages* parent)
@@ -1069,11 +1037,53 @@ void cAttributeTuningPage::WriteAttributes()
     scene->mUnk700->RefreshRunRates();
 }
 
+// How much of its break each pitch keeps, from 0 to 1.
+float gPitchSpinScales[NUM_PITCHES] = {
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+};
+// The levels of difficulty.
+const char* kSkillNames[cGameSettings::NUM_DIFFICULTIES] = {"Rookie", "Pro", "All-Star", "MVP"};
+// The names of the tuning numbers, in the order of eTuning.
+const char* kTuningNames[NUM_TUNINGS] = {
+    "TUNING_PITCHMETERSIZE", "TUNING_PITCHSPEED", "TUNING_CPU_PITCHER_BALL_RATE",
+    "TUNING_USER_PITCHER_FATIGUE", "TUNING_CPU_PITCHER_FATIGUE", "TUNING_USER_PITCH_CONTROL",
+    "TUNING_CPU_PITCH_CONTROL", "TUNING_BULLPEN_FATIGUE_RATE", "TUNING_BULLPEN_FATIGUE_GRACE_PERIOD",
+    "TUNING_CONTACT", "TUNING_CPU_CONTACT", "TUNING_POWER", "TUNING_CPU_POWER", "TUNING_BUNTING_ABILITY",
+    "TUNING_CPU_BUNTING_ABILITY", "TUNING_FOUL_BALL_FREQUENCY", "TUNING_CPU_FOUL_BALL_FREQUENCY",
+    "TUNING_CPU_SWING_FREQUENCY", "TUNING_OUTFIELDER_ASSISTED_SPEED", "TUNING_OUTFIELDER_MANUAL_SPEED",
+    "TUNING_CPU_OUTFIELDER_SPEED", "TUNING_INFIELDER_ASSISTED_SPEED", "TUNING_INFIELDER_MANUAL_SPEED",
+    "TUNING_CPU_INFIELDER_SPEED", "TUNING_USER_THROW_SPEED", "TUNING_CPU_THROW_SPEED",
+    "TUNING_USER_THROW_ACCURACY", "TUNING_CPU_THROW_ACCURACY", "TUNING_USER_CATCH_ERRORS",
+    "TUNING_CPU_CATCH_ERRORS", "TUNING_ACTION_CATCH_RADIUS", "TUNING_CPU_CATCH_EFFORT",
+    "TUNING_BASERUNNING_SPEED", "TUNING_CPU_BASERUNNING_SPEED", "TUNING_USER_RUNNER_AGRESSIVENESS",
+    "TUNING_CPU_RUNNER_AGRESSIVENESS", "TUNING_RUNNER_STEAL_SPEED", "TUNING_CPU_RUNNER_STEAL_SPEED",
+    "TUNING_RUNNER_STEAL_DELAY", "TUNING_CPU_RUNNER_STEAL_DELAY", "TUNING_CPU_STEAL_RATE",
+    "TUNING_RUNNER_INJURY_FREQUENCY", "TUNING_PITCHER_INJURY_FREQUENCY", "TUNING_BATTER_INJURY_FREQUENCY",
+    "TUNING_FIELDER_INJURY_FREQUENCY", "TUNING_PITCHING_MINIGAME_DIFFICULTY",
+    "TUNING_CPU_RUNNER_STEAL_DELAY_MIN", "TUNING_CPU_RUNNER_STEAL_DELAY_MAX",
+    "TUNING_RUNNER_STEAL_DELAY_MIN", "TUNING_RUNNER_STEAL_DELAY_MAX", "TUNING_RUNNER_STEAL_PITCHER_EQ",
+    "TUNING_ADVANCE_ALL_PRESSURE", "TUNING_THROW_ERROR_MINOR_THRESHOLD",
+    "TUNING_THROW_ERROR_MAJOR_THRESHOLD", "TUNING_THROW_ERROR_EXTREME_THRESHOLD",
+    "TUNING_THROW_ERROR_RANDOM_ADJUST", "TUNING_TAGGING_BODY_RADIUS", "TUNING_TAGGING_EXTREMITY_RADIUS",
+    "TUNING_TAGGING_BALL_RADIUS", "TUNING_PICKOFF_ERROR_MAGNITUDE", "TUNING_GROUND_BOUNCE_DAMPENING_RATE",
+    "TUNING_WALL_BOUNCE_DAMPENING_RATE", "TUNING_ROOKIE_CPU_PITCHER_EFF_MAX",
+    "TUNING_BASERUNNING_SPEED_TO_FIRST", "TUNING_CPU_HITNRUN_RATE", "TUNING_CPU_BUNTSINGLE_RATE",
+    "TUNING_RUNNER_FLYBALL_AGRESSIVENESS", "TUNING_RUNNER_ADVANCE_ALL_DISTANCE",
+    "TUNING_RUNNER_FLYBALL_DIVING_RANGE", "TUNING_RUNNER_FLYBALL_KNOWEARLYRATIO",
+    "TUNING_RUNNER_PICKOFF_OUT_TIME_BUFFER", "TUNING_RUNNER_PICKOFF_SAFE_TIME_BUFFER",
+    "TUNING_STRAFE_VS_SPRINT_SPEED", "TUNING_CPU_PITCHER_IMPERFECT_RANGE",
+    "TUNING_CPU_FIELDER_RUNDOWN_BOOST", "SPEECH_FREQ_AfterFoul", "SPEECH_FREQ_BeforeFirstPitch",
+    "SPEECH_FREQ_AfterBall", "SPEECH_FREQ_AfterStrike", "SPEECH_FREQ_AfterStrikeOut",
+    "SPEECH_FREQ_AfterPitcherIntro", "SPEECH_FREQ_StartOfPlay", "SPEECH_FREQ_StrikeOut",
+    "SPEECH_FREQ_Strike", "SPEECH_FREQ_AfterBunt", "SPEECH_FREQ_AfterOutInPlay", "SPEECH_FREQ_Ball",
+    "SPEECH_FREQ_PitchInitiated", "SPEECH_FREQ_Count",
+};
+
 // Lists the level and the settings.
 cGameplayTuningPage::cGameplayTuningPage(cMenuPages* parent)
     : cMenuPages(parent),
       mTitle("tuningdefaults.h"),
-      mSkill("Skill", kSkillNames, 4, 0)
+      mSkill("Skill", kSkillNames, cGameSettings::NUM_DIFFICULTIES, 0)
 {
     AddItem(&mTitle);
     AddItem(&mSkill);
@@ -1192,6 +1202,14 @@ void cHeapUsagePage::Leave()
 {
 }
 
+// What the page of odds and ends sets.
+bool gDontUpdateDugout = false;
+int gForceRunnerLeadoffLength = 0;
+int gForcePMGScore = 0;
+// The team whose manager is thrown out.
+const char* kEjectedManagerNames[4] = {"NONE", "HOME", "AWAY", "NUM"};
+int gEjectTeamManager = 0;
+
 // Lays out the page.
 cMiscPage::cMiscPage(cMenuPages* parent)
     : cMenuPages(parent),
@@ -1307,8 +1325,8 @@ void cDebugMenuDisplay::HandleButton(int button)
     cGameLoop* loop = gFirstGameLoop;
     switch (button) {
     case MENU_BACK:
-        if (lbl_80620410->GetParent())
-            lbl_80620410->GetParent()->Open();
+        if (gOpenMenuPage->GetParent())
+            gOpenMenuPage->GetParent()->Open();
         break;
     case MENU_OPEN:
         if (!mAlwaysShown) {
@@ -1326,7 +1344,7 @@ void cDebugMenuDisplay::HandleButton(int button)
         break;
     default:
         if (lbl_80620414)
-            lbl_80620410->HandleButton(button);
+            gOpenMenuPage->HandleButton(button);
         break;
     }
 }
@@ -1336,11 +1354,46 @@ void DumpGameLog()
 {
 }
 
-// Lays out the page.
+// The pitches and the regions that the page can ask for.
+static const int kPitchTypes[NUM_PITCHES] = {
+    PITCHTYPE_NONE, PITCH_CHANGEUP, PITCH_CURVE, PITCH_KNUCKLE, PITCH_SCREWBALL, PITCH_SINKER, PITCH_SLIDER,
+    PITCH_SPLITFINGER, PITCH_TWOSEAM, PITCH_CUTTER, PITCH_CIRCLECHANGE, PITCH_FORKBALL, PITCH_KNUCKLECURVE,
+    PITCH_PALMBALL, PITCH_SLURVE, PITCH_FASTBALL,
+};
+enum { NUM_PITCH_REGIONS = 11 };
+static const int kPitchRegions[NUM_PITCH_REGIONS] = {
+    PITCHREGION_DOWNTHEMIDDLE, PITCHREGION_RANDOMINZONE, PITCHREGION_NONE, PITCHREGION_HOT, PITCHREGION_WARM,
+    PITCHREGION_COLD, PITCHREGION_LEFT, PITCHREGION_MIDDLE, PITCHREGION_RIGHT, PITCHREGION_BALL,
+    PITCHREGION_UIIW_BALL,
+};
+// What the pitching page sets.
+bool gOverridePitchEffectiveness = false;
+float gPitchEffectiveness = 0.0f;
+bool gOverridePitchAccuracy = false;
+float gPitchAccuracy = 0.0f;
+bool gOverridePitchAttributes = false;
+float gPitchAttributes = 0.0f;
+// The pitch that is thrown in place of the pitcher's own.
+bool gSpecifyTargetAndSpeed = false;
+bool gDisplayCPULearning = false;
+int gAutoDumpPitchingStats = 0;
+int gPitchType = PITCHTYPE_NONE;
+float gPitchSpeed = 75.0f;
+COORD2 gPitchTarget = {0.0f, 0.0f};
+float gPitchTuningIncrement = 0.1f;
+// Where the pitcher aims.
+bool gForceWildPitches = false;
+int gHotColdZoneLock = PITCHREGION_NONE;
+bool gUseHittableRegionLock = false;
+
+bool gLockHittableRegionsToStrikeZone = false;
+int gHittableRegions[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+// Lays out the page. The options file can have each game's record written out.
 cPitchingPage::cPitchingPage(cMenuPages* parent)
     : cMenuPages(parent),
-      mPitchType("Pitch Type", gPitchNames, kPitchTypes, 16, kPitchTypes[0]),
-      mHotColdZoneLock("Hot/Cold Zone Lock", gPitchRegionNames, kPitchRegions, 11,
+      mPitchType("Pitch Type", gPitchNames, kPitchTypes, NUM_PITCHES, kPitchTypes[0]),
+      mHotColdZoneLock("Hot/Cold Zone Lock", gPitchRegionNames, kPitchRegions, NUM_PITCH_REGIONS,
                        kPitchRegions[0]),
       mForceWildPitches("Force Wild Pitches", false),
       mSeparator("- - - - - "),
@@ -1399,6 +1452,8 @@ cPitchingPage::cPitchingPage(cMenuPages* parent)
     mRegions[8] = &mRegionLowerRight;
     for (int i = 0; i < 9; i++)
         AddItem(mRegions[i]);
+    if (lbl_80621580->GetInt("auto_game_log", 0))
+        gDumpGameLogs = true;
 }
 
 // Takes a button and hands the values on to the game. Changing the speed or the target has them
@@ -1453,6 +1508,21 @@ void cPitchingPage::Enter()
 void cPitchingPage::Leave()
 {
 }
+
+// Who moves the fielders.
+const char* kFieldingModeNames[4] = {"MVP", "MANUAL", "ASSISTED", "AUTOMATIC"};
+static const int kFieldingModes[4] = {FIELDING_MODE_MVP, FIELDING_MODE_MANUAL, FIELDING_MODE_ASSISTED, FIELDING_MODE_AUTOMATIC};
+// How bad a throw is, and which way it goes wrong.
+const char* kErrorSeverityNames[4] = {"none", "minor", "major", "extreme"};
+static const int kErrorSeverities[4] = {0, 1, 2, 3};
+enum { NUM_ERROR_DIRECTIONS = 12 };
+const char* kErrorDirectionNames[NUM_ERROR_DIRECTIONS] = {
+    "1:30", "3:00", "4:00", "4:30", "5:00", "6:00", "7:00", "7:30", "8:00", "9:00", "10:30", "12:00",
+};
+static const int kErrorDirections[NUM_ERROR_DIRECTIONS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+// The player that is put somewhere else, and the step of the place's lines.
+int gTeleportPlayer = 0;
+float gTeleportStep = 1.0f;
 
 // Puts the chosen player at the chosen place on the ground.
 void PerformTeleport()
@@ -1575,7 +1645,7 @@ cFieldingPage::cFieldingPage(cMenuPages* parent)
       mThrowErrorSeverity("Throw Error Severity", kErrorSeverityNames, kErrorSeverities, 4,
                           gThrowErrorSeverity),
       mForceThrowErrorBias("Force Throw Error Bias", &gForceThrowErrorBias, false),
-      mThrowErrorBias("Throw Error Bias", kErrorDirectionNames, kErrorDirections, 12,
+      mThrowErrorBias("Throw Error Bias", kErrorDirectionNames, kErrorDirections, NUM_ERROR_DIRECTIONS,
                       gThrowErrorBias),
       mCPUDecisions("CPU Decisions", &mCPUDecisionsPage),
       mCPUDecisionsPage(this),
@@ -1627,6 +1697,12 @@ void cFieldingPage::HandleButton(int button)
     cMenuPages::HandleButton(button);
 }
 
+// What the speed of each pitch is multiplied by.
+float gOverallPitchSpeedMod = 1.0f;
+// How good the pitcher's stuff is.
+const char* kPitcherStuffNames[3] = {"Stuff - DB", "Normal", "No Stuff"};
+static const int kPitcherStuff[3] = {PITCHFORM_SHARP, PITCHFORM_NORMAL, PITCHFORM_OFF};
+
 // Lays out the page.
 cPitcherAttributePage::cPitcherAttributePage(cMenuPages* parent)
     : cMenuPages(parent),
@@ -1663,6 +1739,10 @@ void cPitcherAttributePage::HandleButton(int button)
 {
     cMenuPages::HandleButton(button);
 }
+
+// What the crowd does.
+const char* kCrowdAnimationNames[5] = {"Random", "Idle", "Clap", "Mild Cheer", "Extreme Cheer"};
+static const int kCrowdAnimations[5] = {0, 1, 2, 3, 4};
 
 // Whether the disc has a head with this number, and both its lists of shapes.
 static inline bool HeadExists(int head)
@@ -1742,6 +1822,12 @@ int cMenuHeadNumber::HandleButton(int button)
     SetValue(head);
     return handled;
 }
+
+// The uniform that is put on both teams, and how long the page waits before it does it again.
+int gTeamUniformForced = 0;
+int gTeamUniformChanged = 0;
+int gTeamUniformNum = 0;
+int gTeamUniformTicks = 0;
 
 // The menu's "Set Team Uniform": has the right fielder's uniform loaded a few frames from now.
 void SetTeamUniform()
@@ -1918,6 +2004,9 @@ void LoadLighting(int block)
     gAssetManager->SetActorLighting(0);
 }
 
+// The light that the players are drawn with.
+int gIrradianceBlock = 0;
+
 // Takes a button and hands the values on to the game.
 void cPlayerRenderPage::HandleButton(int button)
 {
@@ -1999,7 +2088,11 @@ void cPlayerRenderPage::HandleButton(int button)
     cMenuPages::HandleButton(button);
 }
 
-// Lays out the page.
+// The switch of the dynamic vsync, and its cutoff.
+bool gDynamicVsync = false;
+int gDynamicVsyncCutoff = 49;
+
+// Lays out the page. The options file can hide or show some things from the start.
 cRenderPage::cRenderPage(cMenuPages* parent)
     : cMenuPages(parent),
       mDrawDebugText("Draw Debug Text", true),
@@ -2050,8 +2143,29 @@ cRenderPage::cRenderPage(cMenuPages* parent)
       mDynamicVsync("Dynamic Vsync", &gDynamicVsync, false),
       mDynamicVsyncCutoff("Dynamic Vsync cutoff", &gDynamicVsyncCutoff, 49, 1, 0, 100)
 {
-    if (lbl_80621580)
+    if (lbl_80621580) {
+        if (lbl_80621580->GetInt("KillDebugText", 0))
+            gDrawDebugText = false;
+        if (lbl_80621580->GetInt("KillMeters", 0))
+            gPBMetersVisible = false;
+        if (lbl_80621580->GetInt("KillFPSCounter", 0))
+            gDrawFPSCounter = false;
+        if (lbl_80621580->GetInt("hide_debug_lines", 0))
+            gHideLines = true;
+        if (lbl_80621580->GetInt("hide_all_2d_objects", 0))
+            gHideFlatPictures = true;
+        if (lbl_80621580->GetInt("hide_variable_strike_zone", 0))
+            gDrawVariableStrikeZone = false;
+        if (lbl_80621580->GetInt("HidePlayer", 0))
+            gDrawPlayers = false;
+        if (lbl_80621580->GetInt("HideStadium", 0))
+            gDrawStadium = false;
+        if (lbl_80621580->GetInt("show_xbox_safe_zone", 0))
+            gDrawXboxSafeZone = true;
         gShowDefensiveStrategy = mDrawDefensiveAlignment.GetValue();
+        if (lbl_80621580->GetInt("show_def_strategy", 0))
+            gShowDefensiveStrategy = true;
+    }
     AddItem(&mShowGPUTimer);
     AddItem(&mDrawFlashes);
     AddItem(&mFlashIntensity);
@@ -2198,6 +2312,25 @@ void cAnimationDebugPage::Leave()
 {
 }
 
+// What the page says of the runners.
+const char* kOKToChangeRunners = "-- OK to change runners --";
+const char* kInvalidToChangeRunners = "-- INVALID to change runners --";
+// The most outs, balls and strikes that the page can set.
+static const COORD3 kMostOutsBallsStrikes = {2.0f, 3.0f, 2.0f};
+// What the offense can be made to do.
+static const int kOffensiveStrategies[8] = {
+    kStrategyUndecided, kStrategyNone, kStrategyStealSecond, kStrategyStealThird, kStrategyHitAndRun,
+    kStrategyBunt, kStrategyFlyBall, kStrategyHitToRight,
+};
+// How far the game is run fast.
+const char* kFastForwardNames[3] = {"end of game", "end of inning", "end of play"};
+static const int kFastForwardSteps[3] = {kFastForwardToEndOfGame, kFastForwardToEndOfInning, kFastForwardToEndOfPlay};
+int gFastForward = 0;
+int gFastForwardInning = -1;
+int gFastForwardMaxInning = -1;
+float gFastForwardTime = -1.0f;
+int gFastForwardGranularity = 0;
+
 // Plays the computer's teams against each other as fast as the game can.
 void FastForward()
 {
@@ -2249,6 +2382,11 @@ void DumpPlayerIDs()
         }
     }
 }
+
+// What the offense is made to do, -1 for its own choice.
+int gForcedOffensiveStrategy = -1;
+// Whether a play that is started again comes out different.
+bool gDifferentRandomWhenReloading = false;
 
 // Lays out the page.
 cScenarioPage::cScenarioPage(cMenuPages* parent)
@@ -2433,6 +2571,283 @@ static ScriptDispatchArguments GetScriptEvents()
     return ScriptDispatchArguments(gScriptEvents[0], gScriptEvents[1], gScriptEvents[2]);
 }
 
+// The script that the page starts.
+int gScriptToPlay = SCRIPT_PAN;
+// The scripts, in the order of ScriptId. The page sorts them by name when the options file asks for it.
+const char* kScriptTypeNames[SCRIPT_COUNT] = {
+    "Pan", "Away Pen 1 Pitcher", "Away Pen 2 Pitchers", "Home Pen 1 Pitcher", "Home Pen 2 Pitchers",
+    "HR Fireworks", "EOG Fireworks", "EOG WS Fireworks", "EOG Dugout Upset Int 1",
+    "EOG Dugout Happy Int 1", "EOG Dugout Upset Int 2", "EOG Dugout Happy Int 2", "EOG Dugout Upset Int 3",
+    "EOG Dugout Happy Int 3", "Dugout Manager", "On Deck Batter", "Manager Argument Walk To Ump First",
+    "Manager Argument Walk To Ump Third", "Manager Argument Int1 Home", "Manager Argument Int1 First",
+    "Manager Argument Int1 Second", "Manager Argument Int1 Third", "Manager Argument Int1 Eject Home",
+    "Manager Argument Int1 Eject First", "Manager Argument Int1 Eject Second",
+    "Manager Argument Int1 Eject Third", "Manager Argument Int2 Home", "Manager Argument Int2 First",
+    "Manager Argument Int2 Second", "Manager Argument Int2 Third", "Manager Argument Int2 Eject Home",
+    "Manager Argument Int2 Eject First", "Manager Argument Int2 Eject Second",
+    "Manager Argument Int2 Eject Third", "Manager Argument Int3 Home", "Manager Argument Int3 First",
+    "Manager Argument Int3 Second", "Manager Argument Int3 Third", "Manager Argument Int3 Eject Home",
+    "Manager Argument Int3 Eject First", "Manager Argument Int3 Eject Second",
+    "Manager Argument Int3 Eject Third", "EOG 1st Base Fielder Happy Int 1",
+    "EOG 1st Base Fielder Upset Int 1", "EOG 3rd Base Fielder Happy Int 1",
+    "EOG 3rd Base Fielder Upset Int 1", "EOG 1st Base Fielder Happy Int 2",
+    "EOG 1st Base Fielder Upset Int 2", "EOG 3rd Base Fielder Happy Int 2",
+    "EOG 3rd Base Fielder Upset Int 2", "EOG 1st Base Fielder Happy Int 3",
+    "EOG 1st Base Fielder Upset Int 3", "EOG 3rd Base Fielder Happy Int 3",
+    "EOG 3rd Base Fielder Upset Int 3", "EOG Pitcher Happy Int 1", "EOG Pitcher Happy Int 2",
+    "EOG Pitcher Happy Int 3", "EOG Pitcher Upset Int 1", "EOG Pitcher Upset Int 2",
+    "EOG Pitcher Upset Int 3", "EOG WS P Happy", "EOG WS P Upset", "EOG WS Field Happy",
+    "EOG WS Field Upset", "EOG WS Batting Team Happy", "EOG WS Batting Team Happy First",
+    "EOG WS Batting Team Happy Third", "Create a Venue Level 1 Fireworks",
+    "Create a Venue Level 2 Fireworks", "Create a Venue Level 3 Fireworks",
+    "Create a Venue Level 4 Fireworks", "Create a Venue Level 5 Fireworks", "Take To Field",
+    "Bot 1st Take To Field", "B Intro", "B Intro Practice", "HR - Sosa Cross", "HR - Guerrero Cross",
+    "HR - Ramirez Cross", "HR - Ortiz Cross", "HR - Pujols Cross", "HR - RedSox Cross",
+    "HR - Generic Cross", "HR - Walkoff Level 1", "HR - Walkoff Level 2", "Check Swing First Checked",
+    "Check Swing First Swung", "Check Swing First Strikeout", "Check Swing Third Checked",
+    "Check Swing Third Swung", "Check Swing Third Strikeout", "Mound Vis No React", "Mound Vis Pos React",
+    "Mound Vis Neg React", "Inning Pan", "Inning Close", "Pitcher Eject", "Ump Warn", "Charge Mound",
+    "Pinch Runner 1st", "Pinch Runner 2nd", "Pinch Runner 3rd", "Pitch Sub - Pitcher To Mound",
+    "Pitch Sub - Mgr First Left", "Pitch Sub - Mgr First Right", "Pitch Sub - Mgr Third Left",
+    "Pitch Sub - Mgr Third Right", "Jumbotron Camera Loop", "Minimode Batter Happy",
+    "Minimode Batter Upset", "Minimode Pitcher Intro", "AR - Hit By Pitch", "AR - Full Play Hit Left",
+    "AR - Full Play Hit Right", "AR - Partial Play Hit Left", "AR - Partial Play Hit Right",
+    "AR - Catch and Throw - Left", "AR - Catch and Throw - Right", "AR - Hit Iso",
+    "AR - Ground Cam - Left", "AR - Ground Cam - Right", "AR - Home Plate Collision", "AR - Wild Pitch",
+    "AR - Double play", "AR - End of AB, No Swing, Corner", "AR - End of AB, No Swing, High/Low Left",
+    "AR - End of AB, No Swing, High/Low right", "AR - Hit To Infielder - Left",
+    "AR - Hit To Infielder - Centre", "AR - Hit To Infielder - Right",
+    "AR - Hit To Infielder With Throw - Left", "AR - Hit To Infielder With Throw - Centre",
+    "AR - Hit To Infielder With Throw - Right", "AR - 1B Fields Ball", "AR - 2B Fields Ball",
+    "AR - 3B Fields Ball", "AR - LF Fields Ball", "AR - CF Fields Ball", "AR - RF Fields Ball",
+    "AR - Pitcher Fields Ball", "AR - SS Fields Ball", "AR - 1B Catches Ball", "AR - 2B Catches Ball",
+    "AR - 3B Catches Ball", "AR - LF Catches Ball", "AR - CF Catches Ball", "AR - RF Catches Ball",
+    "AR - Pitcher Catches Ball", "AR - SS Catches Ball", "AR - Catcher Catches Ball",
+    "AR - Homerun/GRD - (Ball - left)", "AR - Homerun/GRD - (Ball - right)", "AR - Homerun (Batter)",
+    "AR - Pitcher Gets Batter Out", "AR - Runner Advances 1st To 2nd", "AR - Runner Advances 1st To 3rd",
+    "AR - Runner Advances 2nd To 3rd", "AR - Runner Advances 2nd To Home",
+    "AR - Runner Advances 3rd To Home", "AR - Runner Advances Home To 1st", "AR - Runner Arrives At 1st",
+    "AR - Runner Arrives At 2nd", "AR - Runner Arrives At 3rd", "AR - Runner Arrives At Home",
+    "AR - Strikeout", "AR - Strikeout (Batter - left)", "AR - Strikeout (Batter - right)",
+    "AR - Strikeout (Pitcher)", "AR - Brief spotlight on outfielder", "AR - Freeze At Debug Event",
+    "AR - Steal Home", "AR - Steal Third", "AR - Steal Second", "Debug Head Viewer",
+};
+int kScriptTypes[SCRIPT_COUNT] = {
+    SCRIPT_PAN, SCRIPT_BULLPEN_AWAY_1_PITCHER, SCRIPT_BULLPEN_AWAY_2_PITCHER,
+    SCRIPT_BULLPEN_HOME_1_PITCHER, SCRIPT_BULLPEN_HOME_2_PITCHER, SCRIPT_HOMERUN_FIREWORKS,
+    SCRIPT_EOG_FIREWORKS, SCRIPT_EOG_WS_FIREWORKS, SCRIPT_EOG_DUGOUT_UPSET_INT1,
+    SCRIPT_EOG_DUGOUT_HAPPY_INT1, SCRIPT_EOG_DUGOUT_UPSET_INT2, SCRIPT_EOG_DUGOUT_HAPPY_INT2,
+    SCRIPT_EOG_DUGOUT_UPSET_INT3, SCRIPT_EOG_DUGOUT_HAPPY_INT3, SCRIPT_DUGOUT_MANAGER,
+    SCRIPT_ON_DECK_BATTER, SCRIPT_MGR_ARGUMENT_WALKUP_FIRST, SCRIPT_MGR_ARGUMENT_WALKUP_THIRD,
+    SCRIPT_MGR_ARGUMENT_INT1, SCRIPT_MGR_ARGUMENT_INT1_FIRST, SCRIPT_MGR_ARGUMENT_INT1_SECOND,
+    SCRIPT_MGR_ARGUMENT_INT1_THIRD, SCRIPT_MGR_ARGUMENT_INT1E, SCRIPT_MGR_ARGUMENT_INT1E_FIRST,
+    SCRIPT_MGR_ARGUMENT_INT1E_SECOND, SCRIPT_MGR_ARGUMENT_INT1E_THIRD, SCRIPT_MGR_ARGUMENT_INT2,
+    SCRIPT_MGR_ARGUMENT_INT2_FIRST, SCRIPT_MGR_ARGUMENT_INT2_SECOND, SCRIPT_MGR_ARGUMENT_INT2_THIRD,
+    SCRIPT_MGR_ARGUMENT_INT2E, SCRIPT_MGR_ARGUMENT_INT2E_FIRST, SCRIPT_MGR_ARGUMENT_INT2E_SECOND,
+    SCRIPT_MGR_ARGUMENT_INT2E_THIRD, SCRIPT_MGR_ARGUMENT_INT3, SCRIPT_MGR_ARGUMENT_INT3_FIRST,
+    SCRIPT_MGR_ARGUMENT_INT3_SECOND, SCRIPT_MGR_ARGUMENT_INT3_THIRD, SCRIPT_MGR_ARGUMENT_INT3E,
+    SCRIPT_MGR_ARGUMENT_INT3E_FIRST, SCRIPT_MGR_ARGUMENT_INT3E_SECOND, SCRIPT_MGR_ARGUMENT_INT3E_THIRD,
+    SCRIPT_EOG_FIRSTBASE_HAPPY_INT1, SCRIPT_EOG_FIRSTBASE_UPSET_INT1, SCRIPT_EOG_THIRDBASE_HAPPY_INT1,
+    SCRIPT_EOG_THIRDBASE_UPSET_INT1, SCRIPT_EOG_FIRSTBASE_HAPPY_INT2, SCRIPT_EOG_FIRSTBASE_UPSET_INT2,
+    SCRIPT_EOG_THIRDBASE_HAPPY_INT2, SCRIPT_EOG_THIRDBASE_UPSET_INT2, SCRIPT_EOG_FIRSTBASE_HAPPY_INT3,
+    SCRIPT_EOG_FIRSTBASE_UPSET_INT3, SCRIPT_EOG_THIRDBASE_HAPPY_INT3, SCRIPT_EOG_THIRDBASE_UPSET_INT3,
+    SCRIPT_EOG_PITCHER_HAPPY01, SCRIPT_EOG_PITCHER_HAPPY02, SCRIPT_EOG_PITCHER_HAPPY03,
+    SCRIPT_EOG_PITCHER_UPSET01, SCRIPT_EOG_PITCHER_UPSET02, SCRIPT_EOG_PITCHER_UPSET03,
+    SCRIPT_EOG_WS_PITCHER_HAPPY, SCRIPT_EOG_WS_PITCHER_UPSET, SCRIPT_EOG_WS_FIELD_HAPPY,
+    SCRIPT_EOG_WS_FIELD_UPSET, SCRIPT_EOG_WS_BAT_HAPPY, SCRIPT_EOG_WS_BAT_HAPPY_FIRST,
+    SCRIPT_EOG_WS_BAT_HAPPY_THIRD, SCRIPT_HOMERUN_VENU_LEVEL1, SCRIPT_HOMERUN_VENU_LEVEL2,
+    SCRIPT_HOMERUN_VENU_LEVEL3, SCRIPT_HOMERUN_VENU_LEVEL4, SCRIPT_HOMERUN_VENU_LEVEL5,
+    SCRIPT_START_GAME_PLAYERS, SCRIPT_STARTINNING_BOT1ST_PLAYERS, SCRIPT_BATTERINTRO,
+    SCRIPT_BATTERINTRO_PRACTICE, SCRIPT_HOMERUN_SOSA_PLATE_CROSS, SCRIPT_HOMERUN_GUERRERO_PLATE_CROSS,
+    SCRIPT_HOMERUN_RAMIREZ_PLATE_CROSS, SCRIPT_HOMERUN_ORTIZ_PLATE_CROSS,
+    SCRIPT_HOMERUN_PUJOLS_PLATE_CROSS, SCRIPT_HOMERUN_REDSOX_PLATE_CROSS,
+    SCRIPT_HOMERUN_GENERIC_PLATE_CROSS, SCRIPT_HOMERUN_WALKOFF_LEVEL1, SCRIPT_HOMERUN_WALKOFF_LEVEL2,
+    SCRIPT_CHECK_SWING_FIRST_CHECKED, SCRIPT_CHECK_SWING_FIRST_SWUNG, SCRIPT_CHECK_SWING_FIRST_STRIKEOUT,
+    SCRIPT_CHECK_SWING_THIRD_CHECKED, SCRIPT_CHECK_SWING_THIRD_SWUNG, SCRIPT_CHECK_SWING_THIRD_STRIKEOUT,
+    SCRIPT_MOUNDVISIT_NO_REACTION, SCRIPT_MOUNDVISIT_POS_REACTION, SCRIPT_MOUNDVISIT_NEG_REACTION,
+    SCRIPT_ENDINNING_PAN, SCRIPT_ENDINNING_OF_CLOSE, SCRIPT_HBP_PITCHER_EJECT, SCRIPT_HBP_UMP_WARNS_TEAMS,
+    SCRIPT_HBP_CHARGE_MOUND, SCRIPT_PINCH_RUNNER_FIRST, SCRIPT_PINCH_RUNNER_SECOND,
+    SCRIPT_PINCH_RUNNER_THIRD, SCRIPT_PITCHERSUB_PITCHER_TO_MOUND, SCRIPT_PITCHERSUB_MGR_FIRST_LEFT,
+    SCRIPT_PITCHERSUB_MGR_FIRST_RIGHT, SCRIPT_PITCHERSUB_MGR_THIRD_LEFT, SCRIPT_PITCHERSUB_MGR_THIRD_RIGHT,
+    SCRIPT_JUMBOTRON_CAMERA_LOOP, SCRIPT_MINIMODE_HAPPY_BATTER, SCRIPT_MINIMODE_UPSET_BATTER,
+    SCRIPT_MINIMODE_PITCHER_INTRO, SCRIPT_AR_HIT_BY_PITCH, SCRIPT_AR_FULL_PLAY_HIT_LEFT,
+    SCRIPT_AR_FULL_PLAY_HIT_RIGHT, SCRIPT_AR_PARTIAL_PLAY_HIT_LEFT, SCRIPT_AR_PARTIAL_PLAY_HIT_RIGHT,
+    SCRIPT_AR_CATCH_AND_THROW_LEFT, SCRIPT_AR_CATCH_AND_THROW_RIGHT, SCRIPT_AR_HIT_ISO,
+    SCRIPT_AR_GROUND_BATTER_LEFT_CAM, SCRIPT_AR_GROUND_BATTER_RIGHT_CAM, SCRIPT_AR_HOME_PLATE_COLLISION,
+    SCRIPT_AR_WILD_PITCH, SCRIPT_AR_DOUBLE_PLAY, SCRIPT_AR_END_AB_CORNER,
+    SCRIPT_AR_END_AB_HIGH_OR_LOW_LEFT, SCRIPT_AR_END_AB_HIGH_OR_LOW_RIGHT, SCRIPT_AR_HIT_TO_INFIELD_LEFT,
+    SCRIPT_AR_HIT_TO_INFIELD_CENTRE, SCRIPT_AR_HIT_TO_INFIELD_RIGHT, SCRIPT_AR_FIELD_THROW_IN_LEFT,
+    SCRIPT_AR_FIELD_THROW_IN_CENTRE, SCRIPT_AR_FIELD_THROW_IN_RIGHT, SCRIPT_AR_1B_FIELDS_BALL,
+    SCRIPT_AR_2B_FIELDS_BALL, SCRIPT_AR_3B_FIELDS_BALL, SCRIPT_AR_LF_FIELDS_BALL, SCRIPT_AR_CF_FIELDS_BALL,
+    SCRIPT_AR_RF_FIELDS_BALL, SCRIPT_AR_PITCHER_FIELDS_BALL, SCRIPT_AR_SS_FIELDS_BALL,
+    SCRIPT_AR_1B_CATCHES_BALL, SCRIPT_AR_2B_CATCHES_BALL, SCRIPT_AR_3B_CATCHES_BALL,
+    SCRIPT_AR_LF_CATCHES_BALL, SCRIPT_AR_CF_CATCHES_BALL, SCRIPT_AR_RF_CATCHES_BALL,
+    SCRIPT_AR_PITCHER_CATCHES_BALL, SCRIPT_AR_SS_CATCHES_BALL, SCRIPT_AR_CATCHER_CATCHES_BALL,
+    SCRIPT_AR_BALL_HIT_OVER_WALL_LEFT, SCRIPT_AR_BALL_HIT_OVER_WALL_RIGHT, SCRIPT_AR_HOMERUN_BATTER,
+    SCRIPT_AR_P_GETS_BATTER_OUT, SCRIPT_AR_ADVANCE_1ST_TO_2ND, SCRIPT_AR_ADVANCE_1ST_TO_3RD,
+    SCRIPT_AR_ADVANCE_2ND_TO_3RD, SCRIPT_AR_ADVANCE_2ND_TO_HOME, SCRIPT_AR_ADVANCE_3RD_TO_HOME,
+    SCRIPT_AR_ADVANCE_HOME_TO_1ST, SCRIPT_AR_ARRIVE_AT_1ST, SCRIPT_AR_ARRIVE_AT_2ND,
+    SCRIPT_AR_ARRIVE_AT_3RD, SCRIPT_AR_ARRIVE_AT_HOME, SCRIPT_AR_STRIKEOUT,
+    SCRIPT_AR_STRIKEOUT_BATTER_LEFT, SCRIPT_AR_STRIKEOUT_BATTER_RIGHT, SCRIPT_AR_STRIKEOUT_PITCHER,
+    SCRIPT_AR_OUTFIELDER_BRIEF_SPOT, SCRIPT_AR_DEBUG_FREEZE_AT_EVENT, SCRIPT_AR_STEAL_HOME,
+    SCRIPT_AR_STEAL_THIRD, SCRIPT_AR_STEAL_SECOND, SCRIPT_DEBUG_HEAD_VIEWER,
+};
+// The event that the page looks for in the recording. The page sorts the events by name.
+int gEventToSearchFor = 0;
+enum { NUM_GAME_EVENTS = VIRTUALEVENT_MAX + 1 };
+int kGameEvents[NUM_GAME_EVENTS] = {
+    ANIMEVENT_END, ANIMEVENT_SWING_BREAKS_STRIKEPLANE, ANIMEVENT_SWING_START_CONTACT_PHASE,
+    ANIMEVENT_SWING_SWEETSPOT, ANIMEVENT_SWING_COMPLETE, ANIMEVENT_SWING_END_CHECK_SWING,
+    ANIMEVENT_SWING_START_MISTIMEDNONCONTACT_PHASE, ANIMEVENT_READY_TO_SWING, ANIMEVENT_RESET_BATTER_POS,
+    ANIMEVENT_RELEASEBALL, ANIMEVENT_CATCHBALL, ANIMEVENT_BLEND, ANIMEVENT_SLIDE, ANIMEVENT_LEFT,
+    ANIMEVENT_RIGHT, ANIMEVENT_HITBYPITCH, ANIMEVENT_STARTSWING, ANIMEVENT_ENDSLIDE, ANIMEVENT_FACIALANIM,
+    ANIMEVENT_HATANIM, ANIMEVENT_LAUNCHHAT, ANIMEVENT_HANDANIM, ANIMEVENT_HANDANIM_IDLE,
+    ANIMEVENT_HANDANIM_CLOSED, ANIMEVENT_HANDANIM_HOLDBALL, ANIMEVENT_DIRTEVENT, ANIMEVENT_ACCESSORIZE,
+    ANIMEVENT_TOUCHBASE, ANIMEVENT_TAGRUNNER, ANIMEVENT_SPECTACULARANIMATION, ANIMEVENT_BEGINWARP,
+    ANIMEVENT_ENDWARP, ANIMEVENT_HEADTRACKING, ANIMEVENT_SWITCHBALLHAND, ANIMEVENT_AUDIOTRIGGER,
+    ANIMEVENT_LAUNCHTWOMANMOVE, ANIMEVENT_DROPBALL, ANIMEVENT_NOPLAYERCOLLISIONS, ANIMEVENT_LOOSEBALL,
+    ANIMEVENT_FIRSTTOUCHBASE, ANIMEVENT_CHANGEACTIONSTATE, ANIMEVENT_SIGNATUREHOMERUNTOFIRSTCELEBRATION,
+    BASEBALLEVENT_START_OF_GAME, BASEBALLEVENT_ENTER_GAME, BASEBALLEVENT_START_OF_INNING,
+    BASEBALLEVENT_START_OF_HALF_INNING, BASEBALLEVENT_PRE_SETUP_INNING, BASEBALLEVENT_SETUP_PLAY,
+    BASEBALLEVENT_UNCONVENTIONAL_START_OF_PLAY, BASEBALLEVENT_START_OF_PLAY, BASEBALLEVENT_END_OF_PLAY,
+    BASEBALLEVENT_CLEANUP_PLAY, BASEBALLEVENT_END_OF_HALF_INNING, BASEBALLEVENT_END_OF_INNING,
+    BASEBALLEVENT_END_OF_GAME, BASEBALLEVENT_POSSIBLE_PLAY_END, BASEBALLEVENT_POSSIBLE_PLAY_RESTART,
+    UMPIREEVENT_RUNNEROUT, UMPIREEVENT_WALK, UMPIREEVENT_SIGNAL,
+    UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS, BALLEVENT_PITCH_RELEASED, BALLEVENT_PITCH_RADAR,
+    BALLEVENT_COLLIDE, BALLEVENT_STRIKEOUT, BALLEVENT_STRIKE, BALLEVENT_HIT, BALLEVENT_LOOSE,
+    BALLEVENT_CHECKSWINGCONTACT, BALLEVENT_FOUL, BALLEVENT_FOUL_TEXTONLY, BALLEVENT_FAIR, BALLEVENT_BALL,
+    BALLEVENT_OVER_WALL, BALLEVENT_INFIELDFLY, BALLEVENT_PITCH_WILD, BALLEVENT_PITCH_PASSEDBALL,
+    BALLEVENT_PITCH_PITCHOUT, BALLEVENT_PITCH_INDIRT, BALLEVENT_PITCH_INDIRT_WILD,
+    BALLEVENT_FOUL_POLE_COLLISION, BATEVENT_COLLISIONWITHGROUND, BATEVENT_BROKEN_BAT, STATEVENT_PITCH_WILD,
+    STATEVENT_PITCH_PASSEDBALL, STATEVENT_PITCH_DROPPED3RDSTRIKE, PLAYEREVENT_CHECKSWING,
+    PLAYEREVENT_THROW, PLAYEREVENT_CAUGHT, PLAYEREVENT_PITCH_SELECTED, PLAYEREVENT_PITCH_INITIATED,
+    PLAYEREVENT_NEW_BATTER, PLAYEREVENT_NEW_PITCHER, PLAYEREVENT_RUNNER_EXTRA_BASE,
+    PLAYEREVENT_ATTEMPTS_STOLENBASE, PLAYEREVENT_STOLENBASE, PLAYEREVENT_CAUGHTSTEALING,
+    PLAYEREVENT_RUNNER_SCORES, PLAYEREVENT_RUNNER_REACHED_BASE, PLAYEREVENT_RUNNER_TAGGED_UP,
+    PLAYEREVENT_BATTER_MISEXECUTE_SWING, PLAYEREVENT_BATTER_SWING_MISS, PLAYEREVENT_BATTER_BUNT_ABORT,
+    PLAYEREVENT_BATTER_READY, PLAYEREVENT_STEAL_THROW, PLAYEREVENT_STEAL_PLAY_STARTED,
+    PLAYEREVENT_PICK_OFF_THROW, PLAYEREVENT_PICKEDOFFRUNNER, PLAYEREVENT_DOUBLE_PLAY_POSSIBLE,
+    PLAYEREVENT_SKIP_SCRIPT, PLAYEREVENT_CHASE_RUNNER, PLAYEREVENT_WILD_THROW,
+    PLAYEREVENT_FIELDINGGAME_THROW, PLAYEREVENT_RELAY_THROW, PLAYEREVENT_CANCEL_THROW,
+    PLAYEREVENT_DROPPED_BALL, PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE, PLAYEREVENT_COLLISION,
+    PLAYEREVENT_INJURY, PLAYEREVENT_EXTREME_INJURY, PLAYEREVENT_INJURY_AUDIO, PLAYEREVENT_EJECTION,
+    PLAYEREVENT_EJECTION_AUDIO, PLAYEREVENT_BATTER_CHARGES_MOUND, PLAYEREVENT_SAFE_BASE_DETERMINED,
+    PLAYEREVENT_HITRESULT, PLAYEREVENT_SACRIFICEHIT, PLAYEREVENT_RUNNERADVANCE, PLAYEREVENT_RUNNERRETREAT,
+    PLAYEREVENT_RUNNERSTOP, PLAYEREVENT_STATISTIC_FIELDING_CHANCE, PLAYEREVENT_STATISTIC_PUT_OUT,
+    PLAYEREVENT_STATISTIC_ERROR, PLAYEREVENT_STATISTIC_ASSIST, PLAYEREVENT_STATISTIC_GAMES,
+    PLAYEREVENT_HIT_BY_PITCH, PLAYEREVENT_HIT_BY_BALL, PLAYEREVENT_DODGE_PITCH, PLAYEREVENT_RUNNER_LEADOFF,
+    PLAYEREVENT_BALK, PLAYEREVENT_HOMEPLATECOLLISION, PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY,
+    PLAYEREVENT_BATTERSWINGSATPITCH, PLAYEREVENT_ACTIONSTICKCATCH, PLAYEREVENT_BATTING_MILESTONE,
+    PLAYEREVENT_PITCHING_MILESTONE, TEAMEVENT_NEW_DEFENSIVE_STRATEGY, TEAMEVENT_PLAYER_SUBSTITUTION,
+    TEAMEVENT_PLAYER_DOUBLESWITCH, TEAMEVENT_FIELDER_SWITCH, TEAMEVENT_ROSTER_INVALID,
+    TEAMEVENT_BULLPENPLAYERCHANGE, TEAMEVENT_MOUND_VISIT, TEAMEVENT_MANAGER_APPROACHES_UMP,
+    TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH, TEAMEVENT_MANAGER_ARGUES_CALL_WITH_UMP,
+    CONTROLLEREVENT_INSERTEDREMOVED, FE_EVENT_CREATEAPLAYER, FE_EVENT_RETURN_FROM_PAUSE_MENU,
+    FE_EVENT_RETURNING_TO_INGAME, FE_EVENT_WINDOWFOCUSLOST, FE_EVENT_GAME_PAUSED,
+    FE_EVENT_ONLINE_DELAYGAME, AUDIOEVENT_NEW_FE_SONG_STARTING, SCRIPTEVENT_SCRIPTSTART,
+    SCRIPTEVENT_SCRIPTOVERLAY, SCRIPTEVENT_SCRIPTERCLEANUP, SCRIPTEVENT_FIRST_EVENT_PARAMETER,
+    SCRIPTEVENT_SECOND_EVENT_PARAMETER, SCRIPTEVENT_THIRD_EVENT_PARAMETER,
+    BATTINGMINIMODEEVENT_PITCH_TIP_OFF, BATTINGMINIMODEEVENT_TARGET_COLLISION,
+    BALLEVENT_PITCH_CROSSES_PLATE, PLAYEREVENT_SUCCESSFUL_CATCH, PLAYEREVENT_MISSED_CATCH,
+    PLAYEREVENT_SACRIFICEFLY, PLAYEREVENT_SACRIFICEBUNT, BALLEVENT_HOMERUN, BALLEVENT_GROUND_RULE_DOUBLE,
+    PLAYEREVENT_STEAL_PLAY_COMPLETE, PLAYEREVENT_CLOSEST_MISSED_CATCH, PLAYEREVENT_HIT_BALL_FIELDED,
+    PLAYEREVENT_PLAY_AT_BASE, PLAYEREVENT_EXCITING_PLAY_AT_BASE, PLAYEREVENT_CLOSEST_PLAY_AT_BASE,
+    PLAYEREVENT_THROW_ERROR_CATCH, PLAYEREVENT_CATCH_ATTEMPT, PLAYEREVENT_SPECTACULAR_CATCH,
+    PLAYEREVENT_BATTER_STARTS_RUNNING, PLAYEREVENT_RUNNER_ON_1ST_STARTS_RUNNING,
+    PLAYEREVENT_RUNNER_ON_2ND_STARTS_RUNNING, PLAYEREVENT_RUNNER_ON_3RD_STARTS_RUNNING,
+    PLAYEREVENT_RUNNER_ARRIVES_AT_1ST, PLAYEREVENT_RUNNER_ARRIVES_AT_2ND,
+    PLAYEREVENT_RUNNER_ARRIVES_AT_3RD, PLAYEREVENT_RUNNER_ARRIVES_AT_HOME, PLAYEREVENT_PITCHER_CATCHES,
+    DEBUGEVENT_SELECTED_EVENT, VIRTUALEVENT_MAX,
+};
+const char* kGameEventNames[NUM_GAME_EVENTS] = {
+    "ANIMEVENT_END", "ANIMEVENT_SWING_BREAKS_STRIKEPLANE", "ANIMEVENT_SWING_START_CONTACT_PHASE",
+    "ANIMEVENT_SWING_SWEETSPOT", "ANIMEVENT_SWING_COMPLETE", "ANIMEVENT_SWING_END_CHECK_SWING",
+    "ANIMEVENT_SWING_START_MISTIMEDNONCONTACT_PHASE", "ANIMEVENT_READY_TO_SWING",
+    "ANIMEVENT_RESET_BATTER_POS", "ANIMEVENT_RELEASEBALL", "ANIMEVENT_CATCHBALL", "ANIMEVENT_BLEND",
+    "ANIMEVENT_SLIDE", "ANIMEVENT_LEFT", "ANIMEVENT_RIGHT", "ANIMEVENT_HITBYPITCH", "ANIMEVENT_STARTSWING",
+    "ANIMEVENT_ENDSLIDE", "ANIMEVENT_FACIALANIM", "ANIMEVENT_HATANIM", "ANIMEVENT_LAUNCHHAT",
+    "ANIMEVENT_HANDANIM", "ANIMEVENT_HANDANIM_IDLE", "ANIMEVENT_HANDANIM_CLOSED",
+    "ANIMEVENT_HANDANIM_HOLDBALL", "ANIMEVENT_DIRTEVENT", "ANIMEVENT_ACCESSORIZE", "ANIMEVENT_TOUCHBASE",
+    "ANIMEVENT_TAGRUNNER", "ANIMEVENT_SPECTACULARANIMATION", "ANIMEVENT_BEGINWARP", "ANIMEVENT_ENDWARP",
+    "ANIMEVENT_HEADTRACKING", "ANIMEVENT_SWITCHBALLHAND", "ANIMEVENT_AUDIOTRIGGER",
+    "ANIMEVENT_LAUNCHTWOMANMOVE", "ANIMEVENT_DROPBALL", "ANIMEVENT_NOPLAYERCOLLISIONS",
+    "ANIMEVENT_LOOSEBALL", "ANIMEVENT_FIRSTTOUCHBASE", "ANIMEVENT_CHANGEACTIONSTATE",
+    "ANIMEVENT_SIGNATUREHOMERUNTOFIRSTCELEBRATION", "BASEBALLEVENT_START_OF_GAME",
+    "BASEBALLEVENT_ENTER_GAME", "BASEBALLEVENT_START_OF_INNING", "BASEBALLEVENT_START_OF_HALF_INNING",
+    "BASEBALLEVENT_PRE_SETUP_INNING", "BASEBALLEVENT_SETUP_PLAY",
+    "BASEBALLEVENT_UNCONVENTIONAL_START_OF_PLAY", "BASEBALLEVENT_START_OF_PLAY",
+    "BASEBALLEVENT_END_OF_PLAY", "BASEBALLEVENT_CLEANUP_PLAY", "BASEBALLEVENT_END_OF_HALF_INNING",
+    "BASEBALLEVENT_END_OF_INNING", "BASEBALLEVENT_END_OF_GAME", "BASEBALLEVENT_POSSIBLE_PLAY_END",
+    "BASEBALLEVENT_POSSIBLE_PLAY_RESTART", "UMPIREEVENT_RUNNEROUT", "UMPIREEVENT_WALK",
+    "UMPIREEVENT_SIGNAL", "UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS", "BALLEVENT_PITCH_RELEASED",
+    "BALLEVENT_PITCH_RADAR", "BALLEVENT_COLLIDE", "BALLEVENT_STRIKEOUT", "BALLEVENT_STRIKE",
+    "BALLEVENT_HIT", "BALLEVENT_LOOSE", "BALLEVENT_CHECKSWINGCONTACT", "BALLEVENT_FOUL",
+    "BALLEVENT_FOUL_TEXTONLY", "BALLEVENT_FAIR", "BALLEVENT_BALL", "BALLEVENT_OVER_WALL",
+    "BALLEVENT_INFIELDFLY", "BALLEVENT_PITCH_WILD", "BALLEVENT_PITCH_PASSEDBALL",
+    "BALLEVENT_PITCH_PITCHOUT", "BALLEVENT_PITCH_INDIRT", "BALLEVENT_PITCH_INDIRT_WILD",
+    "BALLEVENT_FOUL_POLE_COLLISION", "BATEVENT_COLLISIONWITHGROUND", "BATEVENT_BROKEN_BAT",
+    "STATEVENT_PITCH_WILD", "STATEVENT_PITCH_PASSEDBALL", "STATEVENT_PITCH_DROPPED3RDSTRIKE",
+    "PLAYEREVENT_CHECKSWING", "PLAYEREVENT_THROW", "PLAYEREVENT_CAUGHT", "PLAYEREVENT_PITCH_SELECTED",
+    "PLAYEREVENT_PITCH_INITIATED", "PLAYEREVENT_NEW_BATTER", "PLAYEREVENT_NEW_PITCHER",
+    "PLAYEREVENT_RUNNER_EXTRA_BASE", "PLAYEREVENT_ATTEMPTS_STOLENBASE", "PLAYEREVENT_STOLENBASE",
+    "PLAYEREVENT_CAUGHTSTEALING", "PLAYEREVENT_RUNNER_SCORES", "PLAYEREVENT_RUNNER_REACHED_BASE",
+    "PLAYEREVENT_RUNNER_TAGGED_UP", "PLAYEREVENT_BATTER_MISEXECUTE_SWING", "PLAYEREVENT_BATTER_SWING_MISS",
+    "PLAYEREVENT_BATTER_BUNT_ABORT", "PLAYEREVENT_BATTER_READY", "PLAYEREVENT_STEAL_THROW",
+    "PLAYEREVENT_STEAL_PLAY_STARTED", "PLAYEREVENT_PICK_OFF_THROW", "PLAYEREVENT_PICKEDOFFRUNNER",
+    "PLAYEREVENT_DOUBLE_PLAY_POSSIBLE", "PLAYEREVENT_SKIP_SCRIPT", "PLAYEREVENT_CHASE_RUNNER",
+    "PLAYEREVENT_WILD_THROW", "PLAYEREVENT_FIELDINGGAME_THROW", "PLAYEREVENT_RELAY_THROW",
+    "PLAYEREVENT_CANCEL_THROW", "PLAYEREVENT_DROPPED_BALL", "PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE",
+    "PLAYEREVENT_COLLISION", "PLAYEREVENT_INJURY", "PLAYEREVENT_EXTREME_INJURY",
+    "PLAYEREVENT_INJURY_AUDIO", "PLAYEREVENT_EJECTION", "PLAYEREVENT_EJECTION_AUDIO",
+    "PLAYEREVENT_BATTER_CHARGES_MOUND", "PLAYEREVENT_SAFE_BASE_DETERMINED", "PLAYEREVENT_HITRESULT",
+    "PLAYEREVENT_SACRIFICEHIT", "PLAYEREVENT_RUNNERADVANCE", "PLAYEREVENT_RUNNERRETREAT",
+    "PLAYEREVENT_RUNNERSTOP", "PLAYEREVENT_STATISTIC_FIELDING_CHANCE", "PLAYEREVENT_STATISTIC_PUT_OUT",
+    "PLAYEREVENT_STATISTIC_ERROR", "PLAYEREVENT_STATISTIC_ASSIST", "PLAYEREVENT_STATISTIC_GAMES",
+    "PLAYEREVENT_HIT_BY_PITCH", "PLAYEREVENT_HIT_BY_BALL", "PLAYEREVENT_DODGE_PITCH",
+    "PLAYEREVENT_RUNNER_LEADOFF", "PLAYEREVENT_BALK", "PLAYEREVENT_HOMEPLATECOLLISION",
+    "PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY", "PLAYEREVENT_BATTERSWINGSATPITCH",
+    "PLAYEREVENT_ACTIONSTICKCATCH", "PLAYEREVENT_BATTING_MILESTONE", "PLAYEREVENT_PITCHING_MILESTONE",
+    "TEAMEVENT_NEW_DEFENSIVE_STRATEGY", "TEAMEVENT_PLAYER_SUBSTITUTION", "TEAMEVENT_PLAYER_DOUBLESWITCH",
+    "TEAMEVENT_FIELDER_SWITCH", "TEAMEVENT_ROSTER_INVALID", "TEAMEVENT_BULLPENPLAYERCHANGE",
+    "TEAMEVENT_MOUND_VISIT", "TEAMEVENT_MANAGER_APPROACHES_UMP", "TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH",
+    "TEAMEVENT_MANAGER_ARGUES_CALL_WITH_UMP", "CONTROLLEREVENT_INSERTEDREMOVED", "FE_EVENT_CREATEAPLAYER",
+    "FE_EVENT_RETURN_FROM_PAUSE_MENU", "FE_EVENT_RETURNING_TO_INGAME", "FE_EVENT_WINDOWFOCUSLOST",
+    "FE_EVENT_GAME_PAUSED", "FE_EVENT_ONLINE_DELAYGAME", "AUDIOEVENT_NEW_FE_SONG_STARTING",
+    "SCRIPTEVENT_SCRIPTSTART", "SCRIPTEVENT_SCRIPTOVERLAY", "SCRIPTEVENT_SCRIPTERCLEANUP",
+    "SCRIPTEVENT_FIRST_EVENT_PARAMETER", "SCRIPTEVENT_SECOND_EVENT_PARAMETER",
+    "SCRIPTEVENT_THIRD_EVENT_PARAMETER", "BATTINGMINIMODEEVENT_PITCH_TIP_OFF",
+    "BATTINGMINIMODEEVENT_TARGET_COLLISION", "BALLEVENT_PITCH_CROSSES_PLATE",
+    "PLAYEREVENT_SUCCESSFUL_CATCH", "PLAYEREVENT_MISSED_CATCH", "PLAYEREVENT_SACRIFICEFLY",
+    "PLAYEREVENT_SACRIFICEBUNT", "BALLEVENT_HOMERUN", "BALLEVENT_GROUND_RULE_DOUBLE",
+    "PLAYEREVENT_STEAL_PLAY_COMPLETE", "PLAYEREVENT_CLOSEST_MISSED_CATCH", "PLAYEREVENT_HIT_BALL_FIELDED",
+    "PLAYEREVENT_PLAY_AT_BASE", "PLAYEREVENT_EXCITING_PLAY_AT_BASE", "PLAYEREVENT_CLOSEST_PLAY_AT_BASE",
+    "PLAYEREVENT_THROW_ERROR_CATCH", "PLAYEREVENT_CATCH_ATTEMPT", "PLAYEREVENT_SPECTACULAR_CATCH",
+    "PLAYEREVENT_BATTER_STARTS_RUNNING", "PLAYEREVENT_RUNNER_ON_1ST_STARTS_RUNNING",
+    "PLAYEREVENT_RUNNER_ON_2ND_STARTS_RUNNING", "PLAYEREVENT_RUNNER_ON_3RD_STARTS_RUNNING",
+    "PLAYEREVENT_RUNNER_ARRIVES_AT_1ST", "PLAYEREVENT_RUNNER_ARRIVES_AT_2ND",
+    "PLAYEREVENT_RUNNER_ARRIVES_AT_3RD", "PLAYEREVENT_RUNNER_ARRIVES_AT_HOME",
+    "PLAYEREVENT_PITCHER_CATCHES", "DEBUGEVENT_SELECTED_EVENT", "VIRTUALEVENT_MAX",
+};
+// Who an event is about.
+enum { NUM_EVENT_ROLES = 23 };
+int kEventRoles[NUM_EVENT_ROLES] = {
+    -1, kSlotPitcher, kSlotCatcher, kSlotFirstBaseman, kSlotSecondBaseman, kSlotThirdBaseman,
+    kSlotShortStop, kSlotLeftFielder, kSlotCenterFielder, kSlotRightFielder, kSlotBatter, kSlotRunnerFirst,
+    kSlotRunnerSecond, kSlotRunnerThird, kSlotDugout, kSlotUmpire, kSlotBullpenPitcher,
+    kSlotBullpenCatcher, kSlotBench, kSlotOnDeck, 19, 20, kSlotLast,
+};
+const char* kEventRoleNames[NUM_EVENT_ROLES] = {
+    "None", "P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "Bttr", "R1st", "R2nd", "R3rd", "Bnch",
+    "Ump", "PBpn", "CBpn", "Mgr", "Dbg", "Dbg2", "Dbg3", "Dbg4",
+};
+// The base that an event is about.
+int kEventBases[NUM_BASES + 1] = {-1, BASE_FIRST, BASE_SECOND, BASE_THIRD, BASE_HOME};
+const char* kEventBaseNames[NUM_BASES + 1] = {"None", "First", "Second", "Third", "Home"};
+// How the script is played.
+int gVariationNumberToPlay = 0;
+bool gUseHomeDugout = false;
+bool gUseJumbotron = false;
+
 // Plays the replay that the game would show by itself.
 void PlayAutoReplay()
 {
@@ -2494,11 +2909,21 @@ void ClearScriptEvent()
     *GetCurrentScriptEvent() = kNoEvent;
 }
 
-// Lays out the page.
+// Whether the scripts are played one after the other, and what the scripts take the game for.
+bool gScriptDemoLoopOn = false;
+bool gOverRideGameIntensity = false;
+int gGameIntensity = 1;
+bool gOverRideCameraSelection = false;
+int gCameraSelection = 0;
+// The events that a script is started with.
+int kScriptEvents[3] = {0, 1, 2};
+const char* kScriptEventNames[3] = {"<First event>", "<Second event>", "<Third event>"};
+
+// Lays out the page, with the events sorted by name.
 cScriptMenuPage::cScriptMenuPage(cMenuPages* parent)
     : cMenuPages(parent),
       mPlayAutoReplaySequence("Play Auto-replay Sequence", PlayAutoReplay),
-      mTypes("Types", kScriptTypeNames, kScriptTypes, 174, -1),
+      mTypes("Types", kScriptTypeNames, kScriptTypes, SCRIPT_COUNT, -1),
       mNumberOfParameters("Number of Parameters", 1, 0, 0, 3),
       mVariationNumberToPlay("Variation Number to Play", 1, 1, 1, 50),
       mUseHomeDugout("Use Home Dugout", false),
@@ -2507,12 +2932,12 @@ cScriptMenuPage::cScriptMenuPage(cMenuPages* parent)
       mPlay("Play", PlayScript),
       mCurrentScriptParameter("Current Script Parameter", &gCurrentScriptEvent, kScriptEventNames,
                               kScriptEvents, 3, -1),
-      mCurrentEventRole("Current Event Role", kEventRoleNames, kEventRoles, 23, -1),
-      mCurrentEventBase("Current Event Base", kEventBaseNames, kEventBases, 5, -1),
+      mCurrentEventRole("Current Event Role", kEventRoleNames, kEventRoles, NUM_EVENT_ROLES, -1),
+      mCurrentEventBase("Current Event Base", kEventBaseNames, kEventBases, NUM_BASES + 1, -1),
       mCurrentEventTime("Current Event Time", 1.0f, 0.0f, 0.0f, 2000000.0f),
       mMoveRenderTimeToThisEvent("Move render time to this event", MoveRenderTimeToEvent),
       mTypeToSearchForInReplay("Type to search for in replay", &gEventToSearchFor, kGameEventNames,
-                               kGameEvents, 199, -1),
+                               kGameEvents, NUM_GAME_EVENTS, -1),
       mSearchForEventInReplay("Search for event in replay", SearchForEvent),
       mClearEvent("Clear event", ClearScriptEvent),
       mOverRideGameIntensity("Over ride game intensity", false),
@@ -2548,7 +2973,9 @@ cScriptMenuPage::cScriptMenuPage(cMenuPages* parent)
     AddItem(&mOverRideCameraSelection);
     AddItem(&mCameraSelection);
     AddItem(&mScriptDemoLoopOn);
-    SortNamedKeys(kGameEvents, kGameEventNames, 199);
+    if (lbl_80621580->GetInt("sort_script_menu", 0))
+        SortNamedKeys(kScriptTypes, kScriptTypeNames, SCRIPT_COUNT);
+    SortNamedKeys(kGameEvents, kGameEventNames, NUM_GAME_EVENTS);
 }
 
 // Takes a button and hands the values on to the game.
@@ -2580,184 +3007,4 @@ void cScriptMenuPage::Enter()
 {
     cMenuPages::Enter();
     mScriptDemoLoopOn.SetValue(gScriptDemoLoopOn);
-}
-
-// Blows up some dust on the field.
-void TestParticleSystem()
-{
-    cTPScene* scene = gFirstGameLoop->GetScene(0);
-    COORD3 position = {72.0f, 6.0f, 0.0f};
-    COORD3 direction = {0.0f, 0.0f, 1.0f};
-    scene->mParticles->Start(FX_DUSTSLIDE, &position, &direction, 0, 1.0f);
-    HideDebugMenu();
-}
-
-// Gives the rain the pattern picked in the menu.
-void ChangeRainPattern()
-{
-    if (gRain)
-        gRainPattern = gRain->SetPattern(gRainPattern, 1);
-}
-
-// Lays out the page.
-cStadiumRenderPage::cStadiumRenderPage(cMenuPages* parent)
-    : cMenuPages(parent),
-      mIrradianceAdjustmentRGB("Irradiance Adjustment (RGB)", 0, 0, gZeroCoord3, gZeroCoord3,
-                               kBrightestIrradiance, 1.0f),
-      mDisplayStadiumMarkers("Display Stadium Markers", false),
-      mDisplayMemoryUsage("Display Memory Usage", false),
-      mDrawParticles("Draw Particles", true),
-      mRainPattern("Rain Pattern", (int*)&gRainPattern, gRainPattern, 1, 0, 3),
-      mSetRainPattern("Set Rain Pattern", ChangeRainPattern),
-      mDraw2DCrowd("Draw 2D Crowd", true),
-      mDraw3DCrowd("Draw 3D Crowd", true),
-      mDraw3DCrowdInPlays("Draw 3D Crowd in Plays", true),
-      mDraw3DCrowdStatistics("Draw 3D Crowd Statistics", false),
-      mOverride3DCrowdFrame("Override 3D Crowd Frame", false),
-      m3DOverrideFrame("3D Override Frame", 0, 1, 0, 168),
-      mEnableStadiumMemoryQuota("Enable Stadium Memory Quota", false),
-      mTestParticleSystem("Test Particle System", TestParticleSystem)
-{
-    AddItem(&mIrradianceAdjustmentRGB);
-    AddItem(&mDisplayStadiumMarkers);
-    AddItem(&mDisplayMemoryUsage);
-    AddItem(&mDrawParticles);
-    AddItem(&mDraw2DCrowd);
-    AddItem(&mDraw3DCrowd);
-    AddItem(&mDraw3DCrowdInPlays);
-    AddItem(&mDraw3DCrowdStatistics);
-    AddItem(&mOverride3DCrowdFrame);
-    AddItem(&m3DOverrideFrame);
-    AddItem(&mEnableStadiumMemoryQuota);
-    AddItem(&mTestParticleSystem);
-    AddItem(&mRainPattern);
-    AddItem(&mSetRainPattern);
-}
-
-// Takes a button and hands the values on to the game.
-void cStadiumRenderPage::HandleButton(int button)
-{
-    cTPScene* scene = gFirstGameLoop->GetScene(0);
-    if (scene) {
-        cStadium* stadium = scene->mStadium;
-        if (stadium) {
-            unsigned char red = mIrradianceAdjustmentRGB.GetValueX();
-            unsigned char green = mIrradianceAdjustmentRGB.GetValueY();
-            unsigned char blue = mIrradianceAdjustmentRGB.GetValueZ();
-            stadium->SetIrradianceColour(EAGL::Colour((red << 24) | (green << 16) | (blue << 8)));
-        }
-    }
-    gDisplayStadiumMarkers = mDisplayStadiumMarkers.GetValue();
-    gDisplayMemoryUsage = mDisplayMemoryUsage.GetValue();
-    gDrawParticles = mDrawParticles.GetValue();
-    gHide2DCrowd = !mDraw2DCrowd.GetValue();
-    gDraw3DCrowd = mDraw3DCrowd.GetValue();
-    gDraw3DCrowdInPlays = mDraw3DCrowdInPlays.GetValue();
-    gDraw3DCrowdStatistics = mDraw3DCrowdStatistics.GetValue();
-    gOverride3DCrowdFrame = mOverride3DCrowdFrame.GetValue();
-    g3DOverrideFrame = m3DOverrideFrame.GetValue();
-    gEnableStadiumMemoryQuota = mEnableStadiumMemoryQuota.GetValue();
-    gRainPattern = (eRainPattern)mRainPattern.GetValue();
-    cMenuPages::HandleButton(button);
-}
-
-// Shows the two settings for the ballpark's memory and the colour of its irradiance. The other
-// lines keep what they had.
-void cStadiumRenderPage::Enter()
-{
-    mDisplayMemoryUsage.SetValue(gDisplayMemoryUsage);
-    mEnableStadiumMemoryQuota.SetValue(gEnableStadiumMemoryQuota);
-    cTPScene* scene = gFirstGameLoop->GetScene(0);
-    if (scene) {
-        cStadium* stadium = scene->mStadium;
-        if (stadium) {
-            EAGL::Colour colour = stadium->GetIrradianceColour();
-            unsigned char red = colour.c >> 16;
-            unsigned char green = colour.c >> 8;
-            unsigned char blue = colour.c;
-            mIrradianceAdjustmentRGB.SetValueX(red);
-            mIrradianceAdjustmentRGB.SetValueY(green);
-            mIrradianceAdjustmentRGB.SetValueZ(blue);
-        }
-    }
-    cMenuPages::Enter();
-}
-
-// Lays out the page.
-cCreateVenuePage::cCreateVenuePage(cMenuPages* parent)
-    : cMenuPages(parent),
-      mShowClipBox("Show Clip Box", false),
-      mCycleGeometry("CycleGeometry", false),
-      mSetWallColour("Set Wall Colour", 0, 1, 0, 3),
-      mSetFarWallColour("Set Far Wall Colour", 0, 1, 4, 6),
-      mSetPressBoxColour("Set Press Box Colour", 0, 1, 0, 2),
-      mSetSeatColour("Set Seat Colour", 0, 1, 0, 3),
-      mSetUpperSeatColour("Set Upper Seat Colour", 0, 1, 0, 3),
-      mSetGrassColour("Set Grass Colour", 0, 1, 0, 2),
-      mSetCelebrationLevel("Set Celebration Level", 0, 1, 1, 6)
-{
-    ResourceTagStore* tags = gResourceTags;
-    AddItem(&mShowClipBox);
-    AddItem(&mCycleGeometry);
-    AddItem(&mSetWallColour);
-    AddItem(&mSetFarWallColour);
-    AddItem(&mSetSeatColour);
-    AddItem(&mSetUpperSeatColour);
-    AddItem(&mSetGrassColour);
-    AddItem(&mSetCelebrationLevel);
-    AddItem(&mSetPressBoxColour);
-    for (int i = 0; i < tags->count; i++) {
-        mParts[i].SetHighest(5);
-        mParts[i].SetLabel(tags->tags[i].name);
-        mParts[i].SetValue(tags->tags[i].value);
-        if (strcmp(tags->tags[i].name, "WarningTrack"))
-            AddItem(&mParts[i]);
-    }
-}
-
-// Shows the colours of the ballpark that is put together and its celebration level.
-void cCreateVenuePage::Enter()
-{
-    ResourceTagStore* tags = gResourceTags;
-    mSetSeatColour.SetValue(tags->mSeatColour);
-    mSetUpperSeatColour.SetValue(tags->mUpperSeatColour);
-    mSetWallColour.SetValue(tags->mWallColour);
-    mSetPressBoxColour.SetValue(tags->mPressBoxColour);
-    mSetFarWallColour.SetValue(tags->mFarWallColour);
-    mSetGrassColour.SetValue(tags->mGrass);
-    mSetCelebrationLevel.SetValue(tags->mCelebrationLevel);
-    cMenuPages::Enter();
-}
-
-// Takes a button and hands the values on to the game.
-void cCreateVenuePage::HandleButton(int button)
-{
-    cMenuPages::HandleButton(button);
-    ResourceTagStore* tags = gResourceTags;
-    for (int i = 0; i < tags->count; i++) {
-        const char* name = tags->tags[i].name;
-        int value = mParts[i].GetValue();
-        if (value > 5)
-            value = 5;
-        if (strcmp(name, "WarningTrack"))
-            RegisterResourceTag(tags, name, value);
-    }
-    int upperSeats = mSetUpperSeatColour.GetValue();
-    int seats = mSetSeatColour.GetValue();
-    int wall = mSetWallColour.GetValue();
-    int pressBox = mSetPressBoxColour.GetValue();
-    int farWall = mSetFarWallColour.GetValue();
-    int grass = mSetGrassColour.GetValue();
-    int celebration = mSetCelebrationLevel.GetValue() - 1;
-    gShowClipBox = mShowClipBox.GetValue();
-    gCycleGeometry = mCycleGeometry.GetValue();
-    tags->mUpperSeatColour = upperSeats;
-    tags->mSeatColour = seats;
-    tags->mWallColour = wall;
-    tags->mFarWallColour = farWall;
-    tags->mPressBoxColour = pressBox;
-    tags->mGrass = grass;
-    tags->mCelebrationLevel = celebration;
-    gAssetManager->ShowStadiumGroups();
-    tags->mHasNewChoices = 1;
 }

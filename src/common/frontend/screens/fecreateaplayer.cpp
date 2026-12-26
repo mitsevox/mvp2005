@@ -54,6 +54,10 @@ extern bool gOverrideHatDecision;
 // Whether the drawn player wears a hat then.
 extern bool gWearingHat;
 
+// The two settings for the hat as they were before the screen changed them.
+static bool sOldOverrideHat = false;
+static bool sOldWearingHat = true;
+
 // What the player next to the choices does for a line of a page, and where on the field. The
 // lines of a page follow each other, and a line that is not listed has the one before it.
 struct cCreatePlayerScript {
@@ -76,26 +80,142 @@ enum eScriptPage {
 };
 
 enum { NUM_SCRIPTS = 106 };
-extern cCreatePlayerScript sScripts[NUM_SCRIPTS];
+// The scripts themselves.
+static const char* sRunningScript = "cpscript_running";
+static const char* sFaceBackScript = "cpscript_faceback";
+static const char* sFaceFrontScript = "cpscript_facefront";
+static const char* sBattingScript = "cpscript_batting";
+static const char* sPitchingScript = "cpscript_pitching";
+static const char* sFacialScript = "cpscript_facial";
+static const char* sBuntScript = "cpscript_bunt";
+static const char* sBaserunningScript = "cpscript_baserunning";
 
-// The two settings for the hat as they were before the screen changed them.
-extern bool sOldOverrideHat;
-extern bool sOldWearingHat;
-
-// The script of a player who bunts.
-extern const char* sBuntScript;
+static cCreatePlayerScript sScripts[NUM_SCRIPTS] = {
+    {SCRIPTPAGE_GENERAL, 0, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_GENERAL, 1, sFaceBackScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_GENERAL, 2, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_GENERAL, 3, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_GENERAL, 4, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_GENERAL, 5, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_GENERAL, 6, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_GENERAL, 7, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_GENERAL, 8, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_GENERAL, 9, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_GENERAL, 10, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_APPEARANCE, 0, sFaceBackScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_APPEARANCE, 1, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_APPEARANCE, 2, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_APPEARANCE, 3, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_APPEARANCE, 4, sFacialScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_APPEARANCE, 5, sFacialScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_APPEARANCE, 6, sFacialScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_APPEARANCE, 7, sFacialScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_EQUIPMENT, 0, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_EQUIPMENT, 1, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_EQUIPMENT, 2, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_EQUIPMENT, 3, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_EQUIPMENT, 4, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_EQUIPMENT, 5, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_EQUIPMENT, 6, sFacialScript, kSlotCatcher},
+    {SCRIPTPAGE_EQUIPMENT, 7, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_BATTER, 0, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_BATTER, 1, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_BATTER, 2, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_BATTER, 3, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_BATTER, 4, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_BATTER, 5, sBuntScript, kSlotBatter},
+    {SCRIPTPAGE_BATTER, 6, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_BATTER, 7, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BATTER, 8, sRunningScript, kSlotRunnerFirst},
+    {SCRIPTPAGE_BATTER, 9, sBaserunningScript, kSlotRunnerFirst},
+    {SCRIPTPAGE_BATTER, 10, sBaserunningScript, kSlotRunnerFirst},
+    {SCRIPTPAGE_BATTER, 11, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BATTER, 12, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BATTER, 13, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BATTER, 14, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_PITCHER, 0, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 1, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 2, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 3, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 4, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 5, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 6, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 7, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 8, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 9, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 10, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 11, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 12, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 13, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 14, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 15, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 16, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 17, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 18, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 19, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 20, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 21, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 22, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 22, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 23, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_PITCHER, 24, sPitchingScript, kSlotPitcher},
+    {SCRIPTPAGE_BODY, 0, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BODY, 1, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BODY, 2, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BODY, 3, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BODY, 4, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BODY, 5, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BODY, 6, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_BODY, 7, sFaceFrontScript, kSlotFirstBaseman},
+    {SCRIPTPAGE_ZONES, 0, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_ZONES, 1, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_ZONES, 2, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_ZONES, 3, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_ZONES, 4, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_ZONES, 5, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_ZONES, 6, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_ZONES, 7, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_ZONES, 8, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 0, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 1, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 2, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 3, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 4, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 5, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 6, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 7, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 8, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 9, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 10, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 11, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 12, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 13, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 14, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 15, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 16, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 17, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 18, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 19, sBattingScript, kSlotBatter},
+    {SCRIPTPAGE_TENDENCIES, 20, sBattingScript, kSlotBatter}
+};
 
 // How thick the bones of each part of the body are when its meter is empty, and how much is added
 // until it is full.
-extern float sSmallestScales[];
-extern float sScaleRanges[];
+static float sSmallestScales[] = {0.815f, 0.768f, 0.752f, 0.772f, 0.828f, 0.778f, 0.759f, 0.874f};
+static float sScaleRanges[] = {
+    1.296f - 0.815f, 1.193f - 0.768f, 1.385f - 0.752f, 1.397f - 0.772f,
+    1.189f - 0.828f, 1.296f - 0.778f, 1.398f - 0.759f, 1.191f - 0.874f
+};
 
 // The same for a player whose body may be made as odd as one likes.
-extern float sSmallestFreeScales[];
-extern float sFreeScaleRanges[];
+static float sSmallestFreeScales[] = {0.65f, 0.5f, 0.4f, 0.3f, 0.3f, 0.5f, 0.5f, 0.1f};
+static float sFreeScaleRanges[] = {
+    1.5f - 0.65f, 1.5f - 0.5f, 2.3f - 0.4f, 1.8f - 0.3f,
+    1.8f - 0.3f, 1.5f - 0.5f, 1.5f - 0.5f, 2.0f - 0.1f
+};
 
 // How many frames the player stays hidden after a change, for the new pose to be there.
-extern int sHiddenFrames;
+static int sHiddenFrames = 0;
 
 // The batting stances and the deliveries, in the order of the lists.
 enum { NUM_BATTING_STANCES = 66, NUM_DELIVERIES = 59 };

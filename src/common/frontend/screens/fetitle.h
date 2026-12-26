@@ -18,8 +18,6 @@ public:
     virtual bool OnButton4(int pad);
     virtual bool Unk248(cFEElement* element);
 
-    static int sLegalStart; // the timer when the legal text came up
-
 private:
     // What is on the screen, one after the other.
     enum {
@@ -53,5 +51,7 @@ private:
     int mWasAsked;        // 0x1FC the user has picked the mode
     int mHasChangedMode;  // 0x200
 };
+
+extern int gLegalStart; // the timer when the legal text came up
 
 #endif

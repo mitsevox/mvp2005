@@ -19,9 +19,6 @@
 
 #include <stdio.h>
 
-// The text with the date that is shown while years are simulated.
-extern char gSimDateText[256];
-
 // What a report about a simulated year covers.
 enum { REPORT_DAY = 1, REPORT_MONTH, REPORT_YEAR };
 
@@ -224,12 +221,13 @@ void SimYear(int year)
             int day = season->GetDay();
             DrawAnimOwners();
             PackedCalendarDate today = GetDayDate(day);
-            sprintf(gSimDateText, "Sim Year (Current Date=%d/%d/%d)", today.month, today.day,
+            static char label[256];
+            sprintf(label, "Sim Year (Current Date=%d/%d/%d)", today.month, today.day,
                     today.year);
             if (gSimDateLabel)
-                gSimDateLabel->CopyLabel(gSimDateText);
+                gSimDateLabel->CopyLabel(label);
             if (gOwnerSimDateLabel)
-                gOwnerSimDateLabel->CopyLabel(gSimDateText);
+                gOwnerSimDateLabel->CopyLabel(label);
             if (day > lastDay) {
                 lastDay = day;
                 PackedCalendarDate date = GetDayDate(day);

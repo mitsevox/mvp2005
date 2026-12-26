@@ -233,9 +233,8 @@ enum eInjury {
     NUM_INJURIES
 };
 
-// The debug switch that makes every injury roll succeed, and the one for each kind.
+// The debug switch that makes every injury roll succeed. debugpages.h has the one for each kind.
 extern int gForceInjuries;
-extern bool gForceInjury[NUM_INJURIES];
 
 // The injuries each event can cause, up to ten each: the minor ones and the major ones.
 extern int gMinorInjuries[NUM_INJURIES][10];
