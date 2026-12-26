@@ -152,7 +152,6 @@ extern int gRoutineCatches;
 extern bool gShowCatchStats;
 extern bool gShowDefensiveStrategy;
 extern bool gShowDirtOnUniform;
-extern bool gStadiumViewer;
 extern bool gTaggingVisualizeOn;
 extern bool gTipNextBall;
 extern int gUnintentionalMisses;

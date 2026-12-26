@@ -113,7 +113,7 @@ int gIsPitcherShowdown = 0;
 int gIsHomeRunShowdown = 0;
 int gUnloadStartTime = 0; // when the last game's assets were let go of. Nothing reads it
 
-// The settings of cBeastGlobals that start off, each named after the text it is registered with.
+// The settings of cBeastGlobals that start off or at 0, each named after the text it is registered with.
 bool gHideIndicators;
 bool gHideBall;
 bool gDisplayNames;
@@ -283,8 +283,8 @@ void CalibrateClock()
 }
 
 // Gets ready to run: not paused, no exit asked for, controllers allowed to rumble. The menu manager
-// is made here if nothing has asked for it yet. mvp.ini could turn off what is drawn and set up the
-// two capture tools.
+// is made here if nothing has asked for it yet. mvp.ini could turn off what is drawn, change the skew,
+// set up the two capture tools and show the ballpark alone.
 void cGameLoop::Init()
 {
     if (gIniFile->GetInt("KillDebugText", 0))
@@ -318,7 +318,8 @@ void cGameLoop::Init()
         int inGameOnly = gIniFile->GetInt("frame_rate_in_game_only", 0);
         cFrameRateCapture::Get()->SetUp(interval, samples, firstFrame, inGameOnly);
     }
-    gIniFile->GetInt("stadium_viewer", 0);
+    if (gIniFile->GetInt("stadium_viewer", 0))
+        gStadiumViewer = true;
 
     mExitCode = 0;
     mPaused = 0;

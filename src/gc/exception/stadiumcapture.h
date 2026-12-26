@@ -26,7 +26,8 @@ public:
     static cFrameRateCapture* Get();
     void AddSample(int rate, int stadium, int frame, int gameStarted, int inGame);
 
-    // What to measure: every how many ticks, how often, from which frame on, and whether only in a game.
+    // What to measure: every how many frames, how many samples, from which frame on, and whether only in
+    // a game.
     void SetUp(int interval, int samples, int firstFrame, int inGameOnly)
     {
         mInterval = interval;

@@ -1,5 +1,5 @@
 // gameglobals.h: the variables of the game loop's file and of the start-up's that the rest of the game
-// reads: what is drawn, what the debug pages change, and a few numbers. The file name is ours.
+// reads or sets: what is drawn, what the debug pages change, and a few numbers. The file name is ours.
 #ifndef GAMEGLOBALS_H
 #define GAMEGLOBALS_H
 
@@ -14,14 +14,12 @@ extern bool gDrawFPSCounter;
 extern bool gDrawStadium;
 extern bool gDrawPlayers;
 extern bool gPBCursorsVisible; // the cursors of the pitcher's and the batter's pictures over the play
-extern bool gPBMetersVisible;  // their meters
+extern bool gPBMetersVisible;  // their meters. Nothing reads it
 
-// The switches of the tuning record cBeastGlobals that start off.
-extern bool gHideIndicators;
+// The settings of the tuning record cBeastGlobals that start off.
+extern bool gHideIndicators; // nothing reads it
 extern bool gHideBall;
 extern bool gDisplayNames;
-extern float gFEShapeAlpha;
-extern bool gDebugText;
 
 // How many demonstrations the menus have started.
 extern int gDemoCount;

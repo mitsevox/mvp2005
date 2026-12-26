@@ -75,7 +75,7 @@
 #include "gc/exception/debugswitch.h"
 #include "gc/exception/exceptionreport.h"
 #include "gc/exception/gameglobals.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "realcore/realfile/filesys.h"
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
