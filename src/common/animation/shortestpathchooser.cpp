@@ -2,6 +2,8 @@
 // the methods. The original inner file name and placement of its source boundary are provisional.
 #include "common/animation/shortestpathchooser.h"
 
+const char* cShortestPathChooser::sName = "cShortestPathChooser";
+
 // Derive this tuning type ID from the registered name.
 cShortestPathChooser::cShortestPathChooser() : cChooser(sName) {
     sTypeId = HashString(sName, 0);

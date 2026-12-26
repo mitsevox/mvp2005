@@ -1,6 +1,6 @@
 // registerevents.cpp: the one instance of each animation event class the tuning system needs before
 // it can load events of that class from the game's data. Its code runs between nodelist.cpp's and
-// swingevents.cpp's (0x802A66E8..0x802A79BC); the file and its name are ours (evidence.tsv).
+// animationmarkers.cpp's (0x802A66E8..0x802A79BC); the file and its name are ours (evidence.tsv).
 #include "common/animation/animationmarkers.h"
 
 // Makes the marker classes an animation's event list can name known to the tuning system. Called

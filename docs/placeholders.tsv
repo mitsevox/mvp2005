@@ -468,7 +468,6 @@ symbol	Unk801F4EF4__11cLivePlayAIii	0x801F4EF4
 symbol	Unk801F67E0__11cLivePlayAI	0x801F67E0
 symbol	Unk801F683C__11cLivePlayAIP7cPlayer	0x801F683C
 symbol	Unk801F7EA4__11cLivePlayAI	0x801F7EA4
-symbol	Unk801F7F60__25FieldingAssignmentOptionsii	0x801F7F60
 symbol	Unk801FB084__25FieldingAssignmentOptions	0x801FB084
 symbol	Unk80205684__13cLivePlayData	0x80205684
 symbol	GetUnk1C__14cOutCandidates	0x80211E08
@@ -939,6 +938,7 @@ symbol	gBigSizeUnk3	0x8061B944
 symbol	gScriptDemoUnk0	0x8061C3A4
 symbol	gScriptDemoUnk4	0x8061C3A8
 symbol	gUnk8061CBCC	0x8061CBCC
+symbol	gUnk8061D134	0x8061D134
 symbol	gUnk8061D18C	0x8061D18C
 symbol	gUnk8061D190	0x8061D190
 symbol	gUnk8061D2B0	0x8061D2B0
@@ -991,6 +991,15 @@ symbol	_20cPlayerTuningUnkCCF0.sUnkD7A8	0x8061D7A8
 symbol	_20cPlayerTuningUnkCCF0.sUnkD7B8	0x8061D7B8
 symbol	_20cPlayerTuningUnkCCF0.sUnkD7C8	0x8061D7C8
 symbol	gUnk8061DC4C	0x8061DC4C
+symbol	gUnk8061E6B4	0x8061E6B4
+symbol	gUnk8061E7B8	0x8061E7B8
+symbol	gUnk8061E7E0	0x8061E7E0
+symbol	gUnk8061E7E4	0x8061E7E4
+symbol	gUnk8061E7E8	0x8061E7E8
+symbol	gUnk8061E7EC	0x8061E7EC
+symbol	gUnk8061E7F0	0x8061E7F0
+symbol	gUnk8061E7F4	0x8061E7F4
+symbol	gUnk8061E7F8	0x8061E7F8
 symbol	gUnk8061EDC0	0x8061EDC0
 symbol	gUnk8061EDC4	0x8061EDC4
 symbol	gUnk8061EE08	0x8061EE08

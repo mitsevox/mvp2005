@@ -11,10 +11,8 @@
 // These defaults are the ids of the ordinary Start and End animation events.
 static const unsigned int gStartWarpEventId = HashString("Start", 0);
 static const unsigned int gEndWarpEventId = HashString("End", 0);
-// How far a step in another direction goes, in inches at a speed of 1, and how much that counts
-// against the distance the animation covers.
-extern float lbl_8061E88C;
-extern float lbl_8061E890;
+
+const char* cSwingTimeWarp::sName = "cSwingTimeWarp";
 
 // Supplies the stock bounds on swing playback scaling.
 cSwingTimeWarp::cSwingTimeWarp() : cAnimationWarp(0xDEA30859)
@@ -57,6 +55,8 @@ cTunables* cSwingTimeWarp::Create()
 {
     return new (gMainHeap) cSwingTimeWarp;
 }
+
+const char* cTimeWarp::sName = "cTimeWarp";
 
 // Uses the standard animation endpoints until the tuning data overrides them.
 cTimeWarp::cTimeWarp() : cAnimationWarp(0x1C105B31)
@@ -124,6 +124,8 @@ cTunables* cTimeWarp::Create()
 {
     return new (gMainHeap) cTimeWarp;
 }
+
+const char* cGenericTimeWarp::sName = "cGenericTimeWarp";
 
 // Enables the warp with the run-speed timing mode by default.
 cGenericTimeWarp::cGenericTimeWarp() : cAnimationWarp(0xBFEB4CCE)
@@ -217,6 +219,13 @@ cTunables* cGenericTimeWarp::Create()
     return new (gMainHeap) cGenericTimeWarp;
 }
 
+const char* cCycleTimeSpaceWarp::sName = "cCycleTimeSpaceWarp";
+
+// How far a step in another direction goes in a frame at a speed of 1, 150 inches a second, and how
+// much that counts against the distance the animation covers.
+float gSideStepLength = 150.0f * (1.0f / 60.0f);
+float gSideStepShare = 0.0f;
+
 // Enables the warp while leaving its three cycle adjustments off.
 cCycleTimeSpaceWarp::cCycleTimeSpaceWarp()
     : cAnimationWarp(0x05B43FAD), mEnabled(true), mTimeSpace(false),
@@ -304,8 +313,8 @@ void cCycleTimeSpaceWarp::Apply(cWarpPlayback*, cChoice* choice, cChooseContext*
         float speed = player->mRecord734.Get(kValue10);
         if (speed > 0.0f) {
             speed = CLAMP(speed, 0.1f, 2.5f);
-            distance = lbl_8061E890 * (lbl_8061E88C * speed)
-                       + (1.0f - lbl_8061E890) * (distance * speed);
+            distance = gSideStepShare * (gSideStepLength * speed)
+                       + (1.0f - gSideStepShare) * (distance * speed);
         }
         int count = choice->mAssetCount;
         for (int i = 0; i < count; i++) {
