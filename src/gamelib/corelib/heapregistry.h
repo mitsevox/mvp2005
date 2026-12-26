@@ -11,7 +11,7 @@ const int MEMORY_DEFAULT_HEAP = 0x100;
 // The largest block a pool hands out.
 const unsigned int POOL_BLOCK_LIMIT = 0x2300;
 
-extern int lbl_80624234;
+extern int gPoolMemoryTag;
 
 void* AllocateFromHeapSlot(int tag, const char* name, unsigned int size, int slot, int usePool);
 
@@ -35,7 +35,7 @@ private:
         list = FindListForSize(size);
         if (!mFree[list]) {
             ++mMisses[list];
-            return AllocateFromHeapSlot(lbl_80624234, "soa allocator NEW", size, mEmptyListSlot, 0);
+            return AllocateFromHeapSlot(gPoolMemoryTag, "soa allocator NEW", size, mEmptyListSlot, 0);
         }
         return 0;
     }
@@ -63,7 +63,7 @@ public:
     void* Allocate(unsigned int size)
     {
         if (size > POOL_BLOCK_LIMIT) {
-            return AllocateFromHeapSlot(lbl_80624234, "soa allocator NEW", size, mLargeBlockSlot,
+            return AllocateFromHeapSlot(gPoolMemoryTag, "soa allocator NEW", size, mLargeBlockSlot,
                                         0);
         }
         int odd = size & 3;
@@ -144,14 +144,14 @@ private:
     cHeapRegistryTable* mTable; // 0x18
 };
 
-extern cHeapRegistry* lbl_8062421C;
+extern cHeapRegistry* gHeapRegistry;
 
 cHeapRegistry* GetHeapRegistry();
 
 // Tells whether the game set up pools for its heaps.
 inline int HasHeapRegistry()
 {
-    return lbl_8062421C ? 1 : 0;
+    return gHeapRegistry ? 1 : 0;
 }
 
 // An object that owns an array. In progress: only its destructor is left in this build.
