@@ -1,52 +1,17 @@
 // festate.h: the front end's flow, which is data: a tuning record for each state (a screen) and
-// one for each transition out of it. The class names and the records' member names are EA's (the
-// type ids and the names each record registers); the path and the other names are ours
-// (evidence.tsv).
+// one for each transition out of it (festatetransition.h). The class names and the records' member
+// names are EA's (the type ids and the names each record registers); the path and the other names
+// are ours (evidence.tsv).
 #ifndef FESTATE_H
 #define FESTATE_H
 
-#include "common/frontend/fetransitionactions.h"
-#include "common/frontend/fetransitionconditions.h"
 #include "common/parsable.h"
 #include "gamelib/tunables.h"
 
+struct cFEExit;
+class cFEScreenName;
 class cFEState;
-
-// One way out of a state: the state it leads to, what must hold for it to be taken and what is
-// done on the way.
-class cFEStateTransition : public cTunables {
-public:
-    cFEStateTransition();
-    virtual ~cFEStateTransition();
-    virtual void Register();
-    virtual const char* GetName() { return ClassName(); }
-    virtual unsigned int GetTypeId() { return 0x6A8513FF; }
-    virtual cTunables* Create();
-
-    static const char* ClassName() { return "cFEStateTransition"; }
-
-    cFEState* GetTarget();
-    // Whether every condition holds for control.
-    bool CanTake(const cFEScreenName& control);
-    // Performs every action.
-    void Take(const cFEExit& exit);
-
-private:
-    unsigned int mTo;                      // 0x4 name hash of the state it leads to
-    cFEPreviousFlow mPreviousFlow;         // 0x8
-    cFERoundIs mRoundIs;                   // 0x10
-    cFERoundIsNot mRoundIsNot;             // 0x18
-    cFECheckList mCheckList;               // 0x20
-    cFEActionList mActionList;             // 0x28
-    cFEChangeSoundFX mChangeSoundFX;       // 0x30
-    cFESetReturnStates mSetReturnStates;   // 0x38
-    cFESetGameMode mSetGameMode;           // 0x48
-    cFESetSubGameMode mSetSubGameMode;     // 0x50
-    cFESetStamp mSetStamp;                 // 0x58
-    cFEStampFlags mStampFlags;             // 0x60
-    cFEControlName mControlName;           // 0x68
-    cFEExcludeSKUList mExcludeSKUList;     // 0x7C
-};
+class cFEStateTransition;
 
 // The transitions out of a state, as name hashes, in the order they are tried.
 class cFETransitionList : public cParsable {

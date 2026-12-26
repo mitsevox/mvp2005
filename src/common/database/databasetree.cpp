@@ -9,12 +9,6 @@
 
 extern "C" DatabaseTreeAttachment* ClaimDatabaseTreeAttachment();
 
-extern "C" int fn_8035300C(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int filter,
-                           DatabaseTreeAttachmentPayload& output);
-
-extern "C" int fn_80353110(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int filter,
-                           DatabaseTreeAttachmentPayload& output);
-
 // The years of all players, and the place where the search for a free one starts.
 DatabaseTreeAttachment* gTreeAttachments = 0;
 unsigned int gNextTreeAttachment = 0;
@@ -583,18 +577,45 @@ int DatabaseNodeTreeOwner::CollectFilteredRelatedKeys(int nodeKey, int attachmen
     return count;
 }
 
+// Adds up what a player did in a year with the clubs of one level. The totals of a year are added a
+// whole word at a time, so none of them may run over into the next. 1 when there was any.
+template <int kind>
+int DatabaseNodeTreeOwner::SumAttachments(int key, int attachmentKey, int filter,
+                                          DatabaseTreeAttachmentPayload& output)
+{
+    unsigned int relatedKeys[128];
+    memset(&output, 0, sizeof(output));
+    bool found = false;
+    int count = CollectFilteredRelatedKeys(key, attachmentKey, filter, relatedKeys);
+    for (int i = 0; i < count; ++i) {
+        DatabaseTreeAttachmentPayload year;
+        memset(&year, 0, sizeof(year));
+        if (relatedKeys[i]) {
+            if (kind == ATTACHMENT_BATTING)
+                ReadAttachmentKind1(key, attachmentKey, relatedKeys[i], year);
+            else
+                ReadAttachmentKind2(key, attachmentKey, relatedKeys[i], year);
+            output.mWords[0] += year.mWords[0];
+            output.mWords[1] += year.mWords[1];
+            output.mWords[2] += year.mWords[2];
+            found |= true;
+        }
+    }
+    return found;
+}
+
 // Returns the combined first-kind payload for the selected related keys.
 int DatabaseNodeTreeOwner::SumAttachmentKind1(int key, int attachmentKey, int filter,
                                               DatabaseTreeAttachmentPayload& output)
 {
-    return fn_8035300C(this, key, attachmentKey, filter, output);
+    return SumAttachments<ATTACHMENT_BATTING>(key, attachmentKey, filter, output);
 }
 
 // Returns the combined second-kind payload for the selected related keys.
 int DatabaseNodeTreeOwner::SumAttachmentKind2(int key, int attachmentKey, int filter,
                                               DatabaseTreeAttachmentPayload& output)
 {
-    return fn_80353110(this, key, attachmentKey, filter, output);
+    return SumAttachments<ATTACHMENT_PITCHING>(key, attachmentKey, filter, output);
 }
 
 // Collects distinct related keys from attachments with the requested key.

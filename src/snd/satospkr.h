@@ -12,12 +12,18 @@ struct SNDGAINPAIR {
 float SNDI_sin(float angle);
 float SNDI_cos(float angle);
 
+void SNDI_aztospkrvol(int azimuth, float *levels);
+void SNDI_spkrconfig();
+void SNDI_precalcaztospkrvol();
+void SNDI_freespkrtable();
+
 extern unsigned char *lbl_806AA4E4;
 extern unsigned char *lbl_806AA4E8[6];
 
 // The angle of each speaker, and how many speakers there are with the bass one.
 extern float lbl_8069CBA8[5];
 extern unsigned char lbl_8069CBBC;
-extern const signed char lbl_80609910[Snd::FOLDDOWNTARGET_MAX + 1][6][6];
+extern const unsigned char lbl_80609910[Snd::FOLDDOWNTARGET_MAX][6][6];
+extern const unsigned char lbl_806099A0[6][6];
 
 #endif

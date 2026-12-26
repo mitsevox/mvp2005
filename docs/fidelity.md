@@ -153,7 +153,9 @@ A unit that is not `Matching` may have rows too (owner, 2026-12-25), but only fo
 every other byte comes from our own C and is the original's. The game still links the original there, so
 the tool compares those bytes itself, and where each pointer leads, and fails the build on a difference.
 (A shared text read in a function that is not exact yet must be read in that function, not by the same
-instructions.) So the rows are the last step of a section, not a way to start one.
+instructions. Where a table without a name points to a shared text, the tool checks the pointer itself:
+its place in the table and the text it leads to.) So the rows are the last step of a section, not a way
+to start one.
 
 A string or constant that our C should have made is never listed: find the source form. The bytes the
 progress report counts as data include the copied ones, so a PR that adds rows says how many bytes it

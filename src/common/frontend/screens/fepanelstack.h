@@ -10,7 +10,7 @@ class cFEPanelScreen;
 // front of them.
 class cFEPanelStack {
 public:
-    typedef void (cFEPanel::*PanelFunction)();
+    typedef void (cFEScreen::*PanelFunction)();
 
     enum {
         MAX_PANELS = 5,
