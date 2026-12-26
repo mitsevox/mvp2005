@@ -2277,8 +2277,10 @@ void cRunnerAIPrivate::ChooseMove(cRunnerCommand* command, float margin) {
 }
 
 // Picks the base for a runner who is caught between two: the one with no other runner bound for it,
-// the one they are nearly at, or the one further from the fielder with the ball. How much time they
-// have to spare goes to the command.
+// then the one they are nearly at. After that it goes by the fielder who has the ball or is to get
+// it: the next base if the runner is nearer to it than the fielder is; if not, the last one if the
+// runner is nearer to it than the fielder is, or than to the next one; the next one otherwise. With
+// no such fielder it is the nearer base. How much time they have to spare goes to the command.
 void cRunnerAIPrivate::ChooseCloserBase(cPlayer* runner, cRunnerCommand* command) {
     const float close = 57600.0f;
     cPlayerRunner& movement = *runner;
