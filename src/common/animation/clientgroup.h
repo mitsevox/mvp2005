@@ -6,6 +6,17 @@
 
 #include "common/animation/animactor.h"
 
+class cClientGroupList {
+public:
+    virtual ~cClientGroupList() {}
+    virtual void Update();
+
+private:
+    cNodeList mClients;      // 0x00
+    int mUnk1C;              // 0x1C unknown: not read by the code that is left
+    int mUnk20;              // 0x20 the same
+};
+
 class cClientGroup : public cAnimClientBase {
 public:
     virtual ~cClientGroup() {}
@@ -20,17 +31,6 @@ public:
 private:
     int mEnabled;            // 0x1C
     cNodeList mClients;      // 0x20
-};
-
-class cClientGroupList {
-public:
-    virtual ~cClientGroupList() {}
-    virtual void Update();
-
-private:
-    cNodeList mClients;      // 0x00
-    int mUnk1C;              // 0x1C unknown: not read by the code that is left
-    int mUnk20;              // 0x20 the same
 };
 
 #endif

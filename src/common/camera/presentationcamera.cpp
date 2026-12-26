@@ -11,6 +11,7 @@
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/animclientregistry.h"
 #include "common/animation/chooser.h"
+#include "common/camera/camerasettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/screens/fefrightbar.h"
 #include "common/render/debugtext.h"

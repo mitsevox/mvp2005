@@ -37,7 +37,9 @@ private:
 public:
     CListDStack() : phead(NULL) {} // Decl: 104
 
-    void Reset() {} // Decl: 106
+    void Reset() {
+        this->phead = NULL;
+    } // Decl: 106
 
     bool IsEmpty() {
         return this->phead == NULL;
@@ -54,7 +56,16 @@ public:
         this->phead = pnode;
     } // Decl: 112
 
-    CListDNode *Pop() {} // Decl: 129
+    CListDNode *Pop() {
+        CListDNode *pnode = this->phead;
+        if (pnode != NULL) {
+            this->phead = pnode->GetNext();
+            if (this->phead != NULL) {
+                this->phead->SetPrev(NULL);
+            }
+        }
+        return pnode;
+    } // Decl: 129
 
     void Remove(CListDNode *pnode) {
         if (pnode == this->phead) {
