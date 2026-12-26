@@ -93,6 +93,10 @@ public:
                     float* length, float step, int times);
 
 private:
+    // The still turns of the left eye and of the hat, from the first pose.
+    static COORD4 sLeftEyeTurn;
+    static COORD4 sHatTurn;
+
     // An animation the pose holds on to.
     struct Slot
     {
