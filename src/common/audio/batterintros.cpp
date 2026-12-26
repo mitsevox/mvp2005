@@ -96,7 +96,7 @@ void BatterIntros::Say(PlayState* play)
                 }
                 mBatter = index;
                 mSecondFact = fact;
-                rand();
+                hasFact = rand() % 100 > 50;
             }
         }
     }

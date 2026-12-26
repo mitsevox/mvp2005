@@ -56,7 +56,7 @@ static const float kSecondBaseFarSide = kSecondBaseDistance + kBaseRadius;
 // Whether there is a runner here who the play has not cleared.
 inline bool IsOnBase(const cPlayer* runner)
 {
-    return runner != 0 && !runner->mFlag04_2;
+    return runner ? runner->HasNoFlag04_2() : 0;
 }
 
 // The bit of each count, by the balls and the strikes.
@@ -1919,8 +1919,9 @@ int EntryPositionToMask(cPlayer* player, unsigned int inningLimit, unsigned int 
         mask = 0x400;
         const cInGameTeam* team = game->mGame.mState->GetTeam(scene->mBackend->mGame.mState->mState.GetFieldingSide());
         int isCloser = 0;
+        int i = 0;
         int count = team->mStaff.mClosers.GetCount();
-        for (int i = 0; i < count; i++) {
+        for (i = 0; i < count; i++) {
             if (playerID == team->mPlayers.mEntries[team->mStaff.mClosers[(unsigned char)i]].mPlayerID) {
                 isCloser = 1;
                 break;
