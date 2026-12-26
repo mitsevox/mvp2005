@@ -10,6 +10,7 @@
 #include "common/ai/team/defstrategymgr.h"
 #include "common/ai/fielder/defensivealignments.h"
 #include "common/database/ingamedata/pitchlog.h"
+#include "common/database/zoneratings.h"
 #include "common/inifile.h"
 
 // The spin of a hit made from the hit page.
@@ -27,7 +28,6 @@ COORD2 gPredictionTestSwingTarget;
 // The game's own switches and numbers that the pages change.
 extern bool gAbbrvSwingCalcs;
 extern int gRandomSeed;
-extern const char* gZoneRatingNames[3];
 
 // The furthest that the prediction test's target can be moved.
 static const COORD2 kHighestTarget = {3.0f, 3.0f};

@@ -135,6 +135,7 @@ declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
 declared	cOutCandidates::SetUnk0	src/common/ai/fielder/liveplaytasks.h
+declared	cOwnerFinances::GetUnk20	src/common/database/ownerfinances.h
 declared	cPadInput::Slot11	src/common/input/padinput.h
 declared	cPickListBase::Unk30	src/common/database/picklist.h
 declared	cPickListBase::Unk38	src/common/database/picklist.h
@@ -887,7 +888,6 @@ symbol	Unk240__11cFEMainMenu	0x804DEEF4
 symbol	Unk1F0__11cFEMainMenui	0x804DEF74
 symbol	Unk290__11cFEMainMenu	0x804DF5CC
 symbol	Unk248__8cFEStartP10cFEElement	0x804E0F80
-symbol	Unk804E2108__10cFEJukeboxii	0x804E2108
 symbol	Unk248__16cFEPointsSummaryP10cFEElement	0x804E2E00
 symbol	Unk290__8cFEMyMvp	0x804E5914
 symbol	Unk240__13cFEMvpRewards	0x804E62EC
@@ -936,6 +936,8 @@ symbol	gUnk805F31EC	0x805F31EC
 symbol	gUnk805F320C	0x805F320C
 symbol	gUnk805F321C	0x805F321C
 symbol	gUnk8060F700	0x8060F700
+symbol	gUnk806164EC	0x806164EC
+symbol	gUnk80616520	0x80616520
 symbol	sUnk8061ABD4	0x8061ABD4
 symbol	sUnk8061AE04	0x8061AE04
 symbol	sUnk8061AF94	0x8061AF94

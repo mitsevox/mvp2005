@@ -54,4 +54,7 @@ private:
     SNDPLAYOPTS mPlayOptions;
 };
 
+// The debug menu's switches, one for each set of recordings.
+extern bool gStreamEnabled[NUM_STREAMS];
+
 #endif
