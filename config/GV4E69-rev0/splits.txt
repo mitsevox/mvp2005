@@ -119,6 +119,7 @@ common/memorycard/memorycard_all.cpp:
 
 unk/unk_80175810.cpp:
 	.text       start:0x80175810 end:0x80176620
+	.ctordtor   start:0x805A2BFC end:0x805A2C00 align:4
 	.rodata     start:0x805CB458 end:0x805CB6D8
 	.bss        start:0x8068BC98 end:0x8068BD34
 
