@@ -3,13 +3,22 @@
 // not in the binary (docs/filemap.md "The remaining game objects").
 #include "common/frontend/screens/screens_all.h"
 
+#include "common/ai/general/basedirections.h"
+#include "common/debug/debughitpage.h"
+#include "common/testhash.h"
+#include "common/ai/general/fieldpoints.h"
+#include "common/ai/general/zeropoints.h"
+
 #include "common/frontend/screens/fedebugactions.cpp"
 #include "common/frontend/fedebugmenu.cpp"
 #include "common/frontend/emailsubmenu.cpp"
 #include "common/frontend/happytrack.cpp"
 #include "common/frontend/simyearsubmenu.cpp"
 #include "common/frontend/ownermodesubmenu.cpp"
-#include "common/frontend/screens/fecalendarcell.cpp"
+
+// Nothing reads these nine numbers.
+static int sUnreadFlags[] = {0, 0, 0, 0, 1, 0, 0, 0, 0};
+
 #include "common/frontend/screens/fecalendar.cpp"
 #include "common/frontend/screens/fedraftconf.cpp"
 #include "common/frontend/screens/fedraftorder.cpp"
