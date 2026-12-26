@@ -4,6 +4,7 @@
 #define DEBUGTEXT_H
 
 #include "common/animation/animactor.h"
+#include "gc/exception/gameglobals.h"
 
 class cSceneBase;
 
@@ -56,9 +57,6 @@ public:
 extern cDebugLines* gDebugLines;
 extern cLevelOfDetail* gGameLevelOfDetail;
 extern cDebugText* gDebugTextList;
-
-// Whether debug text is shown.
-extern bool gDrawDebugText;
 
 cDebugText* GetDebugText();
 cDebugLines* GetDebugLines();

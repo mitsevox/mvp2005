@@ -19,7 +19,10 @@
 #include "rendermethods/Texture.h"
 #include "common/animation/randomgenerator.h"
 
+// EA's path of this file. The object of the crash handler has it without the drive.
+#ifndef TP_PATH
 #define TP_PATH "C:/mvp2004/source/common/main/tp.h"
+#endif
 
 // A random number from 0 up to 1. The line number is EA's.
 inline float RandomFraction(cRandomGenerator* random) {

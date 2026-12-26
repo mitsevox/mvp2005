@@ -528,7 +528,7 @@ void cRunnerAI::StartBatterRunning() {
 void cRunnerAI::OnPitchBounce() {
     cAIManager* manager = mManager;
     if (manager->mUnk3A4->mOffer.CountsAsSwing() &&
-        manager->mUnk8.mStrikesBeforePitch == *lbl_8061B9C4 - 1) {
+        manager->mUnk8.mStrikesBeforePitch == *gStrikesForOut - 1) {
         bool firstTaken = GetScene()->GetPlayer(kSlotRunnerFirst) != 0;
         if (!firstTaken || GetScene()->mBackend->mGame.mState->mState.mOuts == 2) {
             mPrivate->SetPhase(RUNPHASE_BALLINPLAY);

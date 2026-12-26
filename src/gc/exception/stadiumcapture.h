@@ -26,6 +26,16 @@ public:
     static cFrameRateCapture* Get();
     void AddSample(int rate, int stadium, int frame, int gameStarted, int inGame);
 
+    // What to measure: every how many frames, how many samples, from which frame on, and whether only in
+    // a game.
+    void SetUp(int interval, int samples, int firstFrame, int inGameOnly)
+    {
+        mInterval = interval;
+        mSamplesWanted = samples;
+        mFirstFrame = firstFrame;
+        mInGameOnly = inGameOnly;
+    }
+
 private:
     float GetAverage();
     bool ShouldSample(int frame, int gameStarted, int inGame);
@@ -47,6 +57,9 @@ public:
     static cFreeMemoryCapture* Get();
     bool IsDue(int frame, int gameStarted);
     void Write(int stadium, int totalFree, int largestFree, int beastFree, int largestBeastFree);
+
+    // The frame after which to write the free memory down.
+    void SetFrame(int frame) { mFrame = frame; }
 
 private:
     int mFrame; // 0x8 frame of the scene to measure at; 0 turns the tool off

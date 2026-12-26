@@ -14,7 +14,11 @@ struct cBigFileEntry {
     int mPacked;       // 0x28 counts its size once unpacked
 };
 
-extern char gBigFileSizeText[];
+int gFrontendBigSize = 0;
+int gFEOnlyBigSize = 0;
+int gSharedBigSize = 0;
+int gBigSizeUnk3 = 0;
+char gBigFileSizeText[48] = "0";
 
 // Adds up the files of an archive and keeps the total in KB. frontend.big is given as
 // a path and its header is loaded just for this; the others are archives already in memory.

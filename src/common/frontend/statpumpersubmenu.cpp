@@ -202,8 +202,8 @@ void cPlayerStatPumperSubMenu::Enter() {
     cMenuPages::Enter();
     if (!cFESettings::Get()->IsFranchise()) {
         ReportDebugMessage("Cannot start StatPumperSubMenu in a non-franchise game!\n");
-        if (lbl_8061B9A0)
-            lbl_8061B9A0->Open();
+        if (gFEDebugMenu)
+            gFEDebugMenu->Open();
         return;
     }
     cPickListOf<int, 250> players;

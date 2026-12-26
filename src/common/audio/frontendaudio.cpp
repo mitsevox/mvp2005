@@ -45,7 +45,7 @@ FrontendAudio::FrontendAudio()
     mSoundOff = false;
     mReactionKind = 0;
     gFrontendAudio = this;
-    mpMixer = cSndMixer::Find(kMixerNameHash);
+    mpMixer = cSndMixer::Find(kTestHash);
     mMusicOff = false;
     mSoundOff = false;
 }

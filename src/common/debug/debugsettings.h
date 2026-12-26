@@ -62,6 +62,8 @@ extern int g3DOverrideFrame;
 // Whether the markers of the ballpark are drawn, and how much of its memory is used.
 extern bool gDisplayStadiumMarkers;
 extern bool gEnableStadiumMemoryQuota;
+// Whether only the ballpark is drawn. The pitcher does not pitch then.
+extern bool gStadiumViewer;
 // Whether particles are drawn: in the view being drawn, and at all.
 extern int gShowParticles;
 extern bool gDrawParticles;

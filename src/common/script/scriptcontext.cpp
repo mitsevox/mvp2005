@@ -15,7 +15,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/frontend/feingame.h"
 #include "common/inifile.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/animation/animclientregistry.h"
 #include "common/audio/audio.h"
 #include "common/render/debugtext.h"
