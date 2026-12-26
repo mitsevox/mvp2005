@@ -58,7 +58,8 @@ Nothing has been copied yet.
 ## SN runtime (libsn, C library, debug stub)
 
 - The entry code at 0x80003100 is SN's startup and prints "<< libsn version %d >>" with version 62. It is
-  the whole `.init` section, with its texts at 0x8062EEE0 in `.data` (`libsn/crt0.s`, a name of ours).
+  the `.init` section up to 0x80003468, with its texts at 0x8062EEE0 in `.data` (`libsn/crt0.s`; EA's maps
+  call the object `crt0.o`). Behind it stands Nintendo's `__init_hardware` (`dolphin/os/__ppc_eabi_init.c`).
 - The C library is newlib-style (see the table), GCC-built with small data.
 - Public source: [emoose/re4](https://github.com/emoose/re4) (Resident Evil 4 GC, finished and byte
   exact) is built with ProDG 3.9.3 and has libsn version 60. Its hand-written parts (start-up code,
@@ -99,7 +100,7 @@ as re4 has it, names from RE4's own symbol file. `crt0` (the start-up code), `pp
 stub), `fileserver` (files of the debugger's computer), `proview` (the link to SN's debug station) and
 `tealeaf` (helpers for CodeWarrior's code) were hand-written assembly in SN's library (re4 keeps them as
 whole-function `asm()` bodies). They are assembly files here too (`src/libsn/*.s`, 2026-12-26), with
-labels, names and comments of ours where re4 has none, and all of `.init` and the stub links from them.
+labels, names and comments of ours where re4 has none, and the start-up code and the stub link from them.
 `dummy` (SN's stdio system-call stubs,
 0x8043EDC4..0x8043EFA4) matches re4's 7 functions plus an `open()` MVP's libsn adds, decompiled here
 (with `O_CREAT` it creates and closes the host file first; a failed create is ignored). Its `.data`
@@ -187,7 +188,7 @@ Two are SN's own and were decompiled from MVP:
 is static (as in its `refill.c`). With it, all of SN's libc that MVP links is C.
 
 The math library (`src/libm/`) is newlib 1.8.2's fdlibm, each file compiled as C through a one-line
-wrapper with re4's flags (`configure.py` `cflags_libm`). 34 units, code at 0x8040FF1C..0x80413878:
+wrapper with re4's flags (`configure.py` `cflags_libm`). 39 units, code at 0x8040FCA0..0x80413878:
 `exp`, `log`, `sqrt`, `ceil`, `cos`, `fabs`, `floor`, `sin`, the float functions (`acosf`, `asinf`,
 `atan2f`, `logf`, `sqrtf`, `atanf`, `ceilf`, `cosf`, `fabsf`, `floorf`, `sinf`, `tanf`), the kernels and
 pi/2 reductions, and `scalbn`/`copysign` in both widths. The literal pools (`.sdata`) were first

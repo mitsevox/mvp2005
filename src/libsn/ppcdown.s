@@ -80,9 +80,9 @@
 .set ST_COMMS_QUERY, 0x69c  /* returns how many bytes have come */
 .set ST_COMMS_READ, 0x6a0  /* reads */
 .set ST_COMMS_WRITE, 0x6a4  /* writes */
-.set ST_COMMS_OPEN, 0x6a8  /* takes it */
-.set ST_COMMS_CLOSE, 0x6ac  /* gives it back */
-.set ST_PENDING, 0x6b0  /* the address of the link's flag for a message that has come */
+.set ST_COMMS_OPEN, 0x6a8  /* called once the link is open; it does nothing in all three links */
+.set ST_COMMS_CLOSE, 0x6ac  /* never called; it does nothing either */
+.set ST_PENDING, 0x6b0  /* the address of the link's pointer to its flag for a message that has come */
 .set ST_BYTES_WAITING, 0x6b4  /* how many bytes have come */
 .set ST_BYTES_READ, 0x6b8  /* how many of them fit in the packet */
 .set ST_RUNNING, 0x6bc  /* 1: the game is not stopped and only lets a command in */
@@ -301,8 +301,8 @@
 	bne .LSNDebugInit_1
 	li r5, 0x1
 	stw r5, ST_STATION(r31)
-	/* Printing and pausing go through the stub: the first instructions of these functions become the invalid
-	 * instruction 3, or return 0. */
+	/* Printing goes through the stub: WriteUARTN becomes the invalid instruction 3, and InitializeUART returns 0
+	 * at once. */
 	lis r3, WriteUARTN@h
 	ori r3, r3, WriteUARTN@l
 	li r5, 0x3
@@ -950,8 +950,9 @@
 	blr
 .endfn WaitForDisc
 
-/* Command 18: says what console this is: the result of asking the disc drive (0 if it was busy), the size of
- * the memory, the kind of console and the drive's description of itself, 0x20 bytes. */
+/* Command 18: says what console this is: the flags with which the disc drive answered, the size of the memory,
+ * the kind of console and the drive's description of itself, 0x20 bytes. The drive isn't asked, and its flags
+ * are 0, while an earlier command's end or error waits for the game. */
 .fn cmdConsoleInfo, global
 	mflr r30
 	bl DiscPending
@@ -2596,7 +2597,7 @@
 
 .data
 .balign 8
-/* 1 while the game is stopped. */
+/* 1 while the stub runs: the game is stopped, or waits while a command is carried out. */
 .obj bInStub, global
 	.4byte 1
 	.4byte 0

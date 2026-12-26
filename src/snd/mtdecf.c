@@ -135,8 +135,7 @@ void readsamples(UTALKSTATE_CODA *state, int pulses, float *out, int step) {
     int i, j;
     if (pulses) {
         int previous = 0;
-        i = 0;
-        do {
+        for (i = 0; i < kSubframeSamples;) {
             int code = gExcitationCodes[previous][state->bits & 0xFF];
             previous = gExcitationCommands[code].nextState;
             discardbits(state, gExcitationCommands[code].bits);
@@ -145,8 +144,8 @@ void readsamples(UTALKSTATE_CODA *state, int pulses, float *out, int step) {
                 i += step;
             } else if (code > 1) {
                 int count = getbits(state, 6) + 7;
-                if (i + step * count > 108) {
-                    count = (108 - i) / step;
+                if (i + step * count > kSubframeSamples) {
+                    count = (kSubframeSamples - i) / step;
                 }
                 for (j = 0; j < count; ++j) {
                     out[i] = 0.0f;
@@ -164,9 +163,9 @@ void readsamples(UTALKSTATE_CODA *state, int pulses, float *out, int step) {
                 }
                 i += step;
             }
-        } while (i < 108);
+        }
     } else {
-        int length = 108;
+        int length = kSubframeSamples;
         for (j = 0; j < length; j += step) {
             i = state->bits & 3;
             if (i == 1) {
@@ -185,7 +184,7 @@ void readsamples(UTALKSTATE_CODA *state, int pulses, float *out, int step) {
 
 // Reconstructs the even samples from the three symmetric pairs of neighboring odd samples.
 void interpolate(float *samples) {
-    for (int i = 0; i < 108; i += 2) {
+    for (int i = 0; i < kSubframeSamples; i += 2) {
         samples[i] = (samples[i - 1] + samples[i + 1]) * 0.59738594f
                    + (samples[i - 3] + samples[i + 3]) * -0.11459156f
                    + (samples[i - 5] + samples[i + 5]) * 0.01803268f;
@@ -194,16 +193,16 @@ void interpolate(float *samples) {
 
 // Converts reflection coefficients to the twelve coefficients used by the speech predictor.
 void reftolpc(float *reflection, float *lpc) {
-    float stage[12];
-    float impulse[12];
-    for (int i = 10; i >= 0; --i) {
+    float stage[kCoefficients];
+    float impulse[kCoefficients];
+    for (int i = kCoefficients - 2; i >= 0; --i) {
         stage[i + 1] = reflection[i];
     }
     stage[0] = 1.0f;
 
-    for (int i = 0; i < 12; ++i) {
-        float prediction = -reflection[11] * stage[11];
-        for (int j = 10; j >= 0; --j) {
+    for (int i = 0; i < kCoefficients; ++i) {
+        float prediction = -reflection[kCoefficients - 1] * stage[kCoefficients - 1];
+        for (int j = kCoefficients - 2; j >= 0; --j) {
             prediction -= reflection[j] * stage[j];
             stage[j + 1] = stage[j] + reflection[j] * prediction;
         }
@@ -219,7 +218,7 @@ void reftolpc(float *reflection, float *lpc) {
 // Runs the frame's excitation through the filter that gives it the shape of a voice, twelve samples
 // at a time. The last twelve results are kept as a ring that starts anew with each block.
 void filter(UTALKSTATE_CODA *state, int start, int blocks) {
-    float lpc[12];
+    float lpc[kCoefficients];
     float *out = &state->samples[start];
     reftolpc(state->reflection, lpc);
     for (int i = 0; i < blocks; ++i) {
@@ -283,7 +282,7 @@ void filter(UTALKSTATE_CODA *state, int start, int blocks) {
             + lpc[3] * state->filterHistory[4] + lpc[4] * state->filterHistory[5] + lpc[5] * state->filterHistory[6]
             + lpc[6] * state->filterHistory[7] + lpc[7] * state->filterHistory[8] + lpc[8] * state->filterHistory[9]
             + lpc[9] * state->filterHistory[10] + lpc[10] * state->filterHistory[11] + lpc[11] * state->filterHistory[0];
-        out += 12;
+        out += kCoefficients;
     }
 }
 
@@ -301,11 +300,11 @@ void CMTBLKDecf::initmut(unsigned char *data, UTALKSTATE_CODA *state, int reset)
         for (i = 1; i < 64; ++i) {
             state->step[i] = state->step[i - 1] * stepRatio;
         }
-        for (i = 0; i < 12; ++i) {
+        for (i = 0; i < kCoefficients; ++i) {
             state->reflection[i] = 0.0f;
             state->filterHistory[i] = 0.0f;
         }
-        for (i = 0; i < 324; ++i) {
+        for (i = 0; i < 3 * kSubframeSamples; ++i) {
             state->excitationHistory[i] = 0.0f;
         }
     }
@@ -314,22 +313,20 @@ void CMTBLKDecf::initmut(unsigned char *data, UTALKSTATE_CODA *state, int reset)
 // Decodes one frame of 432 samples: the frame's twelve reflection coefficients, then the
 // excitation of its four subframes, which is run through the filter.
 void decodemut(UTALKSTATE_CODA *state) {
-    float excitation[5 + 108 + 5];
-    float change[12];
+    float excitation[5 + kSubframeSamples + 5];
+    float change[kCoefficients];
     int i;
-    int pulses;
-    int j;
-    j = getbits(state, 6);
-    change[0] = (gReflectionCoefficients[j] - state->reflection[0]) * 0.25f;
-    pulses = j < state->pulseThreshold;
+    int first = getbits(state, 6);
+    change[0] = (gReflectionCoefficients[first] - state->reflection[0]) * 0.25f;
+    int pulses = first < state->pulseThreshold;
     for (i = 1; i < 4; ++i) {
         change[i] = (gReflectionCoefficients[getbits(state, 6)] - state->reflection[i]) * 0.25f;
     }
-    for (i = 4; i < 12; ++i) {
+    for (i = 4; i < kCoefficients; ++i) {
         change[i] = (gReflectionCoefficients[getbits(state, 5) + 16] - state->reflection[i]) * 0.25f;
     }
     for (int block = 0; block < 4; ++block) {
-        int pitch = (block + 2) * 108 - getbits(state, 8);
+        int pitch = (block + 2) * kSubframeSamples - getbits(state, 8);
         float pitchGain = getbits(state, 4) * (1.0f / 15.0f);
         float gain = state->step[getbits(state, 6)];
         if (!state->halfBandwidth) {
@@ -339,42 +336,42 @@ void decodemut(UTALKSTATE_CODA *state) {
             int zeros = getbits(state, 1);
             readsamples(state, pulses, &excitation[5 + phase], 2);
             if (zeros) {
-                for (i = 0; i < 108; i += 2) {
+                for (i = 0; i < kSubframeSamples; i += 2) {
                     excitation[5 + i - (phase - 1)] = 0.0f;
                 }
             } else {
                 for (i = 0; i < 5; ++i) {
                     excitation[i] = 0.0f;
                 }
-                for (i = 113; i < 118; ++i) {
+                for (i = 5 + kSubframeSamples; i < 5 + kSubframeSamples + 5; ++i) {
                     excitation[i] = 0.0f;
                 }
                 interpolate(&excitation[5] - (phase - 1));
                 gain *= 0.5f;
             }
         }
-        int start = block * 108;
-        for (i = 0; i < 108; ++i) {
+        int start = block * kSubframeSamples;
+        for (i = 0; i < kSubframeSamples; ++i) {
             state->samples[start + i] = pitchGain * state->excitationHistory[pitch + i] + gain * excitation[5 + i];
         }
     }
-    gDecoderMemCpy(state->excitationHistory, &state->samples[108], sizeof(state->excitationHistory));
-    for (i = 0; i < 12; ++i) {
+    gDecoderMemCpy(state->excitationHistory, &state->samples[kSubframeSamples], sizeof(state->excitationHistory));
+    for (i = 0; i < kCoefficients; ++i) {
         state->reflection[i] += change[i];
     }
     filter(state, 0, 1);
-    for (i = 0; i < 12; ++i) {
+    for (i = 0; i < kCoefficients; ++i) {
         state->reflection[i] += change[i];
     }
-    filter(state, 12, 1);
-    for (i = 0; i < 12; ++i) {
+    filter(state, kCoefficients, 1);
+    for (i = 0; i < kCoefficients; ++i) {
         state->reflection[i] += change[i];
     }
-    filter(state, 24, 1);
-    for (i = 0; i < 12; ++i) {
+    filter(state, 2 * kCoefficients, 1);
+    for (i = 0; i < kCoefficients; ++i) {
         state->reflection[i] += change[i];
     }
-    filter(state, 36, 33);
+    filter(state, 3 * kCoefficients, 33);
 }
 
 // Starts with no pending packet and the standard MT packet format.
@@ -435,14 +432,14 @@ int CMTBLKDecf::Decode(float **out, int count) {
         if (left < length) {
             length = left;
         }
-        gDecoderMemCpy(output, &stream.samples[432 - bufferedFrames], length * sizeof(float));
+        gDecoderMemCpy(output, &stream.samples[kFrameSamples - bufferedFrames], length * sizeof(float));
         left -= length;
         output += length;
         bufferedFrames -= length;
         if (left > 0) {
             decodemut(&stream);
-            bufferedFrames = 432;
-            length = 432;
+            bufferedFrames = kFrameSamples;
+            length = kFrameSamples;
             if (codecVersion == 1) {
                 unsigned char *seed = packetData = stream.nextByte - 1;
                 if (hasSeedSamples) {
@@ -466,7 +463,7 @@ int CMTBLKDecf::Decode(float **out, int count) {
                 }
                 stream.bitCount = 8;
                 stream.bits = stream.nextByte[0];
-                stream.nextByte = stream.nextByte + 1;
+                ++stream.nextByte;
             }
         }
     }

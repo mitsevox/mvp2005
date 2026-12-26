@@ -1,14 +1,7 @@
 /* SN ProDG's start-up code: the console starts the game here. Hand-written assembly in SN's library, the
- * same code as in emoose/re4 @ feb6805b (src/lib/__start.c) but for the version number. The file's name is
- * ours, after the usual name of start-up code. */
+ * same code as in emoose/re4 @ feb6805b (src/lib/__start.c) but for the version number. */
 
 .include "macros.inc"
-
-/* The two sections of zeros, where the linker script puts them. */
-.set BSS_START, 0x80686860
-.set BSS_END, 0x806ee9b0
-.set SBSS_START, 0x806ef380
-.set SBSS_END, 0x806efc40
 
 .section .init, "ax"
 .balign 4
@@ -31,18 +24,18 @@
 	stw r0, 0x4(r1)
 	stw r0, 0x0(r1)
 	/* Clear .bss and .sbss. */
-	lis r3, BSS_START@h
-	ori r3, r3, BSS_START@l
+	lis r3, _f_bss@h
+	ori r3, r3, _f_bss@l
 	li r4, 0x0
-	lis r5, BSS_END@h
-	ori r5, r5, BSS_END@l
+	lis r5, _e_bss@h
+	ori r5, r5, _e_bss@l
 	subf r5, r3, r5
 	bl memset
-	lis r3, SBSS_START@h
-	ori r3, r3, SBSS_START@l
+	lis r3, _f_sbss@h
+	ori r3, r3, _f_sbss@l
 	li r4, 0x0
-	lis r5, SBSS_END@h
-	ori r5, r5, SBSS_END@l
+	lis r5, _e_sbss@h
+	ori r5, r5, _e_sbss@l
 	subf r5, r3, r5
 	bl memset
 	/* No exception belongs to the debugger yet. */
@@ -78,10 +71,10 @@
 .L__start_2:
 	bl __check_pad3
 .L__start_3:
-	bl StartupHook
+	bl __init_vm
 	mr r3, r30
 	mr r4, r31
-	bl StartupHook
+	bl __premain
 	bl __init_user
 	cmpwi r29, 0x0
 	beq .Lmain
@@ -95,7 +88,7 @@
 	lis r3, WaitingText@h
 	ori r3, r3, WaitingText@l
 	bl OSReport
-	/* Go on at the next line with single steps on: the first one brings the game into the stub. */
+	/* Go on at main's call with the branch trace on: the first branch brings the game into the stub. */
 	mfmsr r5
 	ori r4, r5, 0x8000
 	xori r4, r4, 0x8000
@@ -115,7 +108,7 @@
 .endfn __start
 
 /* Returns the arguments that the debugger or the disc loader left for main: r3 the count, r4 the list. The
- * list holds offsets, which become addresses here, and memory below it is taken from the game's heap. */
+ * list holds offsets, which become addresses here. The game's heap ends below the list. */
 .fn ReadArguments, global
 	lis r6, 0x8000
 	ori r6, r6, 0xf4
@@ -273,25 +266,12 @@
 	blr
 .endfn ClearFloatRegisters
 
-/* Does nothing. Called twice before the game's constructors, the second time with main's arguments. */
-.fn StartupHook, global
+/* Two steps before the game's constructors that this game leaves empty: the set-up of virtual memory, and what
+ * runs right before main, with main's arguments. */
+.sym __premain, global
+.fn __init_vm, global
 	blr
-.endfn StartupHook
-
-/* Turns the float unit on and sets up the paired registers, the float registers and the caches. The name
- * is from Nintendo's start-up code, which does the same. */
-.fn __init_hardware, global
-	mfmsr r0
-	ori r0, r0, 0x2000
-	mtmsr r0
-	mflr r31
-	bl __OSPSInit
-	bl __OSFPRInit
-	bl __OSCacheInit
-	mtlr r31
-	blr
-.endfn __init_hardware
-.balign 32, 0
+.endfn __init_vm
 
 .data
 .balign 32

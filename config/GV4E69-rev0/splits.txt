@@ -658,7 +658,7 @@ vp6/DeInterlace.c:
 
 vp6/dering.c:
 	.text       start:0x8039D120 end:0x8039E914
-	.data       start:0x8062487C end:0x80624C7C
+	.data       start:0x8062487C end:0x80624B7C
 	.bss        start:0x8069C6A8 end:0x8069C7A8
 
 vp6/DFrameR.c:
@@ -673,7 +673,7 @@ vp6/Huffman.c:
 
 vp6/loopfilter.c:
 	.text       start:0x8039F94C end:0x8039FE10
-	.data       start:0x80624C7C end:0x80624F7C
+	.data       start:0x80624B7C end:0x80624F7C
 	.sbss       start:0x806EF458 end:0x806EF45C
 
 vp6/reconstruct.c:
@@ -1676,7 +1676,7 @@ realcore/realstd/Unk80403DE4.cpp:
 	.text       start:0x80403DE4 end:0x80403E78
 
 libsn/crt0.s:
-	.init       start:0x80003100 end:0x800034A0
+	.init       start:0x80003100 end:0x80003468
 	.data       start:0x8062EEE0 end:0x8062EF30 align:32
 
 libsn/ppcdown.s:
@@ -2549,6 +2549,7 @@ dolphin/os/OSUtf.c:
 	.data       start:0x806379F8 end:0x80648C38
 
 dolphin/os/__ppc_eabi_init.c:
+	.init       start:0x80003468 end:0x800034A0
 	.text       start:0x80438704 end:0x80438778
 
 dolphin/pad/Padclamp.c:

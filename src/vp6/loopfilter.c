@@ -4,6 +4,14 @@
 // The limits of the stream's version.
 const int *LoopFilterLimitValuesV2;
 
+// Limits that nothing reads: those for version 4, but with 0 at the highest quantizer levels.
+int LoopFilterLimitValuesUnread[64] = {
+    30, 25, 20, 20, 15, 15, 14, 14, 13, 13, 12, 12, 11, 11, 10, 10,
+    9, 9, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5,
+    4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
 // The limits for streams up to version 4.
 int LoopFilterLimitValuesVp4[64] = {
     30, 25, 20, 20, 15, 15, 14, 14, 13, 13, 12, 12, 11, 11, 10, 10,

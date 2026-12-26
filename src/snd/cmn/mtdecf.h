@@ -17,6 +17,12 @@ struct System {
 
 }
 
+enum {
+    kCoefficients = 12,     // the reflection coefficients of a frame
+    kSubframeSamples = 108, // the samples of one of the four subframes
+    kFrameSamples = 432,
+};
+
 // What the decoder keeps of a stream: the bits that are waiting, the settings from the stream's
 // header and the sound that the next frame is built on.
 struct UTALKSTATE_CODA {
@@ -26,10 +32,10 @@ struct UTALKSTATE_CODA {
     int halfBandwidth;    // the stream holds only every second excitation sample
     int pulseThreshold;   // a frame whose first coefficient lies below it is coded in pulses
     float step[64];       // the volumes that a subframe can choose from
-    float reflection[12]; // the reflection coefficients that the last frame ended with
-    float filterHistory[12];
-    float excitationHistory[324]; // the last three subframes
-    float samples[432];           // the frame that was decoded last
+    float reflection[kCoefficients]; // the reflection coefficients that the last frame ended with
+    float filterHistory[kCoefficients];
+    float excitationHistory[3 * kSubframeSamples]; // the last three subframes
+    float samples[kFrameSamples]; // the frame that was decoded last
 };
 
 }

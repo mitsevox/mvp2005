@@ -309,13 +309,13 @@ add_relocations:
 # token's branches, before the AC loop that uses it; dtk follows only the last branch.
 - source: .text:0x8039BF00
   type: ha
-  target: lbl_80608574
+  target: VP6_CoeffToBand
 - source: .text:0x8039BFB8
   type: ha
-  target: lbl_80608574
+  target: VP6_CoeffToBand
 - source: .text:0x8039C128
   type: ha
-  target: lbl_80608574
+  target: VP6_CoeffToBand
 # GetFanInterest rounds a number up or down. Both branches load the high half of the constant that
 # the shared end uses; dtk follows only the second.
 - source: .text:0x80598258

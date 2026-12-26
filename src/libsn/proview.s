@@ -18,8 +18,9 @@
 .text
 .balign 4
 
-/* Opens the link. r3 is where to put the address of the flag that says that the debugger wants something,
- * r4 the function to call then. SN's station answers with "SNDL" and with the size of its blocks. */
+/* Opens the link. r3 is where to put the address of SN_pPending, the pointer to the flag that says that the
+ * debugger wants something, r4 the function to call then. SN's station answers with "SNDL" and with the size
+ * of its blocks. */
 .fn SNInitComm, global
 	mflr r0
 	stw r0, 0x4(r1)
@@ -446,7 +447,7 @@
 	blr
 .endfn SNWrite
 
-/* The other links stop and start their interrupts with these; this one has nothing to do. */
+/* The stub calls SNOpen once the link is open. Neither does anything. */
 .fn SNOpen, global
 	blr
 .endfn SNOpen
