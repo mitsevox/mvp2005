@@ -8,6 +8,7 @@
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
 
+namespace EAGL { class TAR; }
 class cPlayer;
 class cPresentationView;
 class cTPScene;
@@ -16,6 +17,21 @@ class cTPScene;
 class cRunnerInsets : public cAnimClient {
 public:
     enum { NUM_INSETS = 3 };
+
+    // The pictures drawn here.
+    enum ePicture {
+        PICTURE_BACKGROUND,
+        PICTURE_DIMMED_FRAME,
+        PICTURE_FRAME,
+        PICTURE_BUTTON_X,
+        PICTURE_BUTTON_B,
+        PICTURE_BUTTON_Y,
+        PICTURE_SPEED,
+        PICTURE_DIAMOND,
+        PICTURE_SELECTED_RUNNER,
+        PICTURE_RUNNER,
+        NUM_PICTURES
+    };
 
     cRunnerInsets(cTPScene* scene);
     virtual ~cRunnerInsets();
@@ -62,6 +78,10 @@ private:
     int mPicturesLoaded;                  // 0x5C
     COORD2 mDiamondCenter;                // 0x60
     COORD2 mFrameCenter;                  // 0x68
+
+    static EAGL::TAR* sPictures[NUM_PICTURES];
+    // The part of its texture that each picture takes up.
+    static COORD4 sPictureAreas[NUM_PICTURES];
 };
 
 #endif

@@ -5,6 +5,10 @@ class cLibNode;
 
 // Each connection has separate entries in its source and destination lists.
 struct cLibNodeLink {
+    enum { kMaxLinks = 1024 };
+    // The links of all nodes, free and used.
+    static cLibNodeLink sLinks[kMaxLinks];
+
     int mFree;
     int mNext;
     int mPrevious;

@@ -7,9 +7,9 @@
 #include "common/frontend/fesettings.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/animation/chooser.h"
-#include "common/database/mvppoints.h"
 #include "common/frontend/feingame.h"
 #include "common/interface/pitchmeter.h"
+#include "common/audio/audiotables.h"
 #include "common/audio/speechdb.h"
 #include "common/audio/speechevents.h"
 #include "common/audio/speechparms.h"
@@ -23,13 +23,13 @@ bool IsKeyAbsentFromHistories(int key);
 extern const int* lbl_8061B9C4;
 // The zones of the strike zone, as the pitcher sees them: from the top down, and in each row from left to
 // right.
-extern const int gZoneGrid[3][3];
+static const int gZoneGrid[3][3] = {
+    {7, 6, 8},
+    {4, 3, 5},
+    {1, 0, 2},
+};
 // The rating of a zone that the batter hits well.
 static const int kHotZone = 2;
-// The club whose ballpark each stadium is, by its number in the recordings.
-extern const int gBallparkTeams[56];
-// How the fielders stood when the announcer last said so.
-extern int gPositioningSaid;
 
 // From this part of the game on it is late.
 static const float kLateInGame = 0.67f;
@@ -202,6 +202,9 @@ Commentator::SituationHandler gSituationRecaps[Commentator::NUM_RECAPS] = {
     { SITUATION_BREAK_UP_SLIDE, &Commentator::RecapBreakUpSlide },
     { SITUATION_TIPPED_BALL, &Commentator::RecapTippedBall }
 };
+
+// How the fielders stood when the announcer last said so.
+int gPositioningSaid = 0;
 
 // Whether a home run that has just been hit wins the game for the home team.
 inline bool Commentator::IsWinningHomeRun(int entry, const PlayState* play)
@@ -2019,7 +2022,7 @@ void Commentator::SaySingleOut(int entry, PlayState* play, PlayOut* out)
             Speech_safe_called_out_cc();
         } else if (badThrow > -1) {
             PlayOut* last = &play->mPlayOuts[GetOutIndex(entry, play)];
-            if (!lbl_80687600->FindInLatestRange(SPEECH_EVENT_throw_bad_for_out_cc)
+            if (!gSaidLineHistory->FindInLatestRange(SPEECH_EVENT_throw_bad_for_out_cc)
                 && (last->mKind == OUT_AT_BASE || last->mKind == OUT_TAGGED)) {
                 Speech_throw_bad_for_out_cc(play->GetPlayerName(mEvents[thrown].mDetails.mThrow.mThrower));
             }
@@ -2613,15 +2616,6 @@ void Commentator::SayTwoOutHit(int entry, PlayState* play)
     }
 }
 
-// Says that it is a single, with what the batter has done so far.
-inline void Commentator::SaySingle(PlayState* play, cPlayerRatings& hitter)
-{
-    Speech_sngl(play->GetMultiplePlayMask(), play->GetOutsMask(),
-                Unk80044D00(hitter.Unk80253F0C(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME) + mHitNotCounted),
-                HitsToMask(hitter.Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME) + mHitNotCounted),
-                play->GetHitDirectionMask(), play->Unk8001D7D0(), play->GetBatterName());
-}
-
 // The batter is on first.
 void Commentator::OnSingle(int entry, PlayState* play)
 {
@@ -2654,14 +2648,24 @@ void Commentator::OnSingle(int entry, PlayState* play)
             } else if (!mPastInfield) {
                 if (FindNext(mPlayStart, SITUATION_CATCH_NO_OUT) == -1) {
                     if (play->mUnk554 == 1) {
-                        SaySingle(play, *hitter);
+                        Speech_sngl(play->GetMultiplePlayMask(), play->GetOutsMask(),
+                                    Unk80044D00(hitter->Unk80253F0C(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                                                + mHitNotCounted),
+                                    HitsToMask(hitter->Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                                               + mHitNotCounted),
+                                    play->GetHitDirectionMask(), play->Unk8001D7D0(), play->GetBatterName());
                     } else {
                         Speech_single_infield(play->Unk8001D7D0(), 16, Unk800461A0(play->mThrows > 0),
                                               play->GetBatterName());
                     }
                 }
             } else {
-                SaySingle(play, *hitter);
+                Speech_sngl(play->GetMultiplePlayMask(), play->GetOutsMask(),
+                            Unk80044D00(hitter->Unk80253F0C(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                                        + mHitNotCounted),
+                            HitsToMask(hitter->Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                                       + mHitNotCounted),
+                            play->GetHitDirectionMask(), play->Unk8001D7D0(), play->GetBatterName());
             }
         }
     }
@@ -3809,8 +3813,8 @@ void Commentator::OnGroundBallStop(int entry, PlayState* play)
                                 || play->mLandingArea != LANDING_RIGHT)) {
         if (stop->mIsBareHand) {
             Speech_catch_barehanded(play->GetPositionMask(stop->mPlayer));
-        } else if (!lbl_80687600->FindInLatestRange(SPEECH_EVENT_hit_uncatchable)
-                   && !lbl_80687600->FindInLatestRange(SPEECH_EVENT_hit_uncatchable_LTT) && RollPercent() < 33) {
+        } else if (!gSaidLineHistory->FindInLatestRange(SPEECH_EVENT_hit_uncatchable)
+                   && !gSaidLineHistory->FindInLatestRange(SPEECH_EVENT_hit_uncatchable_LTT) && RollPercent() < 33) {
             cPlayer* player = stop->mPlayer;
             Speech_field_groundball(play->GetHitKindMask(), play->GetPlayerName(player));
         }

@@ -1,5 +1,7 @@
 // choicevalues.cpp: the list of animations a matrix chooser places on a plane. The file name and
 // its place in the animation object are provisional.
+#include "common/ai/general/emotionmixer.h"
+#include "gamelib/animlib/animinfo.h"
 #include "common/animation/choicevalues.h"
 #include "common/animation/chooser.h"
 #include "gamelib/gamelib.h"

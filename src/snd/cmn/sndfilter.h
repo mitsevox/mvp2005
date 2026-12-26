@@ -1,15 +1,6 @@
 #ifndef SNDFILTER_H
 #define SNDFILTER_H
 
-// The SN maps supply the converter state name. Its initializer writes the two fields shown here.
-struct FT24_32STATE {
-    int (*filter)(void *, int, void *, void *, int);
-    int unk04;
-};
-
-int SFILTER_ft24_32(void *state, int count, void *input, void *output, int channels);
-void SFILTER_ft24_32init(FT24_32STATE *state);
-
 typedef int (*SNDFILTERFN)(void *, int, void *, void *, int);
 
 // The shared chain prefix follows the link and callback accesses in sfilter.o.
@@ -21,9 +12,17 @@ struct SNDFILTERLINK {
     SNDFILTERLINK *prev;
     int unk14;        // The creator clears this word. Its use is unresolved.
     unsigned short priority;
-    unsigned char channels;
+    unsigned char channel; // Which channel of its sample the filter works on.
     unsigned char unk1B; // The creator clears this byte. Its use is unresolved.
 };
+
+// The SN maps supply the name of the converter's state. It holds only the chain link.
+struct FT24_32STATE {
+    SNDFILTERLINK link;
+};
+
+int SFILTER_ft24_32(void *state, int count, void *input, void *output, int channels);
+void SFILTER_ft24_32init(FT24_32STATE *state);
 
 extern "C" void SFILTER_add(SNDFILTERLINK **head, SNDFILTERLINK *filter);
 extern "C" void SFILTER_remove(SNDFILTERLINK **head, SNDFILTERLINK *filter);
@@ -32,7 +31,15 @@ extern "C" void SFILTER_remove(SNDFILTERLINK **head, SNDFILTERLINK *filter);
 struct SNDFIRSTATE {
     float history[8];
     float coeffs[5];
-    float cutoff;
+    float cutoff;     // Where the high pass starts, 1.0 being half the sample rate.
+    float highCutoff; // Where the low pass ends.
+};
+
+// What calcFIRCoeffs makes the filter let through.
+enum {
+    FIR_LOWPASS = 2,
+    FIR_HIGHPASS = 3,
+    FIR_BANDPASS = 4
 };
 
 // SN names the high-pass state. The filter keeps one FIR state after the chain link.

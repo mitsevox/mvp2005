@@ -4,6 +4,7 @@
 #include "common/ai/general/stadium.h"
 #include "common/clamp.h"
 #include "common/animation/chooser.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/debug/debugpages.h"
 #include "common/frontend/screens/festadium.h"
