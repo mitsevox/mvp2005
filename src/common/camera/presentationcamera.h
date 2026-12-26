@@ -3,11 +3,12 @@
 
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/presentationview.h"
-#include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/handheldcamera.h"
 #include "gamelib/corelib/libnode.h"
 
+class cCameraPole;
+class cDebugCameraManual;
 class cTPScene;
 
 // What the camera of a game shows. The debug camera and the scripts leave the state alone.

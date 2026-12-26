@@ -21,7 +21,7 @@ extern int (*lbl_80624220)(const char*);
 extern const float lbl_80605708;
 extern unsigned int lbl_80624224;
 extern const char lbl_80605504[];
-extern cLibNodeLink lbl_806E4684[1024];
+cLibNodeLink cLibNodeLink::sLinks[kMaxLinks];
 extern const float lbl_806056B8;
 
 void* MemoryXAlloc(int tag, const char* name, unsigned int size, cMemHeap* heap);
@@ -592,14 +592,14 @@ cLibNode::~cLibNode()
 void cLibNode::DetachLinks()
 {
     for (int index = mInt00; index != -1; ) {
-        int next = lbl_806E4684[index].mNext;
-        lbl_806E4684[index].mNode->RemoveIncomingLink(lbl_806E4684[index].mReciprocal);
+        int next = cLibNodeLink::sLinks[index].mNext;
+        cLibNodeLink::sLinks[index].mNode->RemoveIncomingLink(cLibNodeLink::sLinks[index].mReciprocal);
         RemoveOutgoingLink(index);
         index = next;
     }
     for (int index = mInt04; index != -1; ) {
-        int next = lbl_806E4684[index].mNext;
-        lbl_806E4684[index].mNode->RemoveOutgoingLink(lbl_806E4684[index].mReciprocal);
+        int next = cLibNodeLink::sLinks[index].mNext;
+        cLibNodeLink::sLinks[index].mNode->RemoveOutgoingLink(cLibNodeLink::sLinks[index].mReciprocal);
         RemoveIncomingLink(index);
         index = next;
     }
@@ -618,7 +618,7 @@ void cLibNode::ClearLinks()
 // Prepares the shared link pool before any nodes are connected.
 void InitLibNodeLinks()
 {
-    for (int i = 0; i < 1024; ++i) {
+    for (int i = 0; i < cLibNodeLink::kMaxLinks; ++i) {
         ClearLibNodeLink(i);
     }
 }
@@ -626,8 +626,8 @@ void InitLibNodeLinks()
 // Resets and returns the first available slot, or -1 if the pool is exhausted.
 int FindFreeLibNodeLink()
 {
-    for (int i = 0; i < 1024; ++i) {
-        if (lbl_806E4684[i].mFree) {
+    for (int i = 0; i < cLibNodeLink::kMaxLinks; ++i) {
+        if (cLibNodeLink::sLinks[i].mFree) {
             ClearLibNodeLink(i);
             return i;
         }
@@ -638,24 +638,24 @@ int FindFreeLibNodeLink()
 // Marks a slot reusable and clears its neighbor and reciprocal indices.
 void ClearLibNodeLink(int index)
 {
-    lbl_806E4684[index].mFree = 1;
-    lbl_806E4684[index].mNext = -1;
-    lbl_806E4684[index].mPrevious = -1;
-    lbl_806E4684[index].mReciprocal = -1;
-    lbl_806E4684[index].mNode = 0;
+    cLibNodeLink::sLinks[index].mFree = 1;
+    cLibNodeLink::sLinks[index].mNext = -1;
+    cLibNodeLink::sLinks[index].mPrevious = -1;
+    cLibNodeLink::sLinks[index].mReciprocal = -1;
+    cLibNodeLink::sLinks[index].mNode = 0;
 }
 
 // Reconnects the adjoining slots before returning this slot to the pool.
 void ReleaseLibNodeLink(int index)
 {
-    if (!lbl_806E4684[index].mFree) {
-        int previous = lbl_806E4684[index].mPrevious;
-        int next = lbl_806E4684[index].mNext;
+    if (!cLibNodeLink::sLinks[index].mFree) {
+        int previous = cLibNodeLink::sLinks[index].mPrevious;
+        int next = cLibNodeLink::sLinks[index].mNext;
         if (previous != -1) {
-            lbl_806E4684[previous].mNext = next;
+            cLibNodeLink::sLinks[previous].mNext = next;
         }
         if (next != -1) {
-            lbl_806E4684[next].mPrevious = previous;
+            cLibNodeLink::sLinks[next].mPrevious = previous;
         }
         ClearLibNodeLink(index);
     }
@@ -668,27 +668,27 @@ static int InsertLibNodeLink(int* head, cLibNode* node)
     int next = -1;
     int previous = -1;
     if (*head != -1) {
-        next = lbl_806E4684[*head].mNext;
+        next = cLibNodeLink::sLinks[*head].mNext;
         if (next != -1) {
-            lbl_806E4684[next].mPrevious = index;
+            cLibNodeLink::sLinks[next].mPrevious = index;
         }
-        lbl_806E4684[*head].mNext = index;
+        cLibNodeLink::sLinks[*head].mNext = index;
         previous = *head;
     } else {
         *head = index;
     }
-    lbl_806E4684[index].mNode = node;
-    lbl_806E4684[index].mFree = 0;
-    lbl_806E4684[index].mNext = next;
-    lbl_806E4684[index].mPrevious = previous;
+    cLibNodeLink::sLinks[index].mNode = node;
+    cLibNodeLink::sLinks[index].mFree = 0;
+    cLibNodeLink::sLinks[index].mNext = next;
+    cLibNodeLink::sLinks[index].mPrevious = previous;
     return index;
 }
 
 // Tells every node linked to this one about an event, and then the one more listener, if any.
 void RaiseEvent(cLibNode* source, int event, void* payload, int value, cLibNode* listener)
 {
-    for (int link = source->mInt04; link != -1; link = lbl_806E4684[link].mNext) {
-        lbl_806E4684[link].mNode->HandleEvent(event, payload, value);
+    for (int link = source->mInt04; link != -1; link = cLibNodeLink::sLinks[link].mNext) {
+        cLibNodeLink::sLinks[link].mNode->HandleEvent(event, payload, value);
     }
     if (listener) {
         listener->HandleEvent(event, payload, value);
@@ -699,21 +699,21 @@ void RaiseEvent(cLibNode* source, int event, void* payload, int value, cLibNode*
 int AddIncomingLibNodeLink(cLibNode* node, cLibNode* source, int outgoingLink)
 {
     int index = InsertLibNodeLink(&node->mInt04, source);
-    lbl_806E4684[index].mReciprocal = outgoingLink;
+    cLibNodeLink::sLinks[index].mReciprocal = outgoingLink;
     return index;
 }
 
 // Attaches source and destination in both directions unless they are already connected.
 void ConnectLibNodes(cLibNode* source, cLibNode* destination)
 {
-    for (int link = source->mInt00; link != -1; link = lbl_806E4684[link].mNext) {
-        if (lbl_806E4684[link].mNode == destination) {
+    for (int link = source->mInt00; link != -1; link = cLibNodeLink::sLinks[link].mNext) {
+        if (cLibNodeLink::sLinks[link].mNode == destination) {
             return;
         }
     }
     int outgoing = InsertLibNodeLink(&source->mInt00, destination);
     int incoming = AddIncomingLibNodeLink(destination, source, outgoing);
-    lbl_806E4684[outgoing].mReciprocal = incoming;
+    cLibNodeLink::sLinks[outgoing].mReciprocal = incoming;
 }
 
 // Taking one connection apart does nothing in this build.
@@ -725,7 +725,7 @@ void DisconnectLibNodes(cLibNode*, cLibNode*)
 void cLibNode::RemoveIncomingLink(int index)
 {
     if (mInt04 == index) {
-        mInt04 = lbl_806E4684[index].mNext;
+        mInt04 = cLibNodeLink::sLinks[index].mNext;
     }
     ReleaseLibNodeLink(index);
 }
@@ -734,7 +734,7 @@ void cLibNode::RemoveIncomingLink(int index)
 void cLibNode::RemoveOutgoingLink(int index)
 {
     if (mInt00 == index) {
-        mInt00 = lbl_806E4684[index].mNext;
+        mInt00 = cLibNodeLink::sLinks[index].mNext;
     }
     ReleaseLibNodeLink(index);
 }
