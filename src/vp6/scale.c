@@ -208,13 +208,13 @@ int AnyRatio_2D_Scale(const POSTPROC_INSTANCE *postProc, const unsigned char *so
 
     switch (horizontalRatio * 10 / horizontalScale) {
     case 8:
-        scaleLine = lbl_806EF3C8;
+        scaleLine = HorizontalLine_4_5_Scale;
         break;
     case 6:
-        scaleLine = lbl_806EF3C4;
+        scaleLine = HorizontalLine_3_5_Scale;
         break;
     case 5:
-        scaleLine = lbl_806EF3C0;
+        scaleLine = HorizontalLine_1_2_Scale;
         break;
     case 10:
         scaleLine = HorizontalLine_Copy;
@@ -226,20 +226,20 @@ int AnyRatio_2D_Scale(const POSTPROC_INSTANCE *postProc, const unsigned char *so
 
     switch (verticalRatio * 10 / verticalScale) {
     case 8:
-        scaleBand = lbl_806EF3B0;
-        scaleLastBand = lbl_806EF3B4;
+        scaleBand = VerticalBand_4_5_Scale;
+        scaleLastBand = LastVerticalBand_4_5_Scale;
         sourceBandHeight = 4;
         destBandHeight = 5;
         break;
     case 6:
-        scaleBand = lbl_806EF3B8;
-        scaleLastBand = lbl_806EF3BC;
+        scaleBand = VerticalBand_3_5_Scale;
+        scaleLastBand = LastVerticalBand_3_5_Scale;
         sourceBandHeight = 3;
         destBandHeight = 5;
         break;
     case 5:
-        scaleBand = lbl_806EF3CC;
-        scaleLastBand = lbl_806EF3D0;
+        scaleBand = VerticalBand_1_2_Scale;
+        scaleLastBand = LastVerticalBand_1_2_Scale;
         sourceBandHeight = 1;
         destBandHeight = 2;
         break;

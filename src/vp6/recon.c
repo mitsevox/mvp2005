@@ -43,15 +43,15 @@ void VP6_PredictFiltered(PB_INSTANCE *pbi, const unsigned char *reference, int m
     } else {
         y = -(-motionY >> pbi->motionShift);
     }
-    lbl_806EF43C(reference + (pbi->referencePitch * y + x - pbi->blockPitch * 2 - 2),
+    Copy12x12(reference + (pbi->referencePitch * y + x - pbi->blockPitch * 2 - 2),
         prediction, pbi->blockPitch, 16);
 
     edgeX = (8 - (x & 7)) & 7;
     edgeY = (8 - (y & 7)) & 7;
     if (edgeX != 0) {
-        lbl_806EF3A4(pbi->quantizer->frameQIndex, prediction + (edgeX + 2), 16);
+        FilteringHoriz_12(pbi->quantizer->frameQIndex, prediction + (edgeX + 2), 16);
     }
     if (edgeY != 0) {
-        lbl_806EF3A0(pbi->quantizer->frameQIndex, prediction + (edgeY * 16 + 32), 16);
+        FilteringVert_12(pbi->quantizer->frameQIndex, prediction + (edgeY * 16 + 32), 16);
     }
 }

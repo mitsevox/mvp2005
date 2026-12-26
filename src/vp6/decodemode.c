@@ -3,7 +3,7 @@
 #include "dframer.h"
 
 // Sixteen sets of odds for the coding modes, for each of the three contexts. The stream picks a set.
-const unsigned char lbl_80608678[3][16][10][2] = {
+const unsigned char VP6_ModeVq[3][16][10][2] = {
     {
         {
             {9,  15},
@@ -588,7 +588,7 @@ const unsigned char lbl_80608678[3][16][10][2] = {
     }
 };
 
-const unsigned char lbl_80608A38[4][2][10] = {
+const unsigned char VP6_BaselineXmittedProbs[4][2][10] = {
     {
         {42,   2,   7,  42,  22,   3,   2,   5,   1,   0},
         {69,   1,   1,  44,   6,   1,   0,   1,   0,   0}
@@ -686,8 +686,8 @@ void VP6_DecodeModeProbs(PB_INSTANCE *pbi)
             int set = VP6_bitread(&pbi->br, 4);
 
             for (mode = 0; mode < 10; ++mode) {
-                pbi->modeProbability[type][1][mode] = lbl_80608678[type][set][mode][0];
-                pbi->modeProbability[type][0][mode] = lbl_80608678[type][set][mode][1];
+                pbi->modeProbability[type][1][mode] = VP6_ModeVq[type][set][mode][0];
+                pbi->modeProbability[type][0][mode] = VP6_ModeVq[type][set][mode][1];
             }
         }
         if (VP6_DecodeBool(&pbi->br, 254)) {

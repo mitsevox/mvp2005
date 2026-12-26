@@ -23,8 +23,8 @@ typedef struct {
     short y;
 } MOTION_VECTOR;
 
-extern VP6_IDCT lbl_8069C4A0[65];
-extern VP6_IDCT lbl_8069C5A4[65];
+extern VP6_IDCT idct[65];
+extern VP6_IDCT idctc[65];
 
 // The frame-header reader loads big-endian words from an unaligned stream.
 typedef struct {
@@ -211,6 +211,7 @@ int VP6_ReadTokensPredictA(PB_INSTANCE *pbi, short *coefficients, unsigned int p
                            BLOCK_CONTEXT *left);
 void VP6_DecodeFrameMbs(PB_INSTANCE *pbi);
 void VP6_DeletePBInstance(PB_INSTANCE **pbi);
-extern unsigned int lbl_806EF39C;
+extern unsigned int CPUFrequency;
+extern int VP6_ModeUsesMC[10];
 
 #endif

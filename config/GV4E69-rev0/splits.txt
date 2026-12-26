@@ -583,16 +583,21 @@ vp6/allocator.cpp:
 
 vp6/pb_globals.c:
 	.text       start:0x80395A94 end:0x80395E18
+	.data       start:0x80624494 end:0x806244BC
 	.bss        start:0x8069BF40 end:0x8069C040
+	.sbss       start:0x806EF39C end:0x806EF3A0
 
 vp6/postproc.c:
 	.text       start:0x80395E18 end:0x80396ADC
 	.rodata     start:0x80607418 end:0x80607468
 	.bss        start:0x8069C040 end:0x8069C340
+	.sbss       start:0x806EF3A0 end:0x806EF410
 
 vp6/quantize.c:
 	.text       start:0x80396ADC end:0x80396E5C
 	.rodata     start:0x80607468 end:0x80608390
+	.sbss       start:0x806EF410 end:0x806EF414
+	.sdata2     start:0x806EFC40 end:0x806EFC48
 
 vp6/simpledeblocker.c:
 	.text       start:0x80396E5C end:0x80397270
@@ -601,11 +606,13 @@ vp6/simpledeblocker.c:
 vp6/vfwpbdll_if.c:
 	.text       start:0x80397270 end:0x80397AB0
 	.rodata     start:0x80608490 end:0x806084B4
+	.sdata      start:0x806EE9C8 end:0x806EE9CC align:4
 
 vp6/vputil.c:
 	.text       start:0x80397AB0 end:0x80398324
-	.data       start:0x80624494 end:0x8062457C
+	.data       start:0x806244BC end:0x8062457C
 	.bss        start:0x8069C340 end:0x8069C6A8
+	.sbss       start:0x806EF414 end:0x806EF448
 
 vp6/doptsystemdependant.c:
 	.text       start:0x80398324 end:0x8039847C
@@ -631,6 +638,7 @@ vp6/clamp.c:
 vp6/deblock.c:
 	.text       start:0x80398B40 end:0x8039B3E4
 	.data       start:0x8062457C end:0x8062487C
+	.sbss       start:0x806EF448 end:0x806EF458
 
 vp6/decodembs.c:
 	.text       start:0x8039B3E4 end:0x8039C980
@@ -643,6 +651,7 @@ vp6/decodemode.c:
 vp6/decodemv.c:
 	.text       start:0x8039CE88 end:0x8039D058
 	.rodata     start:0x80608A88 end:0x80608AC8
+	.sdata2     start:0x806EFC50 end:0x806EFC58
 
 vp6/DeInterlace.c:
 	.text       start:0x8039D058 end:0x8039D120
@@ -665,6 +674,7 @@ vp6/Huffman.c:
 vp6/loopfilter.c:
 	.text       start:0x8039F94C end:0x8039FE10
 	.data       start:0x80624C7C end:0x80624F7C
+	.sbss       start:0x806EF458 end:0x806EF45C
 
 vp6/reconstruct.c:
 	.text       start:0x8039FE10 end:0x803A00A0
@@ -681,6 +691,7 @@ vp6/criticalpath.c:
 	.rodata     start:0x80609204 end:0x80609480
 	.data       start:0x80624F7C end:0x8062505C
 	.bss        start:0x8069C7A8 end:0x8069C838
+	.sdata      start:0x806EE9D0 end:0x806EE9D8 align:4
 
 vp6/recon.c:
 	.text       start:0x803A4094 end:0x803A4214
