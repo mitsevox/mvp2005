@@ -279,8 +279,8 @@ header block inside a stretch would not show in either check.
 
 The mode code (franchise and offseason screens, `docs/sdk.md`) sits after the SDK in `.text` but before
 the EA libraries in `.rodata`. Its objects start on 32-byte boundaries: zero padding at
-0x8043FDB8 and 0x8052A208. Its first object starts after the imported `VMBase.c`, so that start
-is checked from one side only (provisional). The object is almost all menu
+0x8043FDB8 and 0x8052A208. The constructor of `cResourceMemoryPools` (0x802BB0E4) keeps the start and the
+end of both, 0x8043FDC0 to 0x8052A208 and 0x8052A220 to 0x805A2BB0. The first object is almost all menu
 screens: the factory table has 137 screen classes with a constructor here. EA's screen
 factory (0x800BCF98) builds them from a name in the layout ("FDRAFTPLAYER"). The functions of one screen
 sit together, from its constructor to the constructor of the next, so each screen gets a source file
@@ -312,7 +312,7 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/headersonly3.cpp` | 0x80323B3C..0x803249D4 | 2 | - |
 | `common/replay/timelinesamples.cpp` | 0x803249D4..0x80328234 | 68 | - |
 | `common/debug/debug_all.cpp` | 0x80328234..0x803414A4 | 426 | - |
-| `common/frontend/screens/screens_all.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
+| `common/frontend/screens/screens_all.cpp` | 0x8043FDC0..0x8052A208 | 3,408 | - |
 | `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
 The `headersonly` files are objects with nothing of their own left: the linker dropped their code, and only the

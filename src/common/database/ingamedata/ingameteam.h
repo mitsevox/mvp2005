@@ -701,6 +701,11 @@ public:
     int GetLineupProblem(int designatedHitter, int* playerID);
     int UsesDesignatedHitter();
     void AssignPosition(unsigned char rosterIndex, int position);
+    // Only the lineup's entry: whoever had the position is not moved.
+    void PutAtPosition(unsigned char rosterIndex, int position)
+    {
+        mLineup.mPositions[position] = rosterIndex;
+    }
     void Substitute(unsigned char rosterIndex, int position);
     void ChangePitcher(int playerID, int runs, int opponentRuns, int inning, int runnersOnBase);
 

@@ -3,10 +3,9 @@
 #ifndef FECREDITS_H
 #define FECREDITS_H
 
+#include "common/frontend/fecreditsfile.h"
 #include "common/frontend/fescreen.h"
 
-class cFECreditsFile;
-class cFECreditsRecord;
 class cFEGridGroup;
 class cFENavBar;
 class cFEText;
@@ -34,7 +33,11 @@ public:
 private:
     enum { MAX_LINES = 25 };
 
-    cFECreditsRecord* GetRecord(int index);
+    // A record of the file with the credits.
+    cFECreditsRecord* GetRecord(int index) {
+        static const int kUnk = 0; // nothing reads it
+        return mFile->GetRecord(index);
+    }
     void ShowCategory(cFECreditsRecord* record);
     void ShowPeople(cFECreditsRecord* record);
     void ShowSongs(cFECreditsRecord* record);

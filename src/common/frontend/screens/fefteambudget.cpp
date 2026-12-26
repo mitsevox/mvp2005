@@ -43,6 +43,9 @@ enum COLUMN {
     COLUMN_UNK5 // OnNavBar asks for it, but the list has no such column.
 };
 
+// The player of a row of the list.
+static inline const int& GetRowPlayer(const int* players, int row) { return players[row]; }
+
 // Has no state of its own.
 cFEFTeamBudget::cFEFTeamBudget(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
@@ -206,7 +209,7 @@ void cFEFTeamBudget::OnNavBar(int command, int pad) {
         cFEManager::Get()->GoToScreen(screen.mText, this);
         break;
     case COMMAND_CONTRACT: {
-        unsigned int player = mPlayers[mCell->GetRow()];
+        unsigned int player = GetRowPlayer(mPlayers, mCell->GetRow());
         cFESettings::Get()->mData.mContractPlayer = player;
         screen = "PLAYERCONTRACT";
         cFEManager::Get()->GoToScreen(screen.mText, this);
@@ -216,7 +219,7 @@ void cFEFTeamBudget::OnNavBar(int command, int pad) {
         int statSet = 1;
         mCell->SetHighlighted(true);
         bool isRookie = mList == LIST_ROOKIES;
-        unsigned int player = mPlayers[mCell->GetRow()];
+        unsigned int player = GetRowPlayer(mPlayers, mCell->GetRow());
         unsigned int team = gDatabase->GetPlayerTeam(player);
         if (team)
             statSet = GetLevelStatSet(gDatabase->GetTeamLevel(team), 1);
@@ -361,22 +364,23 @@ void cFEFTeamBudget::ShowPlayers() {
         mCell->SetRowCount(count, false);
         mCell->Init();
         for (int row = 0; row < count; ++row) {
-            unsigned int player = mPlayers[row];
+            int column = 0;
+            unsigned int player = GetRowPlayer(mPlayers, row);
             if (mList == LIST_ROOKIES) {
-                mCell->SetCellText(row, COLUMN_EXPIRED, " ", FEELEMENT_TEXT);
+                mCell->SetCellText(row, column++, " ", FEELEMENT_TEXT);
             } else {
                 sprintf(text, "%s",
                         !tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player) ? "!"
                                                                                              : " ");
-                mCell->SetCellText(row, COLUMN_EXPIRED, text, FEELEMENT_TEXT);
+                mCell->SetCellText(row, column++, text, FEELEMENT_TEXT);
             }
             int position = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
-            mCell->SetCellText(row, COLUMN_POSITION, GetPositionName(position), FEELEMENT_TEXT);
+            mCell->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
             FormatPlayerName(name, player, FENAME_INITIAL);
-            mCell->SetCellText(row, COLUMN_NAME, name, FEELEMENT_TEXT);
+            mCell->SetCellText(row, column++, name, FEELEMENT_TEXT);
             overall = GetOverallRating(GetPlayerOverall(player, 0));
             sprintf(text, "%f", overall);
-            mCell->SetCellText(row, COLUMN_OVERALL, text, FEELEMENT_TEXT);
+            mCell->SetCellText(row, column++, text, FEELEMENT_TEXT);
             float salary;
             unsigned int years;
             int role;
@@ -393,7 +397,7 @@ void cFEFTeamBudget::ShowPlayers() {
             unsigned short line[128];
             FormatMillions(money, salary);
             USTR_sprintf(line, gLocale->GetText(14493), years, money);
-            mCell->SetCellText(row, COLUMN_CONTRACT, line, FEELEMENT_TEXT);
+            mCell->SetCellText(row, column++, line, FEELEMENT_TEXT);
         }
         mCell->SetHighlighted(true);
         mCell->SetEnabled(true);
@@ -440,7 +444,7 @@ void cFEFTeamBudget::ShowMoney() {
 
 // Shows the selected player's details beside the list.
 void cFEFTeamBudget::ShowPlayer() {
-    unsigned int player = mPlayers[mCell->GetRow()];
+    unsigned int player = GetRowPlayer(mPlayers, mCell->GetRow());
     mTbPlayerInfo->ShowPlayer(player, true, ALL_STAT_SPLITS, true, mList == LIST_ROOKIES, 0, 0);
 }
 

@@ -43,6 +43,11 @@ enum eGameCalendarCommand {
 
 int cFEGameCalendarCell::sShowsPromotions = 0;
 
+// The calendar goes away: the next one starts without the promotions.
+cFEGameCalendarCell::~cFEGameCalendarCell() {
+    sShowsPromotions = false;
+}
+
 // Hides the sign of a promotion before the square shows its day again.
 void cFEGameCalendarCell::Refresh() {
     mPromotion->SetVisible(false);

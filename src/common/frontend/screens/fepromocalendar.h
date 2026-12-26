@@ -5,7 +5,6 @@
 
 #include "common/database/seasoncalendar.h"
 #include "common/frontend/screens/fecalendar.h"
-#include "common/frontend/screens/fecalendarcell.h"
 
 class cFEGroup;
 class cFENavBar;
@@ -15,11 +14,7 @@ class cOwnerPromotions;
 class cFEPromoCalendarCell : public cFECalendarCell {
 public:
     cFEPromoCalendarCell() : mPromotion(0) {}
-    virtual ~cFEPromoCalendarCell() {
-        sNavBar = 0;
-        sDetails = 0;
-        sPromotions = 0;
-    }
+    virtual ~cFEPromoCalendarCell();
 
     virtual void SetElements(cFEGroup* group, cFEButton* highlight);
     virtual void OnSelected();
