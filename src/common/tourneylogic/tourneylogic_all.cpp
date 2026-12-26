@@ -28560,7 +28560,7 @@ int DatabasePairedRowArray::FindFirstGame(int day) const
         else
             break;
     } while (high != low);
-    if (day == found) {
+    if (found == day) {
         int row;
         if (middle > low) {
             row = 0;
