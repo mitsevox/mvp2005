@@ -1117,7 +1117,8 @@ void cBatModels::LightModels()
 }
 
 void DumpMemory();
-extern "C" void fn_8052A220();
+// The first function of the code that only the franchise modes load, DatabaseQuantizedValues::Clear.
+extern "C" void Clear__23DatabaseQuantizedValues();
 extern char lbl_8052A208[];
 extern char lbl_805A2BB0[];
 
@@ -1140,7 +1141,7 @@ cResourceMemoryPools::cResourceMemoryPools()
     mRegions[0].mChecksum = MEM_crc32(first, mRegions[0].mBackingSize);
     mRegions[0].mArchivePath = "frontend_codeoverlay.bin";
 
-    unsigned int secondAddress = reinterpret_cast<unsigned int>(fn_8052A220);
+    unsigned int secondAddress = reinterpret_cast<unsigned int>(Clear__23DatabaseQuantizedValues);
     char* second = reinterpret_cast<char*>(secondAddress);
     mRegions[1].mBase = second;
     mRegions[1].mBackingSize = reinterpret_cast<unsigned int>(lbl_805A2BB0) - secondAddress;

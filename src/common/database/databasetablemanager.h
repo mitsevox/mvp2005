@@ -929,7 +929,7 @@ public:
     int FindFielder(unsigned int teamID, unsigned int playerID, unsigned int lineup, PlayerPosition* position) const;
     unsigned int GetBatter(unsigned int teamID, unsigned int lineup, unsigned int spot) const;
     unsigned char GetBatterIndex(unsigned int teamID, unsigned int lineup, unsigned int spot) const;
-    void ChooseNextStarter(unsigned int teamID, int unk);
+    void ChooseNextStarter(unsigned int teamID, int isSeries);
     int GetRosterProblem(unsigned int teamID) const;
     int GetDisabledDaysLeft(unsigned int teamID, unsigned int list, unsigned int playerID, int day) const;
     int FindLongReliever(unsigned int teamID, unsigned int playerID, int* place) const;

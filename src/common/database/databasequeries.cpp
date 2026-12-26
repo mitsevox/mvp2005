@@ -56,19 +56,6 @@ enum { MINIGAME_BALLPARK = 52, MINOR_LEAGUE_TEAM = 41, NUM_ALL_STAR_BALLPARKS = 
 void LoadScheduleBuffer();
 void ReleaseScheduleBuffer();
 
-extern "C" {
-// Store a value in a column of the value bank, and read it back.
-void fn_8052A404(DatabaseQuantizedValues* column, unsigned int entry, float value);
-float fn_8052A894(const DatabaseQuantizedValues* column, unsigned int entry);
-// Read the schedule of the major leagues, AAA, AA and A from the buffer.
-void fn_8052BAA8(DatabasePairedRowArray* schedule, int unk);
-void fn_8052BAFC(DatabasePairedRowArray* schedule, int unk);
-void fn_8052BB50(DatabasePairedRowArray* schedule, int unk);
-void fn_8052BBA4(DatabasePairedRowArray* schedule, int unk);
-// Writes the score of a game on the schedule.
-void fn_8052BF14(DatabasePairedRowArray* schedule, int game, cBackend* backend);
-}
-
 // The year of a date.
 inline int GetDateYear(const PackedCalendarDate& date) { return date.year; }
 
@@ -1085,16 +1072,16 @@ void cDatabaseTableManager::LoadSchedule(int level)
     LoadScheduleBuffer();
     switch (level) {
     case kTeamLevelMajor:
-        fn_8052BAA8(mPairedRows[level], 0);
+        mPairedRows[level]->LoadMajorSchedule(0);
         break;
     case kTeamLevelAAA:
-        fn_8052BAFC(mPairedRows[level], 0);
+        mPairedRows[level]->LoadTripleASchedule(0);
         break;
     case kTeamLevelAA:
-        fn_8052BB50(mPairedRows[level], 0);
+        mPairedRows[level]->LoadDoubleASchedule(0);
         break;
     case kTeamLevelA:
-        fn_8052BBA4(mPairedRows[level], 0);
+        mPairedRows[level]->LoadSingleASchedule(0);
         break;
     }
     ReleaseScheduleBuffer();
@@ -1105,7 +1092,7 @@ void cDatabaseTableManager::LoadSchedule(int level)
 void cDatabaseTableManager::RecordGame(cBackend* game)
 {
     int level = game->mConditions->mLevel;
-    fn_8052BF14(mPairedRows[level], game->mConditions->mSeasonGame, game);
+    mPairedRows[level]->RecordGame(game->mConditions->mSeasonGame, game);
     game->SaveToSeason();
     mOwnerFinances->RecordGame();
     if (cSeason::Get()->IsPlayoffs() == 1 && level == kTeamLevelMajor)
@@ -2671,7 +2658,7 @@ void cDatabaseTableManager::WritePayloadRowWord(int forwarded, unsigned int row,
 // position that the user keeps for it.
 void cDatabaseTableManager::DropLostPlayers(unsigned int organization)
 {
-    fn_8052FC4C(mPayloadTable.mPayloadStore, organization);
+    mPayloadTable.mPayloadStore->DropLostPlayers(organization);
 }
 
 // Returns the high flag from the packed payload status word.
@@ -3748,9 +3735,9 @@ bool cDatabaseTableManager::IsStarter(unsigned int teamID, unsigned int playerID
 }
 
 // Makes the first rested pitcher of a team's rotation its next starter.
-void cDatabaseTableManager::ChooseNextStarter(unsigned int teamID, int unk)
+void cDatabaseTableManager::ChooseNextStarter(unsigned int teamID, int isSeries)
 {
-    fn_8053AD1C(mKeyLookupTable.mIndexedRows->GetRow(teamID), unk);
+    mKeyLookupTable.mIndexedRows->GetRow(teamID)->ChooseNextStarter(isSeries);
 }
 
 // Starts every team's rotation over with its first starter.
@@ -3992,9 +3979,7 @@ unsigned char cDatabaseTableManager::CountTeamPlayers(unsigned int teamID) const
 // Whether a player is on the roster of a team.
 bool cDatabaseTableManager::IsOnTeam(unsigned int playerID, unsigned int teamID) const
 {
-    return static_cast<unsigned char>(
-               FindDatabaseIndexedRowByteIndex(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID))
-        != NO_ROSTER_INDEX;
+    return mKeyLookupTable.mIndexedRows->GetRow(teamID)->FindPlayer(playerID) != NO_ROSTER_INDEX;
 }
 
 // The player at a place on a team.
@@ -4006,7 +3991,7 @@ unsigned int cDatabaseTableManager::GetTeamPlayer(unsigned int teamID, unsigned 
 // Takes a player off a team's roster and out of its lineups and lists.
 void cDatabaseTableManager::RemoveTeamPlayer(unsigned int teamID, unsigned int playerID)
 {
-    fn_8053B450(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID);
+    mKeyLookupTable.mIndexedRows->GetRow(teamID)->RemovePlayer(playerID);
 }
 
 // Takes everybody off a team. The two disabled lists can stay as they are.
@@ -4028,7 +4013,7 @@ void cDatabaseTableManager::AddTeamPlayer(unsigned int teamID, unsigned int play
 // What is wrong with a team's roster, if anything.
 int cDatabaseTableManager::GetRosterProblem(unsigned int teamID) const
 {
-    return fn_8053B064(mKeyLookupTable.mIndexedRows->GetRow(teamID));
+    return mKeyLookupTable.mIndexedRows->GetRow(teamID)->GetRosterProblem();
 }
 
 // Offers a player to other teams, if fewer than three are offered already.
@@ -4100,7 +4085,7 @@ unsigned int cDatabaseTableManager::GetDisabledPlayer(unsigned int teamID, unsig
 int cDatabaseTableManager::GetDisabledDaysLeft(unsigned int teamID, unsigned int list, unsigned int playerID,
                                                int day) const
 {
-    return fn_8053BAD0(mKeyLookupTable.mIndexedRows->GetRow(teamID), list, playerID, day);
+    return mKeyLookupTable.mIndexedRows->GetRow(teamID)->GetDisabledDaysLeft(list, playerID, day);
 }
 
 // Copies a stored row label into the caller's 16-bit buffer.
@@ -4446,13 +4431,13 @@ void cDatabaseTableManager::ClearCompactRows()
 // Puts a value in one of the 25 columns of the value bank.
 void cDatabaseTableManager::SetBankValue(unsigned int column, unsigned int entry, float value)
 {
-    fn_8052A404(mValueBank->GetColumn(column), entry, value);
+    mValueBank->GetColumn(column)->Set(entry, value);
 }
 
 // Reads a value of the value bank back.
 float cDatabaseTableManager::GetBankValue(unsigned int column, unsigned int entry) const
 {
-    return fn_8052A894(mValueBank->GetColumn(column), entry);
+    return mValueBank->GetColumn(column)->Get(entry);
 }
 
 // Writes the stored scalar for its supported field selector.

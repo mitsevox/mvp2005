@@ -38,11 +38,6 @@ enum {
     INJURY_FOR_GOOD = 255
 };
 
-extern "C" {
-int fn_805421B8(cAudioNames* names, const char* name);
-
-}
-
 // The season, or 0 outside of one.
 cSeason* cSeason::sSeason = 0;
 
@@ -609,7 +604,7 @@ void cSeason::SetUserOrganization(unsigned int organization)
 // The number of the recording of a last name for the announcers, or 0 when there is none.
 int cSeason::GetAudioID(const char* name)
 {
-    int id = fn_805421B8(mData.mAudioNames, name);
+    int id = mData.mAudioNames->Find(name);
     if (id <= 0)
         id = 0;
     else

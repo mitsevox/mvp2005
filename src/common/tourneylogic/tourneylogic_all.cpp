@@ -4,6 +4,7 @@
 // common/database/components/datalookup.cpp (docs/filemap.md "The remaining game objects").
 #include "common/ai/general/fieldpoints.h"
 #include "common/animation/randomgenerator.h"
+#include "common/database/components/datalookup.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databaseemail.h"
 #include "common/database/databaseemailkinds.h"
@@ -52,14 +53,17 @@
 #include "gamelib/corelib/geometry.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/libnodelinks.h"
+#include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/beastglobals.h"
 #include "common/calendar.h"
+#include "common/sortbykeys.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/leagues.h"
 #include "common/database/staff.h"
 #include "common/database/zoneratings.h"
 
+#include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -82,21 +86,15 @@ float GetRandomFraction();
 // The debug menu's "Injure Players Frequently": every play that can hurt a player does.
 extern bool gInjureOften;
 
-// The schedules in the game's files, which are read from a buffer: one for the majors, Triple-A, Double-A,
-// Single-A and spring training. The last function sorts a schedule by day and time.
+// The file that the schedules are read from (common/assetmanager/assetmanager_all.cpp).
 void LoadScheduleBuffer();
 void ReleaseScheduleBuffer();
-extern "C" {
-void fn_8052BAA8(DatabasePairedRowArray* schedule, int number);
-void fn_8052BAFC(DatabasePairedRowArray* schedule, int number);
-void fn_8052BB50(DatabasePairedRowArray* schedule, int number);
-void fn_8052BBA4(DatabasePairedRowArray* schedule, int number);
-void fn_8052BBF8(DatabasePairedRowArray* schedule, int number);
-void fn_8052C1C8(DatabasePairedRowArray* schedule);
-}
 
 void SetSwingRatings(unsigned int player);
 void ScaleDatabaseParts(int* first, int* second, int* third, int total);
+void SkipDatabaseTextField(const char** text);
+static int ReadRosterRole(const char* text);
+void SkipDatabaseTextRow(const char** text);
 
 extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
@@ -136,23 +134,6 @@ const char* kSeasonHalfFormat = "SeasonHalf: %u\r\n";
 const char* kLastInningFormat = "LastInning: %02u\r\n";
 const char* kNumGamesFormat = "Games: %u\r\n";
 const char* kScheduleSeparator = "\r\n*****************\r\n*****************\r\n\r\n";
-
-// The files with the schedules of the majors, Triple-A, Double-A, Single-A and spring training.
-const char* kMajorSchedules[] = {
-    "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat", "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat",
-};
-const char* kTripleASchedules[] = {
-    "aaa144_1.dat", "aaa144_2.dat", "aaa144_1.dat", "aaa144_2.dat",
-};
-const char* kDoubleASchedules[] = {
-    "aa140_1.dat", "aa140_2.dat", "aa140_1.dat", "aa140_2.dat",
-};
-const char* kSingleASchedules[] = {
-    "a140_1.dat", "a140_1.dat",
-};
-const char* kSpringSchedules[] = {
-    "mlbspr_1.dat", "mlbspr_1.dat",
-};
 
 // The fields of a hitting coach, an organization and a pitching coach, in the order of their enums in
 // databasecolumns.h. Nothing reads the tables of the coaches.
@@ -4822,6 +4803,82 @@ static int IsTaken(unsigned int player, int skipInjured, int numTaken, const cAw
     if (skipInjured && gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player) > 0)
         return 1;
     return 0;
+}
+
+// Reads the numbers of the announcers' recordings of last names.
+cAudioNames::cAudioNames()
+    : mNumbers(1900, 0, 0, "C:/mvp2004/source/common/tourneylogic/offseason/audionames.cpp", 29)
+{
+    LoadFromText("audioid.csv");
+}
+
+// The table goes with it.
+cAudioNames::~cAudioNames()
+{
+}
+
+// Reads the numbers from a file. The first line has the titles; each of the others has a number, a comma and a
+// name. Capitals do not count. A name that comes twice keeps its last number.
+void cAudioNames::LoadFromText(const char* path)
+{
+    char name[128];
+    int length = 0;
+    char* text = (char*)LoadResource(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        int first = 0;
+        int second = 0;
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        ++cursor;
+        while (cursor < end) {
+            while (*cursor < '0' || *cursor > '9')
+                ++cursor;
+            int id = atoi(cursor);
+            while (*cursor != ',' && cursor < end)
+                ++cursor;
+            ++cursor;
+            unsigned int i = 0;
+            unsigned int count = GetTokenLength(cursor, '\n');
+            for (; i < count; ++i) {
+                int letter = cursor[i];
+                if (isupper(letter))
+                    letter += 'a' - 'A';
+                name[i] = letter;
+                if (name[i] == '\n' || name[i] == '\r')
+                    name[i] = 0;
+            }
+            name[count] = 0;
+            unsigned int key = HashString(name, 0);
+            if (!mNumbers.FindValues(first, second, key))
+                mNumbers.SetEntry(id, id, key);
+            else
+                mNumbers.ReplaceValues(id, id, key);
+            while (*cursor != '\n' && cursor < end)
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// The number of the recording of a name, or 0 when there is none. Capitals do not count.
+int cAudioNames::Find(const char* name)
+{
+    char lower[128];
+    unsigned int length = strlen(name);
+    for (unsigned int i = 0; i < length; ++i) {
+        int letter = name[i];
+        if (isupper(letter))
+            letter += 'a' - 'A';
+        lower[i] = letter;
+    }
+    lower[length] = 0;
+    unsigned int key = HashString(lower, 0);
+    int first = 0;
+    int second = 0;
+    return mNumbers.FindValues(first, second, key) ? first : 0;
 }
 
 // Sets the budgets of all the franchises to a tenth more than they pay now.
@@ -14801,7 +14858,7 @@ void cSeasonSchedule::MakeSpringTraining(int year)
     int number = year - 2005;
     DatabasePairedRowArray* majors = mSchedules[kTeamLevelMajor];
     int firstDay = GetFirstSpringDay(year);
-    fn_8052BBF8(majors, number % 2);
+    majors->LoadSpringSchedule(number % 2);
     majors->RebaseSortKeys(firstDay);
     ReleaseScheduleBuffer();
 }
@@ -14816,18 +14873,18 @@ void cSeasonSchedule::MakeRegularSeason(int year)
     int number = year - 2005;
     int firstDay = GetOpeningDay(year);
     int firstMinorDay = firstDay + 4;
-    fn_8052BAA8(mSchedules[kTeamLevelMajor], number % 6);
+    mSchedules[kTeamLevelMajor]->LoadMajorSchedule(number % 6);
     SetAllStarTeams(mSchedules[kTeamLevelMajor], (unsigned short)year);
     mSchedules[kTeamLevelMajor]->RebaseSortKeys(firstDay);
     int tripleANumber = number % 4;
-    fn_8052BAFC(mSchedules[kTeamLevelAAA], tripleANumber);
+    mSchedules[kTeamLevelAAA]->LoadTripleASchedule(tripleANumber);
     mSchedules[kTeamLevelAAA]->RebaseSortKeys(firstMinorDay);
-    fn_8052BB50(mSchedules[kTeamLevelAA], number % 4);
+    mSchedules[kTeamLevelAA]->LoadDoubleASchedule(number % 4);
     mSchedules[kTeamLevelAA]->RebaseSortKeys(firstMinorDay);
-    fn_8052BBA4(mSchedules[kTeamLevelA], number % 2);
+    mSchedules[kTeamLevelA]->LoadSingleASchedule(number % 2);
     mSchedules[kTeamLevelA]->RebaseSortKeys(firstMinorDay);
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
-        fn_8052C1C8(mSchedules[level]);
+        mSchedules[level]->Sort();
     ReleaseScheduleBuffer();
 }
 
@@ -15141,7 +15198,7 @@ int cSeasonSchedule::MoveGame(int level, int game)
         }
         if (oldDay != newDay) {
             mSchedules[level]->SetDate(game, newDay, time);
-            fn_8052C1C8(mSchedules[level]);
+            mSchedules[level]->Sort();
             for (unsigned int j = game; j < count; ++j) {
                 if (mSchedules[level]->GetDay(j) == newDay && mSchedules[level]->GetTime(j) == time
                     && (mSchedules[level]->GetTeam(j, TEAM_HOME) == home
@@ -15302,7 +15359,7 @@ void cSeasonSchedule::MakeFirstRound(cStandings* majors, cStandings* tripleA, cS
             }
             SetSeriesDates(day, HoursAndMinutesToMinutes(time), series * length, length, level);
         }
-        fn_8052C1C8(mSchedules[level]);
+        mSchedules[level]->Sort();
     }
 }
 
@@ -16068,7 +16125,7 @@ void cSeasonSchedule::AddNextMajorRound(int day)
             AddPlayoffSeries(kTeamLevelMajor, kBestOfSeven, teams[2].mTeam, teams[3].mTeam, 0);
             SetSeriesDates(firstDay, time, divisionEnd, mLeagueSeriesGames, kTeamLevelMajor);
             SetSeriesDates(firstDay, time + 5, secondSeries, mLeagueSeriesGames, kTeamLevelMajor);
-            fn_8052C1C8(mSchedules[kTeamLevelMajor]);
+            mSchedules[kTeamLevelMajor]->Sort();
         } else if (count < worldEnd) {
             unsigned int home = GetSeriesWinner(divisionEnd, mLeagueSeriesGames, kTeamLevelMajor);
             unsigned int away = GetSeriesWinner(divisionEnd + 1, mLeagueSeriesGames, kTeamLevelMajor);
@@ -16084,7 +16141,7 @@ void cSeasonSchedule::AddNextMajorRound(int day)
             }
             AddPlayoffSeries(kTeamLevelMajor, kBestOfSeven, home, away, 0);
             SetSeriesDates(firstDay, time, worldSeries, mWorldSeriesGames, kTeamLevelMajor);
-            fn_8052C1C8(mSchedules[kTeamLevelMajor]);
+            mSchedules[kTeamLevelMajor]->Sort();
         }
     }
 }
@@ -16112,7 +16169,7 @@ void cSeasonSchedule::AddNextTripleARound(int day)
         AddPlayoffSeries(kTeamLevelAAA, kBestOfFive, third, fourth, 0);
         SetSeriesDates(firstDay, time, firstFinal, length, kTeamLevelAAA);
         SetSeriesDates(firstDay, time + 1, secondFinal, length, kTeamLevelAAA);
-        fn_8052C1C8(mSchedules[kTeamLevelAAA]);
+        mSchedules[kTeamLevelAAA]->Sort();
     }
 }
 
@@ -16145,7 +16202,7 @@ void cSeasonSchedule::AddNextDoubleARound(int day)
         SetSeriesDates(firstDay, time, firstFinal, length, kTeamLevelAA);
         SetSeriesDates(firstDay, time + 5, secondFinal, length, kTeamLevelAA);
         SetSeriesDates(firstDay, time + 10, thirdFinal, texasLength, kTeamLevelAA);
-        fn_8052C1C8(mSchedules[kTeamLevelAA]);
+        mSchedules[kTeamLevelAA]->Sort();
     }
 }
 
@@ -16196,7 +16253,7 @@ void cSeasonSchedule::AddNextSingleARound(int day)
             SetSeriesDates(firstDay, time + 15, firstEnd + length * 3, length, kTeamLevelA);
             SetSeriesDates(firstDay, time + 20, firstEnd + length * 4, length, kTeamLevelA);
             SetSeriesDates(firstDay, time + 25, firstEnd + length * 5, length, kTeamLevelA);
-            fn_8052C1C8(mSchedules[kTeamLevelA]);
+            mSchedules[kTeamLevelA]->Sort();
         } else if (count < finalEnd) {
             unsigned int team1 = GetSeriesWinner(firstEnd, mSingleAGames, kTeamLevelA);
             unsigned int team2 = GetSeriesWinner(firstEnd + 1, mSingleAGames, kTeamLevelA);
@@ -16211,7 +16268,7 @@ void cSeasonSchedule::AddNextSingleARound(int day)
             SetSeriesDates(firstDay, time, secondEnd, length, kTeamLevelA);
             SetSeriesDates(firstDay, time + 5, secondEnd + length, length, kTeamLevelA);
             SetSeriesDates(firstDay, time + 10, secondEnd + length * 2, length, kTeamLevelA);
-            fn_8052C1C8(mSchedules[kTeamLevelA]);
+            mSchedules[kTeamLevelA]->Sort();
         }
     }
 }
@@ -28110,6 +28167,61 @@ void DatabasePairedRowValue::Transfer(char*& cursor, DatabaseBufferTransfer& tra
     transfer.TransferBytes(cursor, mPackedWords, sizeof(mPackedWords));
 }
 
+// Writes what a team did in a game as a line of text, or reads the line back.
+void DatabasePairedRowValue::TransferText(char*& cursor, int side, DatabaseBufferTransfer& transfer)
+{
+    char* text = cursor;
+    if (transfer.GetMode() == 1) {
+        char label[16];
+        char name[16];
+        if (side == TEAM_HOME)
+            sprintf(label, kHomeLabel);
+        else
+            sprintf(label, kAwayLabel);
+        if (mTag != 0)
+            gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, mTag, name);
+        else
+            strcpy(name, "nil");
+        sprintf(text, kScheduledTeamFormat, label, mTag, name,
+                mScore.mFirstInning, mScore.mSecondInning, mScore.mThirdInning,
+                mScore.mFourthInning, mScore.mFifthInning, mScore.mSixthInning,
+                mScore.mSeventhInning, mScore.mEighthInning, mScore.mNinthInning,
+                mScore.mRuns, mScore.mHits, mScore.mErrors);
+        text += strlen(text);
+    } else {
+        SkipDatabaseTextField((const char**)&text);
+        mTag = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mFirstInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mSecondInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mThirdInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mFourthInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mFifthInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mSixthInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mSeventhInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mEighthInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mNinthInning = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mRuns = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mHits = atoi(text);
+        SkipDatabaseTextField((const char**)&text);
+        mScore.mErrors = atoi(text);
+        SkipDatabaseTextRow((const char**)&text);
+    }
+    cursor = text;
+}
+
 // Copies the packed header and both values together.
 DatabasePairedRow& DatabasePairedRow::operator=(const DatabasePairedRow& other)
 {
@@ -28144,6 +28256,57 @@ void DatabasePairedRow::SetHeaderFlag(int flag)
     mHeaderBits.mFlag = flag % 2;
 }
 
+// Transfers the header and then both sides.
+void DatabasePairedRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mPackedHeader, sizeof(mPackedHeader));
+    for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side)
+        mValues[side].Transfer(cursor, transfer);
+}
+
+// Writes a game as text, or reads it back: its day, its time, the half of the season, the last inning and
+// the two teams, the visitors first. A game that was played can't be a tie: on reading, the home team gets
+// one more run.
+void DatabasePairedRow::TransferText(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    char* text = cursor;
+    if (transfer.GetMode() == 1) {
+        sprintf(text, "\r\n");
+        text += strlen(text);
+        PackedCalendarDate date = GetDayDate(mHeaderFields.mSortKey);
+        sprintf(text, kGameDateFormat, mHeaderFields.mSortKey, date.month, date.day, date.year);
+        text += strlen(text);
+        HoursAndMinutes time = MinutesToHoursAndMinutes(mHeaderBits.mEncodedValue);
+        sprintf(text, kGameTimeFormat, mHeaderBits.mEncodedValue, time.hours, time.minutes);
+        text += strlen(text);
+        sprintf(text, kSeasonHalfFormat, mHeaderBits.mFlag);
+        text += strlen(text);
+        sprintf(text, kLastInningFormat, mHeaderBits.mCode);
+        text += strlen(text);
+    } else {
+        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextField((const char**)&text);
+        mHeaderFields.mSortKey = atoi(text);
+        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextField((const char**)&text);
+        mHeaderBits.mEncodedValue = atoi(text);
+        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextField((const char**)&text);
+        mHeaderBits.mFlag = atoi(text);
+        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextField((const char**)&text);
+        mHeaderBits.mCode = atoi(text);
+        SkipDatabaseTextRow((const char**)&text);
+    }
+    cursor = text;
+    DatabasePairedRowValue* away = &mValues[TEAM_AWAY];
+    DatabasePairedRowValue* home = &mValues[TEAM_HOME];
+    away->TransferText(cursor, TEAM_AWAY, transfer);
+    home->TransferText(cursor, TEAM_HOME, transfer);
+    if (transfer.GetMode() == 0 && mHeaderBits.mCode != 0 && away->mScore.mRuns == home->mScore.mRuns)
+        home->mScore.mRuns = away->mScore.mRuns + 1;
+}
+
 // Reserves backing storage and starts with no active rows.
 DatabasePairedRowArray::DatabasePairedRowArray(unsigned int capacity)
     : mCapacity(capacity), mCount(0), mRows(0)
@@ -28168,6 +28331,78 @@ void DatabasePairedRowArray::Clear()
     MEM_clear(mRows, mCapacity * sizeof(DatabasePairedRow));
 }
 
+// The files with the schedules of each level of play. The second half of a list has the files of the first
+// half again, with the home teams and the visitors swapped.
+const char* kMajorSchedules[] = {
+    "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat", "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat",
+};
+extern const int kMajorScheduleSwapped[] = {
+    0, 0, 0, 1, 1, 1,
+};
+
+// Reads a schedule of the majors.
+void DatabasePairedRowArray::LoadMajorSchedule(int number)
+{
+    Clear();
+    LoadFromFile(kMajorSchedules[number], kMajorScheduleSwapped[number]);
+}
+
+const char* kTripleASchedules[] = {
+    "aaa144_1.dat", "aaa144_2.dat", "aaa144_1.dat", "aaa144_2.dat",
+};
+extern const int kTripleAScheduleSwapped[] = {
+    0, 0, 1, 1,
+};
+
+// Reads a schedule of Triple-A.
+void DatabasePairedRowArray::LoadTripleASchedule(int number)
+{
+    Clear();
+    LoadFromFile(kTripleASchedules[number], kTripleAScheduleSwapped[number]);
+}
+
+const char* kDoubleASchedules[] = {
+    "aa140_1.dat", "aa140_2.dat", "aa140_1.dat", "aa140_2.dat",
+};
+extern const int kDoubleAScheduleSwapped[] = {
+    0, 0, 1, 1,
+};
+
+// Reads a schedule of Double-A.
+void DatabasePairedRowArray::LoadDoubleASchedule(int number)
+{
+    Clear();
+    LoadFromFile(kDoubleASchedules[number], kDoubleAScheduleSwapped[number]);
+}
+
+const char* kSingleASchedules[] = {
+    "a140_1.dat", "a140_1.dat",
+};
+extern const int kSingleAScheduleSwapped[] = {
+    0, 1,
+};
+
+// Reads a schedule of Single-A.
+void DatabasePairedRowArray::LoadSingleASchedule(int number)
+{
+    Clear();
+    LoadFromFile(kSingleASchedules[number], kSingleAScheduleSwapped[number]);
+}
+
+const char* kSpringSchedules[] = {
+    "mlbspr_1.dat", "mlbspr_1.dat",
+};
+extern const int kSpringScheduleSwapped[] = {
+    0, 1,
+};
+
+// Reads a schedule of spring training.
+void DatabasePairedRowArray::LoadSpringSchedule(int number)
+{
+    Clear();
+    LoadFromFile(kSpringSchedules[number], kSpringScheduleSwapped[number]);
+}
+
 // Returns -1 when the collection has no active rows.
 int DatabasePairedRowArray::GetLastIndex() const
 {
@@ -28185,9 +28420,47 @@ void DatabasePairedRowArray::RebaseSortKeys(int key)
     if (first != key) {
         const int delta = key - first;
         for (unsigned int index = 0; index < mCount; ++index) {
-            mRows[index].SetSortKey(mRows[index].mHeaderFields.mSortKey + delta);
+            mRows[index].MoveDay(delta);
         }
     }
+}
+
+// The first game that has not been played yet, found by halving the schedule.
+unsigned int DatabasePairedRowArray::FindCodeBoundary() const
+{
+    unsigned int low = 0;
+    unsigned int high = mCount;
+    while (low < mCount && IsPlayed(low) == 1) {
+        unsigned int middle = (high + low) / 2;
+        if (IsPlayed(middle) == 1)
+            low = middle + 1;
+        else
+            high = middle;
+    }
+    return low;
+}
+
+// The day and time of the next game, or of the last one once all games are played.
+DatabasePairedRowBoundary DatabasePairedRowArray::GetCodeBoundary() const
+{
+    DatabasePairedRowBoundary next(-1, -1, 1);
+    unsigned int count = mCount;
+    unsigned int game = FindCodeBoundary();
+    if (game < count) {
+        next.mIsOver = 0;
+        next.mDay = GetDay(game);
+        next.mTime = GetTime(game);
+    } else {
+        next.mIsOver = 1;
+        if (count != 0) {
+            next.mDay = GetDay(count - 1);
+            next.mTime = GetTime(count - 1);
+        } else {
+            next.mDay = 0;
+            next.mTime = 0;
+        }
+    }
+    return next;
 }
 
 // Adds a paired element to the next reserved slot.
@@ -28200,6 +28473,65 @@ unsigned int DatabasePairedRowArray::Append(unsigned int firstTag, unsigned int 
     mRows[mCount].SetHeaderValue(value);
     mRows[mCount].SetHeaderFlag(flag);
     return mCount++;
+}
+
+// Counts a game as played over nine innings. The home team wins a tie.
+void DatabasePairedRowArray::MarkRow(unsigned int index)
+{
+    DatabasePairedRow* row = &mRows[index];
+    row->mHeaderBits.mCode = 8;
+    DatabasePairedRowValue* away = &row->mValues[TEAM_AWAY];
+    DatabasePairedRowValue* home = &row->mValues[TEAM_HOME];
+    if (home->mScore.mRuns == away->mScore.mRuns)
+        home->mScore.mRuns++;
+}
+
+// Puts the score of a game that was just played on the schedule. There is room for nine innings: of a
+// longer game the last nine are kept.
+void DatabasePairedRowArray::RecordGame(int game, cBackend* backend)
+{
+    DatabasePairedRow* row = &GetRow(game);
+    int inning = backend->mGame.GetState()->GetInning();
+    int first = inning - 8;
+    if (first < 0)
+        first = 0;
+    row->SetLastInning(MIN(inning, 31));
+    for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
+        cInGameTeam* team = backend->GetTeam(side);
+        row->GetSide(side).SetTeam(team->mRecord.mKey);
+        unsigned char errors = team->GetErrors();
+        unsigned char hits = team->GetHits();
+        unsigned char runs = team->GetRuns();
+        row->GetSide(side).SetErrors(errors);
+        row->GetSide(side).SetHits(hits);
+        row->GetSide(side).SetRuns(runs);
+        for (int i = 0; i < 9; i++)
+            row->GetSide(side).SetInningRuns(i, team->GetInningRuns(i + first));
+    }
+}
+
+// Puts the games in the order of their days and times.
+void DatabasePairedRowArray::Sort()
+{
+    SortRecord* records = new ((cMemHeap*)0x100) SortRecord[mCount];
+    DatabasePairedRow* rows = new ((cMemHeap*)0x100) DatabasePairedRow[mCount];
+    unsigned int i;
+    for (i = 0; i < mCount; i++) {
+        records[i].mIndex = i;
+        records[i].mKey = GetRow(i).GetDay();
+        records[i].mSecondKey = GetRow(i).GetTime();
+        rows[i] = GetRow(i);
+    }
+    SortByKeys(records, mCount, 1);
+    unsigned int count = mCount;
+    Clear();
+    mCount = count;
+    for (i = 0; i < mCount; i++)
+        mRows[i] = rows[records[i].mIndex];
+    if (rows)
+        delete[] rows;
+    if (records)
+        delete[] records;
 }
 
 // The first game of a day, found by halving the schedule, or -1.
@@ -28260,6 +28592,106 @@ void DatabasePairedRowArray::Transfer(char*& cursor, DatabaseBufferTransfer& tra
     for (unsigned int i = 0; i < mCapacity; ++i) {
         mRows[i].Transfer(cursor, transfer);
     }
+}
+
+// Writes the schedule as text, or reads it back: how many games there are and every row.
+void DatabasePairedRowArray::TransferText(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    char* text = cursor;
+    if (transfer.GetMode() == 1) {
+        sprintf(text, kNumGamesFormat, mCount);
+        text += strlen(text);
+    } else {
+        SkipDatabaseTextField((const char**)&text);
+        mCount = atoi(text);
+        SkipDatabaseTextRow((const char**)&text);
+    }
+    cursor = text;
+    for (unsigned int i = 0; i < mCapacity; i++)
+        mRows[i].TransferText(cursor, transfer);
+    if (transfer.GetMode() == 1) {
+        text = cursor;
+        sprintf(text, kScheduleSeparator);
+        text += strlen(text);
+    } else {
+        text = cursor;
+        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextRow((const char**)&text);
+    }
+    cursor = text;
+}
+
+// Adds the games of a file. A line has the date, the time, the home team, the visitors and the half of the
+// season, such as 4/3/2005,20:05,NYY,BOS,0. With isSwapped the two teams change places.
+void DatabasePairedRowArray::LoadFromFile(const char* file, int isSwapped)
+{
+    PackedCalendarDate date;
+    char name[128];
+    int size = 0;
+    char* text = (char*)LoadResource(file, 0x100, 5, &size);
+    char* cursor = text;
+    char* end = text + size;
+    while (*cursor < '0' || *cursor > '9')
+        ++cursor;
+    while (cursor < end) {
+        date.month = atoi(cursor);
+        while (*cursor != '/')
+            ++cursor;
+        ++cursor;
+        date.day = atoi(cursor);
+        while (*cursor != '/')
+            ++cursor;
+        ++cursor;
+        date.year = atoi(cursor);
+        while (*cursor != ',')
+            ++cursor;
+        ++cursor;
+        int day = GetDayNumber(date);
+        HoursAndMinutes time;
+        time.hours = atoi(cursor);
+        while (*cursor != ':')
+            ++cursor;
+        ++cursor;
+        time.minutes = atoi(cursor);
+        while (*cursor != ',')
+            ++cursor;
+        ++cursor;
+        int minutes = HoursAndMinutesToMinutes(time);
+        const char* start = cursor;
+        while ((*cursor >= 'A' && *cursor <= 'Z') || (*cursor >= 'a' && *cursor <= 'z') ||
+               (*cursor >= '0' && *cursor <= '9'))
+            ++cursor;
+        int length = cursor - start;
+        strncpy(name, start, length);
+        name[length] = 0;
+        unsigned int home = HashTableKey(name);
+        while (*cursor != ',')
+            ++cursor;
+        ++cursor;
+        start = cursor;
+        while ((*cursor >= 'A' && *cursor <= 'Z') || (*cursor >= 'a' && *cursor <= 'z') ||
+               (*cursor >= '0' && *cursor <= '9'))
+            ++cursor;
+        length = cursor - start;
+        strncpy(name, start, length);
+        name[length] = 0;
+        unsigned int away = HashTableKey(name);
+        while (*cursor != ',')
+            ++cursor;
+        ++cursor;
+        int half = atoi(cursor);
+        if (!isSwapped)
+            Append(home, away, day, minutes, half);
+        else
+            Append(away, home, day, minutes, half);
+        while (cursor < end && *cursor != '\n')
+            ++cursor;
+        while (cursor < end && (*cursor < '0' || *cursor > '9'))
+            ++cursor;
+    }
+    ReleaseResourceArchiveBuffer(text, 14);
 }
 
 // Allocates the payload's packed rows and sets the original fallback lookup key.
@@ -32193,7 +32625,7 @@ extern "C" int IndexedRowFindBackingWord(const DatabaseIndexedRow* row, unsigned
 {
     int result = -1;
     for (unsigned int index = 0; index < row->mRoster.mPlayers.mCount; ++index) {
-        const unsigned int* wordAtIndex = &row->mRoster.mPlayers.mValues[index];
+        const int* wordAtIndex = &row->mRoster.mPlayers.mValues[index];
         if (word == *wordAtIndex) {
             result = index;
             break;
@@ -32619,13 +33051,20 @@ extern "C" void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int, uns
     AppendDatabasePayloadRowEntry(store->GetRowArray(), firstWord, secondWord, thirdWord, fifthWord, fourthWord);
 }
 
-extern "C" void fn_8052E504(DatabasePayloadRow* row);
+// Empties the lists of players by position.
+void DatabasePayloadRow::ClearPlayers()
+{
+    for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position) {
+        for (unsigned char rank = 0; rank < NUM_DEPTH_PLACES; ++rank)
+            mWords[position][rank] = 0;
+    }
+}
 
 // Starts with an empty word grid and no active entries.
 DatabasePayloadRow::DatabasePayloadRow()
     : mHighFlag(0), mEntryCount(0)
 {
-    fn_8052E504(this);
+    ClearPlayers();
     ResetDatabasePayloadRowEntries(this);
 }
 
@@ -32657,8 +33096,38 @@ void DatabasePayloadStore::ClearRows()
 void DatabasePayloadStore::ClearRow(unsigned int row)
 {
     if (row < mCapacity) {
-        fn_8052E504(&mRows[row]);
+        mRows[row].ClearPlayers();
         ResetDatabasePayloadRowEntries(&mRows[row]);
+    }
+}
+
+// Drops the players who are no longer on one of the organization's four teams from the user's lists by
+// position. Only the franchise modes have such lists, and only for the user's own organization.
+void DatabasePayloadStore::DropLostPlayers(unsigned int organization)
+{
+    cDatabaseTableManager* manager = gDatabase;
+    int row = 0;
+    int mode = manager->GetSavedGameOptions()->mGameMode;
+    if ((mode == GAMEMODE_DYNASTYMODE || mode == GAMEMODE_OWNERMODE) && organization == manager->GetLabelRowWord(0)) {
+        unsigned int teams[kTeamLevelCount] = {
+            manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization),
+            manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization),
+            manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization),
+            manager->ReadPayloadIntByKey(ORG_TEAM_A, organization),
+        };
+        for (int position = 0; position < NUM_LINEUP_POSITIONS; ++position) {
+            for (int rank = 0; rank < NUM_DEPTH_PLACES; ++rank) {
+                if (GetPlayer(row, position, rank) != 0) {
+                    int isOnTeam = 0;
+                    for (int i = 0; i < kTeamLevelCount; ++i) {
+                        if (manager->IsOnTeam(GetPlayer(row, position, rank), teams[i]))
+                            isOnTeam = 1;
+                    }
+                    if (!isOnTeam)
+                        SetPlayer(row, position, rank, 0);
+                }
+            }
+        }
     }
 }
 
@@ -32720,6 +33189,277 @@ void DatabaseIndexedRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfe
     }
 }
 
+// The key of a player in the text of the roster file, in hexadecimal.
+static unsigned int ReadPlayerKey(const char* text, int length)
+{
+    return ReadHexNumber(text, length);
+}
+
+// The key of a team there.
+static unsigned int ReadTeamKey(const char* text, int length)
+{
+    return ReadHexNumber(text, length);
+}
+
+// Gives every list its room in this object. The rotation has five places from the start, all empty.
+inline DatabaseRosterLists::DatabaseRosterLists()
+    : mPlayers(mPlayerValues, 25),
+      mRotation(mRotationValues, 5),
+      mLongRelief(mLongReliefValues, 3),
+      mMiddleRelief(mMiddleReliefValues, 4),
+      mSetup(mSetupValues, 2),
+      mCloser(mCloserValues, 1)
+{
+    for (int i = 0; i < NUM_ROTATION_PLACES; ++i)
+        mRotation.Append(NO_ROSTER_INDEX);
+}
+
+// A team without players.
+inline DatabaseIndexedRow::DatabaseIndexedRow()
+{
+    ResetDatabaseIndexedRow(this, 0);
+}
+
+// Makes the rosters, all empty, and keeps the name of the file they come from.
+DatabaseIndexedRowStore::DatabaseIndexedRowStore(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : mChecksum(0), mLookup(lookup), mCapacity(rowCount), mCount(0), mRows(0)
+{
+    char name[320];
+    name[0] = 0;
+    strcat(name, sourceName);
+    strcpy(mSourceName, name);
+    if (!mRows)
+        mRows = new ((cMemHeap*)0) DatabaseIndexedRow[rowCount];
+    ResetStorage();
+}
+
+// Fills the rosters from the text file. What comes before the first semicolon is skipped. Then each line has a
+// number, the keys of the team and the player, and a role and a place in the batting order for each of the
+// four lineups, and ends with a semicolon. The checksum is taken while the old one is still in the store, so
+// it does not fit when this is called again, and the file is read once more.
+void DatabaseIndexedRowStore::LoadFromText()
+{
+    if (CalculateChecksum() == mChecksum)
+        return;
+    ResetStorage();
+    int length = 0;
+    char* text = (char*)LoadResource(mSourceName, 0x100, 4, &length);
+    char* cursor = text;
+    char* end = text + length;
+    while (*cursor != ';')
+        ++cursor;
+    unsigned int lastTeam = 0;
+    DatabaseIndexedRow* row = 0;
+    while (cursor < end) {
+        while (*cursor != ',')
+            ++cursor;
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        unsigned int team = ReadTeamKey(cursor, 0);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        unsigned int player = ReadPlayerKey(cursor, 0);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        int role0 = ReadRosterRole(cursor);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        int spot0 = atoi(cursor);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        int role1 = ReadRosterRole(cursor);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        int spot1 = atoi(cursor);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        int role2 = ReadRosterRole(cursor);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        int spot2 = atoi(cursor);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        int role3 = ReadRosterRole(cursor);
+        while (*cursor != ' ')
+            ++cursor;
+        ++cursor;
+        int spot3 = atoi(cursor);
+        while (*cursor != ';')
+            ++cursor;
+        if (team != lastTeam) {
+            row = GetOrInsertRow(team);
+            lastTeam = team;
+        }
+        row->mRoster.mPlayers.Append(player);
+        if (role0 == ROLE_PITCHER || (role0 >= ROLE_STARTER_1 && role0 <= ROLE_CLOSER)) {
+            row->SetRole(LINEUP_DH_VS_RIGHT, role0, player);
+            if (role0 == ROLE_STARTER_1) {
+                row->SetFielder(LINEUP_DH_VS_RIGHT, POSITION_PITCHER, player);
+                row->SetFielder(LINEUP_VS_RIGHT, POSITION_PITCHER, player);
+                row->SetFielder(LINEUP_DH_VS_LEFT, POSITION_PITCHER, player);
+                row->SetFielder(LINEUP_VS_LEFT, POSITION_PITCHER, player);
+            }
+            // Without a designated hitter the pitcher bats too. A place of 0 would be stored in front of the
+            // order, over the places of the last two positions; the test should be the one for the batters below.
+            if (spot1 >= 0)
+                row->SetBatterPosition(LINEUP_VS_RIGHT, spot1 - 1, POSITION_PITCHER);
+            if (spot3 >= 0)
+                row->SetBatterPosition(LINEUP_VS_LEFT, spot3 - 1, POSITION_PITCHER);
+        } else {
+            row->SetRole(LINEUP_DH_VS_RIGHT, role0, player);
+            row->SetRole(LINEUP_VS_RIGHT, role1, player);
+            row->SetRole(LINEUP_DH_VS_LEFT, role2, player);
+            row->SetRole(LINEUP_VS_LEFT, role3, player);
+            if (spot0 > 0)
+                row->SetBatter(LINEUP_DH_VS_RIGHT, spot0 - 1, player);
+            if (spot1 > 0)
+                row->SetBatter(LINEUP_VS_RIGHT, spot1 - 1, player);
+            if (spot2 > 0)
+                row->SetBatter(LINEUP_DH_VS_LEFT, spot2 - 1, player);
+            if (spot3 > 0)
+                row->SetBatter(LINEUP_VS_LEFT, spot3 - 1, player);
+        }
+        char c = *cursor;
+        while (cursor < end && (c < '0' || c > '9') && c != '-')
+            c = *++cursor;
+    }
+    mChecksum = CalculateChecksum();
+    ReleaseResourceArchiveBuffer(text, 4);
+}
+
+// The role that a code of the roster file stands for: CF, 1B, SP3 and so on. ROLE_NONE is a player on the bench.
+static int ReadRosterRole(const char* text)
+{
+    int role = ROLE_NONE;
+    switch (text[0]) {
+    case 'C':
+        if (text[1] == 'F')
+            role = ROLE_CENTER_FIELD;
+        else if (text[1] == 'P')
+            role = ROLE_CLOSER;
+        else
+            role = ROLE_CATCHER;
+        break;
+    case '1':
+        role = ROLE_FIRST_BASE;
+        break;
+    case '2':
+        role = ROLE_SECOND_BASE;
+        break;
+    case '3':
+        role = ROLE_THIRD_BASE;
+        break;
+    case 'B':
+        break;
+    case 'R':
+        if (text[1] == 'F')
+            role = ROLE_RIGHT_FIELD;
+        else if (text[1] == 'P')
+            role = ROLE_LONG_RELIEVER;
+        break;
+    case 'L':
+        if (text[1] == 'F')
+            role = ROLE_LEFT_FIELD;
+        else if (text[1] == 'R')
+            role = ROLE_LONG_RELIEVER;
+        break;
+    case 'S':
+        if (text[1] == 'S') {
+            role = ROLE_SHORTSTOP;
+        } else if (text[1] == 'P') {
+            switch (text[2]) {
+            case '1':
+                role = ROLE_STARTER_1;
+                break;
+            case '2':
+                role = ROLE_STARTER_2;
+                break;
+            case '3':
+                role = ROLE_STARTER_3;
+                break;
+            case '4':
+                role = ROLE_STARTER_4;
+                break;
+            case '5':
+                role = ROLE_STARTER_5;
+                break;
+            }
+        } else if (text[1] == 'U') {
+            role = ROLE_SETUP_MAN;
+        }
+        break;
+    case 'D':
+        role = ROLE_DESIGNATED_HITTER;
+        break;
+    case 'M':
+        role = ROLE_MIDDLE_RELIEVER;
+        break;
+    }
+    return role;
+}
+
+// Gives a player of the team a position in a lineup, a place in the rotation or one in the bullpen.
+void DatabaseIndexedRow::SetRole(unsigned int lineup, int role, unsigned int playerID)
+{
+    switch (role) {
+    case ROLE_CATCHER:
+        SetFielder(lineup, POSITION_CATCHER, playerID);
+        break;
+    case ROLE_FIRST_BASE:
+        SetFielder(lineup, POSITION_FIRST_BASE, playerID);
+        break;
+    case ROLE_SECOND_BASE:
+        SetFielder(lineup, POSITION_SECOND_BASE, playerID);
+        break;
+    case ROLE_SHORTSTOP:
+        SetFielder(lineup, POSITION_SHORTSTOP, playerID);
+        break;
+    case ROLE_THIRD_BASE:
+        SetFielder(lineup, POSITION_THIRD_BASE, playerID);
+        break;
+    case ROLE_RIGHT_FIELD:
+        SetFielder(lineup, POSITION_RIGHT_FIELD, playerID);
+        break;
+    case ROLE_CENTER_FIELD:
+        SetFielder(lineup, POSITION_CENTER_FIELD, playerID);
+        break;
+    case ROLE_LEFT_FIELD:
+        SetFielder(lineup, POSITION_LEFT_FIELD, playerID);
+        break;
+    case ROLE_DESIGNATED_HITTER:
+        SetFielder(lineup, POSITION_DESIGNATED_HITTER, playerID);
+        break;
+    case ROLE_STARTER_1:
+    case ROLE_STARTER_2:
+    case ROLE_STARTER_3:
+    case ROLE_STARTER_4:
+    case ROLE_STARTER_5:
+        SetDatabaseIndexedRowSequenceWord(this, playerID, role - ROLE_STARTER_1);
+        break;
+    case ROLE_LONG_RELIEVER:
+        AddLongReliever(playerID);
+        break;
+    case ROLE_MIDDLE_RELIEVER:
+        AddMiddleReliever(playerID);
+        break;
+    case ROLE_SETUP_MAN:
+        AddSetupMan(playerID);
+        break;
+    case ROLE_CLOSER:
+        AddCloser(playerID);
+        break;
+    }
+}
+
 // Releases the owned rows in array destruction order.
 DatabaseIndexedRowStore::~DatabaseIndexedRowStore()
 {
@@ -32751,12 +33491,14 @@ DatabaseIndexedRow* DatabaseIndexedRowStore::GetOrInsertRow(unsigned int key)
 {
     int first = -1;
     int second = -1;
+    int found = mLookup->FindValues(first, second, key);
+    int index = first;
     DatabaseIndexedRow* row;
-    if (mLookup->FindValues(first, second, key) == 1) {
-        row = mRows + first;
+    if (found == 1) {
+        row = &mRows[index];
     } else {
         mLookup->SetEntry(mCount, mCount, key);
-        row = mRows + mCount;
+        row = &mRows[mCount];
         ++mCount;
     }
     return row;
@@ -32766,6 +33508,190 @@ DatabaseIndexedRow* DatabaseIndexedRowStore::GetOrInsertRow(unsigned int key)
 extern "C" void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs)
 {
     ResetDatabaseIndexedRow(rows->mRows + index, keepPairs);
+}
+
+// Chooses who starts the first game of a playoff series. A pitcher who will have less than 90 percent of the
+// full stamina after another day of rest counts as tired. The first starter pitches unless tired; then the
+// second one does, or the third if both are. The third also goes before a rested first starter when, after
+// two days of rest, the second would still be tired and the third would not. The rest is that with a trainer
+// of 70, who adds no luck. A rotation of two or fewer starts with its first. The argument is not used.
+void DatabaseIndexedRow::ChooseNextStarter(int)
+{
+    const float rested = 0.9f;
+    int next = 0;
+    cDatabaseTableManager* manager = gDatabase;
+    if ((int)DatabaseIndexedRowCountSequenceWords(this) > 2) {
+        unsigned int first = ReadDatabaseIndexedRowSequenceWord(this, 0);
+        int stamina1 = manager->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, first);
+        int full1 = manager->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, first);
+        float share1 = (float)RecoverStamina(stamina1, full1, 70) / full1;
+        unsigned int second = ReadDatabaseIndexedRowSequenceWord(this, 1);
+        int stamina2 = manager->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, second);
+        int full2 = manager->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, second);
+        int nextDay2 = RecoverStamina(stamina2, full2, 70);
+        float share2 = (float)nextDay2 / full2;
+        if (share1 < rested) {
+            next = 1;
+            if (share2 < rested)
+                next = 2;
+        } else {
+            float later2 = (float)RecoverStamina(nextDay2, full2, 70) / full2;
+            if (later2 < rested) {
+                unsigned int third = ReadDatabaseIndexedRowSequenceWord(this, 2);
+                int full3 = manager->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, third);
+                int stamina3 = manager->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, third);
+                int nextDay3 = RecoverStamina(stamina3, full3, 70);
+                float later3 = (float)RecoverStamina(nextDay3, full3, 70) / full3;
+                next = later3 >= rested ? 2 : 0;
+            }
+        }
+    }
+    mRoster.mRotation.mPosition = next;
+}
+
+// Puts a player who is in a lineup at a place in its batting order.
+void DatabaseIndexedRow::SetBatter(unsigned int lineup, unsigned int spot, unsigned int playerID)
+{
+    int count = NUM_LINEUP_POSITIONS;
+    for (PlayerPosition position = POSITION_PITCHER; position < count; ++position) {
+        if (playerID == GetFielder(lineup, position)) {
+            SetBatterPosition(lineup, spot, position);
+            break;
+        }
+    }
+}
+
+// What keeps a team from playing, or ROSTER_OK: a lineup without a player at a position, fewer than nine
+// batters, five starters or one closer, or somebody on a disabled list whose time is over.
+int DatabaseIndexedRow::GetRosterProblem() const
+{
+    int hitters = 0;
+    unsigned int i;
+    unsigned int list;
+    int starters = DatabaseIndexedRowCountSequenceWords(this);
+    unsigned char players = mRoster.mPlayers.GetCount();
+    int closers = mRoster.mCloser.GetCount();
+    cDatabaseTableManager* manager = gDatabase;
+    int n = 0;
+    if (players > 0) {
+        do {
+            if (!manager->IsPitcher(mRoster.mPlayers[(unsigned char)n]))
+                ++hitters;
+        } while (++n < players);
+    }
+    for (list = 0; list < NUM_TEAM_LINEUPS; ++list) {
+        int hasHitter = list == LINEUP_DH_VS_RIGHT || list == LINEUP_DH_VS_LEFT;
+        for (i = 0; i < NUM_LINEUP_POSITIONS; ++i) {
+            if (i != POSITION_PITCHER && (i != POSITION_DESIGNATED_HITTER || hasHitter)
+                && GetFielderIndex(list, i) == NO_ROSTER_INDEX)
+                return ROSTER_POSITION_OPEN;
+        }
+    }
+    if (hitters < MIN_ROSTER_HITTERS)
+        return ROSTER_TOO_FEW_HITTERS;
+    if (starters < NUM_ROTATION_PLACES)
+        return ROSTER_TOO_FEW_STARTERS;
+    if (closers < 1)
+        return ROSTER_NO_CLOSER;
+    for (list = 0; list < NUM_DISABLED_LISTS; ++list) {
+        unsigned int count = IndexedRowCountPairs(this, list);
+        for (i = 0; i < count; ++i) {
+            if (GetDisabledDaysLeft(list, mPairs[list][i].mFirst, cSeason::Get()->GetCurrentDay()) < 1)
+                return ROSTER_DISABLED_TOO_LONG;
+        }
+    }
+    return ROSTER_OK;
+}
+
+// Takes a player off the roster. The ones behind move up a place, so the places in the pitchers' lists and in
+// the lineups are corrected. The player leaves a gap in the rotation and in a lineup, and none in the
+// bullpen. This must be a player of the team: for anybody else an empty place in the rotation would never be
+// passed.
+void DatabaseIndexedRow::RemoveFromRoster(unsigned int playerID)
+{
+    unsigned int index = FindDatabaseIndexedRowByteIndex(this, playerID);
+    mRoster.mPlayers.Remove(index);
+    cPickListBase<unsigned char>* lists[5] = {
+        &mRoster.mRotation, &mRoster.mLongRelief, &mRoster.mMiddleRelief, &mRoster.mSetup, &mRoster.mCloser,
+    };
+    unsigned int list;
+    unsigned int i;
+    for (list = 0; list < 5; ++list) {
+        unsigned int count = lists[list]->GetCount();
+        i = 0;
+        while (i < count) {
+            cPickListBase<unsigned char>* entries = lists[list];
+            unsigned int value = (*entries)[i];
+            if (value > index && value != NO_ROSTER_INDEX)
+                entries->Set(i, value - 1);
+            if (value == index) {
+                if (list == 0) {
+                    lists[0]->Set(i, NO_ROSTER_INDEX);
+                } else {
+                    lists[list]->Remove(i);
+                    --count;
+                }
+            } else {
+                ++i;
+            }
+        }
+    }
+    for (list = 0; list < NUM_TEAM_LINEUPS; ++list) {
+        for (i = 0; i < NUM_LINEUP_POSITIONS; ++i) {
+            unsigned int place = mSections[list].mIndexes[i];
+            if (place != NO_ROSTER_INDEX) {
+                if (place > index)
+                    --mSections[list].mIndexes[i];
+                else if (place == index)
+                    mSections[list].mIndexes[i] = NO_ROSTER_INDEX;
+            }
+        }
+    }
+}
+
+// Takes a player off the team: off the roster, the disabled lists and the list of players it offers.
+void DatabaseIndexedRow::RemovePlayer(unsigned int playerID)
+{
+    unsigned int i;
+    for (i = 0; i < mRoster.mPlayers.GetCount(); ++i) {
+        if (mRoster.mPlayers[i] == playerID) {
+            RemoveFromRoster(playerID);
+            break;
+        }
+    }
+    for (i = 0; i < NUM_DISABLED_LISTS; ++i) {
+        for (unsigned int place = 0; place < 2; ++place) {
+            if (mPairs[i][place].mFirst == playerID) {
+                IndexedRowRemovePair(this, i, playerID);
+                break;
+            }
+        }
+    }
+    for (i = 0; i < 3; ++i) {
+        if (mTailWords[i] == playerID) {
+            IndexedRowRemoveTailWord(this, playerID);
+            break;
+        }
+    }
+}
+
+// How many days a player still has to stay on a disabled list: 0 for one who may leave it or is not on it.
+int DatabaseIndexedRow::GetDisabledDaysLeft(unsigned int list, unsigned int playerID, int day) const
+{
+    int start = 0;
+    unsigned int count = IndexedRowCountPairs(this, list);
+    for (unsigned int i = 0; i < count; ++i) {
+        if (mPairs[list][i].mFirst == playerID)
+            start = mPairs[list][i].mSecond;
+    }
+    if (start == 0)
+        return 0;
+    int length = list == DISABLED_LIST_15_DAYS ? 15 : 60;
+    int left = length - (day - start);
+    int days = 0;
+    if (left > 0)
+        days = left;
+    return days;
 }
 
 // Empties a team's roster: the lineups, the rotation, the bullpen, the players and the trade block.
@@ -32779,13 +33705,9 @@ extern "C" void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs)
             row->mSections[section].mMappings[index] = 10;
     }
 
-    cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
-    for (unsigned int index = 0; index < NUM_ROTATION_PLACES; ++index) {
-        if (index >= rotation.mCount)
-            rotation.mCount = index + 1;
-        rotation.mValues[index] = 0xFF;
-    }
-    rotation.mPosition = 0;
+    for (unsigned int index = 0; index < NUM_ROTATION_PLACES; ++index)
+        row->mRoster.mRotation.Set(index, NO_ROSTER_INDEX);
+    row->mRoster.mRotation.Rewind();
 
     row->mRoster.mLongRelief.Clear();
     row->mRoster.mMiddleRelief.Clear();
@@ -32817,7 +33739,7 @@ extern "C" unsigned int ReadDatabaseIndexedRowSequenceWord(const DatabaseIndexed
     unsigned int index = DatabaseIndexedRowGetSequenceIndex(row, position);
     if (index == 0xFF)
         return 0;
-    const unsigned int* word = row->mRoster.mPlayers.mValues + index;
+    const int* word = row->mRoster.mPlayers.mValues + index;
     return *word;
 }
 
@@ -32829,7 +33751,7 @@ extern "C" unsigned int ReadDatabaseIndexedRowCurrentWord(const DatabaseIndexedR
     if (rotation.mCount > position) {
         unsigned int index = rotation.mValues[position];
         if (index != 0xFF) {
-            const unsigned int* word = row->mRoster.mPlayers.mValues + index;
+            const int* word = row->mRoster.mPlayers.mValues + index;
             return *word;
         }
     }
@@ -32851,12 +33773,9 @@ extern "C" void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, un
 extern "C" void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
 {
     unsigned char index = IndexedRowFindBackingWord(row, word);
-    cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
     for (unsigned int position = 0; position < NUM_ROTATION_PLACES; ++position) {
-        if (row->mRoster.mRotation.mValues[position] == 0xFF) {
-            if (position >= rotation.mCount)
-                rotation.mCount = position + 1;
-            row->mRoster.mRotation.mValues[position] = index;
+        if (row->mRoster.mRotation[position] == NO_ROSTER_INDEX) {
+            row->mRoster.mRotation.Set(position, index);
             return;
         }
     }
@@ -32880,28 +33799,21 @@ extern "C" void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row)
 }
 
 // Returns the byte-sized backing index or the empty-slot marker.
-extern "C" unsigned int FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word)
+extern "C" unsigned char FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word)
 {
-    unsigned char count = row->mRoster.mPlayers.mCount;
-    for (unsigned char index = 0; index < count; ++index) {
-        if (row->mRoster.mPlayers.mValues[index] == word)
+    for (unsigned char index = 0; index < (unsigned char)row->mRoster.mPlayers.GetCount(); ++index) {
+        if (row->mRoster.mPlayers[index] == word)
             return index;
     }
-    return 0xFF;
+    return NO_ROSTER_INDEX;
 }
 
 // Finds the first position whose index selects the requested backing word.
-extern "C" int FindDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int word)
+extern "C" int FindDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
 {
-    unsigned int index = FindDatabaseIndexedRowByteIndex(row, word);
-    if (index == 0xFF)
-        return -1;
-
-    const cPickListBase<unsigned char>& rotation = row->mRoster.mRotation;
-    for (unsigned int position = 0; position < rotation.mCount; ++position) {
-        if (rotation.mValues[position] == index)
-            return position;
-    }
+    unsigned char index = FindDatabaseIndexedRowByteIndex(row, word);
+    if (index != NO_ROSTER_INDEX)
+        return row->mRoster.mRotation.Find(index);
     return -1;
 }
 
@@ -33810,7 +34722,7 @@ void ScaleDatabaseParts(int* first, int* second, int* third, int total)
 extern "C" unsigned int ReadDatabaseIndexedRowFirstListWord(const DatabaseIndexedRow* row, unsigned char position)
 {
     const unsigned char* index = position + row->mRoster.mLongRelief.mValues;
-    const unsigned int* value = *index + row->mRoster.mPlayers.mValues;
+    const int* value = *index + row->mRoster.mPlayers.mValues;
     return *value;
 }
 
@@ -33818,7 +34730,7 @@ extern "C" unsigned int ReadDatabaseIndexedRowFirstListWord(const DatabaseIndexe
 extern "C" unsigned int ReadDatabaseIndexedRowSecondListWord(const DatabaseIndexedRow* row, unsigned char position)
 {
     const unsigned char* index = position + row->mRoster.mMiddleRelief.mValues;
-    const unsigned int* value = *index + row->mRoster.mPlayers.mValues;
+    const int* value = *index + row->mRoster.mPlayers.mValues;
     return *value;
 }
 
@@ -33826,7 +34738,7 @@ extern "C" unsigned int ReadDatabaseIndexedRowSecondListWord(const DatabaseIndex
 extern "C" unsigned int ReadDatabaseIndexedRowThirdListWord(const DatabaseIndexedRow* row, unsigned char position)
 {
     const unsigned char* index = position + row->mRoster.mSetup.mValues;
-    const unsigned int* value = *index + row->mRoster.mPlayers.mValues;
+    const int* value = *index + row->mRoster.mPlayers.mValues;
     return *value;
 }
 
@@ -33834,19 +34746,384 @@ extern "C" unsigned int ReadDatabaseIndexedRowThirdListWord(const DatabaseIndexe
 extern "C" unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndexedRow* row, unsigned char position)
 {
     const unsigned char* index = position + row->mRoster.mCloser.mValues;
-    const unsigned int* value = *index + row->mRoster.mPlayers.mValues;
+    const int* value = *index + row->mRoster.mPlayers.mValues;
     return *value;
 }
 
+// Every bone goes back to its own size.
+void DatabaseQuantizedValues::Clear()
+{
+    int size = Quantize(1.0f, 0.1f);
+    size = CLAMP(size, 0, 31);
+    mHips = size;
+    mLowerSpine = size;
+    mMiddleSpine = size;
+    mUpperSpine = size;
+    mRCollerBone = size;
+    mRArm = size;
+    mRArmTwist = size;
+    mRForearm = size;
+    mRForearmTwist = size;
+    mLCollerBone = size;
+    mLArm = size;
+    mLArmTwist = size;
+    mLForearm = size;
+    mLForearmTwist = size;
+    mRLeg = size;
+    mRShin = size;
+    mLLeg = size;
+    mLShin = size;
+    mNeck = size;
+    mHead = size;
+    mJaw = size;
+    mLFoot = size;
+    mRFoot = size;
+    mRThumb = size;
+    mLThumb = size;
+    mRThumbB = size;
+    mLThumbB = size;
+    mRIndex = size;
+    mLIndex = size;
+    mRIndexB = size;
+    mLIndexB = size;
+    mRMiddle = size;
+    mLMiddle = size;
+    mRMiddleB = size;
+    mLMiddleB = size;
+    mRRing = size;
+    mLRing = size;
+    mRRingB = size;
+    mLRingB = size;
+    mRHand = size;
+    mLHand = size;
+}
+
+// Keeps the scale of a bone. The largest is 3.2.
+void DatabaseQuantizedValues::Set(unsigned int bone, float scale)
+{
+    int step = Quantize(scale, 0.1f);
+    step = CLAMP(step, 0, 31);
+    switch (bone) {
+    case SCALED_HIPS:
+        mHips = step;
+        break;
+    case SCALED_LOWER_SPINE:
+        mLowerSpine = step;
+        break;
+    case SCALED_MIDDLE_SPINE:
+        mMiddleSpine = step;
+        break;
+    case SCALED_UPPER_SPINE:
+        mUpperSpine = step;
+        break;
+    case SCALED_R_COLLER_BONE:
+        mRCollerBone = step;
+        break;
+    case SCALED_R_ARM:
+        mRArm = step;
+        break;
+    case SCALED_R_ARM_TWIST:
+        mRArmTwist = step;
+        break;
+    case SCALED_R_FOREARM:
+        mRForearm = step;
+        break;
+    case SCALED_R_FOREARM_TWIST:
+        mRForearmTwist = step;
+        break;
+    case SCALED_L_COLLER_BONE:
+        mLCollerBone = step;
+        break;
+    case SCALED_L_ARM:
+        mLArm = step;
+        break;
+    case SCALED_L_ARM_TWIST:
+        mLArmTwist = step;
+        break;
+    case SCALED_L_FOREARM:
+        mLForearm = step;
+        break;
+    case SCALED_L_FOREARM_TWIST:
+        mLForearmTwist = step;
+        break;
+    case SCALED_R_LEG:
+        mRLeg = step;
+        break;
+    case SCALED_R_SHIN:
+        mRShin = step;
+        break;
+    case SCALED_L_LEG:
+        mLLeg = step;
+        break;
+    case SCALED_L_SHIN:
+        mLShin = step;
+        break;
+    case SCALED_NECK:
+        mNeck = step;
+        break;
+    case SCALED_HEAD:
+        mHead = step;
+        break;
+    case SCALED_JAW:
+        mJaw = step;
+        break;
+    case SCALED_L_FOOT:
+        mLFoot = step;
+        break;
+    case SCALED_R_FOOT:
+        mRFoot = step;
+        break;
+    case SCALED_R_THUMB:
+        mRThumb = step;
+        break;
+    case SCALED_L_THUMB:
+        mLThumb = step;
+        break;
+    case SCALED_R_THUMB_B:
+        mRThumbB = step;
+        break;
+    case SCALED_L_THUMB_B:
+        mLThumbB = step;
+        break;
+    case SCALED_R_INDEX:
+        mRIndex = step;
+        break;
+    case SCALED_L_INDEX:
+        mLIndex = step;
+        break;
+    case SCALED_R_INDEX_B:
+        mRIndexB = step;
+        break;
+    case SCALED_L_INDEX_B:
+        mLIndexB = step;
+        break;
+    case SCALED_R_MIDDLE:
+        mRMiddle = step;
+        break;
+    case SCALED_L_MIDDLE:
+        mLMiddle = step;
+        break;
+    case SCALED_R_MIDDLE_B:
+        mRMiddleB = step;
+        break;
+    case SCALED_L_MIDDLE_B:
+        mLMiddleB = step;
+        break;
+    case SCALED_R_RING:
+        mRRing = step;
+        break;
+    case SCALED_L_RING:
+        mLRing = step;
+        break;
+    case SCALED_R_RING_B:
+        mRRingB = step;
+        break;
+    case SCALED_L_RING_B:
+        mLRingB = step;
+        break;
+    case SCALED_R_HAND:
+        mRHand = step;
+        break;
+    case SCALED_L_HAND:
+        mLHand = step;
+        break;
+    }
+}
+
+// The scale of a bone, from 0.1 to 3, or 0 for a bone that there is not.
+float DatabaseQuantizedValues::Get(unsigned int bone) const
+{
+    float scale = 0.0f;
+    float value;
+    switch (bone) {
+    case SCALED_HIPS:
+        value = Expand(mHips, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_LOWER_SPINE:
+        value = Expand(mLowerSpine, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_MIDDLE_SPINE:
+        value = Expand(mMiddleSpine, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_UPPER_SPINE:
+        value = Expand(mUpperSpine, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_COLLER_BONE:
+        value = Expand(mRCollerBone, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_ARM:
+        value = Expand(mRArm, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_ARM_TWIST:
+        value = Expand(mRArmTwist, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_FOREARM:
+        value = Expand(mRForearm, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_FOREARM_TWIST:
+        value = Expand(mRForearmTwist, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_COLLER_BONE:
+        value = Expand(mLCollerBone, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_ARM:
+        value = Expand(mLArm, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_ARM_TWIST:
+        value = Expand(mLArmTwist, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_FOREARM:
+        value = Expand(mLForearm, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_FOREARM_TWIST:
+        value = Expand(mLForearmTwist, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_LEG:
+        value = Expand(mRLeg, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_SHIN:
+        value = Expand(mRShin, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_LEG:
+        value = Expand(mLLeg, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_SHIN:
+        value = Expand(mLShin, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_NECK:
+        value = Expand(mNeck, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_HEAD:
+        value = Expand(mHead, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_JAW:
+        value = Expand(mJaw, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_FOOT:
+        value = Expand(mLFoot, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_FOOT:
+        value = Expand(mRFoot, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_THUMB:
+        value = Expand(mRThumb, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_THUMB:
+        value = Expand(mLThumb, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_THUMB_B:
+        value = Expand(mRThumbB, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_THUMB_B:
+        value = Expand(mLThumbB, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_INDEX:
+        value = Expand(mRIndex, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_INDEX:
+        value = Expand(mLIndex, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_INDEX_B:
+        value = Expand(mRIndexB, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_INDEX_B:
+        value = Expand(mLIndexB, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_MIDDLE:
+        value = Expand(mRMiddle, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_MIDDLE:
+        value = Expand(mLMiddle, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_MIDDLE_B:
+        value = Expand(mRMiddleB, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_MIDDLE_B:
+        value = Expand(mLMiddleB, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_RING:
+        value = Expand(mRRing, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_RING:
+        value = Expand(mLRing, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_RING_B:
+        value = Expand(mRRingB, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_RING_B:
+        value = Expand(mLRingB, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_R_HAND:
+        value = Expand(mRHand, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    case SCALED_L_HAND:
+        value = Expand(mLHand, 0.1f);
+        scale = CLAMP(value, 0.1f, 3.0f);
+        break;
+    }
+    return scale;
+}
+
+// Every body goes back to its own size.
+void DatabaseQuantizedValueBank::Clear()
+{
+    DatabaseQuantizedValues* value = mValues;
+    DatabaseQuantizedValues* last = &mValues[24];
+    do {
+        value->Clear();
+        ++value;
+    } while (value <= last);
+}
+
 // Rounds a value relative to its origin to the nearest tenth-step index.
-int DatabaseQuantizedValues::Quantize(float value, float origin)
+int DatabaseQuantizedValues::Quantize(float value, float origin) const
 {
     float offset = (value - origin) * 10.0f;
     return static_cast<int>(static_cast<float>(floor(offset + 0.5f)));
 }
 
 // Restores the distance in tenths from the supplied origin.
-float DatabaseQuantizedValues::Expand(int index, float origin)
+float DatabaseQuantizedValues::Expand(int index, float origin) const
 {
     return origin + index * 0.1f;
 }
@@ -33854,7 +35131,7 @@ float DatabaseQuantizedValues::Expand(int index, float origin)
 // Transfers the packed words in their original order.
 void DatabaseQuantizedValues::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
-    transfer.TransferBytes(cursor, mPackedRows, sizeof(mPackedRows));
+    transfer.TransferBytes(cursor, this, 28);
 }
 
 // Transfers each packed value in bank order through the same cursor.
@@ -33866,4 +35143,60 @@ void DatabaseQuantizedValueBank::Transfer(char*& cursor, DatabaseBufferTransfer&
         value->Transfer(cursor, transfer);
         ++value;
     } while (value <= last);
+}
+
+// Enters the columns of all tables by their names, 293 of them.
+cDataLookup::cDataLookup()
+    : mColumns(293, 0, 0, "C:/mvp2004/source/common/database/components/datalookup.cpp", 185)
+{
+    // The most columns that one table has.
+    int numColumns = NUM_PLAYER_COLUMNS;
+    numColumns = MAX(numColumns, NUM_PLAYER_TEXT_COLUMNS);
+    numColumns = MAX(numColumns, NUM_SPLIT_ATTRIB_COLUMNS);
+    numColumns = MAX(numColumns, NUM_PITCH_ATTRIB_COLUMNS);
+    numColumns = MAX(numColumns, NUM_TEAM_COLUMNS);
+    numColumns = MAX(numColumns, NUM_TEAM_TEXT_COLUMNS);
+    numColumns = MAX(numColumns, NUM_PITCH_STAT_COLUMNS);
+    numColumns = MAX(numColumns, NUM_SPLIT_PITCH_STAT_COLUMNS);
+    numColumns = MAX(numColumns, NUM_BAT_STAT_COLUMNS);
+    numColumns = MAX(numColumns, NUM_SPLIT_BAT_STAT_COLUMNS);
+    numColumns = MAX(numColumns, NUM_FIELD_STAT_COLUMNS);
+    numColumns = MAX(numColumns, NUM_ORGANIZATION_COLUMNS);
+    numColumns = MAX(numColumns, NUM_BAT_CAREER_COLUMNS);
+    numColumns = MAX(numColumns, NUM_PITCH_CAREER_COLUMNS);
+    numColumns = MAX(numColumns, NUM_MANAGER_COLUMNS);
+    for (int i = 0; i < numColumns; i++) {
+        if (i < NUM_PLAYER_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gPlayerColumns[i], 0);
+        if (i < NUM_PLAYER_TEXT_COLUMNS)
+            mColumns.SetEntry(COLUMN_TEXT, i, gPlayerTextColumns[i], 0);
+        if (i < NUM_SPLIT_ATTRIB_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gSplitAttribColumns[i], 0);
+        if (i < NUM_PITCH_ATTRIB_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gPitchAttribColumns[i], 0);
+        if (i < NUM_TEAM_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gTeamColumns[i], 0);
+        if (i < NUM_TEAM_TEXT_COLUMNS)
+            mColumns.SetEntry(COLUMN_TEXT, i, gTeamTextColumns[i], 0);
+        if (i < NUM_TEAM_HALF_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gTeamHalfColumns[i], 0);
+        if (i < NUM_BAT_STAT_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gBatStatColumns[i], 0);
+        if (i < NUM_SPLIT_BAT_STAT_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gSplitBatStatColumns[i], 0);
+        if (i < NUM_PITCH_STAT_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gPitchStatColumns[i], 0);
+        if (i < NUM_SPLIT_PITCH_STAT_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gSplitPitchStatColumns[i], 0);
+        if (i < NUM_FIELD_STAT_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gFieldStatColumns[i], 0);
+        if (i < NUM_ORGANIZATION_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, kOrganizationFieldNames[i], 0);
+        if (i < NUM_BAT_CAREER_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gBatCareerColumns[i], 0);
+        if (i < NUM_PITCH_CAREER_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gPitchCareerColumns[i], 0);
+        if (i < NUM_MANAGER_COLUMNS)
+            mColumns.SetEntry(COLUMN_INT, i, gManagerColumns[i], 0);
+    }
 }

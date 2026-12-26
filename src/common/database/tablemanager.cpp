@@ -11,8 +11,6 @@
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasepacking.h"
 
-extern "C" void fn_8053BEC8(DatabaseIndexedRowStore* store);
-
 // The text files of the menus and of the games, in English, Spanish, Japanese and a test language.
 const char* gTextFiles[6] = {
     "FEENG.LOC", "IGENG.LOC", "IDL_SPANISH.LOC", "FEJPN.LOC", "IGJPN.LOC", "IDL_ESPERANTO.LOC",
@@ -354,7 +352,7 @@ void DatabaseLookupDescriptor::LoadFromText()
 {
     ClearRows();
     mIndex->LoadFromText();
-    fn_8053BEC8(mIndexedRows);
+    mIndexedRows->LoadFromText();
     mPairIndexes[0]->LoadFromText();
     mPairIndexes[1]->LoadFromText();
     mTailIndex->LoadFromText();
