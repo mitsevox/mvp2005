@@ -1,5 +1,9 @@
 #include "common/frontend/screens/feftopbar.h"
 
+#include "common/database/databasetablemanager.h"
+#include "common/database/teamrecords.h"
+#include "common/frontend/felayout.h"
+#include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
@@ -34,6 +38,12 @@ void cFEFTopBar::OnEnter() {
     } else {
         ShowTeam();
     }
+}
+
+// The league can only be changed while the bar is on the screen.
+void cFEFTopBar::SetVisible(bool visible) {
+    cFEMenuScreen::SetVisible(visible);
+    LockLeague(!visible);
 }
 
 // Another league was chosen: tells the other screens.
@@ -105,4 +115,15 @@ void cFEFTopBar::SetTeam(int team) {
     mTeamNameShadow->SelectTeam(team, false);
     mTeamLogo->SelectTeam(team, false);
     mLeagueList->SetIndex(mTeamName->GetLeague());
+}
+
+// Tells every screen that is up which level was chosen and which club the user has there.
+void cFEFTopBar::OnLeagueChanged() {
+    int level = mLeagueList->GetIndex();
+    int team = GetAffiliate(lbl_8061930C->GetLabelRowWord(0), level);
+    cFESettings::Get()->mData.SetUnk600(level);
+    cFELayout* layout = cFEManager::Get()->GetLayout();
+    for (int i = 0; i < layout->GetNumScreens(); ++i)
+        layout->GetScreenAt(i)->Unk230(level, team);
+    ShowTeam();
 }

@@ -107,7 +107,7 @@ void cFEUserProfSelect::ShowProfiles() {
                                FEELEMENT_TEXT_BUTTON);
         int level = GetLeagueLevel(database->ReadLookupIntByKey(TEAM_LEAGUE, team));
         mProfiles->SetCellText(row, 2, locale->GetText(GetLevelText(level)), FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", database->GetRowColumn(profile, 8));
+        sprintf(text, "%d", database->GetRowColumn(profile, PROFILE_CREDITS));
         mProfiles->SetCellText(row, 3, text, FEELEMENT_TEXT_BUTTON);
         if (database->IsStoredRowDirty(profile))
             mProfiles->GetCell(row, 0)->AsGroup()->Get("PROFDIRTY", true)->AsShape()->SetVisible(true);

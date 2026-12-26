@@ -35,7 +35,7 @@ void cFETSSwitcher::OnEnter() {
 
 // Which film it is, from FIRST_MOVIE on: a given one, or the celebration after the World Series.
 int cFETSSwitcher::FindMovie() {
-    int movie = cFESettings::Get()->mUnk678;
+    int movie = cFESettings::Get()->mTestMovie;
     if (movie >= 0)
         return movie + FIRST_MOVIE;
     int celebration = FIRST_MOVIE;

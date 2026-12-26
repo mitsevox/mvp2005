@@ -88,8 +88,8 @@ public:
     float GetPredictedFielderArrivalTime(int slot);
     void RecordRecentFielder(cPlayer* player);
     void ForgetRecentFielders();
-    void RefreshPlayerFieldingRecords(cPlayer* player);
-    void ClearPlayerFieldingRecords();
+    void ReleaseThrow(cPlayer* player);
+    void ForgetBaseTimes();
     void UpdateFielders();
     void OnGameEvent(int code, cGameEvent* event, int value);
     cTPScene* GetScene();

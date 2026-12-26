@@ -51,6 +51,12 @@ void cFETbPlayerInfo::Update() {
     cFEMenuScreen::Update();
 }
 
+// Shows or hides a part of the panel, if the layout has it.
+void cFETbPlayerInfo::SetElementVisible(cFEElement* element, bool visible) {
+    if (element)
+        element->SetVisible(visible);
+}
+
 // Hides the panel.
 void cFETbPlayerInfo::Hide() {
     SetVisible(false);

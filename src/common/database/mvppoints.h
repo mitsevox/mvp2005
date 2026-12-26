@@ -384,7 +384,7 @@ public:
         : cReachGoal(game, goal, value, least)
     {
     }
-    virtual void Record() { mGame->mManager->UpdateRowColumn(mGame->mProfile, 4, 1); }
+    virtual void Record() { mGame->mManager->UpdateRowColumn(mGame->mProfile, PROFILE_SHUTOUTS, 1); }
 };
 
 // A game without a hit for the other side.
@@ -395,7 +395,7 @@ public:
     {
     }
     virtual int IsDone() { return mGame->mPlayer.mTeam->HasNoHitter(mRosterIndex); }
-    virtual void Record() { mGame->mManager->UpdateRowColumn(mGame->mProfile, 3, 1); }
+    virtual void Record() { mGame->mManager->UpdateRowColumn(mGame->mProfile, PROFILE_NO_HITTERS, 1); }
 
     unsigned char mRosterIndex;  // 0x0C
 };
@@ -408,7 +408,7 @@ public:
     {
     }
     virtual int IsDone() { return mGame->mPlayer.mTeam->HasPerfectGame(mRosterIndex); }
-    virtual void Record() { mGame->mManager->UpdateRowColumn(mGame->mProfile, 5, 1); }
+    virtual void Record() { mGame->mManager->UpdateRowColumn(mGame->mProfile, PROFILE_PERFECT_GAMES, 1); }
 
     unsigned char mRosterIndex;  // 0x0C
 };

@@ -10,7 +10,7 @@ class cFESimProgress;
 class cFEPopup;
 
 // The franchise's main menu, one day after the other: play or simulate the day, manage the team,
-// read the e-mail. In progress.
+// read the e-mail.
 class cFEFMgrDecision : public cFEMenuScreen {
 public:
     cFEFMgrDecision(const char* name, bool visible, bool enabled, int x, int y, int width,

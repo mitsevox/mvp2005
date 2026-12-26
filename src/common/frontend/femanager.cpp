@@ -28,7 +28,6 @@
 #include "common/frontend/feutil.h"
 #include "gc/exception/gameloop.h"
 #include "common/audio/audio.h"
-#include "common/debug/debugmenu.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
 #include "common/input/controllers.h"
@@ -116,7 +115,7 @@ static const char* sPreviewControl = "PREVIEW";
 
 // The frame in which the menus last went on by themselves, and whether they do.
 static int sLastAutoAdvance = 0;
-int gFEAutoAdvance = 0;
+bool gFEAutoAdvance = false;
 // A switch of the programmers' menu that nothing else reads.
 bool gFastOverlayTest = false;
 // How many more frames are drawn, and whether every frame is; nothing sets the second.

@@ -5,9 +5,7 @@ class	FnAnimUnkBase	src/eagl/eaglanim.h
 class	FnDeltaF1	src/eagl/eaglanim.h
 class	FnDeltaF3	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
-class	LivePlayUnk14	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk20	src/common/ai/fielder/liveplaydata.h
-class	LivePlayUnk58	src/common/ai/fielder/liveplaydata.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	Unk80308C74	src/common/render/native_render_api.h
 class	Unk80329908	src/common/debug/unk_80329908.h
@@ -97,8 +95,6 @@ declared	cFEPitchDisplay::Unk10	src/common/frontend/ingame/fepitchdisplay.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk070	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk4C4	src/common/frontend/fesettings.h
-declared	cFEScreenData::SetUnk580	src/common/frontend/fesettings.h
-declared	cFEScreenData::SetUnk588	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk614	src/common/frontend/fesettings.h
 declared	cFEScreenData::SetUnk65C	src/common/frontend/fesettings.h
 declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
@@ -306,7 +302,6 @@ symbol	SetUnk07C__13cFEScreenDataii	0x800C20C0
 symbol	GetUnk07C__13cFEScreenDataPiT1	0x800C20CC
 symbol	SetUnk084__13cFEScreenDataii	0x800C20E0
 symbol	GetUnk084__13cFEScreenDataPiT1	0x800C20EC
-symbol	ResetUnk020__13cFEScreenData	0x800C2100
 symbol	SetUnk59C__13cFEScreenDataPCii	0x800C218C
 symbol	SetUnk644ToCurrent__13cFEScreenData	0x800C2210
 symbol	GetUnk644__C13cFEScreenData	0x800C2248
@@ -467,8 +462,6 @@ symbol	Unk801EA458__11cLivePlayAI	0x801EA458
 symbol	Unk801F174C__11cLivePlayAIi	0x801F174C
 symbol	Unk801F1CA0__11cLivePlayAI	0x801F1CA0
 symbol	Unk801F4EF4__11cLivePlayAIii	0x801F4EF4
-symbol	Unk801F67E0__11cLivePlayAI	0x801F67E0
-symbol	Unk801F683C__11cLivePlayAIP7cPlayer	0x801F683C
 symbol	Unk801F7EA4__11cLivePlayAI	0x801F7EA4
 symbol	Unk801FB084__25FieldingAssignmentOptions	0x801FB084
 symbol	Unk80205684__13cLivePlayData	0x80205684
@@ -726,7 +719,6 @@ symbol	GetUnk130__13cFEMenuScreen	0x803568A0
 symbol	Unk290__13cFEMenuScreen	0x803568A8
 symbol	Unk298__13cFEMenuScreen	0x803568AC
 symbol	ClientSlot5__11cDebugLines	0x80357AE4
-symbol	SetUnk50__13LivePlayUnk58i	0x8035BED0
 symbol	SetUnk18__15cFielderAIUnkC4P7cPlayerf	0x8035D1D8
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
 symbol	SetUnk10__16cRunnerBaseCacheii	0x8035E688
@@ -779,7 +771,6 @@ symbol	Unk248__11cFECalendarP10cFEElement	0x804468F8
 symbol	Unk238__11cFECalendar	0x80446974
 symbol	Unk238__13cFEDraftOrder	0x804481C0
 symbol	Unk240__13cFEDraftOrder	0x80448214
-symbol	Unk80448334__13cFEDraftOrder	0x80448334
 symbol	Unk230__16cFELineupBattingii	0x8044B278
 symbol	Unk258__16cFELineupBattingP10cFEElementiii	0x8044B35C
 symbol	Unk230__15cFEGameCalendarii	0x8044E83C
@@ -835,7 +826,6 @@ symbol	Unk238__15cFEFsimperatbat	0x80491ADC
 symbol	Unk804983A8__15cFEFsimperatbat	0x804983A8
 symbol	Unk80498580__15cFEFsimperatbat	0x80498580
 symbol	Unk80498584__15cFEFsimperatbat	0x80498584
-symbol	Unk8049A7E4__14cFESimProgress	0x8049A7E4
 symbol	Unk238__10cFEFSplash	0x8049AD50
 symbol	Unk240__10cFEFSplash	0x8049AD54
 symbol	Unk248__10cFEFSplashP10cFEElement	0x8049AE10
@@ -848,7 +838,6 @@ symbol	Unk248__13cFEFTeamGoalsP10cFEElement	0x804A1510
 symbol	Unk230__13cFEFTeamGoalsii	0x804A2634
 symbol	Unk238__15cFEFTermination	0x804A321C
 symbol	Unk240__15cFEFTermination	0x804A3220
-symbol	Unk804A334C__15cFEFTerminationii	0x804A334C
 symbol	Unk248__15cFEFTerminationP10cFEElement	0x804A3354
 symbol	Unk230__10cFEFTickerii	0x804A4000
 symbol	Unk230__14cFEFTodaysGameii	0x804A4AA8
