@@ -2465,8 +2465,9 @@ cPlayer* RestoreBatter(cTPScene* scene, int playerID)
     int side = 0;
     if (roster->mState.mBattingSide != 0)
         side = 1;
+    bool isAway = side == TEAM_AWAY;
     if (playerID)
-        batter = scene->GetPlayerByID(side, playerID);
+        batter = scene->GetPlayerByID(isAway, playerID);
     cPlayer* current = scene->GetCurrentBatter();
     if (batter == current)
         return 0;

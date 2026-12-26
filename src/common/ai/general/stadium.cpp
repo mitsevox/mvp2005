@@ -1307,8 +1307,9 @@ void cStadiumScoreboard::UpdateDigits()
 
     int side = state->GetBattingSide();
     cInGameTeam& batting = state->mTeams[side];
-    cPlayerRatings& batter = *scene->GetPlayerByID(
-        side, batting.mPlayers.mEntries[batting.GetCurrentBatterIndex()].mPlayerID);
+    int index = batting.GetCurrentBatterIndex();
+    cPlayerRatings& batter =
+        *scene->GetPlayerByID(side, batting.mPlayers.GetEntries().GetEntry(index).mPlayerID);
     int number = batter.Get(PLAYERATTRIB_JERSEYNUM);
     const int numberOnes = number % 10;
     const int numberTens = number / 10 % 10;

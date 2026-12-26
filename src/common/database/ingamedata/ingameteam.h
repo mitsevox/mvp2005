@@ -454,7 +454,19 @@ struct cInGameSnapshot {
 
 // Every player on the club with his statistics and ratings.
 struct cInGamePlayers {
+    // The players by roster index, for others to read.
+    class cEntryList {
+    public:
+        cEntryList(const cInGameRosterEntry* entries) : mEntries(entries) {}
+        const cInGameRosterEntry& GetEntry(int index) const { return mEntries[index]; }
+
+    private:
+        const cInGameRosterEntry* mEntries;
+    };
+
     cInGamePlayers();
+
+    cEntryList GetEntries() const { return cEntryList(mEntries); }
 
     cInGameRosterEntry mEntries[MAX_ROSTER_PLAYERS];     // 0x000
     cInGameStatSet mStats[NUM_STAT_SETS];                // 0x514

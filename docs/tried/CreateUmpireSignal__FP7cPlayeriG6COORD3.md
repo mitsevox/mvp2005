@@ -14,4 +14,7 @@ stores x, y, z and ours stores x, z, y, with other registers. Everything else ag
 | Position as a reference | 115 / 122 | 71.7% |
 | No local for the position | 115 / 122 | 71.7% |
 
+270 more forms of the position, the direction and the goal, each through several inline helpers, and
+5,760 random rewrites gave no more than 95.1%.
+
 `ai_all.cpp` remains `NonMatching` and links the original code.

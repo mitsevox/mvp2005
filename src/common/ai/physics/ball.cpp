@@ -5,6 +5,7 @@
 #include "gamelib/animlib/animinfo.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/fielder/fielderai.h"
+#include "common/ai/general/debugcheck.h"
 #include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/general/stadium.h"
@@ -2818,6 +2819,7 @@ cBallOutcome::cBallOutcome(int action) : mAction(action)
         break;
     }
     case BALL_HIT:
+        DebugMessage("outcome of a hit");
     case BALL_PITCHED:
         mPlateTime = -1.0f;
         break;
@@ -3801,8 +3803,9 @@ int cBallFlight::FindPlaneCrossing(const cPlane& plane, COORD3& position, float&
     time = -1.0f;
     COORD3 point;
     float crossing = 0.0f;
-    int next;
-    for (int i = mFirstSample; i != mNextSample; i = next, step++) {
+    int i = mFirstSample;
+    while (i != mNextSample) {
+        int next = 0;
         next = (i + 1) % mSampleCapacity;
         if (next == mNextSample)
             break;
@@ -3817,6 +3820,9 @@ int cBallFlight::FindPlaneCrossing(const cPlane& plane, COORD3& position, float&
             isFound = 1;
             break;
         }
+        i = next;
+        step++;
+        DebugCheck(i < mSampleCapacity);
     }
     return isFound;
 }

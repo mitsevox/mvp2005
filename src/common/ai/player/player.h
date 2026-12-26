@@ -558,6 +558,33 @@ public:
     bool IsPitching() { return mIsPitching; }
     int GetCurrentRole() { return mRole; }
 
+    // How well the pitches they throw go where they should, on average, from 0 to 1. Everyone has
+    // the first two.
+    float GetAverageControl() const
+    {
+        int count = 2;
+        float total = mPitchControl[0];
+        total += mPitchControl[1];
+        float control = mPitchControl[2];
+        if (control > 0.0f) {
+            total += control;
+            ++count;
+        }
+        control = mPitchControl[3];
+        if (control > 0.0f) {
+            total += control;
+            ++count;
+        }
+        control = mPitchControl[4];
+        if (control > 0.0f) {
+            total += control;
+            ++count;
+        }
+        total *= 0.01f;
+        total /= count;
+        return total;
+    }
+
     int mForm;              // 0x00 how well they throw today, one of ePitchForm
     cPlayer* mPlayer;       // 0x04 the player it belongs to
     int mPitchingSignature; // 0x08 the pitching signature id when the scene does not fix one;

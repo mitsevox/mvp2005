@@ -8,6 +8,7 @@
 #include "common/ai/batter/batterai.h"
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/general/debugcheck.h"
 #include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
@@ -127,6 +128,11 @@ int cUmpireDecision::CanReplace(cPlayer* player) {
     return mScene->mBackend->mGame.mState->mTeams[side].HasBenchPlayer();
 }
 
+// Whether one swing can change who is ahead.
+static inline bool IsCloseGame(int lead) {
+    return lead >= -1 && lead <= 1;
+}
+
 // Decides whether a hit batter earns both teams a warning. It is certain when it looks like
 // revenge. Otherwise it is likelier the more batters the pitcher has hit, when this one was hit
 // high and when the game is one-sided, and less likely late in a close game.
@@ -139,12 +145,12 @@ void cUmpireDecision::ConsiderWarning(cPlayer* pitcher, cPlayer* batter) {
             int hitBatters = backend->mConditions->mPitchLog->GetBattersHitByPitcher(
                 pitcher->mInt708, pitcher->mInt704);
             bool hitHigh = IsHighBodyPart(batter->mHitBodyPart);
-            int inning = backend->mGame.mState->GetInning();
-            int lead = backend->mGame.mState->mTeams[0].GetRuns() -
-                       backend->mGame.mState->mTeams[1].GetRuns();
+            cBackend& game = *backend;
+            int inning = game.GetInning();
+            int lead = game.GetTeam(TEAM_HOME)->GetRuns() - game.GetTeam(TEAM_AWAY)->GetRuns();
             bool closeAndLate = false;
             bool oneSided = false;
-            if (inning > 5 && lead >= -1 && lead <= 1)
+            if (inning > 5 && IsCloseGame(lead))
                 closeAndLate = true;
             if (lead < -4 || lead > 4)
                 oneSided = true;
@@ -898,8 +904,8 @@ void cUmpireAI::JudgeLocation(int* isStrike) {
     cTPScene* scene = mScene;
     cBackend* backend = scene->mBackend;
     if (backend->mSettings->mUnk148 && backend->mSettings->mSceneType == kSceneTypeBaseball) {
-        if (target.y <= mStrikeZoneTop && target.y >= mStrikeZoneBottom &&
-            target.x <= mStrikeZoneRight && target.x >= mStrikeZoneLeft) {
+        if (target.y <= GetStrikeZoneTop() && target.y >= GetStrikeZoneBottom() &&
+            target.x <= GetStrikeZoneRight() && target.x >= GetStrikeZoneLeft()) {
             mDecision->mOwnZoneCall = *isStrike == 0;
             *isStrike = 1;
         } else {
@@ -2121,6 +2127,7 @@ void cUmpireSignals::SignalThrownAway(cBallActor* ball) {
 // Has the umpire of the line that the ball crossed show that it is foul.
 void cUmpireSignals::SignalFoul(cBallActor* ball) {
     COORD3 position = ball->mPosition;
+    DebugCheck(position.z > 0.0f);
     cUmpire* first = 0;
     cUmpire* third = 0;
     if (position.x <= 0.0f) {
