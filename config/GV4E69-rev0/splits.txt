@@ -43,6 +43,7 @@ gc/nativepad.cpp:
 	.rodata     start:0x805A3818 end:0x805A3B38
 	.data       start:0x80615848 end:0x80615850
 	.bss        start:0x80686A4C end:0x80686AF8
+	.bss        start:0x806E0210 end:0x806E0270 align:4 common
 
 gc/textscreen.cpp:
 	.text       start:0x8000C2C4 end:0x8000C840
@@ -74,6 +75,7 @@ common/audio/audio_all.cpp:
 	.rodata     start:0x805A4360 end:0x805B1DE8
 	.data       start:0x806164E0 end:0x80618FC0
 	.bss        start:0x80686CCC end:0x80687640
+	.bss        start:0x806E0270 end:0x806E02B8 align:4 common
 
 unk/unk_8006902C.cpp:
 	.text       start:0x8006902C end:0x80069F0C
@@ -93,6 +95,7 @@ common/frontend/frontend_all.cpp:
 	.rodata     start:0x805B6E20 end:0x805C3D68
 	.data       start:0x80619968 end:0x8061B874
 	.bss        start:0x806878CC end:0x80687CE4
+	.bss        start:0x806E02B8 end:0x806E03C8 align:4 common
 
 gc/exception/exception_all.cpp:
 	.text       start:0x80147EBC end:0x80150E1C
@@ -124,6 +127,7 @@ common/ai/ai_all.cpp:
 	.rodata     start:0x805CB6D8 end:0x805D0C10
 	.data       start:0x8061C678 end:0x8061CBC0
 	.bss        start:0x8068BD34 end:0x8068C358
+	.bss        start:0x806E03C8 end:0x806E03EC align:4 common
 
 common/ai/batter/batter_all.cpp:
 	.text       start:0x801C19B4 end:0x801D9774
@@ -148,6 +152,7 @@ common/ai/player/player_all.cpp:
 	.rodata     start:0x805D7E18 end:0x805D9EA8
 	.data       start:0x8061D228 end:0x8061E4C8
 	.bss        start:0x8068CA90 end:0x8068CD54
+	.bss        start:0x806E03EC end:0x806E07E0 align:4 common
 
 common/ai/runner/runner_all.cpp:
 	.text       start:0x80256F9C end:0x8026C65C
@@ -160,6 +165,7 @@ common/animation/animation_all.cpp:
 	.rodata     start:0x805DBAD8 end:0x805DED88
 	.data       start:0x8061E638 end:0x8061E968
 	.bss        start:0x8068CE60 end:0x8068D90C
+	.bss        start:0x806E07E0 end:0x806E0B98 align:4 common
 
 common/assetmanager/assetmanager_all.cpp:
 	.text       start:0x802ACDB4 end:0x802CB808
@@ -187,6 +193,7 @@ common/geomlib/geomlib_all.cpp:
 	.rodata     start:0x805E51C8 end:0x805E5940
 	.data       start:0x8061F680 end:0x8061F694
 	.bss        start:0x8068DF38 end:0x8068DFB4
+	.bss        start:0x806E0B98 end:0x806E0DD8 align:4 common
 
 common/interface/interface_all.cpp:
 	.text       start:0x802F3ABC end:0x80303AC4
@@ -200,6 +207,7 @@ common/render/render_all.cpp:
 	.rodata     start:0x805E7850 end:0x805EA980
 	.data       start:0x8061F940 end:0x80620290
 	.bss        start:0x8068E1C0 end:0x806914A0
+	.bss        start:0x806E0FA4 end:0x806E2A44 align:4 common
 
 unk/unk_80323B3C.cpp:
 	.text       start:0x80323B3C end:0x803249D4
@@ -219,15 +227,18 @@ common/debug/debug_all.cpp:
 	.rodata     start:0x805EBAC0 end:0x805F3568
 	.data       start:0x806202A0 end:0x806215B8
 	.bss        start:0x80691614 end:0x80691DFC
+	.bss        start:0x806E2A44 end:0x806E4678 align:4 common
 
 common/frontend/screens/screens_all.cpp:
 	.text       start:0x8043FDB8 end:0x8052A208
 	.rodata     start:0x805F3568 end:0x805FDA00
+	.data       start:0x806215B8 end:0x80622810
 	.bss        start:0x80691DFC end:0x80692668
 
 common/tourneylogic/tourneylogic_all.cpp:
 	.text       start:0x8052A208 end:0x805A2BC0
 	.rodata     start:0x805FDA00 end:0x80602ED0
+	.data       start:0x80622810 end:0x80622E38
 	.bss        start:0x80692668 end:0x80693C98
 
 linkonce/pool.s:
@@ -439,12 +450,14 @@ gamelib/corelib/Unk80377048.cpp:
 	.rodata     start:0x80605478 end:0x80605790
 	.data       start:0x80624208 end:0x80624248
 	.bss        start:0x80693E8C end:0x806942AC
+	.bss        start:0x806E4684 end:0x806E9684 align:4 common
 
 gamelib/animlib/Unk8037B3AC.cpp:
 	.text       start:0x8037B3AC end:0x8038BC58
 	.rodata     start:0x80605790 end:0x80605E28
 	.data       start:0x80624248 end:0x806242E0
 	.bss        start:0x806942AC end:0x80699B94
+	.bss        start:0x806E9684 end:0x806E9938 align:4 common
 	.sbss       start:0x806EFC10 end:0x806EFC28 align:4 common
 
 rcmp/hwvideodisplaylist.cpp:
@@ -1280,6 +1293,7 @@ realgraph/realfont/fontcreate.cpp:
 
 realgraph/realfont/fontdraw.cpp:
 	.text       start:0x803EB364 end:0x803EB454
+	.rodata     start:0x8060DBB8 end:0x8060DBF8
 
 realgraph/realfont/fontdrawf.cpp:
 	.text       start:0x803EB454 end:0x803EB520

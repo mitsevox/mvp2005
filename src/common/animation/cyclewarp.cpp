@@ -3,18 +3,20 @@
 #include "common/animation/cyclewarp.h"
 #include "common/animation/chooser.h"
 
+const char* cCycleTimeWarp::sName = "cCycleTimeWarp";
+
 // Enables cycle-time adjustment for a new timing warp.
 cCycleTimeWarp::cCycleTimeWarp() : cAnimationWarp(0x395EE741) {
     mEnabled = true;
 }
 
-// Tears down the cycle-time tuning record.
-cCycleTimeWarp::~cCycleTimeWarp() {
-}
-
 // Makes cycle-time adjustment optional in the tuning data.
 void cCycleTimeWarp::Register() {
     AddBool("enabled", &mEnabled, 0, 0);
+}
+
+// Tears down the cycle-time tuning record.
+cCycleTimeWarp::~cCycleTimeWarp() {
 }
 
 // Moves all the animations on by the same share of a cycle, the average of what each would have

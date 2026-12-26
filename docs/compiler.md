@@ -281,6 +281,9 @@ Two build rules came with it (`GameObject` in `configure.py`):
   ones identified are at 0x806EFA0C in `.sbss` and 0x806E4678 in `.bss`. Their split
   needs the `common` attribute, and every unit with commons before a linked one needs its range
   split too, or dtk's leftover unit comes first.
+  A common symbol stands with the first object in link order that mentions it, even one that only
+  refers to it (2026-12-25): `geomlib`'s table of tests lies in `player_all.cpp`'s range. One of 8
+  bytes or less goes to `.sbss`, so single words that code reads in the `.bss` block are parts of arrays.
 - **Compiler-made functions (2026-12-01, found in the pitcher object).** What GCC 2.95 writes on
   its own (an implicit constructor or destructor, an inline it emits out of line) goes in a weak
   `.gnu.linkonce.t.<mangled name>` section; ProDG 3.9.3 at `-Os` gives `_._5Inner` and `__5Inner`
@@ -316,12 +319,15 @@ Two build rules came with it (`GameObject` in `configure.py`):
   member or base has a written one (`GeomCoord4` in `geom.h`), a constructor or destructor when a
   base or member has one or the class has virtual functions. Without that, a copy is a plain block
   move, in place. A function written in the class is inlined, with one exception: a member defined
-  earlier in the class calls it (`GeomPlane`'s constructor and `Set`). A class's inlines go in the
+  earlier in the class calls it (`GeomPlane`'s constructor and `Set`). So a small member that the
+  game calls although the class could take it in line stands after its caller: a constructor written
+  `{ Clear(); }` before `Clear` makes the pooled `Clear` (`cCountdown`, `cFENameText`,
+  `cRankedPlayer`), and a destructor before `operator delete` calls that (`GCBuffer`). Such a member
+  is easy to take for the constructor itself, which starts with `mr r9,r3`. A class's inlines go in the
   pool only from an object that has all of its virtual functions: with one declared and not defined
   there, the compiler expects another object to hold them. When that one is defined in the object,
-  the inlines land in its own `.text`, after its other code (`cAnimClient`'s at 0x8033FA6C). A few
-  small functions that are called and are not the compiler's own stay unexplained and are only
-  declared: `GeomPlane()` (0x8035F4E4) and `cCountdown`'s two (docs/tried/pitcher-countdown.md).
+  the inlines land in its own `.text`, after its other code (`cAnimClient`'s at 0x8033FA6C). `GeomPlane()`
+  (0x8035F4E4) is empty and called, which is not explained yet, so it is only declared.
 
 **realcore (2026-12-01, EA's base libraries `librealmathz.a`, `librealsystemz.a`, `librealfilez.a`,
 `librealmemz.a`, `librealcodecz.a`, `librealstdz.a`):**

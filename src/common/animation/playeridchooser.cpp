@@ -172,7 +172,7 @@ cAnimAsset* ICommonPlayerID::PickMatch(cTPScene* scene, int count) {
     return asset;
 }
 
-// In progress: cSignatureChooser::sName ("cSignatureChooser", 0x8061E64C) belongs here.
+const char* cSignatureChooser::sName = "cSignatureChooser";
 
 cSignatureChooser::cSignatureChooser() : cChooser(0x29505A6D), mList(1) {
     mResolved = 0;
