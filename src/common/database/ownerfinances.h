@@ -36,7 +36,7 @@ public:
     }
 
 private:
-    float GetWinningFactor(float percentage);
+    float GetHappinessFactor(float percentage);
     float GetInterestFactor(int fanInterest);
     float GetVisitorFactor(float strength);
     float GetPlayoffFactor();

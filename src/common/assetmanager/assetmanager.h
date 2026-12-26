@@ -682,53 +682,7 @@ private:
     unsigned char mBufferCount;
 };
 
-// The bones that a profile can scale, in the order of its scales. Fingers with a B are the outer half of a finger.
-enum eScaledBone {
-    SCALED_HIPS,
-    SCALED_LOWER_SPINE,
-    SCALED_MIDDLE_SPINE,
-    SCALED_UPPER_SPINE,
-    SCALED_R_COLLER_BONE,
-    SCALED_R_ARM,
-    SCALED_R_ARM_TWIST,
-    SCALED_R_FOREARM,
-    SCALED_R_FOREARM_TWIST,
-    SCALED_L_COLLER_BONE,
-    SCALED_L_ARM,
-    SCALED_L_ARM_TWIST,
-    SCALED_L_FOREARM,
-    SCALED_L_FOREARM_TWIST,
-    SCALED_R_LEG,
-    SCALED_R_SHIN,
-    SCALED_L_LEG,
-    SCALED_L_SHIN,
-    SCALED_NECK,
-    SCALED_HEAD,
-    SCALED_JAW,
-    SCALED_L_FOOT,
-    SCALED_R_FOOT,
-    SCALED_R_THUMB,
-    SCALED_L_THUMB,
-    SCALED_R_THUMB_B,
-    SCALED_L_THUMB_B,
-    SCALED_R_INDEX,
-    SCALED_L_INDEX,
-    SCALED_R_INDEX_B,
-    SCALED_L_INDEX_B,
-    SCALED_R_MIDDLE,
-    SCALED_L_MIDDLE,
-    SCALED_R_MIDDLE_B,
-    SCALED_L_MIDDLE_B,
-    SCALED_R_RING,
-    SCALED_L_RING,
-    SCALED_R_RING_B,
-    SCALED_L_RING_B,
-    SCALED_R_HAND,
-    SCALED_L_HAND,
-    NUM_SCALED_BONES
-};
-
-// The number of each of these bones in the skeleton. FindBones sets them.
+// The number of each bone that can be scaled (eScaledBone) in the skeleton. FindBones sets them.
 extern int gScaledNodes[NUM_SCALED_BONES];
 
 // In progress. Retains the loaded Skeleton object and per-entry cache values.

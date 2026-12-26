@@ -473,6 +473,40 @@ common/frontend/screens/screens_all.cpp	.rodata	shared	0x805F3924	0x805F3928	the
 common/frontend/screens/screens_all.cpp	.rodata	filler	0x805F4FB8	0x805F4FB8	our object pads 4 bytes before the int-to-float double at 0x805F4FB8; with the leftovers in place it needs none
 common/frontend/screens/screens_all.cpp	.rodata	leftover	0x805F9714	0x805F9718	the padding before the double at 0x805F9718, which our object needs only once the text 0 is in its place
 common/frontend/screens/screens_all.cpp	.rodata	leftover	0x805F99E8	0x805F99F0	text START of a function the linker dropped, between the texts of cFEStart::StartLoading and cFEDemoMovie::EndDemo
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDA44	0x805FDAD8	path strings of geomsphere.h, geomspheremesh.h and geomskeleton.h, from an inline the game never uses (the same three as in geomlib_all)
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDB78	0x805FDC18	nine texts of functions that print a morph and vectors (PreMorph, Morph, ClearMorph and six formats) and the end of a line between them
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDC4C	0x805FDC50	4 zeros of alignment before the double of DatabaseQuantizedValues::Expand, which the leftovers before it move
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDDD4	0x805FDE18	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDE18	0x805FDE1C	the text 0, the condition of the same assert
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDFBC	0x805FDFC4	table of the numbers 0 and 1, before the same table of DatabasePairedRow::LoadSingleASchedule
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FE9E8	0x805FE9EC	float 0, between the constants of RatingDistributionTable's and BuntRatingTable's PickBucket
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FE9F4	0x805FE9F8	4 zeros of alignment before the double of BuntRatingTable::LoadFromText, which the leftovers before it move
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FEA04	0x805FEA0C	two floats 0, between the constants of BuntRatingTable::LoadFromText and PlateDisciplineTable::Clear
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FEA1C	0x805FEA24	two floats 0, between the constants of PlateDisciplineTable::LoadFromText and RatingSeriesTable::Clear
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FEA34	0x805FEA3C	two floats 0, between the constants of RatingSeriesTable::LoadFromText and PickoffRatingTable::Clear
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FEA4C	0x805FEA50	float 0, between the constants of PickoffRatingTable::LoadFromText and HitterTendencyTable::Clear
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FEA54	0x805FEA58	4 zeros of alignment before the double of HitterTendencyTable::LoadFromText, which the leftovers before it move
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FEADC	0x805FEAE0	float 0, between the constants of HeightTable::LoadFromText and WeightTable::PickRow
+common/tourneylogic/tourneylogic_all.cpp	.rodata	filler	0x805FEAE8	0x805FEAE8	our 4 zeros of alignment before the double of WeightTable::LoadFromText
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FF27C	0x805FF28C	4 zeros of alignment, the double an int is converted to float with and float 0.125, between the constants of cTeamGoals' Measure and IsReachedNow
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FF3E0	0x805FF3E4	float 0, between the double of GetContractHappiness and the 100 of kMostHappiness
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FF3FC	0x805FF400	4 zeros of alignment before the double of GetRaceHappiness, which the leftovers before it move
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FF55C	0x805FF59C	nine floats (-1, 2, 0, 1, 0.5, 45, 18, 0, 1), three doubles an int is converted to float with and float 2, between the constants of cOffseason::ProgressPlayers and cProgressTable::GetSizes
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FF814	0x805FF82C	floats 0, -1, 0.5, 0.75, 0 and 1, between the constants of DividePlayers and AddToLineups
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FFA1C	0x805FFA20	float 0, between the constants of cSimulatorEvents::InjureByChance and ChargeError
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FFADC	0x805FFAE0	4 zeros of alignment before the double of cSimulatorChances::CalculateResults, which the leftovers before it move
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FFB54	0x805FFB58	float 0, between the constants of cSimulatorChances::CalculateResults and ChooseIntentionalWalk
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FFB7C	0x805FFB88	floats 0, 0.5 and 0, between the constants of cSimulatorChances::PitchAround and AdjustForCount
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FFCB8	0x805FFCD4	floats 0.3, 0.6, 0.7, 0.5, 0.25, 0.45 and 0.9, between the constants of cSimulatorRunners::RunPlay and PickFielder
+common/tourneylogic/tourneylogic_all.cpp	.rodata	filler	0x805FFD68	0x805FFD68	our 4 zeros of alignment before the double of GetRandomFraction
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FFDFC	0x805FFE00	float 0.333333, between the constants of cGameSimulator::PlayStrikeOut and ReplacePlayer
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FFE5C	0x805FFE60	4 zeros of alignment before the double of cGameSimulator::GetPitcherState, which the leftovers before it move
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FFF8C	0x805FFF90	float 0.005, between the constants of GetRecordOdds and GetNormalArea
+common/tourneylogic/tourneylogic_all.cpp	.rodata	filler	0x805FFFB0	0x805FFFB0	our 4 zeros of alignment before the double of GetTeamRecord
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x80600B28	0x80600B30	two floats 0, between the constants of cOwnerLedger's ClearYearlyExpense and ClearYearlyRevenue
+common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x80600C48	0x80600C68	twice two floats 0 and the double an int is converted to float with, between the constants of cOwnerItems' constructor and CanAfford
+common/tourneylogic/tourneylogic_all.cpp	.data	leftover	0x80622BF0	0x80622BF4	a word 0 between the statics of cFreeAgentOffers' GetPlayerStatus and GetPlayerTeam, where the compiler puts the static of a function that stood between the two
+common/tourneylogic/tourneylogic_all.cpp	.data	leftover	0x80622E34	0x80622E38	a word 0 behind kTrainerFieldNames, the last table: a variable nothing reads or the padding at the end
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DAC	0x805C3DDC	path string of geomsphere.h, from an inline the game never uses
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DDC	0x805C3E10	path string of geomspheremesh.h, from an inline the game never uses
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3E10	0x805C3E40	path string of geomskeleton.h, from an inline the game never uses

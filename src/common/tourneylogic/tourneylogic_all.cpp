@@ -2,164 +2,19 @@
 // file name is ours, and so is the choice of folder: it is the parent of common/tourneylogic/offseason,
 // where EA kept audionames.cpp. That file's code is in here, and so is that of EA's
 // common/database/components/datalookup.cpp (docs/filemap.md "The remaining game objects").
-#include "common/ai/general/fieldpoints.h"
-#include "common/animation/randomgenerator.h"
+#include "common/main/tp.h"
+#include "common/clamp.h"
+#include "common/database/databasepacking.h"
+#include "common/database/databasetuningstorage.h"
 #include "common/database/components/datalookup.h"
 #include "common/database/databasecolumns.h"
-#include "common/database/databaseemail.h"
-#include "common/database/databaseemailkinds.h"
-#include "common/database/databaselocale.h"
-#include "common/database/gamesettings.h"
-#include "common/database/mvppoints.h"
-#include "common/database/freeagents.h"
-#include "common/database/gamesimulator.h"
-#include "common/database/happiness.h"
-#include "common/database/seasoncalendar.h"
-#include "common/database/teamrecords.h"
-#include "common/database/trademaker.h"
-#include "common/database/tradeteam.h"
-#include "common/database/ingamedata/backend.h"
-#include "common/database/ingamedata/ingamestate.h"
-#include "common/database/ingamedata/ingameteam.h"
-#include "common/database/playersort.h"
-#include "common/database/playoffs.h"
-#include "common/database/rosters.h"
-#include "common/database/season.h"
-#include "common/database/teamgoals.h"
-#include "common/frontend/beastfeteamgoals.h"
-#include "common/frontend/feingame.h"
-#include "common/deleteandclear.h"
-#include "common/delimitedtext.h"
-#include "common/frontend/fesettings.h"
-#include "common/frontend/feutil.h"
-#include "common/spline.h"
-#include "common/database/databaseindex.h"
-#include "common/database/databasepacking.h"
-#include "common/database/databasepairedrows.h"
-#include "common/database/databasetuningstorage.h"
-#include "common/database/databaserows.h"
-#include "common/clamp.h"
-#include "common/database/databasetablemanager.h"
-#include "common/database/ownerfinances.h"
-#include "common/database/owneritems.h"
-#include "common/database/ownerledger.h"
-#include "common/database/ownerstadium.h"
-#include "realcore/realmath.h"
-#include "realcore/realmem.h"
-#include "realcore/realsystem/inittmr.h"
-#include "realcore/realsystem/synctask.h"
-#include "realcore/realstd/ustr.h"
 #include "common/database/databasedescriptorops.h"
-#include "gamelib/corelib/geometry.h"
-#include "gamelib/corelib/hashtable.h"
-#include "gamelib/corelib/libnodelinks.h"
-#include "gamelib/corelib/texttoken.h"
-#include "gamelib/gamelib.h"
-#include "gc/exception/beastglobals.h"
-#include "common/calendar.h"
-#include "common/sortbykeys.h"
-#include "common/assetmanager/assetmanager.h"
-#include "common/database/leagues.h"
-#include "common/database/staff.h"
-#include "common/database/zoneratings.h"
 
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// The larger of two numbers.
-inline float Max(float a, float b)
-{
-    return a > b ? a : b;
-}
-
-// The smaller of two numbers.
-inline float Min(float a, float b)
-{
-    return a > b ? b : a;
-}
-
-float GetRandomFraction();
-
-// The debug menu's "Injure Players Frequently": every play that can hurt a player does.
-extern bool gInjureOften;
-
-// The file that the schedules are read from (common/assetmanager/assetmanager_all.cpp).
-void LoadScheduleBuffer();
-void ReleaseScheduleBuffer();
-
-void SetSwingRatings(unsigned int player);
-void ScaleDatabaseParts(int* first, int* second, int* third, int total);
-void SkipDatabaseTextField(char** text);
-static int ReadRosterRole(const char* text);
-void SkipDatabaseTextRow(char** text);
-
-extern const char lbl_805FE454[];
-extern const float lbl_805FE458;
-extern const float lbl_805FE45C;
-
-// The short names of the all-star clubs and of the four special teams. The hash of a name is the team's key.
-const char* gAmericanLeagueName = "AL";
-const char* gNationalLeagueName = "NL";
-const char* gLegendsName = "Leg";
-const char* gHeroesName = "Hro";
-const char* gFirstEATeamName = "Eaa";
-const char* gSecondEATeamName = "Eab";
-
-// How good a batter is in a part of the strike zone, for the debug menu.
-const char* gZoneRatingNames[] = {
-    "Cold", "Warm", "Hot", "Ball",
-};
-
-// The hands, the hair and the beards of a player. Nothing reads these three.
-const char* kHandNames[] = {
-    "None", "Right", "Left", "Switch", "Invalid",
-};
-const char* kHairNames[] = {
-    "", "mulet_s", "mulet_l", "shrta_s", "shrta_l", "shrtb_s", "shrtb_l", "shrtc_s", "shrtc_l", "cornr",
-};
-const char* kFacialHairNames[] = {
-    "", "beard_f", "musta_b", "musta_c", "musta_d", "gote_f", "gote_h", "soulp",
-};
-
-// How a game of the schedule and a whole schedule are written as text.
-const char* kScheduledTeamFormat = "%s %10u %3s %2u %2u %2u %2u %2u %2u %2u %2u %2u -- %2u %2u %2u\r\n";
-const char* kHomeLabel = "Home:";
-const char* kAwayLabel = "Away:";
-const char* kGameDateFormat = "Date: %5u - %02u/%02u/%04u\r\n";
-const char* kGameTimeFormat = "Time: %5u - %2u:%02u\r\n";
-const char* kSeasonHalfFormat = "SeasonHalf: %u\r\n";
-const char* kLastInningFormat = "LastInning: %02u\r\n";
-const char* kNumGamesFormat = "Games: %u\r\n";
-const char* kScheduleSeparator = "\r\n*****************\r\n*****************\r\n\r\n";
-
-// The fields of a hitting coach, an organization and a pitching coach, in the order of their enums in
-// databasecolumns.h. Nothing reads the tables of the coaches.
-const char* kHittingCoachFieldNames[] = {
-    "hittingcoach_birthday", "hittingcoach_height", "hittingcoach_weight", "hittingcoach_jerseynum",
-    "hittingcoach_face", "hittingcoach_hairstyle", "hittingcoach_haircolour", "hittingcoach_facialhair",
-    "hittingcoach_standard_nl", "hittingcoach_loadeddb_nl", "hittingcoach_reallife_nl", "hittingcoach_salary",
-    "hittingcoach_contractlen", "hittingcoach_power", "hittingcoach_contact", "hittingcoach_bunting",
-    "hittingcoach_discipline", "first_name", "last_name",
-};
-const char* kOrganizationFieldNames[] = {
-    "org_team_mlb", "org_team_aaa", "org_team_aa", "org_team_a", "org_mlb_manager", "org_minors_manager",
-    "org_mlb_hittingcoach_nl", "org_minors_hittingcoach_nl", "org_mlb_pitchingcoach_nl",
-    "org_minors_pitchingcoach_nl", "org_mlb_scout_nl", "org_minors_scout_nl", "org_amateur_scout_nl",
-    "org_trainer_nl", "org_is_franchise", "org_numyearsin", "org_tieratstart", "org_dailytrade",
-    "org_cpu_accepted_trades", "org_tradecount", "org_spring", "org_budget", "org_penalty1", "org_penalty2",
-    "org_penalty3", "org_penalty4", "org_frangoal1", "org_frangoal2", "org_frangoal3", "org_frangoal4",
-    "org_frangoal5", "org_frangoal6", "org_frangoal7", "org_frangoal8", "org_completekeygoals",
-};
-const char* kPitchingCoachFieldNames[] = {
-    "pitchingcoach_birthday", "pitchingcoach_standard_nl", "pitchingcoach_height", "pitchingcoach_weight",
-    "pitchingcoach_jerseynum", "pitchingcoach_face", "pitchingcoach_hairstyle", "pitchingcoach_haircolour",
-    "pitchingcoach_facialhair", "pitchingcoach_loadeddb_nl", "pitchingcoach_reallife_nl", "pitchingcoach_salary",
-    "pitchingcoach_contractlen", "pitchingcoach_control", "pitchingcoach_contact", "pitchingcoach_bunting",
-    "pitchingcoach_bunting", "pitchingcoach_bunting", "first_name", "last_name",
-};
 
 // Every bone goes back to its own size.
 void DatabaseQuantizedValues::Clear()
@@ -549,6 +404,30 @@ void DatabaseQuantizedValueBank::Transfer(char*& cursor, DatabaseBufferTransfer&
         mValues[i].Transfer(cursor, transfer);
 }
 
+// The short names of the all-star clubs and of the four special teams. The hash of a name is the team's key.
+const char* gAmericanLeagueName = "AL";
+const char* gNationalLeagueName = "NL";
+const char* gLegendsName = "Leg";
+const char* gHeroesName = "Hro";
+const char* gFirstEATeamName = "Eaa";
+const char* gSecondEATeamName = "Eab";
+
+// How good a batter is in a part of the strike zone, for the debug menu.
+const char* gZoneRatingNames[] = {
+    "Cold", "Warm", "Hot", "Ball",
+};
+
+// The hands, the hair and the beards of a player. Nothing reads these three.
+const char* kHandNames[] = {
+    "None", "Right", "Left", "Switch", "Invalid",
+};
+const char* kHairNames[] = {
+    "", "mulet_s", "mulet_l", "shrta_s", "shrta_l", "shrtb_s", "shrtb_l", "shrtc_s", "shrtc_l", "cornr",
+};
+const char* kFacialHairNames[] = {
+    "", "beard_f", "musta_b", "musta_c", "musta_d", "gote_f", "gote_h", "soulp",
+};
+
 // Enters the columns of all tables by their names, 293 of them.
 cDataLookup::cDataLookup()
     : mColumns(293, 0, 0, "C:/mvp2004/source/common/database/components/datalookup.cpp", 185)
@@ -605,13 +484,100 @@ cDataLookup::cDataLookup()
     }
 }
 
-// The fields of a trainer, in the order of eTrainerAttrib. Nothing reads the table.
-const char* kTrainerFieldNames[] = {
-    "trainer_birthday",    "trainer_height",      "trainer_weight",      "trainer_jerseynum",
-    "trainer_face",        "trainer_standard_nl", "trainer_loadeddb_nl", "trainer_reallife_nl",
-    "trainer_salary",      "trainer_contractlen", "trainer_recovery",    "trainer_durability",
-    "trainer_armstrength", "trainer_legstrength", "first_name",          "last_name",
-};
+// The headers that EA's next files read first.
+#include "common/ai/general/fieldpoints.h"
+#include "common/animation/randomgenerator.h"
+#include "common/database/databaseemail.h"
+#include "common/database/databaseemailkinds.h"
+#include "common/database/databaselocale.h"
+#include "common/database/gamesettings.h"
+#include "common/database/mvppoints.h"
+#include "common/database/freeagents.h"
+#include "common/database/gamesimulator.h"
+#include "common/database/happiness.h"
+#include "common/database/seasoncalendar.h"
+#include "common/database/teamrecords.h"
+#include "common/database/trademaker.h"
+#include "common/database/tradeteam.h"
+#include "common/database/ingamedata/backend.h"
+#include "common/database/ingamedata/ingamestate.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/database/playersort.h"
+#include "common/database/playoffs.h"
+#include "common/database/rosters.h"
+#include "common/database/season.h"
+#include "common/database/teamgoals.h"
+#include "common/frontend/feingame.h"
+#include "common/deleteandclear.h"
+#include "common/delimitedtext.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
+#include "common/spline.h"
+#include "common/database/databaseindex.h"
+#include "common/database/databasepairedrows.h"
+#include "common/database/databaserows.h"
+#include "common/database/databasetablemanager.h"
+#include "common/inifile.h"
+#include "common/database/ownerfinances.h"
+#include "common/database/owneritems.h"
+#include "common/database/ownerledger.h"
+#include "common/database/ownerstadium.h"
+#include "realcore/realmath.h"
+#include "realcore/realmem.h"
+#include "realcore/realsystem/inittmr.h"
+#include "realcore/realsystem/synctask.h"
+#include "realcore/realstd/ustr.h"
+#include "gamelib/corelib/geometry.h"
+#include "gamelib/corelib/hashtable.h"
+#include "gamelib/corelib/libnodelinks.h"
+#include "gamelib/corelib/texttoken.h"
+#include "gamelib/gamelib.h"
+#include "gc/exception/beastglobals.h"
+#include "common/tourneylogic/franchisetables.h"
+#include "common/calendar.h"
+#include "common/sortbykeys.h"
+#include "common/assetmanager/assetmanager.h"
+#include "common/database/leagues.h"
+#include "common/database/staff.h"
+#include "common/database/zoneratings.h"
+
+// The larger of two numbers.
+inline float Max(float a, float b)
+{
+    return a > b ? a : b;
+}
+
+// The smaller of two numbers.
+inline float Min(float a, float b)
+{
+    return a > b ? b : a;
+}
+
+float GetRandomFraction();
+
+// The debug menu's "Injure Players Frequently": every play that can hurt a player does.
+extern bool gInjureOften;
+
+// The file that the schedules are read from (common/assetmanager/assetmanager_all.cpp).
+void LoadScheduleBuffer();
+void ReleaseScheduleBuffer();
+
+void SetSwingRatings(unsigned int player);
+void ScaleDatabaseParts(int* first, int* second, int* third, int total);
+void SkipDatabaseTextField(char** text);
+static int ReadRosterRole(const char* text);
+void SkipDatabaseTextRow(char** text);
+
+// How a game of the schedule and a whole schedule are written as text.
+const char* kScheduledTeamFormat = "%s %10u %3s %2u %2u %2u %2u %2u %2u %2u %2u %2u -- %2u %2u %2u\r\n";
+const char* kHomeLabel = "Home:";
+const char* kAwayLabel = "Away:";
+const char* kGameDateFormat = "Date: %5u - %02u/%02u/%04u\r\n";
+const char* kGameTimeFormat = "Time: %5u - %2u:%02u\r\n";
+const char* kSeasonHalfFormat = "SeasonHalf: %u\r\n";
+const char* kLastInningFormat = "LastInning: %02u\r\n";
+const char* kNumGamesFormat = "Games: %u\r\n";
+const char* kScheduleSeparator = "\r\n*****************\r\n*****************\r\n\r\n";
 
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
@@ -1169,7 +1135,14 @@ void SkipDatabaseTextRow(char** text)
         ++*text;
 }
 
-extern const char lbl_805FE19C[];
+// The fields of a hitting coach, in the order of their enum in databasecolumns.h. Nothing reads the table.
+const char* kHittingCoachFieldNames[] = {
+    "hittingcoach_birthday", "hittingcoach_height", "hittingcoach_weight", "hittingcoach_jerseynum",
+    "hittingcoach_face", "hittingcoach_hairstyle", "hittingcoach_haircolour", "hittingcoach_facialhair",
+    "hittingcoach_standard_nl", "hittingcoach_loadeddb_nl", "hittingcoach_reallife_nl", "hittingcoach_salary",
+    "hittingcoach_contractlen", "hittingcoach_power", "hittingcoach_contact", "hittingcoach_bunting",
+    "hittingcoach_discipline", "first_name", "last_name",
+};
 
 // Allocates and clears the index's backing rows, then sets the fallback key.
 DatabaseTable1Index::DatabaseTable1Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
@@ -1178,7 +1151,7 @@ DatabaseTable1Index::DatabaseTable1Index(const char* sourceName, cHashTable* loo
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+    mFallbackKey = HashScopedTableKey("Default", "Default");
 }
 
 // Releases the owned rows before the base index is destroyed.
@@ -1189,11 +1162,6 @@ DatabaseTable1Index::~DatabaseTable1Index()
         mRows = 0;
     }
 }
-
-typedef float (DatabaseTable1Index::*Table1FloatReader)(unsigned int row);
-typedef float (DatabaseTable2Index::*Table2FloatReader)(unsigned int row);
-extern const Table1FloatReader lbl_8060130C[6];
-extern const Table2FloatReader lbl_80601344[6];
 
 // Clears the entire packed record if the row is allocated.
 void DatabaseTable1Index::ClearRow(unsigned int row)
@@ -1400,10 +1368,21 @@ char* DatabaseTable1Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
+// What gives each of the numbers that are worked out from the columns: the height and the weight of the person, the
+// month, the year and the day of the birthday, and the salary.
+static float (DatabaseTable1Index::*const kHittingCoachRates[6])(unsigned int) = {
+    &DatabaseTable1Index::ReadHeight,
+    &DatabaseTable1Index::ReadWeight,
+    &DatabaseTable1Index::ReadDateMonth,
+    &DatabaseTable1Index::ReadDateYear,
+    &DatabaseTable1Index::ReadDateDay,
+    &DatabaseTable1Index::ReadSalary,
+};
+
 // Invokes the registered conversion for the selected floating-point column.
 float DatabaseTable1Index::ReadFloat(int field, unsigned int row)
 {
-    float value = (this->*lbl_8060130C[field])(row);
+    float value = (this->*kHittingCoachRates[field])(row);
     return value;
 }
 
@@ -1467,9 +1446,8 @@ void DatabaseTable1Index::WriteInt(int field, unsigned int row, int value)
     }
 }
 
-// How long the first and the last name of the staff can be, by table: hitting coaches, pitching coaches,
-// scouts and trainers.
-extern const int lbl_8060133C[2];
+// The room for the first and the last name, with the zero at the end.
+static const int kHittingCoachTextSizes[2] = { 12, 15 };
 
 // Clips the text length to the selected column's storage and terminates the copy.
 void DatabaseTable1Index::WriteText(int field, unsigned int row, const char* text, int length)
@@ -1478,7 +1456,7 @@ void DatabaseTable1Index::WriteText(int field, unsigned int row, const char* tex
         return;
     if (length <= 0)
         length = strlen(text);
-    int maxLength = lbl_8060133C[field] - 1;
+    int maxLength = kHittingCoachTextSizes[field] - 1;
     if (length > maxLength)
         length = maxLength;
     switch (field) {
@@ -1550,7 +1528,7 @@ DatabaseTable1StorageIndex::DatabaseTable1StorageIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) DatabaseTable1StorageRow[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+    mFallbackKey = HashScopedTableKey("Default", "Default");
 }
 
 // Releases the owned rows before the base index is destroyed.
@@ -1636,8 +1614,8 @@ DatabaseTable1Index::Row* UnpackDatabaseTable1Row(DatabaseTable1Index::Row* dest
                                                  const DatabaseTable1StorageRow* source)
 {
     MEM_clear(destination, sizeof(*destination));
-    PickName(destination->mFirstText, lbl_8060133C[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
-             destination->mSecondText, lbl_8060133C[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+    PickName(destination->mFirstText, kHittingCoachTextSizes[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, kHittingCoachTextSizes[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
 
     int baseYear = GetDayDate(1).year;
     unsigned short year = source->mFields.mYearOffset + baseYear;
@@ -1668,9 +1646,6 @@ DatabaseTable1StorageRow& DatabaseTable1StorageRow::CopyFrom(const DatabaseTable
     MEM_copy(this, &source, sizeof(*this));
     return *this;
 }
-extern const int lbl_80601374[2];
-extern const int lbl_806015D8[2];
-extern const int lbl_806022A4[2];
 
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1StorageRow* destination, const DatabaseTable1Index::Row* source)
@@ -1900,12 +1875,23 @@ extern "C" void ResetDatabasePayloadRowEntries(DatabasePayloadRow* row)
     }
 }
 
+// The fields of an organization, in the order of their enum in databasecolumns.h.
+const char* kOrganizationFieldNames[] = {
+    "org_team_mlb", "org_team_aaa", "org_team_aa", "org_team_a", "org_mlb_manager", "org_minors_manager",
+    "org_mlb_hittingcoach_nl", "org_minors_hittingcoach_nl", "org_mlb_pitchingcoach_nl",
+    "org_minors_pitchingcoach_nl", "org_mlb_scout_nl", "org_minors_scout_nl", "org_amateur_scout_nl",
+    "org_trainer_nl", "org_is_franchise", "org_numyearsin", "org_tieratstart", "org_dailytrade",
+    "org_cpu_accepted_trades", "org_tradecount", "org_spring", "org_budget", "org_penalty1", "org_penalty2",
+    "org_penalty3", "org_penalty4", "org_frangoal1", "org_frangoal2", "org_frangoal3", "org_frangoal4",
+    "org_frangoal5", "org_frangoal6", "org_frangoal7", "org_frangoal8", "org_completekeygoals",
+};
+
 // Allocates the payload's packed rows and sets the original fallback lookup key.
 DatabasePayloadRowIndex::DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
     : cDatabaseIndex(sourceName, lookup, rowCount), mRows(0)
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
-    mFallbackKey = HashTableKey(lbl_805FE454);
+    mFallbackKey = HashTableKey("Ana");
 }
 
 // Frees the owned row backing before the base index is released.
@@ -2271,7 +2257,7 @@ int DatabasePayloadRowIndex::ReadInt(int field, unsigned int row)
 // Supplies the original zero value for unrepresented float columns.
 float DatabasePayloadRowIndex::ReadFloat(int, unsigned int)
 {
-    return lbl_805FE458;
+    return 0.0f;
 }
 
 // Writes full-width values directly and saturates packed values to their unsigned storage widths.
@@ -2402,7 +2388,7 @@ DatabaseSecondaryPayloadRowIndex::DatabaseSecondaryPayloadRowIndex(const char* s
       mRows(0)
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
-    mFallbackKey = HashTableKey(lbl_805FE454);
+    mFallbackKey = HashTableKey("Ana");
 }
 
 // Releases the packed row array.
@@ -2570,7 +2556,7 @@ int DatabaseSecondaryPayloadRowIndex::ReadInt(int field, unsigned int row)
 // This index has no floating-point fields.
 float DatabaseSecondaryPayloadRowIndex::ReadFloat(int, unsigned int)
 {
-    return lbl_805FE45C;
+    return 0.0f;
 }
 
 // Stores a packed field after limiting the unsigned value to the column width.
@@ -2777,6 +2763,15 @@ void DatabasePayloadStore::Transfer(char*& cursor, DatabaseBufferTransfer& trans
     transfer.TransferBytes(cursor, mRows, mCapacity * sizeof(*mRows));
 }
 
+// The fields of a pitching coach, in the order of their enum in databasecolumns.h. Nothing reads the table.
+const char* kPitchingCoachFieldNames[] = {
+    "pitchingcoach_birthday", "pitchingcoach_standard_nl", "pitchingcoach_height", "pitchingcoach_weight",
+    "pitchingcoach_jerseynum", "pitchingcoach_face", "pitchingcoach_hairstyle", "pitchingcoach_haircolour",
+    "pitchingcoach_facialhair", "pitchingcoach_loadeddb_nl", "pitchingcoach_reallife_nl", "pitchingcoach_salary",
+    "pitchingcoach_contractlen", "pitchingcoach_control", "pitchingcoach_contact", "pitchingcoach_bunting",
+    "pitchingcoach_bunting", "pitchingcoach_bunting", "first_name", "last_name",
+};
+
 // Allocates and clears the index's backing rows, then sets the fallback key.
 DatabaseTable2Index::DatabaseTable2Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
     : cDatabaseIndex(sourceName, lookup, rowCount),
@@ -2784,7 +2779,7 @@ DatabaseTable2Index::DatabaseTable2Index(const char* sourceName, cHashTable* loo
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+    mFallbackKey = HashScopedTableKey("Default", "Default");
 }
 
 // Releases the owned rows before the base index is destroyed.
@@ -3010,10 +3005,21 @@ char* DatabaseTable2Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
+// What gives each of the numbers that are worked out from the columns: the height and the weight of the person, the
+// month, the year and the day of the birthday, and the salary.
+static float (DatabaseTable2Index::*const kPitchingCoachRates[6])(unsigned int) = {
+    &DatabaseTable2Index::ReadHeight,
+    &DatabaseTable2Index::ReadWeight,
+    &DatabaseTable2Index::ReadDateMonth,
+    &DatabaseTable2Index::ReadDateYear,
+    &DatabaseTable2Index::ReadDateDay,
+    &DatabaseTable2Index::ReadSalary,
+};
+
 // Invokes the registered conversion for the selected floating-point column.
 float DatabaseTable2Index::ReadFloat(int field, unsigned int row)
 {
-    float value = (this->*lbl_80601344[field])(row);
+    float value = (this->*kPitchingCoachRates[field])(row);
     return value;
 }
 
@@ -3080,6 +3086,9 @@ void DatabaseTable2Index::WriteInt(int field, unsigned int row, int value)
     }
 }
 
+// The room for the first and the last name, with the zero at the end.
+static const int kPitchingCoachTextSizes[2] = { 12, 15 };
+
 // Clips the text length to the selected column's storage and terminates the copy.
 void DatabaseTable2Index::WriteText(int field, unsigned int row, const char* text, int length)
 {
@@ -3087,7 +3096,7 @@ void DatabaseTable2Index::WriteText(int field, unsigned int row, const char* tex
         return;
     if (length <= 0)
         length = strlen(text);
-    int maxLength = lbl_80601374[field] - 1;
+    int maxLength = kPitchingCoachTextSizes[field] - 1;
     if (length > maxLength)
         length = maxLength;
     switch (field) {
@@ -3159,7 +3168,7 @@ DatabaseTable2StorageIndex::DatabaseTable2StorageIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) DatabaseTable2StorageRow[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+    mFallbackKey = HashScopedTableKey("Default", "Default");
 }
 
 // Releases the owned rows before the base index is destroyed.
@@ -3245,8 +3254,8 @@ DatabaseTable2Index::Row* UnpackDatabaseTable2Row(DatabaseTable2Index::Row* dest
                                                  const DatabaseTable2StorageRow* source)
 {
     MEM_clear(destination, sizeof(*destination));
-    PickName(destination->mFirstText, lbl_80601374[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
-             destination->mSecondText, lbl_80601374[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+    PickName(destination->mFirstText, kPitchingCoachTextSizes[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, kPitchingCoachTextSizes[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
 
     int baseYear = GetDayDate(1).year;
     unsigned short year = source->mFields.mYearOffset + baseYear;
@@ -3539,6 +3548,16 @@ void ScaleDatabaseParts(int* first, int* second, int* third, int total)
     *third = total - (*first + *second);
 }
 
+// Three more headers that are first read here.
+#include "common/animation/animationmarkers.h"
+#include "common/render/stadiumrender.h"
+#include "gamelib/animlib/animgraph.h"
+
+// The groups of positions that the star ratings are drawn for, as the table writes them.
+static const char* kPositionGroupNames[8] = {
+    "1B", "3BC", "LF", "2BSSCF", "RF", "P", "RP", "SP",
+};
+
 // Clears the fourteen row values and their five associated floats.
 void PositionStarTable::Clear()
 {
@@ -3617,15 +3636,12 @@ void RatingDistributionTable::Clear()
                 mValues[group][row][column] = 0.0f;
 }
 
+// The position group of each column.
+static const int kPositionGroups[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+
 // The rating that starts each bucket, as the header lines give it.
 static const unsigned char kBucketRatings[20] = {
     0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95,
-};
-
-static const int kPositionGroups[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
-
-static const char* kPositionGroupNames[8] = {
-    "1B", "3BC", "LF", "2BSSCF", "RF", "P", "RP", "SP",
 };
 
 // The header gives each column's rating, then each line a star rating, a position group and odds.
@@ -4919,9 +4935,6 @@ int strcasecmp(const char* first, const char* second);
 static int RecoverStamina(int stamina, int fullStamina, int trainer);
 static void SignPicks(unsigned int organization, cPlayerDraft* draft, int turn);
 
-// How far down its list a club's choice of a free agent is: 1 to 10, where 0 would be the best player.
-extern const char kChoiceRanks[26];
-
 // The free agent a club would like to have, and what the player asks for.
 struct cFreeAgentChoice {
     int mIndex;           // 0x00 the place in the list
@@ -4934,24 +4947,6 @@ int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank
 int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned int team, float salary,
                        unsigned int years, int role, int isUser, int level);
 
-// The numbers of the texts with the names of the legends.
-extern int kLegendFirstNames[63];
-extern int kLegendLastNames[63];
-// The field of the organization that keeps each of its goals, and what picks each of them.
-extern const int kGoalFields[cTeamGoals::kNumGoals];
-// The ratings of the manager go from 0 to the highest one, and the table that gives them has a column for each step
-// of the share of games won.
-enum { MAX_MANAGER_RATING = 10, NUM_MANAGER_RATING_STEPS = 15 };
-
-// What each rating of the manager stands for: the share that it begins at, the text on the screens, and
-// a sum, which grows with the rating and which nothing found yet reads.
-struct cManagerRating {
-    float mShare;
-    int mText;
-    int mMoney;
-};
-extern const cManagerRating kManagerRatings[MAX_MANAGER_RATING + 1];
-
 // The player whom ChoosePlayer likes best so far.
 struct cDraftChoice {
     unsigned int mPlayer;
@@ -4960,6 +4955,21 @@ struct cDraftChoice {
 };
 
 static void SiftDownByName(cPickList<int>* players, unsigned int root, unsigned int last, int descending);
+
+// Three more headers that are first read here.
+#include "common/frontend/febeastmomentumlogic.h"
+#include "common/script/scriptrecord.h"
+#include "common/ai/general/emotionmixer.h"
+
+// EA's short names of the thirty clubs, twice.
+const char* kOrganizationNames[30] = {
+    "Ari", "KC",  "Sea", "Was", "Mil", "Tor", "Col", "TB",  "NYM", "Det", "Pit", "Cin", "Bal", "Cle", "Fla",
+    "CWS", "Phi", "SD",  "Tex", "ChC", "Oak", "SF",  "Min", "Ana", "Hou", "LA",  "Atl", "Bos", "NYY", "StL",
+};
+const char* kMajorLeagueNames[30] = {
+    "Ari", "KC",  "Sea", "Was", "Mil", "Tor", "Col", "TB",  "NYM", "Det", "Pit", "Cin", "Bal", "Cle", "Fla",
+    "CWS", "Phi", "SD",  "Tex", "ChC", "Oak", "SF",  "Min", "Ana", "Hou", "LA",  "Atl", "Bos", "NYY", "StL",
+};
 
 // Lists every player of the database. The first row is not a player.
 void ListAllPlayers(cPickList<int>* players)
@@ -5076,24 +5086,6 @@ void ListTopLevelPlayers(cPickList<int>* players, unsigned int organization)
     ListTeamPlayers(&teamPlayers, doubleA);
     players->AppendList(teamPlayers);
 }
-
-// EA's short names of the thirty clubs, twice.
-const char* kOrganizationNames[30] = {
-    "Ari", "KC",  "Sea", "Was", "Mil", "Tor", "Col", "TB",  "NYM", "Det", "Pit", "Cin", "Bal", "Cle", "Fla",
-    "CWS", "Phi", "SD",  "Tex", "ChC", "Oak", "SF",  "Min", "Ana", "Hou", "LA",  "Atl", "Bos", "NYY", "StL",
-};
-const char* kMajorLeagueNames[30] = {
-    "Ari", "KC",  "Sea", "Was", "Mil", "Tor", "Col", "TB",  "NYM", "Det", "Pit", "Cin", "Bal", "Cle", "Fla",
-    "CWS", "Phi", "SD",  "Tex", "ChC", "Oak", "SF",  "Min", "Ana", "Hou", "LA",  "Atl", "Bos", "NYY", "StL",
-};
-
-// The fields of a scout, in the order of eScoutAttrib. Nothing reads the table.
-const char* kScoutFieldNames[] = {
-    "scout_birthday",    "scout_height",      "scout_weight",    "scout_loadeddb_nl", "scout_reallife_nl",
-    "scout_contractlen", "scout_standard_nl", "scout_jerseynum", "scout_face",        "scout_salary",
-    "scout_hitting",     "scout_pitching",    "scout_baserunning", "scout_fielding",  "scout_potential",
-    "first_name",        "last_name",
-};
 
 // Lists the thirty organizations of the majors.
 void ListOrganizations(cPickList<int>* organizations)
@@ -5636,6 +5628,24 @@ void ListDraftPool(cPickList<int>* players)
     delete pool;
     players->SetFilled();
 }
+
+// The numbers of the texts with the first names of the legends.
+static const int kLegendFirstNames[63] = {
+    18019, 18018, 22154, 18020, 17993, 22161, 18021, 17996, 17995, 22153, 17994, 17997, 22155, 22162, 17999,
+    22157, 18000, 18022, 18024, 22156, 18026, 17998, 18003, 18028, 22163, 18023, 18005, 18006, 18031, 22159,
+    18025, 18034, 18030, 18002, 22158, 18027, 18029, 18033, 18008, 18036, 18037, 18001, 18009, 18032, 18007,
+    18035, 18042, 22160, 18013, 18011, 18010, 18041, 18039, 18014, 18015, 18012, 18038, 18040, 18016, 18017,
+    22164, 18042, 18042,
+};
+
+// The same for the last names.
+static const int kLegendLastNames[63] = {
+    18069, 18068, 22166, 18070, 18043, 22173, 18071, 18046, 18045, 22165, 18044, 18047, 22167, 22174, 18049,
+    22169, 18050, 18072, 18074, 22168, 18076, 18048, 18053, 18078, 22175, 18073, 18055, 18056, 18081, 22171,
+    18075, 18084, 18080, 18052, 22170, 18077, 18079, 18083, 18058, 18086, 18087, 18051, 18059, 18082, 18057,
+    18085, 18092, 22172, 18063, 18061, 18060, 18091, 18089, 18064, 18065, 18062, 18088, 18090, 18066, 18067,
+    22176, 18092, 18092,
+};
 
 // Lists the legends that are still in the database. Their names are kept as numbers of texts, and a
 // player's key is made from the name.
@@ -6953,6 +6963,14 @@ int DatabaseIndexedRow::FindRotationPlace(unsigned int playerID)
     return -1;
 }
 
+// The fields of a scout, in the order of eScoutAttrib. Nothing reads the table.
+const char* kScoutFieldNames[] = {
+    "scout_birthday",    "scout_height",      "scout_weight",    "scout_loadeddb_nl", "scout_reallife_nl",
+    "scout_contractlen", "scout_standard_nl", "scout_jerseynum", "scout_face",        "scout_salary",
+    "scout_hitting",     "scout_pitching",    "scout_baserunning", "scout_fielding",  "scout_potential",
+    "first_name",        "last_name",
+};
+
 // Allocates and clears the index's backing rows, then sets the fallback key.
 DatabaseTable3Index::DatabaseTable3Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
     : cDatabaseIndex(sourceName, lookup, rowCount),
@@ -6960,7 +6978,7 @@ DatabaseTable3Index::DatabaseTable3Index(const char* sourceName, cHashTable* loo
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+    mFallbackKey = HashScopedTableKey("Default", "Default");
 }
 
 // Releases the owned rows before the base index is destroyed.
@@ -6971,9 +6989,6 @@ DatabaseTable3Index::~DatabaseTable3Index()
         mRows = 0;
     }
 }
-
-typedef float (DatabaseTable3Index::*Table3FloatReader)(unsigned int row);
-extern const Table3FloatReader lbl_806015A8[6];
 
 // Clears one existing row when its ordinal is in range.
 void DatabaseTable3Index::ClearRow(unsigned int row)
@@ -7162,10 +7177,21 @@ char* DatabaseTable3Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
+// What gives each of the numbers that are worked out from the columns: the height and the weight of the person, the
+// month, the year and the day of the birthday, and the salary.
+static float (DatabaseTable3Index::*const kScoutRates[6])(unsigned int) = {
+    &DatabaseTable3Index::ReadHeight,
+    &DatabaseTable3Index::ReadWeight,
+    &DatabaseTable3Index::ReadDateMonth,
+    &DatabaseTable3Index::ReadDateYear,
+    &DatabaseTable3Index::ReadDateDay,
+    &DatabaseTable3Index::ReadSalary,
+};
+
 // Reads a floating field through its native accessor.
 float DatabaseTable3Index::ReadFloat(int field, unsigned int row)
 {
-    float value = (this->*lbl_806015A8[field])(row);
+    float value = (this->*kScoutRates[field])(row);
     return value;
 }
 
@@ -7223,13 +7249,16 @@ void DatabaseTable3Index::WriteInt(int field, unsigned int row, int value)
     }
 }
 
+// The room for the first and the last name, with the zero at the end.
+static const int kScoutTextSizes[2] = { 12, 15 };
+
 // Copies the requested text field up to its capacity and terminates it.
 void DatabaseTable3Index::WriteText(int field, unsigned int row, const char* text, int length)
 {
     if (row < GetRowCapacity()) {
         if (length <= 0)
             length = strlen(text);
-        int limit = lbl_806015D8[field] - 1;
+        int limit = kScoutTextSizes[field] - 1;
         if (length > limit)
             length = limit;
         switch (field) {
@@ -7302,7 +7331,7 @@ DatabaseTable3StorageIndex::DatabaseTable3StorageIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) DatabaseTable3StorageRow[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+    mFallbackKey = HashScopedTableKey("Default", "Default");
 }
 
 // Releases the owned rows before the base index is destroyed.
@@ -7388,8 +7417,8 @@ DatabaseTable3Index::Row* UnpackDatabaseTable3Row(DatabaseTable3Index::Row* dest
                                                  const DatabaseTable3StorageRow* source)
 {
     MEM_clear(destination, sizeof(*destination));
-    PickName(destination->mFirstText, lbl_806015D8[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
-             destination->mSecondText, lbl_806015D8[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+    PickName(destination->mFirstText, kScoutTextSizes[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, kScoutTextSizes[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
 
     int baseYear = GetDayDate(1).year;
     unsigned short year = source->mFields.mYearOffset + baseYear;
@@ -7460,6 +7489,9 @@ static void PickAtPosition(cPickList<int>* teams, cAwardCandidate* candidates, i
 static void AddAllStars(unsigned int team, const cAwardCandidate* candidates, int count);
 static int PickClosers(cPickList<int>* teams, int statLevel, int count, cAwardCandidate* candidates,
                        float share, int numTaken, const cAwardCandidate* taken);
+
+// One more header that is first read here.
+#include "common/frontend/screens/fefrightbar.h"
 
 // Whether a pitcher has enough innings for an award, or a share of them: an inning for each game of
 // the team that has played the most, and for a reliever a third of it. Shorter games ask for less.
@@ -8643,9 +8675,6 @@ int ChangeUserBudget()
     return ChangeBudget(gDatabase->GetLabelRowWord(0));
 }
 
-// By the club's tier in what it pays and the manager's rating from 0 to 10, in steps of money. 0 is a manager
-// without a rating.
-extern const int kBudgetChanges[6][11];
 // What the organizations that are not the user's get.
 int gComputerBudgetChange = 60;
 
@@ -10829,6 +10858,11 @@ void cFreeAgentOffers::StartRound(int round)
     mRound.mPlayers.Clear();
 }
 
+// How far down its list a club's choice of a free agent is: 1 to 10, where 0 would be the best player.
+extern const char kChoiceRanks[26] = {
+    1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10,
+};
+
 // Plays the next stage of the round. First the players answer. An offer from this round waits, an older
 // one is the likelier to get its answer the more rounds it has waited, and in the last round every one
 // does. Then the clubs of the computer each look at a player, five times. A club acts only on a player who
@@ -11971,6 +12005,9 @@ int cRosterMoves::ActivateDisabledPlayers(int forUser, int forOthers)
     return isWaiting;
 }
 
+// One more header that is first read here.
+#include "common/frontend/beastfeteamgoals.h"
+
 // The goals of the club of an organization.
 cTeamGoals::cTeamGoals(unsigned int organization, cDatabaseTableManager* manager)
     : mOrganization(organization), mManager(manager)
@@ -12825,83 +12862,6 @@ float gKeptTeamHappiness = 0.0f;
 // The stars of the user's club when they were last saved (GetStarPower).
 extern float gSavedStarPower;
 
-// How much one of a player's numbers counts for how he feels about his play, and how far from what he
-// expects of himself, as a share of it, it is good or bad.
-struct cOwnMark {
-    float mWeight;
-    float mSpread;
-};
-
-// What counts for a hitter, for a starter, for the pitcher who saves games and for any other reliever.
-static const cOwnMark kHitterMarks[4] = {
-    { 0.65f, 0.04f }, // batting average
-    { 0.0f, 0.15f },  // runs batted in
-    { 0.25f, 0.1f },  // home runs
-    { 0.1f, 0.1f },   // steals
-};
-static const cOwnMark kStarterMarks[3] = {
-    { 0.4f, 0.2f },  // wins
-    { 0.4f, 0.15f }, // earned run average
-    { 0.2f, 0.1f },  // strikeouts
-};
-static const cOwnMark kCloserMarks[3] = {
-    { 0.6f, 0.3f },  // saves
-    { 0.4f, 0.15f }, // earned run average
-    { 0.2f, 0.1f },  // strikeouts
-};
-static const cOwnMark kRelieverMarks[2] = {
-    { 0.6f, 0.25f }, // earned run average
-    { 0.4f, 0.15f }, // strikeouts
-};
-
-// What the role that a player was promised in his contract adds, from the worst against what he asked for
-// to the best (SetContractAdjustments).
-static const unsigned char kPromiseHappiness[5] = { 0, 1, 2, 3, 4 };
-
-// What the role adds: two or more below the promise, one below, as promised, one above and more.
-static const unsigned char kRoleHappiness[5] = { 0, 8, 13, 18, 24 };
-
-// The same for the salary and for the years.
-static const unsigned char kSalaryHappiness[3] = { 0, 9, 17 };
-static const unsigned char kYearsHappiness[3] = { 0, 2, 4 };
-
-// What the last game adds, by how much the fans cared about it: lost, won.
-static const unsigned char kLastGameHappiness[3][2] = { { 4, 6 }, { 2, 8 }, { 0, 10 } };
-
-// What the club's record adds, for each sixth of the league by how strong the club should be.
-static const unsigned char kRecordHappiness[cTeamRanking::kNumTiers][NUM_WINNING_STEPS] = {
-    { 12, 8, 4, 2, 0, 0, 0 },
-    { 13, 11, 8, 4, 2, 0, 0 },
-    { 14, 12, 10, 9, 6, 3, 0 },
-    { 15, 14, 12, 10, 9, 6, 0 },
-    { 15, 14, 12, 10, 9, 9, 0 },
-    { 15, 14, 13, 11, 9, 8, 0 },
-};
-
-// How content the fans are with what the club wins, for each sixth of the league by what it pays: those
-// of a club that pays little are content with less. In twentieths.
-static const unsigned char kWinningHappiness[cTeamRanking::kNumTiers][NUM_WINNING_STEPS] = {
-    { 16, 12, 8, 4, 0, 0, 0 },
-    { 18, 16, 12, 8, 4, 0, 0 },
-    { 18, 17, 16, 12, 8, 4, 0 },
-    { 19, 18, 17, 16, 12, 8, 4 },
-    { 19, 18, 17, 16, 15, 12, 8 },
-    { 20, 19, 18, 17, 16, 15, 8 },
-};
-
-// The plate appearances in each game of the club that the roles of the hitters begin at.
-static const float kHitterRoleSteps[NUM_HITTER_ROLES] = { 4.2f, 3.5f, 2.65f, 1.35f };
-
-// What the roles of the pitchers take, by how many times 20 games the club has played: the starts of the
-// best starter, the starts that make a starter and a spot starter of a pitcher outside the rotation, and
-// the innings of a reliever.
-static const unsigned char kPitcherRoleSteps[4][9] = {
-    { 1, 4, 8, 12, 16, 20, 24, 28, 32 },
-    { 1, 3, 7, 10, 13, 17, 20, 23, 27 },
-    { 1, 1, 3, 5, 7, 9, 11, 13, 15 },
-    { 1, 7, 16, 25, 34, 43, 52, 60, 68 },
-};
-
 // How much a part of his happiness counts for a player. His own numbers count less until he has been in 4
 // games as a pitcher or has 50 plate appearances, the minors included. The other parts count as
 // gFirstHappinessWeights says at first, and as his personality says after 15 games of the club.
@@ -13167,6 +13127,7 @@ static float GetWinningHappiness(unsigned int team)
 // gets the 8 of a game won.
 static float GetClubHappiness(unsigned int team, int games, int isThisYear)
 {
+    static const float kNewSeasonHappiness = 13.0f;
     cDatabaseTableManager* manager = gDatabase;
     if (gIsTeamHappinessKept && team == gKeptTeam)
         return gKeptTeamHappiness;
@@ -13194,7 +13155,7 @@ static float GetClubHappiness(unsigned int team, int games, int isThisYear)
         int happiness = kLastGameHappiness[interest][hasWon != 0] + kRecordHappiness[tier][step];
         gKeptTeamHappiness = happiness;
     } else {
-        gKeptTeamHappiness = 13.0f;
+        gKeptTeamHappiness = kNewSeasonHappiness;
     }
     gKeptTeam = team;
     return gKeptTeamHappiness;
@@ -13335,6 +13296,9 @@ static float GetContractHappiness(unsigned int player)
     happiness += kPromiseHappiness[manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTROLEADJ, player)];
     return happiness;
 }
+
+// The happiness of the players is counted from 0 to this.
+extern const float kMostHappiness = 100.0f;
 
 // The four functions for the debug menu. This one reads how much a part counts for a personality.
 float GetHappinessWeight(int personality, int part)
@@ -13679,12 +13643,12 @@ void SetFirstRoles()
     }
 }
 
-// The parts, in the order that IsUnhappy compares them.
-static const int kHappinessParts[NUM_HAPPINESS_PARTS] = { HAPPINESS_OWN, HAPPINESS_TEAM, HAPPINESS_ROLE, HAPPINESS_CONTRACT };
-
 // Unhappy is under 40. The part to blame is the one that gives the smallest share of what it could.
 int IsUnhappy(unsigned int player, int personality, int* part)
 {
+    static const int kHappinessParts[NUM_HAPPINESS_PARTS] = {
+        HAPPINESS_OWN, HAPPINESS_TEAM, HAPPINESS_ROLE, HAPPINESS_CONTRACT
+    };
     float parts[NUM_HAPPINESS_PARTS] = { 0.0f };
     float happiness = GetPlayerHappiness(player, &parts[HAPPINESS_OWN], &parts[HAPPINESS_TEAM],
                                          &parts[HAPPINESS_ROLE], &parts[HAPPINESS_CONTRACT]);
@@ -13714,20 +13678,6 @@ static int GetShareRating(float share)
     }
     return 0;
 }
-
-// The shares of games won that the columns of the table of ratings begin at, and the one of them that
-// each sixth of the league by strength is held to in the first year.
-static const float kManagerRatingSteps[NUM_MANAGER_RATING_STEPS] = { 0.648f, 0.623f, 0.598f, 0.574f, 0.549f, 0.524f, 0.5f, 0.475f,
-                                       0.45f, 0.425f, 0.401f, 0.376f, 0.351f, 0.327f, 0.0f };
-static const signed char kFirstYearSteps[cTeamRanking::kNumTiers] = { 2, 4, 5, 6, 7, 9 };
-static const int kRatings[cTeamRanking::kNumTiers][NUM_MANAGER_RATING_STEPS] = {
-    { 6, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-    { 7, 6, 5, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0 },
-    { 7, 6, 6, 5, 4, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0 },
-    { 8, 7, 6, 6, 5, 4, 4, 3, 2, 1, 0, 0, 0, 0, 0 },
-    { 8, 8, 7, 7, 6, 6, 5, 4, 4, 3, 2, 1, 0, 0, 0 },
-    { 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 2, 1, 0 },
-};
 
 // The rating comes from the share of games won and from how strong the club should be. Last year counts less
 // and less, and not at all after about six tenths of the season. Each goal of the owner that is reached,
@@ -13792,6 +13742,29 @@ int GetManagerRating()
     }
     return rating;
 }
+
+// What each rating of the manager stands for: the share that it begins at, the text on the screens, and
+// a sum, which grows with the rating and which nothing found yet reads.
+struct cManagerRating {
+    float mShare;
+    int mText;
+    int mMoney;
+};
+
+// The ratings from 0 to 10.
+static const cManagerRating kManagerRatings[MAX_MANAGER_RATING + 1] = {
+    { 0.0f, 7110, -6000 },
+    { 0.5f, 7111, -4000 },
+    { 0.55f, 7112, -3000 },
+    { 0.6f, 7113, -2000 },
+    { 0.65f, 7114, -2000 },
+    { 0.7f, 7115, 0 },
+    { 0.75f, 7116, 1200 },
+    { 0.8f, 7117, 1200 },
+    { 0.85f, 7118, 2000 },
+    { 0.9f, 7119, 2000 },
+    { 0.95f, 7120, 2000 },
+};
 
 // The text that the screens show for a rating.
 int GetManagerRatingText(int rating)
@@ -15589,9 +15562,6 @@ int DatabaseTeamRatings::GetOverallRank(unsigned int team) const
     int index = FindTeam(team);
     return index != -1 ? mRanks[index].mOverall : 0;
 }
-
-// The rivals of each club, by their places in the list of names.
-extern const int kTeamRivals[NUM_TEAMS][3];
 
 // Turns the list of rivals into keys.
 cTeamRivals::cTeamRivals(cDatabaseTableManager* database)
@@ -18174,13 +18144,6 @@ float SolveRoleCurve(int stars, int age, const float* terms)
     return value + 0.5f;
 }
 
-extern const float kHitterRoleCurves[4][10];
-extern const char kHitterRoles[12];
-extern const float kStarterRoleCurves[4][10];
-extern const char kStarterRoles[9];
-extern const float kRelieverRoleCurves[4][10];
-extern const char kRelieverRoles[4];
-
 // The role that a player wants. A curve over his stars and age, which goes by the tier of the club, gives a
 // place in a list of roles. A reliever's place moves by one with few or many stars. Of a hitter's roles 4
 // and 8 become the next one.
@@ -18431,13 +18394,73 @@ struct cRatingBand {
     float mLowest;
     float mHighest;
 };
+
 // What they are paid in a job.
 struct cSalaryRange {
     float mLowest;
     float mHighest;
 };
-extern const cRatingBand kRatingBands[11];
-extern const cSalaryRange kStaffSalaries[10][11];
+
+// The eleven bands.
+static const cRatingBand kRatingBands[11] = {
+    { 0.0f, 39.0f }, { 40.0f, 49.0f }, { 50.0f, 59.0f }, { 60.0f, 64.0f },
+    { 65.0f, 69.0f }, { 70.0f, 74.0f }, { 75.0f, 79.0f }, { 80.0f, 84.0f },
+    { 85.0f, 89.0f }, { 90.0f, 94.0f }, { 95.0f, 99.0f },
+};
+
+// What each job (eStaffPosition) pays in each band.
+static const cSalaryRange kStaffSalaries[STAFF_POSITION_COUNT][11] = {
+    {
+        { 200000.0f, 400000.0f }, { 300000.0f, 600000.0f }, { 500000.0f, 800000.0f }, { 700000.0f, 1000000.0f },
+        { 800000.0f, 1300000.0f }, { 1000000.0f, 1500000.0f }, { 1200000.0f, 2000000.0f }, { 1500000.0f, 2200000.0f },
+        { 2200000.0f, 2500000.0f }, { 2600000.0f, 3000000.0f }, { 3100000.0f, 4000000.0f },
+    },
+    {
+        { 100000.0f, 300000.0f }, { 200000.0f, 400000.0f }, { 200000.0f, 500000.0f }, { 400000.0f, 600000.0f },
+        { 500000.0f, 700000.0f }, { 600000.0f, 800000.0f }, { 700000.0f, 900000.0f }, { 800000.0f, 1000000.0f },
+        { 1000000.0f, 1200000.0f }, { 1200000.0f, 1500000.0f }, { 1400000.0f, 2000000.0f },
+    },
+    {
+        { 100000.0f, 300000.0f }, { 200000.0f, 400000.0f }, { 200000.0f, 500000.0f }, { 400000.0f, 600000.0f },
+        { 500000.0f, 700000.0f }, { 600000.0f, 800000.0f }, { 700000.0f, 900000.0f }, { 800000.0f, 1000000.0f },
+        { 1000000.0f, 1200000.0f }, { 1200000.0f, 1500000.0f }, { 1400000.0f, 2000000.0f },
+    },
+    {
+        { 100000.0f, 200000.0f }, { 100000.0f, 200000.0f }, { 100000.0f, 300000.0f }, { 200000.0f, 400000.0f },
+        { 300000.0f, 500000.0f }, { 300000.0f, 500000.0f }, { 400000.0f, 600000.0f }, { 500000.0f, 700000.0f },
+        { 600000.0f, 800000.0f }, { 700000.0f, 900000.0f }, { 800000.0f, 1000000.0f },
+    },
+    {
+        { 100000.0f, 300000.0f }, { 200000.0f, 400000.0f }, { 200000.0f, 500000.0f }, { 400000.0f, 600000.0f },
+        { 500000.0f, 700000.0f }, { 600000.0f, 800000.0f }, { 700000.0f, 900000.0f }, { 800000.0f, 1000000.0f },
+        { 1000000.0f, 1200000.0f }, { 1200000.0f, 1500000.0f }, { 1400000.0f, 2000000.0f },
+    },
+    {
+        { 100000.0f, 200000.0f }, { 100000.0f, 200000.0f }, { 100000.0f, 300000.0f }, { 200000.0f, 400000.0f },
+        { 300000.0f, 500000.0f }, { 300000.0f, 500000.0f }, { 400000.0f, 600000.0f }, { 500000.0f, 700000.0f },
+        { 600000.0f, 800000.0f }, { 700000.0f, 900000.0f }, { 800000.0f, 1000000.0f },
+    },
+    {
+        { 100000.0f, 200000.0f }, { 200000.0f, 300000.0f }, { 300000.0f, 400000.0f }, { 300000.0f, 500000.0f },
+        { 300000.0f, 500000.0f }, { 500000.0f, 700000.0f }, { 500000.0f, 700000.0f }, { 600000.0f, 900000.0f },
+        { 600000.0f, 900000.0f }, { 700000.0f, 1000000.0f }, { 700000.0f, 1000000.0f },
+    },
+    {
+        { 100000.0f, 200000.0f }, { 200000.0f, 300000.0f }, { 300000.0f, 400000.0f }, { 300000.0f, 500000.0f },
+        { 300000.0f, 500000.0f }, { 500000.0f, 700000.0f }, { 500000.0f, 700000.0f }, { 600000.0f, 900000.0f },
+        { 600000.0f, 900000.0f }, { 700000.0f, 1000000.0f }, { 700000.0f, 1000000.0f },
+    },
+    {
+        { 100000.0f, 200000.0f }, { 200000.0f, 300000.0f }, { 300000.0f, 400000.0f }, { 300000.0f, 500000.0f },
+        { 300000.0f, 500000.0f }, { 500000.0f, 700000.0f }, { 500000.0f, 700000.0f }, { 600000.0f, 900000.0f },
+        { 600000.0f, 900000.0f }, { 700000.0f, 1000000.0f }, { 700000.0f, 1000000.0f },
+    },
+    {
+        { 100000.0f, 200000.0f }, { 100000.0f, 300000.0f }, { 100000.0f, 400000.0f }, { 200000.0f, 500000.0f },
+        { 200000.0f, 500000.0f }, { 200000.0f, 600000.0f }, { 200000.0f, 600000.0f }, { 300000.0f, 700000.0f },
+        { 300000.0f, 700000.0f }, { 350000.0f, 800000.0f }, { 350000.0f, 800000.0f },
+    },
+};
 
 // Works out what a manager, a coach, a scout or a trainer asks for in a job: a salary from the range for
 // the rating, which changes from day to day, but no less than the current one, and two to six years.
@@ -21110,8 +21133,8 @@ void cSimulatorChances::CalculateResults(int isUserPlay)
     float bestPitch = mMatchup->GetBestPitchRating();
     float pitcherStrikeOuts = bestPitch * bestPitch * 0.22490549f + 0.0316002f;
     float batterStrikeOuts = logf(contact) * -0.191365f + 0.1004991f;
-    float wildness = 2.0f - control * 4.0f;
     mStrikeOuts = pitcherStrikeOuts * 0.6f + batterStrikeOuts * 0.4f;
+    float wildness = 2.0f - control * 4.0f;
     mHitByPitch = wildness * 0.002f + 0.011f;
     if (mHitByPitch < 0.0f)
         mHitByPitch = 0.0f;
@@ -21288,9 +21311,12 @@ void cSimulatorChances::AdjustForHitAndRun()
     mWalks = 0.0f;
 }
 
-// Called just before a result is picked. It does nothing.
+// Called just before a result is picked. EA's options file could force the result here. The shipping game finds no
+// option, so nothing happens; what was done with the result is not known.
 void cSimulatorChances::FinishAdjusting()
 {
+    if (gIniFile->GetInt("managermode_active", 0))
+        gIniFile->GetInt("managermode_forcesimresult", 0);
 }
 
 // Gets ready to move the runners of a game. Fielders make errors only if the settings of the game have them.
@@ -22079,7 +22105,8 @@ void cGameSimulator::SetUp(cBackend* backend)
     mMatchup.Reset();
     int canInjure = 1;
     if (backend->mSettings->mInjuries == 0
-        || (backend->mSettings->mInjuries == 2 && backend->mConditions->mLevel != kTeamLevelMajor))
+        || (backend->mSettings->mInjuries == 2 && backend->mConditions->mLevel != kTeamLevelMajor)
+        || gIniFile->GetInt("no_injuries_in_sim", 0))
         canInjure = 0;
     mBackend = backend;
     mState = backend->mGame.GetState();
@@ -25192,15 +25219,14 @@ void cTradeTeam::FindNeeds()
     }
 }
 
-// The weights for the team with the lowest payroll and for the one with the highest. A rich team looks
-// more at the rating.
-static const cTradeWeights kLowPayrollWeights = {0.1f, 0.1f, 0.05f, 0.7f, 0.05f};
-static const cTradeWeights kHighPayrollWeights = {0.05f, 0.05f, 0.05f, 0.8f, 0.05f};
-
 // What a player is worth. Young and cheap players with a good rating are worth the most, and the payroll
 // of the team decides how much each part counts.
 float cTradeTeam::GetPlayerValue(int index, int tier) const
 {
+    // The weights for the team with the lowest payroll and for the one with the highest. A rich team looks
+    // more at the rating.
+    static const cTradeWeights kLowPayrollWeights = {0.1f, 0.1f, 0.05f, 0.7f, 0.05f};
+    static const cTradeWeights kHighPayrollWeights = {0.05f, 0.05f, 0.05f, 0.8f, 0.05f};
     float age = 1.0f - (mPlayers[index].mAge - 19.0f) * 0.04f;
     float salary = 1.0f - mPlayers[index].mSalary
                               / (gDatabase->mSalaryBase + gDatabase->mSalaryStep * 255.0f);
@@ -25397,10 +25423,6 @@ int cTradeOffers::Update()
     return mState;
 }
 
-// The points of each goal in units of 25, and whether it gives them only once.
-extern const unsigned char kGoalPoints[NUM_POINTS_GOALS];
-extern const bool kIsOneTimeGoal[NUM_POINTS_GOALS];
-
 // Frees nothing.
 cPointsGame::~cPointsGame()
 {
@@ -25454,6 +25476,25 @@ int AwardGame(int side)
     DeleteGoals(goals);
     return points;
 }
+
+// The points of each goal in units of 25.
+extern const unsigned char kGoalPoints[NUM_POINTS_GOALS] = {
+    2, 3, 10, 14, 3, 4, 5, 7, 3, 5, 10, 8, 14, 30, 40, 14, 3, 4, 4, 7, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+    6, 6, 6, 8, 8, 10, 14, 12, 12, 10, 10, 10, 8, 8, 8, 8, 6, 6, 6, 6, 6, 10, 6, 6, 6, 8, 6, 6, 8, 10, 10,
+    20, 6, 6, 8, 8, 8, 8, 6, 8, 8, 8, 10, 14, 20, 30, 40, 8, 16, 24, 32, 40, 10, 14, 20, 30, 40, 8, 16, 24,
+    32, 40, 10, 14, 20, 30, 40, 8, 16, 24, 32, 40,
+};
+
+// Whether a goal gives its points only once.
+extern const bool kIsOneTimeGoal[NUM_POINTS_GOALS] = {
+    false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+    false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true,
+    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+    true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false,
+    false, false, true, true, true, true, true, false, false, false, false, false, true, true, true, true,
+    true, false, false, false, false, false,
+};
 
 // Gives the points for what each batter did.
 int cFullGamePoints::AwardBatting()
@@ -25826,20 +25867,6 @@ void DeleteGoals(cPointsGoal* const* goals)
         delete goals[i];
 }
 
-// What an email's button opens, by action.
-extern const char* kEmailActionNames[];
-
-// The names of what an email's button opens.
-const char* kEmailActionNames[] = {
-    "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
-    "LEADERS", "UPGRADE", "CONCESSION", "STORE",    "PROMODAY",   "ATTRACTIONS",
-};
-
-// The debug menu's "Test Champion Mail": the mail about a title comes whether or not it has been won.
-bool gTestChampionMail = false;
-// The debug menu's "Increase Spam": the fan mail sends a letter every day.
-bool gIncreaseSpam = false;
-
 // Builds one of each kind.
 DatabaseEmailInbox::DatabaseEmailInbox()
 {
@@ -26201,6 +26228,12 @@ int DatabaseEmailKind::HasAction(const DatabaseCompactRow& email) const
     return 1;
 }
 
+// The names of what an email's button opens.
+const char* kEmailActionNames[] = {
+    "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
+    "LEADERS", "UPGRADE", "CONCESSION", "STORE",    "PROMODAY",   "ATTRACTIONS",
+};
+
 // Gives the button's label and the name of what it opens.
 int DatabaseEmailKind::GetActionButton(const DatabaseCompactRow& email, int* textId, const char** name) const
 {
@@ -26520,6 +26553,11 @@ int DatabaseEmailPlayerAwards::GetCode(const DatabaseCompactRow& email) const
     DatabaseEmailReader reader(email);
     return reader.mEmail.GetCodeV();
 }
+
+// The debug menu's "Test Champion Mail": the mail about a title comes whether or not it has been won.
+bool gTestChampionMail = false;
+// The debug menu's "Increase Spam": the fan mail sends a letter every day.
+bool gIncreaseSpam = false;
 
 // Has nothing of its own to set up.
 DatabaseEmailTeamNews::DatabaseEmailTeamNews()
@@ -28937,19 +28975,6 @@ void DatabaseEmailLeaderNews::SendGame(cInGameTeam* team)
     }
 }
 
-// A total is sent each time it passes another step. From mFrom on the steps are smaller.
-struct DatabaseLeaderSteps {
-    unsigned short mStep;
-    unsigned short mFrom;
-    unsigned short mLateStep;
-};
-
-// One row for each kind of total.
-const DatabaseLeaderSteps kLeaderSteps[NUM_LEADER_TOTALS] = {
-    { 10, 60, 1 },  { 50, 150, 10 },  { 30, 60, 5 },  { 100, 200, 10 }, { 25, 50, 5 },
-    { 10, 15, 1 },  { 100, 250, 10 }, { 10, 20, 1 },  { 30, 40, 5 },
-};
-
 // Sends a total that has reached a round number, along with what it is on pace for.
 int DatabaseEmailLeaderNews::SendTotal(int category, unsigned int player, cInGameTeam* team, int total,
                                        int games)
@@ -29535,31 +29560,6 @@ int DatabaseEmailOwnerNews::GetCode(const DatabaseCompactRow& email) const
     if (code >= 1 && code <= 18)
         return code;
     return 0;
-}
-
-// What a new price does to the sales: a part that is always the same and a random one on top.
-struct PriceEffect {
-    float mSpread;
-    float mBase;
-    int mExtra;
-};
-
-extern "C" {
-// By how many steps food and drinks are below or above their usual price.
-extern const PriceEffect lbl_80601B70[10];
-extern const PriceEffect lbl_80601BE8[12];
-// The same for souvenirs, by the kind of souvenir: one table for any lower price, and one for each
-// step above.
-extern const PriceEffect lbl_80601C78[2];
-extern const int lbl_80601C90[kNumSouvenirs];
-extern const PriceEffect lbl_80601CC8[8][2];
-// Which part of the seats a ticket price fills, by section and by how many steps it is above the lowest.
-extern const PriceEffect lbl_80601D88[kNumSeatSections][21];
-
-// How good the fans want the ballpark to be, from 0 to 9, by the year of owner mode.
-extern const signed char kExpectedBallparkGrades[15];
-// The least share of its games that a club of each payroll tier should win.
-extern const float kExpectedWinShares[6];
 }
 
 // Sets up the choices for the look of the ballpark, and what each level of an upgrade costs.
@@ -30455,8 +30455,9 @@ float cOwnerFinances::GetBallparkRating()
 {
     float rating = 0.0f;
     cDatabaseTableManager* database = gDatabase;
-    rating = lbl_806E03A0[0] * mStands->GetRating() + lbl_806E03A0[1] * mStaff->GetRating()
-        + lbl_806E03A0[2] * mStores->GetRating() + lbl_806E03A0[3] * database->GetOwnerStadium()->GetRating();
+    rating = gStadiumScoreModifiers[0] * mStands->GetRating() + gStadiumScoreModifiers[1] * mStaff->GetRating()
+        + gStadiumScoreModifiers[2] * mStores->GetRating()
+        + gStadiumScoreModifiers[3] * database->GetOwnerStadium()->GetRating();
     rating = Max(Min(rating, 1.0f), 0.0f);
     return rating;
 }
@@ -30509,9 +30510,9 @@ void cOwnerFinances::UpdatePayrollRevenue(int isNewSeason)
             mPayroll = payroll;
         } else if (change > 4000000.0f || change < -4000000.0f) {
             if (change > 0.0f)
-                revenue = change * lbl_806EF9B8[0];
+                revenue = change * gPayrollModifiers[0];
             else
-                revenue = change * lbl_806EF9B8[1];
+                revenue = change * gPayrollModifiers[1];
             if (!mWasWarned && cSeason::Get()->GetCurrentDay() != calendar->GetFirstDay()) {
                 inbox->SendOwnerNews(10);
                 mWasWarned = 1;
@@ -31479,6 +31480,30 @@ cConcessionPrices::cConcessionPrices(cConcessionStands* stands, cOwnerLedger* le
     ResetPrices();
 }
 
+// What a new price does to the sales: a part that is always the same and a random one on top.
+struct PriceEffect {
+    float mSpread;
+    float mBase;
+    int mExtra;
+};
+
+// The part of the usual sales of food and drinks that a lower price adds, by how many half dollars it is below the
+// usual price. The 1 keeps the usual sales.
+static const PriceEffect kCheaperFood[10] = {
+    { 0.15f, 0.05f, 1 }, { 0.05f, 0.2f, 1 }, { 0.05f, 0.3f, 1 },
+    { 0.1f, 0.35f, 1 }, { 0.05f, 0.45f, 1 }, { 0.05f, 0.5f, 1 },
+    { 0.05f, 0.55f, 1 }, { 0.05f, 0.6f, 1 }, { 0.05f, 0.65f, 1 },
+    { 0.05f, 0.7f, 1 },
+};
+
+// The part that a higher price takes away, by how many half dollars it is above the usual one.
+static const PriceEffect kDearerFood[12] = {
+    { 0.15f, 0.05f, 0 }, { 0.05f, 0.2f, 0 }, { 0.05f, 0.3f, 0 },
+    { 0.1f, 0.35f, 0 }, { 0.05f, 0.45f, 0 }, { 0.05f, 0.5f, 0 },
+    { 0.05f, 0.55f, 0 }, { 0.05f, 0.6f, 0 }, { 0.05f, 0.65f, 0 },
+    { 0.05f, 0.7f, 0 }, { 0.05f, 0.75f, 0 }, { 0.05f, 0.8f, 0 },
+};
+
 // Sells food and drinks to the fans of the last home game. A part of them buys each good, more when
 // it is cheaper than usual and fewer when it is dearer, as long as the stands have some left.
 void cConcessionPrices::RecordSales()
@@ -31490,24 +31515,24 @@ void cConcessionPrices::RecordSales()
             int sold = 0;
             float difference = GetPrice(good) - GetRange(good)->mDefault;
             if (difference == 0.0f) {
-                sold = (int)(attendance * lbl_806E0328[good]);
+                sold = (int)(attendance * gConcessionShares[good]);
             } else if (difference > 0.0f) {
                 int step = (int)(difference * 2.0f) - 1;
-                float wanted = lbl_806E0328[good] * attendance;
-                const PriceEffect& effect = lbl_80601BE8[step];
+                float wanted = gConcessionShares[good] * attendance;
+                const PriceEffect& effect = kDearerFood[step];
                 float change = rand() % 100;
                 change *= 0.01f;
                 change *= effect.mSpread;
                 sold = (int)(wanted
-                             - lbl_806E0328[good]
+                             - gConcessionShares[good]
                                  * (change + effect.mBase + effect.mExtra) * attendance);
             } else if (difference < 0.0f) {
                 int step = (int)(difference * -2.0f) - 1;
-                const PriceEffect& effect = lbl_80601B70[step];
+                const PriceEffect& effect = kCheaperFood[step];
                 float change = rand() % 100;
                 change *= 0.01f;
                 change *= effect.mSpread;
-                sold = (int)(lbl_806E0328[good]
+                sold = (int)(gConcessionShares[good]
                              * (change + effect.mBase + effect.mExtra) * attendance);
             }
             sold = Min(sold, stock);
@@ -31649,6 +31674,28 @@ cSouvenirPrices::cSouvenirPrices(cSouvenirStores* stores, cOwnerLedger* ledger, 
     ResetPrices();
 }
 
+// What any lower price adds to the sales of a souvenir, by its kind.
+static const PriceEffect kCheaperSouvenirs[2] = {
+    { 0.1f, 0.05f, 1 }, { 0.1f, 0.15f, 1 },
+};
+
+// The kind of each souvenir: 0 for the jerseys, the jacket and the sweatshirt, which cost the most, 1 for the rest.
+static const int kSouvenirKinds[kNumSouvenirs] = { 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+
+// What a higher price takes away from the sales, by how many steps it is above the usual one and by the kind. EA's
+// slip: the first kind stops at six steps, but the second goes up to eight, where its rows are empty. A price more
+// than five steps too high costs those no sales at all.
+static const PriceEffect kDearerSouvenirs[8][2] = {
+    { { 0.05f, 0.0f, 0 }, { 0.05f, 0.1f, 0 } },
+    { { 0.05f, 0.1f, 0 }, { 0.05f, 0.2f, 0 } },
+    { { 0.05f, 0.25f, 0 }, { 0.05f, 0.3f, 0 } },
+    { { 0.05f, 0.35f, 0 }, { 0.05f, 0.4f, 0 } },
+    { { 0.05f, 0.4f, 0 }, { 0.05f, 0.5f, 0 } },
+    { { 0.05f, 0.45f, 0 }, { 0.0f, 0.0f, 0 } },
+    { { 0.05f, 0.5f, 0 }, { 0.0f, 0.0f, 0 } },
+    { { 0.05f, 0.55f, 0 }, { 0.0f, 0.0f, 0 } },
+};
+
 // Sells souvenirs to the fans of the last home game, the same way as food and drinks. Cheap and
 // expensive souvenirs react differently to a new price.
 void cSouvenirPrices::RecordSales()
@@ -31657,7 +31704,7 @@ void cSouvenirPrices::RecordSales()
     float wanted = 0.0f;
     for (int good = 0; good < kNumSouvenirs; ++good) {
         int sold = 0;
-        wanted = lbl_806E035C[good] * attendance;
+        wanted = gSouvenirShares[good] * attendance;
         float difference = GetPrice(good) - GetRange(good)->mDefault;
         int step = (int)(difference / GetRange(good)->mStep - 1.0);
         int stock = mStores->GetStock(good);
@@ -31665,11 +31712,11 @@ void cSouvenirPrices::RecordSales()
             if (difference == 0.0f) {
                 sold = (int)(wanted + 0.5f);
             } else if (difference < 0.0f) {
-                const PriceEffect& effect = lbl_80601C78[lbl_80601C90[good]];
+                const PriceEffect& effect = kCheaperSouvenirs[kSouvenirKinds[good]];
                 float change = rand() % 100 / 100.0f * effect.mSpread + effect.mBase + effect.mExtra;
                 sold = (int)(wanted * change + 0.5f);
             } else if (difference > 0.0f) {
-                const PriceEffect& effect = lbl_80601CC8[step][lbl_80601C90[good]];
+                const PriceEffect& effect = kDearerSouvenirs[step][kSouvenirKinds[good]];
                 float change = rand() % 100 / 100.0f * effect.mSpread + effect.mBase + effect.mExtra;
                 sold = (int)(wanted - wanted * change + 0.5f);
             }
@@ -32273,6 +32320,52 @@ cOwnerAttendance::cOwnerAttendance() {}
 bool gUsesForcedAttendance = false;
 float gForcedAttendance[kNumSeatSections] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
 
+// The part of the seats of a section that is sold, by how many steps its price is above the lowest. The steps that a
+// section does not have are 0. Half of the second section is sold at 60 dollars, more than at 35: EA's slip, between
+// its neighbours a 0.05 would fit.
+static const PriceEffect kSeatDemand[kNumSeatSections][21] = {
+    {
+        { 0.04f, 0.95f, 0 }, { 0.04f, 0.9f, 0 }, { 0.05f, 0.85f, 0 }, { 0.05f, 0.8f, 0 },
+        { 0.05f, 0.75f, 0 }, { 0.05f, 0.7f, 0 }, { 0.05f, 0.65f, 0 }, { 0.05f, 0.6f, 0 },
+        { 0.05f, 0.55f, 0 }, { 0.05f, 0.5f, 0 }, { 0.05f, 0.45f, 0 }, { 0.05f, 0.4f, 0 },
+        { 0.05f, 0.35f, 0 }, { 0.05f, 0.3f, 0 }, { 0.05f, 0.25f, 0 }, { 0.05f, 0.2f, 0 },
+        { 0.05f, 0.15f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 },
+        { 0.0f, 0.0f, 0 },
+    },
+    {
+        { 0.04f, 0.85f, 0 }, { 0.05f, 0.8f, 0 }, { 0.05f, 0.7f, 0 }, { 0.05f, 0.65f, 0 },
+        { 0.05f, 0.5f, 0 }, { 0.05f, 0.45f, 0 }, { 0.03f, 0.37f, 0 }, { 0.05f, 0.3f, 0 },
+        { 0.05f, 0.2f, 0 }, { 0.05f, 0.15f, 0 }, { 0.05f, 0.1f, 0 }, { 0.05f, 0.5f, 0 },
+        { 0.03f, 0.04f, 0 }, { 0.01f, 0.03f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 },
+        { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 },
+        { 0.0f, 0.0f, 0 },
+    },
+    {
+        { 0.04f, 0.9f, 0 }, { 0.05f, 0.85f, 0 }, { 0.05f, 0.75f, 0 }, { 0.05f, 0.7f, 0 },
+        { 0.03f, 0.61f, 0 }, { 0.05f, 0.5f, 0 }, { 0.06f, 0.42f, 0 }, { 0.07f, 0.35f, 0 },
+        { 0.1f, 0.25f, 0 }, { 0.05f, 0.2f, 0 }, { 0.05f, 0.15f, 0 }, { 0.04f, 0.11f, 0 },
+        { 0.04f, 0.07f, 0 }, { 0.03f, 0.06f, 0 }, { 0.04f, 0.04f, 0 }, { 0.0f, 0.0f, 0 },
+        { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 },
+        { 0.0f, 0.0f, 0 },
+    },
+    {
+        { 0.04f, 0.9f, 0 }, { 0.05f, 0.85f, 0 }, { 0.05f, 0.8f, 0 }, { 0.05f, 0.75f, 0 },
+        { 0.05f, 0.7f, 0 }, { 0.05f, 0.65f, 0 }, { 0.05f, 0.6f, 0 }, { 0.05f, 0.55f, 0 },
+        { 0.05f, 0.5f, 0 }, { 0.05f, 0.45f, 0 }, { 0.05f, 0.4f, 0 }, { 0.05f, 0.35f, 0 },
+        { 0.05f, 0.3f, 0 }, { 0.05f, 0.25f, 0 }, { 0.05f, 0.2f, 0 }, { 0.05f, 0.15f, 0 },
+        { 0.04f, 0.11f, 0 }, { 0.04f, 0.07f, 0 }, { 0.02f, 0.05f, 0 }, { 0.02f, 0.03f, 0 },
+        { 0.02f, 0.02f, 0 },
+    },
+    {
+        { 0.04f, 0.9f, 0 }, { 0.05f, 0.85f, 0 }, { 0.05f, 0.75f, 0 }, { 0.05f, 0.7f, 0 },
+        { 0.05f, 0.55f, 0 }, { 0.05f, 0.45f, 0 }, { 0.03f, 0.42f, 0 }, { 0.05f, 0.35f, 0 },
+        { 0.05f, 0.25f, 0 }, { 0.05f, 0.2f, 0 }, { 0.05f, 0.15f, 0 }, { 0.05f, 0.1f, 0 },
+        { 0.05f, 0.05f, 0 }, { 0.01f, 0.04f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 },
+        { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 },
+        { 0.0f, 0.0f, 0 },
+    },
+};
+
 // Decides how many fans come to the game that is set up, section by section. The ticket price fills
 // a part of the seats, and the club's record, the fans' interest, the visitors, a promotion and the
 // playoffs make it more or less. The all-star game does not depend on the clubs.
@@ -32291,7 +32384,7 @@ float cOwnerAttendance::Fill(int)
     float percentage = GetFanHappiness(team, 0) * 100.0f;
     float winning = 1.0f;
     if (!isAllStarGame)
-        winning = GetWinningFactor(percentage);
+        winning = GetHappinessFactor(percentage);
     float visitor = 1.0f;
     if (!isAllStarGame) {
         float strength = cSeason::Get()->GetStarterRating(visitors);
@@ -32307,7 +32400,7 @@ float cOwnerAttendance::Fill(int)
         int seats = seating->GetSectionSeats(section);
         if (seats > 0) {
             int step = tickets->GetPriceStep(section);
-            share = rand() % 100 / 100.0f * lbl_80601D88[section][step].mSpread + lbl_80601D88[section][step].mBase;
+            share = rand() % 100 / 100.0f * kSeatDemand[section][step].mSpread + kSeatDemand[section][step].mBase;
             int buyers = (int)(seats * share + 0.5f);
             int interested = (int)(buyers * interest + 0.5f);
             int loyal = (int)(interested * winning + 0.5f);
@@ -32326,56 +32419,56 @@ float cOwnerAttendance::Fill(int)
     return filled;
 }
 
-// More fans come when the club wins.
-float cOwnerAttendance::GetWinningFactor(float percentage)
+// More fans come when they are happy with the club.
+float cOwnerAttendance::GetHappinessFactor(float percentage)
 {
     if (percentage <= 20.0)
-        return lbl_806E02D8[0];
+        return gFanHappinessFactors[0];
     if (percentage <= 30.0f)
-        return lbl_806E02D8[1];
+        return gFanHappinessFactors[1];
     if (percentage <= 44.0f)
-        return lbl_806E02D8[2];
+        return gFanHappinessFactors[2];
     if (percentage <= 55.0f)
-        return lbl_806E02D8[3];
+        return gFanHappinessFactors[3];
     if (percentage <= 65.0f)
-        return lbl_806E02D8[4];
+        return gFanHappinessFactors[4];
     if (percentage <= 75.0f)
-        return lbl_806E02D8[5];
+        return gFanHappinessFactors[5];
     if (percentage <= 85.0f)
-        return lbl_806E02D8[6];
+        return gFanHappinessFactors[6];
     if (percentage <= 94.0f)
-        return lbl_806E02D8[7];
-    return lbl_806E02D8[8];
+        return gFanHappinessFactors[7];
+    return gFanHappinessFactors[8];
 }
 
 // More fans come when they care about the club.
 float cOwnerAttendance::GetInterestFactor(int fanInterest)
 {
     if (fanInterest <= 2)
-        return lbl_806E02FC[0];
+        return gGameImpactFactors[0];
     if (fanInterest <= 4)
-        return lbl_806E02FC[1];
+        return gGameImpactFactors[1];
     if (fanInterest == 5)
-        return lbl_806E02FC[2];
+        return gGameImpactFactors[2];
     if (fanInterest <= 8)
-        return lbl_806E02FC[3];
+        return gGameImpactFactors[3];
     if (fanInterest <= 10)
-        return lbl_806E02FC[4];
-    return lbl_806E02FC[5];
+        return gGameImpactFactors[4];
+    return gGameImpactFactors[5];
 }
 
 // More fans come when the visitors are strong.
 float cOwnerAttendance::GetVisitorFactor(float strength)
 {
     if (strength <= 0.38f)
-        return lbl_806E0314[0];
+        return gDrawPowerFactors[0];
     if (strength <= 0.54f)
-        return lbl_806E0314[1];
+        return gDrawPowerFactors[1];
     if (strength <= 0.68f)
-        return lbl_806E0314[2];
+        return gDrawPowerFactors[2];
     if (strength <= 0.88f)
-        return lbl_806E0314[3];
-    return lbl_806E0314[4];
+        return gDrawPowerFactors[3];
+    return gDrawPowerFactors[4];
 }
 
 // Saves or loads the last home game's fans.
@@ -32560,6 +32653,14 @@ int GetFanInterestText(unsigned int team)
     return GetManagerRatingText(GetFanInterest(team));
 }
 
+// The fields of a trainer, in the order of eTrainerAttrib. Nothing reads the table.
+const char* kTrainerFieldNames[] = {
+    "trainer_birthday",    "trainer_height",      "trainer_weight",      "trainer_jerseynum",
+    "trainer_face",        "trainer_standard_nl", "trainer_loadeddb_nl", "trainer_reallife_nl",
+    "trainer_salary",      "trainer_contractlen", "trainer_recovery",    "trainer_durability",
+    "trainer_armstrength", "trainer_legstrength", "first_name",          "last_name",
+};
+
 // Allocates and clears the index's backing rows, then sets the fallback key.
 DatabaseTable4Index::DatabaseTable4Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
     : cDatabaseIndex(sourceName, lookup, rowCount),
@@ -32567,7 +32668,7 @@ DatabaseTable4Index::DatabaseTable4Index(const char* sourceName, cHashTable* loo
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+    mFallbackKey = HashScopedTableKey("Default", "Default");
 }
 
 // Releases the owned rows before the base index is destroyed.
@@ -32578,9 +32679,6 @@ DatabaseTable4Index::~DatabaseTable4Index()
         mRows = 0;
     }
 }
-
-typedef float (DatabaseTable4Index::*Table4FloatReader)(unsigned int row);
-extern const Table4FloatReader lbl_80602274[6];
 
 // Clears one existing row when its ordinal is in range.
 void DatabaseTable4Index::ClearRow(unsigned int row)
@@ -32760,10 +32858,21 @@ char* DatabaseTable4Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
+// What gives each of the numbers that are worked out from the columns: the height and the weight of the person, the
+// month, the year and the day of the birthday, and the salary.
+static float (DatabaseTable4Index::*const kTrainerRates[6])(unsigned int) = {
+    &DatabaseTable4Index::ReadHeight,
+    &DatabaseTable4Index::ReadWeight,
+    &DatabaseTable4Index::ReadDateMonth,
+    &DatabaseTable4Index::ReadDateYear,
+    &DatabaseTable4Index::ReadDateDay,
+    &DatabaseTable4Index::ReadSalary,
+};
+
 // Reads a floating field through its native accessor.
 float DatabaseTable4Index::ReadFloat(int field, unsigned int row)
 {
-    float value = (this->*lbl_80602274[field])(row);
+    float value = (this->*kTrainerRates[field])(row);
     return value;
 }
 
@@ -32818,13 +32927,16 @@ void DatabaseTable4Index::WriteInt(int field, unsigned int row, int value)
     }
 }
 
+// The room for the first and the last name, with the zero at the end.
+static const int kTrainerTextSizes[2] = { 12, 15 };
+
 // Copies the requested text field up to its capacity and terminates it.
 void DatabaseTable4Index::WriteText(int field, unsigned int row, const char* text, int length)
 {
     if (row < GetRowCapacity()) {
         if (length <= 0)
             length = strlen(text);
-        int limit = lbl_806022A4[field] - 1;
+        int limit = kTrainerTextSizes[field] - 1;
         if (length > limit)
             length = limit;
         switch (field) {
@@ -32897,7 +33009,7 @@ DatabaseTable4StorageIndex::DatabaseTable4StorageIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) DatabaseTable4StorageRow[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+    mFallbackKey = HashScopedTableKey("Default", "Default");
 }
 
 // Releases the owned rows before the base index is destroyed.
@@ -32983,8 +33095,8 @@ DatabaseTable4Index::Row* UnpackDatabaseTable4Row(DatabaseTable4Index::Row* dest
                                                  const DatabaseTable4StorageRow* source)
 {
     MEM_clear(destination, sizeof(*destination));
-    PickName(destination->mFirstText, lbl_806022A4[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
-             destination->mSecondText, lbl_806022A4[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
+    PickName(destination->mFirstText, kTrainerTextSizes[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
+             destination->mSecondText, kTrainerTextSizes[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
 
     int baseYear = GetDayDate(1).year;
     unsigned short year = source->mFields.mYearOffset + baseYear;
@@ -33414,10 +33526,6 @@ void DatabaseLinkStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer
         TransferDatabaseLinkCompanionRow(&mSecondList[i], cursor, transfer);
 }
 
-extern const unsigned char lbl_806012B0[];
-// "*EMPTY*", the mark for a profile without a name.
-extern const unsigned short lbl_806022AC[];
-
 // Transfers the two values in a short section entry separately.
 extern "C" void TransferDatabaseStoredSectionWords(DatabaseStoredSectionWords* row, char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -33460,7 +33568,7 @@ extern "C" void CopyDatabaseStoredSectionText(const DatabaseStoredSectionText* r
     prefix[1] = 0;
     if (USTR_strlen(prefix)) {
         unsigned short format[32];
-        USTR_decodehex(format, lbl_806012B0);
+        USTR_decodehex(format, (const unsigned char*)"%1. %2");
         USTR_substitute2(output, format, prefix, row->mText);
     } else {
         USTR_strcpy(output, row->mText);
@@ -33545,11 +33653,14 @@ extern "C" void WriteDatabaseStoredRowLabel(DatabaseStoredRow* row, const unsign
     row->mFlags |= 0x80000000U;
 }
 
+// The mark for a profile without a name: *EMPTY*.
+static const unsigned short kEmptyLabel[9] = { '*', 'E', 'M', 'P', 'T', 'Y', '*' };
+
 // Copies the name, cut to the capacity unless that is 0. A profile that still has the mark for an empty one gets
 // the name for a new profile first.
 void DatabaseStoredRow::CopyLabel(unsigned short* text, unsigned int capacity)
 {
-    if (USTR_strcmp(mLabel, lbl_806022AC) == 0)
+    if (USTR_strcmp(mLabel, kEmptyLabel) == 0)
         USTR_sprintf(mLabel, gLocale->GetText(0x3BF0), 1);
     unsigned int length = USTR_strlen(mLabel);
     if (capacity > length || capacity == 0) {
