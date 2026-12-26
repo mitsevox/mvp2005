@@ -33,6 +33,12 @@ enum GeomNameKind {
 // it knows into *a and *b.
 typedef bool (*GeomNameLookup)(int kind, const char* name, int* a, int* b);
 
+struct GeomIntersectionList;
+
+// The test for one pair of shape types: adds what a and b's intersection gives to results and
+// returns the first result, or NULL when a test adds nothing.
+typedef GeomIntersection* (*GeomTest)(Geom* a, Geom* b, GeomIntersectionList* results);
+
 // The library itself: one is made by the game, which then calls Init and loads its shape files
 // through it. It keeps the pool of intersection results the tests hand out.
 class GeomLib {
@@ -45,6 +51,11 @@ public:
     GeomIntersection* mFreeTail;  // 0x14 end of the returned records
     char mPad18[0xC];              // unknown: 0x18..0x23, not read by matched code yet
     GeomNameLookup mNameLookup;    // 0x24 set by Load for the loader
+
+    // The test for each pair of shape types, by a's type then b's (RegisterTests fills it).
+    static GeomTest sTests[12][12];
+    // A second table of the same size, which only InitIntersectionTests fills (with UnusedTest).
+    static GeomTest sUnusedTests[12][12];
 
     GeomLib();
     ~GeomLib();
@@ -130,16 +141,6 @@ public:
     }
 };
 
-struct GeomIntersectionList;
-
-// The test for one pair of shape types: adds what a and b's intersection gives to results and
-// returns the first result, or NULL when a test adds nothing.
-typedef GeomIntersection* (*GeomTest)(Geom* a, Geom* b, GeomIntersectionList* results);
-
-// The test for each pair of shape types, by a's type then b's (RegisterTests fills it).
-extern GeomTest gIntersectionTests[12][12];
-// A second table of the same size, which only InitIntersectionTests fills (with UnusedTest).
-extern GeomTest gUnusedTests[12][12];
 // Set when InitIntersectionTests has run.
 extern int gIntersectionTestsReady;
 
@@ -150,7 +151,7 @@ inline GeomIntersection* TestIntersection(Geom* a, Geom* b, GeomIntersectionList
             a->Prepare();
         if (!b->mPrepared)
             b->Prepare();
-        return gIntersectionTests[a->mType][b->mType](a, b, results);
+        return GeomLib::sTests[a->mType][b->mType](a, b, results);
     }
     return 0;
 }
