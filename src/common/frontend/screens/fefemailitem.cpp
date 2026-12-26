@@ -17,20 +17,8 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fefpromotedemote.h"
+#include "common/frontend/screens/feleaders.h"
 #include "realcore/realstd/ustr.h"
-
-// The columns of the table of leaders, for batting and for pitching.
-enum eLeadersColumn {
-    LEADERS_HOME_RUNS = 1,
-    LEADERS_RUNS_BATTED_IN,
-    LEADERS_STEALS,
-    LEADERS_HITS = 5,
-    LEADERS_DOUBLES,
-    LEADERS_TRIPLES,
-    LEADERS_WINS = 1,
-    LEADERS_SAVES,
-    LEADERS_STRIKEOUTS = 4
-};
 
 // Starts with no email to show.
 cFEFEmailItem::cFEFEmailItem(const char* name, bool visible, bool enabled, int x, int y, int width,

@@ -45,8 +45,8 @@ void cFEOneTeamScreen::Init()
         mProfilePopup->SetPanels(&mPanels, &mOtherPanels);
         mProfilePopup->SetShowsAt(false);
     }
-    mOtherPanels.ForEach(&cFEPanel::Init);
-    mPanels.ForEach(&cFEPanel::Init);
+    mOtherPanels.ForEach(&cFEScreen::Init);
+    mPanels.ForEach(&cFEScreen::Init);
 }
 
 // A mode that starts over takes the profiles from all controllers but the user's, who gets the one
@@ -62,14 +62,14 @@ void cFEOneTeamScreen::OnEnter()
         database->SetControllerProfile(mPanels.GetController(), database->GetSelectedStoredRow());
     }
     ShowProfile(1);
-    mPanels.ForEach(&cFEPanel::OnEnter);
+    mPanels.ForEach(&cFEScreen::OnEnter);
 }
 
 // Leaves the panels.
 void cFEOneTeamScreen::OnExit()
 {
     cFEPanelScreen::OnExit();
-    mPanels.ForEach(&cFEPanel::OnExit);
+    mPanels.ForEach(&cFEScreen::OnExit);
 }
 
 // Keeps the panels up to date. A user whose controller was pulled out loses the profile and starts

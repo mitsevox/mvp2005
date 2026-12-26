@@ -113,16 +113,12 @@ RenderContextBase::~RenderContextBase() {
 
 // Releases the command FIFO and video buffers before the base removes the views.
 RenderContext::~RenderContext() {
-    if (GCBuffer* commands = RenderContextExtension::gVolatileBuffers[0]) {
-        EAGLFree(commands->mbegin, commands->msize);
-        commands->msize = 0;
-        delete commands;
+    if (RenderContextExtension::gVolatileBuffers[0]) {
+        delete RenderContextExtension::gVolatileBuffers[0];
         RenderContextExtension::gVolatileBuffers[0] = 0;
     }
-    if (GCBuffer* commands = RenderContextExtension::gVolatileBuffers[1]) {
-        EAGLFree(commands->mbegin, commands->msize);
-        commands->msize = 0;
-        delete commands;
+    if (RenderContextExtension::gVolatileBuffers[1]) {
+        delete RenderContextExtension::gVolatileBuffers[1];
         RenderContextExtension::gVolatileBuffers[1] = 0;
     }
     if (mPrivate.mFrameBuffer) {

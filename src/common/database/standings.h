@@ -47,8 +47,8 @@ enum ePlayoffPlace {
     PLAYOFFS_DIVISION_WINNER,    // of the season or of a half of it
     PLAYOFFS_WILD_CARD,          // of its league
     PLAYOFFS_DIVISION_WILD_CARD, // of its division
-    // It is in, but not known as what. In the Eastern League the second club of a division stays so, and after a tie
-    // the first one too.
+    // It is in, but not known as what. In the Eastern League the second club of a division stays
+    // so, and after a tie the first one too.
     PLAYOFFS_PLACE_OPEN
 };
 

@@ -2,6 +2,11 @@
 // target of the first of its transitions whose conditions all hold for the control that was used.
 #include "common/frontend/fetransitionconditions.h"
 
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/animation/animationmarkers.h"
+#include "common/render/stadiumrender.h"
+#include "gamelib/animlib/animgraph.h"
+#include "common/frontend/febeastmomentumlogic.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
@@ -15,36 +20,6 @@
 
 static const char* sConditionEnabled = "1";
 static const char* sConditionSeparator = ",";
-
-#define FE_SKUS(CHOICE)       \
-    CHOICE(PC, 1 << 0)        \
-    CHOICE(CONSOLES, 1 << 1)  \
-    CHOICE(XBOX, 1 << 2)      \
-    CHOICE(PS2, 1 << 3)       \
-    CHOICE(GC, 1 << 4)
-
-static const char* sSKUChoices = FE_SKUS(FE_CHOICE_TEXT);
-static const char* sSKUNames[] = { FE_SKUS(FE_CHOICE_NAME) };
-static const int sSKUs[] = { FE_SKUS(FE_CHOICE_VALUE) };
-
-static const char* sRoundChoices = "0#Round#REGULAR_SEASON, COMPLETE";
-static const char* sRoundNames[] = {
-    "REGULAR_SEASON", "QUARTER_FINALS", "SEMI_FINALS", "FINALS", "COMPLETE"
-};
-static const int sRounds[] = { -1, 0, 1, 2, 3 };
-
-#define FE_CHECKS(CHOICE)                 \
-    CHOICE(ISLASTDAYOFMONTH, 1 << 0)      \
-    CHOICE(ALLGAMESPLAYED, 1 << 1)        \
-    CHOICE(ISDEMO, 1 << 2)                \
-    CHOICE(ISDEMOMOVIE, 1 << 3)           \
-    CHOICE(ISDEMOGAME, 1 << 4)            \
-    CHOICE(ISNOTSPRINGTRAINING, 1 << 5)   \
-    CHOICE(NOPOINTSAWARDED, 1 << 6)
-
-static const char* sCheckChoices = FE_CHECKS(FE_CHOICE_TEXT);
-static const char* sCheckNames[] = { FE_CHECKS(FE_CHOICE_NAME) };
-static const int sChecks[] = { FE_CHECKS(FE_CHOICE_VALUE) };
 
 // Reads the "1," or "0," in front of a condition's text.
 bool cFECondition::ParseEnabled(const char*& text, int size)
@@ -62,6 +37,17 @@ bool cFECondition::ParseEnabled(const char*& text, int size)
     }
     return false;
 }
+
+#define FE_SKUS(CHOICE)       \
+    CHOICE(PC, 1 << 0)        \
+    CHOICE(CONSOLES, 1 << 1)  \
+    CHOICE(XBOX, 1 << 2)      \
+    CHOICE(PS2, 1 << 3)       \
+    CHOICE(GC, 1 << 4)
+
+static const char* sSKUChoices = FE_SKUS(FE_CHOICE_TEXT);
+static const char* sSKUNames[] = { FE_SKUS(FE_CHOICE_NAME) };
+static const int sSKUs[] = { FE_SKUS(FE_CHOICE_VALUE) };
 
 // Set when at least one machine is ticked.
 bool cFEExcludeSKUList::IsSet() const
@@ -184,6 +170,12 @@ void cFEPreviousFlow::Register(cTunables* record)
     record->AddParsable("checkboxenablededit", "PreviousFlow", this, "0,Name");
 }
 
+static const char* sRoundChoices = "0#Round#REGULAR_SEASON, COMPLETE";
+static const char* sRoundNames[] = {
+    "REGULAR_SEASON", "QUARTER_FINALS", "SEMI_FINALS", "FINALS", "COMPLETE"
+};
+static const int sRounds[] = { -1, 0, 1, 2, 3 };
+
 // -999 accepts any round.
 bool cFERoundIs::IsSet() const
 {
@@ -268,6 +260,19 @@ void cFERoundIsNot::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "RoundIsNot", this, sRoundChoices);
 }
+
+#define FE_CHECKS(CHOICE)                 \
+    CHOICE(ISLASTDAYOFMONTH, 1 << 0)      \
+    CHOICE(ALLGAMESPLAYED, 1 << 1)        \
+    CHOICE(ISDEMO, 1 << 2)                \
+    CHOICE(ISDEMOMOVIE, 1 << 3)           \
+    CHOICE(ISDEMOGAME, 1 << 4)            \
+    CHOICE(ISNOTSPRINGTRAINING, 1 << 5)   \
+    CHOICE(NOPOINTSAWARDED, 1 << 6)
+
+static const char* sCheckChoices = FE_CHECKS(FE_CHOICE_TEXT);
+static const char* sCheckNames[] = { FE_CHECKS(FE_CHOICE_NAME) };
+static const int sChecks[] = { FE_CHECKS(FE_CHOICE_VALUE) };
 
 // Set when at least one question is ticked.
 bool cFECheckList::IsSet() const

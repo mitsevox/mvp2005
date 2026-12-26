@@ -132,8 +132,8 @@ void ShowBallpark(cFEGroup* group) {
 // A base with a runner is lit, and has the runner's name and speed beside it. The batter counts too.
 void ShowRunners(cFEGroup* group) {
     cTPScene* scene = GetSceneAt(0);
-    const char* bases[] = {"HOME", "FIRST", "SECOND", "THIRD"};
-    const char* names[] = {"HOMENAME", "FIRSTNAME", "SECONDNAME", "THIRDNAME"};
+    const char* bases[] = {"BU4", "BU1", "BU2", "BU3"};
+    const char* names[] = {"HOMEPLATE", "FIRSTBASE", "SECONDBASE", "THIRDBASE"};
     int place = 0;
     for (int slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot, ++place) {
         cPlayer* runner = scene->GetPlayer(slot);

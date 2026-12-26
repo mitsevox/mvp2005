@@ -581,7 +581,7 @@ extern "C" unsigned int GetDatabaseLinkSectionKey(const DatabaseLinkRow* row, in
 
 // In progress. The two companion lists share this record layout.
 struct DatabaseLinkCompanionRow {
-    DatabaseLinkCompanionRow();
+    DatabaseLinkCompanionRow() { Clear(); }
     void Clear()
     {
         mFirstWord = 0;

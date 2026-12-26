@@ -27,7 +27,7 @@ extern "C" int FONT_getkern(const FONT* font, const FONTCHAR* ch, int previousco
     int adjustment = 0;
     if (ch->numkern) {
         const FONTKERN* kern;
-        if (font->flags & 0x40000) {
+        if (font->flags & FONTFLAG_LONGCHAR) {
             const char* table = (const char*)font + font->kerntbl;
             unsigned int offset = sizeof(int) + ch->kernindex * sizeof(FONTKERN);
             kern = FONT_findkern16(ch->numkern, (const FONTKERN*)(table + offset), previouscode);
