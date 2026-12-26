@@ -3,7 +3,7 @@
 #ifndef GAMESETTINGS_H
 #define GAMESETTINGS_H
 
-#include "common/animation/animactor.h"
+#include "common/animation/animclient.h"
 #include "common/assetmanager/texturesetsource.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databaserows.h"

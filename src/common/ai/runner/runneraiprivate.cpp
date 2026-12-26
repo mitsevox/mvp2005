@@ -2934,9 +2934,8 @@ inline void cRunnerAIPrivate::RunOnBallInAir(cPlayer* runner, cRunnerCommand* co
     }
 }
 
-// Reads a fly ball again that looked like being caught.
-inline void cRunnerAIPrivate::RereadFlyBall(cPlayer* runner, cRunnerCommand* command) {
-    float decideAt = 0.0f;
+// Reads a fly ball again that looked like being caught. The time the read sets is not used.
+inline void cRunnerAIPrivate::RereadFlyBall(cPlayer* runner, cRunnerCommand* command, float decideAt) {
     int read = ReadFlyBall(runner, command, &decideAt);
     if (mBallRead != read && (read == BALLREAD_OBVIOUSMISS || read == BALLREAD_MISS ||
                               (read == BALLREAD_CAUGHT && mBallRead != BALLREAD_CAUGHT)))
@@ -3063,7 +3062,7 @@ inline void cRunnerAIPrivate::RunFlyBall(cPlayer* runner, cRunnerCommand* comman
                 mBallRead = ReadFlyBall(runner, command, &mDecideTime);
         }
         if (mBallRead == BALLREAD_CAUGHT)
-            RereadFlyBall(runner, command);
+            RereadFlyBall(runner, command, 0.0f);
         RunOnBallInAir(runner, command);
     }
 }

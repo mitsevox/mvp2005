@@ -9,6 +9,7 @@
 #include "common/database/databasecolumns.h"
 #include "common/ai/player/attributemodifier.h"
 #include "common/ai/player/bodypart.h"
+#include "common/ai/player/playerslots.h"
 #include "common/animation/animactor.h"
 #include "common/animation/animationnode.h"
 #include "common/animation/animtimecache.h"
@@ -22,13 +23,6 @@
 #include "gamelib/tunables.h"
 #include "gc/exception/debugswitch.h"
 #include "common/render/native_render_resources.h"
-
-// The runner slot associated with a base (0 is first, 3 is home).
-int BaseToRunnerSlot(int base);
-
-// The base a runner's field slot stands for: -1 for the batter (9), 0 to 3 for slots 10 to 13,
-// else -1.
-int RunnerSlotToBase(int slot);
 
 // Returns the pitch group used by the batter and pitcher lookup tables.
 int GetPitchGroup(int pitch);

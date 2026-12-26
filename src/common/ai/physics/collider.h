@@ -4,7 +4,7 @@
 #ifndef COLLIDER_H
 #define COLLIDER_H
 
-#include "common/animation/animactor.h"
+#include "common/animation/animclient.h"
 #include "realcore/realmath.h"
 
 class cPlayer;

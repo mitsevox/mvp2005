@@ -1648,16 +1648,16 @@ void cPitcherAI::UpdateState0()
             mState->Clear();
             mState->mCountdown.Start(gPitchingMiniGameDelay);
             mState->SetUnk8(1);
-            mUnk6C = GetScene()->GetLiveTime();
+            mUnk6C = GetScene()->GetFrameTime();
         } else {
             mState->mCountdown.Start(0.0f);
             mState->SetUnk8(1);
-            mUnk6C = GetScene()->GetLiveTime();
+            mUnk6C = GetScene()->GetFrameTime();
         }
     } else if (mState->IsPitcherReady() == true && fieldersReady == true && batterReady == true) {
         mState->SetUnk8(1);
         if (!mUnk80)
-            mUnk6C = GetScene()->GetLiveTime();
+            mUnk6C = GetScene()->GetFrameTime();
         if (gFastForward)
             mState->mCountdown.Start(0.1f);
         else if (GetScene()->mMode == 7)

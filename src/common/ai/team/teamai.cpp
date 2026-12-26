@@ -8,8 +8,6 @@
 #include "common/ai/team/offsubstitutionmgr.h"
 #include "common/database/ingamedata/backend.h"
 
-// The class-name pointer is the first word in the retained class-name data.
-extern const char* gManagerArgumentTunablesClassName;
 // The name the tuning record of the managers' arguments is filed under.
 static const unsigned int gManagerArgumentTunablesNameHash = HashString("arguments", 0);
 
@@ -233,6 +231,8 @@ cPlayer* cTeamAI::GetRunnerOnBase(int base) {
     }
     return 0;
 }
+
+const char* gManagerArgumentTunablesClassName = "cManagerArgumentTunables";
 
 // Adds the computer manager's argument record to the tuning system.
 cManagerArgumentTunables::cManagerArgumentTunables() : cTunables(0x575DF764) {}

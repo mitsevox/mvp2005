@@ -14,7 +14,7 @@
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 
-extern COORD2 gMoodTextPosition; // x and y on the screen, as parts of its size
+COORD2 gMoodTextPosition = { 0.07f, 0.91f }; // x and y on the screen, as parts of its size
 
 // Releases the bench role when the AI manager is destroyed.
 cBenchAI::~cBenchAI() {}
