@@ -1,17 +1,7 @@
 #include "common/frontend/financetweaker.h"
 
-// The values that the owner mode works with.
-extern "C" {
-extern float lbl_806E02D8[9];
-extern float lbl_806E02FC[6];
-extern float lbl_806E0314[5];
-extern float lbl_806E0328[kNumConcessions];
-extern float lbl_806E035C[kNumSouvenirs];
-extern float lbl_806E03A0[4];
-extern float lbl_806E03B0[6];
-extern float lbl_806EF9B8[2];
-}
-extern float gHappinessModifiers[3];
+// What a sponsor of each kind counts.
+extern "C" float lbl_806E03B0[6];
 
 // Everything is 0 until the record is read.
 cFinanceTweaker::cFinanceTweaker() : cTunables(0x6DB1A80F) {
