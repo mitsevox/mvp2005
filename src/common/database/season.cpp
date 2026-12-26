@@ -390,7 +390,7 @@ void cSeason::RankTeams(unsigned int teams, int byPayroll)
 }
 
 // Whether the regular season has just ended.
-int cSeason::IsRegularSeasonOver()
+bool cSeason::IsRegularSeasonOver()
 {
     if (mStop == SEASON_STOP_END_OF_REGULAR_SEASON)
         return 1;
@@ -400,7 +400,7 @@ int cSeason::IsRegularSeasonOver()
 }
 
 // Whether the playoffs have just ended.
-int cSeason::ArePlayoffsOver()
+bool cSeason::ArePlayoffsOver()
 {
     if (mStop == SEASON_STOP_END_OF_PLAYOFFS)
         return 1;
@@ -410,7 +410,7 @@ int cSeason::ArePlayoffsOver()
 }
 
 // Whether spring training has just ended.
-int cSeason::IsSpringTrainingOver()
+bool cSeason::IsSpringTrainingOver()
 {
     if (mStop == SEASON_STOP_END_OF_SPRING_TRAINING)
         return 1;
@@ -421,7 +421,7 @@ int cSeason::IsSpringTrainingOver()
 
 // Whether the last game of every level has been played. Without a schedule for the lowest level,
 // only the majors count.
-int cSeason::IsScheduleOver()
+bool cSeason::IsScheduleOver()
 {
     cDatabaseTableManager* database = lbl_8061930C;
     int majors = database->CountGames(kTeamLevelMajor);
@@ -910,7 +910,7 @@ int cSeason::GetPlayoffRound() const
 }
 
 // Whether it is the offseason.
-int cSeason::IsOffseason() const
+bool cSeason::IsOffseason() const
 {
     if (mOffseason)
         return 1;

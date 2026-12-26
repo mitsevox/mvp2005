@@ -1,5 +1,5 @@
-// teamrecords.h: what the teams have won and lost, their standings, and the teams in order. The file
-// and class names are ours.
+// teamrecords.h: what the teams have won and lost, their standings, and the teams in order. The
+// file and class names are ours.
 #ifndef TEAMRECORDS_H
 #define TEAMRECORDS_H
 
@@ -57,6 +57,13 @@ int GetPlayoffStatus(unsigned int team, int level);
 // The team an organization has at a level, and whether a team is one of its four.
 int GetAffiliate(int organization, unsigned int level);
 int IsAffiliate(unsigned int organization, unsigned int team);
+// Whether a club belongs to an organization. The screens that ask pass the user's.
+inline bool IsUserTeam(unsigned int organization, unsigned int team)
+{
+    if (IsAffiliate(organization, team))
+        return true;
+    return false;
+}
 
 // The standings of one division, by its number. The leagues that play their season in two halves
 // have standings for each.
@@ -67,8 +74,8 @@ cDivisionStandings* GetWildCardStandings(int division);
 cWildCardStandings* GetWildCardRace(int league);
 int IsSecondHalf(int level);
 
-// Teams in order, by wins, by strength or by payroll. A front office plans by the sixth of the order
-// its team is in, the team's tier.
+// Teams in order, by wins, by strength or by payroll. A front office plans by the sixth of the
+// order its team is in, the team's tier.
 class cTeamRanking {
 public:
     enum { kNumTiers = 6 };

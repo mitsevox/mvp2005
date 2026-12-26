@@ -5,6 +5,9 @@ extern void *(*gDecoderMemCpy)(void *, const void *, unsigned int);
 
 namespace Snd {
 
+void CODASetNew(void *(*allocate)(unsigned int));
+void CODASetDelete(void (*release)(void *));
+
 namespace Coda {
 
 // The related maps name the system entry for the decoder's memory-copy hook.

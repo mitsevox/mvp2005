@@ -5,8 +5,6 @@
 #include <stdlib.h>
 #include <math.h>
 
-// In progress: cCircleChooser::sName ("cCircleChooser", 0x8061E66C) belongs here.
-
 cCircleList::cCircleList() {
     mCount = 0;
     mResolved = 0;
@@ -119,6 +117,8 @@ int cCircleList::Choose(cPlayer* player, float angle, cChoice* choice) {
     choice->mWeights[0] = mFromWeight = 1.0f;
     return result;
 }
+
+const char* cCircleChooser::sName = "cCircleChooser";
 
 cCircleChooser::cCircleChooser() : cChooser(sName) {
     mState = 0;

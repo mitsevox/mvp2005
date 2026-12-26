@@ -19,6 +19,7 @@ extern EAGL::Transform EAGLAnimationBuffer[kPoseBoneCount];
 
 // The colour that shadows are drawn in, and how much of what is under them they hide.
 extern COORD4 gShadowColour;
+extern int gMirroringOff;
 
 inline void SetShadowColour(const COORD4& colour)
 {

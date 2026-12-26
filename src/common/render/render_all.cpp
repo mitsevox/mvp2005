@@ -2,6 +2,14 @@
 // built it, one object that includes its source files in turn; the functions not placed in a file of their
 // own yet stand here. The names of the folder and of the file are ours: EA's are not in the binary
 // (docs/filemap.md "The remaining game objects").
+#include "common/main/tp.h"
+#include "common/script/scriptrecord.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/render/stadiumrender.h"
+#include "gamelib/animlib/animgraph.h"
+#include "common/ai/general/emotionmixer.h"
 #include "common/assetmanager/assetmanager.h"
 #include "eagl/Unk803D7868.h"
 #include "eagl/rendercontext.h"
@@ -12,7 +20,6 @@
 #include "realgraph/realfont/font.h"
 #include "common/render/native_render_api.h"
 #include "common/render/scenerender.h"
-#include "common/main/tp.h"
 #include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/zeropoints.h"
 
@@ -24,6 +31,7 @@
 #include "common/render/viewvolume.cpp"
 #include "common/render/rendermodelgroup.cpp"
 #include "common/render/jumbotronactor.cpp"
+#include "common/render/particlebuffer.cpp"
 #include "common/render/particles.cpp"
 #include "common/render/rain.cpp"
 #include "common/render/beastlight.cpp"
