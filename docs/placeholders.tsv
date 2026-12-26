@@ -5,9 +5,7 @@ class	FnAnimUnkBase	src/eagl/eaglanim.h
 class	FnDeltaF1	src/eagl/eaglanim.h
 class	FnDeltaF3	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
-class	LivePlayUnk14	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk20	src/common/ai/fielder/liveplaydata.h
-class	LivePlayUnk58	src/common/ai/fielder/liveplaydata.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	Unk80308C74	src/common/render/native_render_api.h
 class	Unk80329908	src/common/debug/unk_80329908.h
@@ -464,8 +462,6 @@ symbol	Unk801EA458__11cLivePlayAI	0x801EA458
 symbol	Unk801F174C__11cLivePlayAIi	0x801F174C
 symbol	Unk801F1CA0__11cLivePlayAI	0x801F1CA0
 symbol	Unk801F4EF4__11cLivePlayAIii	0x801F4EF4
-symbol	Unk801F67E0__11cLivePlayAI	0x801F67E0
-symbol	Unk801F683C__11cLivePlayAIP7cPlayer	0x801F683C
 symbol	Unk801F7EA4__11cLivePlayAI	0x801F7EA4
 symbol	Unk801FB084__25FieldingAssignmentOptions	0x801FB084
 symbol	Unk80205684__13cLivePlayData	0x80205684
@@ -724,7 +720,6 @@ symbol	GetUnk130__13cFEMenuScreen	0x803568A0
 symbol	Unk290__13cFEMenuScreen	0x803568A8
 symbol	Unk298__13cFEMenuScreen	0x803568AC
 symbol	ClientSlot5__11cDebugLines	0x80357AE4
-symbol	SetUnk50__13LivePlayUnk58i	0x8035BED0
 symbol	SetUnk18__15cFielderAIUnkC4P7cPlayerf	0x8035D1D8
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
 symbol	SetUnk10__16cRunnerBaseCacheii	0x8035E688

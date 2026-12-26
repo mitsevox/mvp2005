@@ -11,9 +11,6 @@
 #include "common/clamp.h"
 #include "gc/exception/floatcolor.h"
 
-extern "C" int fn_801F53A4(cLivePlayAI* ai, const COORD3* from, const COORD3* to, COORD3* normal,
-                           COORD3* way);
-
 // Seconds from picking up the ball to letting go of the throw to first.
 float gFirstThrowDelay = 0.75f;
 
@@ -46,7 +43,7 @@ void cLivePlayAI::FieldBall()
         return;
     COORD3 normal = gZeroCoord3;
     COORD3 way = gZeroCoord3;
-    if (!fn_801F53A4(this, &fielder->mPosition, &plan.mPoint, &normal, &way)) {
+    if (!FindWayPastWall(&fielder->mPosition, &plan.mPoint, &normal, &way)) {
         if (mSituation.mUnk0 == 1) {
             float time = record->mArrivalTime;
             if (time > plan.mTime)
