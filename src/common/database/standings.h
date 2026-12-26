@@ -211,8 +211,8 @@ public:
     int mLevel;                                         // 0x000
     cDatabaseTableManager* mManager;                    // 0x004
     cSeasonCalendar* mCalendar;                         // 0x008
-    cDivisionStorage mDivisions[NUM_DIVISIONS];       // 0x00C
-    cWildCardStorage mWildCards[NUM_WILD_CARD_RACES]; // 0xBDC
+    cDivisionStorage mDivisions[NUM_DIVISIONS];         // 0x00C
+    cWildCardStorage mWildCards[NUM_WILD_CARD_RACES];   // 0xBDC
 };
 
 template <class T, int N>
@@ -227,6 +227,7 @@ public:
         : cStandings(0, manager, calendar)
     {
     }
+    virtual ~cMajorLeagueStandings() {}
     virtual void Update();
     virtual cDivisionStandings* GetDivision(int division) { return &mDivisions[division].mList; }
     virtual cWildCardStandings* GetWildCardRace(int league) { return &mWildCards[league].mList; }
@@ -239,14 +240,17 @@ public:
         : cStandings(1, manager, calendar)
     {
     }
+    virtual ~cTripleAStandings() {}
     virtual void Update();
     virtual cDivisionStandings* GetDivision(int division)
     {
-        return &mDivisions[division - 6].mList;
+        int index = division - 6;
+        return &mDivisions[index].mList;
     }
     virtual cWildCardStandings* GetWildCardRace(int league)
     {
-        return &mWildCards[league - 2].mList;
+        int index = league - 2;
+        return &mWildCards[index].mList;
     }
 };
 
@@ -259,6 +263,7 @@ public:
     {
         Clear();
     }
+    virtual ~cSplitSeasonStandings() {}
     virtual void Clear();
     virtual cDivisionStandings* GetDivision(int division) { return GetFirstHalf(division); }
     virtual void UpdateDivision(cPickList<int>* teams, int division);
@@ -278,8 +283,8 @@ public:
     void FillHalf(cDivisionStandings* standings, cPickList<int>* teams, int division, int half);
     void SettleHalf(int league, int half, cDivisionStanding& first, cDivisionStanding& second);
 
-    cDivisionStorage mSecondHalf[NUM_DIVISIONS];        // 0x0DC0 the first's are in mDivisions
-    cDivisionStorage mDivisionWildCards[NUM_DIVISIONS]; // 0x1990
+    cDivisionStorage mSecondHalf[NUM_DIVISIONS];          // 0x0DC0 the first half's are in mDivisions
+    cDivisionStorage mDivisionWildCards[NUM_DIVISIONS];   // 0x1990
 };
 
 // Double-A, from division 13 on. It has no wild card.
@@ -289,15 +294,18 @@ public:
         : cSplitSeasonStandings(2, manager, calendar)
     {
     }
+    virtual ~cDoubleAStandings() {}
     virtual void Update();
     virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
     virtual cDivisionStandings* GetFirstHalf(int division)
     {
-        return &mDivisions[division - 13].mList;
+        int index = division - 13;
+        return &mDivisions[index].mList;
     }
     virtual cDivisionStandings* GetSecondHalf(int division)
     {
-        return &mSecondHalf[division - 13].mList;
+        int index = division - 13;
+        return &mSecondHalf[index].mList;
     }
     virtual cDivisionStandings* GetWildCard(int) { return 0; }
 };
@@ -309,19 +317,23 @@ public:
         : cSplitSeasonStandings(3, manager, calendar)
     {
     }
+    virtual ~cSingleAStandings() {}
     virtual void Update();
     virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
     virtual cDivisionStandings* GetFirstHalf(int division)
     {
-        return &mDivisions[division - 19].mList;
+        int index = division - 19;
+        return &mDivisions[index].mList;
     }
     virtual cDivisionStandings* GetSecondHalf(int division)
     {
-        return &mSecondHalf[division - 19].mList;
+        int index = division - 19;
+        return &mSecondHalf[index].mList;
     }
     virtual cDivisionStandings* GetWildCard(int division)
     {
-        return &mDivisionWildCards[division - 19].mList;
+        int index = division - 19;
+        return &mDivisionWildCards[index].mList;
     }
 };
 

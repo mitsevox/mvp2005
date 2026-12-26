@@ -11,18 +11,6 @@
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasepacking.h"
 
-extern "C" DatabaseTable1Index::Row* fn_8052D9E0(DatabaseTable1Index::Row* destination,
-    const DatabaseTable1StorageRow* source);
-
-extern "C" DatabaseTable2Index::Row* fn_80530F0C(DatabaseTable2Index::Row* destination,
-    const DatabaseTable2StorageRow* source);
-
-extern "C" DatabaseTable3Index::Row* fn_8053DB30(DatabaseTable3Index::Row* destination,
-    const DatabaseTable3StorageRow* source);
-
-extern "C" DatabaseTable4Index::Row* fn_805997C4(DatabaseTable4Index::Row* destination,
-    const DatabaseTable4StorageRow* source);
-
 extern "C" void fn_8053BEC8(DatabaseIndexedRowStore* store);
 
 // The text files of the menus and of the games, in English, Spanish, Japanese and a test language.
@@ -685,7 +673,7 @@ void DatabaseTable1PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable1Se
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable1StorageRow* data = sourceIndex->GetRow(row);
-        fn_8052D9E0(&((DatabaseTable1Index*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable1Row(&((DatabaseTable1Index*)mIndex)->mRows[destination], data);
     }
 }
 
@@ -859,7 +847,7 @@ void DatabaseTable2PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable2Se
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable2StorageRow* data = sourceIndex->GetRow(row);
-        fn_80530F0C(&((DatabaseTable2Index*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable2Row(&((DatabaseTable2Index*)mIndex)->mRows[destination], data);
     }
 }
 
@@ -1033,7 +1021,7 @@ void DatabaseTable3PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable3Se
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable3StorageRow* data = sourceIndex->GetRow(row);
-        fn_8053DB30(&((DatabaseTable3Index*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable3Row(&((DatabaseTable3Index*)mIndex)->mRows[destination], data);
     }
 }
 
@@ -1207,7 +1195,7 @@ void DatabaseTable4PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable4Se
         InsertKey(key);
         int destination = FindFirstValue(key);
         const DatabaseTable4StorageRow* data = sourceIndex->GetRow(row);
-        fn_805997C4(&((DatabaseTable4Index*)mIndex)->mRows[destination], data);
+        UnpackDatabaseTable4Row(&((DatabaseTable4Index*)mIndex)->mRows[destination], data);
     }
 }
 

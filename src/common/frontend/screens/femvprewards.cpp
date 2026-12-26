@@ -33,7 +33,7 @@ void cFEMvpRewards::OnEnter() {
     mCell = Get("CELL", true)->AsGridGroup();
     database->CopyRowLabel(profile, name, 9);
     mUser->Get("USERNAME", true)->AsText()->SetText(name);
-    sprintf(text, "%d", database->GetRowColumn(profile, 8));
+    sprintf(text, "%d", database->GetRowColumn(profile, PROFILE_CREDITS));
     mUser->Get("CREDITS", true)->AsText()->SetText(text);
     sprintf(text, "%d / %d", database->CountRowTailFlags(profile), NUM_ALL_STAR_TEAMS);
     cFEGroup* tile = mCell->GetCell(0, REWARD_COLUMN_TEAMS)->Get("UNLOCKED", true)->AsGroup();
