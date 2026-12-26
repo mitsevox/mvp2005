@@ -1351,7 +1351,7 @@ config.libs = [
             SndObject(NonMatching, "snd/supxalf.c"),
             SndObject(Matching, "snd/supxapf.c"),
             SndObject(Matching, "snd/sgparse.c"),
-            SndObject(NonMatching, "snd/mtdecf.c"),
+            SndObject(Matching, "snd/mtdecf.c"),
             SndObject(Matching, "snd/scrsfl.c"),
             Object(NonMatching, "snd/saemsstr.c"),
             Object(Matching, "snd/Unk803A8548.c"),

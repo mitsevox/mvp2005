@@ -17,18 +17,19 @@ struct System {
 
 }
 
-// In progress. The bit reader starts the MT codec state.
+// What the decoder keeps of a stream: the bits that are waiting, the settings from the stream's
+// header and the sound that the next frame is built on.
 struct UTALKSTATE_CODA {
     unsigned char *nextByte;
     unsigned int bits;
     int bitCount;
-    unsigned int mode;
-    unsigned int windowLength;
-    float step[64];
-    float synthesisHistory[12];
+    int halfBandwidth;    // the stream holds only every second excitation sample
+    int pulseThreshold;   // a frame whose first coefficient lies below it is coded in pulses
+    float step[64];       // the volumes that a subframe can choose from
+    float reflection[12]; // the reflection coefficients that the last frame ended with
     float filterHistory[12];
-    float excitationHistory[324];
-    char pad684[0x6C0]; // Remaining codec state is not covered by the header reader.
+    float excitationHistory[324]; // the last three subframes
+    float samples[432];           // the frame that was decoded last
 };
 
 }
