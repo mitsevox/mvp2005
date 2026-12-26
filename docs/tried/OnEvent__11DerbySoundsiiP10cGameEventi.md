@@ -12,5 +12,8 @@ registers than in the target, and one store moves with them.
 | the result assigned after its declaration | 304 for 297, 92.5% |
 | the position copied first, then scaled into the same or another local | 310 and 304 for 297, 88.6% and 89.5% |
 | the position copied, then each member multiplied | 296 for 297, 90.4% |
+| a `bool isFair` made from the position, or an `if` on it with nothing inside | 297 for 297, 98.7% |
+| an `if` on the position that sets a variable the function uses elsewhere, such as `if (position.x < 0.0f) { overWall = 0; }` | identical, but nothing shows what was set |
 
-What the target's source did with the result is unknown.
+What the target's source did with the result is unknown. The registers say that a test of the position stood
+behind it, and that it set something that is also used in another place. The compiler took both out.

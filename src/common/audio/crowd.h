@@ -72,10 +72,11 @@ public:
     void Set(unsigned char kind, unsigned char strength, unsigned char chance, unsigned char combine,
              unsigned char otherKind, unsigned char otherStrength, unsigned char otherChance)
     {
-        mOtherChance = otherChance;
         mChance = chance;
-        mSound = (strength & 0xF) << 4 | combine << 6 | kind;
+        int combineBits = combine << 6;
+        mSound = (strength & 0xF) << 4 | combineBits | kind;
         mOtherSound = otherStrength << 4 | otherKind;
+        mOtherChance = otherChance;
     }
 
     unsigned int GetChance() const { return mChance; }

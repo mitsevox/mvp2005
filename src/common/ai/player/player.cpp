@@ -1099,8 +1099,8 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
     }
     key->mFace2004Style = mAppearance.mFace2004Style;
     if (gDebugEnabled && gOverrideHead) {
-        key->mSkinTone = GetHeadSkinTone(gOverrideHeadIndex);
-        key->mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex) == 1;
+        key->mSkinTone = cHeadLooks::GetSkinTone(gOverrideHeadIndex);
+        key->mFace2004Style = cHeadLooks::GetFace2004Style(gOverrideHeadIndex) == 1;
     }
     if (!mScene->GetRules()->mUnk70)
         key->mTextureSetSlot = mInt708;
@@ -2153,7 +2153,7 @@ void cPlayer::ShowModel(int track, int level)
     if (changed && mModels[track]) {
         EAGL::Model* model = mModels[track]->mSelected->mModel;
         if (gDebugEnabled && gOverrideHead)
-            mAppearance.mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex);
+            mAppearance.mFace2004Style = cHeadLooks::GetFace2004Style(gOverrideHeadIndex);
         if (mModels[track]->mPriority)
             mModels[track]->SelectModelVariant(mAppearance.mFace2004Style);
         mModels[track]->SetFaceTexture(mFaceTextures->mVariant.mShape);

@@ -12,7 +12,7 @@ class	Unk80329908	src/common/debug/unk_80329908.h
 class	Unk80329AAC	src/common/debug/unk_80329908.h
 class	Unk8033CAB4	src/common/curves.cpp
 class	Unk8033CB30	src/common/curves.cpp
-class	Unk8033CC0C	src/common/curves.cpp
+class	Unk8033CC0C	src/common/hermitecurve.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
 class	Unk80357A80	src/gamelib/gamelibhooks.h

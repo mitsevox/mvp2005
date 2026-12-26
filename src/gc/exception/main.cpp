@@ -172,7 +172,6 @@ void EnsureRenderClientPool(int alternate);
 void RegisterScriptCommands();
 void RegisterAnimationEvents();
 void RegisterAnimationRecords();
-void ReadHeadLooks();
 
 // Whether a file could be read, for all that reads files through the asset manager.
 ResourceReadStatus gResourceReadStatus;
@@ -534,7 +533,7 @@ void RunFrontend()
     ReportDebugMessage("  Enter normal frontend.\n");
     gDatabase->OpenStaffTables();
     if (gDebugEnabled)
-        ReadHeadLooks();
+        cHeadLooks::Read();
 
     if (gIsFirstFrontend) {
         while (gBootScreenTime + 240 > TIMER_gettick()) {

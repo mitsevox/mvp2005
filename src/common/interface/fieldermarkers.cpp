@@ -421,7 +421,7 @@ void cFielderMarkers::DrawLandingSpot()
     if (mFielders.mFielderAI->GetTimedFieldingPoint(&spot, 0) == 1) {
         const float delay = 0.25f;
         float flown = mScene->mBall->mFlightTime;
-        if (mScene->mBackend->mSettings->mUnk38 == 1 || mScene->mMode == 9) {
+        if (mScene->mBackend->mSettings->IsLandingSpotShown() || mScene->mMode == 9) {
             if (mScene->mBackend->mSettings->GetController(mScene->GetPitchingSide()) != -1 &&
                 flown > delay) {
                 const float least = 0.0f;
@@ -607,7 +607,7 @@ void cFielderMarkers::PaintThrowMeter(cPlayer* thrower)
         palette[i] = background;
     float width = 1.0f - throwing->mUnk10;
     const float softness = 0.15f;
-    PaintPaletteBand(start, end, palette, 1.0f, width, softness, 0.0f);
+    PaintPaletteBand(1.0f, width, softness, start, end, palette, 0.0f);
     cFloatColor line(255, 255, 255, 255);
     float power = MIN(throwing->GetUnk8(), 0.99f);
     int first = (int)((1.0f - power) * 255.0f);

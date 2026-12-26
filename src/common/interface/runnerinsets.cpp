@@ -186,30 +186,28 @@ void cRunnerInsets::MoveInsets()
     if (mScene->GetCurrentID() == kStateSetUpPlay)
         show = !mScene->GetLayer(cSceneBase::kInsetLayer)->mVisible;
     for (i = 0; i < NUM_INSETS; ++i) {
-        if (show) {
-            cPlayer* runner = mShown[i];
-            mViews[i]->mCamera->ShowRunner(runner);
-        } else {
+        if (show)
+            mViews[i]->mCamera->ShowRunner(mShown[i]);
+        else
             mViews[i]->mVisible = 0;
-        }
     }
 
-    const COORD2* right = kRightPlaces;
     const COORD2* left = kLeftPlaces;
-    for (i = 0; i < NUM_INSETS; ++i, ++right, ++left) {
+    const COORD2* right = kRightPlaces;
+    for (i = 0; i < NUM_INSETS; ++i) {
         float part = mPlaces[i] - i;
         part = ClampToUnit(part);
         COORD2 place;
         if (IsOnLeft()) {
             if (i <= 1)
-                place = Add(left[0], Scale(Subtract(left[1], left[0]), part));
+                place = Add(left[i], Scale(Subtract(left[i + 1], left[i]), part));
             else
-                place = *left;
+                place = left[i];
         } else {
             if (i <= 1)
-                place = Add(right[0], Scale(Subtract(right[1], right[0]), part));
+                place = Add(right[i], Scale(Subtract(right[i + 1], right[i]), part));
             else
-                place = *right;
+                place = right[i];
         }
         mViews[i]->MoveTo(place);
     }

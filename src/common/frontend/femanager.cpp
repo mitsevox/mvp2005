@@ -31,6 +31,7 @@
 #include "common/render/native_render_api.h"
 #include "common/render/renderclientpool.h"
 #include "common/input/controllers.h"
+#include "common/debug/debugpages.h"
 #include "common/debug/debugsettings.h"
 
 #include <string.h>

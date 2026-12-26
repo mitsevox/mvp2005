@@ -106,9 +106,23 @@ extern bool gEverybodyBreakBatCheatPlayer;
 // The debug menu's "Everybody Power Hitter Cheat Player": every player has the power hitter cheat.
 extern bool gEverybodyPowerHitterCheatPlayer;
 
-// A head's skin tone, and whether it is modelled as it was in the 2004 game.
-int GetHeadSkinTone(int head);
-int GetHeadFace2004Style(int head);
+// What goes with each head, for the menu's choice of one. The code is in debugpages.cpp.
+class cHeadLooks {
+public:
+    // The numbers of the players' heads go from 1 up to this.
+    enum { HIGHEST_HEAD = 900 };
+
+    // Looks everything up, from the players and staff who have a head.
+    static void Read();
+    // The skin tone of the players with a head.
+    static int GetSkinTone(int head);
+    // Whether the head is modelled as it was in the 2004 game.
+    static int GetFace2004Style(int head);
+
+private:
+    static int sSkinTones[HIGHEST_HEAD + 1];
+    static int sFace2004Styles[HIGHEST_HEAD + 1];
+};
 
 // How the player wears their trousers.
 enum eSocks {
@@ -847,7 +861,7 @@ public:
     void SetRunScale(float scale) { mFloat4C = scale; }
     void SaveCurrentBase(bool enabled);
     // Changes the running bit and refreshes the batting runner's recorded status.
-    void SetRunningFlag(int enabled);
+    void SetRunningFlag(bool enabled);
     // Sets the base the runner has to touch before moving on, -1 once they have.
     void SetTagUpBase(int base);
     int GetForceBase(int beforeContact);
@@ -896,6 +910,7 @@ public:
         return mLateOutTime != 0.0f || mLateSafeTime != 0.0f || mLateTagTime != 0.0f;
     }
     bool GetFlag04_2() { return mFlag04_2; }
+    bool HasNoFlag04_2() const { return !mFlag04_2; }
     bool GetFlag04_3() { return mFlag04_3; }
     int GetTargetBase() { return mTargetBase; }
     // Whether the runner is bound for the base they already have.
@@ -907,10 +922,10 @@ public:
     void SetFlag04_3(int value) { mFlag04_3 = value; }
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
-    unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
-    unsigned int mFlag04_1 : 1;     //      unknown use: 0 after Reset
-    unsigned int mFlag04_2 : 1;     //      unknown use: 0 after Reset
-    unsigned int mFlag04_3 : 1;     //      set on a runner caught in a rundown; other uses unknown
+    bool mFlag04_0 : 1;             // 0x04 unknown use: 0 after Reset
+    bool mFlag04_1 : 1;             //      unknown use: 0 after Reset
+    bool mFlag04_2 : 1;             //      unknown use: 0 after Reset
+    bool mFlag04_3 : 1;             //      set on a runner caught in a rundown; other uses unknown
     unsigned int mBits04_4 : 28;    //      unknown: not read by matched code
     float mSafeTime;        // 0x08 when the runner became safe on a base, 0 while they are not
     float mLateSafeTime;    // 0x0C when a late safe call is due, 0 for none
@@ -1708,7 +1723,7 @@ public:
         if (gOverrideHead) {
             mAppearance.mFace = gOverrideHeadIndex;
             if (gDebugEnabled)
-                mAppearance.mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex);
+                mAppearance.mFace2004Style = cHeadLooks::GetFace2004Style(gOverrideHeadIndex);
         }
     }
 

@@ -1,4 +1,5 @@
 #include "common/frontend/fedebugmenu.h"
+#include "common/debug/debugpages.h"
 
 #include "common/animation/animclientregistry.h"
 #include "common/assetmanager/ballparklook.h"
