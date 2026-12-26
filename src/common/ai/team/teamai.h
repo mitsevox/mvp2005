@@ -69,7 +69,7 @@ public:
     unsigned int GetTypeId();
     cTunables* Create();
     // The arguments record has its own empty hook.
-    void Slot8();
+    void Slot8(unsigned int nameHash);
     static cManagerArgumentTunables* Get();
 
     void SetMinimumCloseCallTimeDelta(float seconds) { mMinimumCloseCallTimeDelta = seconds; }

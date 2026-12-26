@@ -77,7 +77,7 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     // Takes over the colours, and lights everything again.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     // The ballpark's record.
     static cBeastLight* Get();
@@ -176,7 +176,7 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     // Lights everything again.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     cIrradCoefficients mIrradCoefficients; // 0x04
 };

@@ -1,6 +1,7 @@
 // Reach selection uses the movement goal initialized by action kind 10. Retail names this file
 // through the path referenced at 0x8028D174. Its extent inside animation_all is provisional.
 // The random call's __LINE__ value is EA's, set with #line.
+#include "common/assetmanager/skeletonnodes.h"
 #include "common/animation/movegoal.h"
 #include "common/animation/chooser.h"
 #include "common/ai/general/fieldpoints.h"
@@ -10,7 +11,6 @@
 extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
 bool IsNearBase(const COORD3& position);
 extern "C" unsigned int lbl_806242B4;
-extern signed char lbl_8061EC9C[];
 
 // How near a point a goal of each mode may be, squared, to count as being there.
 float gArriveDistancesSquared[] = {
@@ -781,7 +781,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
             target->mChoice.mFit.mOffset = mOffset;
             target->mChoice.mFit.mOffsetStart = mOffsetStart;
             target->mChoice.mFit.mOffsetEnd = mOffsetEnd;
-            int placed = selection[1] == lbl_8061EC9C[0];
+            int placed = selection[1] == gNoNode;
             node->PlayAhead(target, animation, key, &left, pointCount, selection, points, 0, 0,
                             flags | 0xA);
             mHasOffset = target->mChoice.mFit.mHasOffset;
@@ -789,7 +789,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
             mOffsetStart = target->mChoice.mFit.mOffsetStart;
             mOffsetEnd = target->mChoice.mFit.mOffsetEnd;
             target->mFlags &= ~0x10;
-            if (placed && selection[1] == lbl_8061EC9C[0]) {
+            if (placed && selection[1] == gNoNode) {
                 points[0] = target->GetPoint();
                 points[1] = gZeroCoord3;
                 points[1].y = -1000.0f;

@@ -532,7 +532,7 @@ void cRenderClientPool::Update()
                 x += nextText->mShift;
                 x *= targetWidth;
                 y *= targetHeight;
-                FONT* font = lbl_8061E978->GetFont(nextText->mFont);
+                FONT* font = gAssetManager->GetFont(nextText->mFont);
                 font->states[0] = nextText->mColour;
                 if (targetWidth != gRenderManager->GetRenderWidth() &&
                     targetHeight != gRenderManager->GetRenderHeight()) {

@@ -38,7 +38,7 @@ void cScriptRunGoal::Register()
 }
 
 // Moves the run destination onto the field plane and converts the base selection.
-void cScriptRunGoal::Slot8()
+void cScriptRunGoal::Slot8(unsigned int nameHash)
 {
     --mBaseName;
     mDestination.y = 0.0f;

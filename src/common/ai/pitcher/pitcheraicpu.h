@@ -34,7 +34,7 @@ public:
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0x1011A855; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     // The record the game's pitchers use (the one named "pitcher").
     static cPitcherTunables* Get();

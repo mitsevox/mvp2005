@@ -198,7 +198,7 @@ public:
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0xC12D4655; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     // The batter's record.
     static cBatterTunable* Get();

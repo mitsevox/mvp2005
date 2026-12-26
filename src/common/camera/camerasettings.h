@@ -213,7 +213,7 @@ public:
     // The name used when registering the basic camera's settings.
     static const char* GetClassName() { return "cCameraBasic"; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void FindPosition(int track, COORD3* position, cCameraView* view, bool snap);
     virtual void DampPosition(const COORD3& last, COORD3* position, float time);
     virtual void FindAngles(int track, COORD3* angles, float* scale, cCameraView* view, bool snap);
@@ -286,7 +286,7 @@ public:
     // The name used when registering the pole camera's settings.
     static const char* GetClassName() { return "cCameraPole"; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void DrawDebug(cCameraView* view);
     virtual void FindPosition(int track, COORD3* position, cCameraView* view, bool snap);
     virtual void DampPosition(const COORD3& last, COORD3* position, float time);
@@ -341,7 +341,7 @@ public:
     // The name used when registering the runner camera's settings.
     static const char* GetClassName() { return "cRunnerCam"; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void DrawDebug(cCameraView* view);
     virtual void FindPosition(int track, COORD3* position, cCameraView* view, bool snap);
     virtual void DampPosition(const COORD3& last, COORD3* position, float time);

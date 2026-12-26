@@ -233,9 +233,8 @@ enum eInjury {
     NUM_INJURIES
 };
 
-// The debug switch that makes every injury roll succeed, and the one for each kind.
+// The debug switch that makes every injury roll succeed. debugpages.h has the one for each kind.
 extern int gForceInjuries;
-extern bool gForceInjury[NUM_INJURIES];
 
 // The injuries each event can cause, up to ten each: the minor ones and the major ones.
 extern int gMinorInjuries[NUM_INJURIES][10];
@@ -799,7 +798,7 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     // Lookup hook slot. The full argument list is unresolved.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     float GetBaseProbability(int base);
 
     float mTimeWindowSecs;   // 0x04 "TimeWindowSecs", subtracted from a stored time
@@ -969,7 +968,7 @@ public:
 class cPlayerAction : public cPlayerActionLink {
 public:
     cPlayerAction();
-    virtual ~cPlayerAction();
+    virtual ~cPlayerAction() {}
 
     // The goal the action's kind selects.
     cMovementRequest* GetGoal();
@@ -1385,8 +1384,6 @@ struct cBallReaction {
     int mAlternate;   // 0xC use the alternate delays
 };
 
-extern signed char lbl_8061EC9C[];
-
 class cThrowMeterTunables;
 
 // A player on the field, of any role: the batter, the fielders, the pitcher and the runners
@@ -1481,7 +1478,7 @@ public:
     // The chooser gets back the value it gave.
     virtual int Unk80256B98(int value) { return value; }
     // Returns the signed index at the start of the chooser record.
-    virtual int Unk80256BA0() { return lbl_8061EC9C[0]; }
+    virtual int Unk80256BA0() { return gNoNode; }
     // Gives the animation chooser the best detail level the tracks show.
     virtual int Unk80256BB0() { return GetBestChoicePriority(); }
     // Tests the signed halfword of player state that the chooser reads.
@@ -2071,7 +2068,7 @@ public:
     virtual unsigned int GetTypeId() { return 0x4DACE415; }
     virtual cTunables* Create();
     // The throw meter has no extra work for this tuning hook.
-    virtual void Slot8() {}
+    virtual void Slot8(unsigned int nameHash) {}
 
     float GetHighestMeter() { return sHighestMeter; }
     float GetUnkD610() { return sUnkD610; }

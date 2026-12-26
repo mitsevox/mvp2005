@@ -8,6 +8,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/cameraprivate.h"
 #include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/database/databaseindex.h"
@@ -67,32 +68,61 @@ void FreeTuningMembers();
 void ResetThrowErrorSpline();
 cCollisionResource* GetCollisionResource();
 
-// The table's one entry. In progress.
+// The game's tables for the library. In progress.
 class Unk8065D448 : public Unk803579C0 {
 public:
-    Unk8065D448() : mUnk10(0) {}
-    ~Unk8065D448() {}
-    virtual Unk80357A80* GetEntry(int index);
-    virtual Unk80357A80* GetEntries();
-    virtual int Slot3();
-    virtual int GetCount();
+    enum { NUM_ENTRIES = 1 };
+
+    Unk8065D448() : mSet(0) {}
+    virtual ~Unk8065D448() {}
+    virtual Unk80357A80* GetEntry(int index) { return &mEntries[index]; }
+    virtual Unk80357A80* GetEntries() { return mEntries; }
+    // Always 4.
+    virtual int Slot3() { return 4; }
+    virtual int GetCount() { return NUM_ENTRIES; }
+    // Always -1.
+    virtual int Slot5() { return -1; }
+    // Which of the two sets the library gets.
+    virtual void SetSet(int set) { mSet = set; }
+    virtual int GetSet() { return mSet; }
+    // Always 1.
+    virtual int Slot8() { return 1; }
+    virtual const Unk805F31CC* Slot9()
+    {
+        return mSet == 0 ? &gUnk805F31CC : &gUnk805F31EC;
+    }
+    virtual const Unk805F320C* Slot10()
+    {
+        return mSet == 0 ? &gUnk805F320C : &gUnk805F321C;
+    }
+    // Always 1, 1, 1 and 2.
+    virtual int Slot11() { return 1; }
+    virtual int Slot12() { return 1; }
+    virtual int Slot13() { return 1; }
+    virtual int Slot14() { return 2; }
 
 private:
-    Unk80357A80 mEntries[1]; // 0x4
-    int mUnk10;                   // 0x10
+    Unk80357A80 mEntries[NUM_ENTRIES]; // 0x4
+    int mSet;                          // 0x10
 };
 
 // Reads the tuning files through the game's own file code.
 class cGameTuningArchiveAccess : public cTuningArchiveAccess {
 public:
-    virtual char* ReadFile(const char* filename, int memoryFlags, int* size);
-    virtual int FileExists(const char* filename);
+    virtual char* ReadFile(const char* filename, int memoryFlags, int* size)
+    {
+        return (char*)LoadResource(filename, memoryFlags, 14, size);
+    }
+    virtual int FileExists(const char* filename) { return ResourceFileExists(filename, 0); }
 };
 
 // Gives the library the game's cubic curves.
 class cGameCurveInterpolator : public cCurveInterpolator {
 public:
-    virtual float Interpolate(float from, float to, float fromSlope, float toSlope, float fraction);
+    virtual float Interpolate(float from, float to, float fromSlope, float toSlope, float fraction)
+    {
+        return InterpolateCubicHermite(from, to, fromSlope, toSlope, fraction);
+    }
 };
 
 extern "C" {
@@ -108,7 +138,6 @@ void RefreshHeapFreeSpaceSamples();
 void RegisterFrontEndStates();
 void StartResetPolling();
 void REAL_addexit(void (*callback)());
-void Unk8032D36C();
 void EnsureRenderClientPool(int alternate);
 }
 
@@ -141,7 +170,6 @@ extern int lbl_8061B9A4;
 extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int gReturnsToStart;
-extern cCollisionResource* lbl_8068DA4C;
 extern cPad* lbl_8061B984;
 extern int lbl_8061B9B8;
 extern bool gReloadCurrentPlayOnRestart;
@@ -168,10 +196,10 @@ void CreateGameSystems()
     cGameSettingsStore::Create();
     cSeason::Create();
     gGameLoop = new ((cMemHeap*)0) cGameLoop;
-    lbl_8061E978 = new ((cMemHeap*)0) cAssetManager;
-    lbl_8061E978->MountFontArchive();
+    gAssetManager = new ((cMemHeap*)0) cAssetManager;
+    gAssetManager->MountFontArchive();
     gRenderManager->LoadReservedFont();
-    lbl_8068DA4C = new ((cMemHeap*)0) cCollisionResource;
+    gGameCollisionResource = new ((cMemHeap*)0) cCollisionResource;
     cFEMoviePlayer::Create();
     FrontendAudio::Create();
     cFEStateMachine::Create();
@@ -184,11 +212,11 @@ void CreateGameSystems()
 // Lets go of everything CreateGameSystems made, and of the render manager.
 void DestroyGameSystems()
 {
-    lbl_8061E978->UnmountFontArchive();
-    lbl_8061E978->ReleaseJumbotronTexture();
-    DELETE_AND_CLEAR(lbl_8061E978);
+    gAssetManager->UnmountFontArchive();
+    gAssetManager->ReleaseJumbotronTexture();
+    DELETE_AND_CLEAR(gAssetManager);
     DELETE_AND_CLEAR(gGameLevelOfDetail);
-    DELETE_AND_CLEAR(lbl_8068DA4C);
+    DELETE_AND_CLEAR(gGameCollisionResource);
     delete gPlayerNames;
     gPlayerNames = 0;
     cFEMoviePlayer::Destroy();
@@ -388,7 +416,7 @@ void StartUp(int argc, char** argv)
     gRenderManager->DrawLoadingProgress(2, 8.2f / 20.5f);
     CreateGameSystems();
     gUnk80624270 = gGameLoop;
-    gAnimationProvider = lbl_8061E978;
+    gAnimationProvider = gAssetManager;
     const cVolumeSettings* volumes = &lbl_8061930C->GetSavedGameOptions()->mVolumes;
     FrontendAudio* audio = FrontendAudio::Get();
     audio->SetGroupVolume(0, volumes->GetVolume(0) / 255.0f, true);
@@ -397,7 +425,7 @@ void StartUp(int argc, char** argv)
     audio->SetGroupVolume(4, volumes->GetVolume(4) / 255.0f, true);
     audio->SetGroupVolume(2, volumes->GetVolume(2) / 255.0f, true);
     cMoviePlayer::Create();
-    lbl_8061E978->LoadPreloadAssets();
+    gAssetManager->LoadPreloadAssets();
     gRenderManager->DrawLoadingProgress(2, 16.0f / 20.5f);
     gRenderManager->DrawLoadingProgress(2, 18.2f / 20.5f);
     GetCollisionResource()->Load();
@@ -617,7 +645,7 @@ int StartGame()
         lbl_8061B99C = new ((cMemHeap*)0) cDebugMenu;
         lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B99C, 0);
     }
-    Unk8032D36C();
+    ReadDebugSettings();
     renderManager->mLoadingBar = 0;
     cFEManager::Get()->Init(FE_GAMESTATE_INGAME);
     renderManager->RestoreScreenClear();
@@ -633,7 +661,7 @@ void EndGame()
     cFEManager::Get()->Purge();
     DELETE_AND_CLEAR(lbl_8061B99C);
     DELETE_AND_CLEAR(lbl_8061B998);
-    lbl_8061E978->ReleaseJumbotronTexture();
+    gAssetManager->ReleaseJumbotronTexture();
     gGameLoop->UnloadGameAssets(lbl_806192E0->mGames[0]);
     renderManager->mDepthOfField.Release();
     gIsStadiumLightValid = 0;

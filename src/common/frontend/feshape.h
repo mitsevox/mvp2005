@@ -77,7 +77,6 @@ public:
                  float alpha, float angle);
 
     virtual void Draw();
-    virtual void Init();
 
     virtual void Add(const char* texture, int value, bool find);
     // Whether the pictures look for their texture now or whenever they draw.

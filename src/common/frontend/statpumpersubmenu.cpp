@@ -3,15 +3,33 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/playerlists.h"
+#include "common/frontend/fedebugmenu.h"
 #include "common/frontend/fesettings.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/gameloop.h"
 
 #include <string.h>
 
+// EA's names of the statistics (common/database/database_all.cpp).
+extern const char* gBatStatColumns[];
+extern const char* gSplitBatStatColumns[];
+extern const char* gBatCareerColumns[];
+extern const char* gFieldStatColumns[];
+extern const char* gPitchCareerColumns[];
+extern const char* gPitchStatColumns[];
+extern const char* gSplitPitchStatColumns[];
+
+cPlayerStatPumperSubMenu* cPlayerStatPumperSubMenu::sInstance = 0;
+
 // The names of the kinds of statistics, and of the statistics of each kind with how many there are.
-extern const char* const lbl_80621AB4[NUM_STATKINDS];
-extern const char* const* const lbl_80621AD0[NUM_STATKINDS];
+static const char* sStatKindNames[NUM_STATKINDS] = {
+    "Career Batter Stat", "Season LR Batter Stat", "Season General Batter Stat", "Season Fielder Stat",
+    "Career Pitcher Stat", "Season LR Pitcher Stat", "Season General Pitcher Stat"
+};
+static const char** sStatNames[NUM_STATKINDS] = {
+    gBatCareerColumns, gSplitBatStatColumns, gBatStatColumns, gFieldStatColumns,
+    gPitchCareerColumns, gSplitPitchStatColumns, gPitchStatColumns
+};
 extern const int lbl_805FC52C[NUM_STATKINDS];
 
 // The most that a statistic can be set to.
@@ -33,8 +51,8 @@ cPlayerStatPumperSubMenu::cPlayerStatPumperSubMenu(cMenuPages* parent)
     AddItem(&mPlayerItem);
     AddItem(&mUsesRightItem);
     for (int kind = 0; kind < NUM_STATKINDS; ++kind) {
-        mStatItems[kind].ReplaceLabel(lbl_80621AB4[kind]);
-        mStatItems[kind].SetNames(lbl_80621AD0[kind], lbl_805FC52C[kind]);
+        mStatItems[kind].ReplaceLabel(sStatKindNames[kind]);
+        mStatItems[kind].SetNames(sStatNames[kind], lbl_805FC52C[kind]);
         mValueItems[kind].ReplaceLabel("value");
         mValueItems[kind].SetLowest(0);
         mValueItems[kind].SetHighest(kMaxStat);

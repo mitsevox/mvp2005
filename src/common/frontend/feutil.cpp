@@ -49,8 +49,6 @@ extern "C" {
 char* BIG_entryname(const void* header, int index, char* destination);
 }
 
-extern ResourceTagStore* lbl_8061EA68;
-
 void LoadTemporaryArchiveBuffer();
 void ReleaseTemporaryArchiveBuffer();
 
@@ -108,7 +106,7 @@ void PlaceTitle(cFEText* title, cFEShape* plate)
 {
     float left;
     float width;
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     FONT* font = assets->GetFont(title->GetFont());
     MeasureText(title->GetText(), font, &left, &width);
     int margin = 35;
@@ -489,7 +487,7 @@ static int GetTextIdWidth(int font, int id)
     float y;
     float width;
     float height;
-    FONT_getrect16(lbl_8061E978->GetFont(font), lbl_8061977C->GetText(id), &x, &y, &width,
+    FONT_getrect16(gAssetManager->GetFont(font), lbl_8061977C->GetText(id), &x, &y, &width,
                    &height);
     return (int)width;
 }
@@ -505,7 +503,7 @@ bool IsTextTooWide(const unsigned short* text, int font, int kind)
     if (kind == 0)
         return false;
     int limit = GetTextIdWidth(font, GetWidestTextId(kind));
-    FONT_getrect16(lbl_8061E978->GetFont(font), text, &x, &y, &width, &height);
+    FONT_getrect16(gAssetManager->GetFont(font), text, &x, &y, &width, &height);
     return (int)width > limit;
 }
 
@@ -1365,7 +1363,7 @@ void ApplyOwnerStadium()
     const char* upgradeTags[] = { "Scoreboard", "Seat", "Celebration", "Lighting", "Logo",
                                   "Restaurant" };
     cOwnerStadium* stadium = lbl_8061930C->GetOwnerStadium();
-    ResourceTagStore* tags = lbl_8061EA68;
+    ResourceTagStore* tags = gResourceTags;
     int grass[] = { -1, 0, 1 };
     int unk5[] = { 1, 2, 3 };
     int unk6[] = { 1, 3, 2 };
@@ -1570,7 +1568,7 @@ void LoadLogos(int memoryClass)
     const char* path = "frontend/logos.big";
     char name[128];
     LoadTemporaryArchiveBuffer();
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     assets->AllocateArchiveBuffers();
     void* header = LoadResourceArchiveHeader(path, 0x100);
     int count = BIG_entrycount(header);
@@ -1594,7 +1592,7 @@ void LoadLogos(int memoryClass)
 // Lets go of the clubs' logos.
 void ReleaseLogos()
 {
-    lbl_8061E978->ClearArchiveCache();
+    gAssetManager->ClearArchiveCache();
 }
 
 // Lets go of the logos to make room for the credits, a tutorial, a screen with a player in a scene
@@ -1631,7 +1629,7 @@ void ReloadMenuShapes()
 // Loads every shape file of an archive; the textures go into the given memory.
 void LoadShapeArchive(const char* path, int memoryClass)
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     void* header = LoadResourceArchiveHeader(path, 0x100);
     int count = BIG_entrycount(header);
     if (strcmp(path, "frontend/shared.big") == 0) {
@@ -1654,7 +1652,7 @@ void LoadShapeArchive(const char* path, int memoryClass)
 // Lets go of every shape file of an archive.
 void ReleaseShapeArchive(const char* path)
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     void* header = LoadResourceArchiveHeader(path, 0x100);
     int count = BIG_entrycount(header);
     if (strcmp(path, "frontend/shared.big") == 0) {

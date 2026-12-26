@@ -16,7 +16,7 @@ public:
     // Identifies depth-of-field blend commands in the tuning list.
     virtual unsigned int GetTypeId() { return 0x3003FE5B; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
     virtual int Update(cScriptCommandContext*, int, float, float, float);
 

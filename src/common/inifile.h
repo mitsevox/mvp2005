@@ -39,6 +39,15 @@ public:
         return value;
     }
 
+    // The option's number, which may have a fraction, or the given one when the file has none.
+    float GetFloat(const char* name, float value) const
+    {
+        const char* text = Find(name);
+        if (text)
+            value = atof(text);
+        return value;
+    }
+
     // Copies the option's text, or an empty one when the file has none.
     void GetString(const char* name, char* text) const
     {

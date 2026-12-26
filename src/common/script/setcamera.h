@@ -15,7 +15,7 @@ public:
     // Identifies the camera selection command in the tuning list.
     virtual unsigned int GetTypeId() { return 0x44DB939D; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
 
 private:

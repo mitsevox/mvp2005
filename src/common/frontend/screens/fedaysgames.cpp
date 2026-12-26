@@ -31,11 +31,11 @@
 #include <stdio.h>
 
 // -1 once the games have been shown again; 0 asks for it.
-extern int lbl_8062164C;
+static int sShowsResults = -1;
 
 // Sets that mark.
-static inline void SetUnk8062164C(int value) {
-    lbl_8062164C = value;
+static inline void SetShowsResults(int value) {
+    sShowsResults = value;
 }
 
 // Starts with nothing looked up or chosen.
@@ -346,7 +346,7 @@ void cFEDaysGames::ShowTeam(cFEGroup* group, int side, unsigned int game, int le
 
 // Asks for the games to be shown again, with their results.
 void cFEDaysGames::OnSimulationDone(int cancelled, int value) {
-    SetUnk8062164C(0);
+    SetShowsResults(0);
 }
 
 // The answer to the question what to do with the games: play the user's own once the days before are
@@ -367,8 +367,8 @@ void cFEDaysGames::OnPlayAnswer(int choice, cFEMenuScreen* owner) {
 
 // Shows the games again when that was asked for, and goes to the game once one is to be played.
 void cFEDaysGames::Unk240() {
-    if (!lbl_8062164C) {
-        lbl_8062164C = -1;
+    if (!sShowsResults) {
+        sShowsResults = -1;
         ShowGames(mGameGrid->GetRow(), mLevel);
         if (mGoesToGame) {
             cFEScreenName name;

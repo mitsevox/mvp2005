@@ -302,7 +302,7 @@ void cFEScreenFactory::Purge()
         mLayouts = 0;
     }
     ReleaseHeap();
-    lbl_8061E978->ReleaseOwnedFonts();
+    gAssetManager->ReleaseOwnedFonts();
     mLayout = 0;
     mScreen = 0;
 }
@@ -322,21 +322,21 @@ void cFEScreenFactory::Init(int gameState)
     switch (gameState) {
     case FE_GAMESTATE_TITLE:
         kilobytes = 325;
-        lbl_8061E978->LoadFont(cAssetManager::kReservedFont);
-        lbl_8061E978->LoadFont(23);
+        gAssetManager->LoadFont(cAssetManager::kReservedFont);
+        gAssetManager->LoadFont(23);
         break;
     case FE_GAMESTATE_FRONTEND_START:
     case FE_GAMESTATE_FRONTEND:
         kilobytes = 1125;
-        lbl_8061E978->LoadFont(20);
+        gAssetManager->LoadFont(20);
         gRenderManager->DrawLoadingProgress(4, 0.7f);
         if (gameState != FE_GAMESTATE_FRONTEND_START) {
-            lbl_8061E978->LoadFont(21);
-            lbl_8061E978->LoadFont(23);
+            gAssetManager->LoadFont(21);
+            gAssetManager->LoadFont(23);
         }
-        lbl_8061E978->LoadFont(24);
-        lbl_8061E978->LoadFont(25);
-        lbl_8061E978->LoadFont(26);
+        gAssetManager->LoadFont(24);
+        gAssetManager->LoadFont(25);
+        gAssetManager->LoadFont(26);
         break;
     case FE_GAMESTATE_INGAME:
         if (lbl_806192E0->mGames[0]->mSettings->mSceneType == kSceneTypeBaseball
@@ -349,15 +349,15 @@ void cFEScreenFactory::Init(int gameState)
         else if (gFirstGameLoop->GetScene(0)->mBackend->mSettings->mSceneType == kSceneTypeBattingMinigame
                  || gFirstGameLoop->GetScene(0)->mBackend->mSettings->mSceneType == kSceneTypePitchingMinigame)
             kilobytes = 900;
-        lbl_8061E978->LoadFont(21);
-        lbl_8061E978->LoadFont(25);
-        lbl_8061E978->LoadFont(26);
-        lbl_8061E978->LoadFont(27);
+        gAssetManager->LoadFont(21);
+        gAssetManager->LoadFont(25);
+        gAssetManager->LoadFont(26);
+        gAssetManager->LoadFont(27);
         if (lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypeBattingMinigame
             || lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypePitchingMinigame
             || lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypeHomeRunShowdown) {
-            lbl_8061E978->LoadFont(28);
-            lbl_8061E978->LoadFont(29);
+            gAssetManager->LoadFont(28);
+            gAssetManager->LoadFont(29);
         }
         break;
     }
@@ -381,9 +381,9 @@ void cFEScreenFactory::InitFirst(int gameState)
 {
     if (gameState == FE_GAMESTATE_FRONTEND_START) {
         Purge();
-        lbl_8061E978->LoadFont(cAssetManager::kReservedFont);
-        lbl_8061E978->LoadFont(21);
-        lbl_8061E978->LoadFont(23);
+        gAssetManager->LoadFont(cAssetManager::kReservedFont);
+        gAssetManager->LoadFont(21);
+        gAssetManager->LoadFont(23);
         LoadShapeArchive("frontend/feonly.big", 0x400);
         LoadShapeArchive("frontend/shared.big", 0x400);
         LoadShapeArchive("frontend/sushared.big", 0x500);
@@ -1049,7 +1049,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         MeasureToken(text, ',', &length);
         strncpy(font, text, length);
         font[length] = 0;
-        int fontIndex = lbl_8061E978->FindFont(font);
+        int fontIndex = gAssetManager->FindFont(font);
         text += length + 1;
         MeasureToken(text, ',', &length);
         textId = ReadInt(text);
@@ -1101,7 +1101,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         MeasureToken(text, ',', &length);
         strncpy(font, text, length);
         font[length] = 0;
-        int fontIndex = lbl_8061E978->FindFont(font);
+        int fontIndex = gAssetManager->FindFont(font);
         text += length + 1;
         MeasureToken(text, ',', &length);
         textId = ReadInt(text);
@@ -1317,7 +1317,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         strncpy(font, text, length);
         font[length] = 0;
         text += length + 1;
-        int fontIndex = lbl_8061E978->FindFont(font);
+        int fontIndex = gAssetManager->FindFont(font);
         MeasureToken(text, ',', &length);
         ReadInt(text);
         text += length + 1;
@@ -2318,9 +2318,9 @@ void LoadShapes(int gameState)
             break;
         }
         sprintf(file, "igshapes/igcrsr.%s", "gsh");
-        lbl_8061E978->LoadShapeFile(file, 0, 0x400, 1);
+        gAssetManager->LoadShapeFile(file, 0, 0x400, 1);
         sprintf(file, "igshapes/igcrsr1.%s", "gsh");
-        lbl_8061E978->LoadShapeFile(file, 0, 0x400, 0);
+        gAssetManager->LoadShapeFile(file, 0, 0x400, 0);
         if (miniGame != kSceneTypePreviewStadium)
             LoadTeamLogos();
         break;
@@ -2332,7 +2332,7 @@ void LoadShapes(int gameState)
 // pitcher showdown the second team is the other game's.
 void LoadTeamLogos()
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     cBackend** games = lbl_806192E0->mGames;
     unsigned int home;
     unsigned int away;

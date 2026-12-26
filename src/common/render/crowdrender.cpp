@@ -789,7 +789,7 @@ void cCrowdRender::ApplyTrack(int track)
     }
     if (mShownTexture != mPose.mAnimation) {
         int animation = mShown.mAnimation;
-        SHAPE* shape = lbl_8061E978->FindStadiumShape(gCrowdFilmTextures[animation]);
+        SHAPE* shape = gAssetManager->FindStadiumShape(gCrowdFilmTextures[animation]);
         if (SHAPE_depth(shape) == 0 && shape->type != SHP_NAME && shape->type != SHP_HOT_SPOTS) {
             mModel->mModel->SetTexture(gCrowdTextureName, shape);
             mShownTexture = animation;

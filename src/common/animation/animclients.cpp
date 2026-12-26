@@ -10,18 +10,6 @@
 #include "common/render/scenerenderer.h"
 #include "common/replay/timelinesamples.h"
 
-// The kinds in the order that they are moved in each tick.
-enum { kAnimUpdateKindCount = 17 };
-extern int gAnimUpdateKinds[kAnimUpdateKindCount];
-// Where to start looking for a free entry.
-extern int gFreeAnimRegistration;
-// Whether a tick is running, and whether it is the second half of a frame.
-extern int gUpdatingAnimClients;
-extern int gIsSecondHalfFrame;
-// Whether the picture is being drawn, and whether the models have to be got ready for it again.
-extern int gDrawingAnimClients;
-extern int gAnimModelsChanged;
-
 // What draws the scenes.
 cSceneRenderer gSceneRenderer;
 
@@ -39,6 +27,23 @@ cAnimClient::cAnimClient(void* owner) : mRegistrationKind(0)
 {
     InitializeRegistration(19, owner);
 }
+
+// The kinds in the order that they are moved in each tick.
+enum { kAnimUpdateKindCount = 17 };
+int gAnimUpdateKinds[kAnimUpdateKindCount] = {
+    17, 10, 12, 11, 13, 14, 6, 2, 3, 4, 5, 15, 16, 8, 1, 19, 18,
+};
+// How many entries are in use.
+int gAnimOwnerCount = 1;
+// Where to start looking for a free entry.
+int gFreeAnimRegistration = 1;
+// Whether the picture is being drawn, and whether a tick is running.
+int gDrawingAnimClients = 0;
+int gUpdatingAnimClients = 0;
+// Whether the models have to be got ready for the picture again.
+int gAnimModelsChanged = 0;
+// Whether the tick is the second half of a frame.
+int gIsSecondHalfFrame = 0;
 
 // Registers the owner and adds the client when its registration kind is nonzero.
 void cAnimClient::InitializeRegistration(int kind, void* owner)

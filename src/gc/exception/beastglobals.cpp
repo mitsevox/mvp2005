@@ -87,4 +87,4 @@ cTunables* cBeastGlobals::Create()
 }
 
 // There is nothing of its own to put back.
-void cBeastGlobals::Slot8() {}
+void cBeastGlobals::Slot8(unsigned int nameHash) {}

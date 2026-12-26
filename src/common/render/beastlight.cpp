@@ -190,7 +190,7 @@ static void ScaleColour(COORD3& colour, const int* rgb, const float& scale)
 }
 
 // Takes over the colours, and gives the new light to the players and to their shadows.
-void cBeastLight::Slot8()
+void cBeastLight::Slot8(unsigned int nameHash)
 {
     float scale = 1.0f / 255.0f;
     int i;
@@ -207,8 +207,8 @@ void cBeastLight::Slot8()
     for (i = 0; i < NUM_FLAG_LIGHTS; ++i)
         ScaleColour(mFlagColour[i], mFlagRGB[i], scale);
     ScaleColour(mFlagAmbientColour, mFlagAmbientRGB, scale);
-    if (lbl_8061E978)
-        lbl_8061E978->SetActorLighting(this);
+    if (gAssetManager)
+        gAssetManager->SetActorLighting(this);
     if (gRenderManager)
         gRenderManager->SetShadowColour(this);
     gIsStadiumLightValid = 0;
@@ -419,10 +419,10 @@ cTunables* cBeastIrradBlock::Create()
 }
 
 // Lights the players again, with the ballpark's own light.
-void cBeastIrradBlock::Slot8()
+void cBeastIrradBlock::Slot8(unsigned int nameHash)
 {
-    if (lbl_8061E978)
-        lbl_8061E978->SetActorLighting(0);
+    if (gAssetManager)
+        gAssetManager->SetActorLighting(0);
 }
 
 // The name of the class.

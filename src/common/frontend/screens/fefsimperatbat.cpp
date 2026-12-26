@@ -917,7 +917,7 @@ void cFEFsimperatbat::AddText(unsigned short* text) {
             USTR_strcpy(mText, mText + pos + 1);
             length = USTR_strlen(mText);
         }
-        cAssetManager* assets = lbl_8061E978;
+        cAssetManager* assets = gAssetManager;
         FONT* font = assets->GetFont(mSizeCheck->GetFont());
         int end = textLength;
         MeasureText(text, font, &left, &width);

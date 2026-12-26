@@ -407,7 +407,7 @@ void cFETKeyboard::PlaceCursor() {
     for (int i = 0; i < mCursorPosition; ++i)
         before[i] = text[i];
     before[mCursorPosition] = 0;
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     FONT* font = assets->GetFont(mText->GetFont());
     int lineHeight = FONT_getlineadvance(font);
     mText->SetText(before);

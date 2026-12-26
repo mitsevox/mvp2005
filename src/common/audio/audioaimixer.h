@@ -16,7 +16,7 @@ public:
     virtual const char* GetName() { return ClassName(); }
     virtual unsigned int GetTypeId() { return 0x871AE7A9; }
     virtual cTunables* Create();
-    virtual void Slot8(); // Passes the values to the commentary.
+    virtual void Slot8(unsigned int nameHash); // Passes the values to the commentary.
 
     static const char* ClassName() { return "cAudioAIMixer"; }
     static cAudioAIMixer* Find(unsigned int nameHash);
