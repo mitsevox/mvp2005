@@ -3214,34 +3214,6 @@ void cLivePlayAI::UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball)
     }
 }
 
-// Whether the fielder is in one of the animations in which they leap, dive or slide for the ball, or
-// go up the wall after it.
-bool cLivePlayAI::IsLeapingOrDiving(cPlayer* fielder, cBallActor* ball)
-{
-    if (!fielder)
-        return false;
-    cAnimationNode* node = fielder->mNodes618[0];
-    if (!node)
-        return false;
-    switch (node->mKindId) {
-    case 0x0B0B3C8F:
-    case 0x0E246B08:
-    case 0x125671E2:
-    case 0x1D2A62BD:
-    case 0x5112B944:
-    case 0x60075EEA:
-    case 0x61469778:
-    case 0x7BF65171:
-    case 0x97DAA625:
-    case 0xA68012D3:
-    case 0xC3879806:
-    case 0xFBBC2A99:
-        return true;
-    default:
-        return false;
-    }
-}
-
 // Has the runner watch of a fielder who picks the ball up or catches it follow every runner.
 // Nothing happens on a foul ball, or while the fielder leaps or dives for the ball. Nor does it for
 // a ball faster than 90 miles an hour, one caught up in something, or a hit that is over the wall or
@@ -3311,6 +3283,34 @@ bool cLivePlayAI::RollSlideTakesOutThrower(cPlayer* fielder)
     else if (skill > 0.0f)
         hurt = roll < 0.5f;
     return hurt;
+}
+
+// Whether the fielder is in one of the animations in which they leap, dive or slide for the ball, or
+// go up the wall after it.
+bool cLivePlayAI::IsLeapingOrDiving(cPlayer* fielder, cBallActor* ball)
+{
+    if (!fielder)
+        return false;
+    cAnimationNode* node = fielder->mNodes618[0];
+    if (!node)
+        return false;
+    switch (node->mKindId) {
+    case 0x0B0B3C8F:
+    case 0x0E246B08:
+    case 0x125671E2:
+    case 0x1D2A62BD:
+    case 0x5112B944:
+    case 0x60075EEA:
+    case 0x61469778:
+    case 0x7BF65171:
+    case 0x97DAA625:
+    case 0xA68012D3:
+    case 0xC3879806:
+    case 0xFBBC2A99:
+        return true;
+    default:
+        return false;
+    }
 }
 
 // Whether an outfielder's throw to a base, or to home plate for no base, is to go to the relay man,
