@@ -1928,7 +1928,7 @@ cTunables* cEmotionMixer::Create()
 }
 
 // This tuning record needs no work in the inherited callback.
-void cEmotionMixer::Slot8()
+void cEmotionMixer::Slot8(unsigned int nameHash)
 {
 }
 

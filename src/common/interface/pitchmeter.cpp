@@ -305,7 +305,7 @@ void cPitchMeter::Prepare()
 // Finds the pictures. The white one is cut a tenth shorter at its top and bottom.
 void cPitchMeter::LoadPictures()
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     for (int i = 0; i < NUM_PICTURES; ++i) {
         sPictures[i] = assets->FindShape(sPictureNames[i], 0);
         sPictureAreas[i] = assets->GetShapeCoordinates(sPictureNames[i]);
@@ -1736,7 +1736,7 @@ cTunables* cBatterPitcher::Create()
     return new (gMainHeap) cBatterPitcher;
 }
 
-void cBatterPitcher::Slot8()
+void cBatterPitcher::Slot8(unsigned int nameHash)
 {
     sColdColor = cFloatColor(mBatSize1[0], mBatSize1[1], mBatSize1[2], mBatSize1[3], 255.0f);
     sEvenColor = cFloatColor(mBatSize2[0], mBatSize2[1], mBatSize2[2], mBatSize2[3], 255.0f);
@@ -1787,7 +1787,7 @@ cTunables* BPPitchTypes::Create()
     return new (gMainHeap) BPPitchTypes;
 }
 
-void BPPitchTypes::Slot8()
+void BPPitchTypes::Slot8(unsigned int nameHash)
 {
 }
 
@@ -1810,7 +1810,7 @@ cTunables* cBEASTBatterInterface::Create()
     return new (gMainHeap) cBEASTBatterInterface;
 }
 
-void cBEASTBatterInterface::Slot8()
+void cBEASTBatterInterface::Slot8(unsigned int nameHash)
 {
 }
 
@@ -1833,7 +1833,7 @@ cTunables* cBEASTPitcherInterface::Create()
     return new (gMainHeap) cBEASTPitcherInterface;
 }
 
-void cBEASTPitcherInterface::Slot8()
+void cBEASTPitcherInterface::Slot8(unsigned int nameHash)
 {
 }
 

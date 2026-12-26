@@ -11,7 +11,7 @@ class cTransition;
 class cAnimationRegistryMapper : public cHashTableHashMapper {
 public:
     cAnimationRegistryMapper() {}
-    virtual unsigned int Remap(unsigned int hash);
+    virtual unsigned int Remap(unsigned int hash) { return cTunablesList::Get()->FindValue(hash); }
     virtual ~cAnimationRegistryMapper() {}
 };
 
@@ -39,7 +39,7 @@ public:
     virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual unsigned int GetDestination(unsigned int, cChooseContext*);
     virtual unsigned int GetTransitionName(unsigned int key);
     virtual cTransition* GetTransition(unsigned int key);
@@ -68,7 +68,7 @@ public:
     virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual unsigned int GetDestination(unsigned int key, cChooseContext* context);
     virtual unsigned int GetTransitionName(unsigned int key);
     virtual cTransition* GetTransition(unsigned int key);
@@ -134,7 +134,7 @@ public:
     virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     // The hash of the animation's name.
     virtual unsigned int GetAnimName() { return mAnimName; }
     virtual cAnimInfo* GetAnimInfo() {
@@ -192,6 +192,8 @@ public:
     virtual cTunables* Create();
     virtual void Parse(const char* text, int size);
     virtual void CopyOwnedDataTo(cTunables* destination);
+    // Keeps the hash of the name that the record is filed under.
+    virtual void Slot8(unsigned int nameHash);
     virtual int IsState() { return 1; }
     // Makes destination the same state, its lists included.
     virtual void CopyTo(cState* destination);
@@ -211,7 +213,7 @@ public:
     cAnimPairList mPairs;
     unsigned int mChooserListName;
     unsigned int mWarpNames[3];
-    // The hash of the name it was found by, set by its eighth virtual (0x80384B3C).
+    // The hash of the name it was found by, set by Slot8.
     unsigned int mNameHash;
     int mActionState;
 };
@@ -229,7 +231,7 @@ public:
     virtual const char* GetName() { return GetTypeName(); }
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     // Makes destination the same container.
     virtual void CopyTo(cSubContainer* destination);
     // The name hash of the chooser that picks one of the container's animations.

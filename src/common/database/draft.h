@@ -92,7 +92,7 @@ public:
     enum { kMaxPlayers = 3250, kMaxStaff = 446, kRoundsPerLevel = 25 };
 
     cPlayerDraft();
-    virtual ~cPlayerDraft();
+    virtual ~cPlayerDraft() {}
 
     // Players.
     void Prepare(int isLegends);

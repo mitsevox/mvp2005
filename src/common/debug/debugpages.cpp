@@ -132,7 +132,6 @@ extern bool gForceBindPoseBody;
 extern bool gForceBindPoseFace;
 extern bool gForceBindPoseHands;
 extern bool gForceCooperstownBodyType;
-extern bool gForceLongSleeves;
 extern int gHardCatches;
 extern int gHeadFace2004Styles[kHighestHead + 1];
 extern int gHeadSkinTones[kHighestHead + 1];
@@ -1997,12 +1996,12 @@ cPlayerRenderPage::cPlayerRenderPage(cMenuPages* parent)
 void LoadLighting(int block)
 {
     if (!block) {
-        lbl_8061E978->LoadStadiumLighting(lbl_8061E978->GetLoadedStadium());
+        gAssetManager->LoadStadiumLighting(gAssetManager->GetLoadedStadium());
     } else {
         const char* names[3] = {"defday.txt", "06day.txt", "07night.txt"};
         cTunablesList::Get()->LoadPrimary(names[block]);
     }
-    lbl_8061E978->SetActorLighting(0);
+    gAssetManager->SetActorLighting(0);
 }
 
 // The light that the players are drawn with.
@@ -2075,12 +2074,12 @@ void cPlayerRenderPage::HandleButton(int button)
         if (gTeamUniformTicks == 5) {
             gTeamUniformForced = 1;
             const TextureSetProfile* profile = GetTextureSetProfile(gTeamUniformNum);
-            if (lbl_8061E978 && profile) {
+            if (gAssetManager && profile) {
                 TextureSetSource source;
                 source.mVariantKey = profile->mVariantKey;
                 source.mSourceKey = profile->mSourceKey;
                 gTeamUniformChanged = 1;
-                lbl_8061E978->BindOverrideTextureSet(&source);
+                gAssetManager->BindOverrideTextureSet(&source);
             }
         }
     }

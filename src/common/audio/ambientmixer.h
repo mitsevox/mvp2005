@@ -78,7 +78,7 @@ public:
     virtual const char* GetName() { return GetClassName(); }
     virtual unsigned int GetTypeId() { return 0xAB6EE03F; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void Update();
     virtual void Reset();
 

@@ -22,16 +22,6 @@ struct Unk80357A80 {
     int mUnk8;
 };
 
-// A table the game gives the library. In progress: it has ten more virtual functions, and nothing in
-// this build reads it.
-class Unk803579C0 {
-public:
-    virtual Unk80357A80* GetEntry(int index) = 0;
-    virtual Unk80357A80* GetEntries() = 0;
-    virtual int Slot3() = 0;
-    virtual int GetCount() = 0;
-};
-
 // One size of block, how many of them there are, and how many more are made at a time. In progress:
 // the numbers fit that, but nothing in this build reads them.
 struct Unk805F30EC {
@@ -41,8 +31,8 @@ struct Unk805F30EC {
     int mUnkC;
 };
 
-// What the table's eleventh and twelfth functions give: one set or the other, by the number the table
-// ends with. In progress: nothing in this build calls them.
+// What Slot9 and Slot10 of the table below give: one set or the other, by the number the table ends
+// with. In progress: nothing in this build calls them.
 struct Unk805F31CC {
     const char* mName;
     int mUnk4;
@@ -59,6 +49,26 @@ struct Unk805F320C {
     int mUnk4;
     int mUnk8;
     int mUnkC;
+};
+
+// A set of tables the game gives the library. In progress: nothing in this build reads it, so the
+// names go by the slots, and the comments say what the game's own class returns.
+class Unk803579C0 {
+public:
+    virtual Unk80357A80* GetEntry(int index) = 0;
+    virtual Unk80357A80* GetEntries() = 0;
+    virtual int Slot3() = 0;
+    virtual int GetCount() = 0;
+    virtual int Slot5() = 0;
+    virtual void SetSet(int set) = 0;
+    virtual int GetSet() = 0;
+    virtual int Slot8() = 0;
+    virtual const Unk805F31CC* Slot9() = 0;
+    virtual const Unk805F320C* Slot10() = 0;
+    virtual int Slot11() = 0;
+    virtual int Slot12() = 0;
+    virtual int Slot13() = 0;
+    virtual int Slot14() = 0;
 };
 
 extern const Unk805F30EC gUnk805F30EC[14];

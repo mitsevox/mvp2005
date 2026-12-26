@@ -44,6 +44,13 @@ void cFEState::Register()
     AddHash("filename", &mFileName);
 }
 
+void cFEState::Slot8(unsigned int nameHash)
+{
+    mName = nameHash;
+    if (mIsGameState)
+        cFEStateMachine::SetGameState(mGameState, nameHash);
+}
+
 // Transitions are numbered in the order they are tried.
 cFEStateTransition* cFEState::GetTransition(int index)
 {

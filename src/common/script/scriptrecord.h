@@ -33,7 +33,7 @@ public:
     virtual const char* GetName() { return "cScript"; }
     virtual unsigned int GetTypeId() { return 0x916112DD; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     static cScript* Find(unsigned int name);
     cScriptTrackSequence* GetActorTrackSequence(int track);

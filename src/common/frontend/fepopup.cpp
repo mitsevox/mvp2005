@@ -418,7 +418,7 @@ void cFEPopup::ShowTexts() {
 
 // The font of a text.
 inline FONT* GetTextFont(cFEText* text) {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     return assets->GetFont(text->GetFont());
 }
 

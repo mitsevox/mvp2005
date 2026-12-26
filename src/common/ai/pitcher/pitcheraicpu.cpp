@@ -70,7 +70,7 @@ cTunables* cPitcherTunables::Create()
 }
 
 // Empty, as in the base.
-void cPitcherTunables::Slot8() {}
+void cPitcherTunables::Slot8(unsigned int nameHash) {}
 
 cPitcherTunables* cPitcherTunables::Get()
 {

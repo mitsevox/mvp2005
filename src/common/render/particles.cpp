@@ -120,7 +120,7 @@ cParticleEmitter::~cParticleEmitter()
 // next one starts.
 void cParticleEmitter::LoadTexture()
 {
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     ReleaseTexture();
     if (assetManager && assetManager->HasStadiumShapes()) {
         int name = mTextureName;
@@ -201,7 +201,7 @@ cTunables* cParticleEmitter::Create()
 }
 
 // The emitter stops sooner when it would send out too many particles.
-void cParticleEmitter::Slot8()
+void cParticleEmitter::Slot8(unsigned int nameHash)
 {
     float total = mEmissionRate * mDuration;
     float maximum = MAX_PARTICLES;
@@ -329,7 +329,7 @@ void cFxSystem::CopyOwnedDataTo(cTunables* destination)
 }
 
 // The colours of the records are half as bright as the ones that are shown.
-void cFxSystem::Slot8()
+void cFxSystem::Slot8(unsigned int nameHash)
 {
     for (int i = 0; i < mNumEmitters; ++i) {
         if (mEmitters[i].mColours.mNumColours > 2)

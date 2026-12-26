@@ -87,7 +87,7 @@ void cFielderMarkers::Reset()
 
 void cFielderMarkers::LoadPictures()
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     for (int i = 0; i < NUM_PICTURES; ++i) {
         sPictures[i] = assets->FindShape(sMarkerPictureNames[i], 0);
         sPictureAreas[i] = assets->GetShapeCoordinates(sMarkerPictureNames[i]);
@@ -618,7 +618,7 @@ void cFielderMarkers::PaintThrowMeter(cPlayer* thrower)
         if (i >= 0 && i < 256)
             palette[i] = line;
     }
-    lbl_8061E978->SetShapePalette("FTM2", 1, 255, palette + 1);
+    gAssetManager->SetShapePalette("FTM2", 1, 255, palette + 1);
     cOverlayManager::sManager->ShowPart(FEHANDLER_PART_THROW_METER, true, &place);
 }
 

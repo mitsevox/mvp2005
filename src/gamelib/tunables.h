@@ -34,12 +34,12 @@ public:
     // A new record of the same class, from gMainHeap.
     virtual cTunables* Create() = 0;
 
-    // Five more virtuals, empty in the base (the last returns 0). What they are for is unknown;
-    // cOutfieldStrategyCoords overrides Slot8 to put its per-outfielder state back to the
-    // constructor's values; cPitcherTunables overrides it with another empty function.
+    // Five more virtuals, empty in the base (the last returns 0). What Slot6, Slot9 and Slot10 are
+    // for is unknown. Slot8 is called once a record's values are read, with the hash of the record's
+    // name: overrides convert the values to the game's units, limit them or pass them on.
     virtual void Slot6();
     virtual void CopyOwnedDataTo(cTunables* destination);
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void Slot9();
     virtual int Slot10();
 

@@ -275,7 +275,7 @@ void cFEFTicker::SetTopic(int topic) {
             mText[end] = 0;
     }
     float unused;
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     FONT_getrect16(assets->GetFont(mScrollText->GetFont()), mText, &unused, &unused,
                    &mTextWidth, &unused);
 }

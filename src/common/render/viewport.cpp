@@ -50,7 +50,7 @@ cTunables* cViewport::Create()
 }
 
 // The record is given in fractions of the screen.
-void cViewport::Slot8()
+void cViewport::Slot8(unsigned int nameHash)
 {
     mX = CLAMP(mX, 0.0f, 1.0f);
     mY = CLAMP(mY, 0.0f, 1.0f);

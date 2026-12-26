@@ -404,7 +404,7 @@ void cFEPlayoffTree::OnSpin(cFESpinGroup* spin, bool next) {
 
 // The bar at the top turned to another level: shows the round that its first league plays now.
 void cFEPlayoffTree::Unk230(int value, int value2) {
-    ResetResourceLoadGroups(lbl_8061E978->GetArchiveCache());
+    ResetResourceLoadGroups(gAssetManager->GetArchiveCache());
     eLeague league = LEAGUE_AMERICAN;
     eLeague last = LEAGUE_AMERICAN;
     GetLevelLeagues(value, &league, &last);

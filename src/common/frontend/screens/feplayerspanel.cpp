@@ -155,7 +155,7 @@ void cFEPlayersPanel::FillList()
     mList->SetRowCount(players.GetCount() + 1, false);
     mList->Init();
     FONT* font =
-        lbl_8061E978->GetFont(mList->GetCell(1, 0)->Get("TB1", true)->AsTextButton()->GetFont());
+        gAssetManager->GetFont(mList->GetCell(1, 0)->Get("TB1", true)->AsTextButton()->GetFont());
     players.First();
     for (unsigned int i = 1; i < players.GetCount() + 1; ++i) {
         ++row;

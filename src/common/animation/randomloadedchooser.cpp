@@ -44,7 +44,7 @@ int cRandomLoaded::Choose(cChoice* choice, cChooseContext* context, int a, int b
     for (int i = 0; i < count; i++) {
         cAnimAsset* asset;
         mWeights.Get(player, i, &asset, &weight);
-        if (lbl_8061E978->HasLoadedAnimation(mWeights.GetAnimName(i))) {
+        if (gAssetManager->HasLoadedAnimation(mWeights.GetAnimName(i))) {
             loaded[loadedCount].mIndex = i;
             loaded[loadedCount].mWeight = weight;
             loadedCount++;

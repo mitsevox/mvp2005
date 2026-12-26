@@ -268,7 +268,7 @@ void cFENavBar::ShowProfileMark(bool visible) {
 
 // Moves the two inner buttons apart by half of what is missing each.
 void cFENavBar::PlaceProfileMark() {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     int nextX = mButtonGroups[2]->AsGroup()->Get("ICON", true)->AsShape()->mX;
     int markWidth = mButtonGroups[1]->AsGroup()->Get("PROFDIRTY", true)->AsShape()->mWidth + 4;
     float left;
@@ -289,7 +289,7 @@ void cFENavBar::PlaceProfileMark() {
 // Puts the mark behind the text.
 void cFENavBar::MoveProfileMark() {
     int x = mButtonGroups[1]->AsGroup()->Get("TEXT", true)->mX;
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     float left;
     float width;
     MeasureText(

@@ -69,7 +69,7 @@ void cFEText::Draw()
     const unsigned short* text = GetText();
     unsigned short buffer[400];
     if (mCut) {
-        FONT* font = lbl_8061E978->GetFont(mFont);
+        FONT* font = gAssetManager->GetFont(mFont);
         float unused;
         float width;
         switch (mCutKind) {
@@ -224,7 +224,7 @@ int cFEText::AlignLeft(const unsigned short* text)
         return 0;
     float left;
     float width;
-    MeasureText(text, lbl_8061E978->GetFont(mFont), &left, &width);
+    MeasureText(text, gAssetManager->GetFont(mFont), &left, &width);
     int offset = 0;
     switch (mAlignment) {
     case FETEXT_LEFT:
@@ -307,7 +307,7 @@ int cFEText::DrawWrapped(bool draw)
     const unsigned short* text = GetText();
     float y = 0.0f;
     float width = mWidth;
-    FONT* font = lbl_8061E978->GetFont(mFont);
+    FONT* font = gAssetManager->GetFont(mFont);
     if (draw)
         mHasDrawnLine = false;
     USTR_frombytes(line, (const unsigned char*)" ");
@@ -341,7 +341,7 @@ int cFEText::DrawWrapped(bool draw)
             ++text;
         if (draw)
             mHasDrawnLine = true;
-        float lineHeight = FONT_getlineadvance(lbl_8061E978->GetFont(mFont));
+        float lineHeight = FONT_getlineadvance(gAssetManager->GetFont(mFont));
         lineHeight += mLineSpacing;
         y += lineHeight;
     }

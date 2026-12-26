@@ -1546,7 +1546,7 @@ cTunables* cBatterTunable::Create()
     return new (gMainHeap) cBatterTunable;
 }
 
-void cBatterTunable::Slot8()
+void cBatterTunable::Slot8(unsigned int nameHash)
 {
 }
 
