@@ -323,9 +323,12 @@ class cAudioNames {
 public:
     cAudioNames();
     ~cAudioNames();
+    int Find(const char* name);
 
 private:
-    char mPad00[0x18];
+    void LoadFromText(const char* path);
+
+    cHashTable mNumbers; // 0x0 by the hash of the name
 };
 
 // How far the offseason is.

@@ -195,7 +195,7 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
     grid->Init();
     int row;
     for (row = 0; row < count; row++) {
-        innings[row] = gDatabase->GetGameInnings(games[row], array) + 1;
+        innings[row] = gDatabase->GetGameLastInning(games[row], array) + 1;
         homeInnings[row] = GetHomeInnings(games[row], array);
     }
 
@@ -340,7 +340,7 @@ void ShowResults(cFEGridGroup* grid, const unsigned int* games, int count, int a
 // when it leads without it.
 int GetHomeInnings(unsigned int game, int array)
 {
-    int full = gDatabase->GetGameInnings(game, array);
+    int full = gDatabase->GetGameLastInning(game, array);
     int innings = full + 1;
     if (!full)
         return 1;
