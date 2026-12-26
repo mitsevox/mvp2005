@@ -27,6 +27,14 @@
 #include <stdio.h>
 #include <string.h>
 
+enum {
+    NUM_BATTING_COLUMNS = 22,
+    NUM_PITCHING_COLUMNS = 37,
+    NUM_FIELDING_COLUMNS = 8,
+    NUM_BASERUNNING_COLUMNS = 5
+};
+
+namespace {
 // A column of the table.
 struct cStatColumn {
     int mTitle;
@@ -35,17 +43,87 @@ struct cStatColumn {
 };
 
 // The columns of each kind of statistics. The first two are the player's name and position.
-extern const cStatColumn sBattingStatColumns[];
-extern const cStatColumn sPitchingStatColumns[];
-extern const cStatColumn sFieldingStatColumns[];
-extern const cStatColumn sBaserunningStatColumns[];
-
-enum {
-    NUM_BATTING_COLUMNS = 22,
-    NUM_PITCHING_COLUMNS = 37,
-    NUM_FIELDING_COLUMNS = 8,
-    NUM_BASERUNNING_COLUMNS = 5
+const cStatColumn sBattingStatColumns[NUM_BATTING_COLUMNS] = {
+    {15213, false, 1},
+    {6518, false, 1},
+    {6542, true, 1},
+    {6557, true, 1},
+    {6532, true, 1},
+    {6506, true, 1},
+    {6507, true, 1},
+    {6558, true, 1},
+    {6550, true, 1},
+    {6533, true, 0},
+    {6534, true, 0},
+    {6535, true, 0},
+    {6521, true, 0},
+    {6522, true, 0},
+    {6528, true, 0},
+    {6559, true, 0},
+    {6560, true, 0},
+    {6561, true, 0},
+    {6536, true, 0},
+    {6540, true, 0},
+    {6541, true, 0},
+    {6537, true, 0}
 };
+const cStatColumn sPitchingStatColumns[NUM_PITCHING_COLUMNS] = {
+    {15213, false, 1},
+    {6518, false, 1},
+    {14412, true, 1},
+    {6525, true, 1},
+    {6509, false, 1},
+    {6500, true, 1},
+    {6501, true, 1},
+    {6502, true, 1},
+    {6519, true, 1},
+    {6526, true, 0},
+    {6539, true, 0},
+    {6523, true, 0},
+    {6524, true, 0},
+    {6550, true, 0},
+    {6563, true, 0},
+    {6521, true, 1},
+    {6565, true, 1},
+    {6522, true, 1},
+    {6564, true, 1},
+    {6528, true, 0},
+    {6529, true, 0},
+    {6559, true, 0},
+    {6560, true, 0},
+    {6531, true, 0},
+    {6532, true, 0},
+    {6566, true, 0},
+    {6533, true, 0},
+    {6534, true, 0},
+    {6507, true, 0},
+    {6535, true, 0},
+    {6557, true, 0},
+    {6520, false, 0},
+    {6536, true, 0},
+    {6540, false, 0},
+    {6541, false, 0},
+    {6537, false, 0},
+    {6538, false, 0}
+};
+const cStatColumn sFieldingStatColumns[NUM_FIELDING_COLUMNS] = {
+    {15213, false, 1},
+    {6518, false, 1},
+    {6542, true, 1},
+    {6543, true, 1},
+    {6544, true, 1},
+    {6545, true, 1},
+    {6552, true, 1},
+    {6510, true, 1}
+};
+const cStatColumn sBaserunningStatColumns[NUM_BASERUNNING_COLUMNS] = {
+    {15213, false, 1},
+    {6518, false, 1},
+    {6508, true, 1},
+    {6547, true, 0},
+    {6549, true, 0}
+};
+}  // namespace
 
 // Starts with nothing looked up or chosen.
 cFEPlayerStats::cFEPlayerStats(const char* name, bool visible, bool enabled, int x, int y,

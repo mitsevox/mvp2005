@@ -96,6 +96,15 @@ void cFEPosRanking::Unk240() {
     UpdateNavBar();
 }
 
+// Fills the given lists, if any, and brings the rest of the screen up to date.
+void cFEPosRanking::Refresh(int lists) {
+    if (lists != LIST_NONE)
+        ShowLists(lists);
+    ShowHeldPlayers();
+    DisableRankedPlayers();
+    LightActiveList();
+}
+
 // Fills the given lists with names, overall ratings and levels. The right one has the main position
 // of each player too.
 void cFEPosRanking::ShowLists(int lists) {
@@ -146,15 +155,6 @@ void cFEPosRanking::ShowLists(int lists) {
         mGrids[LIST_ROSTER]->SetRow(0);
         mGrids[LIST_ROSTER]->SetHighlighted(true);
     }
-}
-
-// Fills the given lists, if any, and brings the rest of the screen up to date.
-void cFEPosRanking::Refresh(int lists) {
-    if (lists != LIST_NONE)
-        ShowLists(lists);
-    ShowHeldPlayers();
-    DisableRankedPlayers();
-    LightActiveList();
 }
 
 // Nothing to do when a choice is turned.
@@ -585,6 +585,11 @@ void cFEPosRanking::LoadRankings() {
     }
 }
 
+// The other one of the two lists.
+int cFEPosRanking::GetOtherList(int list) {
+    return list != 1;
+}
+
 // The player selected in the given list, or nobody.
 cRankedPlayer cFEPosRanking::GetSelected(int list) {
     cRankedPlayer player;
@@ -688,9 +693,4 @@ void cFEPosRanking::ClearInfoBar(int lists) {
         mGrids[LIST_ROSTER]->SetHighlighted(true);
     }
     LightActiveList();
-}
-
-// The other one of the two lists.
-int cFEPosRanking::GetOtherList(int list) {
-    return list != 1;
 }

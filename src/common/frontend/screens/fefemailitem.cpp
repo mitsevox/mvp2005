@@ -114,6 +114,12 @@ void cFEFEmailItem::OnEnter() {
     }
 }
 
+// Stops loading pictures.
+void cFEFEmailItem::OnExit() {
+    cFEMenuScreen::OnExit();
+    cOnDemandManager::Get()->CancelLoads();
+}
+
 // Goes back, opens or closes the bar with the player's details, deletes the message or does what
 // it offers. That is refused, with the reason, when it no longer makes sense. Going back marks the
 // message as read.
@@ -351,6 +357,13 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
     }
 }
 
+// Gives the team that a message stores as a row of the table of teams.
+unsigned int cFEFEmailItem::GetTeamKey(int row) {
+    char name[104];
+    gDatabase->ReadLookupTextByRow(0, row, name);
+    return HashTableKey(name);
+}
+
 // Offers what the message is about on the navigation bar, unless the time for it has passed or it
 // changes a roster while no player can move.
 void cFEFEmailItem::ShowActionButton(const DatabaseCompactRow& email) {
@@ -382,19 +395,6 @@ void cFEFEmailItem::ShowActionButton(const DatabaseCompactRow& email) {
     }
 }
 
-// Stops loading pictures.
-void cFEFEmailItem::OnExit() {
-    cFEMenuScreen::OnExit();
-    cOnDemandManager::Get()->CancelLoads();
-}
-
-// Gives the team that a message stores as a row of the table of teams.
-unsigned int cFEFEmailItem::GetTeamKey(int row) {
-    char name[104];
-    gDatabase->ReadLookupTextByRow(0, row, name);
-    return HashTableKey(name);
-}
-
 // The answer to AskDelete: with yes the list deletes the message once this screen has gone back to
 // it.
 void cFEFEmailItem::OnDeleteAnswer(int choice, cFEMenuScreen* owner) {
@@ -409,13 +409,6 @@ void cFEFEmailItem::OnDeleteAnswer(int choice, cFEMenuScreen* owner) {
     }
 }
 
-// Asks whether to delete the message.
-void cFEFEmailItem::AskDelete() {
-    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Set(this, OnDeleteAnswer, 0, 7486, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
-    popup->Open();
-}
-
 // Tells the user why a player who should be traded for cannot be: the player is already on one of
 // the user's teams.
 void cFEFEmailItem::TellJoinedOrganization(unsigned int player) {
@@ -427,6 +420,13 @@ void cFEFEmailItem::TellJoinedOrganization(unsigned int player) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
     popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0, 0,
                0);
+    popup->Open();
+}
+
+// Asks whether to delete the message.
+void cFEFEmailItem::AskDelete() {
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
+    popup->Set(this, OnDeleteAnswer, 0, 7486, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
     popup->Open();
 }
 

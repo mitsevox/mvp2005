@@ -83,6 +83,13 @@ void cFETradeBlock::OnGridMove(cFEGridGroup* grid) {
     UpdateNavBar();
 }
 
+// A press on one of the lists makes it the one in use.
+bool cFETradeBlock::OnPointer(cFEElement* element, int cell, int row, int column) {
+    if (element == mTeam || element == mBlock)
+        SetActiveGrid((cFEGridGroup*)element);
+    return false;
+}
+
 // Shows the trade block of another team.
 void cFETradeBlock::Unk230(int value, int value2) {
     SetTeam(value2);
@@ -134,13 +141,6 @@ bool cFETradeBlock::OnLeftReleased(int pad) {
 
 // Leaves the button alone.
 bool cFETradeBlock::OnRightReleased(int pad) {
-    return false;
-}
-
-// A press on one of the lists makes it the one in use.
-bool cFETradeBlock::OnPointer(cFEElement* element, int cell, int row, int column) {
-    if (element == mTeam || element == mBlock)
-        SetActiveGrid((cFEGridGroup*)element);
     return false;
 }
 

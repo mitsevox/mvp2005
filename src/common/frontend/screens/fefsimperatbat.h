@@ -188,7 +188,7 @@ private:
     void FreeText();
     int GetSelectedPitcher();
     void Unk80498580();
-    void Unk80498584();
+    void ReadManagerModeOptions();
 
     int mMode;         // 0x134 an eMode
     int mPreviousMode; // 0x138

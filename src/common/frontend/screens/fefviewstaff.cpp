@@ -224,20 +224,6 @@ eStaffPosition cFEFViewStaff::GetSelectedPosition() {
     return STAFF_TRAINER;
 }
 
-// Whether the contract of one of the user's staff is over. An open job does not count.
-bool cFEFViewStaff::HasExpiredContract() {
-    cDatabaseTableManager* tables = gDatabase;
-    unsigned int organization = tables->GetLabelRowWord(0);
-    for (eStaffPosition position = STAFF_MLB_MANAGER; position < STAFF_POSITION_COUNT; ++position) {
-        int field = GetStaffField(position);
-        int kind = GetStaffKind(position);
-        unsigned int staff = tables->ReadPayloadReferenceByKey(field, organization);
-        if (staff && GetStaffContractYears(kind, staff) == 0)
-            return true;
-    }
-    return false;
-}
-
 // Lists the user's staff, one row for each job, with what each earns. A contract that is over is
 // marked, and so is an open job.
 void cFEFViewStaff::UpdateList() {
@@ -282,6 +268,20 @@ void cFEFViewStaff::UpdateList() {
     mCell->SetHighlighted(true);
     mCell->SetEnabled(true);
     mCell->SetVisible(true);
+}
+
+// Whether the contract of one of the user's staff is over. An open job does not count.
+bool cFEFViewStaff::HasExpiredContract() {
+    cDatabaseTableManager* tables = gDatabase;
+    unsigned int organization = tables->GetLabelRowWord(0);
+    for (eStaffPosition position = STAFF_MLB_MANAGER; position < STAFF_POSITION_COUNT; ++position) {
+        int field = GetStaffField(position);
+        int kind = GetStaffKind(position);
+        unsigned int staff = tables->ReadPayloadReferenceByKey(field, organization);
+        if (staff && GetStaffContractYears(kind, staff) == 0)
+            return true;
+    }
+    return false;
 }
 
 // Fills the card with the selected person: the face, the name, the job, the contract and the
