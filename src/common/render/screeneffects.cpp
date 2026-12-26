@@ -46,7 +46,7 @@ void cPresentationTransition::Start(int kind, int length, int replace)
 }
 
 // Ends the transition when its time is up.
-void cPresentationTransition::ClientSlot5()
+void cPresentationTransition::UpdateFrame()
 {
     if (mStartTick + mLength < gFrameCount) {
         mKind = ttNone;
@@ -234,7 +234,7 @@ cPictureCopier* cPictureCopier::Get()
 }
 
 // Nothing to do between pictures.
-void cPictureCopier::ClientSlot5()
+void cPictureCopier::UpdateFrame()
 {
 }
 

@@ -169,7 +169,7 @@ void cFEDifficultyPanel::OnSpin(cFESpinGroup* spin, bool next)
 }
 
 // Nothing here changes with the other parts of the screen.
-void cFEDifficultyPanel::Unk238()
+void cFEDifficultyPanel::OnBeginFrame()
 {
 }
 

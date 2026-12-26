@@ -69,8 +69,8 @@ public:
     // Deletes the one manager.
     static void Destroy();
     virtual ~cOverlayManager();
-    virtual void ClientSlot5();
-    // Does nothing: the work of a frame is in ClientSlot5.
+    virtual void UpdateFrame();
+    // Does nothing: the work of a frame is in UpdateFrame.
     virtual void Update() {}
 
     // Which mode's overlays they are.

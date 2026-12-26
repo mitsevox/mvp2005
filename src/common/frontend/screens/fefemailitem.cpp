@@ -216,11 +216,11 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
     cFEScreenData* data = &cFESettings::Get()->mData;
     switch (reader.mEmail.GetKind()) {
     case kEmailTradeAdvice:
-        data->mUnk070 = reader.GetPlayer();
+        data->mEmailPlayer = reader.GetPlayer();
         data->mUnk60C = reader.GetPlayer();
         break;
     case kEmailTradeBlockNews:
-        data->mUnk070 = reader.GetPlayer();
+        data->mEmailPlayer = reader.GetPlayer();
         break;
     case kEmailLineupAdvice:
     case kEmailMinorsReport: {
@@ -234,14 +234,14 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
             page = 3202;
             break;
         }
-        data->SetUnk074(page);
-        data->mUnk070 = reader.GetPlayer();
+        data->SetPlayerInfoPage(page);
+        data->mEmailPlayer = reader.GetPlayer();
         unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
-        data->SetUnk600(gDatabase->GetTeamLevel(team));
+        data->SetTeamLevel(gDatabase->GetTeamLevel(team));
         break;
     }
     case kEmailRosterAdvice: {
-        data->mUnk070 = reader.GetPlayer();
+        data->mEmailPlayer = reader.GetPlayer();
         int levels = cFEFPromoteDemote::AAA_AND_MAJORS;
         int level = reader.mEmail.GetCodeX();
         int newLevel = reader.mEmail.GetCodeY();
@@ -259,17 +259,17 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
     }
     case kEmailPlayerReport: {
         unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
-        data->SetUnk600(gDatabase->GetTeamLevel(team));
-        data->SetUnk074(9039);
-        data->mUnk070 = reader.GetPlayer();
+        data->SetTeamLevel(gDatabase->GetTeamLevel(team));
+        data->SetPlayerInfoPage(9039);
+        data->mEmailPlayer = reader.GetPlayer();
         break;
     }
     case kEmailMoraleReport:
-        data->SetUnk600(reader.mEmail.GetCodeY());
+        data->SetTeamLevel(reader.mEmail.GetCodeY());
         break;
     case kEmailDisabledListAdvice: {
         unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
-        data->SetUnk600(gDatabase->GetTeamLevel(team));
+        data->SetTeamLevel(gDatabase->GetTeamLevel(team));
         break;
     }
     case kEmailInjuryNews: {
@@ -277,11 +277,11 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         int topic = LEAGUE_NEWS_TEAM_INJURIES;
         if (reader.mEmail.GetInjury() == INJURY_SUSPENDED)
             topic = LEAGUE_NEWS_SUSPENSIONS;
-        data->SetUnk07C(topic, team);
+        data->SetLeagueNews(topic, team);
         break;
     }
     case kEmailTradeNews:
-        data->SetUnk07C(LEAGUE_NEWS_TEAM_TRANSACTIONS, GetTeamKey(reader.mEmail.GetCodeX()));
+        data->SetLeagueNews(LEAGUE_NEWS_TEAM_TRANSACTIONS, GetTeamKey(reader.mEmail.GetCodeX()));
         break;
     case kEmailLeaderNews: {
         int column = LEADERS_HOME_RUNS;
@@ -317,7 +317,7 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
             column = LEADERS_SAVES;
             break;
         }
-        data->SetUnk084(isBatting, column);
+        data->SetLeagueLeaders(isBatting, column);
         break;
     }
     case kEmailPlayerAwards: {
@@ -327,9 +327,9 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         int award = awards->GetCode(email);
         unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
         if (award == 1)
-            data->SetUnk07C(LEAGUE_NEWS_CY_YOUNG, team);
+            data->SetLeagueNews(LEAGUE_NEWS_CY_YOUNG, team);
         else
-            data->SetUnk07C(LEAGUE_NEWS_MVP, team);
+            data->SetLeagueNews(LEAGUE_NEWS_MVP, team);
         break;
     }
     case kEmailScoutingReport: {
@@ -342,13 +342,13 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         case 5:
         case 6:
         case 7:
-            data->SetUnk600(gDatabase->GetTeamLevel(reader.mEmail.GetFirstWord()));
+            data->SetTeamLevel(gDatabase->GetTeamLevel(reader.mEmail.GetFirstWord()));
             break;
         case 3:
         case 4: {
             unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
             if (team)
-                data->SetUnk600(gDatabase->GetTeamLevel(team));
+                data->SetTeamLevel(gDatabase->GetTeamLevel(team));
             break;
         }
         }
@@ -403,7 +403,7 @@ void cFEFEmailItem::OnDeleteAnswer(int choice, cFEMenuScreen* owner) {
         break;
     case 1:
         cFESettings::Get()->mData.SetDeletesEmail(true);
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         owner->OnNavBar(0, 0);
         break;
     }

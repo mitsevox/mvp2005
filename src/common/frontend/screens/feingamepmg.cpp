@@ -244,14 +244,14 @@ void cFEIngamePMG::SetPitcherMeterShown(cTPScene* scene, int shown) {
     } else {
         COORD2 position = MakeCoords(gPitcherMeterX, gPitcherMeterY);
         bool leftHanded = false;
-        if (scene->GetCurrentBatter()->Unk80256AF8())
+        if (scene->GetCurrentBatter()->IsLeftHandedBatter())
             leftHanded = true;
         if (scene->GetLayerCamera(cSceneBase::kMainLayer)->IsPitcherView()) {
-            leftHanded = scene->mPlayers[kSlotBatter]->Unk80256AF8();
+            leftHanded = scene->mPlayers[kSlotBatter]->IsLeftHandedBatter();
             mMeterLeft->SetVisible(!leftHanded);
             mMeterRight->SetVisible(leftHanded);
         } else {
-            leftHanded = scene->mPlayers[kSlotPitcher]->Unk80256A90();
+            leftHanded = scene->mPlayers[kSlotPitcher]->IsLeftHandedPitcher();
             mMeterLeft->SetVisible(leftHanded);
             mMeterRight->SetVisible(!leftHanded);
         }

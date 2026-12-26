@@ -35,7 +35,7 @@ public:
     void ClearLog();
     void SetStadium(int stadium);
     void Unk8006F918(int roll);
-    int* GetUnk44(int* count);
+    int* GetParkItems(int* count);
     void SetAttendance(float attendance) { mAttendance = attendance; }
     void SetVisitorStrength(float strength) { mVisitorStrength = strength; }
     void SetHomeRunFactor(float value) { mHomeRunFactor = value; }

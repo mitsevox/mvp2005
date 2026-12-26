@@ -209,7 +209,7 @@ bool cOffSubstitutionMgr::ShouldPinchHitForPitcher(cPlayer* pitcher) {
         bool isClosing = false;
         int lead = GetLead(pitcher->mInt708);
         if (IsCloser(pitcher) == 1 && IsPositive(lead))
-            isClosing = pitcher->Unk80253DF4(PITCHING_INNINGS, STATS_THIS_GAME) <= 1;
+            isClosing = pitcher->GetPitchingStat(PITCHING_INNINGS, STATS_THIS_GAME) <= 1;
         if (!isClosing) {
             bool isLate = false;
             if (IsBelowLimit(GetAdjustedInningsRemaining(pitcher->mInt708, 0), 3) &&

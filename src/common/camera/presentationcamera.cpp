@@ -428,7 +428,7 @@ const char* cPresentationCamera::GetBaseballCameraName(int state) {
         if (!mPreviewing)
             SetBattingView(view, 0);
         if (ball->mAction != BALL_HIT || !ball->IsPlayable()) {
-            if (batter && batter->SceneSlot5(1) == 1)
+            if (batter && batter->IsTrackLeftHanded(1) == 1)
                 return mLeftBattingCamera;
             return mRightBattingCamera;
         }
@@ -450,14 +450,14 @@ const char* cPresentationCamera::GetHomeRunDerbyCameraName(int state) {
     case kCameraFielding:
     case kCameraLooseBall: {
         cPlayer* batter = mScene->GetCurrentBatter();
-        if (batter && batter->SceneSlot5(1) == 1)
+        if (batter && batter->IsTrackLeftHanded(1) == 1)
             return "HRDlowhitleft";
         return "HRDlowhitright";
     }
     case kCameraBatting:
     case kCameraPlayStarting: {
         cPlayer* batter = mScene->GetCurrentBatter();
-        if (batter && batter->SceneSlot5(1) == 1)
+        if (batter && batter->IsTrackLeftHanded(1) == 1)
             return "HRDlowbattingleft";
         return "HRDlowbattingright";
     }
@@ -486,7 +486,7 @@ const char* cPresentationCamera::GetDuelCameraName(int state) {
         int view = mScene->mBackend->mSettings->mUnk124;
         if (!mPreviewing)
             SetBattingView(view, 0);
-        if (batter && batter->SceneSlot5(1) == 1)
+        if (batter && batter->IsTrackLeftHanded(1) == 1)
             return mLeftBattingCamera;
         return mRightBattingCamera;
     }
@@ -502,7 +502,7 @@ const char* cPresentationCamera::GetPitcherShowdownCameraName(int state) {
     case kCameraFielding:
     case kCameraLooseBall: {
         cPlayer* batter = mScene->GetCurrentBatter();
-        if (batter && batter->SceneSlot5(1) == 1)
+        if (batter && batter->IsTrackLeftHanded(1) == 1)
             return "PRSlowhitleft";
         return "PRSlowhitright";
     }
@@ -510,12 +510,12 @@ const char* cPresentationCamera::GetPitcherShowdownCameraName(int state) {
     case kCameraPlayStarting: {
         cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
         cPlayer* batter = mScene->GetCurrentBatter();
-        if (pitcher && pitcher->SceneSlot5(1) == 1) {
-            if (batter && batter->SceneSlot5(1) == 1)
+        if (pitcher && pitcher->IsTrackLeftHanded(1) == 1) {
+            if (batter && batter->IsTrackLeftHanded(1) == 1)
                 return "PRSCamPitLBatL";
             return "PRSCamPitLBatR";
         }
-        if (batter && batter->SceneSlot5(1) == 1)
+        if (batter && batter->IsTrackLeftHanded(1) == 1)
             return "PRSCamPitRBatL";
         return "PRSCamPitRBatR";
     }
@@ -602,7 +602,7 @@ int cPresentationCamera::UpdateReplayCamera() {
         bool left = false;
         int height = 60;
         if (batter) {
-            if (batter->SceneSlot5(1))
+            if (batter->IsTrackLeftHanded(1))
                 left = true;
             height = batter->mAppearance.mHeight;
         }
@@ -876,7 +876,7 @@ COORD3 cPresentationCamera::GetPitcherMeterPoint() {
             leftUp = 74.0f;
             leftAside = 1.5f;
         }
-        if (mScene->GetCurrentBatter()->Unk80256AF8()) {
+        if (mScene->GetCurrentBatter()->IsLeftHandedBatter()) {
             point.x -= leftAside;
             point.y += leftUp;
             point.z += leftAside;
@@ -919,9 +919,9 @@ void cPresentationCamera::SetBattingView(int view, int height, int preview) {
         int batsLeft = 0;
         int throwsLeft = 0;
         if (batter)
-            batsLeft = batter->SceneSlot4();
+            batsLeft = batter->IsLeftHanded();
         if (pitcher)
-            throwsLeft = pitcher->SceneSlot4();
+            throwsLeft = pitcher->IsLeftHanded();
         if ((batsLeft && throwsLeft) || (!batsLeft && !throwsLeft)) {
             strcat(mLeftBattingCamera, "Offset");
             strcat(mRightBattingCamera, "Offset");

@@ -66,7 +66,7 @@ bool cFEIGMiniSettings::OnBack(int pad) {
         if (!mIsChanged) {
             cFEScreenName name;
             name = "BACK";
-            SetUnk130(0);
+            SetQuiet(0);
             cFEManager::Get()->GoToScreen(name.mText, this);
         } else {
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
@@ -84,7 +84,7 @@ void cFEIGMiniSettings::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
         ((cFEIGMiniSettings*)owner)->Restore();
         cFEScreenName name;
         name = "BACK";
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, owner);
     }
 }
@@ -565,7 +565,7 @@ void cFEIGMiniSettings::SetEnabled(bool enabled) {
 }
 
 // The pointer does nothing here.
-bool cFEIGMiniSettings::Unk248(cFEElement* element) {
+bool cFEIGMiniSettings::OnClick(cFEElement* element) {
     return false;
 }
 

@@ -102,7 +102,7 @@ void DrawDebugText(float x, float y, const char* format, ...)
 
 // Removes the lines whose time is up and counts the others down. The last line takes the place of
 // the one removed: each later line is copied there in turn.
-void cDebugText::ClientSlot5()
+void cDebugText::UpdateFrame()
 {
     if (!gDrawDebugText) {
         Clear();

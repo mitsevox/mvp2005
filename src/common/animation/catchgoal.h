@@ -98,7 +98,7 @@ public:
     cCatchGoal* SetWall(const COORD3& normal, const COORD3& point);
     cCatchGoal* SelectAnimation8();
     cCatchGoal* EnableFlag18();
-    cCatchGoal* Unk8027DF1C(int mode);
+    cCatchGoal* SelectCatch26(int mode);
     void SetStanding();
     cCatchGoal* Unk8027DF88(int index);
     cCatchGoal* Unk8027DFA8(int index);

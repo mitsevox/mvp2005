@@ -35,10 +35,10 @@ public:
     virtual bool OnPreviousReleased(int pad);
     virtual bool OnNext(int pad);
     virtual bool OnNextReleased(int pad);
-    virtual void Unk238();
-    virtual void Unk240();
-    virtual bool Unk248(cFEElement* element);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual void OnBeginFrame();
+    virtual void OnEndFrame();
+    virtual bool OnClick(cFEElement* element);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
 
     // Selects a side: 0 left, 1 right, 2 none.
     virtual void SelectSide(int side);

@@ -372,9 +372,9 @@ bool cStadium::ReadMarkerLocation(unsigned int nameHash, cStadiumLocation& locat
 }
 
 // Advances the wind after the normal actor callback.
-void cStadium::ClientSlot5()
+void cStadium::UpdateFrame()
 {
-    cAnimActor::ClientSlot5();
+    cAnimActor::UpdateFrame();
     UpdateWind();
 }
 
@@ -1439,7 +1439,7 @@ void cStadiumScoreboard::RefreshInningDisplay()
 // Runs the lights of the ballparks that celebrate a home run, and puts them out when it is over.
 // Each ballpark has its own: four lights that take turns, one that blinks, or a row of 4 or 20
 // along which three neighbours at a time are lit.
-void cStadiumScoreboard::ClientSlot5()
+void cStadiumScoreboard::UpdateFrame()
 {
     ResourceTagStore* store = gResourceTags;
     int stadium = GetScene()->mBackend->mConditions->mStadium;

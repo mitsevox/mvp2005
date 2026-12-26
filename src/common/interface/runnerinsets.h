@@ -35,7 +35,7 @@ public:
 
     cRunnerInsets(cTPScene* scene);
     virtual ~cRunnerInsets();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 
     // Whether the pictures are on the left of the screen, away from the ball and from the batter.

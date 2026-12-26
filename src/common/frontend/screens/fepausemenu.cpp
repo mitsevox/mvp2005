@@ -45,7 +45,7 @@ void cFEPauseMenu::OnEnter() {
     bool canReplay = scene->GetLayer(1)->mReplay == 0;
     if (!scene->mSamples.HasReplay())
         canReplay = false;
-    if (!scene->GetLayerPlayback(1)->Unk8016AEEC())
+    if (!scene->GetLayerPlayback(1)->AllowsReplay())
         canReplay = false;
     mMenu->SetCellEnabled(CHOICE_REPLAY, 0, canReplay);
     bool canQuickReplay = canReplay && scene->mReplay->CanReplay();
@@ -186,7 +186,7 @@ bool cFEPauseMenu::Leave() {
     switch (mMenu->GetRow()) {
     case CHOICE_RESTART:
         if (mCanRestart) {
-            SetUnk130(true);
+            SetQuiet(true);
             gFirstGameLoop->mExitCode = 2;
             cFEScreenName name;
             name = GetRowName();
@@ -212,7 +212,7 @@ bool cFEPauseMenu::Leave() {
         GetSceneAt(0)->mReplay->StartQuickReplay(cFESettings::Get()->mData.mController);
         return true;
     case CHOICE_QUIT: {
-        SetUnk130(true);
+        SetQuiet(true);
         gGameStore->mGames[0]->ClearGameOver();
         cFEScreenName name;
         name = GetRowName();

@@ -23,8 +23,8 @@ public:
     virtual bool OnNext(int pad);
     virtual bool OnNextReleased(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk230(int value, int value2);
-    virtual void Unk238();
+    virtual void OnTopBarChange(int value, int value2);
+    virtual void OnBeginFrame();
 
     void SetUnk144(int value) { mUnk144 = value; }
     bool IsRegularSeason();

@@ -71,11 +71,11 @@ void cFEFTodaysGame::OnEnter() {
     navBar->Attach(this);
     navBar->AddBack();
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, Unk804A7284, 0, false, true, true,
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, OnInfoBarClosed, 0, false, true, true,
                                 false);
     mGameImpact = GetPath("ANIMFROMRIGHT1/MAIN/TEAMMATCHUP/GAMEIMPACT")->AsGroup();
     mGameImpact->SetVisible(false);
-    FindGame(cFESettings::Get()->mData.GetUnk600Payload());
+    FindGame(cFESettings::Get()->mData.GetLevelTeam());
     cFEGroup* pitchTypes = Get("MAIN", true)
                                ->AsGroup()
                                ->Get("STARTER", true)
@@ -153,7 +153,7 @@ void cFEFTodaysGame::FindGame(int team) {
 }
 
 // Another team was chosen: shows its game.
-void cFEFTodaysGame::Unk230(int value, int team) {
+void cFEFTodaysGame::OnTopBarChange(int value, int team) {
     FindGame(team);
     ShowOpponent();
     ShowPage(mPage);
@@ -671,4 +671,4 @@ void cFEFTodaysGame::GetNextScreen(char* name) {
 }
 
 // Does nothing. The player information bar gets it to call.
-void cFEFTodaysGame::Unk804A7284() {}
+void cFEFTodaysGame::OnInfoBarClosed() {}

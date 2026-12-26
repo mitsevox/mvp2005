@@ -33,7 +33,7 @@ void cFEFOffSeasonMenu::OnEnter() {
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddAccept();
-    cFESettings::Get()->mData.SetUnk600(0);
+    cFESettings::Get()->mData.SetTeamLevel(0);
     if (cFESettings::Get()->IsOwner()) {
         mCell = Get("OWNER", true)->AsGridGroup();
         Get("DYNASTY", true)->SetVisible(false);
@@ -97,7 +97,7 @@ bool cFEFOffSeasonMenu::OnDownReleased(int pad) {
 // Runs the command of the selected row.
 bool cFEFOffSeasonMenu::OnAccept(int pad) {
     cFESettings::Get()->mData.mIsRetirement = 0;
-    SetUnk130(0);
+    SetQuiet(0);
     OnNavBar(mCell->GetRow(), 0);
     return true;
 }
@@ -210,7 +210,7 @@ void cFEFOffSeasonMenu::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
         break;
     case 1:
         cSeason::Get()->End(1);
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(owner);
         break;
     }

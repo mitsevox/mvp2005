@@ -38,7 +38,7 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
 
     // Which players the screen lists.
     enum LIST {

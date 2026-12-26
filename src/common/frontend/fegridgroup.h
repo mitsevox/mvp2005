@@ -136,7 +136,7 @@ public:
     // Whether the selection passes over cells that are not enabled.
     virtual void SetSkipsDisabled(bool skips) { mSkipsDisabled = skips; }
     virtual bool SkipsDisabled() { return mSkipsDisabled; }
-    virtual int Unk030()
+    virtual int GetMemorySize()
     {
         return (mOffsetsX ? MEM_size(mOffsetsX) : 0) +
                (mOffsetsY ? MEM_size(mOffsetsY) : 0) +
@@ -191,7 +191,7 @@ protected:
     // Move the selection to the next cell that can be selected.
     virtual void MoveRow(bool up);
     virtual void MoveColumn(bool left);
-    virtual void Unk3C0();
+    virtual void OnSelectionMoved();
     virtual int GetSortKind(int column);
     virtual void MeasureMeter();
     virtual bool CanSelect(int row, int column)

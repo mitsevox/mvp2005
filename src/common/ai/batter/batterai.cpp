@@ -367,7 +367,7 @@ void cBatterAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason) {
     }
     cPlayer* batterRunner = mScene->mPlayers[kSlotBatter];
     if (runner != mScene->GetCurrentBatter()) {
-        cPlayerPart58C& movement = *runner;
+        cPlayerRunner& movement = *runner;
         int target = movement.mTargetBase;
         if (target <= movement.Unk8035E318()) {
             bool atPlate = batterRunner && batterRunner->mTargetBase < 0 && reason == 1;
@@ -425,7 +425,7 @@ void cBatterAI::GetBoxPlaceAndFacing(COORD3* place, COORD3* facing) {
 // The way the batter stands facing the plate: a left-handed one looks along the line from first
 // base to third, a right-handed one the other way.
 COORD3 cBatterAI::GetBatterFacing() {
-    return mScene->GetCurrentBatter()->Unk80256AF8() == 1 ? kFirstToThird : kThirdToFirst;
+    return mScene->GetCurrentBatter()->IsLeftHandedBatter() == 1 ? kFirstToThird : kThirdToFirst;
 }
 
 // Moves the batter AI to state; in a scene of kind 2, state 9 becomes 0.
@@ -484,7 +484,7 @@ COORD3 cBatterAI::GetBoxPosition() {
     position = kBasePositions[3];
     AddTo(position, Scale(gUnitX, feet * 12.0f));
     SubtractFrom(position, Scale(gUnitZ, feet * 12.0f));
-    if (batter->Unk80256AF8() == 1 && position.x > 0.0f) {
+    if (batter->IsLeftHandedBatter() == 1 && position.x > 0.0f) {
         float x = position.x;
         position.x = position.z;
         position.z = x;
@@ -496,7 +496,7 @@ COORD3 cBatterAI::GetBoxPosition() {
 // batter is not running. Returns whether it did.
 bool cBatterAI::StartWait(float seconds) {
     if (mScene->GetRules()->mUnk4) {
-        cPlayerPart58C& movement = *mScene->GetCurrentBatter();
+        cPlayerRunner& movement = *mScene->GetCurrentBatter();
         if (movement.mInt40 && mScene->mUnk700->GetBatterRunning() != 1) {
             mWaitUntil = seconds > 0.0f ? mScene->GetFrameTime() + seconds : 0.0f;
             if (IsBatterKind())
@@ -538,7 +538,7 @@ void cBatterAI::SetUpBatter(cPlayer* batter) {
         return;
     }
 
-    cPlayerPart58C& movement = *batter;
+    cPlayerRunner& movement = *batter;
     SetUpBoxPoints();
     batter->SetModelNoPose(0);
     movement.SaveCurrentBase(0);
@@ -557,7 +557,7 @@ void cBatterAI::SetUpBatter(cPlayer* batter) {
     float heading = GetHeading(facing);
     PlacePlayer(batter, GetUsualBoxPlace(), &heading);
     action = batter->TakePooledActions(1);
-    cActionGoalUnk2* stand = action->StartStand();
+    cStandGoal* stand = action->StartStand();
     stand->SetDirection(facing);
     stand->SetPose(kPoseBat);
     InstallOwnedAction(action);
@@ -573,7 +573,7 @@ void cBatterAI::GetSwingChooserCoordinates(float* x, float* y) {
     COORD2 point = mSwing.mSwingTarget;
     float adjustment = GetStanceOffset();
     cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter && batter->SceneSlot4())
+    if (batter && batter->IsLeftHanded())
         adjustment = -adjustment;
     adjustment /= mScene->mBall->mZoneHalfWidth;
     *x = (point.x + adjustment) * 0.3f + 0.5f;
@@ -767,7 +767,7 @@ void cBatterAI::UpdateState() {
             break;
         case 3:
             if (batter->Get(33) != 14 && mSwing.mSwingClass == 0 &&
-                mAIManager->mPitcherAI->GetUnk8() == 3 && !ball->IsPlayable()) {
+                mAIManager->mPitcherAI->GetPhase() == 3 && !ball->IsPlayable()) {
                 mScene->GetCurrentBatter()->mHitBodyPart = BODYPART_NONE;
                 mScene->mUnk700->mUnk3A4->mFinishReason = 5;
                 SetState(4);
@@ -848,7 +848,7 @@ void cBatterAI::ReadSwingDirection(float* x, float* y) {
             *x *= -1.0f;
         *x = CLAMP(*x, -1.0f, 1.0f);
         *y = CLAMP(*y, -1.0f, 1.0f);
-        if (!mScene->GetCurrentBatter()->Unk80256AF8())
+        if (!mScene->GetCurrentBatter()->IsLeftHandedBatter())
             *x *= -1.0f;
     }
 }
@@ -896,14 +896,14 @@ void cBatterAI::FinishSwing(int reason) {
     if (run) {
         if (mScene->mMode == 3) {
             first = batter->TakePooledActions(4);
-            first->StartGoal16()->SetUnk48(reason);
+            first->StartGesture()->SetUnk48(reason);
             action = first->mNext;
             batter->SetRunSpeed(59.05512f);
-            action->StartGoal11()->SetActionKey(0x2D9F492A);
+            action->StartAnimationGoal()->SetActionKey(0x2D9F492A);
             action = action->mNext;
-            action->StartGoal9()->SetLength(1.0f);
+            action->StartWait()->SetLength(1.0f);
             action = action->mNext;
-            action->StartGoal3()->SetUnk48(1);
+            action->StartHide()->SetUnk48(1);
             InstallOwnedAction(first);
             return;
         }
@@ -911,17 +911,17 @@ void cBatterAI::FinishSwing(int reason) {
             run = false;
         if (run) {
             first = batter->TakePooledActions(2);
-            first->StartGoal16()->SetUnk48(reason);
+            first->StartGesture()->SetUnk48(reason);
             action = first->mNext;
-            action->StartGoal3()->SetUnk48(1);
+            action->StartHide()->SetUnk48(1);
             InstallOwnedAction(first);
             return;
         }
     }
     first = batter->TakePooledActions(2);
-    first->StartGoal16()->SetUnk48(reason);
+    first->StartGesture()->SetUnk48(reason);
     action = first->mNext;
-    cActionGoalUnk2* stand = action->StartStand();
+    cStandGoal* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
     stand->SetPose(kPoseBat);
     InstallOwnedAction(first);
@@ -1002,7 +1002,7 @@ void cBatterAI::PlaceBat(cPlayer* batter, const COORD3& position, const MATRIX3&
     COORD3 across;
     COORD3 above;
     direction = Normalize(*tip);
-    GetBatAxes(batter->Unk80256AF8(), direction, &across, &above);
+    GetBatAxes(batter->IsLeftHandedBatter(), direction, &across, &above);
     handle->x += position.x;
     handle->y += position.y;
     handle->z += position.z;
@@ -1151,7 +1151,7 @@ float cBatterAI::DrawHitDirection() {
                 direction = Interpolate(2.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 20.0f);
         }
     }
-    if (mScene->GetCurrentBatter()->SceneSlot4())
+    if (mScene->GetCurrentBatter()->IsLeftHanded())
         direction = 45.0f - (direction - 45.0f);
     return direction;
 }
@@ -1340,7 +1340,7 @@ float cBatterAI::DrawHitSpeed(float quality, float elevation, float direction) {
     const float low = 0.0f;
     const float high = 90.0f;
     float pull = CLAMP(direction, low, high) / high;
-    if (batter->SceneSlot4())
+    if (batter->IsLeftHanded())
         pull = 1.0f - pull;
     if (pull < 0.25f)
         pull = 0.25f;
@@ -1420,7 +1420,7 @@ float cBatterAI::DrawBuntDirection() {
 #line 3615
     angle += Interpolate(-6.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 6.0f);
     angle = CLAMP(angle, low, high);
-    if (mScene->GetCurrentBatter()->SceneSlot4()) {
+    if (mScene->GetCurrentBatter()->IsLeftHanded()) {
         angle = 45.0f - (angle - 45.0f);
     }
     return angle;
@@ -1573,7 +1573,7 @@ void cBatterAI::CheckSwingChoice() {
         bool pull = false;
         bool push = false;
         bool wrong = false;
-        int leftHanded = batter->SceneSlot4();
+        int leftHanded = batter->IsLeftHanded();
         COORD2 target = GetAdjustedPitchTarget();
         if (mSwing.mLeftRight < -0.8f)
             push = true;
@@ -1818,9 +1818,9 @@ void cBatterAI::SetSwingLaunchVelocity(float angle, float variation, float start
     COORD3 axis = Normalize(Subtract(mSwing.mTip, mSwing.mHandle));
     COORD3 normal = mSwing.mPlane.mNormal;
     cPlayer* batter = mScene->GetCurrentBatter();
-    if (!batter->SceneSlot4())
+    if (!batter->IsLeftHanded())
         ScaleBy(normal, -1.0f);
-    if (batter->SceneSlot4())
+    if (batter->IsLeftHanded())
         angle = -angle;
     RotatePoint(normal, axis, angle);
     gSwingRecord.mContactNormal = normal;
@@ -2007,7 +2007,7 @@ void cBatterAI::DrawLaunchSpin() {
     direction *= 57.295773f;
     float power = CLAMP(Length(mSwing.mLaunchVelocity) * 0.05681818f, 0.0f, 130.0f) / 130.0f;
     float side = CLAMP(direction, 0.0f, 90.0f) / 90.0f;
-    if (!mScene->GetCurrentBatter()->SceneSlot4()) {
+    if (!mScene->GetCurrentBatter()->IsLeftHanded()) {
         ScaleBy(sideAxis, -1.0f);
         side = 1.0f - side;
     } else {
@@ -2050,7 +2050,7 @@ void cBatterAI::DrawLaunchSpin() {
 float cBatterAI::DrawBatShare(float quality) {
     quality = CLAMP(quality, 0.0f, 1.0f);
     COORD2 target = GetAdjustedPitchTarget();
-    int leftHanded = mScene->GetCurrentBatter()->SceneSlot4();
+    int leftHanded = mScene->GetCurrentBatter()->IsLeftHanded();
     float error = 1.0f - quality;
     bool inside = true;
     if (abs(mSwing.mTimingShare) > 0.65f && abs(target.x) < 0.4f)
@@ -2210,7 +2210,7 @@ void cBatterAI::PlaceContact(float quality) {
 // Puts the bat where the batter aims. Left and right are swapped for one side of the plate.
 void cBatterAI::SetSwingTargetFromAim() {
     mSwing.mSwingTarget.x = mSwing.mLeftRight;
-    if (!mScene->GetCurrentBatter()->SceneSlot4())
+    if (!mScene->GetCurrentBatter()->IsLeftHanded())
         mSwing.mSwingTarget.x = -mSwing.mSwingTarget.x;
     mSwing.mSwingTarget.y = mSwing.mUpDown;
 }
@@ -2247,7 +2247,7 @@ float cBatterAI::GetClampedPitchEffectiveness() {
 
 // How well the pitcher throws this kind of pitch, held to 0 to 1; 0 without a pitcher.
 float cBatterAI::GetClampedPitchScore() {
-    int pitch = mAIManager->mPitcherAI->GetUnkC();
+    int pitch = mAIManager->mPitcherAI->GetPitch();
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
     if (!pitcher)
         return 0.0f;
@@ -2312,7 +2312,7 @@ float cBatterAI::GetLeftRightIntentScore() {
         return 0.85f;
     COORD2 target = GetAdjustedPitchTarget();
     float input = mSwing.mLeftRight;
-    if (!mScene->GetCurrentBatter()->SceneSlot4())
+    if (!mScene->GetCurrentBatter()->IsLeftHanded())
         input = -input;
     float least = CLAMP(abs(target.x), 0.0f, 0.5f);
     least = (0.5f - least) * 2.0f;
@@ -2410,7 +2410,7 @@ void cBatterAI::UpdateDesiredUpDown() {
     gSwingRecord.mPitchTypeUpDown = mSwing.mPitchTypeUpDown;
     gSwingRecord.mPitchLocationUpDown = mSwing.mPitchLocationUpDown;
     gSwingRecord.mDesiredUpDown = mSwing.mDesiredUpDown;
-    gSwingRecord.mPitchType = mAIManager->mPitcherAI->GetUnkC();
+    gSwingRecord.mPitchType = mAIManager->mPitcherAI->GetPitch();
     gSwingRecord.mPitchTarget = mAIManager->mPitcherAI->GetTarget();
 }
 
@@ -2451,7 +2451,7 @@ float cBatterAI::GetPitchTypeUpDown() {
         {-10.0f, -3.0f}, {-18.0f, -8.0f}, {8.0f, 2.0f}, {2.0f, -2.0f}, {3.0f, 3.0f},
         {-18.0f, -8.0f}, {-10.0f, -3.0f}, {3.0f, 3.0f}, {-10.0f, -3.0f}, {10.0f, 2.0f},
     };
-    int pitch = mAIManager->mPitcherAI->GetUnkC();
+    int pitch = mAIManager->mPitcherAI->GetPitch();
     float effective = angles[pitch][0];
     float ineffective = angles[pitch][1];
     float share = effectiveness;
@@ -2633,7 +2633,7 @@ float cBatterAI::GetOrientedSwingTilt() {
     const float high = 84.0f;
     float value = mSwing.mLeftRight;
     cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter && batter->SceneSlot4())
+    if (batter && batter->IsLeftHanded())
         value = -value;
     value = (value + 1.0f) * 0.5f;
     value = CLAMP(value, 0.0f, 1.0f);
@@ -2644,7 +2644,7 @@ float cBatterAI::GetOrientedSwingTilt() {
 float cBatterAI::GetHorizontalPitchTargetAdjustment() {
     cBallActor* ball = mScene->mBall;
     float adjustment = GetBoxPlaceOffset();
-    if (mScene->GetCurrentBatter()->SceneSlot4())
+    if (mScene->GetCurrentBatter()->IsLeftHanded())
         adjustment = -adjustment;
     return adjustment / ball->mZoneHalfWidth;
 }
@@ -2659,14 +2659,14 @@ COORD2 cBatterAI::GetAdjustedPitchTarget() {
 
 // The lower horizontal limit for the current batter's orientation.
 float cBatterAI::GetBatterMinX() {
-    if (mScene->GetCurrentBatter()->SceneSlot4())
+    if (mScene->GetCurrentBatter()->IsLeftHanded())
         return -1.5f;
     return -1.25f;
 }
 
 // The upper horizontal limit for the current batter's orientation.
 float cBatterAI::GetBatterMaxX() {
-    if (mScene->GetCurrentBatter()->SceneSlot4())
+    if (mScene->GetCurrentBatter()->IsLeftHanded())
         return 1.25f;
     return 1.5f;
 }
@@ -2790,7 +2790,7 @@ void cBatterAI::MaybeBreakBat(const COORD3& velocity) {
     if (allowed) {
         const float usual = 0.04f;
         float chance = usual;
-        if (mAIManager->mPitcherAI->GetUnkC() == 9)
+        if (mAIManager->mPitcherAI->GetPitch() == 9)
             chance *= 2.0f;
         if (mSwing.mBatShare < 0.55f) {
 #line 6468
@@ -2808,7 +2808,7 @@ void cBatterAI::MaybeBreakBat(const COORD3& velocity) {
     if (gBatAlwaysBreaks)
         broken = 1;
     if (allowed && broken) {
-        mScene->BreakBat(mSwing.mHandle, Subtract(mSwing.mTip, mSwing.mHandle), batter->SceneSlot4());
+        mScene->BreakBat(mSwing.mHandle, Subtract(mSwing.mTip, mSwing.mHandle), batter->IsLeftHanded());
     }
 }
 
@@ -2966,10 +2966,10 @@ int cBatterAI::CheckForStep() {
         if (canMove) {
             if (IsControllerControlActive(pad, 0xB5)) {
                 step = 1;
-                closer = batter->SceneSlot4();
+                closer = batter->IsLeftHanded();
             } else if (IsControllerControlActive(pad, 0xB6)) {
                 step = 1;
-                closer = !batter->SceneSlot4();
+                closer = !batter->IsLeftHanded();
             }
         }
     } else {
@@ -2997,13 +2997,13 @@ int cBatterAI::CheckForStep() {
             cPlayerAction* first;
             cPlayerAction* action;
             first = action = batter->TakePooledActions(2);
-            cActionGoal17* move = action->StartStep();
+            cBatterStepGoal* move = action->StartStep();
             if (closer)
                 move->SetUnk48(1);
             else
                 move->SetUnk48(2);
             action = action->mNext;
-            cActionGoalUnk2* stand = action->StartStand();
+            cStandGoal* stand = action->StartStand();
             stand->SetDirection(GetBatterFacing());
             stand->SetPose(kPoseBat);
             InstallOwnedAction(first);
@@ -3108,7 +3108,7 @@ void cBatterAI::AbortBunt() {
         }
     }
     cPlayerAction* action = batter->TakePooledActions(1);
-    cActionGoalUnk2* stand = action->StartStand();
+    cStandGoal* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
     stand->SetPose(kPoseBat);
     InstallOwnedAction(action);
@@ -3128,7 +3128,7 @@ void cBatterAI::CheckSwing() {
         mOffer.ChangeKind(OFFER_CHECKED_TOO_LATE);
     cPlayerAction* first = batter->TakePooledActions(2);
     first->StartSwing()->SetUnk48(2);
-    cActionGoalUnk2* stand = first->mNext->StartStand();
+    cStandGoal* stand = first->mNext->StartStand();
     stand->SetDirection(GetBatterFacing());
     stand->SetPose(kPoseBat);
     InstallOwnedAction(first);
@@ -3156,7 +3156,7 @@ void cBatterAI::StartSwing() {
     }
     cPlayerAction* swing = action;
     action = action->mNext;
-    cActionGoalUnk2* stand = action->StartStand();
+    cStandGoal* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
     stand->SetPose(kPoseBat);
     float time = 0.0f;
@@ -3314,7 +3314,7 @@ void cBatterAI::JudgeTiming() {
         float fourth = earlyMisses[mSwing.mSwingClass];
         float fifth = lateMisses[mSwing.mSwingClass];
         if (mSwing.mSwingClass == 5) {
-            if (batter->SceneSlot4()) {
+            if (batter->IsLeftHanded()) {
                 first = 0.2f;
                 second = 0.23333333f;
                 third = 0.26666668f;

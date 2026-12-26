@@ -26,8 +26,8 @@ public:
     void InitScreens() { CallAll(&cFEScreen::Init); }
     void Draw() { CallAll(&cFEScreen::Draw); }
     // Before and after a frame's work.
-    void BeginFrame() { CallAll(&cFEScreen::Unk238); }
-    void EndFrame() { CallAll(&cFEScreen::Unk240); }
+    void BeginFrame() { CallAll(&cFEScreen::OnBeginFrame); }
+    void EndFrame() { CallAll(&cFEScreen::OnEndFrame); }
 
     // The buttons. pad is the controller that pressed or let go of one.
     void OnAccept(int pad) { CallUntilUsed(pad, &cFEScreen::OnAccept); }
@@ -55,7 +55,7 @@ public:
     void Unk1F8(int pad) { CallUntilUsed(pad, &cFEScreen::Unk1F8); }
     void Unk200(int pad) { CallUntilUsed(pad, &cFEScreen::Unk200); }
     void Unk208(int pad) { CallUntilUsed(pad, &cFEScreen::Unk208); }
-    void Unk210(int pad) { CallUntilUsed(pad, &cFEScreen::Unk210); }
+    void OnAutoAdvance(int pad) { CallUntilUsed(pad, &cFEScreen::OnAutoAdvance); }
 
     // The screen with this name; 0 when the layout has none.
     cFEScreen* FindScreen(const char* name);

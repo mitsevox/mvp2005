@@ -1592,7 +1592,7 @@ int cFEPlayerInfoBar::IsPitcherOn(int side) {
 }
 
 // Before the buttons: remembers the page of the selected side, and whether a pitcher is on it.
-void cFEPlayerInfoBar::Unk238() {
+void cFEPlayerInfoBar::OnBeginFrame() {
     cFEGroup* group = GetSelectedGroup();
     if (group) {
         cFETextList* batters = group->GetPath("HSPIN/SG1/BATTERS")->AsTextList();
@@ -1610,7 +1610,7 @@ void cFEPlayerInfoBar::Unk238() {
 // to the page that shows the same about him.
 // EA's mistake: the tables count every page, but the lists leave out those that do not show. In a
 // game, where the careers are left out, a pitcher after a batter on "BATTING" gets "BATTERRATINGS".
-void cFEPlayerInfoBar::Unk240() {
+void cFEPlayerInfoBar::OnEndFrame() {
     if (!HasPanels()) {
         cFEGroup* group = GetSelectedGroup();
         if (group) {
@@ -1795,7 +1795,7 @@ int cFEPlayerInfoBar::GetSelectedSide() {
 }
 
 // The bar has nothing for the pointer.
-bool cFEPlayerInfoBar::Unk248(cFEElement* element) {
+bool cFEPlayerInfoBar::OnClick(cFEElement* element) {
     return false;
 }
 
@@ -1819,7 +1819,7 @@ void cFEPlayerInfoBar::ShowHappiness(int side, bool visible) {
 }
 
 // Takes the player off a side that was clicked, and tells the panel of that side.
-bool cFEPlayerInfoBar::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEPlayerInfoBar::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == GetPath("LEFTPLAYER/RIGHTCLICKBOX")) {
         if (mPanels[SIDE_LEFT]) {
             FrontendAudio::Get()->Play(163);

@@ -75,7 +75,7 @@ enum
     SITUATION_GAME_OVER,
     SITUATION_TAG_UP,
     SITUATION_PITCHOUT,
-    SITUATION_UNK61,
+    SITUATION_RUNNER_LEAD,
     SITUATION_EJECTION = 63,
     SITUATION_BALK,
     SITUATION_SUBSTITUTION,
@@ -503,7 +503,7 @@ public:
     void OnGameOver(int entry, PlayState* play);
     void OnTagUp(int entry, PlayState* play);
     void OnPitchout(int entry, PlayState* play);
-    void OnUnk61(int entry, PlayState* play);
+    void OnRunnerLead(int entry, PlayState* play);
     void OnEjection(int entry, PlayState* play);
     void OnSubstitution(int entry, PlayState* play);
     void SayPlayerChange(int entry, PlayState* play);

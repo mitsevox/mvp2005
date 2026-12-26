@@ -23,16 +23,15 @@ enum eStandPose {
     kUmpirePoseStand
 };
 
-// The goal payload selected by action kind 2. In progress: the original type name
-// is unresolved, and only the fields used by the setup and comparison are modeled.
-class cActionGoalUnk2 : public cMovementRequest {
+// Action kind 2: the player stands in a pose and turns to where they have to look. In progress.
+class cStandGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
-    bool HasSameGoal(const cActionGoalUnk2& other);
-    cActionGoalUnk2* SetPose(int pose);
+    bool HasSameGoal(const cStandGoal& other);
+    cStandGoal* SetPose(int pose);
     void SetBase(int base);
     void SetBasePoint(int base, const COORD3& point);
     bool IsTurning() const { return mTurning == 1; }

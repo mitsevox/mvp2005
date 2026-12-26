@@ -56,10 +56,10 @@ void cFEFSplashCs::OnExit() {
 void cFEFSplashCs::OnExited() {}
 
 // Nothing to do.
-void cFEFSplashCs::Unk238() {}
+void cFEFSplashCs::OnBeginFrame() {}
 
 // Nothing to do.
-void cFEFSplashCs::Unk240() {}
+void cFEFSplashCs::OnEndFrame() {}
 
 // Asks first whether to leave when a season is about to be given up, else goes on.
 bool cFEFSplashCs::OnBack(int pad) {
@@ -89,7 +89,7 @@ bool cFEFSplashCs::OnAccept(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEFSplashCs::Unk248(cFEElement* element) {
+bool cFEFSplashCs::OnClick(cFEElement* element) {
     return false;
 }
 

@@ -377,7 +377,7 @@ void SetUpGame(unsigned int homeTeam, unsigned int awayTeam, int homeController,
     USTR_frombytes(name, (const unsigned char*)"MANAGER");
     int manager = database->AppendLabelRow(name);
     database->SetLabelRowWord(manager, database->GetOrganization(userTeam));
-    cFESettings::Get()->mData.SetUnk600(0);
+    cFESettings::Get()->mData.SetTeamLevel(0);
     cFESettings::Get()->mData.mUnk608 = 0;
     int day = season->GetCurrentDay();
     database->ClearSchedule(kTeamLevelMajor);

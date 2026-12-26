@@ -187,7 +187,7 @@ void AudioSystem::LeaveMode(int mode)
 }
 
 // Runs once a frame. gAudioStartDelay holds the audio still for that many frames.
-void AudioSystem::ClientSlot5()
+void AudioSystem::UpdateFrame()
 {
     if (gAudioStartDelay > 0) {
         gAudioStartDelay--;

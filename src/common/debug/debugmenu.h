@@ -537,7 +537,7 @@ public:
     virtual ~cDebugMenuDisplay() {}
 
     // Reads the controllers.
-    virtual void ClientSlot5()
+    virtual void UpdateFrame()
     {
         if (gCanOpenDebugMenu == 1)
             HandleButton(ReadMenuButton());

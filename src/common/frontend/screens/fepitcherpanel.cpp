@@ -222,7 +222,7 @@ void cFEPitcherPanel::OnGridMove(cFEGridGroup* grid)
 }
 
 // The pointer does nothing.
-bool cFEPitcherPanel::Unk258(cFEElement* element, int row, int column, int value)
+bool cFEPitcherPanel::OnRightClick(cFEElement* element, int row, int column, int value)
 {
     return false;
 }

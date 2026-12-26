@@ -85,13 +85,13 @@ void cFEOptions::GetNextScreen(char* name) {
     const unsigned short* fileName = gLocale->GetText(1550);
     const unsigned short* deletedName = gLocale->GetText(1550);
     if (!strcmp(option, "SAVEOPTIONS"))
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_SAVE,
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_SAVE,
                                             cFECardAccess::SECTIONS_SETTINGS, 0, fileName);
     else if (!strcmp(option, "LOADOPTIONS"))
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD,
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_LOAD,
                                             cFECardAccess::SECTIONS_SETTINGS, 0, fileName);
     else if (!strcmp(option, "DELETEFILES"))
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_DELETE,
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_DELETE,
                                             cFECardAccess::SECTIONS_SETTINGS, 0, deletedName);
     strncpy(name, option, 16);
 }

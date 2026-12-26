@@ -78,9 +78,9 @@ public:
     virtual bool OnNext2(int pad);
     virtual bool OnNext2Released(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk240();
+    virtual void OnEndFrame();
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
     void ClearPicks(cTradeSide* side);

@@ -8,7 +8,7 @@
 // Plays the windup and goes on to the pitch from it: at once when the goal asks for one of the two
 // deliveries, else once the player is in the wait that follows. With an action of kind 4 next, the
 // wait has to be 98% through.
-int cActionGoal1::Update(cPlayer* player)
+int cDeliveryGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     player->LookAt((cSceneObject*)0, 0.1f, 0, 0);
@@ -20,9 +20,9 @@ int cActionGoal1::Update(cPlayer* player)
     if (kind == 0xA1183B01) {
         if (mUnk48 == 1 || mUnk48 == 2) {
             if (mUnk48 == 1)
-                player->mRecord734.Set(kValue31, 0.0f);
+                player->mChooserValues.Set(kValue31, 0.0f);
             else
-                player->mRecord734.Set(kValue31, 1.0f);
+                player->mChooserValues.Set(kValue31, 1.0f);
             node->SetState(0x225A007B, false, 0);
             return 0;
         }
@@ -43,7 +43,7 @@ int cActionGoal1::Update(cPlayer* player)
 }
 
 // Reads how long the windup takes to let go of the ball. Returns whether it is known.
-int cActionGoal1::GetReleaseTime(float* time)
+int cDeliveryGoal::GetReleaseTime(float* time)
 {
     *time = 0.0f;
     cAnimationState state;
@@ -56,17 +56,17 @@ int cActionGoal1::GetReleaseTime(float* time)
 }
 
 // Nothing to clear.
-void cActionGoal8::Reset()
+void cPreviewGoal::Reset()
 {
 }
 
 // Done as soon as it starts.
-int cActionGoal8::Update(cPlayer*)
+int cPreviewGoal::Update(cPlayer*)
 {
     return 0;
 }
 
 // Takes the animation preview that starts the goal and does nothing with it.
-void cActionGoal8::SetPreview(const void*)
+void cPreviewGoal::SetPreview(const void*)
 {
 }

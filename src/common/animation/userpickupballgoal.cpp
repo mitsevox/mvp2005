@@ -20,13 +20,13 @@
 #include <string.h>
 
 extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
-void Unk802771A0(int asking);
+void SetAnimationQuery(int asking);
 extern const COORD3 gNoCoords;
 
 extern unsigned int lbl_806242B0;   // the events of an animation's start, its end and its exit
 extern unsigned int lbl_806242B4;
 extern unsigned int lbl_806242B8;
-extern unsigned int lbl_806EF9D4;   // the animation picked while Unk802771A0 is on
+extern unsigned int lbl_806EF9D4;   // the animation picked while SetAnimationQuery is on
 extern bool gBobbleHitBallActive;
 extern bool gDropHitBallActive;
 // 1 when the ball is to be fielded by the wall, else 0. RumbleForPlay, which looks only at 0, is to
@@ -272,7 +272,7 @@ int cUserPickupBallGoal::Update(cPlayer* player)
         mWillDrop = scene->RandomFloat(dropMax, __FILE__, __LINE__) > rating + dropMax - 1.0f;
     }
     if (player->mSlot == kSlotCatcher)
-        player->mRecord734.SetInUse(kValue48, 1);
+        player->mChooserValues.SetInUse(kValue48, 1);
     switch (mMode) {
     case PICKUP_STAND:
         mode = UpdateStand(player, speed);
@@ -473,14 +473,14 @@ int cUserPickupBallGoal::UpdateStand(cPlayer* player, float speed)
             mIsStrafing = false;
             return mode;
         }
-        player->mRecord734.SetInUse(kValue36, IsTeammateNear(player, mFieldingPoint));
+        player->mChooserValues.SetInUse(kValue36, IsTeammateNear(player, mFieldingPoint));
     }
     if (IsAnimationCode9Or11(player, 0) || IsAnimationCode24(player, 0)) {
         bool hasBall = mUnk38 != kPaceWalk && mUnk38 != kPaceJog && ball->mAttachedPlayer == player;
-        player->mRecord734.SetInUse(kValue15, hasBall);
+        player->mChooserValues.SetInUse(kValue15, hasBall);
         const float turn = AngleBetween(heading, way);
-        player->mRecord734.SetValue(kValue19, turn);
-        player->mRecord734.SetValue(kValue23, 0.0f);
+        player->mChooserValues.SetValue(kValue19, turn);
+        player->mChooserValues.SetValue(kValue23, 0.0f);
     }
     node->SetState(stand, false, 0);
     player->SetPlayRate(-1.0f);
@@ -578,11 +578,11 @@ int cUserPickupBallGoal::UpdateTurn(cPlayer* player, float speed)
     }
     if (!mTurnStarted && kind != 0xB4F5C907) {
         player->SetPlayRate(-1.0f);
-        player->mRecord734.SetValue(kValue16, turn);
-        player->mRecord734.SetValue(kValue17, 0.0f);
-        player->mRecord734.SetInUse(kValue15,
+        player->mChooserValues.SetValue(kValue16, turn);
+        player->mChooserValues.SetValue(kValue17, 0.0f);
+        player->mChooserValues.SetInUse(kValue15,
                                     player->mScene->mBall->mAttachedPlayer == player);
-        player->mRecord734.SetValue(kValueDiveDirection, way);
+        player->mChooserValues.SetValue(kValueDiveDirection, way);
     }
     player->mPos948.y = -1000.0f;
     node->SetState(0xB4F5C907, false, 0);
@@ -709,10 +709,10 @@ unsigned int cUserPickupBallGoal::GetWallClimb(cPlayer* player, int octant, bool
             kind = isLow ? 3 : 1;
             animation = 0x0B0B3C8F;
         }
-        player->mRecord734.SetInUse(kValue35, kind);
+        player->mChooserValues.SetInUse(kValue35, kind);
         return animation;
     }
-    player->Unk80244858(heading);
+    player->SetWrappedHeading(heading);
     return 0;
 }
 
@@ -722,7 +722,7 @@ int cUserPickupBallGoal::TurnToWall(cPlayer* player, COORD3 point)
     const float way = HeadingTo(player->mPosition, point);
     const float heading = player->mNodes618[0]->GetHeading() +
                           AngleBetween(way, player->mNodes618[0]->GetHeading());
-    player->Unk80244858(heading);
+    player->SetWrappedHeading(heading);
     return IsWallAhead(player, 6.0f);
 }
 
@@ -856,7 +856,7 @@ cPickupOptions cUserPickupBallGoal::GetOptions(cPlayer* player, cBallActor* ball
         } else {
             const float moundHeading = HeadingTo(position, kMoundPosition);
             float moundTurn = AngleBetween(heading, moundHeading);
-            if (player->SceneSlot4())
+            if (player->IsLeftHanded())
                 moundTurn = -moundTurn;
             if (Abs(AngleBetween(moundTurn, 0.0f)) <= 3.1415927f / 4.0f)
                 options.mStillAhead = true;
@@ -1025,7 +1025,7 @@ int cUserPickupBallGoal::PlayStickPickup(cPlayer* player, cAnimationNode* node, 
     unsigned int animation = 0;
     mStickStarted = false;
     if (!player->GetAction6Data()) {
-        if (Unk8026DB3C(player, 0)) {
+        if (IsStandingAnimation(player, 0)) {
             if (node->SetState(0x36E74862, false, 0))
                 animation = 0x36E74862;
         } else if (node->SetState(0xF4318E1D, false, 0)) {
@@ -1090,13 +1090,13 @@ void cUserPickupBallGoal::UpdateTimers()
 void cUserPickupBallGoal::RumbleForPlay(cPlayer*, cAnimationNode*)
 {
     if (gWallPlay == 0) {
-        Unk802771A0(1);
+        SetAnimationQuery(1);
         if (lbl_806EF9D4) {
             gWallPlay = 2;
             StartControllerRumble(GetMovementRequestScene(this)->GetControllerSlot(4), RUMBLE_GAME, 8,
                         gWallPlayRumble);
         }
-        Unk802771A0(0);
+        SetAnimationQuery(0);
     }
 }
 
@@ -1151,7 +1151,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
     player->SetValue03(pace);
     const float way = mHasHeading ? mHeading : mFacingHeading;
     player->SetValue02(way);
-    player->mRecord734.SetValue(kValueDiveDirection, way);
+    player->mChooserValues.SetValue(kValueDiveDirection, way);
     if (!IsAnimationCode12(player, 0))
         mLastRunHeading = way;
     if (mHasHeading && IsAnimationCode9Or11(player, 0) && mMayFinishTurn) {
@@ -1164,7 +1164,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
         if (time - mStillTime < 0.5f)
             limit = 2.0f * 3.141593f / 3.0f;
         if (ShouldFinishTurn(player, 0, ahead, ahead, &direction, 0, 0, limit, 0)) {
-            player->mRecord734.SetValue(kValue22, direction);
+            player->mChooserValues.SetValue(kValue22, direction);
             node->SetState(0x88FFB3F9, false, 0);
             return PICKUP_STRAFE;
         }
@@ -1208,7 +1208,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
         isBehind = Abs(AngleBetween(mFacingHeading, heading)) < 3.1415927f / 8.0f;
         turn = AngleBetween(mFacingHeading, way);
     }
-    if (player->SceneSlot4())
+    if (player->IsLeftHanded())
         turn = -turn;
     player->SetValue43(isBehind);
     // The cast drops the fraction, so a turn to the left is rounded towards the front, not to the
@@ -1231,7 +1231,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
     float rate = wantedSpeed / animationSpeed;
     rate = CLAMP(rate, gMinStrafeRate, gMaxStrafeRate);
     player->SetPlayRate(rate);
-    player->Unk80244858(way);
+    player->SetWrappedHeading(way);
     if (gGoalDebugOptionOne)
         player->LookAt(kMoundPosition, 0.2f, 0);
     mIsStrafing = true;
@@ -1291,10 +1291,10 @@ int cUserPickupBallGoal::UpdateRun(cPlayer* player, float speed)
         way = mHeading;
     else
         way = mFacingHeading;
-    player->mRecord734.SetInUse(kValue43, 0);
+    player->mChooserValues.SetInUse(kValue43, 0);
     player->SetValue02(way);
-    player->mRecord734.SetValue(kValueDiveDirection, way);
-    player->mRecord734.SetValue(kValue00, 0.0f);
+    player->mChooserValues.SetValue(kValueDiveDirection, way);
+    player->mChooserValues.SetValue(kValue00, 0.0f);
     if (!IsAnimationCode12(player, 0))
         mLastRunHeading = way;
     if (mHasHeading && IsAnimationCode9Or11(player, 0) && !gDisableNewUserControlLocomotion &&
@@ -1308,7 +1308,7 @@ int cUserPickupBallGoal::UpdateRun(cPlayer* player, float speed)
         if (time - mStillTime < 0.5f)
             limit = 2.0f * 3.141593f / 3.0f;
         if (ShouldFinishTurn(player, 0, ahead, ahead, &direction, 0, 0, limit, 0)) {
-            player->mRecord734.SetValue(kValue22, direction);
+            player->mChooserValues.SetValue(kValue22, direction);
             node->SetState(0x88FFB3F9, false, 0);
             return PICKUP_RUN;
         }
@@ -1352,10 +1352,10 @@ int cUserPickupBallGoal::UpdateRun(cPlayer* player, float speed)
             way = player->mNodes618[0]->GetHeading() + turn * 0.6f;
         else
             way = player->mNodes618[0]->GetHeading() + turn * 0.1f;
-        player->Unk80244858(way);
+        player->SetWrappedHeading(way);
         float lean = turn * -1.0f / gFullLeanTurn;
         lean = CLAMP(lean, -1.0f, 1.0f);
-        player->mRecord734.SetValue(kValue00, lean);
+        player->mChooserValues.SetValue(kValue00, lean);
     }
     float slowing = Abs(turn) / gFullSlowTurn;
     slowing = CLAMP(slowing, 0.0f, 1.0f);
@@ -1398,9 +1398,9 @@ int cUserPickupBallGoal::UpdateFacing(cPlayer* player, float speed)
     }
     if (!HasFlyBallHelp() || !WaitForFlyBall(player, mFacingHeading, move)) {
         const float turn = AngleBetween(heading, mFacingHeading);
-        player->mRecord734.SetValue(kValue19, turn);
+        player->mChooserValues.SetValue(kValue19, turn);
         const float direction = AngleBetween(mFacingHeading, mHeading);
-        player->mRecord734.SetValue(kValueStrafeDirection, direction);
+        player->mChooserValues.SetValue(kValueStrafeDirection, direction);
         float time = 0.0f;
         COORD3 end = gZeroCoord3;
         MeasureFromPlayer(player, move, lbl_806242B4, &time, &end, 0, 0);
@@ -1415,14 +1415,14 @@ int cUserPickupBallGoal::UpdateFacing(cPlayer* player, float speed)
         effort = CLAMP(effort, 0.1f, 1.0f);
         const float wantedSpeed = mMode == PICKUP_FACE_HOME ? gFaceHomeSpeed : gFaceSpeed;
         const float rate = wantedSpeed / moveSpeed * effort;
-        player->mRecord734.SetValue(kValue10, rate);
-        player->mRecord734.SetValue(kValue34, mHeading);
+        player->mChooserValues.SetValue(kValue10, rate);
+        player->mChooserValues.SetValue(kValue34, mHeading);
         node->SetState(move, false, 0);
         if (node->mKindId != move)
             return mode;
         if (!player->IsSecondaryFielder())
             mHasRun = true;
-        player->Unk80244858(mFacingHeading);
+        player->SetWrappedHeading(mFacingHeading);
     }
     mIsStrafing = true;
     return mode;
@@ -1519,8 +1519,8 @@ int cUserPickupBallGoal::UpdateChase(cPlayer* player, float speed)
 {
     cAnimationNode* node = player->mNodes618[0];
     unsigned int kind = node->mKindId;
-    bool isRunning = Unk8026DC5C(player, 0);
-    bool isStanding = Unk8026DB3C(player, 0);
+    bool isRunning = IsRunningAnimation(player, 0);
+    bool isStanding = IsStandingAnimation(player, 0);
     mAnimation = TryTag(player, mRunner, isRunning, isStanding, 1);
     if (mAnimation) {
         mHasEventTimes = false;
@@ -1534,9 +1534,9 @@ int cUserPickupBallGoal::UpdateChase(cPlayer* player, float speed)
     else
         way = mFacingHeading;
     player->SetPlayRate(-1.0f);
-    player->mRecord734.SetInUse(kValue43, 0);
+    player->mChooserValues.SetInUse(kValue43, 0);
     player->SetValue02(way);
-    player->mRecord734.SetValue(kValueDiveDirection, way);
+    player->mChooserValues.SetValue(kValueDiveDirection, way);
     player->SetValue03(3);
     player->SetRunSpeed(speed);
     node->SetState(0x6A939117, false, 0);
@@ -1555,7 +1555,7 @@ int cUserPickupBallGoal::UpdateChase(cPlayer* player, float speed)
         if (turn < -3.0f * 3.1415927f / 4.0f)
             turn += 2.0f * 3.1415927f;
         way = player->mNodes618[0]->GetHeading() + turn * 0.1f;
-        player->Unk80244858(way);
+        player->SetWrappedHeading(way);
         mIsStrafing = false;
         if (speed < player->GetWalkSpeed())
             return PICKUP_STAND;
@@ -1594,7 +1594,7 @@ bool cUserPickupBallGoal::WaitForFlyBall(cPlayer* player, float heading, unsigne
         if (mFallTime - time < 0.8f) {
             if (player->mNodes618[0]->mKindId != animation)
                 player->mNodes618[0]->StartState(animation, 3.0f, 0);
-            player->Unk80244858(heading);
+            player->SetWrappedHeading(heading);
             return true;
         }
     }
@@ -1676,8 +1676,8 @@ int cUserPickupBallGoal::ChoosePickup(cPlayer* player, float speed)
             LookAtRunner(player, mRunner);
             mFacingHeading = HeadingTo(position, mRunner->mPosition);
             mHasFacingHeading = true;
-            bool isRunning = Unk8026DC5C(player, 0);
-            bool isStanding = !isRunning || Unk8026DB3C(player, 0);
+            bool isRunning = IsRunningAnimation(player, 0);
+            bool isStanding = !isRunning || IsStandingAnimation(player, 0);
             mAnimation = TryTag(player, mRunner, isRunning, isStanding, 1);
             if (mAnimation) {
                 mHasEventTimes = false;

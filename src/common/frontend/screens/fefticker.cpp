@@ -217,7 +217,7 @@ void cFEFTicker::SetTopic(int topic) {
         cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
         USTR_sprintf(text, gLocale->GetText(14473), dateText);
         int length = USTR_strlen(text);
-        int level = cFESettings::Get()->mData.mUnk600;
+        int level = cFESettings::Get()->mData.mTeamLevel;
         int numGames = calendar->ListGames(day, games, MAX_GAMES, level);
         for (int i = 0; i < numGames; ++i) {
             int game = games[i];
@@ -269,7 +269,7 @@ void cFEFTicker::SetTopic(int topic) {
 }
 
 // Changes between the two topics that take turns.
-void cFEFTicker::Unk230(int value, int value2) {
+void cFEFTicker::OnTopBarChange(int value, int value2) {
     switch (mTopic) {
     case TOPIC_TRANSACTIONS:
         SetTopic(TOPIC_GAMES);

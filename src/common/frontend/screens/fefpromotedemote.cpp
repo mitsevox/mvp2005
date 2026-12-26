@@ -111,8 +111,8 @@ void cFEFPromoteDemote::OnEnter() {
     if (cFESettings::Get()->mData.mUnk590 || isFromEmail) {
         unsigned int player;
         if (isFromEmail) {
-            player = cFESettings::Get()->mData.mUnk070;
-            cFESettings::Get()->mData.mUnk070 = 0;
+            player = cFESettings::Get()->mData.mEmailPlayer;
+            cFESettings::Get()->mData.mEmailPlayer = 0;
         } else {
             player = cFESettings::Get()->mData.mUnk594;
         }
@@ -262,7 +262,7 @@ bool cFEFPromoteDemote::OnPointer(cFEElement* element, int cell, int row, int co
 }
 
 // The player information button of the pointer: selects the row and opens or closes the bar for it.
-bool cFEFPromoteDemote::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEFPromoteDemote::OnRightClick(cFEElement* element, int cell, int row, int column) {
     cFEGridGroup* grid = (cFEGridGroup*)element;
     if (grid == mLeftGrid) {
         SetActiveGrid(grid);

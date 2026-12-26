@@ -13,16 +13,16 @@ public:
     cHandChooser();
     virtual ~cHandChooser();
     virtual void Register();
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) { return 0; }
+    virtual int UpdateChoice(cChoice* choice, cChooseContext* context) { return 0; }
     virtual const char* GetName() { return sName; }
     virtual unsigned int GetTypeId() { return 0xC8316BB6; }
     virtual cTunables* Create();
     // Chooses again with 1 as the first number.
-    virtual int ChooserSlot14(cChoice* choice, cChooseContext* context);
+    virtual int ChooseAgain(cChoice* choice, cChooseContext* context);
     // The number of listed animations.
-    virtual int ChooserSlot15() { return mPairs.Count(); }
+    virtual int GetAssetCount() { return mPairs.Count(); }
     // Entry index's animation.
-    virtual cAnimAsset* ChooserSlot16(int index);
+    virtual cAnimAsset* GetAssetAt(int index);
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
     // Looks the list's names up, once.

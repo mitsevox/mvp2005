@@ -37,7 +37,7 @@ void cTeleportActor::Register()
 }
 
 // Teleport positions and heading need no preparation when their settings are applied.
-void cTeleportActor::Slot8(unsigned int nameHash)
+void cTeleportActor::OnLoaded(unsigned int nameHash)
 {
 }
 

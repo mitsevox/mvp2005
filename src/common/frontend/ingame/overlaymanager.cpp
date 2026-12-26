@@ -282,7 +282,7 @@ int cOverlayManager::FindScene(cTPScene* scene) {
 }
 
 // Runs once a frame. Nothing happens until the screen is up.
-void cOverlayManager::ClientSlot5() {
+void cOverlayManager::UpdateFrame() {
     if (mScreenOpen) {
         if (HasKeptEvent()) {
             if (OnEvent(mKeptScene, mKeptEvent, mKeptPayload, mKeptValue))

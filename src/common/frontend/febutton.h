@@ -21,7 +21,7 @@ public:
     virtual void SetHighlighted(bool highlighted);
     virtual void SetLayer(int layer);
     virtual void SetAlpha(float alpha);
-    virtual void Unk0A8(float value);
+    virtual void SetBlendAlpha(float value);
     virtual bool CheckPointer(cFEScreen* screen);
 
     // The width of the button and of every look.

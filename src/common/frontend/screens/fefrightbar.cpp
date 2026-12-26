@@ -58,7 +58,7 @@ void cFEFRightBar::Init() {
 void cFEFRightBar::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFESettings* settings = cFESettings::Get();
-    mLevel = cFESettings::Get()->mData.mUnk600;
+    mLevel = cFESettings::Get()->mData.mTeamLevel;
     if (cFESettings::Get()->IsOwner()) {
         Get("MGRRATING", true)->SetVisible(false);
         Get("FANSTATUS", true)->SetVisible(true);
@@ -84,7 +84,7 @@ void cFEFRightBar::OnEnter() {
     } else if (cFESettings::Get()->IsFranchise() &&
                !settings->HasStampFlags(FE_STAMP_FLAG_DISABLE_RIGHTBAR)) {
         ReadMeterWidth();
-        mPage = cFESettings::Get()->mData.mUnk010;
+        mPage = cFESettings::Get()->mData.mRightBarPage;
         if (mPage == PAGE_STANDINGS && !IsRegularSeason())
             mPage = PAGE_TODAYS_GAME;
         if (mPage == PAGE_TEAM_INFO && !UsesBudget())
@@ -102,11 +102,11 @@ void cFEFRightBar::OnEnter() {
 
 // Remembers the page for the next time the bar opens.
 void cFEFRightBar::OnExited() {
-    cFESettings::Get()->mData.mUnk010 = mPage;
+    cFESettings::Get()->mData.mRightBarPage = mPage;
 }
 
 // Remembers which page of the panel is on show.
-void cFEFRightBar::Unk238() {
+void cFEFRightBar::OnBeginFrame() {
     if (mVisible)
         mUnk138 = GetPageList()->GetIndex();
 }
@@ -162,7 +162,7 @@ bool cFEFRightBar::OnNextReleased(int pad) {
 }
 
 // The user turned to another level of the organization: shows its club.
-void cFEFRightBar::Unk230(int value, int value2) {
+void cFEFRightBar::OnTopBarChange(int value, int value2) {
     mLevel = value;
     ShowPage();
 }
@@ -251,7 +251,7 @@ void cFEFRightBar::ShowTeam() {
     unsigned int club = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     GetArt()->Get("COLORBAR", true)->AsShapeList()->SelectValue(club);
     GetArt()->Get("GRADIENT", true)->AsShapeList()->SelectValue(club);
-    unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
+    unsigned int team = cFESettings::Get()->mData.GetLevelTeam();
     GetTop()->Get("MOMENTUM", true)->SetVisible(true);
     float strength = cSeason::Get()->GetTeamStrength(team);
     SetMeterValue(GetTop()->Get("MOMENTUM", true)->AsGroup()->Get("METER", true)->AsGroup(),
@@ -277,7 +277,7 @@ void cFEFRightBar::ShowTodaysGame() {
     char text[400];
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     int day = cFESettings::Get()->mData.GetDay();
-    unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
+    unsigned int team = cFESettings::Get()->mData.GetLevelTeam();
     int game = calendar->FindGame(day, team);
     int level = gDatabase->GetTeamLevel(team);
     bool hasGame = game != kNoGame;
@@ -344,7 +344,7 @@ void cFEFRightBar::ShowTodaysGame() {
         USTR_sprintf(line, format, locale->GetText(GetTeamName1IdByKey(team)));
         message->SetText(line);
         game = calendar->FindGame(game + 1, kSearchForward, kGameNotPlayed, mLevel,
-                                  cFESettings::Get()->mData.GetUnk600Payload(), kOpponentAny,
+                                  cFESettings::Get()->mData.GetLevelTeam(), kOpponentAny,
                                   NUM_TEAM_SIDES, 0, kNoDivision);
         if (game == kNoGame) {
             next->SetVisible(false);
@@ -356,7 +356,7 @@ void cFEFRightBar::ShowTodaysGame() {
             next->SetVisible(true);
             noNext->SetVisible(false);
             unsigned int opponent =
-                calendar->GetOpponent(level, game, cFESettings::Get()->mData.GetUnk600Payload());
+                calendar->GetOpponent(level, game, cFESettings::Get()->mData.GetLevelTeam());
             int index = cFESettings::FindTeam(opponent);
             logo->SetLeague(mLevel, false);
             logo->SelectTeam(cFESettings::GetTeamKey(index), false);
@@ -378,7 +378,7 @@ void cFEFRightBar::ShowUpcomingGames() {
     int game = 0;
     cFEGroup* games = Get("UPCOMINGGAMES", true)->AsGroup();
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
+    unsigned int team = cFESettings::Get()->mData.GetLevelTeam();
     int level = gDatabase->GetTeamLevel(team);
     if (cSeason::Get()->IsPlayoffs()) {
         int round = GetPlayoffRound(level);

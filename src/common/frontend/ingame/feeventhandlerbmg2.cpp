@@ -363,7 +363,7 @@ void cFEEventHandlerBMG2::Update() {
 // Lights up the part of the outfield where the ball should go.
 void cFEEventHandlerBMG2::ShowGoalField() {
     int goal = mHit.GetGoal();
-    int leftHanded = mScene->GetCurrentBatter()->SceneSlot4();
+    int leftHanded = mScene->GetCurrentBatter()->IsLeftHanded();
     int field = 3;
     if (gResourcePoller) {
         gResourcePoller->mTracks[0].mFlags &= ~(ResourcePoller::RAMP_MOVES | ResourcePoller::RAMP_LIT);
@@ -758,7 +758,7 @@ int cMiniGameHit::GetDirectionPoints(cTPScene* scene) {
     bool fly = false;
     bool height = false;
     bool hasGoal = true;
-    int leftHanded = batter->SceneSlot4();
+    int leftHanded = batter->IsLeftHanded();
     if (mHit && !mFoul) {
         switch (mGoal) {
         case HIT_GOAL_NONE:

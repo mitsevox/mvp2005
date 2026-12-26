@@ -607,7 +607,7 @@ void BaseCoverNeeds::Find()
     mFielderAI->EstimateBallControlTime(&point);
     for (cPlayer* runner = mRunnerAI->GetLeadingRunnerBySlot(); runner;
          runner = mRunnerAI->GetRunnerBehind(runner, 0)) {
-        cPlayerPart58C& movement = *runner;
+        cPlayerRunner& movement = *runner;
         if (movement.IsLiveRunner() == 1) {
             int next = BASE_FIRST;
             int reached = movement.mTargetBase;
@@ -616,8 +616,8 @@ void BaseCoverNeeds::Find()
             int base;
             if (movement.GetForceBase(0) != -1)
                 base = movement.GetForceBase(0);
-            else if (movement.Unk80255028() != -1)
-                base = movement.Unk80255028();
+            else if (movement.GetAdvanceBase() != -1)
+                base = movement.GetAdvanceBase();
             else
                 base = next;
             bool ahead = base > reached;

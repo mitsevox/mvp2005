@@ -277,7 +277,7 @@ void cCrowdRender::SetAnimation(int animation)
 // and then the next one starts.
 //
 // The test that the frame is not below 0 changes nothing, because the one after it asks for more.
-void cCrowdRender::ClientSlot5()
+void cCrowdRender::UpdateFrame()
 {
     if (!mOwner)
         return;

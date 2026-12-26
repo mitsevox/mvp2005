@@ -51,7 +51,7 @@ void cFELineupPanel::Init()
 }
 
 // Two players of the bench cannot trade places, so the buttons for it go.
-void cFELineupPanel::Unk240()
+void cFELineupPanel::OnEndFrame()
 {
     if (mPicked >= NUM_BATTERS && mList->GetRow() >= NUM_BATTERS) {
         mNavBar->Remove(2);
@@ -239,7 +239,7 @@ void cFELineupPanel::OnGridMove(cFEGridGroup* grid)
 }
 
 // The pointer does nothing.
-bool cFELineupPanel::Unk258(cFEElement* element, int row, int column, int value)
+bool cFELineupPanel::OnRightClick(cFEElement* element, int row, int column, int value)
 {
     return false;
 }
@@ -268,7 +268,7 @@ void cFELineupPanel::SetEnabled(bool enabled)
 }
 
 // The pointer does nothing.
-bool cFELineupPanel::Unk248(cFEElement* element)
+bool cFELineupPanel::OnClick(cFEElement* element)
 {
     return false;
 }

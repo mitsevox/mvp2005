@@ -443,7 +443,7 @@ void cFEManager::PostInit(int gameState)
 
 // Runs once a frame, before anything is drawn. A demonstration ends when its time is up or when it
 // is over; the change of state that a screen asked for is made last.
-void cFEManager::ClientSlot5()
+void cFEManager::UpdateFrame()
 {
     if (mLayout) {
         cFEMoviePlayer::Get()->Update();
@@ -458,7 +458,7 @@ void cFEManager::ClientSlot5()
             CheckButtons();
         if (gFEAutoAdvance && sFrameCount - sLastAutoAdvance > 240) {
             sLastAutoAdvance = sFrameCount;
-            mLayout->Unk210(0);
+            mLayout->OnAutoAdvance(0);
         }
         if (gReplayActive && mInGame) {
             cFEScreen* screen = FindScreen("UNPLUGGEDCTRL");
@@ -638,7 +638,7 @@ void cFEManager::GoToScreen(const char* name, cFEMenuScreen* screen)
             control = kButtonNames[0].mName;
         cFEExit exit;
         if (screen)
-            exit.mQuiet = screen->GetUnk130();
+            exit.mQuiet = screen->GetQuiet();
         cFENextState next = mState->TakeTransition(control, exit);
         if (next.mState) {
             mPreviousState = mState;

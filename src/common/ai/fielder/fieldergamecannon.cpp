@@ -74,7 +74,7 @@ cThrowTargets::~cThrowTargets()
 {
 }
 
-void cThrowTargets::ClientSlot5()
+void cThrowTargets::UpdateFrame()
 {
     cBallActor* ball = mScene->mBall;
     if (ball->mAction == 0)
@@ -188,7 +188,7 @@ cFielderGameCannon::~cFielderGameCannon()
 {
 }
 
-void cFielderGameCannon::ClientSlot5()
+void cFielderGameCannon::UpdateFrame()
 {
     if (mState != kIdle)
         TurnBarrel();

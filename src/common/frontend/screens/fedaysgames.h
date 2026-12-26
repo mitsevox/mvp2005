@@ -27,11 +27,11 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual void Unk230(int value, int value2);
-    virtual void Unk240();
+    virtual void OnTopBarChange(int value, int value2);
+    virtual void OnEndFrame();
 
     // The question what to do with the games can be left.
-    static bool Unk80450C44();
+    static bool MayLeavePopup();
     void ShowDate();
     static void RestoreNavBar(cFEMenuScreen* owner);
     void UpdateNavBar();

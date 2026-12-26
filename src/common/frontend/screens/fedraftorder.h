@@ -33,8 +33,8 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual void Unk238();
-    virtual void Unk240();
+    virtual void OnBeginFrame();
+    virtual void OnEndFrame();
 
     // Shows the player of the selected pick in the information bar, or closes the bar when the turn
     // is still open.

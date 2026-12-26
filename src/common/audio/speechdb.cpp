@@ -10,8 +10,8 @@
 #include "common/audio/entryring.h"
 
 extern "C" int ReportDebugMessage(const char* format, ...);
-void LoadUnk802B912C(const char* path);
-void ReleaseUnk802B9180();
+void LoadSpeechArchive(const char* path);
+void ReleaseSpeechArchive();
 
 // EA's names of the spoken lines, by their numbers. Nothing reads them.
 const char* gSpeechEventNames[] = {
@@ -1182,7 +1182,7 @@ cSpeechDB::~cSpeechDB()
 void cSpeechDB::Load()
 {
     mEvents.Load(gSpeechEventIds);
-    LoadUnk802B912C(gSpeechDBPath);
+    LoadSpeechArchive(gSpeechDBPath);
     mTriggers.Load("EventTriggerTimes.csv", gSpeechTriggerNames);
     mCategories.Load("EventCategories.csv", gSpeechCategoryNames);
     mConstraints.Load("EventCategoryConstraints.csv", gSpeechConstraintNames);
@@ -1194,7 +1194,7 @@ void cSpeechDB::Load()
     mTrackersOfCategories.Load("EventCategoriesTrackedByTrackersPivot.csv");
     mCategoriesOfVirtualEvents.Load("VirtualEventsInCategoriesPivot.csv");
     mVirtualEventsAtTriggers.Load("VirtualEventsPlayedAtTriggerTimesPivot.csv");
-    ReleaseUnk802B9180();
+    ReleaseSpeechArchive();
 
     unsigned int count = mTrackersOfCategories.mNumValues;
     mpTrackers = new ((cMemHeap*)0) cSpeechTracker*[count];
@@ -1299,7 +1299,7 @@ void cSpeechDB::RecordPlay(int started)
 // Counts a line that is said, for every tracker of its categories.
 void cSpeechDB::OnEventSaid(int eventId)
 {
-    Unk80044994();
+    CommitSaidValues();
     if (!mEventsAtTriggers.IsLoaded() || !mEvents.HasId((unsigned short)eventId)) {
         return;
     }

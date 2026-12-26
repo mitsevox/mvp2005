@@ -80,7 +80,7 @@ void cFEFDisabledList::OnEnter() {
     mInjuryTime = mPlayerInfo->Get("INJURYTIMERM", true)->AsText();
     mListTime = mPlayerInfo->Get("DLTIME", true)->AsText();
     mListTimeLeft = mPlayerInfo->Get("DLTIMERM", true)->AsText();
-    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    mTeam = cFESettings::Get()->mData.GetLevelTeam();
     ShowList();
     ShowSelectedPlayer();
     UpdateNavBar();
@@ -267,7 +267,7 @@ bool cFEFDisabledList::OnPointer(cFEElement* element, int cell, int row, int col
 }
 
 // Shows the disabled list of another team.
-void cFEFDisabledList::Unk230(int value, int value2) {
+void cFEFDisabledList::OnTopBarChange(int value, int value2) {
     mTeam = value2;
     ShowList();
     ShowSelectedPlayer();

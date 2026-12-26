@@ -166,7 +166,7 @@ void cFEFPlayerProgress::StartTraining() {
         mSnapshots[i].SetOverall(overall);
         mSnapshots[i].Read(database, player);
     }
-    SetUnk130(1);
+    SetQuiet(1);
     mSimProgress->PlaySpringTraining();
 }
 

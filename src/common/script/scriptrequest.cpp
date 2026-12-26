@@ -274,8 +274,8 @@ void cScriptRequestList::AddById(ScriptId scriptId, int variant, int unk8, int r
     }
 }
 
-// Finds whether any entry holds a script with one of the reasons 42 to 90.
-bool cScriptRequestList::Unk80169DC4()
+// Whether one of the scripts in the list is a replay.
+bool cScriptRequestList::HasReplayRequest()
 {
     for (int i = 0; i < 8; ++i) {
         if (strlen(mRequests[i].mName) != 0) {

@@ -548,7 +548,7 @@ void cFEStadium::OnNavBar(int command, int pad) {
     case COMMAND_LOAD: {
         MarkEntered();
         cFEScreenData* data = &cFESettings::Get()->mData;
-        data->SetUnk4C4(cFECardAccess::ACTION_LOAD, 0x2131311, 0x10000,
+        data->SetCardAccess(cFECardAccess::ACTION_LOAD, 0x2131311, 0x10000,
                         gLocale->GetText(1566));
         cFEScreenName name;
         name = "LOAD";

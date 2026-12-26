@@ -116,7 +116,7 @@ public:
     virtual unsigned int GetTypeId() { return 0xEAB27FC1; }
     virtual cTunables* Create();
     // Clears each outfielder's cached spot, so the next GetCoords works it out again.
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     static const char* ClassName() { return sClassName; }
     // The record registered under name.

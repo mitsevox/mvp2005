@@ -70,7 +70,7 @@ cTunables* cPitcherTunables::Create()
 }
 
 // Empty, as in the base.
-void cPitcherTunables::Slot8(unsigned int nameHash) {}
+void cPitcherTunables::OnLoaded(unsigned int nameHash) {}
 
 cPitcherTunables* cPitcherTunables::Get()
 {
@@ -122,7 +122,7 @@ const char* gPitchRegionNames[11] = {
 
 // Picks a random point for the zone. The two zones for obvious balls are bands outside the plate,
 // further out for a better CPU; any other zone is a rectangle.
-void cPitcherAIUnkEntry::ChooseTarget(cTPScene* scene, COORD2* target, bool)
+void cPitchZone::ChooseTarget(cTPScene* scene, COORD2* target, bool)
 {
     if (mZone == PITCHERZONE_OUTER_OBVIOUSBALL || mZone == PITCHERZONE_UIIW_OBVIOUSBALL) {
         float inner = 1.0f;
@@ -167,7 +167,7 @@ void cPitcherAIUnkEntry::ChooseTarget(cTPScene* scene, COORD2* target, bool)
 }
 
 // Saves both opposite corners of the aim zone and the other two corners of its rectangle.
-void cPitcherAIUnkEntry::SetZoneBounds(COORD2 first, COORD2 opposite, int zone, int region, int flags)
+void cPitchZone::SetZoneBounds(COORD2 first, COORD2 opposite, int zone, int region, int flags)
 {
     mCorners[0] = first;
     mCorners[1] = PitchZoneCorner(first.x, opposite.y);
@@ -181,24 +181,24 @@ void cPitcherAIUnkEntry::SetZoneBounds(COORD2 first, COORD2 opposite, int zone, 
 
 #line 160
 // The entry's setup calls this empty hook after writing the parameters.
-void cPitcherAIUnkEntry::FinishSetup()
+void cPitchZone::FinishSetup()
 {
 }
 
 // The two zones for obvious balls: off the plate, and further off for an intentional walk that is
 // not called.
-cPitcherAIUnkEntry* cPitcherAIUnkList::GetBallZone()
+cPitchZone* cPitchZones::GetBallZone()
 {
     return &mEntries[9];
 }
 
-cPitcherAIUnkEntry* cPitcherAIUnkList::GetUIIWBallZone()
+cPitchZone* cPitchZones::GetUIIWBallZone()
 {
     return &mEntries[10];
 }
 
 // A random zone off the middle of the plate, on the left, in the middle or on the right.
-cPitcherAIUnkEntry* cPitcherAIUnkList::ChooseAlternateZone(int region)
+cPitchZone* cPitchZones::ChooseAlternateZone(int region)
 {
     int zone;
     if (region == PITCHREGION_LEFT) {
@@ -215,7 +215,7 @@ cPitcherAIUnkEntry* cPitcherAIUnkList::ChooseAlternateZone(int region)
 }
 
 // Picks a point for the region, or the center for no region.
-COORD2 cPitcherAIUnkList::ChooseTarget(int region)
+COORD2 cPitchZones::ChooseTarget(int region)
 {
     COORD2 target = gZeroCoord2;
     switch (region) {
@@ -249,7 +249,7 @@ COORD2 cPitcherAIUnkList::ChooseTarget(int region)
 
 // A random zone the batter hits as the region asks for. With no such zone the choice falls back from
 // cold to warm to hot, and from hot to the others.
-cPitcherAIUnkEntry* cPitcherAIUnkList::ChooseZone(int region)
+cPitchZone* cPitchZones::ChooseZone(int region)
 {
     int zone = PITCHERZONE_MIDDLE;
     if (region <= PITCHREGION_RANDOMINZONE)
@@ -272,7 +272,7 @@ cPitcherAIUnkEntry* cPitcherAIUnkList::ChooseZone(int region)
 
 // The zone of one of the batter's nine cells, which count from 2, column by column from the upper
 // left.
-int cPitcherAIUnkList::GetEntryIndex(int cell)
+int cPitchZones::GetEntryIndex(int cell)
 {
     int zone = PITCHERZONE_MIDDLE;
     switch (cell) {
@@ -311,7 +311,7 @@ int cPitcherAIUnkList::GetEntryIndex(int cell)
 }
 
 // Sorts the zones into the batter's cold, warm and hot ones.
-void cPitcherAIUnkList::RebuildZoneLists()
+void cPitchZones::RebuildZoneLists()
 {
     for (int i = 0; i < 11; ++i) {
         mHotZones[i] = -1;
@@ -342,7 +342,7 @@ void cPitcherAIUnkList::RebuildZoneLists()
 }
 
 // Empties the lists of zones.
-void cPitcherAIUnkList::Clear()
+void cPitchZones::Clear()
 {
     for (int i = 0; i < 11; ++i) {
         mHotZones[i] = -1;
@@ -355,7 +355,7 @@ void cPitcherAIUnkList::Clear()
 }
 
 // Lays out the center and the eight surrounding aim zones, plus the two fallback entries.
-void cPitcherAIUnkList::SetBounds(COORD2 inner, COORD2 outer, cPitcherAIUnk440* owner)
+void cPitchZones::SetBounds(COORD2 inner, COORD2 outer, cPitcherAICPU* owner)
 {
     mOwner = owner;
     COORD2 opposite0 = PitchZoneCorner(-inner.x, inner.y);
@@ -394,7 +394,7 @@ void cPitcherAIUnkList::SetBounds(COORD2 inner, COORD2 outer, cPitcherAIUnk440* 
 }
 
 // Initializes the list and associates this part with its owning pitcher and scene.
-cPitcherAIUnk440::cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cTPScene* scene)
+cPitcherAICPU::cPitcherAICPU(cPitcherAIState* state, cPitcherAI* ai, cTPScene* scene)
     : mList(scene)
 {
     mState = state;
@@ -404,7 +404,7 @@ cPitcherAIUnk440::cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cTPSc
 }
 
 // Clears the pitching state, restores the default bounds, and resets the last two values.
-void cPitcherAIUnk440::Reset()
+void cPitcherAICPU::Reset()
 {
     mUnk0 = 0;
     mList.Clear();
@@ -427,7 +427,7 @@ static const int gMVPPitchOdds[3] = {70, 85, 101};
 
 // A hitter with a high rating sees more pitches off the plate, a fast one fewer: a walk puts the
 // speed on base.
-float cPitcherAIUnk440::GetBallChanceForBatter(const cPitchSituation& situation)
+float cPitcherAICPU::GetBallChanceForBatter(const cPitchSituation& situation)
 {
     float chance = 0.0f;
     cPlayer* batter = situation.mBatter;
@@ -443,7 +443,7 @@ float cPitcherAIUnk440::GetBallChanceForBatter(const cPitchSituation& situation)
 }
 
 // The first pitches of an at-bat: usually a strike, more often a ball to batters who chase.
-int cPitcherAIUnk440::ChooseRegionEarly(const cPitchSituation& situation)
+int cPitcherAICPU::ChooseRegionEarly(const cPitchSituation& situation)
 {
     const float chances[4][4] = {
         {0.0f, 0.0f, 0.0f, 0.0f},
@@ -473,7 +473,7 @@ int cPitcherAIUnk440::ChooseRegionEarly(const cPitchSituation& situation)
 }
 
 // Moves the chance of a ball with the pitcher's control and the difficulty.
-void cPitcherAIUnk440::ScaleBallChance(float* chance)
+void cPitcherAICPU::ScaleBallChance(float* chance)
 {
     const float offsets[4] = {-0.6f, -0.5f, -0.3f, -0.2f};
     int side = !mScene->mBackend->mGame.mState->mState.mBattingSide;
@@ -484,7 +484,7 @@ void cPitcherAIUnk440::ScaleBallChance(float* chance)
 }
 
 // Ahead in the count: a ball costs little, so the pitcher tempts the batter more.
-int cPitcherAIUnk440::ChooseRegionAhead(const cPitchSituation& situation)
+int cPitcherAICPU::ChooseRegionAhead(const cPitchSituation& situation)
 {
     const float chances[4][4] = {
         {0.0f, 0.0f, 0.0f, 0.0f},
@@ -514,7 +514,7 @@ int cPitcherAIUnk440::ChooseRegionAhead(const cPitchSituation& situation)
 }
 
 // Two balls: a good hitter with a runner in scoring position gets a strike.
-int cPitcherAIUnk440::ChooseRegionTwoBalls(const cPitchSituation& situation)
+int cPitcherAICPU::ChooseRegionTwoBalls(const cPitchSituation& situation)
 {
     if (MissesZone())
         return PITCHREGION_BALL;
@@ -540,7 +540,7 @@ int cPitcherAIUnk440::ChooseRegionTwoBalls(const cPitchSituation& situation)
 }
 
 // Three balls: throw a strike, and on 3-0 to an ordinary hitter throw it down the middle.
-int cPitcherAIUnk440::ChooseRegionThreeBalls(const cPitchSituation& situation)
+int cPitcherAICPU::ChooseRegionThreeBalls(const cPitchSituation& situation)
 {
     if (MissesZone())
         return PITCHREGION_BALL;
@@ -556,7 +556,7 @@ int cPitcherAIUnk440::ChooseRegionThreeBalls(const cPitchSituation& situation)
 
 // Whether to walk a dangerous hitter without saying so: late in a close game, with a base to put
 // him on and an easier hitter behind him.
-bool cPitcherAIUnk440::ShouldPitchAround()
+bool cPitcherAICPU::ShouldPitchAround()
 {
     bool pitchAround = false;
     cPlayer* batter = mScene->GetCurrentBatter();
@@ -581,7 +581,7 @@ bool cPitcherAIUnk440::ShouldPitchAround()
 }
 
 // Picks the part of the plate to aim at from the count.
-int cPitcherAIUnk440::ChooseRegion(const cPitchSituation& situation)
+int cPitcherAICPU::ChooseRegion(const cPitchSituation& situation)
 {
     int count = mScene->mUnk700->GetPitchCountIndex();
     if (ShouldPitchAround())
@@ -611,7 +611,7 @@ int cPitcherAIUnk440::ChooseRegion(const cPitchSituation& situation)
 }
 
 // The lowest difficulty's aim: a small chance of a ball by the count, else anywhere on the plate.
-COORD2 cPitcherAIUnk440::ChooseEasyAim()
+COORD2 cPitcherAICPU::ChooseEasyAim()
 {
     int count = mScene->mUnk700->GetPitchCountIndex();
     COORD2 target = gZeroCoord2;
@@ -658,7 +658,7 @@ COORD2 cPitcherAIUnk440::ChooseEasyAim()
 }
 
 // The batting mini-game: picks one side of the plate for each pitch and tips off the batter.
-bool cPitcherAIUnk440::ChooseMiniGameAim(COORD2* target)
+bool cPitcherAICPU::ChooseMiniGameAim(COORD2* target)
 {
     if (!mUnk2EC) {
         mUnk2EC = 1;
@@ -681,9 +681,9 @@ bool cPitcherAIUnk440::ChooseMiniGameAim(COORD2* target)
 }
 
 // Tells the batting mini-game which third of the plate, as the batter sees it, the pitch is going to.
-void cPitcherAIUnk440::RaisePitchTipOff(COORD2* target)
+void cPitcherAICPU::RaisePitchTipOff(COORD2* target)
 {
-    int side = mScene->GetCurrentBatter()->SceneSlot4();
+    int side = mScene->GetCurrentBatter()->IsLeftHanded();
     cPitchTipOffEvent event;
     if (target->x >= -1.0f && target->x <= -0.4f) {
         if (side)
@@ -702,7 +702,7 @@ void cPitcherAIUnk440::RaisePitchTipOff(COORD2* target)
 }
 
 // Samples each aim axis independently across the full normalized range.
-bool cPitcherAIUnk440::ChooseUniformAim(COORD2* target)
+bool cPitcherAICPU::ChooseUniformAim(COORD2* target)
 {
 #line 1121
     target->x = Interpolate(-1.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 1.0f);
@@ -712,19 +712,19 @@ bool cPitcherAIUnk440::ChooseUniformAim(COORD2* target)
 
 // Whether the pitcher loses the zone on this pitch. His walks against batters faced set the chance,
 // and it grows as he tires.
-bool cPitcherAIUnk440::MissesZone()
+bool cPitcherAICPU::MissesZone()
 {
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
     if (!pitcher)
         return false;
-    int walks = pitcher->Unk80253E7C(0, 2, 1);
-    int batters = pitcher->Unk80253E7C(10, 2, 1);
+    int walks = pitcher->GetPitchingSplitStat(0, 2, 1);
+    int batters = pitcher->GetPitchingSplitStat(10, 2, 1);
     float chance = 0.1f;
     if (batters > 100)
         chance = (float)(walks < 5 ? 5 : walks) / batters;
     chance = chance > 0.15f ? 0.15f : chance < 0.01f ? 0.01f : chance;
-    walks = pitcher->Unk80253E7C(0, 2, 0);
-    batters = pitcher->Unk80253E7C(10, 2, 0);
+    walks = pitcher->GetPitchingSplitStat(0, 2, 0);
+    batters = pitcher->GetPitchingSplitStat(10, 2, 0);
     float recent = 0.0f;
     if (batters > 0)
         recent = (float)walks / batters;
@@ -748,7 +748,7 @@ bool cPitcherAIUnk440::MissesZone()
 
 // The pitching mini-game: aims at a random spot on the target grid and throws the pitch that its
 // cell asks for.
-bool cPitcherAIUnk440::ChooseGridAim(COORD2* target, int* pitch)
+bool cPitcherAICPU::ChooseGridAim(COORD2* target, int* pitch)
 {
     cPitchingGrid* grid = cOverlayManager::sManager->AsPMG()->GetGrid(mScene);
     if (grid) {
@@ -759,13 +759,13 @@ bool cPitcherAIUnk440::ChooseGridAim(COORD2* target, int* pitch)
         target->y = mScene->RandomFloat(reach * 2.0f, __FILE__, __LINE__) - reach;
         grid->FindCell(*target, &column, &row);
         int cell = grid->GetCellPitch(column, row);
-        *pitch = mAI->GetUnk4C(4, cell);
+        *pitch = mAI->GetDeliveryPitch(4, cell);
     }
     return true;
 }
 
 // Where the CPU aims this pitch.
-bool cPitcherAIUnk440::ChooseAim(COORD2* target)
+bool cPitcherAICPU::ChooseAim(COORD2* target)
 {
     if (mScene->mMode == 7)
         return ChooseMiniGameAim(target);
@@ -775,7 +775,7 @@ bool cPitcherAIUnk440::ChooseAim(COORD2* target)
         return ChooseUniformAim(target);
 
     int pickTarget = 1;
-    int pitch = mAI->GetUnkC();
+    int pitch = mAI->GetPitch();
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
     cBackend* game = mScene->mBackend;
     if (game->mSettings->GetDifficulty(pitcher->mInt708) == 0) {
@@ -783,8 +783,8 @@ bool cPitcherAIUnk440::ChooseAim(COORD2* target)
         if (Unk8018AA44(pitch) && target->y > 0.0f)
             target->y *= -target->y;
     } else {
-        cPitcherAIUnk38::PitchEntry entry;
-        mState->mUnk38.FindPitchEntry(4, pitch, &entry);
+        cPitchTables::PitchEntry entry;
+        mState->mPitchTables.FindPitchEntry(4, pitch, &entry);
         cPlayer* batter = mScene->GetCurrentBatter();
         bool first = mScene->GetPlayer(kSlotRunnerFirst) != 0;
         bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
@@ -795,8 +795,8 @@ bool cPitcherAIUnk440::ChooseAim(COORD2* target)
 #line 1296
         if (region == PITCHREGION_BALL && mScene->Random(100, __FILE__, __LINE__) < 50
             && !Unk8018AA98(pitch)) {
-            cPitcherAIUnk38::PitchEntry breaking;
-            mState->mUnk38.FindPitchEntry(4, pitch, &breaking);
+            cPitchTables::PitchEntry breaking;
+            mState->mPitchTables.FindPitchEntry(4, pitch, &breaking);
             COORD2 direction = GetPitchBreak(&breaking, 0);
             *target = mList.ChooseTarget(PITCHREGION_HOT);
             if (target->y > 0.0f) {
@@ -819,7 +819,7 @@ bool cPitcherAIUnk440::ChooseAim(COORD2* target)
 
 // Whether to put the batter on with four wide ones. Early in the late innings the pitcher works
 // around him instead.
-bool cPitcherAIUnk440::ShouldWalkBatter()
+bool cPitcherAICPU::ShouldWalkBatter()
 {
     int inning = mScene->mBackend->mGame.mState->mState.mInning;
     bool pitchAround = ShouldPitchAround();
@@ -835,7 +835,7 @@ bool cPitcherAIUnk440::ShouldWalkBatter()
 
 // Whether the game calls for an intentional walk: a winning run on in the last inning, or a
 // dangerous hitter up in a close game with first base open and an easier one on deck.
-bool cPitcherAIUnk440::IsWalkSituation()
+bool cPitcherAICPU::IsWalkSituation()
 {
     cTPScene* scene = mScene;
     cBackend* game = scene->mBackend;
@@ -910,14 +910,14 @@ bool cPitcherAIUnk440::IsWalkSituation()
 }
 
 // The query used after starting the AI countdown currently returns zero.
-float cPitcherAIUnk440::GetUnkZero()
+float cPitcherAICPU::GetUnkZero()
 {
     return 0.0f;
 }
 
 // Whether to throw a pitchout: a fast runner on first alone in a close game, and a count that can
 // spare the ball.
-bool cPitcherAIUnk440::ShouldPitchOut()
+bool cPitcherAICPU::ShouldPitchOut()
 {
     cBackend* game = mScene->mBackend;
     int lastInning = game->mSettings->mInningLimit - 1;
@@ -956,15 +956,15 @@ bool cPitcherAIUnk440::ShouldPitchOut()
 
 // Picks the CPU's pitch. In the count's favour it leans on the groups of pitches meant for getting
 // ahead, putting the batter away or challenging him; otherwise any pitch will do.
-void cPitcherAIUnk440::ChoosePitch(int* pitch)
+void cPitcherAICPU::ChoosePitch(int* pitch)
 {
     int side = mScene->GetDefendingSide();
     if (mScene->GetRules()->mUseDefaultPitches) {
         if (mScene->mMode == 2) {
             ChooseDefaultPitch(pitch);
         } else if (mScene->mMode == 7) {
-            cPitcherAIUnk38::PitchEntry entry;
-            mState->mUnk38.ChoosePitch(side, &entry);
+            cPitchTables::PitchEntry entry;
+            mState->mPitchTables.ChoosePitch(side, &entry);
             *pitch = entry.mPitch;
         } else {
             *pitch = 15;
@@ -997,43 +997,43 @@ void cPitcherAIUnk440::ChoosePitch(int* pitch)
         break;
     }
 
-    cPitcherAIUnk38::PitchEntry entry;
+    cPitchTables::PitchEntry entry;
     const int percents[5] = {30, 45, 55, 60, 60};
     if (plan == 0) {
-        mState->mUnk38.ChoosePitch(side, &entry);
+        mState->mPitchTables.ChoosePitch(side, &entry);
     } else if (plan == 1) {
-        mState->mUnk38.ChooseCloseScorePitch(side, &entry);
+        mState->mPitchTables.ChooseCloseScorePitch(side, &entry);
     } else if (plan == 4) {
 #line 1859
-        if (mScene->Random(100, __FILE__, __LINE__) < percents[mState->mUnk38.GetGroup1Count(side)])
-            mState->mUnk38.ChooseGroupPitch(side, &entry);
+        if (mScene->Random(100, __FILE__, __LINE__) < percents[mState->mPitchTables.GetGroup1Count(side)])
+            mState->mPitchTables.ChooseGroupPitch(side, &entry);
         else
-            mState->mUnk38.ChoosePitch(side, &entry);
+            mState->mPitchTables.ChoosePitch(side, &entry);
     } else if (plan == 2) {
 #line 1874
-        if (mScene->Random(100, __FILE__, __LINE__) < percents[mState->mUnk38.GetGroup2Count(side)])
-            mState->mUnk38.ChooseOtherGroupPitch(side, &entry);
+        if (mScene->Random(100, __FILE__, __LINE__) < percents[mState->mPitchTables.GetGroup2Count(side)])
+            mState->mPitchTables.ChooseOtherGroupPitch(side, &entry);
         else if (mScene->mBackend->mGame.mState->mState.mBalls == 3)
-            mState->mUnk38.ChooseCloseScorePitch(side, &entry);
+            mState->mPitchTables.ChooseCloseScorePitch(side, &entry);
         else
-            mState->mUnk38.ChoosePitch(side, &entry);
+            mState->mPitchTables.ChoosePitch(side, &entry);
     } else if (plan == 3) {
 #line 1897
-        if (mScene->Random(100, __FILE__, __LINE__) < percents[mState->mUnk38.GetCloseScoreCount(side)])
-            mState->mUnk38.ChooseCloseScorePitch(side, &entry);
+        if (mScene->Random(100, __FILE__, __LINE__) < percents[mState->mPitchTables.GetCloseScoreCount(side)])
+            mState->mPitchTables.ChooseCloseScorePitch(side, &entry);
         else
-            mState->mUnk38.ChoosePitch(side, &entry);
+            mState->mPitchTables.ChoosePitch(side, &entry);
     }
     *pitch = entry.mPitch;
 }
 
 #line 1910
 // Adds a random stamina adjustment when computing CPU pitch effectiveness.
-float cPitcherAIUnk440::SampleStaminaAdjustment(int pitch)
+float cPitcherAICPU::SampleStaminaAdjustment(int pitch)
 {
     const float offset = 0.05f;
     const float top = 0.35f;
-    COORD2 aim = mAI->GetUnk20();
+    COORD2 aim = mAI->GetChosenAim();
     float spread = top + offset;
     if ((abs(aim.x) > 1.0f || abs(aim.y) > 1.0f) && Unk8018AA98(pitch))
         spread = 0.15f;
@@ -1078,7 +1078,7 @@ float GetCPUPitchAdjustment(float stamina, float pitchValue, float adjustedStami
 }
 
 // CPU deliveries use full effectiveness and an accuracy sample centered on zero.
-void cPitcherAIUnk440::SetCPUAccuracy()
+void cPitcherAICPU::SetCPUAccuracy()
 {
     cPitcherAI::DeliveryInput& delivery = mAI->mDelivery;
     float accuracy = mScene->RandomizeClampedValue(0.5f, gCPUAccuracySpread);
@@ -1089,12 +1089,12 @@ void cPitcherAIUnk440::SetCPUAccuracy()
 
 // How well the CPU throws the pitch: its effectiveness from the pitcher's stamina, and its accuracy
 // from a roll for a perfect pitch, then one for a poor one.
-void cPitcherAIUnk440::RollDelivery(int pitch)
+void cPitcherAICPU::RollDelivery(int pitch)
 {
     cPitcherAI::DeliveryInput& delivery = mAI->mDelivery;
-    cPitcherAIUnk38::PitchEntry entry;
+    cPitchTables::PitchEntry entry;
     int side = mScene->GetDefendingSide();
-    mState->mUnk38.FindPitchEntry(side, pitch, &entry);
+    mState->mPitchTables.FindPitchEntry(side, pitch, &entry);
     cPlayer* pitcher = mScene->GetLineupPlayer(side, 0);
     cPlayerPitcher& arm = *pitcher;
     int difficulty = mScene->mBackend->mSettings->GetDifficulty(pitcher->mInt708);
@@ -1149,7 +1149,7 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
 }
 
 // Sets how well the CPU throws the pitch, by the scene's mode and rules.
-void cPitcherAIUnk440::SetDelivery(int pitch)
+void cPitcherAICPU::SetDelivery(int pitch)
 {
     cPitcherAI::DeliveryInput& delivery = mAI->mDelivery;
     if (mScene->mMode == 3) {
@@ -1169,19 +1169,19 @@ void cPitcherAIUnk440::SetDelivery(int pitch)
 }
 
 // Whether the CPU throws a pitchout.
-bool cPitcherAIUnk440::WantsPitchout()
+bool cPitcherAICPU::WantsPitchout()
 {
     return ShouldPitchOut();
 }
 
 // The CPU never throws at the batter.
-int cPitcherAIUnk440::WantsToThrowAtBatter()
+int cPitcherAICPU::WantsToThrowAtBatter()
 {
     return 0;
 }
 
 // Scene mode 3 uses the AI's +0x7C value in place of the default.
-int cPitcherAIUnk440::CheckUnk7C(int*)
+int cPitcherAICPU::CheckUnk7C(int*)
 {
     switch (mScene->mMode) {
     case 3:
@@ -1192,24 +1192,24 @@ int cPitcherAIUnk440::CheckUnk7C(int*)
 }
 
 // Clears the first word before the state picks its next action.
-void cPitcherAIUnk440::ClearUnk0()
+void cPitcherAICPU::ClearUnk0()
 {
     mUnk0 = 0;
 }
 
 // A new batter: sorts the zones by how well he hits them and, once a CPU pitcher has thrown a few
 // pitches, scores his pitches again.
-void cPitcherAIUnk440::PrepareForBatter()
+void cPitcherAICPU::PrepareForBatter()
 {
     mList.RebuildZoneLists();
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
     if (pitcher && mScene->GetControllerSlot(pitcher->mInt708) == -1
         && mScene->mBackend->mConditions->mPitchLog->GetPitchCount(mScene->GetPlayer(kSlotPitcher)->mInt708) > 5)
-        mState->mUnk38.Refresh(pitcher->mInt708);
+        mState->mPitchTables.Refresh(pitcher->mInt708);
 }
 
 // Scores a pitch by blending its two ratings as the team's pitch count rises above five.
-float cPitcherAIUnk38::PitchEntry::GetSelectionScore() const
+float cPitchTables::PitchEntry::GetSelectionScore() const
 {
     const float weights[] = {0.0f, 0.2f, 0.3f, 0.4f};
     float pitchWeight = weights[mWeightIndex];
@@ -1230,7 +1230,7 @@ float cPitcherAIUnk38::PitchEntry::GetSelectionScore() const
 
 // Picks one of the three standard practice pitches, the first most of the time and less often the
 // better the batting side is.
-void cPitcherAIUnk440::ChooseDefaultPitch(int* pitch)
+void cPitcherAICPU::ChooseDefaultPitch(int* pitch)
 {
     int side = mScene->GetDefendingSide();
     int battingSide = mScene->GetBattingSide();
@@ -1254,13 +1254,13 @@ void cPitcherAIUnk440::ChooseDefaultPitch(int* pitch)
     int index = 0;
     while (index < 3 && roll >= limits[index])
         ++index;
-    cPitcherAIUnk38::PitchEntry entry;
-    mState->mUnk38.GetPitchEntry(side, index, &entry, 1);
+    cPitchTables::PitchEntry entry;
+    mState->mPitchTables.GetPitchEntry(side, index, &entry, 1);
     *pitch = entry.mPitch;
 }
 
 // Uses a small random offset on each axis when the scene requests a randomized aim.
-bool cPitcherAIUnk440::ChooseRandomAimOffset(COORD2* target)
+bool cPitcherAICPU::ChooseRandomAimOffset(COORD2* target)
 {
     const float spread = 0.5f;
 #line 2363

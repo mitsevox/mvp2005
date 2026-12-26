@@ -275,7 +275,7 @@ public:
     float GetOnDeckHeading(int side);
 
     // A ballpark is animated, but the replays do not record it: it has no pose and no tracks.
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual int SavePose(unsigned int** stream) { return 0; }
     virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to,
                           float weight) {}
@@ -388,7 +388,7 @@ public:
 
     cStadiumScoreboard(cTPScene* scene);
     virtual ~cStadiumScoreboard();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update() {}
     void Reset();
     // Shows the home run celebration, and stops showing it.

@@ -913,7 +913,7 @@ config.libs = [
             Object(Matching, "realcore/realsystem/printstr.cpp"),
             Object(Matching, "realcore/realsystem/systask.cpp"),
             Object(Matching, "realcore/realsystem/timer.cpp"),
-            Object(Matching, "realcore/realsystem/vbltimr.cpp"),
+            Object(Matching, "realcore/realsystem/initvblt.cpp"),
             Object(Matching, "realcore/realsystem/systemvars.cpp"),
             Object(Matching, "realcore/realsystem/printn3.cpp"),
         ],

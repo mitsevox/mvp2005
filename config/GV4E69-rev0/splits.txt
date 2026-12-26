@@ -1630,7 +1630,7 @@ realcore/realsystem/timer.cpp:
 realcore/realsystem/validadr.cpp:
 	.text       start:0x80400E8C end:0x80400EF8
 
-realcore/realsystem/vbltimr.cpp:
+realcore/realsystem/initvblt.cpp:
 	.text       start:0x80400EF8 end:0x80400F54
 
 realcore/realsystem/printn3.cpp:

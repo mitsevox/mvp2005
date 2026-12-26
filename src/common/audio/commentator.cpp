@@ -95,7 +95,7 @@ Commentator::SituationHandler gSituationHandlers[Commentator::NUM_HANDLERS] = {
     { SITUATION_GAME_OVER, &Commentator::OnGameOver },
     { SITUATION_TAG_UP, &Commentator::OnTagUp },
     { SITUATION_PITCHOUT, &Commentator::OnPitchout },
-    { SITUATION_UNK61, &Commentator::OnUnk61 },
+    { SITUATION_RUNNER_LEAD, &Commentator::OnRunnerLead },
     { SITUATION_EJECTION, &Commentator::OnEjection },
     { SITUATION_SUBSTITUTION, &Commentator::OnSubstitution },
     { SITUATION_DOUBLE_SWITCH, &Commentator::OnDoubleSwitch },
@@ -237,7 +237,7 @@ static inline bool IsNotFound(int entry)
 }
 
 // Whether the umpire is late with a call on the player.
-static inline bool HasLateCall(const cPlayerPart58C& player)
+static inline bool HasLateCall(const cPlayerRunner& player)
 {
     return player.mLateOutTime != 0.0f || player.mLateSafeTime != 0.0f || player.mLateTagTime != 0.0f;
 }
@@ -433,7 +433,7 @@ void Commentator::OnNewBatter(int entry, PlayState* play)
 {
     mIsNewBatter = 1;
     mSpeechDB->StartPeriod(SPEECH_PERIOD_AT_BAT);
-    Unk8004497C();
+    ClearFirstParameterValues();
     cPlayer* batter = mEvents[entry].mScene->GetCurrentBatter();
     int runs = mEvents[entry].mScene->mBackend->mGame.mState->GetTeam(play->mBattingSide)->GetRuns();
     int otherRuns = mEvents[entry].mScene->mBackend->mGame.mState->GetTeam(!play->mBattingSide)->GetRuns();
@@ -587,12 +587,12 @@ void Commentator::OnWalk(int entry, PlayState* play)
             }
             int bit = play->GetRandomBit();
             int pitches = bit == 2 ? play->Unk8001F904() : play->GetRepeatedPitchMask();
-            Speech_walk(play->GetOutsMask(), play->GetReachedRunnersMask(), play->Unk8001E2EC(),
-                        play->Unk8001E31C(), bit, pitches);
+            Speech_walk(play->GetOutsMask(), play->GetReachedRunnersMask(), play->GetBatterNameNumber(),
+                        play->GetPitcherNameNumber(), bit, pitches);
             if (cFESettings::Get()->IsFranchise() && RollPercent() < 50) {
                 int gameWalks = mEvents[entry].mScene->mBackend->GetWalks(TEAM_HOME)
                     + mEvents[entry].mScene->mBackend->GetWalks(TEAM_AWAY);
-                int walks = play->mPitcher->Unk80253E7C(PITCHING_WALKS, ALL_STAT_SPLITS, STATS_THIS_GAME);
+                int walks = play->mPitcher->GetPitchingSplitStat(PITCHING_WALKS, ALL_STAT_SPLITS, STATS_THIS_GAME);
                 Speech_walks_stat(WalkedInRunsToMask(gameWalks), WalksToMask(walks));
             }
         }
@@ -611,7 +611,7 @@ void Commentator::OnIntentionalWalk(int entry, PlayState* play)
     } else if (play->mRunnersOn == 2) {
         int bit = play->GetRandomBit();
         int pitches = bit == 2 ? play->Unk8001F904() : play->GetRepeatedPitchMask();
-        Speech_walk(play->GetOutsMask(), play->GetReachedRunnersMask(), play->Unk8001E2EC(), play->Unk8001E31C(),
+        Speech_walk(play->GetOutsMask(), play->GetReachedRunnersMask(), play->GetBatterNameNumber(), play->GetPitcherNameNumber(),
                     bit, pitches);
     } else {
         Speech_walk_intentional();
@@ -707,7 +707,7 @@ void Commentator::OnFoul(int entry, PlayState* play)
                                    play->GetHitDirectionMask());
                 } else {
                     Speech_hit(play->GetHitSideMask(), play->GetHitKindMask(), 0, play->GetHitStrengthMask(),
-                               play->GetInfieldGapMask(), play->Unk8001D7D0(), play->GetHitDirectionMask(),
+                               play->GetInfieldGapMask(), play->GetBatContactMask(), play->GetHitDirectionMask(),
                                play->GetBatterName());
                 }
                 mSaidHit = 1;
@@ -725,7 +725,7 @@ void Commentator::SayObviousFoul(int entry, PlayState* play)
         mSaidFoul = 1;
         if (play->mUnk418) {
             Speech_foul_obvious_LTT(play->GetFoulAreaMask(), play->GetHitKindMask(), play->Unk8001F904(),
-                                    play->Unk8001D7D0(), play->GetCheckedSwingMask(), play->GetCountMask(),
+                                    play->GetBatContactMask(), play->GetCheckedSwingMask(), play->GetCountMask(),
                                     play->GetCountBit(), play->GetHitSideMask());
         } else {
             Speech_foul_obvious(play->GetFoulAreaMask(), play->GetCountMask(), play->Unk8001F904(),
@@ -760,9 +760,9 @@ void Commentator::OnHit(int entry, PlayState* play)
         if (isLoose && notDropped && notMissed && !mSaidFoul) {
             int gap = play->GetInfieldGapMask();
             cPlayer* fielder = mEvents[entry].mScene->mUnk700->mFielderAI->GetSelectedFielder();
-            if (play->mUnk3C4 == 1) {
+            if (play->mBrokeBat == 1) {
                 int name = RollPercent() > 50 ? play->GetBatterName() : play->GetPitcherName();
-                Speech_hit_broken_bat(play->Unk8001D7D0(), play->GetHitDirectionMask(), name);
+                Speech_hit_broken_bat(play->GetBatContactMask(), play->GetHitDirectionMask(), name);
             } else if (play->mUnk550 && gap && !mSaidHit) {
                 cBallActor* ball = mEvents[entry].mScene->mBall;
                 if ((play->mHitType != HIT_TYPE_GROUND
@@ -792,7 +792,7 @@ void Commentator::OnHit(int entry, PlayState* play)
                                play->GetHitDirectionMask());
             } else {
                 Speech_hit(play->GetHitSideMask(), play->GetHitKindMask(), play->GetPositionMask(fielder),
-                           play->GetHitStrengthMask(), play->GetInfieldGapMask(), play->Unk8001D7D0(),
+                           play->GetHitStrengthMask(), play->GetInfieldGapMask(), play->GetBatContactMask(),
                            play->GetHitDirectionMask(), play->GetBatterName());
             }
         }
@@ -1058,7 +1058,7 @@ void Commentator::OnUnk25(int entry, PlayState* play)
 void Commentator::OnEndOfPlay(int entry, PlayState* play)
 {
     mPlayEnd = entry;
-    if (!mEvents[entry].mScene->GetLayerPlayback(1)->Unk8016B9F4()) {
+    if (!mEvents[entry].mScene->GetLayerPlayback(1)->HasReplayRequest()) {
         if (!mEvents[entry].mScene->mBackend->IsGameOver()) {
             RecapPlay(entry, play);
         }
@@ -1073,8 +1073,8 @@ void Commentator::RecapPlay(int entry, PlayState* play)
     SayRecaps(entry, play);
     SayExtraBase(entry, play);
     if (play->mBatter->mFlag04_2
-        && play->mBatter->Unk80253F54(BATTING_AT_BATS, ALL_STAT_SPLITS, STATS_THIS_GAME) >= 3.0f
-        && play->mBatter->Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME) == 0.0f
+        && play->mBatter->GetBattingSplitAverage(BATTING_AT_BATS, ALL_STAT_SPLITS, STATS_THIS_GAME) >= 3.0f
+        && play->mBatter->GetBattingSplitAverage(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME) == 0.0f
         && play->mBatter->mBattingRatings.GetContact(play->mBatter->mPitcherHand, play->mBatter->mScene,
                                                      play->mBatter->mInt708, 1)
                    + play->mBatter->mBattingRatings.GetPower(play->mBatter->mPitcherHand, play->mBatter->mScene,
@@ -1148,7 +1148,7 @@ void Commentator::OnStartOfPlay(int entry, PlayState* play)
     mSaidBunt = 0;
     mSaidAfterBunt = 0;
     if (mMoundVisit == 1) {
-        int atBats = play->mPitcher->Unk80253EC4(PITCHING_AT_BATS, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int atBats = play->mPitcher->GetPitchingSplitAverage(PITCHING_AT_BATS, ALL_STAT_SPLITS, STATS_THIS_GAME);
         if (atBats) {
             Speech_mound_visit_effectiveness(MoundVisitToMask(mMoundVisitKind));
         }
@@ -1295,9 +1295,9 @@ void Commentator::OnStolenBase(int entry, PlayState* play)
             bool isNew = IsKeyAbsentFromHistories(SPEECH_EVENT_milestone);
             if (runner && isNew) {
                 cPlayerRatings& ratings = *runner;
-                unsigned int steals = ratings.Unk80253DB0(BATTING_STEALS, STATS_THIS_GAME);
+                unsigned int steals = ratings.GetBattingStat(BATTING_STEALS, STATS_THIS_GAME);
                 if (!SayDoubleSteal(entry, play)) {
-                    cPlayerPart58C& movement = *runner;
+                    cPlayerRunner& movement = *runner;
                     int target = movement.mTargetBase;
                     if (target == base) {
                         if (!movement.mFlag04_2) {
@@ -1307,7 +1307,7 @@ void Commentator::OnStolenBase(int entry, PlayState* play)
                             }
                             if (steals > 1) {
                                 if (cFESettings::Get()->IsFranchise() == true) {
-                                    int seasonSteals = ratings.Unk80253DB0(BATTING_STEALS, STATS_SEASON);
+                                    int seasonSteals = ratings.GetBattingStat(BATTING_STEALS, STATS_SEASON);
                                 }
                                 if (RollPercent() > 20) {
                                     Speech_stolen_base_stat_rnnr(StolenBasesToMask(steals), 0x1000,
@@ -1364,14 +1364,14 @@ void Commentator::OnSafe(int entry, PlayState* play)
             int batterRunning = mEvents[entry].mScene->mUnk700->GetBatterRunning();
             bool isOther = play->mBatter != player;
             if (poseState == 1 && (!batterRunning || !isOther) && play->mHitType != HIT_TYPE_BUNT) {
-                Speech_putout_unsucessful(Unk800461A0(FindPrevious(entry, SITUATION_THROW) != -1));
+                Speech_putout_unsucessful(HasThrowToMask(FindPrevious(entry, SITUATION_THROW) != -1));
             } else if (!isOther || batterRunning) {
                 int steal = FindPrevious(entry, SITUATION_STEAL_ATTEMPT);
                 if (steal == -1 || mEvents[steal].mDetails.mRunner.mPlayer != player
                     || mEvents[steal].mDetails.mRunner.mBase != base) {
                     if (IsExciting(entry, play)) {
                         Speech_safe_call_excited(BaseToBit(base));
-                    } else if (play->mRunnersOn > 1 || (play->mRunnersOn == 1 && play->mBatter->Unk80254B60())
+                    } else if (play->mRunnersOn > 1 || (play->mRunnersOn == 1 && play->mBatter->CanBePutOut())
                                || (play->mRunnersOn == 1 && play->mBatter == player)) {
                         Speech_safe_call_more_than_one_runner(BaseToBit(base));
                     } else {
@@ -1503,10 +1503,10 @@ void Commentator::OnStartOfInning(int entry, PlayState* play)
     }
     cInGameTeam* team = scene->mBackend->mGame.mState->GetTeam(play->mPitcher->mInt708);
     if (team->IsCloser(play->mPitcher->mInt704)
-        && play->mPitcher->Unk80253DF4(PITCHING_INNINGS, STATS_THIS_GAME) == 1) {
+        && play->mPitcher->GetPitchingStat(PITCHING_INNINGS, STATS_THIS_GAME) == 1) {
         Speech_closer_pitches_2nd_inning_cc();
     }
-    if (play->mPitcher->Unk80253DF4(PITCHING_INNINGS, STATS_THIS_GAME) == 7 && play->mInning == 7
+    if (play->mPitcher->GetPitchingStat(PITCHING_INNINGS, STATS_THIS_GAME) == 7 && play->mInning == 7
         && otherRuns < runs) {
         Speech_pitcher_reaches_7th_inning(PitcherRunAverageToMask(play->mPitcher), play->GetPitcherName());
     }
@@ -1601,7 +1601,7 @@ void Commentator::RecapStolenBase(int entry, PlayState* play)
                 }
             }
             int steals =
-                mEvents[entry].mDetails.mRunner.mPlayer->Unk80253DB0(BATTING_STEALS, STATS_THIS_GAME) > 2
+                mEvents[entry].mDetails.mRunner.mPlayer->GetBattingStat(BATTING_STEALS, STATS_THIS_GAME) > 2
                 ? 0x1000 : 0;
             Speech_stolen_base_cc(BaseToBit(mEvents[entry].mDetails.mRunner.mBase), 128, steals);
         }
@@ -1690,7 +1690,7 @@ void Commentator::RecapFlyOut(int entry, PlayState* play)
                                                     play->GetPositionMask(fielder));
                 } else if (roll < 75) {
                     Speech_catch_for_out_cc_Batter(play->GetHitKindMask(), play->GetPositionMask(fielder),
-                                                   play->Unk8001E2EC());
+                                                   play->GetBatterNameNumber());
                 } else {
                     Speech_catch_for_out_cc(play->GetHitKindMask(), play->GetHitDirectionMask(),
                                             play->GetPositionMask(fielder), 0);
@@ -1761,7 +1761,7 @@ void Commentator::SayExtraBase(int entry, PlayState* play)
                     PlayRunner* runner = &play->mRunners[i];
                     cPlayer* player = runner->mPlayer;
                     if (player == play->mBases[BASE_FIRST].mPlayer) {
-                        cPlayerPart58C& movement = *player;
+                        cPlayerRunner& movement = *player;
                         if (!movement.mFlag04_2) {
                             if (runner->mBase > BASE_FIRST && movement.mTargetBase > BASE_FIRST) {
                                 hasMoved = true;
@@ -1770,7 +1770,7 @@ void Commentator::SayExtraBase(int entry, PlayState* play)
                         }
                     }
                     if (player == play->mBases[BASE_SECOND].mPlayer) {
-                        cPlayerPart58C& movement = *player;
+                        cPlayerRunner& movement = *player;
                         if (!movement.mFlag04_2) {
                             if (runner->mBase > BASE_SECOND && movement.mTargetBase > BASE_SECOND) {
                                 hasMoved = true;
@@ -1803,10 +1803,10 @@ void Commentator::RecapRunScored(int entry, PlayState* play)
             int awayRuns = GetScore(entry, TEAM_AWAY);
             int homeTeam = backend->mGame.mState->GetTeam(TEAM_HOME)->mTeamInfo.ReadInt(2, 0);
             int awayTeam = backend->mGame.mState->GetTeam(TEAM_AWAY)->mTeamInfo.ReadInt(2, 0);
-            unsigned int allowed = play->mPitcher->Unk80253DF4(PITCHING_RUNS, STATS_THIS_GAME);
+            unsigned int allowed = play->mPitcher->GetPitchingStat(PITCHING_RUNS, STATS_THIS_GAME);
             if (cFESettings::Get()->IsFranchise() == true) {
-                int seasonRuns = runner->Unk80253F9C(BATTING_RUNS);
-                rbis = play->mBatter->Unk802540E4(BATTING_RUNS_BATTED_IN, ALL_STAT_SPLITS);
+                int seasonRuns = runner->GetSeasonBattingStat(BATTING_RUNS);
+                rbis = play->mBatter->GetSeasonBattingSplitStat(BATTING_RUNS_BATTED_IN, ALL_STAT_SPLITS);
             }
             if (play->mUnk3BC && isSubject) {
                 for (int i = 0; i < play->mRunnerCount; i++) {
@@ -1820,7 +1820,7 @@ void Commentator::RecapRunScored(int entry, PlayState* play)
                 for (int i = 0; i < play->mRunnerCount; i++) {
                     if (play->mRunners[i].mPlayer == runner) {
                         if (play->mRunners[i].mUnk14 == -1) {
-                            Speech_rbi_stat(RbisToMask(play->mBatter->Unk80253F0C(BATTING_RUNS_BATTED_IN,
+                            Speech_rbi_stat(RbisToMask(play->mBatter->GetBattingSplitStat(BATTING_RUNS_BATTED_IN,
                                                                                   ALL_STAT_SPLITS, STATS_THIS_GAME),
                                                        play->mRunsScored),
                                             RbiMilestoneToMask(rbis), play->GetBatterName());
@@ -1840,10 +1840,10 @@ void Commentator::RecapRunScored(int entry, PlayState* play)
                     low = homeRuns;
                     trailingTeam = homeTeam;
                 }
-                Speech_runscore_post_play(RunsToMask(high), Unk80045740(low), leadingTeam, high - low, trailingTeam);
+                Speech_runscore_post_play(RunsToMask(high), TrailingRunsToMask(low), leadingTeam, high - low, trailingTeam);
             }
             if (allowed > 2) {
-                Speech_runs_allowed_stat(Unk800457A4(allowed), RunsAllowedToMask(allowed), play->GetPitcherName());
+                Speech_runs_allowed_stat(SeveralRunsAllowedToMask(allowed), RunsAllowedToMask(allowed), play->GetPitcherName());
             }
         }
     }
@@ -1879,7 +1879,7 @@ void Commentator::OnHomeRunEnd(int entry, PlayState* play)
             }
             int seasonHomers = 0;
             int allowed =
-                play->mPitcher->Unk80253E7C(PITCHING_HOME_RUNS, ALL_STAT_SPLITS, STATS_THIS_GAME) + mHitNotCounted;
+                play->mPitcher->GetPitchingSplitStat(PITCHING_HOME_RUNS, ALL_STAT_SPLITS, STATS_THIS_GAME) + mHitNotCounted;
             int distance = mEvents[entry].mScene->mBall->mUnk4E0;
             int runs = 0;
             for (int base = -1; base < BASE_HOME; base++) {
@@ -1887,7 +1887,7 @@ void Commentator::OnHomeRunEnd(int entry, PlayState* play)
                     runs++;
                 }
             }
-            Speech_hr_in_game_stat_cc(HomeRunsToMask(play->mBatter->Unk80253F0C(BATTING_HOME_RUNS, ALL_STAT_SPLITS,
+            Speech_hr_in_game_stat_cc(HomeRunsToMask(play->mBatter->GetBattingSplitStat(BATTING_HOME_RUNS, ALL_STAT_SPLITS,
                                                                                 STATS_THIS_GAME)
                                                      + mHitNotCounted),
                                       RunsScoredToMask(runs), play->GetBatterName());
@@ -1895,11 +1895,11 @@ void Commentator::OnHomeRunEnd(int entry, PlayState* play)
                 Speech_hr_obvious_cc();
             } else {
                 if (cFESettings::Get()->IsFranchise() == true) {
-                    seasonHomers = play->mBatter->Unk802540E4(BATTING_HOME_RUNS, ALL_STAT_SPLITS) + mHitNotCounted;
+                    seasonHomers = play->mBatter->GetSeasonBattingSplitStat(BATTING_HOME_RUNS, ALL_STAT_SPLITS) + mHitNotCounted;
                 }
-                Speech_hr_cc(Unk80043348(allowed),
+                Speech_hr_cc(SeveralHomeRunsToMask(allowed),
                              HomeRunDistanceToMask(distance),
-                             HomeRunMilestoneToMask(seasonHomers), play->Unk8001E2EC(), play->GetPitchLocationMask(),
+                             HomeRunMilestoneToMask(seasonHomers), play->GetBatterNameNumber(), play->GetPitchLocationMask(),
                              RunsScoredToMask(runs), play->GetAccuracyMask(), play->GetPitchZoneMask());
             }
             if (mLastHomered == 1 && mHomersInRow == 2) {
@@ -1921,15 +1921,15 @@ void Commentator::OnHomeRunEnd(int entry, PlayState* play)
 void Commentator::RecapHitByPitch(int entry, PlayState* play)
 {
     int seasonTimes = 0;
-    int times = play->mBatter->Unk80253F0C(BATTING_HIT_BY_PITCH, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    int times = play->mBatter->GetBattingSplitStat(BATTING_HIT_BY_PITCH, ALL_STAT_SPLITS, STATS_THIS_GAME);
     if (cFESettings::Get()->IsFranchise() == true) {
-        seasonTimes = play->mBatter->Unk802540E4(BATTING_HIT_BY_PITCH, ALL_STAT_SPLITS);
+        seasonTimes = play->mBatter->GetSeasonBattingSplitStat(BATTING_HIT_BY_PITCH, ALL_STAT_SPLITS);
     }
     if (FindNext(mPlayStart, SITUATION_MOUND_CHARGE) == -1 && FindNext(mPlayStart, SITUATION_WARNING)) {
         int bit = play->GetRandomBit();
         int pitches = bit == 2 ? play->Unk8001F904() : play->GetRepeatedPitchMask();
         Speech_bean_cc(bit, pitches, play->GetGameThirdMask());
-        int player = bit == 2 ? play->Unk8001E2EC() : play->Unk8001E31C();
+        int player = bit == 2 ? play->GetBatterNameNumber() : play->GetPitcherNameNumber();
         Speech_hit_by_pitch_stat(HitBattersToMask(times), HitBatterMilestoneToMask(seasonTimes), bit, player);
     }
 }
@@ -1970,7 +1970,7 @@ void Commentator::SayFailedSacrifice(int entry, PlayState* play)
     if (caught != -1) {
         PlayOut* out = &play->mPlayOuts[mEvents[caught].mDetails.mOut.mIndex];
         if (play->mBatter == out->mRunner && out->mKind == OUT_FLY && play->mBases[BASE_THIRD].mPlayer) {
-            cPlayerPart58C& movement = *play->mBases[BASE_THIRD].mPlayer;
+            cPlayerRunner& movement = *play->mBases[BASE_THIRD].mPlayer;
             if (movement.mFlag04_2) {
                 Speech_sacfly_not_wout_cc(play->GetPositionMask(play->mBatter));
             } else if (movement.mInt3C == BASE_THIRD && play->mHitDepth > 0) {
@@ -1999,7 +1999,7 @@ void Commentator::SaySingleOut(int entry, PlayState* play, PlayOut* out)
                     && mEvents[thrown].mDetails.mThrow.mReceiver->mInt460 == POSITION_PITCHER) {
                     Speech_putout_easy();
                 } else if (RollPercent() > 50) {
-                    Speech_throw_for_out_cc(BaseToBit(out->mBase), Unk80045920(out->mClose),
+                    Speech_throw_for_out_cc(BaseToBit(out->mBase), CloseCallToMask(out->mClose),
                                             play->GetPositionMask(mEvents[thrown].mDetails.mThrow.mThrower),
                                             ThrowSpeedToMask(mEvents[thrown].mDetails.mThrow.mSpeed),
                                             SpeedToMask(mEvents[thrown].mDetails.mThrow.mThrower->GetNormalized(
@@ -2073,8 +2073,8 @@ void Commentator::RecapOut(int entry, PlayState* play)
                     break;
                 }
             }
-            if (play->mUnk3BC && play->mFair && play->mBatter->mFlag04_2 && play->Unk8001D7D0() == 4) {
-                Speech_hit_not_cc(play->Unk8001D7D0(), play->GetHitStrengthMask());
+            if (play->mUnk3BC && play->mFair && play->mBatter->mFlag04_2 && play->GetBatContactMask() == 4) {
+                Speech_hit_not_cc(play->GetBatContactMask(), play->GetHitStrengthMask());
             }
             if (play->mOutsOnPlay == 2) {
                 Speech_doubleplay_cc(DoublePlayToBit(GetDoublePlayKind(play)), play->GetHitKindMask(),
@@ -2153,7 +2153,7 @@ void Commentator::RecapGroundRuleDouble(int entry, PlayState* play)
 void Commentator::RecapStealAttempt(int entry, PlayState* play)
 {
     if (play->mSteals == 0 && play->mUnk40C && mEvents[entry].mDetails.mRunner.mBase == BASE_SECOND) {
-        cPlayerPart58C& movement = *mEvents[entry].mDetails.mRunner.mPlayer;
+        cPlayerRunner& movement = *mEvents[entry].mDetails.mRunner.mPlayer;
         if ((movement.mFlag04_2 || movement.mInt3C == BASE_FIRST) && (!play->mUnk3BC || play->mFair) && !mSaidFoul) {
             Speech_hit_and_run_not_cc();
         }
@@ -2229,11 +2229,11 @@ void Commentator::RecapSingle(int entry, PlayState* play)
                 Speech_hit_and_run_cc();
             }
             int hits =
-                (int)play->mPitcher->Unk80253EC4(PITCHING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME) + mHitNotCounted;
+                (int)play->mPitcher->GetPitchingSplitAverage(PITCHING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME) + mHitNotCounted;
             float average = 0.0f;
             if (cFESettings::Get()->IsFranchise() == true) {
-                int seasonHits = play->mBatter->Unk80254128(BATTING_HITS, ALL_STAT_SPLITS);
-                average = play->mBatter->Unk80254128(BATTING_AVERAGE, ALL_STAT_SPLITS);
+                int seasonHits = play->mBatter->GetSeasonBattingSplitAverage(BATTING_HITS, ALL_STAT_SPLITS);
+                average = play->mBatter->GetSeasonBattingSplitAverage(BATTING_AVERAGE, ALL_STAT_SPLITS);
             }
             for (int i = 0; i < play->mRunnerCount; i++) {
                 if (!play->mRunners[i].mPlayer->mFlag04_2 && IsSubjectResult(play, play->mRunners[i].mBase)
@@ -2253,7 +2253,7 @@ void Commentator::RecapSingle(int entry, PlayState* play)
                     && !play->mUnk554) {
                     Speech_single_infield_nothrow_cc();
                 } else if (batter->mUnkC && (float)play->mBatter->Get(PLAYERATTRIB_SPEED) > 85.0f && isBatter) {
-                    Speech_single_infield_clsply_cc(play->Unk8001E2EC());
+                    Speech_single_infield_clsply_cc(play->GetBatterNameNumber());
                 }
             }
             if (play->mHitType != HIT_TYPE_BUNT) {
@@ -2268,11 +2268,11 @@ void Commentator::RecapSingle(int entry, PlayState* play)
                         CompareToMask(runs, otherRuns),
                         play->GetFatigueMask(), play->GetGameProgressMask(), play->GetGameScoreMask(),
                         play->GetPitchTypeMask(), play->GetHitDirectionMask(), play->GetBatterStrengthsMask(),
-                        play->Unk8001E31C(), play->Unk8001D7D0(), play->GetHitStrengthMask(), play->Unk8001E2EC(),
+                        play->GetPitcherNameNumber(), play->GetBatContactMask(), play->GetHitStrengthMask(), play->GetBatterNameNumber(),
                         play->GetRandomBit(), play->GetCountMask());
                 }
                 if (play->mUnk4 > 1 && (play->mOutsOnPlay == 0 || mPastInfield == 1) && HasNoSubjectPlayer()) {
-                    Speech_single_stat(Unk800458AC(hits), SinglesToMask(hits), play->Unk8001E31C());
+                    Speech_single_stat(SeveralHitsToMask(hits), SinglesToMask(hits), play->GetPitcherNameNumber());
                 }
                 if (play->mUnk410 && isBatter) {
                     if (play->mRunnersOn == 1 && play->mUnk38 == 2) {
@@ -2313,8 +2313,8 @@ void Commentator::RecapTriple(int entry, PlayState* play)
             int awayRuns = GetScore(entry, TEAM_AWAY);
             float average = 0.0f;
             if (cFESettings::Get()->IsFranchise() == true) {
-                int seasonHits = play->mBatter->Unk80254128(BATTING_HITS, ALL_STAT_SPLITS);
-                average = play->mBatter->Unk80254128(BATTING_AVERAGE, ALL_STAT_SPLITS);
+                int seasonHits = play->mBatter->GetSeasonBattingSplitAverage(BATTING_HITS, ALL_STAT_SPLITS);
+                average = play->mBatter->GetSeasonBattingSplitAverage(BATTING_AVERAGE, ALL_STAT_SPLITS);
             }
             if (!mSaidSlowRunner) {
                 if (play->mPlayErrors > 0 && play->mCatchDepth > 0) {
@@ -2322,7 +2322,7 @@ void Commentator::RecapTriple(int entry, PlayState* play)
                         Speech_triple_werror_cc();
                     }
                 } else if (isSubject) {
-                    Speech_triple_cc(play->GetMultiplePlayMask(), play->GetHitKindMask(), play->Unk8001E2EC(), 2,
+                    Speech_triple_cc(play->GetMultiplePlayMask(), play->GetHitKindMask(), play->GetBatterNameNumber(), 2,
                                      play->GetPitchLocationMask(), play->GetAccuracyMask());
                 }
             }
@@ -2359,7 +2359,7 @@ void Commentator::RecapDouble(int entry, PlayState* play)
                                             play->GetPitchLocationMask(), play->GetBatterName());
                 } else if (roll < 80 && isSubject) {
                     Speech_double_cc(play->GetMultiplePlayMask(), play->GetHitKindMask(),
-                                     play->GetHitDirectionMask(), play->Unk8001E2EC());
+                                     play->GetHitDirectionMask(), play->GetBatterNameNumber());
                 } else if (roll < 90 && mCatches) {
                     if (hasNoSubject) {
                         Speech_double_cc_fielder(play->GetHitKindMask(), play->GetPlayerName(mCatchers[0]));
@@ -2412,7 +2412,7 @@ void Commentator::SayError(int entry, PlayState* play)
             if (FindPrevious(entry, SITUATION_DROPPED_CATCH) >= 0) {
                 Speech_ball_dropped_runner_safe();
             } else {
-                Speech_error(Unk80044D28(play->mErrors[!play->mBattingSide]),
+                Speech_error(SeveralErrorsToMask(play->mErrors[!play->mBattingSide]),
                              play->GetPlayerName(mEvents[error].mDetails.mPlayer));
             }
         }
@@ -2462,9 +2462,9 @@ void Commentator::SayOut(int entry, PlayState* play)
             int hitBatters;
             backend->mConditions->mPitchLog->GetInningCounts(&walks, &hits, &hitBatters);
             if (play->mUnk3C < 4 && play->mUnk4 < 1
-                && play->mPitcher->Unk80253DF4(PITCHING_INNINGS, STATS_THIS_GAME) > 0
+                && play->mPitcher->GetPitchingStat(PITCHING_INNINGS, STATS_THIS_GAME) > 0
                 && walks + hits + hitBatters == 0) {
-                Speech_3_outs_in_row(play->Unk8001E31C());
+                Speech_3_outs_in_row(play->GetPitcherNameNumber());
             }
             int how = 0;
             if (FindNext(mPlayStart, SITUATION_STRIKEOUT) != -1) {
@@ -2484,9 +2484,9 @@ void Commentator::RecapStrikeout(int entry, PlayState* play)
 {
     if (entry >= 0 && play->mOuts == 3 && play->mStealAttempts == 0) {
         cBackend* backend = mEvents[entry].mScene->mBackend;
-        if (play->mHalf == 1 && play->mUnk4 == 0 && play->mUnkC > 0) {
+        if (play->mHalf == 1 && play->mUnk4 == 0 && play->mHitlessHalfInnings > 0) {
             int team = backend->mGame.mState->GetTeam(play->mPitcher->mInt708)->mRecord.mKey;
-            Speech_hitless_inning(play->Unk8001F764(), team);
+            Speech_hitless_inning(play->GetHitlessInningsMask(), team);
         }
     }
     if (play->mOuts < 3) {
@@ -2577,7 +2577,7 @@ void Commentator::RecapWalk(int entry, PlayState* play)
         }
         int walks = play->mUnk300[play->mPitcher->mInt708];
         int limit = 4;
-        if (play->mUnk290[play->mPitcher->mInt708]) {
+        if (play->mIsStarter[play->mPitcher->mInt708]) {
             limit = 6;
         }
         if (walks > limit && mSaidTooManyWalks < 1) {
@@ -2648,23 +2648,23 @@ void Commentator::OnSingle(int entry, PlayState* play)
                 if (FindNext(mPlayStart, SITUATION_CATCH_NO_OUT) == -1) {
                     if (play->mUnk554 == 1) {
                         Speech_sngl(play->GetMultiplePlayMask(), play->GetOutsMask(),
-                                    Unk80044D00(hitter->Unk80253F0C(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                                    SeveralSinglesToMask(hitter->GetBattingSplitStat(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
                                                 + mHitNotCounted),
-                                    HitsToMask(hitter->Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                                    HitsToMask(hitter->GetBattingSplitAverage(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME)
                                                + mHitNotCounted),
-                                    play->GetHitDirectionMask(), play->Unk8001D7D0(), play->GetBatterName());
+                                    play->GetHitDirectionMask(), play->GetBatContactMask(), play->GetBatterName());
                     } else {
-                        Speech_single_infield(play->Unk8001D7D0(), 16, Unk800461A0(play->mThrows > 0),
+                        Speech_single_infield(play->GetBatContactMask(), 16, HasThrowToMask(play->mThrows > 0),
                                               play->GetBatterName());
                     }
                 }
             } else {
                 Speech_sngl(play->GetMultiplePlayMask(), play->GetOutsMask(),
-                            Unk80044D00(hitter->Unk80253F0C(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                            SeveralSinglesToMask(hitter->GetBattingSplitStat(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
                                         + mHitNotCounted),
-                            HitsToMask(hitter->Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                            HitsToMask(hitter->GetBattingSplitAverage(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME)
                                        + mHitNotCounted),
-                            play->GetHitDirectionMask(), play->Unk8001D7D0(), play->GetBatterName());
+                            play->GetHitDirectionMask(), play->GetBatContactMask(), play->GetBatterName());
             }
         }
     }
@@ -2715,7 +2715,7 @@ void Commentator::OnDouble(int entry, PlayState* play)
             } else {
                 cPlayer* hitter = play->mBatter;
                 Speech_double(play->GetMultiplePlayMask(), play->GetOutsMask(),
-                              Unk80044D14(hitter->Unk80253F0C(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
+                              SeveralDoublesToMask(hitter->GetBattingSplitStat(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
                                           + mHitNotCounted),
                               play->GetBatterName(), play->Unk8001F904());
             }
@@ -2885,7 +2885,7 @@ void Commentator::OnFielderChange(int entry, PlayState* play)
     if (player->mInt708 != play->mBatter->mInt708) {
         int name = GetNameNumber(player->Get(PLAYERATTRIB_AUDIOID));
         bool hasNoName = HasNoRecordedName(player);
-        Speech_Unk2009(PositionToBit(player->mInt460), name, 1, BoolToMask(hasNoName));
+        Speech_AnnounceFielderChange(PositionToBit(player->mInt460), name, 1, BoolToMask(hasNoName));
     }
 }
 
@@ -2898,9 +2898,9 @@ void Commentator::OnPositionSwap(int entry, PlayState* play)
     int secondName = GetNameNumber(second->Get(PLAYERATTRIB_AUDIOID));
     bool firstHasNoName = HasNoRecordedName(first);
     bool secondHasNoName = HasNoRecordedName(second);
-    int side = Unk80044820(first->mInt708);
-    Speech_Unk200E(PositionToBit(first->mInt460), firstName, side, BoolToMask(firstHasNoName));
-    Speech_Unk200E(PositionToBit(second->mInt460), secondName, side, BoolToMask(secondHasNoName));
+    int side = TeamSideToMask(first->mInt708);
+    Speech_AnnouncePositionSwap(PositionToBit(first->mInt460), firstName, side, BoolToMask(firstHasNoName));
+    Speech_AnnouncePositionSwap(PositionToBit(second->mInt460), secondName, side, BoolToMask(secondHasNoName));
 }
 
 // Nothing starts this situation. The request that it says is filled in by a function that is empty here.
@@ -3003,7 +3003,7 @@ void Commentator::OnGameOver(int entry, PlayState* play)
             int usedCount = team->mPitchersUsedCount;
             if (winningID == used[0].mPlayerID && backend->mSettings->mInningLimit == 9 && usedCount > 1) {
                 winningPitcher = mEvents[entry].mScene->GetPlayerByID(winner, winningID);
-                if (winningPitcher && winningPitcher->Unk80253DF4(PITCHING_INNINGS, STATS_THIS_GAME) < 5) {
+                if (winningPitcher && winningPitcher->GetPitchingStat(PITCHING_INNINGS, STATS_THIS_GAME) < 5) {
                     winningID = used[1].mPlayerID;
                 }
             }
@@ -3041,7 +3041,7 @@ void Commentator::OnPitchout(int entry, PlayState* play)
 }
 
 // A runner takes a lead. Nobody talks about it.
-void Commentator::OnUnk61(int entry, PlayState* play)
+void Commentator::OnRunnerLead(int entry, PlayState* play)
 {
 }
 
@@ -3100,12 +3100,12 @@ void Commentator::OnSubstitution(int entry, PlayState* play)
                                                play->GetPitcherHandMask(), 0);
                 mSaidMatchup = 1;
             } else if (isBatter) {
-                Speech_substitution_batter(play->Unk8001E2EC(), team,
+                Speech_substitution_batter(play->GetBatterNameNumber(), team,
                                            EntryPositionToMask(in, inningLimit, play->mInning),
                                            play->GetHandsMask(), play->GetHasNameMask(in));
             } else if (in == pitcher) {
                 Speech_substitution_pitcher(PlayerHandToMask(in), EntryPositionToMask(in, inningLimit, play->mInning),
-                                            play->Unk8001E31C(), team, play->GetHasNameMask(in));
+                                            play->GetPitcherNameNumber(), team, play->GetHasNameMask(in));
             } else {
                 bool isRunner = false;
                 for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base) {
@@ -3139,14 +3139,14 @@ void Commentator::SayPlayerChange(int entry, PlayState* play)
         if (rand() % 10 < 5) {
             int quality = 0;
             if (position == POSITION_PITCHER) {
-                quality = play->Unk8001F788();
+                quality = play->GetStarterOutingMask();
             }
             Speech_outgoing_player_comment_cc(play->GetPlayerName(out), PositionGroupToMask(position),
                                               PositionToMask(position), quality);
         } else {
             Speech_incoming_player_comment_cc(
                 play->GetPlayerName(in), play->GetPositionMask(in),
-                Unk8004390C(play->Unk8001D204(play->mPitcher->Get(PLAYERATTRIB_STARPOWER))), 0);
+                CaseToMask(play->IsLowStarPower(play->mPitcher->Get(PLAYERATTRIB_STARPOWER))), 0);
         }
     }
 }
@@ -3308,7 +3308,7 @@ void Commentator::SayScore(int entry, PlayState* play, int isNextHalf)
                 }
             }
             Speech_score_team_leads(play->GetInningBit(), play->GetInningStateMask(), inningsLeft, RunsToMask(high),
-                                    Unk80045740(low), leadingTeam, high - low, play->GetGameScoreMask(),
+                                    TrailingRunsToMask(low), leadingTeam, high - low, play->GetGameScoreMask(),
                                     HitCountToMask(play->mLead));
             if (isFirst) {
                 Speech_team_in_first_place_cc();
@@ -3329,7 +3329,7 @@ void Commentator::SayScore(int entry, PlayState* play, int isNextHalf)
                 }
             }
             Speech_score_team_trails(play->GetInningBit(), play->GetInningStateMask(), inningsLeft, RunsToMask(high),
-                                     Unk80045740(low), trailingTeam, high - low, play->GetGameScoreMask(),
+                                     TrailingRunsToMask(low), trailingTeam, high - low, play->GetGameScoreMask(),
                                      HitCountToMask(play->mLead));
             if (isLast) {
                 Speech_team_in_last_place_cc();
@@ -3350,7 +3350,7 @@ void Commentator::OnBetweenInnings(int entry, PlayState* play)
     int hitBatters;
     mEvents[entry].mScene->mBackend->mConditions->mPitchLog->GetInningCounts(&walks, &hits, &hitBatters);
     if (play->mUnk8 == 0) {
-        Speech_hits_and_runs(Unk80044FF0(hits), HitCountToMask(play->mLead));
+        Speech_hits_and_runs(InningHitsToMask(hits), HitCountToMask(play->mLead));
     }
     if (mInningBreaks == 1) {
         if (mUnkA88 == 1) {
@@ -3390,7 +3390,7 @@ void Commentator::SayHitDetails(int entry, PlayState* play)
 {
     if (HasNoSubjectPlayer()) {
         Speech_hit_cc(play->GetHitSideMask(), play->GetPitchZoneMask(), play->GetPitchLocationMask());
-        if (play->mBatter->Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME) <= 1.0f && play->mInning > 4
+        if (play->mBatter->GetBattingSplitAverage(BATTING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME) <= 1.0f && play->mInning > 4
             && play->mStealAttempts > 0) {
             Speech_hit_and_run_no_hit_batter_cc(play->GetBatterName());
         }
@@ -3408,10 +3408,10 @@ void Commentator::SayCycle(int entry, PlayState* play)
 {
     cPlayer* batter = play->mBatter;
     if (!mSaidCycle[batter->mInt708]) {
-        int singles = batter->Unk80253F0C(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
-        int doubles = batter->Unk80253F0C(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
-        int triples = batter->Unk80253F0C(BATTING_TRIPLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
-        int homeRuns = batter->Unk80253F0C(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int singles = batter->GetBattingSplitStat(BATTING_SINGLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int doubles = batter->GetBattingSplitStat(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int triples = batter->GetBattingSplitStat(BATTING_TRIPLES, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int homeRuns = batter->GetBattingSplitStat(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_THIS_GAME);
         int code = play->mPitcher->mScene->mUnk700->mUmpireAI->GetPlayEndCode();
         if (code == 0) {
             homeRuns++;
@@ -3432,7 +3432,7 @@ void Commentator::SayCycle(int entry, PlayState* play)
 void Commentator::SayBatterIntro(int entry, PlayState* play)
 {
     cBatterAI* ai = mEvents[entry].mScene->mUnk700->mUnk3A4;
-    int mirrored = play->mBatter->Unk80256AF8();
+    int mirrored = play->mBatter->IsLeftHandedBatter();
     int i = 0;
     int j;
     int count;
@@ -3448,7 +3448,7 @@ void Commentator::SayBatterIntro(int entry, PlayState* play)
         count = 0;
         isHot = false;
         for (j = 0; j < 3; j++) {
-            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[i][j], mirrored)) == kHotZone) {
+            if (ai->mZones.GetRating(play->GetRecordedZone(gZoneGrid[i][j], mirrored)) == kHotZone) {
                 if (count == 0 || isHot) {
                     count++;
                 }
@@ -3466,7 +3466,7 @@ void Commentator::SayBatterIntro(int entry, PlayState* play)
         count = 0;
         isHot = false;
         for (j = 0; j < 3; j++) {
-            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[j][i], mirrored)) == kHotZone) {
+            if (ai->mZones.GetRating(play->GetRecordedZone(gZoneGrid[j][i], mirrored)) == kHotZone) {
                 if (count == 0 || isHot) {
                     count++;
                 }
@@ -3482,7 +3482,7 @@ void Commentator::SayBatterIntro(int entry, PlayState* play)
     }
     if (mostInColumn > 1 || mostInRow > 1) {
         int crossing = gZoneGrid[bestRow][bestColumn];
-        if (ai->mZones.GetRating(play->Unk8001CD94(crossing, mirrored)) == kHotZone) {
+        if (ai->mZones.GetRating(play->GetRecordedZone(crossing, mirrored)) == kHotZone) {
             zone = crossing;
         } else if (mostInColumn > mostInRow) {
             usesColumn = true;
@@ -3496,31 +3496,31 @@ void Commentator::SayBatterIntro(int entry, PlayState* play)
     }
     if (zone == -1) {
         if (usesColumn) {
-            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[0][bestColumn], mirrored)) != kHotZone) {
+            if (ai->mZones.GetRating(play->GetRecordedZone(gZoneGrid[0][bestColumn], mirrored)) != kHotZone) {
                 zone = gZoneGrid[2][bestColumn];
-            } else if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[2][bestColumn], mirrored)) != kHotZone) {
+            } else if (ai->mZones.GetRating(play->GetRecordedZone(gZoneGrid[2][bestColumn], mirrored)) != kHotZone) {
                 zone = gZoneGrid[0][bestColumn];
             } else {
                 zone = gZoneGrid[1][bestColumn];
             }
         } else if (usesRow) {
-            if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[bestRow][0], mirrored)) != kHotZone) {
+            if (ai->mZones.GetRating(play->GetRecordedZone(gZoneGrid[bestRow][0], mirrored)) != kHotZone) {
                 zone = gZoneGrid[bestRow][2];
-            } else if (ai->mZones.GetRating(play->Unk8001CD94(gZoneGrid[bestRow][2], mirrored)) != kHotZone) {
+            } else if (ai->mZones.GetRating(play->GetRecordedZone(gZoneGrid[bestRow][2], mirrored)) != kHotZone) {
                 zone = gZoneGrid[bestRow][0];
             } else {
                 zone = gZoneGrid[bestRow][1];
             }
         }
     }
-    if (zone != -1 && ai->mZones.GetRating(play->Unk8001CD94(zone, mirrored)) == kHotZone) {
+    if (zone != -1 && ai->mZones.GetRating(play->GetRecordedZone(zone, mirrored)) == kHotZone) {
         if (cFESettings::Get()->IsFranchise() == true) {
             int games = (int)gGameStore->mGames[0]->mGame.mState->GetTeam(TEAM_HOME)->mTeamRecord.ReadFloat(2, 0);
             if (games + 1 > 80) {
                 Speech_batter_intro_cc(play->GetBatterStrengthsMask(), play->GetSpeedMask(),
                                        PitchZoneToMask(zone, false, false), play->GetAtBatsMask(),
                                        play->GetGameScoreMask(), play->GetGameProgressMask(),
-                                       play->GetRunnersMask(), play->Unk8001E2EC());
+                                       play->GetRunnersMask(), play->GetBatterNameNumber());
                 mSaidIntro = 1;
             }
         }
@@ -3547,7 +3547,7 @@ void Commentator::RecapHit(int entry, PlayState* play)
     if (play->IsBunt()) {
         SayAfterBunt(play);
     }
-    if (play->mBatter->mFlag04_2 && play->mUnk3C4) {
+    if (play->mBatter->mFlag04_2 && play->mBrokeBat) {
         Speech_broken_bat_cc(play->GetPlayerName(play->mPitcher));
     }
 }
@@ -3730,7 +3730,7 @@ void Commentator::OnPitchingMilestone(int entry, PlayState* play)
         SpeechDetails::Milestone* milestone = &mEvents[entry].mDetails.mMilestone;
         if (milestone->mUnk08) {
             Speech_milestone(0, PitchingMilestoneSpanToMask(milestone->mRecord),
-                             MilestoneMarginToMask(milestone->mRemaining), play->Unk8001E31C(),
+                             MilestoneMarginToMask(milestone->mRemaining), play->GetPitcherNameNumber(),
                              PitchingMilestoneToMask(milestone->mRecord), Unk800465C0(milestone->mUnk08));
         }
     }
@@ -3904,7 +3904,7 @@ void Commentator::OnLooseBall(int entry, PlayState* play)
 void Commentator::OnBallInFlight(int entry, PlayState* play)
 {
     cFielderAI* fielderAI = mEvents[entry].mScene->mUnk700->mFielderAI;
-    if (fielderAI->AllowsRunnerFieldingCheck() && !play->mUnk3C4) {
+    if (fielderAI->AllowsRunnerFieldingCheck() && !play->mBrokeBat) {
         if (play->mFair) {
             cPlayer* fielder = fielderAI->GetSelectedFielder();
             if (fielder && !play->mInStands && fielder == play->mFielder) {
@@ -4089,7 +4089,7 @@ void Commentator::OnReturnFromPause(int entry, PlayState* play)
 // The umpire at the base says whether the batter swung.
 void Commentator::OnCheckedSwing(int entry, PlayState* play)
 {
-    Speech_ump_swing_check(HandToMask(play->mBatter->SceneSlot4()));
+    Speech_ump_swing_check(HandToMask(play->mBatter->IsLeftHanded()));
 }
 
 // A pitcher starts to warm up. Finds out who and then says nothing.
@@ -4254,8 +4254,8 @@ void Commentator::OnTriplePlayRecap(int entry, PlayState* play)
 // A batter who hits today far below the average of the season.
 void Commentator::OnColdBatter(int entry, PlayState* play)
 {
-    float average = play->mBatter->Unk80253F54(BATTING_AVERAGE, ALL_STAT_SPLITS, STATS_THIS_GAME);
-    float seasonAverage = play->mBatter->Unk80254128(BATTING_AVERAGE, ALL_STAT_SPLITS);
+    float average = play->mBatter->GetBattingSplitAverage(BATTING_AVERAGE, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    float seasonAverage = play->mBatter->GetSeasonBattingSplitAverage(BATTING_AVERAGE, ALL_STAT_SPLITS);
     if (average < seasonAverage * 0.7f) {
         Speech_underperforming_batter();
     }

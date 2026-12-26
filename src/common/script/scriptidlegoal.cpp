@@ -30,7 +30,7 @@ void cScriptIdleGoal::Register()
 }
 
 // Translates the shared idle tuning choices into this command's movement settings.
-void cScriptIdleGoal::Slot8(unsigned int nameHash)
+void cScriptIdleGoal::OnLoaded(unsigned int nameHash)
 {
     ResolveIdleGoalSettings(mUrgency, mIntensity, mAccuracy);
 }
@@ -41,7 +41,7 @@ void cScriptIdleGoal::Begin(cScriptCommandContext* context, int track, float, fl
     cPlayer* player = context->GetTrackPlayer(track);
     if (player) {
         cPlayerAction* action = player->TakePooledActions(1);
-        cActionGoalUnk2* goal = action->StartStand();
+        cStandGoal* goal = action->StartStand();
         goal->SetUnk34(mUrgency);
         goal->SetUnk38(mIntensity);
         goal->SetUnk40(mAccuracy);

@@ -22,9 +22,9 @@ public:
     virtual bool OnUpReleased(int pad);
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
-    virtual void Unk238();
-    virtual void Unk240();
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnBeginFrame();
+    virtual void OnEndFrame();
+    virtual bool OnClick(cFEElement* element);
 
 private:
     int mRow;    // 0x134 what the box score showed first before the buttons were handled

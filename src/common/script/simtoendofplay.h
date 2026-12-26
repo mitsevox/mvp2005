@@ -21,7 +21,7 @@ public:
     virtual unsigned int GetTypeId() { return gSimToEndOfPlayType; }
     virtual cTunables* Create();
     // The command has no loaded values to adjust.
-    virtual void Slot8(unsigned int nameHash) {}
+    virtual void OnLoaded(unsigned int nameHash) {}
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
     virtual int Update(cScriptCommandContext*, int, float, float, float);
 };

@@ -155,7 +155,7 @@ bool Commentary::StartLibrary()
     mSampleDataRate = SPCH_GetSampleDataRate(22050, 16, COMPRESSION_TEN_TO_ONE);
     SPCH_Init(RequestSample, mCycle, mSampleDataRate);
     SPCH_InitRuleCallbacks(IsNewParameterValue, SaveParameterValue);
-    SPCH_InitEventRuleCallback(Unk80044C10);
+    SPCH_InitEventRuleCallback(ExpireParameterValues);
     SPCH_ClearEventQueue();
     gSpeechBankLimit = CountBanks();
     gPlayerNames = new PlayerNames;

@@ -1154,11 +1154,11 @@ void cFECreateaplayer::OnMessageAnswer(int choice, cFEMenuScreen* owner) {
     cFECreateaplayer* screen = (cFECreateaplayer*)owner;
     if (screen->mIsSaving) {
         screen->SetNextScreen("DONECREATE");
-        screen->SetUnk130(1);
+        screen->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(screen);
     } else if (!screen->mHasPitchMessage) {
         screen->SetNextScreen("CREATEPLAYER");
-        screen->SetUnk130(1);
+        screen->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(screen);
     }
 }
@@ -1173,7 +1173,7 @@ void cFECreateaplayer::OnSaveAnswer(int choice, cFEMenuScreen* owner) {
         gWearingHat = sOldWearingHat;
         screen->SavePlayer();
         screen->SetNextScreen("CREATEPLAYER");
-        screen->SetUnk130(1);
+        screen->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(screen);
     }
 }
@@ -1251,7 +1251,7 @@ void cFECreateaplayer::Update() {
         if (hasNewAnimations || (mWantedScript && mShownScript != mWantedScript) ||
             mFieldSlot != player->GetSlot())
             isChanging = 1;
-        if (player->IsLeftHanded(mBats, mThrows) != player->SceneSlot4()) {
+        if (player->IsLeftHanded(mBats, mThrows) != player->IsLeftHanded()) {
             isChanging = 1;
             // Any script but the wanted one, for the player to change to it below.
             mShownScript = mWantedScript - 1;
@@ -1770,7 +1770,7 @@ void cFECreateaplayer::OnSpin(cFESpinGroup* spin, bool next) {
 // long trousers has no shin guards, and a catcher throws with the right hand. A pitch that was
 // changed gets the numbers its kind usually has. The speed of the run on the screen follows the
 // speed that is set.
-void cFECreateaplayer::Unk240() {
+void cFECreateaplayer::OnEndFrame() {
     int row = mGrid->GetRow();
     gOverrideHatDecision = sOldOverrideHat;
     gWearingHat = sOldWearingHat;
@@ -2085,7 +2085,7 @@ void cFECreateaplayer::ReadPage(int page, int row) {
 // The answer to the question whether to leave.
 void cFECreateaplayer::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     if (choice) {
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(owner);
     }
 }
@@ -2606,7 +2606,7 @@ void cFECreateaplayer::SavePlayer() {
 }
 
 // The boxes of the first and the last name open the keyboard.
-bool cFECreateaplayer::Unk248(cFEElement* element) {
+bool cFECreateaplayer::OnClick(cFEElement* element) {
     if (!strcmp(element->mName, "FNAMETB") || !strcmp(element->mName, "LNAMETB"))
         OpenKeyboard();
     return false;

@@ -44,7 +44,7 @@ const char* gUnk80624268 = "Transform"; // nothing reads it
 
 // What the game gives the library when it starts (gamelibhooks.h).
 cTuningArchiveAccess* gTuningArchiveAccess = 0;
-cGameLoop* gUnk80624270 = 0;
+cGameLoop* gLibraryGameLoop = 0;
 cCurveInterpolator* gCurveInterpolator = 0;
 cAnimationProvider* gAnimationProvider = 0;
 int gAnimationEndEvent = 1;
@@ -511,7 +511,7 @@ void ListSelectableTuningTypes(char* destination, int* remaining)
 {
     int first = 1;
     for (int index = 0; index < gTuningTypeCount; ++index) {
-        if (cTunables::sTypes[index]->Slot10()) {
+        if (cTunables::sTypes[index]->IsSelectable()) {
             if (!first) {
                 *destination++ = ',';
                 --*remaining;
@@ -573,7 +573,7 @@ cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash,
         int registered = LookupTuningType(typeId);
         if (registered != -1) {
             if (cTunables::sTypes[registered]) {
-                cTunables::sTypes[registered]->Slot6();
+                cTunables::sTypes[registered]->ResetValues();
             }
             cTunables* current = table->Find(typeId, nameHash);
             if (current) {
@@ -1137,7 +1137,7 @@ void cTunablesList::Table::Parse(const char* text, int length)
 }
 
 // The base record supplies no action for this hook.
-void cTunables::Slot6()
+void cTunables::ResetValues()
 {
 }
 
@@ -1147,7 +1147,7 @@ void cTunables::CopyOwnedDataTo(cTunables*)
 }
 
 // A record without derived state needs no reset here.
-void cTunables::Slot8(unsigned int nameHash)
+void cTunables::OnLoaded(unsigned int nameHash)
 {
 }
 
@@ -1157,7 +1157,7 @@ void cTunables::Slot9()
 }
 
 // The base record supplies no value for this hook.
-int cTunables::Slot10()
+int cTunables::IsSelectable()
 {
     return 0;
 }
@@ -1405,7 +1405,7 @@ int cAnimationNode::GetNodeAtTime(int node, unsigned int event, COORD3* position
     cWarpPlayback playbacks[cPlaybackList::kCapacity];
     Slot* slot = &mSlots[mSlot];
     cChoice choice = slot->mChoice;
-    if (slot->mChooser->ChooserSlot13(&choice, mContext))
+    if (slot->mChooser->UpdateChoice(&choice, mContext))
         slot->mChoice = choice;
     int count = slot->mChoice.mAssetCount;
     if (count) {
@@ -1517,7 +1517,7 @@ cAnimInfo* cAnimInfo::Find(unsigned int nameHash)
 }
 
 // Resets playback values without disturbing the event list.
-void cAnimInfo::Slot6()
+void cAnimInfo::ResetValues()
 {
     mPlayback.Reset();
 }
@@ -1633,7 +1633,7 @@ int cAnimationNode::ListPlaybacks(char** lines, int capacity)
 {
     int i;
     for (i = 0; i < mSavedPlaybacks.mCount && i < capacity; ++i) {
-        bool flip = mSavedPlaybacks.mEntries[i].mInfo->IsMirrored() || mContext->Unk80256EBC();
+        bool flip = mSavedPlaybacks.mEntries[i].mInfo->IsMirrored() || mContext->IsFlipped();
         sprintf(lines[i], "%d%%%%%s - %x(%#5.1f) r:%.1f",
                 (int)(mSavedPlaybacks.mEntries[i].mWeight * 100.0f), flip ? "(flip)" : "",
                 mSavedPlaybacks.mEntries[i].mAnimName,
@@ -1686,9 +1686,9 @@ void cAnimationNode::Update(int flags)
             cChoice choice;
             int changed;
             if (transitioned && slot == mSlot)
-                changed = mSlots[slot].mChooser->ChooserSlot14(&choice, mContext);
+                changed = mSlots[slot].mChooser->ChooseAgain(&choice, mContext);
             else
-                changed = mSlots[slot].mChooser->ChooserSlot13(&choice, mContext);
+                changed = mSlots[slot].mChooser->UpdateChoice(&choice, mContext);
             if (changed)
                 mSlots[slot].mChoice = choice;
             int assetCount = mSlots[slot].mChoice.mAssetCount;
@@ -1818,7 +1818,7 @@ void cAnimationNode::ShowSavedPose()
 {
     if (!mBodyPart)
         mPose->Begin(cWarpObject::kAlternateBank);
-    if (!mBodyPart || !mContext->Unk80256BB0() ||
+    if (!mBodyPart || !mContext->GetBestDetailLevel() ||
         (mContext->IsUnk71CPositive() && mBodyPart == cWarpObject::kFace))
         mPose->Pose(mSavedPlaybacks.mEntries, mSavedPlaybacks.mCount,
                     cWarpObject::kAlternateBank | cWarpObject::kWithHands, mBodyPart);
@@ -2108,7 +2108,7 @@ void cAnimationNode::StartSlot(float offset, unsigned int state, int mode, unsig
     slot->mStarted = 0;
     if (fromEvent) {
         cChoice choice;
-        if (slot->mChooser->ChooserSlot12(&choice, mContext, fromEvent))
+        if (slot->mChooser->ChooseForEvent(&choice, mContext, fromEvent))
             slot->mChoice = choice;
     }
     bool atEvent = toEvent && toEvent != lbl_806242B0;
@@ -2565,7 +2565,7 @@ void cAnimationNode::MoveAhead(cAnimation* animation, int* first, float from, fl
                                    &startAngle, 0);
     }
     float angle = startAngle;
-    if (mContext->Unk80256BFC())
+    if (mContext->IsMirrored())
         angle = -angle;
     MATRIX4_multyrot(placement, -angle * (0.5f / 3.14159265f), &rotation);
     animation->GetNodePositions(mContext, count, nodes, to, positions, angles, 0);
@@ -2576,14 +2576,14 @@ void cAnimationNode::MoveAhead(cAnimation* animation, int* first, float from, fl
         positions[i].x *= scale;
         positions[i].y *= scale;
         positions[i].z *= scale;
-        if (mContext->Unk80256BFC())
+        if (mContext->IsMirrored())
             positions[i].x = -positions[i].x;
         MATRIX4_vect3mult3(&positions[i], &rotation, &positions[i]);
     }
     positions->x -= start.x;
     positions->z -= start.z;
     *angles -= startAngle;
-    if (mContext->Unk80256BFC()) {
+    if (mContext->IsMirrored()) {
         *angles = -*angles;
         positions->x = -positions->x;
     }
@@ -3172,7 +3172,7 @@ cTransition* cConnection::GetTransition(unsigned int key)
 }
 
 // Invalidates the resolved transitions so they can be read again.
-void cConnection::Slot8(unsigned int nameHash)
+void cConnection::OnLoaded(unsigned int nameHash)
 {
     mTransitionsResolved = 0;
 }
@@ -3238,7 +3238,7 @@ cTransition* cConduit::GetTransition(unsigned int key)
 }
 
 // Invalidates the resolved transitions so they can be read again.
-void cConduit::Slot8(unsigned int nameHash)
+void cConduit::OnLoaded(unsigned int nameHash)
 {
     mTransitionsResolved = 0;
 }
@@ -3317,7 +3317,7 @@ cAnimation::~cAnimation()
 }
 
 // Invalidates cached connection resolution.
-void cAnimation::Slot8(unsigned int nameHash)
+void cAnimation::OnLoaded(unsigned int nameHash)
 {
     mConnectionsResolved = 0;
 }
@@ -3423,7 +3423,7 @@ int cAnimation::GetNodePositions(cChooseContext* context, int count, int* nodes,
             int mirrored = 0;
             place = &lbl_8069596C[gNodePlaceCount];
             ResolveConnections();
-            if (mAnimInfo->IsMirrored() || context->Unk80256EBC())
+            if (mAnimInfo->IsMirrored() || context->IsFlipped())
                 mirrored = 1;
             COORD4 quats[6];
             ((cWarpObject*)context->GetAuxiliaryAnimationNode())
@@ -3541,7 +3541,7 @@ void cState::CopyTo(cState* destination)
     *destination = *this;
 }
 
-void cState::Slot8(unsigned int nameHash)
+void cState::OnLoaded(unsigned int nameHash)
 {
     mNameHash = nameHash;
 }
@@ -3800,13 +3800,13 @@ int cSubContainer::Choose(cChoice* choice, cChooseContext* context, int mode, in
     int result = 0;
     cChoice picked;
     if (mode == kChooseUpdate)
-        result = mChooserList->ChooserSlot13(&picked, context);
+        result = mChooserList->UpdateChoice(&picked, context);
     else if (mode == kChooseFirst)
         result = mChooserList->Choose(&picked, context, b, c);
     else if (mode == kChooseAgain)
-        result = mChooserList->ChooserSlot14(&picked, context);
+        result = mChooserList->ChooseAgain(&picked, context);
     else
-        result = mChooserList->ChooserSlot12(&picked, context, d);
+        result = mChooserList->ChooseForEvent(&picked, context, d);
     if (result)
         *choice = picked;
     return result;
@@ -3825,7 +3825,7 @@ void cSubContainer::CopyTo(cSubContainer* destination)
 }
 
 // The container keeps nothing of the name it was found by.
-void cSubContainer::Slot8(unsigned int nameHash)
+void cSubContainer::OnLoaded(unsigned int nameHash)
 {
 }
 
@@ -4137,7 +4137,7 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
                         }
                         if (needsPlace) {
                             for (i = 0; i < count; ++i) {
-                                if (nodes[i] == mContext->Unk80256BA0())
+                                if (nodes[i] == mContext->GetTransformLimbNodeIndex())
                                     nodes[i] = transformEvent->GetTransformLimb();
                             }
                             *positions = gZeroCoord3;
@@ -4258,9 +4258,9 @@ cWarpObject::cWarpObject(cChooseContext* context, EAGLAnim::Skeleton* skeleton, 
     lbl_806EFC1C = boneCount * 12;
     lbl_806EFC20 = (lbl_806EFC1C + 3) / 4;
     mBoneCount = boneCount;
-    int faceCount = gAnimationProvider->Unk802CB778();
-    int rightCount = gAnimationProvider->Unk802CB790();
-    int leftCount = gAnimationProvider->Unk802CB7A8();
+    int faceCount = gAnimationProvider->GetFaceNodeCount();
+    int rightCount = gAnimationProvider->GetRightFingerNodeCount();
+    int leftCount = gAnimationProvider->GetLeftFingerNodeCount();
     int i;
     if (!gWorkPoses[0]) {
         gWorkPoses[0] = new ((cMemHeap*)0x400) float[lbl_806EFC1C];
@@ -4278,7 +4278,7 @@ cWarpObject::cWarpObject(cChooseContext* context, EAGLAnim::Skeleton* skeleton, 
         if (gAnimationProvider->GetHatNodeIndex() != -1)
             GetBoneRotation(gWorkPoses[0], gAnimationProvider->GetHatNodeIndex(), &sHatTurn);
         lbl_80699B14[kBody].SetAll(true);
-        for (i = gAnimationProvider->Unk802CB768(); i < gAnimationProvider->Unk802CB768() + faceCount; ++i) {
+        for (i = gAnimationProvider->GetFirstFaceNodeIndex(); i < gAnimationProvider->GetFirstFaceNodeIndex() + faceCount; ++i) {
             lbl_80699B14[kFace].SetBone(i, true);
             lbl_80699B14[kBody].SetBone(i, false);
         }
@@ -4431,8 +4431,8 @@ void cWarpObject::Finish(int flags)
 {
     ReleaseUnmarked(flags);
     if ((flags & kAlternateBank) && mPosedParts) {
-        int rightCount = gAnimationProvider->Unk802CB790();
-        int leftCount = gAnimationProvider->Unk802CB7A8();
+        int rightCount = gAnimationProvider->GetRightFingerNodeCount();
+        int leftCount = gAnimationProvider->GetLeftFingerNodeCount();
         if (mPosedParts & 1) {
             MEM_copy(&gWorkPoses[0][gAnimationProvider->GetRightThumbNodeIndex() * 12], gWorkPoses[2],
                      rightCount * 12 * sizeof(float));
@@ -4544,7 +4544,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
     int work = 0;
     float total = 0.0f;
     float* workPose = 0;
-    int mirrored = (flags & kAlternateBank) ? mContext->Unk80256C30() : mContext->Unk80256BFC();
+    int mirrored = (flags & kAlternateBank) ? mContext->IsShownMirrored() : mContext->IsMirrored();
     if (part == kBody)
         mPlayback.Reset();
     int slots[cPlaybackList::kCapacity];
@@ -4584,7 +4584,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
             EvalAnimation(bank[slots[i]].mAnimation, bank[slots[i]].mAuxiliary, from, to, start,
                           length, workPose, part, absTrans, (flags & kWithHands) != 0);
         bool mirror = settings->mMirror;
-        if (mContext->Unk80256EBC())
+        if (mContext->IsFlipped())
             mirror = !mirror;
         if (mirror)
             mSkeleton->MirrorPose(0, gAnimationProvider->GetTrajectoryNodeIndex(), workPose, workPose,
@@ -4672,19 +4672,19 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
     if (part == kFace) {
         if (gForceBindPoseFace || gForceBindPoseAll)
             mSkeleton->GetStillPose(workPose, 0);
-        MEM_copy(&pose[gAnimationProvider->Unk802CB768() * 12],
-                 &workPose[gAnimationProvider->Unk802CB768() * 12],
-                 gAnimationProvider->Unk802CB778() * 12 * sizeof(float));
+        MEM_copy(&pose[gAnimationProvider->GetFirstFaceNodeIndex() * 12],
+                 &workPose[gAnimationProvider->GetFirstFaceNodeIndex() * 12],
+                 gAnimationProvider->GetFaceNodeCount() * 12 * sizeof(float));
     } else if (part == kHands) {
         // Each hand is copied with the other one's count of bones; both have eight.
         if (gForceBindPoseHands || gForceBindPoseAll)
             mSkeleton->GetStillPose(workPose, 0);
         MEM_copy(&pose[gAnimationProvider->GetRightThumbNodeIndex() * 12],
                  &workPose[gAnimationProvider->GetRightThumbNodeIndex() * 12],
-                 gAnimationProvider->Unk802CB7A8() * 12 * sizeof(float));
+                 gAnimationProvider->GetLeftFingerNodeCount() * 12 * sizeof(float));
         MEM_copy(&pose[gAnimationProvider->GetLeftThumbNodeIndex() * 12],
                  &workPose[gAnimationProvider->GetLeftThumbNodeIndex() * 12],
-                 gAnimationProvider->Unk802CB790() * 12 * sizeof(float));
+                 gAnimationProvider->GetRightFingerNodeCount() * 12 * sizeof(float));
     } else if (part == kBody) {
         if (flags & kMoving) {
             COORD4 rotation;
@@ -4875,7 +4875,7 @@ void cWarpObject::ReportHips(float* pose)
 {
     COORD3 position;
     GetBonePosition(pose, gAnimationProvider->GetHipsNodeIndex(), &position);
-    mContext->Unk80256CB4(position.y);
+    mContext->SetHipsHeight(position.y);
     position.y = mContext->GetModelPosition().y;
     mContext->SetChooserPosition(position);
 }
@@ -4913,9 +4913,9 @@ void cWarpObject::GetNodeTransform(int node, EAGL::Transform* transform, int fla
     int mirrored;
     if (flags & kWorkPose) {
         mSkeleton->PoseSQTToGlobal(mPose, nodes, 0);
-        mirrored = context->Unk80256BFC();
+        mirrored = context->IsMirrored();
     } else {
-        mirrored = context->Unk80256C30();
+        mirrored = context->IsShownMirrored();
         mSkeleton->PoseSQTToGlobal(mShownPose, nodes, 0);
     }
     if (flags & kPlaced) {
@@ -5160,31 +5160,31 @@ void cAnimationEvent::Register()
 }
 
 // Animation events supply a nonzero value for the inherited tuning hook.
-int cAnimationEvent::Slot10()
+int cAnimationEvent::IsSelectable()
 {
     return 1;
 }
 
 // A base chooser does not make this alternate selection.
-int cChooser::ChooserSlot12(cChoice*, cChooseContext*, int)
+int cChooser::ChooseForEvent(cChoice*, cChooseContext*, int)
 {
     return 0;
 }
 
 // Uses the chooser's own selection test.
-int cChooser::ChooserSlot14(cChoice* choice, cChooseContext* context)
+int cChooser::ChooseAgain(cChoice* choice, cChooseContext* context)
 {
-    return ChooserSlot13(choice, context);
+    return UpdateChoice(choice, context);
 }
 
 // The base chooser has no enumerated animations.
-int cChooser::ChooserSlot15()
+int cChooser::GetAssetCount()
 {
     return 0;
 }
 
 // The base chooser cannot supply an animation by index.
-cAnimAsset* cChooser::ChooserSlot16(int)
+cAnimAsset* cChooser::GetAssetAt(int)
 {
     return 0;
 }

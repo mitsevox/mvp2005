@@ -48,8 +48,8 @@ public:
     cRandom();
     virtual ~cRandom();
     virtual void Register();
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) { return 0; }
-    virtual int ChooserSlot12(cChoice* choice, cChooseContext* context, int d) { return 0; }
+    virtual int UpdateChoice(cChoice* choice, cChooseContext* context) { return 0; }
+    virtual int ChooseForEvent(cChoice* choice, cChooseContext* context, int d) { return 0; }
     virtual const char* GetName() { return sName; }
     virtual unsigned int GetTypeId() { return 0x8EE57249; }
     virtual cTunables* Create();

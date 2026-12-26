@@ -46,23 +46,22 @@ public:
     // Puts every choice back to nothing picked.
     void SetToDefaults();
 
-    void ResetUnk000();
-    void SetUnk000(int a, int b, int c);
-    void GetUnk000(int* a, int* b, int* c);
+    void ResetCalendarMonth();
+    void SetCalendarMonth(int month, int square, int monthIndex);
+    void GetCalendarMonth(int* month, int* square, int* monthIndex);
 
-    void ResetUnk014();
-    void SetUnk014(int a, int b, int c);
-    void GetUnk014(int* a, int* b, int* c);
+    void ResetPlayoffSeries();
+    void SetPlayoffSeries(int round, int place, int league);
+    void GetPlayoffSeries(int* round, int* place, int* league);
 
-    void SetUnk600(int value);
-    // The payload value that mUnk600 stands for in the user's own row.
-    int GetUnk600Payload();
+    void SetTeamLevel(int level);
+    // The club of the user's organization at that level.
+    int GetLevelTeam();
 
-    void ResetUnk010();
+    void ResetRightBarPage();
 
-    // Two values that are remembered together: a zero first value is kept only for the same second
-    // one.
-    void SetUnk064(int value, int key);
+    // Whether the user has been to the inbox since its newest message, and the day of that message.
+    void SetInboxRead(int isRead, int day);
 
     // Remembers an email of the inbox: its row there, and the folder and place it was picked from.
     void SetEmail(DatabaseCompactRow email, int row, int folder, int place)
@@ -82,13 +81,13 @@ public:
     int DeletesEmail() const { return mDeletesEmail; }
     void SetDeletesEmail(int deletes) { mDeletesEmail = deletes; }
 
-    void SetUnk074(int value);
-    void SetUnk4C4(int a, int b, int c, const unsigned short* text)
+    void SetPlayerInfoPage(int page);
+    void SetCardAccess(int action, int sections, int c, const unsigned short* fileName)
     {
-        mUnk4C4 = a;
-        mUnk4C8 = b;
+        mCardAction = action;
+        mCardSections = sections;
         mUnk4CC = c;
-        mUnk4D0 = text;
+        mCardFileName = fileName;
     }
     // Tells SAVELEAGUE what to do.
     void SetSave(int action, int sections, const unsigned short* fileName)
@@ -97,11 +96,11 @@ public:
         mSaveSections = sections;
         mSaveFileName = fileName;
     }
-    int GetUnk074();
-    void SetUnk07C(int a, int b);
-    void GetUnk07C(int* a, int* b);
-    void SetUnk084(int a, int b);
-    void GetUnk084(int* a, int* b);
+    int GetPlayerInfoPage();
+    void SetLeagueNews(int topic, int team);
+    void GetLeagueNews(int* topic, int* team);
+    void SetLeagueLeaders(int areBatters, int stat);
+    void GetLeagueLeaders(int* areBatters, int* stat);
     void ResetTicker();
 
     // The trade or transaction being put together.
@@ -114,8 +113,8 @@ public:
     // Remembers the season's current day as the day to show.
     void SetDayToCurrent();
     int GetDay() const;
-    void SetUnk644ToCurrent();
-    int GetUnk644() const;
+    void SetDecisionDayToCurrent();
+    int GetDecisionDay() const;
     int GetGamesToPlay() const { return mGamesToPlay; }
 
     void ClearSeasonEndsShown()
@@ -127,13 +126,13 @@ public:
     }
 
     // Values one screen leaves for the next.
-    void SetUnk070(int value) { mUnk070 = value; }
+    void SetEmailPlayer(int player) { mEmailPlayer = player; }
     void SetFantasyDraftMode(int value) { mFantasyDraftMode = value; }
     void SetStaffDraftMode(int value) { mStaffDraftMode = value; }
-    void SetUnk614(int value, int pad)
+    void SetReturnsToProfiles(int returns, int pad)
     {
-        mUnk614 = value;
-        mUnk618 = pad;
+        mReturnsToProfiles = returns;
+        mProfilesPad = pad;
     }
     void SetStealBatter(int batter) { mStealBatter = batter; }
     void SetShowsGameStats(int shows) { mShowsGameStats = shows; }
@@ -144,16 +143,16 @@ public:
         *game = mPromotionGame;
         *secondGame = mPromotionSecondGame;
     }
-    void SetUnk65C(int value) { mUnk65C = value; }
+    void SetPitcherHand(int hand) { mPitcherHand = hand; }
 
-    int mUnk000;
-    int mUnk004;
-    int mUnk008;
+    int mCalendarMonth;
+    int mCalendarSquare;
+    int mCalendarMonthIndex;
     PackedCalendarDate mDate;     // 0x00C
-    int mUnk010;
-    int mUnk014;
-    int mUnk018;
-    int mUnk01C;
+    int mRightBarPage;
+    int mPlayoffRound;
+    int mPlayoffPlace;
+    int mPlayoffLeague;
     int mTickerX;     // 0x020 where the line of FTICKER was, and what it told
     int mTickerTopic;
     unsigned int mContractPlayer; // who FPLAYERCONTRACT makes an offer
@@ -166,25 +165,25 @@ public:
     int mEmailFolder;          // the folder it was opened from, an eFEEmailFolder
     int mEmailPlace;           // and its place in that folder
     int mDeletesEmail;         // the user asked to delete it: the inbox does that
-    int mUnk064;
-    int mUnk068;
+    int mIsInboxRead;
+    int mInboxReadDay;
     int mUnk06C;
-    int mUnk070;
-    int mUnk074;
+    int mEmailPlayer;
+    int mPlayerInfoPage;
     int mUnk078;
-    int mUnk07C;
-    int mUnk080;
-    int mUnk084;
-    int mUnk088;
+    int mLeagueNewsTopic;
+    int mLeagueNewsTeam;
+    int mLeadersAreBatters;
+    int mLeadersStat;
     DatabaseLinkRow mLinkRow;     // 0x08C
     int mOfferedTeam; // 0x0B8 the club that offers the manager a job
     int mIsFired;     // the manager lost the job
     cPickListOf<int, 250> mPickList; // 0x0C0
     int mUnk4C0;
-    int mUnk4C4;
-    int mUnk4C8;
+    int mCardAction;
+    int mCardSections;
     int mUnk4CC;
-    const unsigned short* mUnk4D0;
+    const unsigned short* mCardFileName;
     int mSaveAction;              // 0x4D4 what SAVELEAGUE does, one of cFECardAccess's
     int mSaveSections;            // 0x4D8 with which parts of the database
     const unsigned short* mSaveFileName;
@@ -238,13 +237,13 @@ public:
     int mUnk594;
     int mUnk598Count;             // 0x598
     int mUnk59C[25];
-    int mUnk600;
+    int mTeamLevel;
     int mUnk604;
     int mUnk608;
     int mUnk60C;
     int mUnk610;
-    int mUnk614;
-    int mUnk618;
+    int mReturnsToProfiles;
+    int mProfilesPad;
     int mMoundVisit;              // 0x61C what the overlay of a mound visit tells, an eMoundVisit
     int mPlayerToReplace;         // 0x620 on LINEUPPINCHHITTER, or 0
     int mIsStealOrdered;          // 0x624 FSIMPERATBAT: the user has told a runner to steal
@@ -256,13 +255,13 @@ public:
     int mIsRetirement;  // 0x638 the screen of the players who retire is up
     int mGamesToPlay;   // 0x63C how many games of the day are still to be played or simulated
     int mDay;                     // 0x640 day of the season to show
-    int mUnk644;
+    int mDecisionDay;
     int mShowsGameStats;          // 0x648 players are shown with their game that is set up or simulated
     int mStadiumUpgrade;          // 0x64C the part of the ballpark to build up
     int mPromotionGame;           // 0x650 the home game that CSPROMOTIONS plans for,
     int mPromotionSecondGame;     // 0x654 and the second one of that day or -1
     int mUnk658;
-    int mUnk65C;
+    int mPitcherHand;
     int mUnk660;
     int mExpiredLevel;            // 0x664 the level of the club in the list of ended contracts
     int mPayrollLevel;            // 0x668 the same in the list of all contracts

@@ -30,8 +30,8 @@ public:
     virtual void OnEnter();
     virtual void OnExit();
     virtual void Update();
-    virtual void Unk238();
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnBeginFrame();
+    virtual bool OnClick(cFEElement* element);
     virtual bool CheckPointer(cFEScreen* screen);
 
     // The pictures of what can be done, in the order the replay counts them.

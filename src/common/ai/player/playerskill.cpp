@@ -148,112 +148,112 @@ int cPlayerRatings::FindPitch(const int* index, const int* type, cPitchColumns* 
     return found;
 }
 
-// Reads an integer stat from the selected roster split.
-int cPlayerRatings::Unk80253DB0(int category, int split)
+// A batting count of the player: this game's, the season's or another set's.
+int cPlayerRatings::GetBattingStat(int category, int split)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetBattingStat(category, (unsigned char)player->mByte70C, split);
 }
 
-// Reads a second family of integer stats from the selected roster split.
-int cPlayerRatings::Unk80253DF4(int category, int split)
+// The same for a pitching count.
+int cPlayerRatings::GetPitchingStat(int category, int split)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetPitchingStat(category, (unsigned char)player->mByte70C, split);
 }
 
-// Reads a floating-point stat from the selected roster split.
-float cPlayerRatings::Unk80253E38(int category, int split)
+// A pitching average of the player from one of the sets.
+float cPlayerRatings::GetPitchingAverage(int category, int split)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetPitchingAverage(category, (unsigned char)player->mByte70C, split);
 }
 
-// Reads an integer stat from the selected record group and split.
-int cPlayerRatings::Unk80253E7C(int category, int group, int split)
+// A pitching count against left-handed or right-handed batters, or against both.
+int cPlayerRatings::GetPitchingSplitStat(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetPitchingSplitStat(category, (unsigned char)player->mByte70C, group, split);
 }
 
-// Reads a floating-point stat from the selected record group and split.
-float cPlayerRatings::Unk80253EC4(int category, int group, int split)
+// A pitching average against left-handed or right-handed batters, or against both.
+float cPlayerRatings::GetPitchingSplitAverage(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetPitchingSplitAverage(category, (unsigned char)player->mByte70C, group, split);
 }
 
-// Reads a second family of integer stats from the selected record group and split.
-int cPlayerRatings::Unk80253F0C(int category, int group, int split)
+// A batting count against left-handed or right-handed pitchers, or against both.
+int cPlayerRatings::GetBattingSplitStat(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetBattingSplitStat(category, (unsigned char)player->mByte70C, group, split);
 }
 
-// Reads a second family of floating-point stats from the selected record group and split.
-float cPlayerRatings::Unk80253F54(int category, int group, int split)
+// A batting average against left-handed or right-handed pitchers, or against both.
+float cPlayerRatings::GetBattingSplitAverage(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetBattingSplitAverage(category, (unsigned char)player->mByte70C, group, split);
 }
 
-// Adds the integer stat across both roster splits.
-int cPlayerRatings::Unk80253F9C(int category)
+// A batting count of the season, with this game counted in.
+int cPlayerRatings::GetSeasonBattingStat(int category)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonBattingStat(category, (unsigned char)player->mByte70C);
 }
 
-// Adds the second family's integer stat across both roster splits.
-int cPlayerRatings::Unk80253FDC(int category)
+// A pitching count of the season, with this game counted in.
+int cPlayerRatings::GetSeasonPitchingStat(int category)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonPitchingStat(category, (unsigned char)player->mByte70C);
 }
 
-// Reads a floating-point stat using both roster splits.
-float cPlayerRatings::Unk8025401C(int category)
+// A pitching average of the season, with this game counted in.
+float cPlayerRatings::GetSeasonPitchingAverage(int category)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonPitchingAverage(category, (unsigned char)player->mByte70C);
 }
 
-// Adds the selected record group's integer stat across both roster splits.
-int cPlayerRatings::Unk8025405C(int category, int group)
+// A pitching count of the season against one hand or both, with this game counted in.
+int cPlayerRatings::GetSeasonPitchingSplitStat(int category, int group)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonPitchingSplitStat(category, (unsigned char)player->mByte70C, group);
 }
 
-// Reads the selected record group's floating-point stat using both roster splits.
-float cPlayerRatings::Unk802540A0(int category, int group)
+// A pitching average of the season against one hand or both, with this game counted in.
+float cPlayerRatings::GetSeasonPitchingSplitAverage(int category, int group)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonPitchingSplitAverage(category, (unsigned char)player->mByte70C, group);
 }
 
-// Adds the second family's integer stat for the selected group across both roster splits.
-int cPlayerRatings::Unk802540E4(int category, int group)
+// A batting count of the season against one hand or both, with this game counted in.
+int cPlayerRatings::GetSeasonBattingSplitStat(int category, int group)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonBattingSplitStat(category, (unsigned char)player->mByte70C, group);
 }
 
-// Reads the second family's floating-point stat for the selected group across both roster splits.
-float cPlayerRatings::Unk80254128(int category, int group)
+// A batting average of the season against one hand or both, with this game counted in.
+float cPlayerRatings::GetSeasonBattingSplitAverage(int category, int group)
 {
     cPlayer* player = mPlayer;
     cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
@@ -355,7 +355,7 @@ float cPlayerRatings::GetPitcherNormalized(int attribute)
     return NormalizeDatabaseFieldValue(&team->mPlayers.mPitcherRatings, attribute, value);
 }
 
-void cPlayerPart58C::Reset()
+void cPlayerRunner::Reset()
 {
     mLateTagTime = 0.0f;
     mFlag04_0 = 0;
@@ -383,13 +383,13 @@ void cPlayerPart58C::Reset()
 }
 
 // Reloads the movement multiplier from this player's adjusted rating.
-void cPlayerPart58C::RefreshRunScale()
+void cPlayerRunner::RefreshRunScale()
 {
     mFloat4C = mPlayer->GetNormalized(13);
 }
 
 // Saves the base calculated for this runner and the requested state bit.
-void cPlayerPart58C::SaveCurrentBase(bool enabled)
+void cPlayerRunner::SaveCurrentBase(bool enabled)
 {
     mInt2C = mPlayer->GetForceBase(0);
     mFlag04_2 = enabled;
@@ -397,7 +397,7 @@ void cPlayerPart58C::SaveCurrentBase(bool enabled)
 
 // Notes the base the runner has to touch before moving on. Clearing it means they have, and the
 // game's listeners are told they tagged up.
-void cPlayerPart58C::SetTagUpBase(int base)
+void cPlayerRunner::SetTagUpBase(int base)
 {
     if (base == -1 && mTagUpBase >= 0 && mTagUpBase <= 2 && !mFlag04_2) {
         cRunnerTaggedUpEvent event(mPlayer, mTagUpBase);
@@ -407,22 +407,22 @@ void cPlayerPart58C::SetTagUpBase(int base)
 }
 
 // The base after the runner's current slot or after its active target.
-int cPlayerPart58C::GetNextBase(bool fromSlot)
+int cPlayerRunner::GetNextBase(bool fromSlot)
 {
     return NextBase(fromSlot ? Unk8035E318() : mTargetBase);
 }
 
-inline int cPlayerPart58C::Unk8035E318()
+inline int cPlayerRunner::Unk8035E318()
 {
     return RunnerSlotToBase(mPlayer->mSlot);
 }
 
 // Tests the home-base animation while both of the batter-runner's base indices are home.
-int cPlayerPart58C::IsBatterAnimationAtHome()
+int cPlayerRunner::IsBatterAnimationAtHome()
 {
     int active = 0;
     if (mPlayer && mPlayer->mSlot == 9) {
-        cPlayerPart58C& movement = *mPlayer;
+        cPlayerRunner& movement = *mPlayer;
         if (movement.mTargetBase == 0 && movement.mInt30 == 0 && IsAnimationCode15(mPlayer, 0))
             active = 1;
     }
@@ -430,14 +430,14 @@ int cPlayerPart58C::IsBatterAnimationAtHome()
 }
 
 // Whether the runner is off the bases: they have scored or are out.
-int cPlayerPart58C::IsDoneRunning()
+int cPlayerRunner::IsDoneRunning()
 {
     return HasScored() || IsOut();
 }
 
 // Whether the runner is part of the play. The batter only becomes one when the ball is in play, they
 // have been given first base, or they have started to run.
-int cPlayerPart58C::IsLiveRunner()
+int cPlayerRunner::IsLiveRunner()
 {
     if (mFlag04_2 || IsDoneRunning() || mPlayer->mModelNoPose)
         return 0;
@@ -451,7 +451,7 @@ int cPlayerPart58C::IsLiveRunner()
 }
 
 // An eligible runner can be tracked once it has a base or leaves the home-base animation.
-int cPlayerPart58C::CanTrackBase()
+int cPlayerRunner::CanTrackBase()
 {
     int canTrack;
     if (IsLiveRunner()) {
@@ -466,7 +466,7 @@ int cPlayerPart58C::CanTrackBase()
 
 // Whether a throw to get the runner still makes sense: they are not safe yet, or have been for less
 // than 0.4 seconds.
-int cPlayerPart58C::CanStillBeOut()
+int cPlayerRunner::CanStillBeOut()
 {
     if ((CanTrackBase() == 1 || IsDoneRunning()) && !mFlag04_2) {
         float safeTime = mSafeTime;
@@ -481,7 +481,7 @@ int cPlayerPart58C::CanStillBeOut()
 }
 
 // Tests tracking eligibility before asking whether the AI has a base command.
-bool cPlayerPart58C::Unk80254B60()
+bool cPlayerRunner::CanBePutOut()
 {
     if (CanTrackBase()) {
         if (mSafeTime == 0.0f || mInt30 != mInt3C) {
@@ -498,9 +498,9 @@ bool cPlayerPart58C::Unk80254B60()
 // that is not their own; the ball is nearer that base than they are; or another runner is going for
 // the same base. The other runner's distance is measured into the wrong variable, so it always
 // passes the test against 20 feet.
-int cPlayerPart58C::CanBeChased()
+int cPlayerRunner::CanBeChased()
 {
-    if (Unk80254B60()) {
+    if (CanBePutOut()) {
         const float farDistance = 240.0f * 240.0f;
         const float nearDistance = 120.0f * 120.0f;
         float distance = 0.0f;
@@ -520,7 +520,7 @@ int cPlayerPart58C::CanBeChased()
         cRunnerAI* runners = mPlayer->mScene->mUnk700->mRunnerAI;
         for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner;
              runner = runners->GetRunnerBehind(runner, 0)) {
-            cPlayerPart58C& other = *runner;
+            cPlayerRunner& other = *runner;
             if (&other != this) {
                 int otherBase = other.mInt30;
                 float otherDistance = 0.0f;
@@ -535,7 +535,7 @@ int cPlayerPart58C::CanBeChased()
 
 // Marks the player as running or not. When it is the batter, the club's record of who is on first
 // is brought up to date with them and the pitcher they face.
-void cPlayerPart58C::SetRunningFlag(int enabled)
+void cPlayerRunner::SetRunningFlag(int enabled)
 {
     if (RunnerSlotToBase(mPlayer->mSlot) >= 0 && enabled != mFlag04_0) {
         cTPScene* scene = mPlayer->mScene;
@@ -558,7 +558,7 @@ void cPlayerPart58C::SetRunningFlag(int enabled)
 
 // The base where a fielder with the ball puts this runner out without a tag: the one they must go
 // back and touch, or the next one when every runner behind them has to come on. -1 for none.
-int cPlayerPart58C::GetForceBase(int beforeContact)
+int cPlayerRunner::GetForceBase(int beforeContact)
 {
     int base = -1;
     if (!mFlag04_2 && mPlayer && (mPlayer->mSlot >= 9 && mPlayer->mSlot <= 12)) {
@@ -594,24 +594,24 @@ int cPlayerPart58C::GetForceBase(int beforeContact)
 }
 
 // Sets a time for the runner action relative to the current frame.
-void cPlayerPart58C::SetTimedRunAction(float delay)
+void cPlayerRunner::SetTimedRunAction(float delay)
 {
     mFloat48 = mPlayer->mScene->GetFrameTime() + delay;
 }
 
 // Asks the runner AI which base this player can advance to.
-int cPlayerPart58C::Unk80255028()
+int cPlayerRunner::GetAdvanceBase()
 {
     return mPlayer->mScene->mUnk700->mRunnerAI->GetAdvanceBase(mPlayer);
 }
 
 // The runner side of the player-to-player movement hook is empty in retail.
-void cPlayerPart58C::Unk80255058()
+void cPlayerRunner::Unk80255058()
 {
 }
 
 // Records the runner's target base and tells the AI manager about the change.
-extern "C" void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update)
+extern "C" void SetRunnerTargetBaseAndNotify(cPlayerRunner* movement, int base, int update)
 {
     movement->mTargetBase = base;
     movement->SetTargetBase(base, update);
@@ -621,7 +621,7 @@ extern "C" void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base,
 
 // Tells the game's listeners that the runner is at a base, how they got there, and how long ago when
 // the umpire's call on it was late.
-void cPlayerPart58C::RaiseReachedBase(int base, int oldBase)
+void cPlayerRunner::RaiseReachedBase(int base, int oldBase)
 {
     int how;
     switch (mInt5B4) {
@@ -656,7 +656,7 @@ void cPlayerPart58C::RaiseReachedBase(int base, int oldBase)
     }
     cRunnerReachedBaseEvent event;
     event.Set(base, mPlayer, how, mTargetBase != oldBase);
-    cPlayerPart58C& movement = *mPlayer;
+    cPlayerRunner& movement = *mPlayer;
     if (movement.mLateOutTime != 0.0f)
         event.SetCallDelay(mPlayer->mScene->GetFrameTime() - movement.GetLateOutPlayTime());
     else if (movement.mLateTagTime != 0.0f)
@@ -665,24 +665,24 @@ void cPlayerPart58C::RaiseReachedBase(int base, int oldBase)
 }
 
 // Looks ahead for a tracked runner assigned the requested base.
-int cPlayerPart58C::HasRunnerAheadForBase(int base)
+int cPlayerRunner::HasRunnerAheadForBase(int base)
 {
-    cPlayer* runner = mPlayer->mScene->mUnk700->mRunnerAI->Unk80257DFC(mPlayer, false);
+    cPlayer* runner = mPlayer->mScene->mUnk700->mRunnerAI->FindRunnerAhead(mPlayer, false);
     int found = 0;
     while (runner != 0) {
-        cPlayerPart58C& other = *runner;
+        cPlayerRunner& other = *runner;
         if (other.IsLiveRunner() && other.mInt3C == base) {
             found = 1;
             break;
         }
-        runner = mPlayer->mScene->mUnk700->mRunnerAI->Unk80257DFC(runner, false);
+        runner = mPlayer->mScene->mUnk700->mRunnerAI->FindRunnerAhead(runner, false);
     }
     return found;
 }
 
 // Makes base the one the runner goes for, unless a runner ahead has it. For a player who is not on
 // the bases it is only noted.
-void cPlayerPart58C::SetTargetBase(int base, int update)
+void cPlayerRunner::SetTargetBase(int base, int update)
 {
     if (mPlayer->mSlot >= 9 && mPlayer->mSlot <= 12) {
         if (!HasRunnerAheadForBase(base)) {
@@ -701,7 +701,7 @@ void cPlayerPart58C::SetTargetBase(int base, int update)
 
 // Notes that the runner is safe, or no longer is. A runner made safe while the umpire owes a late
 // out call has that call made at once.
-void cPlayerPart58C::SetSafe(bool safe)
+void cPlayerRunner::SetSafe(bool safe)
 {
     if (safe) {
         if (mSafeTime == 0.0f && mLateSafeTime == 0.0f) {
@@ -717,7 +717,7 @@ void cPlayerPart58C::SetSafe(bool safe)
 }
 
 // The umpire will be late to call the runner safe at base, or no longer owes the call.
-void cPlayerPart58C::SetLateSafeCall(int pending, int base)
+void cPlayerRunner::SetLateSafeCall(int pending, int base)
 {
     if (pending) {
         if (mLateSafeTime == 0.0f && !mCallBlown) {
@@ -732,7 +732,7 @@ void cPlayerPart58C::SetLateSafeCall(int pending, int base)
 }
 
 // Calls the runner safe when the late call is due.
-void cPlayerPart58C::UpdateLateSafeCall()
+void cPlayerRunner::UpdateLateSafeCall()
 {
     if (mLateSafeTime != 0.0f && mPlayer->mScene->GetFrameTime() > mLateSafeTime) {
         SetLateSafeCall(0, -1);
@@ -741,7 +741,7 @@ void cPlayerPart58C::UpdateLateSafeCall()
 }
 
 // Returns the first stored run time with the umpire's window applied.
-float cPlayerPart58C::GetLateSafePlayTime()
+float cPlayerRunner::GetLateSafePlayTime()
 {
     if (mLateSafeTime != 0.0f)
         return mLateSafeTime - mTunables50->mTimeWindowSecs;
@@ -749,7 +749,7 @@ float cPlayerPart58C::GetLateSafePlayTime()
 }
 
 // The umpire will be late to see a tag on the runner, or no longer has one to call.
-void cPlayerPart58C::SetLateTagCall(int pending)
+void cPlayerRunner::SetLateTagCall(int pending)
 {
     if (pending) {
         if (mLateTagTime == 0.0f && !mCallBlown) {
@@ -762,7 +762,7 @@ void cPlayerPart58C::SetLateTagCall(int pending)
 }
 
 // Has the umpire rule on the tag when the late call is due, unless the runner is safe by then.
-void cPlayerPart58C::UpdateLateTagCall()
+void cPlayerRunner::UpdateLateTagCall()
 {
     if (mLateTagTime != 0.0f && mPlayer->mScene->GetFrameTime() > mLateTagTime
         && mSafeTime == 0.0f) {
@@ -773,7 +773,7 @@ void cPlayerPart58C::UpdateLateTagCall()
 }
 
 // Returns the second stored run time with the umpire's window applied.
-float cPlayerPart58C::GetLateTagPlayTime()
+float cPlayerRunner::GetLateTagPlayTime()
 {
     if (mLateTagTime != 0.0f)
         return mLateTagTime - mTunables50->mTimeWindowSecs;
@@ -781,7 +781,7 @@ float cPlayerPart58C::GetLateTagPlayTime()
 }
 
 // The umpire will be late to call the runner out at base, or no longer owes the call.
-void cPlayerPart58C::SetLateOutCall(int pending, int base, cPlayer* fielder)
+void cPlayerRunner::SetLateOutCall(int pending, int base, cPlayer* fielder)
 {
     if (pending) {
         if (mLateOutTime == 0.0f && !mCallBlown) {
@@ -798,7 +798,7 @@ void cPlayerPart58C::SetLateOutCall(int pending, int base, cPlayer* fielder)
 }
 
 // Calls the runner out when the late call is due.
-void cPlayerPart58C::UpdateLateOutCall()
+void cPlayerRunner::UpdateLateOutCall()
 {
     if (mLateOutTime != 0.0f && mPlayer->mScene->GetFrameTime() > mLateOutTime) {
         int base = mLateOutBase;
@@ -809,7 +809,7 @@ void cPlayerPart58C::UpdateLateOutCall()
 }
 
 // Returns the third stored run time with the umpire's window applied.
-float cPlayerPart58C::GetLateOutPlayTime()
+float cPlayerRunner::GetLateOutPlayTime()
 {
     if (mLateOutTime != 0.0f)
         return mLateOutTime - mTunables50->mTimeWindowSecs;
@@ -817,7 +817,7 @@ float cPlayerPart58C::GetLateOutPlayTime()
 }
 
 // Clears the timing state and all three runner timers.
-void cPlayerPart58C::ClearRunTimers()
+void cPlayerRunner::ClearRunTimers()
 {
     mCallBlown = 0;
     SetLateOutCall(0, -1, 0);
@@ -826,7 +826,7 @@ void cPlayerPart58C::ClearRunTimers()
 }
 
 // Stores the move to use when the runner state is next examined.
-void cPlayerPart58C::SetMoveId(int move)
+void cPlayerRunner::SetMoveId(int move)
 {
     mInt5B4 = move;
 }

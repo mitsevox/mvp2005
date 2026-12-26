@@ -415,7 +415,7 @@ void cFEFTeamGoals::ShowForPlayoffsEnd() {
     mShowsMonth = 0;
     mTeam = cFESettings::FindTeam(
         gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, gDatabase->GetLabelRowWord(0)));
-    cFESettings::Get()->mData.SetUnk600(GetTeamLeague(mTeam));
+    cFESettings::Get()->mData.SetTeamLevel(GetTeamLeague(mTeam));
     if (!cFESettings::Get()->mGoesToOffseason) {
         cTeamGoals goals(gDatabase->GetLabelRowWord(0), gDatabase);
         goals.OnPlayoffsOver();
@@ -502,7 +502,7 @@ void cFEFTeamGoals::OnExited() {
                 gDatabase->GetEmailInbox()->SendWelcome(0);
             gDatabase->GetEmailInbox()->SendGoals(key, strength);
         }
-        cFESettings::Get()->mData.SetUnk600(0);
+        cFESettings::Get()->mData.SetTeamLevel(0);
     }
 }
 
@@ -712,7 +712,7 @@ void cFEFTeamGoals::ShowTeam() {
     case PAGE_JOB: {
         mTeamLogo->SelectTeam(cFESettings::GetTeamKey(team), false);
         int level = gDatabase->GetTeamLevel(key);
-        cFESettings::Get()->mData.SetUnk600(level);
+        cFESettings::Get()->mData.SetTeamLevel(level);
         break;
     }
     case PAGE_NEW_SEASON:
@@ -839,7 +839,7 @@ void cFEFTeamGoals::GetNextScreen(char* name) {
 }
 
 // The pointer pressed one of the two buttons: goes on.
-bool cFEFTeamGoals::Unk248(cFEElement* element) {
+bool cFEFTeamGoals::OnClick(cFEElement* element) {
     const char* name = element->mName;
     if (mHasButtons && element->mType == FEELEMENT_TEXT_BUTTON &&
         (strcmp(name, "ACCEPT") == 0 || strcmp(name, "DECLINE") == 0)) {
@@ -883,7 +883,7 @@ void cFEFTeamGoals::OnJobAnswer(int choice, cFEMenuScreen* owner) {
             goals.Reset(0);
         }
         name = "HAVEJOB";
-        screen->SetUnk130(1);
+        screen->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, screen);
         break;
     }
@@ -911,7 +911,7 @@ void cFEFTeamGoals::OnRefuseAnswer(int choice, cFEMenuScreen* owner) {
     switch (choice) {
     case 0:
         name = "JOBLESS";
-        screen->SetUnk130(1);
+        screen->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, screen);
         break;
     case 1:
@@ -1061,7 +1061,7 @@ void cFEFTeamGoals::ShowStandings() {
 // The popup about the goals was answered: goes on, and counts one more season with the club, from 0
 // again after the thirtieth.
 void cFEFTeamGoals::OnGoalsAccepted(int choice, cFEMenuScreen* screen) {
-    screen->SetUnk130(1);
+    screen->SetQuiet(1);
     cFEManager::Get()->GoToNextScreen(screen);
     if (!IsManagerFired()) {
         unsigned int team = gDatabase->GetLabelRowWord(0);
@@ -1071,7 +1071,7 @@ void cFEFTeamGoals::OnGoalsAccepted(int choice, cFEMenuScreen* screen) {
 }
 
 // Shows the goals of another team.
-void cFEFTeamGoals::Unk230(int value, int value2) {
+void cFEFTeamGoals::OnTopBarChange(int value, int value2) {
     mLevel = value;
     mTeam = cFESettings::FindTeam(value2);
     ShowTeam();
@@ -1133,7 +1133,7 @@ void cFEFTeamGoals::OnWaitOver(cFEMenuScreen* screen) {
 
 // The waiting box has closed: goes back.
 void cFEFTeamGoals::OnBackWaitDone(cFEMenuScreen* screen) {
-    screen->SetUnk130(1);
+    screen->SetQuiet(1);
     cFEScreenName name;
     if (cFESettings::Get()->IsOwner() == true)
         name = "OWNER_BACK";

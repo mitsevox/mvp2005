@@ -146,7 +146,7 @@ cTunables* cAudioAIMixer::Create()
 }
 
 // The commentary uses only these four.
-void cAudioAIMixer::Slot8(unsigned int nameHash)
+void cAudioAIMixer::OnLoaded(unsigned int nameHash)
 {
     Commentary::Get()->SetCloseFoulDistance(CloseFoulDistance);
     Commentary::Get()->SetClosePlayOutDist(ClosePlayOutDist);

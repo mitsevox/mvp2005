@@ -50,7 +50,7 @@ void cFEFGenOptions::OnEnter() {
     mCell = Get("CELL", true)->AsGridGroup();
     if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining()) {
         cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
-        cFESettings::Get()->mData.SetUnk600(0);
+        cFESettings::Get()->mData.SetTeamLevel(0);
         topBar->ShowTeam();
         topBar->SetVisible(false);
     }

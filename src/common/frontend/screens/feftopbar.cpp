@@ -106,7 +106,7 @@ void cFEFTopBar::HideTeam() {
 // Shows the user's team, while the bar is on the screen.
 void cFEFTopBar::ShowTeam() {
     if (mVisible)
-        SetTeam(cFESettings::Get()->mData.GetUnk600Payload());
+        SetTeam(cFESettings::Get()->mData.GetLevelTeam());
 }
 
 // Gives both texts and the logo the team, and the list of leagues the league of it.
@@ -121,9 +121,9 @@ void cFEFTopBar::SetTeam(int team) {
 void cFEFTopBar::OnLeagueChanged() {
     int level = mLeagueList->GetIndex();
     int team = GetAffiliate(gDatabase->GetLabelRowWord(0), level);
-    cFESettings::Get()->mData.SetUnk600(level);
+    cFESettings::Get()->mData.SetTeamLevel(level);
     cFELayout* layout = cFEManager::Get()->GetLayout();
     for (int i = 0; i < layout->GetNumScreens(); ++i)
-        layout->GetScreenAt(i)->Unk230(level, team);
+        layout->GetScreenAt(i)->OnTopBarChange(level, team);
     ShowTeam();
 }

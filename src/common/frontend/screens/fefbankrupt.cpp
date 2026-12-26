@@ -37,10 +37,10 @@ void cFEFBankrupt::OnExit() {
 void cFEFBankrupt::OnExited() {}
 
 // Nothing to do.
-void cFEFBankrupt::Unk238() {}
+void cFEFBankrupt::OnBeginFrame() {}
 
 // Nothing to do.
-void cFEFBankrupt::Unk240() {}
+void cFEFBankrupt::OnEndFrame() {}
 
 // Goes on to the next screen.
 bool cFEFBankrupt::OnAccept(int pad) {
@@ -49,7 +49,7 @@ bool cFEFBankrupt::OnAccept(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEFBankrupt::Unk248(cFEElement* element) {
+bool cFEFBankrupt::OnClick(cFEElement* element) {
     return false;
 }
 

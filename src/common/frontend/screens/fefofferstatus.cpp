@@ -225,7 +225,7 @@ bool cFEFOfferStatus::OnDownReleased(int pad) {
 }
 
 // The pointer picks an offer and opens it.
-bool cFEFOfferStatus::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEFOfferStatus::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
         mCell->SetRow(row);
         OnNavBar(COMMAND_SHOW_PLAYER, 0);

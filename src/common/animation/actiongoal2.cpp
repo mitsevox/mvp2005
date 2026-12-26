@@ -7,14 +7,14 @@
 #include "common/ai/scenes/scene.h"
 
 // Clears the common kind and this payload's update state.
-void cActionGoal3::Reset()
+void cHideGoal::Reset()
 {
     mEvent = 0;
     mUnk48 = 0;
 }
 
 // Hides the player. A goal told to wait first lets the current animation play to its end.
-int cActionGoal3::Update(cPlayer* player)
+int cHideGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     if (mUnk48 == 1 && node->GetAnimationTime(0) < 1.0f)
@@ -24,14 +24,14 @@ int cActionGoal3::Update(cPlayer* player)
 }
 
 // Allows the next update to apply its animation selection.
-void cActionGoal11::Reset()
+void cAnimationGoal::Reset()
 {
     mStarted = 0;
 }
 
 // Plays the animation from its start, once, and is done when the player is in it. In scene mode 3 the
 // next action then starts in the same frame.
-int cActionGoal11::Update(cPlayer* player)
+int cAnimationGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     if (!mStarted) {
@@ -47,7 +47,7 @@ int cActionGoal11::Update(cPlayer* player)
 }
 
 // Plans the animation from where the plan is to its last event, or as far as time goes.
-void cActionGoal11::SelectMovement(cPlayer* player, cChooseTarget* target, int, float time,
+void cAnimationGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int, float time,
                                    COORD3* points, int* selection, int pointCount)
 {
     unsigned int event = lbl_806242B4;
@@ -68,19 +68,19 @@ void cActionGoal11::SelectMovement(cPlayer* player, cChooseTarget* target, int, 
 }
 
 // Records the key the action dispatcher uses to compare two requests.
-void cActionGoal11::SetActionKey(unsigned int key)
+void cAnimationGoal::SetActionKey(unsigned int key)
 {
     mAnimation = key;
 }
 
 // Checks whether an existing request uses the same action key.
-bool cActionGoal11::HasSameActionKey(const cActionGoal11& other)
+bool cAnimationGoal::HasSameActionKey(const cAnimationGoal& other)
 {
     return other.mAnimation == mAnimation;
 }
 
 // Starts a kind-2 action without a key or an explicit point.
-void cActionGoalUnk2::Reset()
+void cStandGoal::Reset()
 {
     mEvent = 0;
     mPose = kPoseUnset;
@@ -92,7 +92,7 @@ void cActionGoalUnk2::Reset()
 }
 
 // Sets which pose to stand in.
-cActionGoalUnk2* cActionGoalUnk2::SetPose(int pose)
+cStandGoal* cStandGoal::SetPose(int pose)
 {
     // Asks for a player who is not a fielder again, and does nothing with them.
     cPlayer* player = GetMovementRequestOwner(this);
@@ -103,13 +103,13 @@ cActionGoalUnk2* cActionGoalUnk2::SetPose(int pose)
 }
 
 // Sets the base a fielder holds the glove to.
-void cActionGoalUnk2::SetBase(int base)
+void cStandGoal::SetBase(int base)
 {
     mBase = base;
 }
 
 // Sets the base and a point by it to hold the glove to.
-void cActionGoalUnk2::SetBasePoint(int base, const COORD3& point)
+void cStandGoal::SetBasePoint(int base, const COORD3& point)
 {
     mPoint = point;
     mHasPoint = 1;
@@ -118,7 +118,7 @@ void cActionGoalUnk2::SetBasePoint(int base, const COORD3& point)
 
 // Once the last animation has blended out: keeps a fielder's eyes on the ball, turns the player to
 // the way the goal faces, and stands them in the pose.
-int cActionGoalUnk2::Update(cPlayer* player)
+int cStandGoal::Update(cPlayer* player)
 {
     if (player->mNodes618[0]->GetPreviousAnimationKind() == 0) {
         if (mPose == kPoseUnset)
@@ -134,7 +134,7 @@ int cActionGoalUnk2::Update(cPlayer* player)
 }
 
 // Stands the player in the pose.
-void cActionGoalUnk2::StandInPose(cPlayer* player)
+void cStandGoal::StandInPose(cPlayer* player)
 {
     mTurnStarted = 0;
     cAnimationNode* node = player->mNodes618[0];
@@ -156,19 +156,19 @@ void cActionGoalUnk2::StandInPose(cPlayer* player)
             animation = 0xEA68D008;
         }
     }
-    float fraction = GetUnk38Fraction();
+    float fraction = GetPaceFraction();
     if ((mPose == kPoseStand || mPose == kPoseStandOutfield) && kind == 0xEA68D008) {
-        float last = player->mRecord734.Get(kValue12);
+        float last = player->mChooserValues.Get(kValue12);
         if (fraction != last) {
-            player->mRecord734.SetValue(kValue12, fraction);
+            player->mChooserValues.SetValue(kValue12, fraction);
             node->RepeatState();
         }
     }
     bool hasBall = false;
     if (mUnk38 > kPaceJog)
         hasBall = player->mScene->mBall->mAttachedPlayer == player;
-    player->mRecord734.SetInUse(kValue15, hasBall);
-    player->mRecord734.SetValue(kValueDiveDirection, facing);
+    player->mChooserValues.SetInUse(kValue15, hasBall);
+    player->mChooserValues.SetValue(kValueDiveDirection, facing);
     bool started = false;
     if (mUnk0C <= 2 && !IsAnimationCode24(player, 0) && !IsAnimationCode22Or25(player, 0)
         && !IsAnimationCode23Or26(player, 0) && !IsAnimationCode27(player, 0)
@@ -196,13 +196,13 @@ void cActionGoalUnk2::StandInPose(cPlayer* player)
         }
     }
     if (mHasDirection)
-        player->mRecord734.SetValue(kValue19, turn);
+        player->mChooserValues.SetValue(kValue19, turn);
     else
-        player->mRecord734.SetValue(kValue19, 0.0f);
+        player->mChooserValues.SetValue(kValue19, 0.0f);
     float speed = player->GetSpeed();
     speed = CLAMP(speed, 0.75f * 39.37008f, 500.0f);
-    player->mRecord734.SetValue(kValue23, speed);
-    player->mRecord734.SetValue(kValue09, -1.0f);
+    player->mChooserValues.SetValue(kValue23, speed);
+    player->mChooserValues.SetValue(kValue09, -1.0f);
     if (!node->HasAbsoluteTranslation()) {
         COORD3 angles = gZeroCoord3;
         angles.y = facing;
@@ -235,7 +235,7 @@ void cActionGoalUnk2::StandInPose(cPlayer* player)
 
 // Turns the player on the spot to the way the goal faces, and ends the turn once they are close
 // enough to it.
-void cActionGoalUnk2::TurnToFacing(cPlayer* player)
+void cStandGoal::TurnToFacing(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     if (node->GetPreviousAnimationKind() != 0)
@@ -273,14 +273,14 @@ void cActionGoalUnk2::TurnToFacing(cPlayer* player)
         return;
     }
     if (!mTurnStarted && kind != 0xB4F5C907 && kind != 0xF90D27A1) {
-        player->mRecord734.SetValue(kValue09, -1.0f);
-        player->mRecord734.SetValue(kValue16, turn);
-        player->mRecord734.SetValue(kValue17, 0.0f);
+        player->mChooserValues.SetValue(kValue09, -1.0f);
+        player->mChooserValues.SetValue(kValue16, turn);
+        player->mChooserValues.SetValue(kValue17, 0.0f);
         bool hasBall = false;
         if (mUnk38 != kPaceWalk && mUnk38 != kPaceJog)
             hasBall = player->mScene->mBall->mAttachedPlayer == player;
-        player->mRecord734.SetInUse(kValue15, hasBall);
-        player->mRecord734.SetValue(kValueDiveDirection, facing);
+        player->mChooserValues.SetInUse(kValue15, hasBall);
+        player->mChooserValues.SetValue(kValueDiveDirection, facing);
     }
     float tolerance = GetTurnTolerance();
     if (Abs(turn) < tolerance - 2.5f * (3.141593f / 180.0f) || node->GetAnimationTime(0) > 0.95f) {
@@ -296,7 +296,7 @@ void cActionGoalUnk2::TurnToFacing(cPlayer* player)
         float part = 3.141593f / 180.0f / Abs(left);
         part = CLAMP(part, 0.05f, 0.2f);
         float next = heading + part * left;
-        player->Unk80244858(next);
+        player->SetWrappedHeading(next);
         return;
     }
     unsigned int animation = GetTurnAnimation(player, mPose);
@@ -343,12 +343,12 @@ void cActionGoalUnk2::TurnToFacing(cPlayer* player)
 
 // The way the player is to face: along the goal's direction. Holding the glove has a turn away from
 // it, the other way round for a left-hander, but the turn is zero.
-float cActionGoalUnk2::GetFacing(cPlayer* player)
+float cStandGoal::GetFacing(cPlayer* player)
 {
     float facing = GetHeading(mDirection);
     if (mPose == kPoseHoldGlove) {
         float turn = 0.0f;
-        if (player->Unk80256AC4())
+        if (player->IsLeftHandedThrower())
             turn = -turn;
         facing -= turn;
     }
@@ -358,7 +358,7 @@ float cActionGoalUnk2::GetFacing(cPlayer* player)
 // The animation for a pose. A batter in the box takes the one for what the pitch is doing, a
 // fielder at a base moves the glove to the throw's point, and a player whose last animation has not
 // ended keeps it in the plain poses.
-unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
+unsigned int cStandGoal::GetAnimation(cPlayer* player, int pose)
 {
     cAnimationNode* node = player->mNodes618[0];
     unsigned int kind = node->mKindId;
@@ -441,7 +441,7 @@ unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
 }
 
 // The animation that turns the player on the spot into a pose.
-unsigned int cActionGoalUnk2::GetTurnAnimation(cPlayer*, int pose)
+unsigned int cStandGoal::GetTurnAnimation(cPlayer*, int pose)
 {
     unsigned int animation = 0xB4F5C907;
     if (pose == kPoseHoldGlove)
@@ -457,7 +457,7 @@ int IsBatterAnimationKind(cPlayer* player)
 }
 
 // The goal's pose, or the one for the player's place on the field when it was given none.
-int cActionGoalUnk2::GetPose() const
+int cStandGoal::GetPose() const
 {
     int pose = mPose;
     if (pose == kPoseUnset) {
@@ -498,7 +498,7 @@ int cActionGoalUnk2::GetPose() const
 }
 
 // The point the glove is held to: the one given, or the base.
-COORD3 cActionGoalUnk2::GetPoint() const
+COORD3 cStandGoal::GetPoint() const
 {
     if (mHasPoint == 1)
         return mPoint;
@@ -506,7 +506,7 @@ COORD3 cActionGoalUnk2::GetPoint() const
 }
 
 // How far off the way the goal faces the player may stand, in radians.
-float cActionGoalUnk2::GetTurnTolerance() const
+float cStandGoal::GetTurnTolerance() const
 {
     float tolerance = 3.141593f / 8.0f;
     if (mPose == kPoseHoldGlove)
@@ -517,7 +517,7 @@ float cActionGoalUnk2::GetTurnTolerance() const
 }
 
 // Plans the turn to the way the goal faces when the player is too far off it, and then the pose.
-void cActionGoalUnk2::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+void cStandGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                                      COORD3* points, int* selection, int pointCount)
 {
     if (event == 1)
@@ -531,14 +531,14 @@ void cActionGoalUnk2::SelectMovement(cPlayer* player, cChooseTarget* target, int
         float turn = AngleBetween(heading, facing);
         float tolerance = GetTurnTolerance();
         if (Abs(turn) > tolerance) {
-            player->mRecord734.SetValue(kValue09, -1.0f);
-            player->mRecord734.SetValue(kValue16, turn);
-            player->mRecord734.SetValue(kValue17, 0.0f);
+            player->mChooserValues.SetValue(kValue09, -1.0f);
+            player->mChooserValues.SetValue(kValue16, turn);
+            player->mChooserValues.SetValue(kValue17, 0.0f);
             bool hasBall = false;
             if (mUnk38 != kPaceWalk && mUnk38 != kPaceJog)
                 hasBall = player->mScene->mBall->mAttachedPlayer == player;
-            player->mRecord734.SetInUse(kValue15, hasBall);
-            player->mRecord734.SetValue(kValueDiveDirection, facing);
+            player->mChooserValues.SetInUse(kValue15, hasBall);
+            player->mChooserValues.SetValue(kValueDiveDirection, facing);
             float turnTime = 0.0f;
             cAnimationState state;
             state.mFlags = 0;
@@ -571,7 +571,7 @@ void cActionGoalUnk2::SelectMovement(cPlayer* player, cChooseTarget* target, int
 }
 
 // Whether another goal asks for the same pose. The goal then takes over the direction it gives.
-bool cActionGoalUnk2::HasSameGoal(const cActionGoalUnk2& other)
+bool cStandGoal::HasSameGoal(const cStandGoal& other)
 {
     if (GetPose() != other.GetPose() || other.mUnk38 != mUnk38)
         return false;

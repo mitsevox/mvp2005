@@ -166,7 +166,7 @@ cTunables* cSndMixer::Create()
 }
 
 // New volumes take effect at once.
-void cSndMixer::Slot8(unsigned int nameHash)
+void cSndMixer::OnLoaded(unsigned int nameHash)
 {
     Apply();
 }

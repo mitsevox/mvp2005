@@ -254,7 +254,7 @@ void FillSpeechRequest(SpeechRequest* request, PlayState* play)
     SPEECH_LINE(mow_pattern_comment, *request, parms[1] = play->GetMowPatternMask();)
     SPEECH_LINE(temperature_comment, *request, parms[1] = play->GetTemperatureMask();)
     SPEECH_LINE(firmament_opacity_comment, *request, parms[1] = play->GetCloudCoverMask();)
-    SPEECH_LINE(milestone, *request, parms[4] = play->Unk8001E2EC();)
+    SPEECH_LINE(milestone, *request, parms[4] = play->GetBatterNameNumber();)
     SPEECH_LINE(pitcher_batting, *request, parms[1] = play->GetBatterStrengthsMask();)
     SPEECH_LINE(on_deck_cc, *request, parms[1] = play->GetBatterStrengthsMask();)
     SPEECH_LINE(mnyPtchsOfSameType, *request,
@@ -287,10 +287,10 @@ void FillSpeechRequest(SpeechRequest* request, PlayState* play)
     SPEECH_LINE(foul_cc, *request,
         parms[1] = play->GetFoulAreaMask();
         parms[2] = play->GetHitSideMask();
-        parms[3] = play->Unk8001DDD8();)
+        parms[3] = play->GetSwingTimingMask();)
     SPEECH_LINE(doubleplay_pre_cc, *request, parms[1] = play->GetSpeedMask();)
     SPEECH_LINE(hit_not_cc, *request,
-        parms[1] = play->Unk8001D7D0();
+        parms[1] = play->GetBatContactMask();
         parms[2] = play->GetHitStrengthMask();)
     SPEECH_LINE(many_balls_cc_catcher, *request,
         parms[1] = play->GetCheckedSwingMask();
@@ -324,7 +324,7 @@ void FillSpeechRequest(SpeechRequest* request, PlayState* play)
         parms[6] = play->GetRandomBit();)
     SPEECH_LINE(strikeouts_in_game, *request,
         parms[1] = play->GetPitcherStrikeoutsMask();
-        parms[2] = play->Unk8001E31C();)
+        parms[2] = play->GetPitcherNameNumber();)
     SPEECH_LINE(strikeout_3pitch_level_1, *request,
         parms[1] = play->GetRandomBit();
         parms[2] = play->GetGameThirdMask();
@@ -349,7 +349,7 @@ void FillSpeechRequest(SpeechRequest* request, PlayState* play)
     SPEECH_LINE(bunt_pstply, *request, parms[1] = play->GetBuntMask();)
     SPEECH_LINE(bunt_cc, *request,
         parms[1] = play->GetBuntMask();
-        parms[2] = play->Unk8001E2EC();)
+        parms[2] = play->GetBatterNameNumber();)
     SPEECH_LINE(bunting_strikeout_cc, *request,
         parms[1] = play->GetBuntMask();
         parms[2] = play->GetBatterName();)
@@ -518,9 +518,9 @@ void ShiftNumbers(SpeechRequest* request)
     SPEECH_LINE(ptcom_stuff_cc, *request, )
     SPEECH_LINE(ptcom_no_stuff_cc, *request, )
     SPEECH_LINE(pitcherInningsandAverages, *request,
-        Unk80046750(&parms[1]);
+        InningsToRecording(&parms[1]);
         Unk80046760(&parms[2]);)
-    SPEECH_LINE(pitcherKinSeason, *request, Unk80046770(&parms[1]);)
+    SPEECH_LINE(pitcherKinSeason, *request, StrikeoutsToRecording(&parms[1]);)
     }
 }
 

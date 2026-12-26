@@ -19,7 +19,7 @@ public:
 
     virtual void Init();
     virtual void OnNavBar(int command, int pad);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
 
     void Open(cFEMenuScreen* owner, unsigned int game, int array, CloseFunction onClose);
     void Close();

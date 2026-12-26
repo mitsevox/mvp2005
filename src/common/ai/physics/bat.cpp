@@ -420,7 +420,7 @@ void cBatActor::UpdateAttachedPose()
 }
 
 // Moves the bat for this frame with the holder's hand, or on its own when it is loose.
-void cBatActor::ClientSlot5()
+void cBatActor::UpdateFrame()
 {
     switch (mPoseState) {
     case BAT_IDLE:
@@ -805,7 +805,7 @@ void cBatPhysicsActor::SetModelNoPose(int noPose)
 }
 
 // Moves the bat by one frame and puts the actor where the bat is.
-void cBatPhysicsActor::ClientSlot5()
+void cBatPhysicsActor::UpdateFrame()
 {
     cBatMotion::Update();
 }

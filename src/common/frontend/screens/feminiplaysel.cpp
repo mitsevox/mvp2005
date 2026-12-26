@@ -246,7 +246,7 @@ void cFEMiniPlaySel::OnConfirm() {
         int homeLineup;
         int awayLineup;
         gDatabase->GetGameLineupTypes(team, team, 0, &homeLineup, &awayLineup);
-        backend->mGame.GetState()->Unk80081088(team, team, pitcher, hitter);
+        backend->mGame.GetState()->SetupPitchingMatchup(team, team, pitcher, hitter);
     }
 }
 

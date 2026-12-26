@@ -18,9 +18,9 @@ public:
             int borderHeight, int borderWidth, bool flag8, bool flag9, float alpha);
 
     virtual void Draw();
-    virtual void Unk0A8(float value);
+    virtual void SetBlendAlpha(float value);
     // Gives the rectangle one of fifteen fill colours and a white border.
-    virtual void Unk0D0(int value);
+    virtual void SelectColor(int value);
 
     virtual void SetFillColor(cFloatColor color) { mFillColor = color; }
     virtual void SetBorderColor(cFloatColor color) { mBorderColor = color; }

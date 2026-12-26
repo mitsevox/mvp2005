@@ -59,8 +59,8 @@ void cFEFsimperinning::OnEnter() {
     ((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"))->Attach(this);
     mIsGameOver = 0;
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    int level = cFESettings::Get()->mData.mUnk600;
-    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    int level = cFESettings::Get()->mData.mTeamLevel;
+    mTeam = cFESettings::Get()->mData.GetLevelTeam();
     mGame = cFESettings::Get()->mData.mUnk608;
     if (calendar->HasAllStarGame(cSeason::Get()->GetCurrentDay(), kTeamLevelMajor)
         && level == kTeamLevelMajor)

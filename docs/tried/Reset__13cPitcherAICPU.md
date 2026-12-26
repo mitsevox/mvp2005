@@ -1,4 +1,4 @@
-# cPitcherAIUnk440::Reset (0x80237734)
+# cPitcherAICPU::Reset (0x80237734)
 
 The target clears the parent's first word and the list's index arrays, then gives
 the list two bounds, (0.4, 0.4) and (1.0, 1.0), along with its owner. It clears

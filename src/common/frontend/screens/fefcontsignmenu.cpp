@@ -31,7 +31,7 @@ void cFEFContSignMenu::OnEnter() {
     cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->FindScreen("FTOPBAR");
     topBar->Get("LEAGUESG", true)->SetVisible(false);
     topBar->Get("LEAGUESG", true)->SetEnabled(false);
-    cFESettings::Get()->mData.SetUnk600(0);
+    cFESettings::Get()->mData.SetTeamLevel(0);
     cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = tables->GetLabelRowWord(0);
     unsigned int team = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
@@ -188,7 +188,7 @@ bool cFEFContSignMenu::OnPointer(cFEElement* element, int cell, int row, int col
 
 // Runs the command of the selected row.
 bool cFEFContSignMenu::OnAccept(int pad) {
-    SetUnk130(0);
+    SetQuiet(0);
     OnNavBar(mCell->GetRow(), 0);
     return true;
 }

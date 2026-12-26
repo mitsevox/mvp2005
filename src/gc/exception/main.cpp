@@ -185,7 +185,7 @@ extern int gDisableCheckSwings;
 extern int gReturnsToStart;
 extern bool gReloadCurrentPlayOnRestart;
 extern bool gOrbitCamera;
-extern cGameLoop* gUnk80624270;
+extern cGameLoop* gLibraryGameLoop;
 
 cPad* gPad = 0;
 int gSkipFrontend = 0; // mvp.ini's "skip_fe". Nothing reads it
@@ -486,7 +486,7 @@ void StartUp(int argc, char** argv)
     cTunablesList::Get()->LoadDefaultTables();
     gRenderManager->DrawLoadingProgress(2, 8.2f / 20.5f);
     CreateGameSystems();
-    gUnk80624270 = gGameLoop;
+    gLibraryGameLoop = gGameLoop;
     gAnimationProvider = gAssetManager;
     const cVolumeSettings* volumes = &gDatabase->GetSavedGameOptions()->mVolumes;
     FrontendAudio* audio = FrontendAudio::Get();

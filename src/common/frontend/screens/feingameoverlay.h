@@ -59,7 +59,7 @@ public:
     virtual void OnExit();
     virtual void Update();
     virtual bool OnButton4(int pad);
-    virtual bool Unk248(cFEElement* element);
+    virtual bool OnClick(cFEElement* element);
     virtual void GetNextScreen(char* name);
 
     // Does nothing.

@@ -12,7 +12,7 @@ class cScriptPlayback;
 class cScriptInput : public cAnimClient {
 public:
     cScriptInput(cTPScene* scene);
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update() {}
 
 private:

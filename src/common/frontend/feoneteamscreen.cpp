@@ -86,15 +86,15 @@ void cFEOneTeamScreen::Update()
 }
 
 // The panel hears of it.
-void cFEOneTeamScreen::Unk238()
+void cFEOneTeamScreen::OnBeginFrame()
 {
-    mPanels.GetCurrent()->Unk238();
+    mPanels.GetCurrent()->OnBeginFrame();
 }
 
 // The same here.
-void cFEOneTeamScreen::Unk240()
+void cFEOneTeamScreen::OnEndFrame()
 {
-    mPanels.GetCurrent()->Unk240();
+    mPanels.GetCurrent()->OnEndFrame();
 }
 
 // Whether it is the user's controller.
@@ -180,9 +180,9 @@ void cFEOneTeamScreen::OnGridMove(cFEGridGroup* grid)
 }
 
 // The same here.
-bool cFEOneTeamScreen::Unk248(cFEElement* element)
+bool cFEOneTeamScreen::OnClick(cFEElement* element)
 {
-    return mPanels.GetCurrent()->Unk248(element);
+    return mPanels.GetCurrent()->OnClick(element);
 }
 
 // The pointer does nothing.
@@ -192,7 +192,7 @@ bool cFEOneTeamScreen::OnPointer(cFEElement* element, int row, int column, int v
 }
 
 // The same here.
-bool cFEOneTeamScreen::Unk258(cFEElement* element, int row, int column, int value)
+bool cFEOneTeamScreen::OnRightClick(cFEElement* element, int row, int column, int value)
 {
     return false;
 }

@@ -25,7 +25,7 @@ public:
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnRightClick(cFEElement* element, int row, int column, int value);
 
     virtual void Open();
     virtual void Confirm();

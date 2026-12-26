@@ -247,12 +247,12 @@ bool cFEDraftOrder::OnRightReleased(int pad) {
 }
 
 // Remembers the round that is on show.
-void cFEDraftOrder::Unk238() {
+void cFEDraftOrder::OnBeginFrame() {
     mShownRounds = (int)mRoundList->GetNumber();
 }
 
 // Follows the number of rounds, and keeps the selection on the third column, where the picks are.
-void cFEDraftOrder::Unk240() {
+void cFEDraftOrder::OnEndFrame() {
     if ((int)mRoundList->GetNumber() != mShownRounds)
         UpdateRounds();
     if (mPicks->GetColumn() != 2)

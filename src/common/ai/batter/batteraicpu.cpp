@@ -191,7 +191,7 @@ void cBatterAICPU::ReadPitch(COORD2* target, COORD2* expected)
     const float maxError = 0.49f;
     const float minError = 0.05f;
     cPitcherAI* pitcherAI = mAIManager->mPitcherAI;
-    int pitch = pitcherAI->GetUnkC();
+    int pitch = pitcherAI->GetPitch();
     *target = pitcherAI->GetTarget();
     float contact = mBatterAI->mPitchContact;
     float weakness = GetPitchWeakness();
@@ -291,7 +291,7 @@ bool cBatterAICPU::DecideToSwing()
 // How likely the CPU batter is to chase a pitch it expects at point, outside the strike zone.
 float cBatterAICPU::GetChaseChance(const COORD2& point)
 {
-    int pitch = mAIManager->mPitcherAI->GetUnkC();
+    int pitch = mAIManager->mPitcherAI->GetPitch();
     cPlayer* batter = mScene->GetCurrentBatter();
     int group = GetPitchGroup(pitch);
     float chance = GetCountChaseChance(point);
@@ -352,7 +352,7 @@ float cBatterAICPU::GetPitchWeakness()
 // How likely the CPU batter is to swing at a pitch it expects at point, inside the strike zone.
 float cBatterAICPU::GetZoneSwingChance(const COORD2& point)
 {
-    int pitch = mAIManager->mPitcherAI->GetUnkC();
+    int pitch = mAIManager->mPitcherAI->GetPitch();
     cPlayer* batter = mScene->GetCurrentBatter();
     int group = GetPitchGroup(pitch);
     float base = GetCountZoneSwingChance(point);
@@ -540,7 +540,7 @@ void cBatterAICPU::AimAtRepeatPitch()
     float side = -CLAMP(target.x, -1.0f, 1.0f);
 #line 1159
     mPlan.mLeftRight = side + Interpolate(-0.1f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 0.1f);
-    if (mScene->GetCurrentBatter()->SceneSlot4())
+    if (mScene->GetCurrentBatter()->IsLeftHanded())
         mPlan.mLeftRight = -mPlan.mLeftRight;
 #line 1167
     if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.25f)
@@ -560,7 +560,7 @@ void cBatterAICPU::AimAtMissedPitch()
     mPlan.mLeftRight = mScene->RandomizeClampedValue(amount, 0.35f);
     if (side < 0.0f)
         mPlan.mLeftRight = -mPlan.mLeftRight;
-    if (mScene->GetCurrentBatter()->SceneSlot4())
+    if (mScene->GetCurrentBatter()->IsLeftHanded())
         mPlan.mLeftRight = -mPlan.mLeftRight;
 #line 1207
     mPlan.mUpDown = Interpolate(-0.8f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 1.0f);
@@ -602,7 +602,7 @@ float cBatterAICPU::DrawAimAccuracy()
 // up seven times in ten.
 void cBatterAICPU::AimSwing()
 {
-    int side = mScene->GetCurrentBatter()->Unk80256AF8();
+    int side = mScene->GetCurrentBatter()->IsLeftHandedBatter();
     COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
     float best = -CLAMP(target.x, -1.0f, 1.0f);
     float accuracy = DrawAimAccuracy();
@@ -664,7 +664,7 @@ void cBatterAICPU::AimSacrifice()
                 mPlan.mUpDown = 0.5f;
             }
         }
-        if (!batter->Unk80256AF8())
+        if (!batter->IsLeftHandedBatter())
             mPlan.mLeftRight = -mPlan.mLeftRight;
     }
 }
@@ -712,7 +712,7 @@ void cBatterAICPU::ChooseSwingAim()
     } else if (strategy->HasStrategyFlag(0x20)) {
 #line 1478
         float side = Interpolate(0.6f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 1.0f);
-        if (mScene->GetCurrentBatter()->SceneSlot4())
+        if (mScene->GetCurrentBatter()->IsLeftHanded())
             side = -side;
         mPlan.mLeftRight = side;
 #line 1486
@@ -880,7 +880,7 @@ void cBatterAICPU::TimeSwing()
     surprise = CLAMP(surprise, 0.0f, 1.0f);
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
     if (pitcher)
-        pitcher->Unk80256A90();
+        pitcher->IsLeftHandedPitcher();
     float chance = 0.0f;
     float zone = GetTimingChanceForTarget();
     zone = CLAMP(zone, 0.0f, 1.0f);
@@ -1006,7 +1006,7 @@ void cBatterAICPU::ChooseSwingTiming()
         TimeSwing();
 
     if (!mPlan.mTimed) {
-        int side = mScene->GetCurrentBatter()->Unk80256AF8();
+        int side = mScene->GetCurrentBatter()->IsLeftHandedBatter();
         COORD2 target = mAIManager->mUnk3A4->GetAdjustedPitchTarget();
         float best = -CLAMP(target.x, -1.0f, 1.0f);
         if (side)
@@ -1359,7 +1359,7 @@ void cBatterAICPU::ScorePitchForTiming(float* primary, float* secondary)
 
     float accuracy = 1.0f - abs(pitcherAI->GetAccuracy());
     float effectiveness = abs(pitcherAI->GetEffectiveness());
-    int pitchType = pitcherAI->GetUnkC();
+    int pitchType = pitcherAI->GetPitch();
     float pitchScore = abs(pitcherAI->GetBasePitchScore(pitcher->mInt708, pitchType));
     float batterScore = batter->mBattingRatings.GetContact(batter->mPitcherHand, batter->mScene, batter->mInt708, 1);
     batterScore = batterScore > 1.0f ? 1.0f : batterScore >= 0.0f ? batterScore : 0.0f;
@@ -1533,7 +1533,7 @@ cTunables* cBatterTunable::Create()
     return new (gMainHeap) cBatterTunable;
 }
 
-void cBatterTunable::Slot8(unsigned int nameHash)
+void cBatterTunable::OnLoaded(unsigned int nameHash)
 {
 }
 
@@ -1748,7 +1748,7 @@ int cAtBatOutcome::IsAnyRunnerAdvancing()
             if ((mSacrificeBunt && runner->mSlot <= 9) || (mSacrificeFly && runner->mSlot <= 10))
                 runner = 0;
             else
-                runner = runners->Unk80257DFC(runner, false);
+                runner = runners->FindRunnerAhead(runner, false);
         }
     }
     return advancing;
@@ -1862,7 +1862,7 @@ void cAtBatOutcome::SendAtBatResult()
 // Checks whether the stored destination is ahead of the runner's current slot.
 bool cAtBatOutcome::IsRunnerAdvancingBase(cPlayer* runner)
 {
-    cPlayerPart58C& movement = *runner;
+    cPlayerRunner& movement = *runner;
     int base = movement.mTargetBase;
     if (movement.mTagUpBase != -1)
         base = movement.mTagUpBase;
@@ -1873,7 +1873,7 @@ bool cAtBatOutcome::IsRunnerAdvancingBase(cPlayer* runner)
 void cAtBatOutcome::UpdateBatterRunningFlag(cPlayer* runner)
 {
     mRunnerPutOut = 1;
-    cPlayerPart58C& movement = *mScene->GetCurrentBatter();
+    cPlayerRunner& movement = *mScene->GetCurrentBatter();
     if (!movement.mFlag04_2 && !runner->mFlag04_0)
         movement.SetRunningFlag(0);
 }
@@ -1930,7 +1930,7 @@ int cAtBatOutcome::HasNoTargetBase()
 {
     int result = 0;
     if (mRunnerPutOut == 1) {
-        cPlayerPart58C& movement = *mScene->GetCurrentBatter();
+        cPlayerRunner& movement = *mScene->GetCurrentBatter();
         if (movement.mFlag04_2)
             result = movement.mTargetBase == -1;
     }

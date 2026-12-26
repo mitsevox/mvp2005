@@ -24,7 +24,7 @@ void cFEMGBattingOptions::OnEnter() {
     SetPlayersOnly(true);
     if (cFESettings::Get()->IsFranchise()) {
         cFEOptionRow* row = FindRow(OPTION_PITCHER_THROWS);
-        row->SelectValue(cFESettings::Get()->mData.mUnk65C);
+        row->SelectValue(cFESettings::Get()->mData.mPitcherHand);
         row->GetGroup()->SetEnabled(false);
     }
 }

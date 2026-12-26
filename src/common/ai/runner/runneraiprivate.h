@@ -284,7 +284,7 @@ public:
     void FinishRunnerAssignmentUpdate();
     bool HasRunnerPastSlotBase();
     float GetScaledRunnerSpeed(cPlayer* runner, float scale);
-    int Unk802665DC(int lead, int runners, int situation);
+    int ChooseLeadTuning(int lead, int runners, int situation);
     int GetRunnerMoveIdForFielder();
     int WillFlyBallBeCaught();
     int GetBaseNearBall();
@@ -294,7 +294,7 @@ public:
     bool IsLongHit();
     float EstimateBallTravelTime(cPlayer* runner);
     bool IsFielderNearBase(int base, cPlayer** fielder, float distanceSquared);
-    bool Unk8026774C(COORD3 position, float distance);
+    bool IsNearMound(COORD3 position, float distance);
     cPlayer* GetFielderToWatch();
     bool GetBallFieldingPoint(COORD3* point);
     float GetFielderTravelTime(COORD3* point);
@@ -487,17 +487,17 @@ public:
     void UpdatePickoff(cRunnerCommands* commands);
     void StartLeadRetreat(cPlayer* runner, cRunnerCommand* command, int steps, int cancelled);
     void RunLiveBall(cRunnerCommand* command, int* settled);
-    void Unk80265A80();
+    void PerformCommands();
     void RestoreRunnerToBase(cPlayer* runner);
     void NotifyPossiblePlayEnd();
     void NotifyPossiblePlayRestart();
     void StartPlay();
     void RemoveRunner(cPlayer* runner);
-    void Unk8025E55C(cPlayer* runner);
+    void TakeOutRunner(cPlayer* runner);
     int GetPlayAhead(cPlayer* runner);
     void Reset();
     void Restart();
-    void Unk80265858();
+    void DrawDebugText();
     void Unk80265EA4();
     void Unk80265878(const void*);
     void Unk8026587C();

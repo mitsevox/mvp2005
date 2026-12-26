@@ -19,7 +19,7 @@ public:
     virtual void OnExit();
     virtual bool OnAccept(int pad);
     virtual bool OnButton4(int pad);
-    virtual bool Unk248(cFEElement* element);
+    virtual bool OnClick(cFEElement* element);
     virtual void GetNextScreen(char* name);
 
 private:

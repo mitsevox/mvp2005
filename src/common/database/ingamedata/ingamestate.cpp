@@ -112,9 +112,8 @@ void cInGameState::SetupMatchup(unsigned int pitcherTeamID, unsigned int hitterT
     mTeams[TEAM_AWAY].SetupHitter(hitterTeamID, hitterID);
 }
 
-// Sets up the same matchup as the four-player form above; what tells their two practices apart is
-// unknown.
-void cInGameState::Unk80081088(unsigned int pitcherTeamID, unsigned int hitterTeamID, int pitcherID,
+// Sets up the same matchup as the four-player form above.
+void cInGameState::SetupPitchingMatchup(unsigned int pitcherTeamID, unsigned int hitterTeamID, int pitcherID,
                                int hitterID)
 {
     Reset();

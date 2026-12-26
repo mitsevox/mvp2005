@@ -211,7 +211,7 @@ void cActorRenderClient::Draw()
 {
     if (mIsShown) {
         EAGL::Transform transform = *mActor->GetPose()->GetCachedTransform();
-        if (mPose && mActor->SceneSlot5(1) && !gMirroringOff)
+        if (mPose && mActor->IsTrackLeftHanded(1) && !gMirroringOff)
             transform.PrependScale(-1.0f, 1.0f, 1.0f, 1.0f);
         if (mShown.mModel)
             mShown.mModel->Draw(transform.m);
@@ -230,7 +230,7 @@ void cActorRenderClient::Draw(const MATRIX4& place, int)
     if (mIsShown) {
         EAGL::Transform transform;
         transform.m = place;
-        if (mPose && mActor->SceneSlot5(1) && !gMirroringOff)
+        if (mPose && mActor->IsTrackLeftHanded(1) && !gMirroringOff)
             transform.PrependScale(-1.0f, 1.0f, 1.0f, 1.0f);
         if (mShown.mModel)
             mShown.mModel->Draw(transform.m);
@@ -249,7 +249,7 @@ void cActorRenderClient::DrawHead(int)
         }
         if (gHeadTestBone >= kPoseBoneCount)
             gHeadTestBone = 0;
-        if (mPose && mActor->SceneSlot5(1) && !gMirroringOff)
+        if (mPose && mActor->IsTrackLeftHanded(1) && !gMirroringOff)
             transform.PrependScale(-1.0f, 1.0f, 1.0f, 1.0f);
         if (mShown.mModel)
             mShown.mModel->Draw(transform.m);
@@ -390,7 +390,7 @@ void cActorShadowRenderClient::Draw()
         return;
     bool isOffMound = !((cPlayer*)mActor)->mIsNearMound;
     EAGL::Transform transform = *mActor->GetPose()->GetCachedTransform();
-    if (mPose && mActor->SceneSlot5(1) && !gMirroringOff)
+    if (mPose && mActor->IsTrackLeftHanded(1) && !gMirroringOff)
         transform.PrependScale(-1.0f, 1.0f, 1.0f, 1.0f);
     COORD3 position = mActor->GetPose()->GetPosition();
     COORD3 middle = gZeroCoord3;

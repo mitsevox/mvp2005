@@ -716,13 +716,13 @@ void cUmpireAI::WalkBatter(int hitByPitch, int) {
         do {
             runner->mInt40 = RunnerSlotToBase(runner->mSlot + 1);
             last = runner;
-            runner = mManager->mRunnerAI->Unk80257DFC(runner, true);
+            runner = mManager->mRunnerAI->FindRunnerAhead(runner, true);
         } while (runner);
-        first = mManager->mRunnerAI->Unk80257DFC(last, false);
+        first = mManager->mRunnerAI->FindRunnerAhead(last, false);
     }
     if (hitByPitch) {
-        for (runner = first; runner; runner = mManager->mRunnerAI->Unk80257DFC(runner, true)) {
-            cPlayerPart58C& movement = *runner;
+        for (runner = first; runner; runner = mManager->mRunnerAI->FindRunnerAhead(runner, true)) {
+            cPlayerRunner& movement = *runner;
             movement.mInt40 = movement.Unk8035E318();
         }
         mManager->EndPlay(PLAY_END_HIT_BATTER);
@@ -752,11 +752,11 @@ void cUmpireAI::CallHitByBattedBall(cPlayer* runner) {
                 if (otherSlot == kSlotBatter) {
                     other->mInt40 = BASE_FIRST;
                 } else {
-                    cPlayerPart58C& movement = *other;
+                    cPlayerRunner& movement = *other;
                     movement.mInt40 = movement.GetForceBase(0) != -1 ? movement.GetForceBase(0)
                                                                     : movement.Unk8035E318();
                 }
-                cPlayerPart58C& movement = *other;
+                cPlayerRunner& movement = *other;
                 movement.mInt30 = movement.mInt40;
             }
         }
@@ -1091,7 +1091,7 @@ void cUmpireAI::AwardThrowError() {
     for (ePlayerSlot slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
         cPlayer* runner = mScene->GetPlayer((int)slot);
         if (runner) {
-            cPlayerPart58C& movement = *runner;
+            cPlayerRunner& movement = *runner;
             if (movement.IsLiveRunner() == 1 || movement.HasScored()) {
                 int atHome = movement.IsBatterAnimationAtHome();
                 int bases = oneBase || atHome ? 1 : 2;
@@ -1136,13 +1136,13 @@ int cUmpireAI::PutOut(cPlayer* runner, cPlayer* fielder, int kind, int force) {
         return 0;
     int canBeOut = runner ? !runner->GetFlag04_2() : 0;
     if (runner) {
-        cPlayerPart58C& movement = *runner;
+        cPlayerRunner& movement = *runner;
         if (!movement.mFlag04_2 && (movement.mSafeTime == 0.0f || force == 1)) {
             movement.SetSafe(false);
             movement.SaveCurrentBase(true);
             mManager->OnRunnerRemoved(runner, fielder, kind);
             if (fielder) {
-                cPlayerPart58C& part = *fielder;
+                cPlayerRunner& part = *fielder;
                 if (part.mLateOutTime != 0.0f)
                     ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Out Call at %d",
                                   part.mLateOutBase + 1);
@@ -1188,7 +1188,7 @@ static bool IsOnBase(cPlayer* player, const COORD3& point, const COORD3& base, i
     scale = (scale - 1.0f) * 0.5f + 1.0f;
     scale = CLAMP(scale, 1.0f, 1.2f);
     float height = scale * 12.0f;
-    cPlayerPart58C& movement = *player;
+    cPlayerRunner& movement = *player;
     if (!movement.mFlag04_2 && IsRunnerSlot(player->mSlot) &&
         player->GetNearestBase(0) != movement.mInt30 && reachKind == BASE_REACH_BODY) {
         height = 4.0f;
@@ -1209,12 +1209,12 @@ int cUmpireAI::GetTouchedBase(cPlayer* player) {
     position.y = 0.0f;
     const COORD3& basePosition = kBasePositions[base];
     if (distance < FEET_SQUARED(gBaseTouchRange) && player->GetLateSafeTime() == 0.0f) {
-        cPlayerPart58C& movement = *player;
+        cPlayerRunner& movement = *player;
         COORD3 points[4];
         int checkBody = 0;
         if (movement.mInt3C == base) {
             if (player->mSlot >= kSlotBatter && player->mSlot <= kSlotRunnerThird) {
-                if (movement.Unk80255028() == base &&
+                if (movement.GetAdvanceBase() == base &&
                     IsOnBase(player, position, basePosition, BASE_REACH_CALLED))
                     return base;
             }
@@ -1369,7 +1369,7 @@ void cUmpireAI::RuleBaseOut(int base, cPlayer* fielder) {
 // depends on how the play began. After the catcher's own tag the call waits for their animation.
 void cUmpireAI::RuleTagOut(cPlayer* fielder, cPlayer* runner) {
     if (runner && mDecision->mDecisionPhase != PLAY_PHASE_OVER) {
-        cPlayerPart58C& movement = *runner;
+        cPlayerRunner& movement = *runner;
         int isOut = 0;
         if (movement.mSafeTime == 0.0f) {
             int target = movement.mTargetBase;
@@ -1563,7 +1563,7 @@ void cUmpireDecision::CallFoul(cBallActor* ball, int caught) {
     for (ePlayerSlot slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
         cPlayer* runner = mScene->GetPlayer((int)slot);
         if (runner) {
-            cPlayerPart58C& movement = *runner;
+            cPlayerRunner& movement = *runner;
             movement.mInt44 = 0;
             SetRunnerTargetBaseAndNotify(&movement, RunnerSlotToBase(runner->mSlot), 0);
         }
@@ -1604,7 +1604,7 @@ void cUmpireDecision::SettleRuns() {
         for (slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
             cPlayer* runner = mScene->GetPlayer((int)slot);
             if (runner) {
-                cPlayerPart58C* movement = runner;
+                cPlayerRunner* movement = runner;
                 if (movement->HasScored()) {
                     atHome = true;
                     break;
@@ -1618,7 +1618,7 @@ void cUmpireDecision::SettleRuns() {
                 for (slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
                     cPlayer* runner = mScene->GetPlayer((int)slot);
                     if (runner) {
-                        cPlayerPart58C& movement = *runner;
+                        cPlayerRunner& movement = *runner;
                         int force = movement.GetForceBase(0);
                         if (force == -1) {
                             if (runner->mSlot == kSlotBatter && ball && ball->mAction == BALL_HIT &&
@@ -1633,7 +1633,7 @@ void cUmpireDecision::SettleRuns() {
             for (slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
                 cPlayer* runner = mScene->GetPlayer((int)slot);
                 if (runner) {
-                    cPlayerPart58C& movement = *runner;
+                    cPlayerRunner& movement = *runner;
                     if (!movement.mFlag04_2 && movement.HasScored() && movement.mTagUpBase == -1) {
                         if (forced <= 0) {
                             movement.mInt44 = 2;
@@ -1682,12 +1682,12 @@ void cUmpireAI::CheckPassedRunners() {
         cRunnerAI* runners = mManager->mRunnerAI;
         for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner;
              runner = runners->GetRunnerBehind(runner, 0)) {
-            cPlayerPart58C& movement = *runner;
+            cPlayerRunner& movement = *runner;
             if (movement.CanTrackBase() &&
                 (movement.mTargetBase != BASE_HOME || movement.mTagUpBase == -1)) {
                 for (cPlayer* other = runners->GetRunnerBehind(runner, 0); other;
                      other = runners->GetRunnerBehind(other, 0)) {
-                    cPlayerPart58C& behind = *other;
+                    cPlayerRunner& behind = *other;
                     if (behind.CanTrackBase() && behind.mTargetBase >= movement.mTargetBase) {
                         float progress;
                         float otherProgress;
@@ -1799,8 +1799,8 @@ void cUmpireAI::UpdateRunner(cPlayer* runner) {
             }
             bool isTaken = false;
             cRunnerAI* runners = mScene->mUnk700->mRunnerAI;
-            for (cPlayer* other = runners->Unk80257DFC(runner, false); other;
-                 other = runners->Unk80257DFC(other, false)) {
+            for (cPlayer* other = runners->FindRunnerAhead(runner, false); other;
+                 other = runners->FindRunnerAhead(other, false)) {
                 if (!other->mFlag04_2 && GetTouchedBase(other) == base) {
                     isTaken = true;
                     break;
@@ -1826,7 +1826,7 @@ void cUmpireAI::UpdateRunner(cPlayer* runner) {
 void cUmpireAI::CheckTag(cPlayer* runner) {
     if (!gAllTaggingOn || !runner)
         return;
-    cPlayerPart58C& movement = *runner;
+    cPlayerRunner& movement = *runner;
     if (movement.IsBatterAnimationAtHome()) {
         cPlayer* first = mScene->mPlayers[kSlotRunnerFirst];
         if (!first || first->mInt3C)
@@ -2062,13 +2062,13 @@ void cUmpireSignals::SignalBaseCall(cPlayer* runner, int base, int isOut) {
     if (umpire) {
         if (isOut == 1) {
             umpire->SignalOut(GetBasePosition(base), runner, isClose);
-            cPlayerPart58C& movement = *runner;
+            cPlayerRunner& movement = *runner;
             if (movement.mLateSafeTime != 0.0f)
                 ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Safe Call at %d",
                               movement.mLateSafeBase + 1);
         } else {
             umpire->SignalSafe(GetBasePosition(base), runner, isClose);
-            cPlayerPart58C& movement = *runner;
+            cPlayerRunner& movement = *runner;
             if (movement.mLateOutTime != 0.0f)
                 ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Out Call at %d", movement.mLateOutBase + 1);
         }
@@ -2226,7 +2226,7 @@ unsigned int cBlownCallTunables::GetTypeId() {
 }
 
 // The optional tuning hook leaves the saved probabilities alone.
-void cBlownCallTunables::Slot8(unsigned int nameHash) {}
+void cBlownCallTunables::OnLoaded(unsigned int nameHash) {}
 
 // The phase saved with the umpire's last call.
 inline int cUmpireAI::GetDecisionPhase() {

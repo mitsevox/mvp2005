@@ -85,7 +85,7 @@ void cFESaveLeague::OnEnter() {
         mMenu->Get("DELETEFILE", true)->AsTextButton()->SetTextId(13617);
     if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining()) {
         cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
-        cFESettings::Get()->mData.SetUnk600(0);
+        cFESettings::Get()->mData.SetTeamLevel(0);
         topBar->ShowTeam();
         topBar->SetVisible(false);
     }
@@ -152,9 +152,9 @@ bool cFESaveLeague::OnDownReleased(int pad) {
 void cFESaveLeague::GetNextScreen(char* name) {
     cFEElement* line = mMenu->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true);
     if (strcmp(line->mName, "SAVEFILE") == 0)
-        cFESettings::Get()->mData.SetUnk4C4(mAction, mSections, 0, mFileName);
+        cFESettings::Get()->mData.SetCardAccess(mAction, mSections, 0, mFileName);
     else if (strcmp(line->mName, "DELETEFILE") == 0)
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_DELETE, mSections, 0, mFileName);
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_DELETE, mSections, 0, mFileName);
     strncpy(name, line->mName, 16);
 }
 
@@ -199,7 +199,7 @@ void cFESaveLeague::OnQuit(int choice, cFEMenuScreen* owner) {
         break;
     case 1:
         cSeason::Get()->End(1);
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(owner);
         break;
     }
@@ -220,7 +220,7 @@ void cFESaveLeague::OnRetire(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(owner);
         break;
     }

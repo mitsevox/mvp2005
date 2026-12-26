@@ -28,7 +28,7 @@ void cScriptWaitGoal::Begin(cScriptCommandContext* context, int track, float, fl
     cPlayer* player = context->GetTrackPlayer(track);
     if (player) {
         cPlayerAction* action = player->TakePooledActions(1);
-        action->StartGoal9()->SetLength(mSeconds);
+        action->StartWait()->SetLength(mSeconds);
         SubmitScriptAction(player, action);
     }
 }

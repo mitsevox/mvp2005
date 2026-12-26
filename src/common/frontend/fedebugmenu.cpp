@@ -137,7 +137,7 @@ public:
     virtual int IsRunning() { return !mSeason->IsRegularSeasonOver(); }
     virtual void Update()
     {
-        mSeason->ClientSlot5();
+        mSeason->UpdateFrame();
         AnswerRosterStops();
         mSeason->PlayToDay(NO_LAST_DAY);
     }
@@ -152,16 +152,16 @@ public:
     virtual void Begin()
     {
         mSeason->Play();
-        mSeason->ClientSlot5();
+        mSeason->UpdateFrame();
     }
     virtual int IsRunning() { return !mSeason->IsOffseason(); }
     virtual void Update()
     {
         mSeason->PlayToDay(NO_LAST_DAY);
-        mSeason->ClientSlot5();
+        mSeason->UpdateFrame();
         AnswerRosterStops();
         mSeason->Play();
-        mSeason->ClientSlot5();
+        mSeason->UpdateFrame();
     }
 };
 
@@ -175,7 +175,7 @@ public:
     virtual int IsRunning() { return mSeason->IsOffseason(); }
     virtual void Update()
     {
-        mSeason->ClientSlot5();
+        mSeason->UpdateFrame();
         AnswerStops();
     }
 };
@@ -190,7 +190,7 @@ public:
     virtual int IsRunning() { return !mSeason->IsSpringTrainingOver(); }
     virtual void Update()
     {
-        mSeason->ClientSlot5();
+        mSeason->UpdateFrame();
         AnswerStops();
         mSeason->PlayToDay(NO_LAST_DAY);
     }
@@ -207,7 +207,7 @@ public:
     virtual void Update()
     {
         mSeason->Play();
-        mSeason->ClientSlot5();
+        mSeason->UpdateFrame();
         AnswerStops();
     }
 };
@@ -255,7 +255,7 @@ void SimYear(int year)
             ReportSimulation(season, lastDate, REPORT_MONTH);
             ReportSimulation(season, lastDate, REPORT_YEAR);
         }
-        season->ClientSlot5();
+        season->UpdateFrame();
     }
 }
 

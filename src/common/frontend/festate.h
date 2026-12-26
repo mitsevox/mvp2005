@@ -48,7 +48,7 @@ public:
     virtual cTunables* Create();
     virtual void CopyOwnedDataTo(cTunables* destination);
     // Keeps the record's name, and files a game state under its part of the game.
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     static const char* ClassName() { return "cFEState"; }
 

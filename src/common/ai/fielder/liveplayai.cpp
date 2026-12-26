@@ -465,7 +465,7 @@ void cLivePlayAI::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
         } else if (player->mSlot == kSlotBatter) {
             cPlayer* catcher = mScene->mPlayers[kSlotCatcher];
             if (catcher)
-                catcher->Unk802456C8(2.0f, 1, 0);
+                catcher->SetCatchWindow(2.0f, 1, 0);
         }
     }
 }
@@ -1054,7 +1054,7 @@ void cLivePlayAI::CoverPlay(int play)
     ReportPlay(play, gPlayNames[play]);
     (this->*cover)();
     if (play != 1)
-        mScene->mUnk700->mPitcherAI->ClearUnk18();
+        mScene->mUnk700->mPitcherAI->ReleasePitcherControl();
 }
 
 // Turns the first task of every fielder into the command they act on. A fielder without a task
@@ -1100,7 +1100,7 @@ void cLivePlayAI::FillCommands(cFielderCommandSet* commands)
             if (task.mUnk94 == 1)
                 command->SetDirection(task.mUnk50);
             if (task.mUnk98 == 1)
-                fielder->Unk8024D1A4(task.mUnk44);
+                fielder->SetThrowAimPoint(task.mUnk44);
             command->mUnk9C = task.mUnkC8;
             command->mUnkA0 = task.mUnkCC;
             command->mUnkA4 = task.mUnkD0;
@@ -1257,7 +1257,7 @@ int cLivePlayAI::ChaseLooseBall(int slot)
 // fielder and mUnk64 is set. When another fielder goes, the user gets that one, and the game runs
 // them for the first 0.4 seconds, for 0.4 seconds past the pickup when that comes less than 0.6
 // seconds later, or for 90 seconds in automatic fielding. When no catch is planned the others back
-// up, and once the user's fielder has been in the animations of Unk8026DB3C for more than half a
+// up, and once the user's fielder has been in the animations of IsStandingAnimation for more than half a
 // second, that includes the nearest two whatever they do. The bases are covered in any case.
 int cLivePlayAI::ChaseLooseBallAsUser(int slot)
 {
@@ -1505,7 +1505,7 @@ int cLivePlayAI::ChaseLooseBallAsUser(int slot)
         cPlayer* fielder = GetDefender(nearest);
         bool exceptNearest = true;
         if (fielder->IsPrimaryFielder()) {
-            if (Unk8026DB3C(fielder, 0)) {
+            if (IsStandingAnimation(fielder, 0)) {
                 float now = mScene->GetFrameTime();
                 if (mSituation.mUnk88 != nearest) {
                     mSituation.mUnk88 = nearest;
@@ -1799,7 +1799,7 @@ bool cLivePlayAI::GiveBaseToBallHolder(int base, int slot)
                     if (distance < 132.0f * 132.0f)
                         near = base;
                     cPlayerRunnerWatch* watch = holder;
-                    watch->SetUnk9C(near);
+                    watch->SetNearBase(near);
                     float wait = 0.0f;
                     if (!mScene->mUnk700->mRunnerAI->FindClosestRunnerToBase(base))
                         wait = 1.5f;
@@ -1835,7 +1835,7 @@ bool cLivePlayAI::TakeBackLeftBase(int base, int slot)
         float reach = needs.mBases[base].mNeeded == 1 ? FEET_SQUARED(15.0f) : FEET_SQUARED(25.0f);
         int at = distance < reach ? base : -1;
         cPlayerRunnerWatch& watch = *fielder;
-        watch.SetUnk9C(at);
+        watch.SetNearBase(at);
         if (watch.mInt9C == -1 && mScene->GetFrameTime() - watch.mFloatA0 >= 0.5f) {
             mSituation.mBaseAssignments90.Clear(base);
             taken = true;
@@ -2150,7 +2150,7 @@ bool cLivePlayAI::StartRundown(cPlayer** runner)
         forecast = mSituation.mEstimates.GetRunner(slot);
         to = forecast->mBase;
         if (forecast->mPlayer && forecast->mForceBase == -1) {
-            cPlayerPart58C* movement = forecast->mPlayer;
+            cPlayerRunner* movement = forecast->mPlayer;
             if (!movement->IsSafe() && !movement->mFlag04_2) {
                 if ((forecast->mAdvancing == 1 && forecast->mLastBase == nearBase) ||
                     (forecast->mAdvancing == 0 && forecast->mLastBase == nearBase - 1))
@@ -2198,7 +2198,7 @@ bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
             if (mSituation.mEstimates.mOutChances[kSlotRunnerThird - kSlotBatter].mNotClose) {
                 cPlayer* runner = mSituation.mOutCandidates.GetRunner();
                 if (runner) {
-                    cPlayerPart58C* state = runner;
+                    cPlayerRunner* state = runner;
                     if (state->GetForceBase(0) == -1)
                         return false;
                     if (runner->mSlot != kSlotBatter && state->mTagUpBase == -1)
@@ -2209,7 +2209,7 @@ bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
                         const float slow = 0.9f;
                         cPlayer* holder = mScene->mBall->mAttachedPlayer;
                         float needed = usual;
-                        if (Unk8026DC5C(holder, 0) == 1)
+                        if (IsRunningAnimation(holder, 0) == 1)
                             needed = slow;
                         if (mSituation.mOutCandidates.GetMargin() >= needed) {
                             *selected = record.mPlayer;
@@ -2554,8 +2554,8 @@ void cLivePlayAI::SetAdditionalFielderValue(int value)
 // runner forced to the base is not chased.
 bool cLivePlayAI::ShouldChaseRunner(cPlayer* holder, cPlayer* runner, int base)
 {
-    cPlayerPart58C& movement = *runner;
-    if (!movement.Unk80254B60())
+    cPlayerRunner& movement = *runner;
+    if (!movement.CanBePutOut())
         return false;
     if (movement.GetForceBase(0) == base)
         return false;
@@ -2568,7 +2568,7 @@ bool cLivePlayAI::ShouldChaseRunner(cPlayer* holder, cPlayer* runner, int base)
         chase = true;
     } else if (distance < reach) {
         int from = movement.mTargetBase;
-        int to = movement.Unk80255028();
+        int to = movement.GetAdvanceBase();
         if (from == to)
             from = to + 1;
         if (from == -1)
@@ -3111,7 +3111,7 @@ void cLivePlayAI::UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ba
     }
     if (fielder->HasUnk94() == true) {
         if (mSituation.mUnk1C == 1) {
-            fielder->cRunnerWatch::Unk8024FAE0(1);
+            fielder->cRunnerWatch::WatchAllRunners(1);
             return;
         }
         if (fielder->GetUnk94() != -1)
@@ -3125,7 +3125,7 @@ void cLivePlayAI::UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ba
         && mSituation.mOutCandidates.GetMargin() > 0.2f)
         fielder->cRunnerWatch::WatchRunners(1, 0);
     else
-        fielder->cRunnerWatch::Unk8024FAE0(1);
+        fielder->cRunnerWatch::WatchAllRunners(1);
 }
 
 // Has the thrower's runner watch follow the runner forced to the base a fielder is within six feet
@@ -3153,7 +3153,7 @@ void cLivePlayAI::UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor*)
             limit = 1.5f;
         if (chance->mMargin > limit || (wild.IsSet() && thrower->mThrowDifficulty <= 2)) {
             bool tracked = MatchesRunnerBaseTest(6, runner, base) == 1;
-            thrower->cRunnerWatch::Unk8024F810(1, base, runner->mSlot, tracked);
+            thrower->cRunnerWatch::WatchRunner(1, base, runner->mSlot, tracked);
         }
     }
 }
@@ -3185,7 +3185,7 @@ void cLivePlayAI::UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball)
         runner = mScene->GetCurrentBatter();
         if (!runner)
             return;
-        cPlayerPart58C* movement = runner;
+        cPlayerRunner* movement = runner;
         if (movement->mFlag04_2 || movement->mTargetBase >= 0)
             return;
         float ballTime = mScene->mUnk700->mFielderAI->EstimateBallTransferTime(
@@ -3193,12 +3193,12 @@ void cLivePlayAI::UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball)
         float runnerTime = mScene->mUnk700->mRunnerAI->EstimateRunnerTime(kSlotBatter, BASE_FIRST);
         float margin = runnerTime - ballTime;
         if (margin > 0.4f)
-            fielder->cRunnerWatch::Unk8024F810(1, BASE_FIRST, runner->mSlot, 0);
+            fielder->cRunnerWatch::WatchRunner(1, BASE_FIRST, runner->mSlot, 0);
     } else if (HasRunnerForBaseTest(5, BASE_FIRST, &runner)) {
         RunnerOutChance* chance = mSituation.mEstimates.GetOutChance(runner->mSlot);
         if (chance->mForced == 1 && chance->mMargin > 0.2f) {
             bool tracked = MatchesRunnerBaseTest(6, runner, BASE_FIRST) == 1;
-            fielder->cRunnerWatch::Unk8024F810(1, BASE_FIRST, runner->mSlot, tracked);
+            fielder->cRunnerWatch::WatchRunner(1, BASE_FIRST, runner->mSlot, tracked);
         }
     }
 }
@@ -3632,7 +3632,7 @@ int cLivePlayAI::CheckSlideIntoThrower(cPlayer* fielder)
     cPlayer* batter = players[kSlotBatter];
     cPlayer* runner = players[kSlotRunnerFirst];
     if (batter && runner) {
-        cPlayerPart58C* movement = runner;
+        cPlayerRunner* movement = runner;
         if (movement->mSafeTime == 0.0f) {
             float distance = FlatDistanceSquared(kBasePositions[BASE_SECOND], fielder->mPosition);
             const float near = 72.0f * 72.0f;
@@ -3689,7 +3689,7 @@ void cLivePlayAI::UpdateRunnerWatches()
          it.GetPosition() != cPositionIterator::END; ++it) {
         cPlayer* fielder = GetDefender(it.GetPosition());
         if (fielder)
-            fielder->cRunnerWatch::Unk8024FBEC(stopped);
+            fielder->cRunnerWatch::UpdateRunnerWatch(stopped);
     }
 }
 
@@ -3711,7 +3711,7 @@ void cLivePlayAI::FinishRunnerWatches()
              it.GetPosition() != cPositionIterator::END; ++it) {
             cPlayer* fielder = GetDefender(it.GetPosition());
             if (fielder)
-                fielder->cRunnerWatch::Unk8024FC94();
+                fielder->cRunnerWatch::ChargeRunnerMisplay();
         }
     }
 }
@@ -3721,7 +3721,7 @@ void cLivePlayAI::NotifyRunnerWatches(int reason)
 {
     for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
          it.GetPosition() != cPositionIterator::END; ++it)
-        GetDefender(it.GetPosition())->cRunnerWatch::Unk8024FC74(reason);
+        GetDefender(it.GetPosition())->cRunnerWatch::EndRunnerWatch(reason);
 }
 
 // The debug menu's settings of the fielding page: every throw goes as wrong as this, and to this
@@ -4099,7 +4099,7 @@ void cLivePlayAI::ReleaseThrow(cPlayer* fielder)
     if (receiver) {
         catchTask->mUnk44 = glove;
         catchTask->mUnk84 = time;
-        receiver->Unk8024D1A4(glove);
+        receiver->SetThrowAimPoint(glove);
     }
     float finalSpeed =
         ball->GetThrowSpeed(release, glove, time - mScene->GetFrameTime() - releaseTime);

@@ -21,7 +21,7 @@ public:
 
     cFlagRender(cTPScene* scene);
     virtual ~cFlagRender();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual int SavePose(unsigned int** stream);
     virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
     virtual void ApplyTrack(int track);

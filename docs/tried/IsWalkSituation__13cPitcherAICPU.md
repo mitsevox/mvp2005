@@ -1,4 +1,4 @@
-# cPitcherAIUnk440::IsWalkSituation (0x802394CC)
+# cPitcherAICPU::IsWalkSituation (0x802394CC)
 
 **95.57% (objdiff report; 86.4% in the trial comparison), 2026-12-21, pitcher lane.** 252 of 255
 instructions. The three that are missing are compares: the target tests `first` or `second` again

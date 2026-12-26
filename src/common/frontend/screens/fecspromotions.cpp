@@ -163,7 +163,7 @@ void cFECsPromotions::Book() {
     mPromotions->Schedule(promotion, mLots[promotion], mGames[mGame]);
     cFEScreenName name;
     name = "DONE";
-    SetUnk130(1);
+    SetQuiet(1);
     cFEManager::Get()->GoToScreen(name.mText, this);
 }
 

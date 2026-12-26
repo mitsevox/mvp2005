@@ -21,7 +21,7 @@ cJumbotronActor::~cJumbotronActor()
 }
 
 // The big screen has nothing to do between the frames.
-void cJumbotronActor::ClientSlot5()
+void cJumbotronActor::UpdateFrame()
 {
 }
 

@@ -450,7 +450,7 @@ void cCameraBasic::Register() {
 cCameraBasic::~cCameraBasic() {}
 
 // The basic camera's settings need no conversion.
-void cCameraBasic::Slot8(unsigned int nameHash) {}
+void cCameraBasic::OnLoaded(unsigned int nameHash) {}
 
 // Allocates a new basic camera tuning record from the game heap.
 cTunables* cCameraBasic::Create() {
@@ -625,7 +625,7 @@ void cDebugCameraManual::PlaceView(int, cCameraView* view, float, bool, bool) {
             speed *= 1.0f - ReadControllerValue(gDebugMenuController, kControlSlower);
             float turn = speed * ReadControllerValue(gDebugMenuController, kControlTurnBatter);
             turn = batter->mNodes618[0]->GetHeading() - turn;
-            batter->Unk80244858(turn);
+            batter->SetWrappedHeading(turn);
         }
         float speed = 2.0f;
         speed *= 1.0f - ReadControllerValue(gDebugMenuController, kControlSlower);
@@ -728,7 +728,7 @@ cTunables* cCameraPole::Create() {
 }
 
 // Turns the lengths, which are set in feet, into inches.
-void cCameraPole::Slot8(unsigned int nameHash) {
+void cCameraPole::OnLoaded(unsigned int nameHash) {
     mPoleLength *= 12.0f;
     ScaleBy(mOffset, 12.0f);
     mMinLength *= 12.0f;
@@ -908,7 +908,7 @@ cRunnerCam::cRunnerCam() : cCameraTunables(GetClassName()) {
 void cRunnerCam::DrawDebug(cCameraView*) {}
 
 // Turns the offset, which is set in feet, into inches.
-void cRunnerCam::Slot8(unsigned int nameHash) {
+void cRunnerCam::OnLoaded(unsigned int nameHash) {
     ScaleBy(mOffsetPos, 12.0f);
 }
 

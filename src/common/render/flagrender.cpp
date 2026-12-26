@@ -125,7 +125,7 @@ void cFlagRender::SetWindSpeed(float speed)
 }
 
 // Moves both animations on by the frames that have gone by, and shows them as they are now.
-void cFlagRender::ClientSlot5()
+void cFlagRender::UpdateFrame()
 {
     float step = gFrameStep * (1.0f / 60.0f);
     float smallChange =

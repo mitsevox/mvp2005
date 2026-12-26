@@ -1152,7 +1152,7 @@ int cLivePlayAI::GetThrowDepth(cPlayer* player, COORD3 point)
 // Queries the current animation for the range used by the close-fielding check.
 bool cLivePlayAI::UsesWideFieldingRange(cPlayer* player)
 {
-    return Unk8026DC5C(player, 0);
+    return IsRunningAnimation(player, 0);
 }
 
 // Whether the target is within 25 feet of a player, or 30 feet with wide.
@@ -1180,7 +1180,7 @@ int cLivePlayAI::Unk80215F40(cPlayer* player, int, int, int kind, int* choice)
     if (runner == 0 || runner->mSafeTime != 0.0f || (kind != 1 && kind != 2))
         return 0;
     bool code32 = IsAnimationCode32(player, 0);
-    if (Unk8026DB3C(player, 0) == 1 && ChooseDoublePlayTurn(player, runner) == 23)
+    if (IsStandingAnimation(player, 0) == 1 && ChooseDoublePlayTurn(player, runner) == 23)
         *choice = 4;
     else if (kind == 1)
         *choice = 1;
@@ -1480,7 +1480,7 @@ COORD3 cLivePlayAI::GetThrowTarget(cPlayer* fielder, cPlayer* receiver, int base
         else if (kind == 5 || kind == 6)
             side = 1;
         else if (kind == 3)
-            side = fielder->SceneSlot4() == 1 ? 2 : 1;
+            side = fielder->IsLeftHanded() == 1 ? 2 : 1;
         if (side == 1)
             *sides = THROW_ZONE_LEFT;
         else if (side == 2)
@@ -1814,7 +1814,7 @@ float cLivePlayAI::GetThrowUrgency(cPlayer* thrower, cPlayer* receiver, int kind
     const float late = 0.8f;
     const float most = 1.0f;
     const float extra = 0.02f;
-    if ((steal == true || pickoff == true) && runner->Unk80255028() != base)
+    if ((steal == true || pickoff == true) && runner->GetAdvanceBase() != base)
         return late;
     if (toss == true)
         return 1.0f;
@@ -2238,7 +2238,7 @@ COORD3 cLivePlayAI::GetWayFromBase(int base, int, int otherSlot)
     cPlayer* other = GetDefender(otherSlot);
     COORD3 spot = GetBasePosition(base);
     COORD3 position = GetGroundPoint(other->GetHipsAtTime(0.2f));
-    cActionGoalUnk2* stand = GetStandGoal(fielder->GetFirstAction());
+    cStandGoal* stand = GetStandGoal(fielder->GetFirstAction());
     float angle = GetHeading(Subtract(position, spot)) * 57.295773f;
     if (stand && !stand->IsHoldingGlove()) {
         const float ahead = 1.0f;
@@ -2400,9 +2400,9 @@ void cLivePlayAI::QueueTask25(int base, cPlayer* runner, const COORD3* point)
     cPlayer* fielder = GetDefender(mTaskFielderSlot);
     FielderTask* task = mTaskFielder->Add();
     fielder->mTagRunner = runner;
-    cPlayerPart58C& movement = *runner;
+    cPlayerRunner& movement = *runner;
     bool advancing;
-    if (movement.Unk80255028() != movement.mTargetBase)
+    if (movement.GetAdvanceBase() != movement.mTargetBase)
         advancing = true;
     else
         advancing = false;
@@ -3476,7 +3476,7 @@ void cLivePlayAI::UpdateTask34(int slot, FielderTaskRecord* record)
     cPlayer* runner = task.mTargetPlayer;
     if (runner) {
         task.mUnk38 = runner->mPosition;
-        if (!runner->Unk80254B60())
+        if (!runner->CanBePutOut())
             task.mTargetPlayer = FindLeadingRunnerWithoutBaseCommand();
     }
     float distance = FlatLengthSquared(Subtract(kMoundPosition, fielder->mPosition));
@@ -3724,7 +3724,7 @@ void cLivePlayAI::UpdateTask26(int slot, FielderTaskRecord* record)
         }
     }
     cPlayer* runner = task.mTargetPlayer;
-    if (!runner->Unk80254B60() || runner->IsSafe() || drop == 1) {
+    if (!runner->CanBePutOut() || runner->IsSafe() || drop == 1) {
         mSituation.mUnk654.Clear();
         mSituation.mInRundown = 0;
         mSituation.mUnk44 = 0;
@@ -3735,7 +3735,7 @@ void cLivePlayAI::UpdateTask26(int slot, FielderTaskRecord* record)
     cPlayer* caught = 0;
     if (StartRundown(&caught) == 1)
         runner = caught;
-    int base = runner->Unk80255028();
+    int base = runner->GetAdvanceBase();
     int cover = mSituation.mBaseAssignments90.GetSlot(base);
     bool keepRunning = false;
     float runnerTime = mScene->mUnk700->mRunnerAI->EstimateRunnerTime(runner->mSlot, base);
@@ -4303,7 +4303,7 @@ void cLivePlayAI::UpdateTask39(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
     cPlayer* fielder = GetDefender(slot);
-    if (IsAnimationCode13To15(fielder, 0) == 1 || Unk8026DB3C(fielder, 0) == 1)
+    if (IsAnimationCode13To15(fielder, 0) == 1 || IsStandingAnimation(fielder, 0) == 1)
         task.ResetOptions();
 }
 
@@ -5951,7 +5951,7 @@ void cLivePlayAI::UpdateTask43(int slot, FielderTaskRecord* record)
     }
     if ((mFielderAI->IsFieldingControl197Active() == 1 && GetTrackedFielderSlot() != -1)
         || fielder->HasEmptySlotWindow() == 1) {
-        fielder->Unk80250244();
+        fielder->ClearTimedSlot();
         if (mScene->mMode == 9) {
             COORD3 target = mScene->mThrowTargets->GetTargetForBase(base);
             SelectTaskFielder(slot);
@@ -6206,7 +6206,7 @@ void cLivePlayAI::UpdateTask46(int slot, FielderTaskRecord* record)
         way = Normalize(way);
         float along = DotProduct(stick, way);
         if (along > fielder->GetFieldingTuning()->GetStickAimCosine()) {
-            if (Unk8026DB3C(fielder, 0) && !IsAnimationCode20(fielder, 0))
+            if (IsStandingAnimation(fielder, 0) && !IsAnimationCode20(fielder, 0))
                 stop = true;
             else
                 stop = false;

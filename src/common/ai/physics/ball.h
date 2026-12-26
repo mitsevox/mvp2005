@@ -389,7 +389,7 @@ public:
     // A nonzero mode keeps the path of each pitch and is passed on as the flight model's mode.
     cBallActor(cTPScene* scene, int mode);
     virtual ~cBallActor();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual int SavePose(unsigned int** stream);
     virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to,
                           float weight);

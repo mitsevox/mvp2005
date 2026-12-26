@@ -498,10 +498,10 @@ bool cFEStaffInfoBar::OnButton3(int pad) {
 }
 
 // Empty: nothing to do.
-void cFEStaffInfoBar::Unk238() {}
+void cFEStaffInfoBar::OnBeginFrame() {}
 
 // Empty: nothing to do.
-void cFEStaffInfoBar::Unk240() {}
+void cFEStaffInfoBar::OnEndFrame() {}
 
 // Shows and enables the sides that have somebody.
 void cFEStaffInfoBar::EnableSides() {
@@ -544,7 +544,7 @@ int cFEStaffInfoBar::GetSelectedSide() {
 }
 
 // The bar has nothing for the pointer.
-bool cFEStaffInfoBar::Unk248(cFEElement* element) {
+bool cFEStaffInfoBar::OnClick(cFEElement* element) {
     return false;
 }
 
@@ -552,7 +552,7 @@ bool cFEStaffInfoBar::Unk248(cFEElement* element) {
 void cFEStaffInfoBar::ShowArrows(int side, bool visible) {}
 
 // The bar has no tables.
-bool cFEStaffInfoBar::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEStaffInfoBar::OnRightClick(cFEElement* element, int cell, int row, int column) {
     return false;
 }
 

@@ -60,8 +60,8 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual bool OnLeft(int pad);
     virtual bool OnRight(int pad);
-    virtual void Unk230(int value, int value2);
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnTopBarChange(int value, int value2);
+    virtual bool OnClick(cFEElement* element);
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     void SelectPosition(int position);

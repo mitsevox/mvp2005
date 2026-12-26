@@ -72,7 +72,7 @@ bool cFETitle::OnAccept(int pad) {
 }
 
 // A click does what the start button does.
-bool cFETitle::Unk248(cFEElement* element) {
+bool cFETitle::OnClick(cFEElement* element) {
     return OnButton4(-1);
 }
 

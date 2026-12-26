@@ -152,7 +152,7 @@ public:
                       int hitterID);
     void SetupPitcher(unsigned int teamID, int playerID);
     void SetupLineup(unsigned int teamID, unsigned int lineupType);
-    void Unk80081088(unsigned int pitcherTeamID, unsigned int hitterTeamID, int pitcherID,
+    void SetupPitchingMatchup(unsigned int pitcherTeamID, unsigned int hitterTeamID, int pitcherID,
                      int hitterID);
 
     void Substitute(TeamSide side, PlayerPosition position, unsigned char rosterIndex);

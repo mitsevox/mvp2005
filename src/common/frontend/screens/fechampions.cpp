@@ -56,13 +56,13 @@ void cFEChampions::OnEnter() {
     title->SetText(text);
     PlaceTitle(title, Get("UNDERSCORE", true)->AsShape());
     unsigned int organization = gDatabase->GetLabelRowWord(0);
-    int level = cFESettings::Get()->mData.mUnk600;
+    int level = cFESettings::Get()->mData.mTeamLevel;
     int team = GetAffiliate(organization, level);
-    Unk230(level, team);
+    OnTopBarChange(level, team);
 }
 
 // Shows the champions of a level, those of the league of a team first.
-void cFEChampions::Unk230(int level, int team) {
+void cFEChampions::OnTopBarChange(int level, int team) {
     ShowSeries(level, gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, team));
 }
 

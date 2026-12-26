@@ -332,7 +332,7 @@ void cBallActor::LoadSceneTuning()
 }
 
 // Moves the ball by one frame.
-void cBallActor::ClientSlot5()
+void cBallActor::UpdateFrame()
 {
     Advance(0, 1.0f / 60.0f);
 }
@@ -566,8 +566,8 @@ int cBallActor::GetDefaultTrailLength()
     cPlayer* batter = mScene->GetCurrentBatter();
     if (!batter)
         return 20;
-    int hits = (int)batter->Unk80253F54(BATTING_HITS, 2, 0);
-    int homeRuns = batter->Unk80253F0C(BATTING_HOME_RUNS, 2, 0);
+    int hits = (int)batter->GetBattingSplitAverage(BATTING_HITS, 2, 0);
+    int homeRuns = batter->GetBattingSplitStat(BATTING_HOME_RUNS, 2, 0);
     cPitchLog* log = mScene->mBackend->mConditions->mPitchLog;
     if (log) {
         int number = log->GetAtBatCount(batter->mInt708, batter->mInt704) - 1;
@@ -717,7 +717,7 @@ void cBallActor::Catch(cPlayer* player, float time)
         const float kSlowest = 56.0f;
         speed = CLAMP(speed, kSlowest, kFastest);
         event.SetSpeed((int)(speed + 0.5f));
-        event.mPitch = mScene->mUnk700->mPitcherAI->GetUnkC();
+        event.mPitch = mScene->mUnk700->mPitcherAI->GetPitch();
         COORD3 screen = mScene->GetLayer(1)->ProjectToScreen(mPitchTarget);
         event.SetScreenPosition(screen.x, screen.y);
         RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_PITCH_RADAR, &event, 0, 0);
@@ -769,7 +769,7 @@ void cBallActor::AttachToPlayer(cPlayer* player)
         mPoseState = BALL_IN_HAND;
         SetAction(BALL_HELD);
         player->mHeldBall = this;
-        player->Unk8024D178(0);
+        player->SetThrowReceiver(0);
         if (mScene->mUnk700 && this == mScene->mBall)
             mScene->mUnk700->mFielderAI->RecordRecentFielder(player);
         EAGL::Transform transform;
@@ -868,9 +868,9 @@ void cBallActor::Pitch(const COORD3& from, const COORD2& zonePoint, const COORD3
         cPitcherAI* pitcherAI = manager->mPitcherAI;
         int side = mScene->mBackend->mGame.GetState()->mState.GetFieldingSide();
         cPitcherAI::DeliveryInput delivery = *pitcherAI->GetDelivery();
-        int pitch = pitcherAI->GetUnkC();
+        int pitch = pitcherAI->GetPitch();
         COORD2 target = pitcherAI->GetTarget();
-        int eventWord = pitcherAI->GetPitchEventWord(side, pitcherAI->GetUnkC());
+        int eventWord = pitcherAI->GetPitchEventWord(side, pitcherAI->GetPitch());
         float accuracy = delivery.mAccuracy;
         float effectiveness = delivery.mEffectiveness;
         event.Set(target, pitch, mPlateTime, accuracy, effectiveness, eventWord,
@@ -1399,7 +1399,7 @@ void cBallActor::Throw(const COORD3& target, cPlayer* thrower, cPlayer* receiver
     COORD3 direction = Subtract(target, from);
     COORD3 spin = Normalize(CrossProduct(direction, gUnitY));
     COORD3 tilt = Scale(Negate(gUnitY), 0.4f);
-    if (thrower->Unk80256AC4() == 1)
+    if (thrower->IsLeftHandedThrower() == 1)
         tilt = Negate(tilt);
     spin = Scale(Normalize(Add(spin, tilt)), 400.0f);
     float speed = 0.0f;
@@ -2322,7 +2322,7 @@ bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreL
                     batterAI->FinishSwing(6);
                 }
             } else if (person->mSlot == kSlotPitcher) {
-                mScene->mUnk700->mPitcherAI->Unk80235EDC(speed, *part);
+                mScene->mUnk700->mPitcherAI->RollPitchInjury(speed, *part);
             }
             return true;
         }
@@ -2334,7 +2334,7 @@ bool cBallActor::HitBody(cPlayer* person, int* part, float maxSpeed, int ignoreL
 bool cBallActor::ShouldUpdateBall()
 {
     cTPScene* scene = mScene;
-    if (scene->mMode == 0 && scene->mBall != this && !scene->Unk801A2400())
+    if (scene->mMode == 0 && scene->mBall != this && !scene->CanSeeOffField())
         return false;
     return true;
 }

@@ -50,10 +50,10 @@ void cFEFTermination::OnExit() {
 void cFEFTermination::OnExited() {}
 
 // Nothing to do.
-void cFEFTermination::Unk238() {}
+void cFEFTermination::OnBeginFrame() {}
 
 // Nothing to do.
-void cFEFTermination::Unk240() {}
+void cFEFTermination::OnEndFrame() {}
 
 // Goes on to the offer, or tells first that there is none.
 bool cFEFTermination::OnAccept(int pad) {
@@ -77,7 +77,7 @@ bool cFEFTermination::MayNotLeave() {
 }
 
 // Always false, as for any screen.
-bool cFEFTermination::Unk248(cFEElement* element) {
+bool cFEFTermination::OnClick(cFEElement* element) {
     return false;
 }
 

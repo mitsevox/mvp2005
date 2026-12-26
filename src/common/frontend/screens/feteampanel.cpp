@@ -191,7 +191,7 @@ void cFETeamPanel::OnSpin(cFESpinGroup* spin, bool next)
 }
 
 // The club shown now is the one the next slide starts from.
-void cFETeamPanel::Unk238()
+void cFETeamPanel::OnBeginFrame()
 {
     mOldTeam = GetSelectedTeam();
     UpdateLeagueArrows();

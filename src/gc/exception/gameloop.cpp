@@ -179,7 +179,7 @@ cTunables* cBeastGlobals::Create()
 }
 
 // There is nothing of its own to put back.
-void cBeastGlobals::Slot8(unsigned int nameHash) {}
+void cBeastGlobals::OnLoaded(unsigned int nameHash) {}
 
 // The loop starts with no scenes. The first one made is also the one the rest of the game asks for.
 cGameLoop::cGameLoop()

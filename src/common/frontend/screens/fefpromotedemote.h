@@ -50,7 +50,7 @@ public:
     virtual bool OnNext2Released(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
 
     static void OnLeftNoticeClosed(int choice, cFEMenuScreen* owner);
     static void OnRightNoticeClosed(int choice, cFEMenuScreen* owner);

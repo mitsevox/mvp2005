@@ -34,7 +34,7 @@ public:
     virtual bool OnNext(int pad);
     virtual bool OnNextReleased(int pad);
     virtual void OnNavBar(int command, int pad);
-    virtual void Unk238();
+    virtual void OnBeginFrame();
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     void SetMode(int mode);

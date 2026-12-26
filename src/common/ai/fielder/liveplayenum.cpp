@@ -849,7 +849,7 @@ void FieldingPredictor::ForecastRunners(int)
         cPlayer* runner = mScene->GetPlayer(slot);
         if (!runner)
             continue;
-        cPlayerPart58C* movement = runner;
+        cPlayerRunner* movement = runner;
         if (movement->mFlag04_2 || movement->IsDoneRunning() == 1 || !movement->IsLiveRunner() ||
             movement->mInt40 != -1)
             continue;
@@ -858,7 +858,7 @@ void FieldingPredictor::ForecastRunners(int)
         forecast->mLastBase = movement->mTargetBase;
         mSituation.mEstimates.mUnk18++;
         forecast->mForceBase = movement->GetForceBase(0);
-        forecast->mBase = movement->Unk80255028();
+        forecast->mBase = movement->GetAdvanceBase();
         if (forecast->mForceBase != -1) {
             forecast->mBase = forecast->mForceBase;
         } else if (forecast->mLastBase == forecast->mBase && movement->mInt3C == forecast->mBase) {
@@ -1867,7 +1867,7 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
     }
     float result = 0.0f;
     cPlayerAction* action = player->TakePooledActions(1);
-    cActionGoalUnk5* goal = action->StartThrow();
+    cThrowGoal* goal = action->StartThrow();
     goal->SetDestination(target);
     goal->SelectAnimation(animation);
     action->SetUnk40(10);
@@ -1902,7 +1902,7 @@ float cLivePlayAI::TabulateThrowRelease(cBallActor* ball, cPlayer* player, const
                                         const COORD3* offset)
 {
     cPlayerAction* action = player->TakePooledActions(1);
-    cActionGoalUnk5* goal = action->StartThrow();
+    cThrowGoal* goal = action->StartThrow();
     goal->SetDestination(target);
     goal->SelectAnimation(animation);
     action->SetUnk40(10);
@@ -1993,7 +1993,7 @@ float cLivePlayAI::GetBaseTossTime(cPlayer* player, int base, COORD3* point, flo
     const float reach = 12.0f;
     *point = Add(position, Scale(direction, reach));
     cPlayerAction* action = player->TakePooledActions(1);
-    cActionGoalUnk5* goal = action->StartThrow();
+    cThrowGoal* goal = action->StartThrow();
     goal->SelectAnimation(8);
     *throwSpeed = goal->GetThrowSpeed();
     ReturnOwnedActionChain(action);
@@ -2064,7 +2064,7 @@ float cLivePlayAI::GetThrowTime(cBallActor* ball, cPlayer* player, const COORD3&
 float cLivePlayAI::RateThrow(cPlayer* fielder, COORD3 target, int animation)
 {
     cPlayerAction* action = fielder->TakePooledActions(1);
-    cActionGoalUnk5* goal = action->StartThrow();
+    cThrowGoal* goal = action->StartThrow();
     goal->SetDestination(target);
     goal->SelectAnimation(animation);
     goal->SetUnk38(kPaceSprint);
@@ -2167,7 +2167,7 @@ RunnerInWay cLivePlayAI::FindRunnerInWay(int base, const COORD3& from, const COO
     for (; runner; runner = runners->GetRunnerBehind(runner, 0)) {
         int testBase = -1;
         HasBaseForRunnerTest(1, runner, &testBase);
-        int runnerBase = runner->Unk80255028();
+        int runnerBase = runner->GetAdvanceBase();
         COORD3 position = Flatten(runner->GetPosition());
         COORD3 way = testBase == base && base != BASE_HOME ? GetBasePosition(base + 1) : position;
         float angle = HeadingTo(basePoint, way) * 57.295773f;
@@ -2222,7 +2222,7 @@ ThrowSide cLivePlayAI::ChooseThrowSide(cPlayer* thrower, cPlayer* player, int ba
         if (runner.mDistance < gRunnerInWayDistanceSquared
             && Abs(runner.mTurn) < gRunnerInWayTurn) {
             if (position == gNoCoords) {
-                side.SetSides(thrower->SceneSlot4() == 1 ? THROW_SIDE_LEFT : THROW_SIDE_RIGHT);
+                side.SetSides(thrower->IsLeftHanded() == 1 ? THROW_SIDE_LEFT : THROW_SIDE_RIGHT);
             } else {
                 COORD3 throwWay = GetGroundPoint(Subtract(from, basePoint));
                 float throwAngle = GetHeading(throwWay) * 57.295773f;
@@ -2437,7 +2437,7 @@ int FielderPlaySelection::MatchesRunnerTest(int mode, cPlayer* player)
     case 2:
         return player->CanTrackBase();
     case 3:
-        return player->Unk80254B60();
+        return player->CanBePutOut();
     case 4:
         return player->CanBeChased();
     }
@@ -2506,21 +2506,21 @@ int FielderPlaySelection::MatchesRunnerBaseTest(int mode, cPlayer* runner, int b
 {
     switch (mode) {
     case 0: {
-        cPlayerPart58C& state = *runner;
+        cPlayerRunner& state = *runner;
         return state.IsSafe() && state.mInt3C == base;
     }
     case 1: {
-        cPlayerPart58C& state = *runner;
+        cPlayerRunner& state = *runner;
         return state.IsSafe() && state.mInt3C == base && base != BASE_HOME &&
                base == state.mTargetBase && state.mInt5B4 != 17;
     }
     case 2: {
-        cPlayerPart58C& state = *runner;
-        return state.Unk80254B60() == 1 &&
-               (state.mInt30 == base || state.Unk80255028() == base);
+        cPlayerRunner& state = *runner;
+        return state.CanBePutOut() == 1 &&
+               (state.mInt30 == base || state.GetAdvanceBase() == base);
     }
     case 3: {
-        cPlayerPart58C& state = *runner;
+        cPlayerRunner& state = *runner;
         if (state.IsLiveRunner() == 1) {
             if (base == BASE_FIRST) {
                 if (state.mTargetBase == -1)
@@ -2556,9 +2556,9 @@ int FielderPlaySelection::FindLeadingRunnerDestination(cPlayer** selected)
     if (result == 0)
         return -1;
     *selected = result;
-    cPlayerPart58C* state = result;
-    if (state->Unk80254B60() == 1)
-        return state->Unk80255028();
+    cPlayerRunner* state = result;
+    if (state->CanBePutOut() == 1)
+        return state->GetAdvanceBase();
     if (state->mTargetBase <= 2)
         return state->mTargetBase + 1;
     return -1;
@@ -2570,7 +2570,7 @@ cPlayer* FielderPlaySelection::FindLeadingRunnerWithoutBaseCommand()
     cRunnerAI* runners = mScene->mUnk700->mRunnerAI;
     cPlayer* result = 0;
     for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
-        if (runner->Unk80254B60() == 1) {
+        if (runner->CanBePutOut() == 1) {
             result = runner;
             break;
         }
@@ -2584,14 +2584,14 @@ int FielderPlaySelection::IsRunnerNearBase(cPlayer* runner, int base)
 {
     bool near = false;
     if (runner && runner->IsLiveRunner() == 1) {
-        cPlayerPart58C& state = *runner;
+        cPlayerRunner& state = *runner;
         float progress;
         int from;
         int to;
         if (mScene->mUnk700->mRunnerAI->GetBaseProgress(runner->mSlot, &progress, &from, &to) ==
             1) {
             int forceBase = state.GetForceBase(0);
-            int goal = state.Unk80255028();
+            int goal = state.GetAdvanceBase();
             if (goal == -1)
                 goal = to;
             if (forceBase != -1 && forceBase < from && (from != BASE_HOME || to != BASE_FIRST)) {

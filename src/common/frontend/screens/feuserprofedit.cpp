@@ -87,7 +87,7 @@ void cFEUserProfEdit::OnEnter() {
 }
 
 // Nothing to do.
-void cFEUserProfEdit::Unk240() {}
+void cFEUserProfEdit::OnEndFrame() {}
 
 // Shows the name of the profile and its credits; a new one has none.
 void cFEUserProfEdit::ShowInfo() {
@@ -208,7 +208,7 @@ void cFEUserProfEdit::OnActivateAnswer(int choice, cFEMenuScreen* owner) {
         name = "SAVE";
     else
         name = "DONE";
-    owner->SetUnk130(1);
+    owner->SetQuiet(1);
     cFEManager::Get()->GoToScreen(name.mText, owner);
 }
 
@@ -234,7 +234,7 @@ void cFEUserProfEdit::AskNext(int asksToSave) {
             name = "SAVE";
         else
             name = "DONE";
-        SetUnk130(1);
+        SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, this);
     }
 }

@@ -44,7 +44,7 @@ void cFEState::Register()
     AddHash("filename", &mFileName);
 }
 
-void cFEState::Slot8(unsigned int nameHash)
+void cFEState::OnLoaded(unsigned int nameHash)
 {
     mName = nameHash;
     if (mIsGameState)

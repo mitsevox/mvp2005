@@ -16,7 +16,7 @@ public:
     virtual void OnEnter();
     virtual bool OnAccept(int pad);
     virtual bool OnButton4(int pad);
-    virtual bool Unk248(cFEElement* element);
+    virtual bool OnClick(cFEElement* element);
 
 private:
     // What is on the screen, one after the other.

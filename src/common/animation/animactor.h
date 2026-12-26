@@ -169,7 +169,7 @@ public:
     virtual ~cAnimActor();
 
     // cAnimClient's virtuals.
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual int SavePose(unsigned int** stream);
     virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
     virtual void ApplyTrack(int track);
@@ -178,8 +178,8 @@ public:
     virtual void CopyTrack(int track);
 
     // Vtable slots 4..9 (_vt.10cAnimActor). Slots 4 and 5 return 0 here; what they ask is unknown.
-    virtual bool SceneSlot4() { return false; }
-    virtual int SceneSlot5(int track) { return 0; }
+    virtual bool IsLeftHanded() { return false; }
+    virtual int IsTrackLeftHanded(int track) { return 0; }
     virtual cSceneObject* GetPose() { return &mPose; }
     virtual const cSceneObject* GetPose() const { return &mPose; }
     virtual void SetModelNoPose(int noPose) { mModelNoPose = noPose; }

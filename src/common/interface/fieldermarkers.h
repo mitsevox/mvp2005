@@ -28,7 +28,7 @@ public:
 
     cFielderMarkers(cTPScene* scene);
     virtual ~cFielderMarkers();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 
     // Takes every mark away, for a new game.

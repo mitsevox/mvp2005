@@ -44,7 +44,7 @@ void cFEPromoCalendarCell::Refresh() {
 // The square shows the two games of a doubleheader by turns when the club plays them at home.
 int cFEPromoCalendarCell::TakesTurns() {
     if (mGame != kNoGame
-        && cSeason::Get()->mCalendar->GetSide(cFESettings::Get()->mData.mUnk600, mGame, sTeam)
+        && cSeason::Get()->mCalendar->GetSide(cFESettings::Get()->mData.mTeamLevel, mGame, sTeam)
                == TEAM_HOME)
         return true;
     return false;
@@ -58,7 +58,7 @@ void cFEPromoCalendarCell::ShowGame(bool isPlayed, int game) {
     contents->SetVisible(true);
     cFEElement* logo = contents->Find("TEAMLOGO", true);
     if (logo) {
-        if (cSeason::Get()->mCalendar->IsTeamInGame(cFESettings::Get()->mData.mUnk600, game, sTeam)
+        if (cSeason::Get()->mCalendar->IsTeamInGame(cFESettings::Get()->mData.mTeamLevel, game, sTeam)
             == 1) {
             logo->AsShapeList()->SelectTeam(mOpponent, false);
             logo->SetVisible(true);
@@ -125,14 +125,14 @@ void cFEPromoCalendarCell::OnGameChanged() {
 cFEPromoCalendar::cFEPromoCalendar(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)
     : cFECalendar(name, visible, enabled, x, y, width, height, layer), mLastTeam(0) {
-    mLastTeam = cFESettings::Get()->mData.GetUnk600Payload();
-    cFESettings::Get()->mData.SetUnk600(kTeamLevelMajor);
+    mLastTeam = cFESettings::Get()->mData.GetLevelTeam();
+    cFESettings::Get()->mData.SetTeamLevel(kTeamLevelMajor);
 }
 
 // Turns the menus back to the club that they showed before.
 cFEPromoCalendar::~cFEPromoCalendar() {
     int level = gDatabase->GetTeamLevel(mLastTeam);
-    cFESettings::Get()->mData.SetUnk600(level);
+    cFESettings::Get()->mData.SetTeamLevel(level);
 }
 
 // Gives each day its sign for a promotion.
@@ -152,7 +152,7 @@ void cFEPromoCalendar::OnEnter() {
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddBack(-2);
-    unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
+    unsigned int team = cFESettings::Get()->mData.GetLevelTeam();
     unsigned int organization = gDatabase->GetOrganization(team);
     mTeam = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     GetSelectedCell()->OnSelected();

@@ -173,7 +173,7 @@ void cFitnessAnimList::GetCatch(int index, cChooseContext* context, cAnimAsset**
     }
     *asset = mEntries[index].mAsset;
     *entry = mEntries[index].mCatch;
-    if (context->Unk80256BFC())
+    if (context->IsMirrored())
         entry->mPosition.x = -entry->mPosition.x;
 }
 
@@ -260,7 +260,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
     }
     *asset = mEntries[index].mAsset;
     *entry = mEntries[index].mTag;
-    if (context->Unk80256BFC()) {
+    if (context->IsMirrored()) {
         entry->mPositions[0].x = -entry->mPositions[0].x;
         entry->mPositions[1].x = -entry->mPositions[1].x;
         entry->mPositions[2].x = -entry->mPositions[2].x;
@@ -395,7 +395,7 @@ void cFitnessChooser::Fit(cChooseContext* context, cChoice* choice) {
 }
 
 // Starts and ends asking which animation would be chosen.
-void Unk802771A0(int asking) {
+void SetAnimationQuery(int asking) {
     if (asking)
         lbl_806EF9D4 = 0;
     lbl_806EF9D0 = asking;
@@ -551,7 +551,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
             if (lengthSquared > 20.0f) {
                 if (!steep) {
                     float direction = entry.mDirection;
-                    if (player->SceneSlot4())
+                    if (player->IsLeftHanded())
                         direction = -direction;
                     int difference = (int)(AngleBetween(ballDirection,
                                                         direction * (2.0f * 0.017453294f)) *
@@ -627,7 +627,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
         ballEnd = ball->GetPositionAfter(bestTime);
         placement.TransformPoint(ballEnd, ballStart);
         choice->mFit.mOffset = Subtract(ballStart, entry.mPosition);
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             choice->mFit.mOffset.x = -choice->mFit.mOffset.x;
         else
             choice->mFit.mTurn = -choice->mFit.mTurn;
@@ -966,7 +966,7 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
         }
         float tagDirection = (tag.mDirection << 1) * 0.017453294f;
         float spread = tag.mSpread * 0.017453294f;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             tagDirection = -tagDirection;
         float difference = AngleBetween(direction, tagDirection + heading);
         if (abs(difference) > spread)
@@ -1016,7 +1016,7 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
             choice->mFit.mTurnStart = choice->mFit.mTurnEnd = 0.0f;
             choice->mFit.mTurn = bestTurn * 0.017453294f;
         }
-        if (!player->SceneSlot4())
+        if (!player->IsLeftHanded())
             choice->mFit.mTurn = -choice->mFit.mTurn;
     }
 }

@@ -436,7 +436,7 @@ void cFEGameCalendar::OnSimulationDone(int cancelled, int value) {
         if (value == 0 && round <= 2) {
             cFEScreenName name;
             name = "STARTDAY";
-            calendar->SetUnk130(1);
+            calendar->SetQuiet(1);
             cFEManager::Get()->GoToScreen(name.mText, calendar);
         } else if (round == 0 || round == 1) {
             bool isOver = true;
@@ -457,7 +457,7 @@ void cFEGameCalendar::OnSimulationDone(int cancelled, int value) {
 // Goes to the screen that ends this part of the season.
 void cFEGameCalendar::OnSeasonPartOver() {
     cFEGameCalendar* calendar = (cFEGameCalendar*)cFEManager::Get()->GetScreen("GAMECALENDAR");
-    calendar->SetUnk130(1);
+    calendar->SetQuiet(1);
     cFEScreenName name;
     if (cSeason::Get()->IsPlayoffs()) {
         if (IsWorldChampion(gDatabase->GetLabelRowWord(0)))
@@ -486,7 +486,7 @@ bool cFEGameCalendar::OnBackFromQuestion() {
 }
 
 // Shows the attendance and the promotions to an owner only for the major leagues.
-void cFEGameCalendar::Unk230(int league, int team) {
+void cFEGameCalendar::OnTopBarChange(int league, int team) {
     if (cFESettings::Get()->IsOwner()) {
         if (league == kTeamLevelMajor) {
             mNavBar->Add(2, 5902, GAME_CALENDAR_SHOW_PROMOTIONS);
@@ -502,7 +502,7 @@ void cFEGameCalendar::Unk230(int league, int team) {
             mAverage->SetVisible(false);
         }
     }
-    cFECalendar::Unk230(league, team);
+    cFECalendar::OnTopBarChange(league, team);
 }
 
 // Shows the games of the day, plays the season up to it or past it, or turns the signs of the
@@ -516,7 +516,7 @@ void cFEGameCalendar::OnNavBar(int command, int pad) {
         cFECalendarCell* cell = GetSelectedCell();
         cFESettings::Get()->mData.mDate = cell->mDate;
         MarkEntered();
-        SetUnk130(1);
+        SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, this);
         break;
     }

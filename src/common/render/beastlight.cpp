@@ -190,7 +190,7 @@ static void ScaleColour(COORD3& colour, const int* rgb, const float& scale)
 }
 
 // Takes over the colours, and gives the new light to the players and to their shadows.
-void cBeastLight::Slot8(unsigned int nameHash)
+void cBeastLight::OnLoaded(unsigned int nameHash)
 {
     float scale = 1.0f / 255.0f;
     int i;
@@ -419,7 +419,7 @@ cTunables* cBeastIrradBlock::Create()
 }
 
 // Lights the players again, with the ballpark's own light.
-void cBeastIrradBlock::Slot8(unsigned int nameHash)
+void cBeastIrradBlock::OnLoaded(unsigned int nameHash)
 {
     if (gAssetManager)
         gAssetManager->SetActorLighting(0);

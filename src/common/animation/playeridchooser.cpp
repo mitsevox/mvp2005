@@ -191,7 +191,7 @@ cTunables* cSignatureChooser::Create() {
 }
 
 // Power swings and body types are chosen again with 3 as Choose's first number.
-int cSignatureChooser::ChooserSlot13(cChoice* choice, cChooseContext* context) {
+int cSignatureChooser::UpdateChoice(cChoice* choice, cChooseContext* context) {
     if (mType == SIG_POWERSWING || mType == SIG_BODYTYPE)
         return Choose(choice, context, 3, 0, 0, 0);
     return 0;
@@ -241,7 +241,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
                         signature = id;
                 } else if (type == SIG_POWERSWING) {
                     if (scene->mUnk700->mUnk3A4->mSwing.mSwingClass == 5) {
-                        if (player->SceneSlot4())
+                        if (player->IsLeftHanded())
                             signature = 3;
                         else
                             signature = 4;

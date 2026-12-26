@@ -15,7 +15,7 @@ public:
     // Selects this command by its registered type key.
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
 
 private:

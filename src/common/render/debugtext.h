@@ -15,7 +15,7 @@ public:
     virtual ~cDebugText() {}
 
     // Drops the lines whose time is up.
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     // Draws every line.
     virtual void Update();
 
@@ -44,7 +44,7 @@ public:
     cDebugLines() : cAnimClient(0) {}
     virtual ~cDebugLines() {}
 
-    virtual void ClientSlot5() {}
+    virtual void UpdateFrame() {}
     virtual void Update() {}
     // Called for a scene before it is moved on by a tick. There are no lines to forget here.
     virtual void Clear(cSceneBase* scene) {}

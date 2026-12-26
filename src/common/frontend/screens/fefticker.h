@@ -25,7 +25,7 @@ public:
     virtual void Update();
     virtual void OnEnter();
     virtual void OnExited();
-    virtual void Unk230(int value, int value2);
+    virtual void OnTopBarChange(int value, int value2);
 
     // Collects the news of one topic for the line.
     void SetTopic(int topic);

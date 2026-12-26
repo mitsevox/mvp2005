@@ -1552,7 +1552,7 @@ void PrepareProfileSave(int profile)
     if (profile == -1)
         return;
     cFEScreenData* data = &cFESettings::Get()->mData;
-    data->SetUnk4C4(1, 0x200000, 0, gLocale->GetText(0x60D));
+    data->SetCardAccess(1, 0x200000, 0, gLocale->GetText(0x60D));
     DatabaseStoredRow* row = gDatabase->GetRow(profile);
     cFESettings::Get()->mData.mUnk4E0 = row;
     gDatabase->SetStoredReplacementRow(profile);

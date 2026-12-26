@@ -96,7 +96,7 @@ void cFielderMarkers::LoadPictures()
 }
 
 // Everything is drawn in Update.
-void cFielderMarkers::ClientSlot5()
+void cFielderMarkers::UpdateFrame()
 {
 }
 
@@ -332,7 +332,7 @@ void cFielderMarkers::DrawSelectedFielders()
                 int isSelected = player->IsPrimaryFielder() || player->IsSecondaryFielder();
                 if (mScene->mReplay->IsActive() || gReplayActive) {
                     isSelected = 0;
-                    if (player->Unk80243944() || player->Unk8024394C())
+                    if (player->IsReplayPrimaryFielder() || player->IsReplaySecondaryFielder())
                         isSelected = 1;
                 }
                 if (isSelected) {
@@ -385,7 +385,7 @@ void cFielderMarkers::DrawSecondFielders()
             if (player) {
                 int isSecond = player->IsSecondaryFielder();
                 if (mScene->mReplay->IsActive() || gReplayActive)
-                    isSecond = player->Unk8024394C();
+                    isSecond = player->IsReplaySecondaryFielder();
                 if (isSecond) {
                     cRenderManager* render = gRenderManager;
                     if (player->GetShownLevel(cSceneBase::kMainLayer) != 4) {

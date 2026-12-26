@@ -53,7 +53,7 @@ public:
     }
     virtual void OnEnter();
     virtual bool OnAccept(int pad);
-    virtual bool Unk248(cFEElement* element);
+    virtual bool OnClick(cFEElement* element);
     virtual void ReviewTrade();
     virtual void OnStopSeen(int stop);
     virtual void QuitDays(int stop);
@@ -75,8 +75,8 @@ public:
     void PlaySchedule(int withDates, int value2, int title, int value4);
     void PlayNextGame(int withDates, int value2, int title, int value4);
     void PlayToYearEnd(int withDates, int value2, int value3);
-    void Unk80470710(int value);
-    void Unk804707B8(int value);
+    void PlayNextDayHidden(int value);
+    void DoAfterGameTasksHidden(int value);
 
     int GetState() const { return mState; }
     void SetEndCallback(cFESimEndCallback callback) { mEndCallback = callback; }

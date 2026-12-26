@@ -877,7 +877,7 @@ void cFEIngameRoster::SetEnabled(bool enabled) {
 
 // Keeps the table lit that the manager picks from, and the bar with the details on the player who
 // is selected there.
-void cFEIngameRoster::Unk240() {
+void cFEIngameRoster::OnEndFrame() {
     cBackend* backend = GetSceneAt(0)->mBackend;
     switch (mStep) {
     case STEP_OUT:
@@ -913,7 +913,7 @@ void cFEIngameRoster::Unk240() {
 }
 
 // The pointer uses the arrows beside the club's name.
-bool cFEIngameRoster::Unk248(cFEElement* element) {
+bool cFEIngameRoster::OnClick(cFEElement* element) {
     if (element == GetPath("TEAMSELECT/SG1/PREV") || element == GetPath("TEAMSELECT/SG1/NEXT")) {
         SwitchSide();
         UpdateNavBar(false);
@@ -954,7 +954,7 @@ bool cFEIngameRoster::OnPointer(cFEElement* element, int cell, int row, int colu
 }
 
 // The other button of the pointer opens the details of a row.
-bool cFEIngameRoster::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEIngameRoster::OnRightClick(cFEElement* element, int cell, int row, int column) {
     bool isHandled = false;
     if ((element == mLineup && (mStep == STEP_OUT || mStep == STEP_SWITCH)) ||
         (element == mBench && mStep == STEP_IN)) {
@@ -966,7 +966,7 @@ bool cFEIngameRoster::Unk258(cFEElement* element, int cell, int row, int column)
 }
 
 // The buttons depend on whether the bar with the details is open.
-void cFEIngameRoster::Unk238() {
+void cFEIngameRoster::OnBeginFrame() {
     UpdateNavBar(mInfoBar && mInfoBar->IsVisible());
 }
 

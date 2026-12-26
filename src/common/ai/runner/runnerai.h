@@ -63,7 +63,7 @@ public:
     void CheckFirstRunnerForOut();
     void SetRunOutState(int state);
     void Reset();
-    void Unk802570E0();
+    void DrawDebugText();
     void StartBatterRunning();
     void Restart();
     void Unk80258E64();
@@ -76,7 +76,7 @@ public:
     void RefreshLeadTuning();
     cPlayer* GetLeadingRunnerBySlot();
     cPlayer* GetRunnerBehind(cPlayer* runner, int adjacentOnly);
-    cPlayer* Unk80257DFC(cPlayer* runner, bool trackedOnly);
+    cPlayer* FindRunnerAhead(cPlayer* runner, bool trackedOnly);
     void ReleaseRunnerControl(cPlayer* runner);
     cPlayer* FindRunnerForMovementBase(int base);
     bool HasLivePlayCacheFlag(cPlayer* runner);

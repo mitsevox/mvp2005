@@ -185,7 +185,7 @@ void cSeason::Create()
 
 // Goes on with the season for one frame: a day starts, the clubs make their moves, the offseason
 // takes a step, or a game is simulated. It stops when the user has something to answer.
-void cSeason::ClientSlot5()
+void cSeason::UpdateFrame()
 {
     if (mState != SEASON_RUNNING)
         return;

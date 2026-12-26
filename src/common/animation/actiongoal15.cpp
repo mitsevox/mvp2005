@@ -10,7 +10,7 @@
 
 // Plays the animation for the goal's number, which the choosers read, and is done once the player
 // is in it.
-int cActionGoal15::Update(cPlayer* player)
+int cUmpireSignalGoal::Update(cPlayer* player)
 {
     unsigned int animation = 0;
     cAnimationNode* node = player->mNodes618[0];
@@ -45,7 +45,7 @@ int cActionGoal15::Update(cPlayer* player)
         animation = 0x64E185D4;
         break;
     }
-    player->mRecord734.SetInUse(kValue18, mSignal);
+    player->mChooserValues.SetInUse(kValue18, mSignal);
     node->SetState(animation, false, 0);
     if (node->mKindId == animation) {
         mSignal = 0;
@@ -55,7 +55,7 @@ int cActionGoal15::Update(cPlayer* player)
 }
 
 // Starts a wait with no length.
-void cActionGoal9::Reset()
+void cWaitGoal::Reset()
 {
     mEvent = 2;
     mUnk4C = -1.0f;
@@ -63,7 +63,7 @@ void cActionGoal9::Reset()
 }
 
 // Sets how long the wait lasts, and returns the goal.
-cActionGoal9* cActionGoal9::SetLength(float seconds)
+cWaitGoal* cWaitGoal::SetLength(float seconds)
 {
     mUnk4C = -1.0f;
     mUnk48 = seconds;
@@ -71,7 +71,7 @@ cActionGoal9* cActionGoal9::SetLength(float seconds)
 }
 
 // Works out when the wait ends as it starts, and waits until then.
-int cActionGoal9::Update(cPlayer*)
+int cWaitGoal::Update(cPlayer*)
 {
     float now = GetMovementRequestOwner(this)->mScene->GetFrameTime();
     if (mUnk0C <= 2 && mUnk48 > 0.0f)
@@ -83,7 +83,7 @@ int cActionGoal9::Update(cPlayer*)
 }
 
 // Moves the plan on by the wait, with the player where they are.
-void cActionGoal9::SelectMovement(cPlayer*, cChooseTarget* target, int event, float, COORD3* points,
+void cWaitGoal::SelectMovement(cPlayer*, cChooseTarget* target, int event, float, COORD3* points,
                                   int* selection, int pointCount)
 {
     if (event == 1)
@@ -94,19 +94,19 @@ void cActionGoal9::SelectMovement(cPlayer*, cChooseTarget* target, int event, fl
 }
 
 // Any two waits are the same.
-bool cActionGoal9::HasSameGoal(const cActionGoal9* other)
+bool cWaitGoal::HasSameGoal(const cWaitGoal* other)
 {
     return other ? true : false;
 }
 
 // Starts with no animation asked for.
-void cActionGoal16::Reset()
+void cGestureGoal::Reset()
 {
     mUnk48 = 0;
 }
 
 // Plays the animation for the goal's number. Numbers 3 and 7 play only out of a swing.
-int cActionGoal16::Update(cPlayer* player)
+int cGestureGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     unsigned int animation;
@@ -156,13 +156,13 @@ int cActionGoal16::Update(cPlayer* player)
 }
 
 // Never the same: a new one always starts over.
-bool cActionGoal16::HasSameGoal(const cActionGoal16*)
+bool cGestureGoal::HasSameGoal(const cGestureGoal*)
 {
     return false;
 }
 
 // Clears the step the batter is to take.
-void cActionGoal17::Reset()
+void cBatterStepGoal::Reset()
 {
     mUnk48 = 0;
     mUnk4C = 0;
@@ -172,7 +172,7 @@ void cActionGoal17::Reset()
 // Shares what the step is still short of its place in the box over the frames left before the feet
 // land: by a longer or shorter stride along an axis on which the step covers more than 10 feet, else by
 // moving the player over. Returns 1 once the feet have landed.
-int cActionGoal17::FitStep(cPlayer* player)
+int cBatterStepGoal::FitStep(cPlayer* player)
 {
     cChooseTarget target(player);
     cChooseTarget* plan = &target;
@@ -215,7 +215,7 @@ int cActionGoal17::FitStep(cPlayer* player)
 
 // Has the batter step closer to the plate or away from it: from the stance into the step, and on to
 // a new stance at the next place in the box.
-int cActionGoal17::Update(cPlayer* player)
+int cBatterStepGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     unsigned int animation;
@@ -287,7 +287,7 @@ int cActionGoal17::Update(cPlayer* player)
 }
 
 // Ends the step: the batter's zones move with them, and the pitching meter is told.
-void cActionGoal17::Finish()
+void cBatterStepGoal::Finish()
 {
     Reset();
     GetMovementRequestScene(this)->mUnk700->mUnk3A4->SetUpZones();

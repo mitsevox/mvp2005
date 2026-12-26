@@ -53,7 +53,7 @@ void cFEPosRanking::OnEnter() {
     LoadRankings();
     ListPlayers();
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
-    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, Unk80459224, 0, true, true, true,
+    mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, OnInfoBarClosed, 0, true, true, true,
                                 true);
     mPlayerInfoBar->ShowArrows(0, true);
     mPlayerInfoBar->ShowArrows(1, true);
@@ -90,7 +90,7 @@ void cFEPosRanking::SetActiveList(int list) {
 }
 
 // Keeps the selection of the list in use on the column of the names.
-void cFEPosRanking::Unk240() {
+void cFEPosRanking::OnEndFrame() {
     if (mGrids[mState.mActiveList]->GetColumn() != 1)
         mGrids[mState.mActiveList]->SetColumn(1);
     UpdateNavBar();
@@ -191,7 +191,7 @@ bool cFEPosRanking::OnPointer(cFEElement* element, int cell, int row, int column
 }
 
 // Shows a player on the bar, or takes him off, like the button for that.
-bool cFEPosRanking::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEPosRanking::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mGrids[LIST_ROSTER]) {
         SetActiveList(LIST_ROSTER);
         ((cFEGridGroup*)element)->SetRow(row);
@@ -205,7 +205,7 @@ bool cFEPosRanking::Unk258(cFEElement* element, int cell, int row, int column) {
 }
 
 // Does nothing.
-void cFEPosRanking::Unk80459224() {}
+void cFEPosRanking::OnInfoBarClosed() {}
 
 // Shows the selected player on his side of the bar, or takes the player there off.
 bool cFEPosRanking::OnButton3(int pad) {

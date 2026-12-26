@@ -15,7 +15,7 @@ void cHomerunCelebration::Register()
 }
 
 // There is no command state to reset.
-void cHomerunCelebration::Slot8(unsigned int nameHash)
+void cHomerunCelebration::OnLoaded(unsigned int nameHash)
 {
 }
 

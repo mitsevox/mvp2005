@@ -15,18 +15,17 @@ enum eThrowStyle {
     ANIM_THROW_TAKEN_DOWN = 25  // the runner gets there first and takes the thrower down
 };
 
-// Fielding's action kind 5 payload. In progress: the original class name and
-// layout outside these stores remain unresolved.
-class cActionGoalUnk5 : public cMovementRequest {
+// Action kind 5: a fielder throws the ball. In progress.
+class cThrowGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
-    bool HasSameGoal(const cActionGoalUnk5* other);
-    cActionGoalUnk5* SetDestination(COORD3 destination);
+    bool HasSameGoal(const cThrowGoal* other);
+    cThrowGoal* SetDestination(COORD3 destination);
     void SetTargetPlayer(cPlayer* player);
-    cActionGoalUnk5* SelectAnimation(int animation);
+    cThrowGoal* SelectAnimation(int animation);
     void SetUnk60(int value) { mUnk60 = value; }
     int GetThrowDifficulty(cPlayer* player);
     float GetThrowSpeed();

@@ -113,7 +113,7 @@ cTunables* cFinanceTweaker::Create() {
 }
 
 // Puts the values to use.
-void cFinanceTweaker::Slot8(unsigned int nameHash) {
+void cFinanceTweaker::OnLoaded(unsigned int nameHash) {
     Apply();
 }
 

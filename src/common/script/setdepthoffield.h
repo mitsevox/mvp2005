@@ -15,7 +15,7 @@ public:
     // Identifies the depth-of-field selection command in the tuning list.
     virtual unsigned int GetTypeId() { return 0x98373702; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
 
 private:

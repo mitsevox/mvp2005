@@ -127,7 +127,7 @@ cTextureAnimRecord::cTextureAnimRecord()
 }
 
 // Nothing to do before the scene is drawn.
-void cTextureAnims::ClientSlot5()
+void cTextureAnims::UpdateFrame()
 {
 }
 

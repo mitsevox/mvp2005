@@ -155,7 +155,7 @@ void cFEFDraftPlayer::OnEnter() {
         SortByOverall(&mFreeAgents, 1);
         if (!mTeam)
             mTeam = mMode == MODE_NO_FRANCHISE ? cFESettings::GetUserTeamKey()
-                                               : cFESettings::Get()->mData.GetUnk600Payload();
+                                               : cFESettings::Get()->mData.GetLevelTeam();
     } else {
         mPlayers = cSeason::Get()->GetDraftPlayers();
         mTeam = gDatabase->ReadPayloadIntByKey(GetLevelTeamField(kTeamLevelMajor),
@@ -428,7 +428,7 @@ bool cFEFDraftPlayer::OnPointer(cFEElement* element, int cell, int row, int colu
 }
 
 // A row was picked with the pointer: selects it and does what the button for it does.
-bool cFEFDraftPlayer::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEFDraftPlayer::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mUnsignedGrid) {
         SetActiveGrid(element);
         ((cFEGridGroup*)element)->SetRow(row);
@@ -448,7 +448,7 @@ void cFEFDraftPlayer::OnGridMove(cFEGridGroup* grid) {
 
 // Keeps the list in use on the column with the names and the player information bar on the selected
 // player.
-void cFEFDraftPlayer::Unk240() {
+void cFEFDraftPlayer::OnEndFrame() {
     UpdateNavBar();
     if (mActiveGrid == mUnsignedGrid) {
         if (mActiveGrid->GetColumn() != 1)
@@ -989,7 +989,7 @@ void cFEFDraftPlayer::OnSpin(cFESpinGroup* spin, bool next) {
 }
 
 // Shows the given team.
-void cFEFDraftPlayer::Unk230(int value, int team) {
+void cFEFDraftPlayer::OnTopBarChange(int value, int team) {
     mTeam = team;
     ShowTeamPlayers();
     HideTeamRatings();

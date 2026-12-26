@@ -39,10 +39,10 @@ void cFEFGameOver::OnExit() {
 void cFEFGameOver::OnExited() {}
 
 // Nothing to do.
-void cFEFGameOver::Unk238() {}
+void cFEFGameOver::OnBeginFrame() {}
 
 // Nothing to do.
-void cFEFGameOver::Unk240() {}
+void cFEFGameOver::OnEndFrame() {}
 
 // The accept button: ends the season of the franchise and goes on.
 bool cFEFGameOver::OnAccept(int pad) {
@@ -52,7 +52,7 @@ bool cFEFGameOver::OnAccept(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEFGameOver::Unk248(cFEElement* element) {
+bool cFEFGameOver::OnClick(cFEElement* element) {
     return false;
 }
 

@@ -20,7 +20,7 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual void Unk290();
+    virtual void OfferProfile();
 
 private:
     enum eCommand { COMMAND_PROFILES, COMMAND_ACCEPT, COMMAND_BACK };

@@ -196,7 +196,7 @@ struct RunnerInWay {
 
     cPlayer* mRunner;            // 0x00 0 when there is none
     int mTestBase;               // 0x04 the base HasBaseForRunnerTest gives for them, or -1
-    int mBase;                   // 0x08 the base Unk80255028 gives for them
+    int mBase;                   // 0x08 the base GetAdvanceBase gives for them
     float mDistance;             // 0x0C from the line of the throw, squared, in inches
     float mTurn;                 // 0x10 how many degrees the throw's way is turned from theirs
 };

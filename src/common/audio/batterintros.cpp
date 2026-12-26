@@ -62,7 +62,7 @@ void BatterIntros::Say(PlayState* play)
         bool isDone = false;
         mBatters[index].mName = name;
         int fact = PickFact(index, play);
-        int atBats = (int)play->mBatter->Unk80253F54(BATTING_AT_BATS, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        int atBats = (int)play->mBatter->GetBattingSplitAverage(BATTING_AT_BATS, ALL_STAT_SPLITS, STATS_THIS_GAME);
         if (fact == FACT_HITS && atBats > 1) {
             isDone = true;
             Speech_batter_intro_w_hits_atbats(play->GetHitsMask(), play->GetAtBatsMask(), play->GetBatterName(),

@@ -50,7 +50,7 @@ static inline void DrawMarker(COORD3 point, const cFloatColor& color, float size
 
 
 // Clears the base target and options when an action starts using movement kind 4.
-void cMovementGoal4::Reset() {
+void cRunGoal::Reset() {
     mEvent = 2;
     mBase = -1;
     mFlag13 = mHasUnk54 = mUseUnk4C = 0;
@@ -58,7 +58,7 @@ void cMovementGoal4::Reset() {
 }
 
 // Sets the movement point on the field plane in both requests.
-cMovementGoal4* cMovementGoal4::SetDestination(COORD3 destination) {
+cRunGoal* cRunGoal::SetDestination(COORD3 destination) {
     destination.y = 0.0f;
     StoreDestination(destination);
     mMovement->SetDestination(destination);
@@ -66,7 +66,7 @@ cMovementGoal4* cMovementGoal4::SetDestination(COORD3 destination) {
 }
 
 // Targets a named base and updates the inner movement request.
-cMovementGoal4* cMovementGoal4::SetBase(int base) {
+cRunGoal* cRunGoal::SetBase(int base) {
     mBase = base;
     COORD3 destination = GetMovementBasePoint(this, base);
     SetDestination(destination);
@@ -75,7 +75,7 @@ cMovementGoal4* cMovementGoal4::SetBase(int base) {
 }
 
 // Sends the player to a side's dugout, or to a point when one is given.
-cMovementGoal4* cMovementGoal4::SetDugoutDestination(int side, const COORD3* point) {
+cRunGoal* cRunGoal::SetDugoutDestination(int side, const COORD3* point) {
     if (point) {
         SetDestination(*point);
     } else {
@@ -86,14 +86,14 @@ cMovementGoal4* cMovementGoal4::SetDugoutDestination(int side, const COORD3* poi
 }
 
 // Enables the same movement option on the action payload and its inner goal.
-cMovementGoal4* cMovementGoal4::EnableFlag13() {
+cRunGoal* cRunGoal::EnableFlag13() {
     mFlag13 = 1;
     mMovement->SetFlag13(mFlag13);
     return this;
 }
 
 // Supplies the same direction projected onto the field plane to both requests.
-cMovementGoal4* cMovementGoal4::SetDirection(COORD3 direction) {
+cRunGoal* cRunGoal::SetDirection(COORD3 direction) {
     direction.y = 0.0f;
     cMovementRequest::SetDirection(direction);
     mMovement->SetDirection(direction);
@@ -101,45 +101,45 @@ cMovementGoal4* cMovementGoal4::SetDirection(COORD3 direction) {
 }
 
 // Carries a positive motion override and the owning player's reference value into movement selection.
-cMovementGoal4* cMovementGoal4::SetUnk4C(float value) {
+cRunGoal* cRunGoal::SetTimeToArrive(float value) {
     if (value > 0.0f) {
         mUnk4C = value;
         mUseUnk4C = 1;
     } else {
         mUseUnk4C = 0;
     }
-    mMovement->SetUnk74(value);
+    mMovement->SetTimeToArrive(value);
     mMovement->SetUnk78(GetMovementRequestOwner(this)->mFloat724);
     return this;
 }
 
 // Marks the payload's extra motion value as present and forwards it to the inner goal.
-cMovementGoal4* cMovementGoal4::SetUnk54(float value) {
+cRunGoal* cRunGoal::SetSpeedScale(float value) {
     mHasUnk54 = 1;
     mUnk54 = value;
-    mMovement->SetUnk80(value);
+    mMovement->SetSpeedScale(value);
     return this;
 }
 
 // Updates the motion value used to compare movement requests.
-cMovementGoal4* cMovementGoal4::SetUnk5C(float value) {
+cRunGoal* cRunGoal::SetTimeLimit(float value) {
     mUnk5C = value;
     mMovement->SetUnk84(value);
     return this;
 }
 
 // Whether the player has come to the end of the way.
-bool cMovementGoal4::IsFinished(cPlayer* player, cChooseTarget* target) {
+bool cRunGoal::IsFinished(cPlayer* player, cChooseTarget* target) {
     return mMovement->IsFinished(player, target);
 }
 
 // Tests the animation node selected by the inner movement request.
-bool cMovementGoal4::HasUnkNodeKind() {
+bool cRunGoal::HasUnkNodeKind() {
     return mMovement->HasUnkNodeKind();
 }
 
 // Supplies the action's setup to the inner request and keeps the resulting selection state.
-int cMovementGoal4::Update(cPlayer* player) {
+int cRunGoal::Update(cPlayer* player) {
     PassUnk38(mUnk38);
     PassUnk34(mUnk34);
     PassUnk40(mUnk40);
@@ -151,7 +151,7 @@ int cMovementGoal4::Update(cPlayer* player) {
 }
 
 // Selects a movement for the animation target unless the owning action skips selection.
-void cMovementGoal4::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+void cRunGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                                     COORD3* points, int* selection, int pointCount) {
     if (mAction->mSkip) {
         target->mUnkD8 = 1;
@@ -167,7 +167,7 @@ void cMovementGoal4::SelectMovement(cPlayer* player, cChooseTarget* target, int 
 }
 
 // Compares what the two actions request from the inner movement goal.
-bool cMovementGoal4::HasSameMovement(const cMovementGoal4& other, cPlayer* player, cChooseTarget* target) {
+bool cRunGoal::HasSameMovement(const cRunGoal& other, cPlayer* player, cChooseTarget* target) {
     return mMovement->HasSameMovement(other.mMovement, player, target);
 }
 
@@ -254,7 +254,7 @@ cGoalMovement* cGoalMovement::SetDirection(COORD3 direction) {
 }
 
 // Enables a positive motion override. A nonpositive value restores ordinary selection.
-cGoalMovement* cGoalMovement::SetUnk74(float value) {
+cGoalMovement* cGoalMovement::SetTimeToArrive(float value) {
     if (value > 0.0f) {
         mUnk74 = value;
         mUseUnk74 = 1;
@@ -265,7 +265,7 @@ cGoalMovement* cGoalMovement::SetUnk74(float value) {
 }
 
 // Enables the override supplied by the action's extra motion value.
-cGoalMovement* cGoalMovement::SetUnk80(float value) {
+cGoalMovement* cGoalMovement::SetSpeedScale(float value) {
     mUnk80 = value;
     mUseUnk80 = 1;
     return this;
@@ -521,13 +521,13 @@ int cGoalMovement::PlanMode(cPlayer* player) {
         cChooseTarget plan;
         cChooseTarget end;
         float shortest = 99999.9f;
-        player->mRecord734.UsePlan();
+        player->mChooserValues.UsePlan();
         player->SetPlayRate(-1.0f);
         player->SetValue03(2);
         float heading = GetHeading(Subtract(GetMovementDestination(), player->GetGroundPosition()));
-        player->mRecord734.SetInUse(kValue43, 0);
+        player->mChooserValues.SetInUse(kValue43, 0);
         player->SetValue02(heading);
-        player->mRecord734.SetValue(kValueDiveDirection, heading);
+        player->mChooserValues.SetValue(kValueDiveDirection, heading);
         unsigned int animation = 0;
         for (int i = 0; i < count; i++) {
             plan.Set(&start);
@@ -544,7 +544,7 @@ int cGoalMovement::PlanMode(cPlayer* player) {
             player->mNodes618[0]->PlayAhead(&end, animation, lbl_806242B8, &time,
                                               cAnimationNode::kMoveState | cAnimationNode::kAdjust);
         }
-        player->mRecord734.Restore();
+        player->mChooserValues.Restore();
         if (shortest > 0.0f) {
             plan.Set(&start);
             plan.mTransform = end.mTransform;
@@ -811,17 +811,17 @@ int cGoalMovement::UpdateTurn(cPlayer* player) {
                 SetFallbackMovementAnimation(player);
                 player->SetPosition(Subtract(
                     position, Scale(Subtract(position, GetMovementDestination()), 0.333f)));
-                player->Unk80244858(heading - turn * 0.333f);
+                player->SetWrappedHeading(heading - turn * 0.333f);
                 return 1;
             }
             return 0;
         }
-        player->mRecord734.SetValue(kValueStepDirection, wayHeading);
-        player->mRecord734.SetValue(kValueStepFacing, facing);
+        player->mChooserValues.SetValue(kValueStepDirection, wayHeading);
+        player->mChooserValues.SetValue(kValueStepFacing, facing);
         if (GetMovementSetup() <= kPaceRun || mUnk34 == kPaceJog)
-            player->mRecord734.SetValue(kValue09, -1.0f);
+            player->mChooserValues.SetValue(kValue09, -1.0f);
         else
-            player->mRecord734.SetValue(kValue09, 2.0f);
+            player->mChooserValues.SetValue(kValue09, 2.0f);
     }
     if (mUnk0C <= 1) {
         player->TurnBy(0.0f, 0);
@@ -845,7 +845,7 @@ int cGoalMovement::UpdateTurn(cPlayer* player) {
                     rate = time / (mUnk74 - now);
                     rate = CLAMP(rate, 1.0f, gMaxTurnRate);
                 }
-                player->mRecord734.SetValue(kValue09, rate);
+                player->mChooserValues.SetValue(kValue09, rate);
             }
             int frames = (int)(float)floor(time * 60.0f / gFrameStep + 0.5f);
             if (frames > 0) {
@@ -901,7 +901,7 @@ int cGoalMovement::UpdateStep(cPlayer* player) {
             return 1;
         }
         float speed = LimitSpeed(player, -1.0f, 0);
-        player->mRecord734.SetInUse(kValue03, GetGait(player, speed));
+        player->mChooserValues.SetInUse(kValue03, GetGait(player, speed));
     }
     unsigned int animation = GetAnimationForMode(mMode, kind);
     node->SetState(animation, false, 0);
@@ -910,7 +910,7 @@ int cGoalMovement::UpdateStep(cPlayer* player) {
         return 1;
     if (mUnk0C <= 3) {
         float turn = AngleBetween(finalHeading, wayHeading);
-        player->mRecord734.SetValue(kValueStrafeDirection, turn);
+        player->mChooserValues.SetValue(kValueStrafeDirection, turn);
         float time = 0.0f;
         COORD3 end = gZeroCoord3;
         MeasureFromPlayer(player, animation, lbl_806242B4, &time, &end, 0, 0);
@@ -918,16 +918,16 @@ int cGoalMovement::UpdateStep(cPlayer* player) {
         step.y = 0.0f;
         mAnimationSpeed = Length(step) / time;
     }
-    player->mRecord734.SetValue(kValue09, -1.0f);
+    player->mChooserValues.SetValue(kValue09, -1.0f);
     float speed = LimitSpeed(player, -1.0f, 0);
-    player->mRecord734.SetValue(kValue01, speed);
+    player->mChooserValues.SetValue(kValue01, speed);
     float rate = speed / mAnimationSpeed;
     rate = CLAMP(rate, 1.0f, 1.2f);
-    player->mRecord734.SetValue(kValue10, rate);
+    player->mChooserValues.SetValue(kValue10, rate);
     if (distance >= range)
-        player->mRecord734.SetValue(kValue34, wayHeading);
-    player->Unk80244858(finalHeading);
-    player->mRecord734.SetValue(kValue00, 0.0f);
+        player->mChooserValues.SetValue(kValue34, wayHeading);
+    player->SetWrappedHeading(finalHeading);
+    player->mChooserValues.SetValue(kValue00, 0.0f);
     RaiseUnk0C(4);
     return 1;
 }
@@ -975,7 +975,7 @@ int cGoalMovement::UpdateJog(cPlayer* player) {
         startRate = SetRunValues(player, heading, startHeading, endHeading, wayHeading, speed,
                                  wantedSpeed);
         int blend = mFlag12 ? 3 : 2;
-        player->mRecord734.SetInUse(kValue13, blend);
+        player->mChooserValues.SetInUse(kValue13, blend);
     }
     node->SetState(animation, false, 0);
     kind = node->mKindId;
@@ -983,7 +983,7 @@ int cGoalMovement::UpdateJog(cPlayer* player) {
         if (kind == 0xECC40882 || kind == 0x858075AA || kind == 0x3453C76B || kind == 0x44D39191
             || kind == 0xA713FF5B || kind == 0xCA0C5FC1) {
             if (mUnk0C <= 2)
-                player->mRecord734.SetValue(kValue09, startRate);
+                player->mChooserValues.SetValue(kValue09, startRate);
             RaiseUnk0C(3);
         }
         return 1;
@@ -998,17 +998,17 @@ int cGoalMovement::UpdateJog(cPlayer* player) {
     }
     if (mUnk0C <= 3) {
         float turn = AngleBetween(finalHeading, wayHeading);
-        player->mRecord734.SetValue(kValueMedDistDirection, turn);
+        player->mChooserValues.SetValue(kValueMedDistDirection, turn);
         float time = 0.0f;
         COORD3 end;
         MeasureFromStart(player, animation, lbl_806242B4, &time, &end, 0, 0);
         mAnimationSpeed = FlatLength(end) / time;
     }
     float rate = speed / mAnimationSpeed;
-    player->mRecord734.SetValue(kValue09, rate);
-    player->mRecord734.SetValue(kValue01, speed);
-    player->Unk80244858(wayHeading);
-    player->mRecord734.SetValue(kValue00, 0.0f);
+    player->mChooserValues.SetValue(kValue09, rate);
+    player->mChooserValues.SetValue(kValue01, speed);
+    player->SetWrappedHeading(wayHeading);
+    player->mChooserValues.SetValue(kValue00, 0.0f);
     RaiseUnk0C(4);
     return 1;
 }
@@ -1055,8 +1055,8 @@ int cGoalMovement::UpdateRun(cPlayer* player) {
         float endHeading = GetFinalHeading(player, 0, wayHeading);
         startRate = SetRunValues(player, heading, startHeading, endHeading, wayHeading, speed,
                                  wantedSpeed);
-        player->mRecord734.SetValue(kValue10, -1.0f);
-        player->mRecord734.SetValue(kValue34, startHeading);
+        player->mChooserValues.SetValue(kValue10, -1.0f);
+        player->mChooserValues.SetValue(kValue34, startHeading);
     }
     node->SetState(animation, false, 0);
     kind = node->mKindId;
@@ -1064,7 +1064,7 @@ int cGoalMovement::UpdateRun(cPlayer* player) {
         if (kind == 0xECC40882 || kind == 0x858075AA || kind == 0x3453C76B || kind == 0x44D39191
             || kind == 0xA713FF5B || kind == 0xCA0C5FC1) {
             if (mUnk0C <= 2)
-                player->mRecord734.SetValue(kValue09, startRate);
+                player->mChooserValues.SetValue(kValue09, startRate);
             RaiseUnk0C(3);
         }
         if (IsAnimationCode24(player, 0) && mGoal->mAction->GetMoveGoal() && kind == 0x5B23BCCF) {
@@ -1072,7 +1072,7 @@ int cGoalMovement::UpdateRun(cPlayer* player) {
             // The absolute value is taken of the comparison: any turn to the other side passes.
             if (Abs(turn < 3.1415927f / 4.0f)) {
                 wayHeading = turn * 0.2f + heading;
-                player->Unk80244858(wayHeading);
+                player->SetWrappedHeading(wayHeading);
             }
         }
         return 1;
@@ -1085,16 +1085,16 @@ int cGoalMovement::UpdateRun(cPlayer* player) {
             return 1;
         }
     }
-    player->mRecord734.SetValue(kValue00, 0.0f);
-    player->mRecord734.SetValue(kValue09, -1.0f);
-    player->mRecord734.SetValue(kValue01, speed);
+    player->mChooserValues.SetValue(kValue00, 0.0f);
+    player->mChooserValues.SetValue(kValue09, -1.0f);
+    player->mChooserValues.SetValue(kValue01, speed);
     if (distance > 36.0f) {
         float left = (distance - 36.0f) / 60.0f;
         float part = 0.2f / left;
         part = CLAMP(part, 0.2f, 1.0f);
         wayHeading = part * AngleBetween(wayHeading, heading) + heading;
     }
-    player->Unk80244858(wayHeading);
+    player->SetWrappedHeading(wayHeading);
     RaiseUnk0C(4);
     return 1;
 }
@@ -1151,10 +1151,10 @@ int cGoalMovement::EvaluateMode64(cPlayer* player) {
         if (kind == 0xECC40882 || kind == 0x858075AA || kind == 0x3453C76B
             || kind == 0x44D39191 || kind == 0xA713FF5B || kind == 0xCA0C5FC1) {
             if (mUnk0C <= 2)
-                player->mRecord734.SetValue(kValue09, startRate);
+                player->mChooserValues.SetValue(kValue09, startRate);
             RaiseUnk0C(3);
         } else if (kind == 0x193EE819) {
-            player->mRecord734.SetValue(kValue09, -1.0f);
+            player->mChooserValues.SetValue(kValue09, -1.0f);
         }
         return 1;
     }
@@ -1174,10 +1174,10 @@ int cGoalMovement::EvaluateMode64(cPlayer* player) {
         mAnimationSpeed = Length(end) / time;
     }
     float rate = speed / mAnimationSpeed;
-    player->mRecord734.SetValue(kValue09, rate);
-    player->mRecord734.SetValue(kValue01, speed);
-    player->Unk80244858(wayHeading);
-    player->mRecord734.SetValue(kValue00, 0.0f);
+    player->mChooserValues.SetValue(kValue09, rate);
+    player->mChooserValues.SetValue(kValue01, speed);
+    player->SetWrappedHeading(wayHeading);
+    player->mChooserValues.SetValue(kValue00, 0.0f);
     mUnk0C = 4;
     return 1;
 }
@@ -1212,7 +1212,7 @@ void cGoalMovement::TurnToFace(cPlayer* player) {
     float turn = AngleBetween(heading, facing);
     if (!mUnkFlag14 && Abs(turn) < 15.0f * (3.141593f / 180.0f)) {
         SetFallbackMovementAnimation(player);
-        player->Unk80244858(heading - turn * 0.333f);
+        player->SetWrappedHeading(heading - turn * 0.333f);
         return;
     }
     if (node->mKindId == 0xB4F5C907 && node->GetAnimationTime(0) >= 0.99f) {
@@ -1222,16 +1222,16 @@ void cGoalMovement::TurnToFace(cPlayer* player) {
         return;
     }
     if (!mUnkFlag14) {
-        player->mRecord734.SetValue(kValue16, turn);
+        player->mChooserValues.SetValue(kValue16, turn);
         if (GetMovementSetup() <= kPaceRun || mUnk34 == kPaceJog)
-            player->mRecord734.SetValue(kValue17, 0.0f);
+            player->mChooserValues.SetValue(kValue17, 0.0f);
         else
-            player->mRecord734.SetValue(kValue17, 1.0f);
+            player->mChooserValues.SetValue(kValue17, 1.0f);
         if (GetMovementSetup() != kPaceWalk && GetMovementSetup() != kPaceJog
             && player->mScene->mBall->mAttachedPlayer == player)
-            player->mRecord734.SetInUse(kValue15, 1);
+            player->mChooserValues.SetInUse(kValue15, 1);
         else
-            player->mRecord734.SetInUse(kValue15, 0);
+            player->mChooserValues.SetInUse(kValue15, 0);
     }
     player->ClearPos948();
     if (IsRunner(player)) {
@@ -1257,13 +1257,13 @@ void cGoalMovement::TurnToFace(cPlayer* player) {
                     rate = time / (mUnk74 - now);
                     rate = CLAMP(rate, 1.0f, gMaxFaceRate);
                 }
-                player->mRecord734.SetValue(kValue09, rate);
+                player->mChooserValues.SetValue(kValue09, rate);
             } else if (GetMovementSetup() == kPaceAllOut) {
-                player->mRecord734.SetValue(kValue09, 2.5f);
+                player->mChooserValues.SetValue(kValue09, 2.5f);
             } else if (GetMovementSetup() == kPaceSprint) {
-                player->mRecord734.SetValue(kValue09, 1.5f);
+                player->mChooserValues.SetValue(kValue09, 1.5f);
             } else {
-                player->mRecord734.SetValue(kValue09, -1.0f);
+                player->mChooserValues.SetValue(kValue09, -1.0f);
             }
             int frames = (int)(float)floor(time * 60.0f / gFrameStep + 0.5f);
             if (frames > 0) {
@@ -1376,7 +1376,7 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
         }
     }
     if (kind == animation) {
-        startSpeed = player->mRecord734.Get(kValue01);
+        startSpeed = player->mChooserValues.Get(kValue01);
         float gain = speed - startSpeed;
         if (gain != 0.0f) {
             if (gain > 10.0f)
@@ -1412,7 +1412,7 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
             if (time > 0.0f) {
                 float rate = time / (delay + time);
                 rate = CLAMP(rate, 0.33f, 1.0f);
-                player->mRecord734.SetValue(kValue09, rate);
+                player->mChooserValues.SetValue(kValue09, rate);
             }
         }
     }
@@ -1423,11 +1423,11 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
             || kind == 0x44D39191 || kind == 0xA713FF5B || kind == 0xCA0C5FC1
             || kind == 0x232076BC) {
             if (mUnk0C <= 2 && kind != 0x858075AA)
-                player->mRecord734.SetValue(kValue09, startRate);
+                player->mChooserValues.SetValue(kValue09, startRate);
             RaiseUnk0C(3);
-            player->mRecord734.SetValue(kValue00, 0.0f);
+            player->mChooserValues.SetValue(kValue00, 0.0f);
         }
-        player->mRecord734.SetValue(kValue01, speed);
+        player->mChooserValues.SetValue(kValue01, speed);
         return 1;
     }
     mStartKind = kStartNone;
@@ -1444,12 +1444,12 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
         mCurve.Reset(0.05f);
         mCurve.AppendPoint(position, start);
         mCurve.AppendPoint(GetMovementDestination(), end);
-        mLean = player->mRecord734.Get(kValue00);
+        mLean = player->mChooserValues.Get(kValue00);
     }
     bool offField = mFlag13;
     float stretch = 1.0f;
     if (!offField) {
-        unsigned int event = player->SceneSlot4() ? 0xF4D4EC26 : 0x0F29E213;
+        unsigned int event = player->IsLeftHanded() ? 0xF4D4EC26 : 0x0F29E213;
         cAnimationState state;
         float time = 0.0f;
         unsigned int run = node->mKindId;
@@ -1482,7 +1482,7 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
         }
         mIsLanding = landing;
     }
-    player->mRecord734.SetValue(kValue27, stretch);
+    player->mChooserValues.SetValue(kValue27, stretch);
     float place = mPathPlace;
     float travel = speed * (gFrameStep / 60.0f);
     if (mPathPlace > 0.0f)
@@ -1504,10 +1504,10 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
     float curvature = mCurve.GetCurvature(1, mPathPlace);
     lean = -GetTurnForCurvature(curvature);
     float eased = (lean - mLean) * 0.05f + mLean;
-    player->mRecord734.SetValue(kValue00, eased);
+    player->mChooserValues.SetValue(kValue00, eased);
     mLean = eased;
-    player->mRecord734.SetValue(kValue01, speed);
-    player->Unk80244858(GetHeading(way));
+    player->mChooserValues.SetValue(kValue01, speed);
+    player->SetWrappedHeading(GetHeading(way));
     RaiseUnk0C(4);
     mPathPlace = next;
     return 1;
@@ -1524,7 +1524,7 @@ int cGoalMovement::PlayStart(cPlayer* player) {
     case kStartRunOn: {
         unsigned int animation = GetAnimationForMode(kModeRun, 0);
         float speed = player->mFloat728;
-        player->mRecord734.SetValue(kValue01, speed);
+        player->mChooserValues.SetValue(kValue01, speed);
         if (kind != animation)
             node->StartState(animation, 20.0f, 0);
         if (previous == 0) {
@@ -1556,11 +1556,11 @@ int cGoalMovement::PlayStart(cPlayer* player) {
             float wayHeading
                 = GetHeadingAfterStep(position, GetMovementDestination(), heading, 5.9f * 12.0f);
             float turn = AngleBetween(heading, wayHeading) * 0.5f;
-            player->mRecord734.SetValue(kValue19, turn);
+            player->mChooserValues.SetValue(kValue19, turn);
             float stopSpeed = speed;
             if (GetMovementSetup() > kPaceRun)
                 stopSpeed = 0.0f;
-            player->mRecord734.SetValue(kValue23, stopSpeed);
+            player->mChooserValues.SetValue(kValue23, stopSpeed);
         }
         node->SetState(0xEA68D008, false, 0);
         if (kind != 0xEA68D008)
@@ -1595,8 +1595,8 @@ int cGoalMovement::PlayStart(cPlayer* player) {
                         &direction, 0, 0);
             unsigned int animation = shortStep ? 0x88FFB3F9 : 0x998C3D11;
             if (kind != animation) {
-                player->mRecord734.SetValue(kValue22, direction);
-                player->mRecord734.SetInUse(kValue42, IsRunner(player));
+                player->mChooserValues.SetValue(kValue22, direction);
+                player->mChooserValues.SetInUse(kValue42, IsRunner(player));
                 node->SetState(animation, false, 0);
                 return 1;
             }
@@ -1653,7 +1653,7 @@ int cGoalMovement::TurnAtEnd(cPlayer* player) {
             if (kind == 0x2D9F492A || kind == 0x67A49CBA || kind == 0x3453C76B
                 || kind == 0x44D39191 || kind == 0xA713FF5B || kind == 0xCA0C5FC1) {
                 if (goal) {
-                    player->Unk80244858(wanted);
+                    player->SetWrappedHeading(wanted);
                     float part = node->GetAnimationTime(0);
                     float latest = 0.85f;
                     if (part < latest
@@ -1668,7 +1668,7 @@ int cGoalMovement::TurnAtEnd(cPlayer* player) {
                     mUnk0C = 0;
                 } else {
                     wanted = AngleBetween(wanted, heading) * 0.333f + heading;
-                    player->Unk80244858(wanted);
+                    player->SetWrappedHeading(wanted);
                     RaiseUnk0C(5);
                 }
             } else {
@@ -1751,7 +1751,7 @@ float cGoalMovement::CalculateMovementSpeed(cPlayer* player, cChooseTarget* targ
             } else if (mMode == kModeJog || mMode == kModeRun || mMode == kModeBaseRun) {
                 if (setup == -1)
                     setup = GetMovementSetup();
-                player->mRecord734.UsePlan();
+                player->mChooserValues.UsePlan();
                 float wayHeading = GetHeading(Subtract(GetMovementDestination(), position));
                 float startHeading = GetHeadingToDestination(player, target);
                 float finalHeading = GetFinalHeading(player, target, wayHeading);
@@ -1768,7 +1768,7 @@ float cGoalMovement::CalculateMovementSpeed(cPlayer* player, cChooseTarget* targ
                 player->mNodes618[0]->PlayAhead(&plan, animation, lbl_806242B0, &time, &end, 0, 0,
                                                 cAnimationNode::kOwnSpace);
                 hasStart = true;
-                player->mRecord734.Restore();
+                player->mChooserValues.Restore();
                 startTime = time;
                 startLength = FlatLength(end);
             }
@@ -1833,13 +1833,13 @@ int cGoalMovement::GetGait(cPlayer* player, float speed) {
 float cGoalMovement::SetRunValues(cPlayer* player, float heading, float startHeading,
                                   float finalHeading, const float wayHeading, float speed,
                                   float) {
-    player->mRecord734.SetInUse(kValue43, IsBehind(heading, wayHeading, finalHeading));
-    player->mRecord734.SetValue(kValue02, startHeading);
-    player->mRecord734.SetValue(kValueDiveDirection, startHeading);
-    player->mRecord734.SetInUse(kValue03, GetGait(player, speed));
-    player->mRecord734.SetValue(kValue01, speed);
+    player->mChooserValues.SetInUse(kValue43, IsBehind(heading, wayHeading, finalHeading));
+    player->mChooserValues.SetValue(kValue02, startHeading);
+    player->mChooserValues.SetValue(kValueDiveDirection, startHeading);
+    player->mChooserValues.SetInUse(kValue03, GetGait(player, speed));
+    player->mChooserValues.SetValue(kValue01, speed);
     float turn = AngleBetween(finalHeading, wayHeading);
-    player->mRecord734.SetValue(kValueMedDistDirection, turn);
+    player->mChooserValues.SetValue(kValueMedDistDirection, turn);
     float rate = -1.0f;
     if (mUseUnk74) {
         float slow = (player->mFloat720 + player->mFloat724) * 0.5f;
@@ -1947,7 +1947,7 @@ float cGoalMovement::GetTurnLimit(cPlayer* player) {
 void cGoalMovement::SetFallbackMovementAnimation(cPlayer* player) {
     cAnimationNode* node = player->mNodes618[0];
     if (player->mSlot == 9) {
-        if (player->cPlayerPart58C::mInt30 == -1)
+        if (player->cPlayerRunner::mInt30 == -1)
             node->SetState(0x94C34DBD, false, 0);
         else
             node->SetState(0x0E42832C, false, 0);
@@ -2234,8 +2234,8 @@ void cGoalMovement::SelectMovement(cPlayer* player, cChooseTarget* target, int e
             float direction = 0.0f;
             if (ShouldFinishTurn(player, target, GetDestination(), GetDestination(), &direction, 0,
                                  &shortStep, limit, 0)) {
-                player->mRecord734.SetValue(kValue22, direction);
-                player->mRecord734.SetInUse(kValue42, IsRunner(player));
+                player->mChooserValues.SetValue(kValue22, direction);
+                player->mChooserValues.SetInUse(kValue42, IsRunner(player));
                 turning = true;
             }
         }
@@ -2426,7 +2426,7 @@ bool cGoalMovement::HasSameMovement(cGoalMovement* other, cPlayer* player, cChoo
 }
 
 // Starts the kind-0 payload with no selection or animation stage carried over.
-void cActionGoal0::Reset() {
+void cSwingGoal::Reset() {
     mEvent = 9;
     mUnk48 = 0;
     mUnk4C = 0;
@@ -2434,7 +2434,7 @@ void cActionGoal0::Reset() {
 
 // Swings the bat (0), or checks the swing: 1 plays the check over the swing first, 2 goes straight
 // to bringing the bat back.
-int cActionGoal0::Update(cPlayer* player) {
+int cSwingGoal::Update(cPlayer* player) {
     cAnimationNode* node = player->mNodes618[0];
     switch (mUnk48) {
     case -1:
@@ -2471,7 +2471,7 @@ int cActionGoal0::Update(cPlayer* player) {
 }
 
 // Plans the swing up to an event, with the player where they are.
-void cActionGoal0::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+void cSwingGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                                   COORD3* points, int* selection, int pointCount) {
     if (event == 1)
         event = mEvent;
@@ -2491,7 +2491,7 @@ void cActionGoal0::SelectMovement(cPlayer* player, cChooseTarget* target, int ev
 
 // The animation event behind an event number, as this goal plays it, and whether it is to be
 // looked for with the animations blended.
-unsigned int cActionGoal0::GetEventKey(int event, int* blended) {
+unsigned int cSwingGoal::GetEventKey(int event, int* blended) {
     unsigned int key = 0;
     *blended = 0;
     switch (event) {
@@ -2520,7 +2520,7 @@ unsigned int cActionGoal0::GetEventKey(int event, int* blended) {
 }
 
 // Clears the state inherited from a previous movement comparison.
-void cActionGoal13::Reset() {
+void cFollowGoal::Reset() {
     mUnk48 = 0;
     mEvent = 2;
     mUnk60 = 0;
@@ -2532,7 +2532,7 @@ void cActionGoal13::Reset() {
 }
 
 // Keeps an alternate player and saves its movement destination when available.
-cActionGoal13* cActionGoal13::SetAlternatePlayer(cPlayer* player, int enabled) {
+cFollowGoal* cFollowGoal::SetAlternatePlayer(cPlayer* player, int enabled) {
     mUnk48 = enabled;
     mOtherPlayer = player;
     cPlayerAction* action = player->mActions;
@@ -2542,20 +2542,20 @@ cActionGoal13* cActionGoal13::SetAlternatePlayer(cPlayer* player, int enabled) {
 }
 
 // Sets the point on the ground to run to.
-cActionGoal13* cActionGoal13::SetDestination(COORD3 destination) {
+cFollowGoal* cFollowGoal::SetDestination(COORD3 destination) {
     destination.y = 0.0f;
     StoreDestination(destination);
     return this;
 }
 
 // Uses the shared direction setter for this action payload.
-cActionGoal13* cActionGoal13::SetDirection(COORD3 direction) {
+cFollowGoal* cFollowGoal::SetDirection(COORD3 direction) {
     cMovementRequest::SetDirection(direction);
     return this;
 }
 
 // Runs with the other player, eyes on them. Done when the other player is taken off the field.
-int cActionGoal13::Update(cPlayer* player) {
+int cFollowGoal::Update(cPlayer* player) {
     int result = 1;
     if (mOtherPlayer->mModelNoPose) {
         if (player->mWatchingBall) {
@@ -2582,7 +2582,7 @@ int cActionGoal13::Update(cPlayer* player) {
 
 // Has a fielder who waits by a base with a runner near tag them, or else step to where the runner has
 // to come past. Returns 0 once the tag is done.
-int cActionGoal13::UpdateAtBase(cPlayer* player, cPlayer* otherPlayer) {
+int cFollowGoal::UpdateAtBase(cPlayer* player, cPlayer* otherPlayer) {
     cAnimationNode* node = player->mNodes618[0];
     if (!mUnk64)
         mUnk64 = TryTag(player, otherPlayer, 0, 1, 1) != 0;
@@ -2596,7 +2596,7 @@ int cActionGoal13::UpdateAtBase(cPlayer* player, cPlayer* otherPlayer) {
             return 0;
         }
     } else {
-        player->mRecord734.SetInUse(kValue15, 1);
+        player->mChooserValues.SetInUse(kValue15, 1);
         COORD3 position = player->GetGroundPosition();
         COORD3 otherPosition = otherPlayer->GetGroundPosition();
         int base;
@@ -2630,13 +2630,13 @@ int cActionGoal13::UpdateAtBase(cPlayer* player, cPlayer* otherPlayer) {
 }
 
 // Runs the alternate update using the movements of both players.
-int cActionGoal13::UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer) {
+int cFollowGoal::UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer) {
     return EvaluateAlternateMovement(player, otherPlayer);
 }
 
 // Runs the player after the other one, to where that one will be in half a second, and tags them on
 // getting there. Returns 0 once the tag is done.
-int cActionGoal13::EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlayer) {
+int cFollowGoal::EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlayer) {
     cAnimationNode* node = player->mNodes618[0];
     COORD3 position = otherPlayer->GetGroundPosition();
     float heading = otherPlayer->mNodes618[0]->GetHeading();
@@ -2681,14 +2681,14 @@ int cActionGoal13::EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlay
 }
 
 // Supplies the default movement points and clears the skipped-selection flag.
-void cActionGoal13::SelectMovement(cPlayer*, cChooseTarget* target, int, float, COORD3* points,
+void cFollowGoal::SelectMovement(cPlayer*, cChooseTarget* target, int, float, COORD3* points,
                                    int* selection, int pointCount) {
     FillPoints(target, pointCount, selection, points);
     target->mUnkD8 = 0;
 }
 
 // Compares alternate movement for the same player within the ground-plane tolerance.
-bool cActionGoal13::HasSameAlternateMovement(const cActionGoal13* other) const {
+bool cFollowGoal::HasSameAlternateMovement(const cFollowGoal* other) const {
     if (other && (other->mUnk48 == mUnk48 || mUnk64) &&
         other->mOtherPlayer && other->mOtherPlayer == mOtherPlayer) {
         return FlatLengthSquared(Subtract(mUnk50, other->GetAlternateDestination())) <= 14400.0f;
@@ -2697,12 +2697,12 @@ bool cActionGoal13::HasSameAlternateMovement(const cActionGoal13* other) const {
 }
 
 // Starts a kind-7 action without a movement choice.
-void cActionGoal7::Reset() {
+void cPlaceGoal::Reset() {
     mEvent = 0;
 }
 
 // Puts the player at the destination at once, facing the direction when there is one.
-int cActionGoal7::Update(cPlayer* player) {
+int cPlaceGoal::Update(cPlayer* player) {
     if (mHasDestination) {
         if (mHasDirection) {
             float heading = GetHeading(mDirection);
@@ -2715,7 +2715,7 @@ int cActionGoal7::Update(cPlayer* player) {
 }
 
 // Plans the player standing at the destination, with no time gone by.
-void cActionGoal7::SelectMovement(cPlayer* player, cChooseTarget* target, int, float,
+void cPlaceGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int, float,
                                   COORD3* points, int* selection, int pointCount) {
     target->mKindId = GetStandAnimation(player);
     target->mTime = 0.0f;
@@ -2732,7 +2732,7 @@ void cActionGoal7::SelectMovement(cPlayer* player, cChooseTarget* target, int, f
 }
 
 // Whether another goal of this kind puts the player within two feet of the same point.
-bool cActionGoal7::HasSameGoal(const cActionGoal7& other) {
+bool cPlaceGoal::HasSameGoal(const cPlaceGoal& other) {
     return FlatLengthSquared(Subtract(other.GetDestination(), GetDestination())) < 576.0f;
 }
 
@@ -2744,7 +2744,7 @@ void PlacePlayer(cPlayer* player, const COORD3& position, const float* heading) 
     nodes[1]->SetState(0, false, 0);
     cAnimationNode* node = player->mNodes618[0];
     node->StartState(GetStandAnimation(player), 0.0f, 0);
-    player->mRecord734.SetValue(kValue01, 0.0f);
+    player->mChooserValues.SetValue(kValue01, 0.0f);
     if (player->mSlot == kSlotPitcher && player->mScene->mMode == 7) {
         COORD3 ground = position;
         cStadium* stadium = player->mScene->mStadium;
@@ -2760,9 +2760,9 @@ void PlacePlayer(cPlayer* player, const COORD3& position, const float* heading) 
         COORD3 angles = gZeroCoord3;
         angles.y = *heading;
         player->SetVec32C(angles);
-        player->Unk80244858(*heading);
+        player->SetWrappedHeading(*heading);
     }
-    player->ClientSlot13();
+    player->RefreshClient();
     player->LookAt((cSceneObject*)0, 1.0f / 60.0f, 0, 0);
 }
 

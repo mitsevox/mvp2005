@@ -98,11 +98,11 @@ void cFEMyMvp::OnNavBar(int command, int pad) {
         const char* action = mMenu->GetSelectedCell()->GetType(FEELEMENT_BUTTON, true)->mName;
         if (!strcmp(action, "SAVE")) {
             const unsigned short* fileName = gLocale->GetText(1549);
-            cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_SAVE,
+            cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_SAVE,
                                                 SECTION_PROFILE_HEADERS, 0, fileName);
         } else if (!strcmp(action, "LOAD")) {
             const unsigned short* fileName = gLocale->GetText(1549);
-            cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD,
+            cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_LOAD,
                                                 SECTION_PROFILE_HEADERS, 0, fileName);
         }
         if (mMenu->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->IsEnabled()) {
@@ -121,6 +121,6 @@ bool cFEMyMvp::OnPointer(cFEElement* element, int row, int column, int value) {
 }
 
 // Offers the user profile on the navigation bar.
-void cFEMyMvp::Unk290() {
+void cFEMyMvp::OfferProfile() {
     AddProfileButton((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"), COMMAND_PROFILES);
 }

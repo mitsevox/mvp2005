@@ -223,7 +223,7 @@ cCatchGoal* cCatchGoal::EnableFlag18()
 }
 
 // Chooses kind 26, or its miss when mode is 1, made standing.
-cCatchGoal* cCatchGoal::Unk8027DF1C(int mode)
+cCatchGoal* cCatchGoal::SelectCatch26(int mode)
 {
     if (mode == 1) {
         SelectAnimation(kCatch26Missed);
@@ -446,9 +446,9 @@ int cCatchGoal::Update(cPlayer* player)
             mFlag8 = 0;
     }
     if (HasFlag12())
-        player->Unk802456C8(2.0f, 1, this);
+        player->SetCatchWindow(2.0f, 1, this);
     else
-        player->Unk802456C8(2.0f, 0, this);
+        player->SetCatchWindow(2.0f, 0, this);
     RaiseUnk0C(4);
     if (player->mSlot != kSlotBullpenCatcher && scene->mBall->mAction == BALL_HIT) {
         switch (mAnimation) {
@@ -458,7 +458,7 @@ int cCatchGoal::Update(cPlayer* player)
         case kCatchPitchBlock:
         case kCatchPitch6:
         case kCatchPitch7:
-            player->Unk802456C8(2.0f, 1, 0);
+            player->SetCatchWindow(2.0f, 1, 0);
             return 0;
         }
     }
@@ -538,7 +538,7 @@ void cCatchGoal::SetReachPoints(int animation, cPlayer* player)
 void cCatchGoal::PlayWaiting(cPlayer* player, unsigned int kind)
 {
     cAnimationNode* node = player->mNodes618[0];
-    int wasNear = player->mRecord734.GetInt(kValue36);
+    int wasNear = player->mChooserValues.GetInt(kValue36);
     int near = 0;
     unsigned int waiting;
     switch (mAnimation) {
@@ -564,13 +564,13 @@ void cCatchGoal::PlayWaiting(cPlayer* player, unsigned int kind)
             waiting = 0xFA52B1B5;
         break;
     default:
-        player->mRecord734.SetInUse(kValue36, 0);
+        player->mChooserValues.SetInUse(kValue36, 0);
         waiting = 0xA32A6AB4;
         if (mFlag22) {
             float now = player->mScene->GetFrameTime();
             if (mStartTime - now > 0.5f) {
                 near = IsTeammateNear(player, GetCatchPoint());
-                player->mRecord734.SetInUse(kValue36, near);
+                player->mChooserValues.SetInUse(kValue36, near);
             }
             if (IsWaitOver() || node->mUnk83C == 0x27C57C8B)
                 waiting = 0x27C57C8B;
@@ -733,7 +733,7 @@ void cCatchGoal::PlayAtBase(cPlayer* player, int kind, float left)
         player->mInt938 = 1;
     if (turn) {
         float side = 0.0f;
-        if (player->Unk80256AC4())
+        if (player->IsLeftHandedThrower())
             side = -side;
         float wanted = atan2f(mDirection.x, mDirection.z) - side;
         float heading = player->mNodes618[0]->GetHeading();
@@ -858,9 +858,9 @@ unsigned int cCatchGoal::GetEventKey(int event)
 // Whether a catch at chest height or above is within 45 degrees of straight behind the player.
 int cCatchGoal::IsCatchBehind(cPlayer* player)
 {
-    float height = player->mRecord734.Get(kValue06);
+    float height = player->mChooserValues.Get(kValue06);
     if (height > player->mModelScaleFactor * 54.0f) {
-        float direction = player->mRecord734.Get(kValueCatchDirection);
+        float direction = player->mChooserValues.Get(kValueCatchDirection);
         if (Abs(AngleBetween(direction, 3.1415927f)) < 0.7853982f)
             return 1;
     }
@@ -871,7 +871,7 @@ int cCatchGoal::IsCatchBehind(cPlayer* player)
 int cCatchGoal::IsLowCatchAhead(cPlayer* player)
 {
     if (mFlag21) {
-        float direction = player->mRecord734.Get(kValueCatchDirection);
+        float direction = player->mChooserValues.Get(kValueCatchDirection);
         if (Abs(AngleBetween(direction, 0.0f)) < 0.7853982f)
             return 1;
     }
@@ -1047,7 +1047,7 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
 {
     cTPScene* scene = player->mScene;
     if (player->mSlot == 1)
-        player->mRecord734.SetInUse(kValue48, 1);
+        player->mChooserValues.SetInUse(kValue48, 1);
     int inPlace = 0;
     if (mCatchMode == kCatchModeRun && IsBobbled())
         inPlace = 1;
@@ -1063,9 +1063,9 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
         if (mCatchMode == kCatchModeRun && Abs(direction) > 0.7853982f)
             inPlace = 1;
     }
-    player->mRecord734.SetValue(kValueCatchDirection, direction);
+    player->mChooserValues.SetValue(kValueCatchDirection, direction);
     mTimeCache->AddParameter(direction, 3.1415927f, -3.1415927f);
-    player->mRecord734.SetValue(kValueMedDistDirection, facing);
+    player->mChooserValues.SetValue(kValueMedDistDirection, facing);
     mTimeCache->AddParameter(facing, 3.1415927f, -3.1415927f);
     float turn = 0.0f;
     float heading;
@@ -1075,20 +1075,20 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
         float wanted = atan2f(mDirection.x, mDirection.z);
         turn = AngleBetween(heading, wanted);
     }
-    player->mRecord734.SetValue(kValue19, turn);
+    player->mChooserValues.SetValue(kValue19, turn);
     mTimeCache->AddParameter(turn, 3.1415927f, -3.1415927f);
-    player->mRecord734.SetValue(kValue23, speed);
+    player->mChooserValues.SetValue(kValue23, speed);
     mTimeCache->AddParameter(speed, 393.7008f, 0.0f);
-    player->mRecord734.SetValue(kValue46, -1000.0f);
-    player->mRecord734.SetValue(kValue47, -1000.0f);
+    player->mChooserValues.SetValue(kValue46, -1000.0f);
+    player->mChooserValues.SetValue(kValue47, -1000.0f);
     if (mHasBasePlay && UsesThrowSpot()) {
         COORD2 spot = GetThrowSpot(mBasePlay.mUnk20, mBasePlay.mUnk24, mBasePlay.mUnk28,
                                    mBasePlay.mUnk2C);
         if (mBasePlay.mUnk20 != 7) {
-            player->mRecord734.SetValue(kValue46, spot.x);
+            player->mChooserValues.SetValue(kValue46, spot.x);
             mTimeCache->AddParameter(spot.x, 2.0f, -2.0f);
         }
-        player->mRecord734.SetValue(kValue47, spot.y);
+        player->mChooserValues.SetValue(kValue47, spot.y);
         mTimeCache->AddParameter(spot.y, 2.0f, -2.0f);
         SetCacheAnimation(player, target);
         mFlag11 = 1;
@@ -1099,9 +1099,9 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
             mUnk88 = mDriftZ;
         else
             mUnk88 = GetSideStep(player, target);
-        player->mRecord734.SetValue(kValue07, mUnk88);
+        player->mChooserValues.SetValue(kValue07, mUnk88);
         mTimeCache->AddParameter(mUnk88, 120.0f, -120.0f);
-        player->mRecord734.SetValue(kValue38, mDriftX);
+        player->mChooserValues.SetValue(kValue38, mDriftX);
         mTimeCache->AddParameter(mDriftX, 120.0f, -120.0f);
         float ground = 0.0f;
         float height = 60.0f;
@@ -1115,9 +1115,9 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
                 height = -height;
             height -= ground;
         }
-        player->mRecord734.SetValue(kValue06, height);
+        player->mChooserValues.SetValue(kValue06, height);
         mTimeCache->AddParameter(height, 120.0f, 0.0f);
-        player->mRecord734.SetInUse(kValue39, mUnk94);
+        player->mChooserValues.SetInUse(kValue39, mUnk94);
         mTimeCache->AddParameter((unsigned char)mUnk94);
         int kind;
         switch (mAnimation) {
@@ -1153,16 +1153,16 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
             break;
         }
         if (kind != -1)
-            player->mRecord734.SetInUse(kValue35, kind);
+            player->mChooserValues.SetInUse(kValue35, kind);
         mTimeCache->AddParameter((unsigned char)kind);
         int mistake = 0;
         if (IsBobbled())
             mistake = 5;
         if (IsDropped())
             mistake = 10;
-        player->mRecord734.SetInUse(kValue37, mistake);
+        player->mChooserValues.SetInUse(kValue37, mistake);
         mTimeCache->AddParameter((unsigned char)mistake);
-        player->mRecord734.SetInUse(kValue41, mRollingSpeedKind);
+        player->mChooserValues.SetInUse(kValue41, mRollingSpeedKind);
         mTimeCache->AddParameter((unsigned char)mRollingSpeedKind);
         SetCacheAnimation(player, target);
         mFlag11 = 1;
@@ -1173,7 +1173,7 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
 // from the base.
 void cCatchGoal::SetHoldRunner(cPlayer* player)
 {
-    player->mRecord734.SetInUse(kValue45, 0);
+    player->mChooserValues.SetInUse(kValue45, 0);
     if (mHasBasePlay && mBasePlay.mUnk2C == 2 && mUnkA0 == 0) {
         cTPScene* scene = player->mScene;
         int force = 0;
@@ -1185,7 +1185,7 @@ void cCatchGoal::SetHoldRunner(cPlayer* player)
             float distance = FlatDistanceSquared(scene->GetPlayer(9)->GetGroundPosition(),
                                                  kBasePositions[0]);
             if (distance > (gHoldRunnerFeet * 12.0f) * (gHoldRunnerFeet * 12.0f))
-                player->mRecord734.SetInUse(kValue45, 1);
+                player->mChooserValues.SetInUse(kValue45, 1);
         }
     }
 }
@@ -1916,7 +1916,7 @@ bool cCatchGoal::PlanRun(cPlayer* player, cChooseTarget* target)
         float at = GetCombinedTime();
         if (at > 0.0f) {
             start = at - time;
-            mMovement->SetUnk74(start);
+            mMovement->SetTimeToArrive(start);
         }
         hasRoom = true;
     } else if (!mHasDestination) {
@@ -1932,7 +1932,7 @@ bool cCatchGoal::PlanRun(cPlayer* player, cChooseTarget* target)
         float at = GetCombinedTime();
         if (at > 0.0f) {
             start = at - time;
-            mMovement->SetUnk74(start);
+            mMovement->SetTimeToArrive(start);
         }
         hasRoom = true;
     } else {
@@ -1982,7 +1982,7 @@ bool cCatchGoal::PlanRun(cPlayer* player, cChooseTarget* target)
         float at = GetCombinedTime();
         if (at > 0.0f) {
             start = at - time;
-            mMovement->SetUnk74(start);
+            mMovement->SetTimeToArrive(start);
         }
     }
     if (mCatchMode != kCatchModeStand) {
@@ -2060,7 +2060,7 @@ int cCatchGoal::PickAnimation(int mode, cPlayer* player, cChooseTarget* target)
             fromLeft = turn > 0.0f;
         }
         // The animations are turned round for a left-hander.
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             fromLeft = !fromLeft;
         float near = 20.0f;
         if (GetCatchPoint().y < 24.0f)
@@ -2132,7 +2132,7 @@ int cCatchGoal::CheckFacing(cPlayer* player)
         float heading = player->mNodes618[0]->GetHeading();
         float wanted = atan2f(mDirection.x, mDirection.z);
         if (Abs(AngleBetween(heading, wanted)) > 0.17453295f)
-            player->Unk80244858(wanted);
+            player->SetWrappedHeading(wanted);
         else
             mUnkCC = 1000.0f;
     }
@@ -2197,7 +2197,7 @@ float cCatchGoal::GetPlayTime()
 {
     float time = -1.0f;
     if (mTimeToCatch > 0.0f) {
-        float rate = GetMovementRequestOwner(this)->mRecord734.Get(kValue09);
+        float rate = GetMovementRequestOwner(this)->mChooserValues.Get(kValue09);
         if (rate > 0.0f)
             time = mTimeToCatch / rate;
     }
@@ -2246,7 +2246,7 @@ bool cCatchGoal::HasSameGoal(const cCatchGoal* other)
             && Abs(mTime - other->GetCombinedTime()) <= 0.35f) {
             if (mMovement->mUseUnk74) {
                 float change = mTime - other->GetCombinedTime();
-                mMovement->SetUnk74(mMovement->GetUnk74() - change);
+                mMovement->SetTimeToArrive(mMovement->GetUnk74() - change);
             }
             mTime = other->GetCombinedTime();
             return 1;
@@ -2804,7 +2804,7 @@ cCatchSpot cCatchGoal::GetCatchSpot(cPlayer* player, int play, unsigned int side
         wanted.x = *heading * 0.15915494f + 0.5f;
         wanted.x = CLAMP(wanted.x, 0.0f, 1.0f);
     }
-    if (player->SceneSlot4())
+    if (player->IsLeftHanded())
         wanted.x = 1.0f - wanted.x;
     int best = -1;
     float x;
@@ -2843,7 +2843,7 @@ cCatchSpot cCatchGoal::GetCatchSpot(cPlayer* player, int play, unsigned int side
 // left-hander, and to their size.
 void cCatchGoal::MirrorPoint(cPlayer* player, COORD3* point)
 {
-    if (player->SceneSlot4())
+    if (player->IsLeftHanded())
         point->x = -point->x;
     float scale = player->mModelScaleFactor;
     ScaleBy(*point, scale);

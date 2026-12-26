@@ -129,7 +129,7 @@ void cFEFRetirement::OnExit() {
 
 // Keeps the bar with the player's details, while it is open, on the selected player, and shows
 // that player's numbers.
-void cFEFRetirement::Unk240() {
+void cFEFRetirement::OnEndFrame() {
     if (mCell->GetRowCount() > 0) {
         unsigned int shown = mPlayerInfoBar->GetPlayer2();
         unsigned int player = mPlayers[mCell->GetRow()];
@@ -192,7 +192,7 @@ bool cFEFRetirement::OnRightReleased(int pad) {
 }
 
 // The pointer picks a player and opens the player's card.
-bool cFEFRetirement::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEFRetirement::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
         mCell->SetRow(row);
         OnNavBar(COMMAND_PLAYER_INFO, GetId());

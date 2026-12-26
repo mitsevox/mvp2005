@@ -28,7 +28,7 @@ public:
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
-    virtual void Unk230(int value, int value2);
+    virtual void OnTopBarChange(int value, int value2);
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     // Where a player can go.

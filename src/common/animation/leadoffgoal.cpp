@@ -8,7 +8,7 @@
 #include "common/clamp.h"
 
 // Clears the request for a new move.
-void cActionGoal12::Reset()
+void cLeadOffGoal::Reset()
 {
     mEvent = 6;
     mMove = 0;
@@ -22,7 +22,7 @@ void cActionGoal12::Reset()
 }
 
 // How fast the move plays, held from 0.1 to 10 times its own speed.
-void cActionGoal12::SetPlayRate(float rate)
+void cLeadOffGoal::SetPlayRate(float rate)
 {
     if (rate <= 10.0f)
         mPlayRate = rate < 0.1f ? 0.1f : rate;
@@ -31,7 +31,7 @@ void cActionGoal12::SetPlayRate(float rate)
 }
 
 // Sends the runner back to the base, on their feet or diving.
-cActionGoal12* cActionGoal12::ReturnToBase(const int& base, int kind, const float time)
+cLeadOffGoal* cLeadOffGoal::ReturnToBase(const int& base, int kind, const float time)
 {
     COORD3 point = GetBasePosition(base);
     point.y = 0.0f;
@@ -43,7 +43,7 @@ cActionGoal12* cActionGoal12::ReturnToBase(const int& base, int kind, const floa
 }
 
 // Has the runner take a step further off the base.
-cActionGoal12* cActionGoal12::StepOff(const COORD3& destination, const float time)
+cLeadOffGoal* cLeadOffGoal::StepOff(const COORD3& destination, const float time)
 {
     SetGroundDestination(destination);
     mTime = time;
@@ -52,7 +52,7 @@ cActionGoal12* cActionGoal12::StepOff(const COORD3& destination, const float tim
 }
 
 // Has the runner take a few steps more as the pitch is thrown.
-cActionGoal12* cActionGoal12::TakeSecondaryLead(const COORD3& destination, const float time)
+cLeadOffGoal* cLeadOffGoal::TakeSecondaryLead(const COORD3& destination, const float time)
 {
     SetGroundDestination(destination);
     mTime = time;
@@ -61,7 +61,7 @@ cActionGoal12* cActionGoal12::TakeSecondaryLead(const COORD3& destination, const
 }
 
 // Has the runner take a step back towards the base.
-cActionGoal12* cActionGoal12::StepBack(const COORD3& destination, const float time)
+cLeadOffGoal* cLeadOffGoal::StepBack(const COORD3& destination, const float time)
 {
     SetGroundDestination(destination);
     mTime = time;
@@ -70,7 +70,7 @@ cActionGoal12* cActionGoal12::StepBack(const COORD3& destination, const float ti
 }
 
 // Has the runner walk back to the lead after a pitch.
-cActionGoal12* cActionGoal12::WalkBack(const COORD3& destination, const float time)
+cLeadOffGoal* cLeadOffGoal::WalkBack(const COORD3& destination, const float time)
 {
     SetGroundDestination(destination);
     mTime = time;
@@ -79,7 +79,7 @@ cActionGoal12* cActionGoal12::WalkBack(const COORD3& destination, const float ti
 }
 
 // Whether the runner dives or slides back to the base.
-bool cActionGoal12::IsDivingBack() const
+bool cLeadOffGoal::IsDivingBack() const
 {
     switch (mReturnKind) {
     case 4:
@@ -93,7 +93,7 @@ bool cActionGoal12::IsDivingBack() const
 // Notes where the move starts and works out how fast it has to play, then moves the runner until
 // they have covered the distance, or about 71% of it (half of its square) for the moves that only
 // shift the lead.
-int cActionGoal12::Update(cPlayer* player)
+int cLeadOffGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     COORD3 position = player->GetGroundPosition();
@@ -152,12 +152,12 @@ int cActionGoal12::Update(cPlayer* player)
 }
 
 // Turns the runner to the goal's direction.
-void cActionGoal12::UpdateTurn(cPlayer* player)
+void cLeadOffGoal::UpdateTurn(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     if (mUnk0C <= 2 && !mUnk70) {
         float heading = GetHeading(mDirection);
-        player->Unk80244858(heading);
+        player->SetWrappedHeading(heading);
     }
     node->SetState(0x75027FEF, false, 0);
     if (node->mKindId == 0x75027FEF)
@@ -165,7 +165,7 @@ void cActionGoal12::UpdateTurn(cPlayer* player)
 }
 
 // Moves the runner further off the base, facing the goal's direction.
-void cActionGoal12::UpdateLead(cPlayer* player)
+void cLeadOffGoal::UpdateLead(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     unsigned int animation = GetAnimation(player, 0);
@@ -175,7 +175,7 @@ void cActionGoal12::UpdateLead(cPlayer* player)
         player->ClearPos93C();
     if (mUnk0C <= 2) {
         float heading = GetHeading(mDirection);
-        player->Unk80244858(heading);
+        player->SetWrappedHeading(heading);
     }
     node->SetState(animation, false, 0);
     if (node->mKindId == animation)
@@ -183,7 +183,7 @@ void cActionGoal12::UpdateLead(cPlayer* player)
 }
 
 // Moves the runner back towards the base, facing the goal's direction.
-void cActionGoal12::UpdateStepBack(cPlayer* player)
+void cLeadOffGoal::UpdateStepBack(cPlayer* player)
 {
     unsigned int animation = GetAnimation(player, 0);
     cAnimationNode* node = player->mNodes618[0];
@@ -193,7 +193,7 @@ void cActionGoal12::UpdateStepBack(cPlayer* player)
         player->ClearPos93C();
     if (mUnk0C <= 2) {
         float heading = GetHeading(mDirection);
-        player->Unk80244858(heading);
+        player->SetWrappedHeading(heading);
     }
     node->SetState(animation, false, 0);
     if (node->mKindId == animation)
@@ -201,7 +201,7 @@ void cActionGoal12::UpdateStepBack(cPlayer* player)
 }
 
 // Sends the runner back to the base.
-void cActionGoal12::UpdateReturn(cPlayer* player)
+void cLeadOffGoal::UpdateReturn(cPlayer* player)
 {
     unsigned int animation = GetAnimation(player, 0);
     cAnimationNode* node = player->mNodes618[0];
@@ -218,42 +218,42 @@ void cActionGoal12::UpdateReturn(cPlayer* player)
 
 // Tells the choosers which move it is: the length of a step off or back, or the way back to the
 // base.
-void cActionGoal12::SetChooserValues(cPlayer* player)
+void cLeadOffGoal::SetChooserValues(cPlayer* player)
 {
     switch (mMove) {
     case kMoveTurn:
         break;
     case kMoveStepOff:
     case kMoveStepBack:
-        player->mRecord734.SetInUse(kValue11, 0);
+        player->mChooserValues.SetInUse(kValue11, 0);
         break;
     case kMoveSecondaryLead:
     case kMoveWalkBack: {
         int steps = 1;
         if (player->mSlot == 11)
             steps = 2;
-        player->mRecord734.SetInUse(kValue11, steps);
+        player->mChooserValues.SetInUse(kValue11, steps);
         break;
     }
     case kMoveReturn:
         switch (mReturnKind) {
         case 1:
-            player->mRecord734.SetValue(kValue24, 0.1f);
+            player->mChooserValues.SetValue(kValue24, 0.1f);
             break;
         case 2:
-            player->mRecord734.SetValue(kValue24, 0.2f);
+            player->mChooserValues.SetValue(kValue24, 0.2f);
             break;
         case 3:
-            player->mRecord734.SetValue(kValue24, 0.3f);
+            player->mChooserValues.SetValue(kValue24, 0.3f);
             break;
         case 4:
-            player->mRecord734.SetValue(kValue24, 0.5f);
+            player->mChooserValues.SetValue(kValue24, 0.5f);
             break;
         case 5:
-            player->mRecord734.SetValue(kValue24, 0.6f);
+            player->mChooserValues.SetValue(kValue24, 0.6f);
             break;
         case 6:
-            player->mRecord734.SetValue(kValue24, 0.7f);
+            player->mChooserValues.SetValue(kValue24, 0.7f);
             break;
         }
         break;
@@ -263,7 +263,7 @@ void cActionGoal12::SetChooserValues(cPlayer* player)
 // Plans the move from where the plan is and puts the runner at its end. A turn faces along the line
 // from the base to the destination, a lead or a step back across it, and a return keeps the way the
 // runner faces.
-void cActionGoal12::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+void cLeadOffGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                                    COORD3* points, int* selection, int pointCount)
 {
     if (event == 1)
@@ -319,7 +319,7 @@ void cActionGoal12::SelectMovement(cPlayer* player, cChooseTarget* target, int e
 }
 
 // The animation for the move.
-unsigned int cActionGoal12::GetAnimation(cPlayer*, cChooseTarget*)
+unsigned int cLeadOffGoal::GetAnimation(cPlayer*, cChooseTarget*)
 {
     unsigned int animation = 0;
     switch (mMove) {
@@ -346,7 +346,7 @@ unsigned int cActionGoal12::GetAnimation(cPlayer*, cChooseTarget*)
 }
 
 // The animation event behind an event number, as this goal plays it.
-unsigned int cActionGoal12::GetEventKey(int event)
+unsigned int cLeadOffGoal::GetEventKey(int event)
 {
     unsigned int key = 0;
     switch (event) {
@@ -366,7 +366,7 @@ unsigned int cActionGoal12::GetEventKey(int event)
 // Plays the move's animation in the plan: up to where it takes hold, then on to the event with the
 // runner heading for the destination. Returns the seconds the second part took, or what was left of
 // time when there is no second part.
-float cActionGoal12::PlanMove(cPlayer* player, cChooseTarget* target, int event, float time,
+float cLeadOffGoal::PlanMove(cPlayer* player, cChooseTarget* target, int event, float time,
                               COORD3* points, int* selection, int pointCount)
 {
     float left = 0.0f;
@@ -406,7 +406,7 @@ float cActionGoal12::PlanMove(cPlayer* player, cChooseTarget* target, int event,
 }
 
 // Whether another goal of this kind goes to the same place, as near as the player's allowance.
-bool cActionGoal12::HasSameGoal(const cActionGoal12* other, cPlayer* player)
+bool cLeadOffGoal::HasSameGoal(const cLeadOffGoal* other, cPlayer* player)
 {
     if (other && other->mHasDestination && mHasDestination) {
         float range = player->GetMovementRange(mUnk40, 1);

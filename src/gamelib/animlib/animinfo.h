@@ -59,7 +59,7 @@ public:
     // The registry keys these records by the hash of their class name.
     virtual unsigned int GetTypeId() { return lbl_8069593C; }
     virtual cTunables* Create();
-    virtual void Slot6();
+    virtual void ResetValues();
 
     // Names the playback settings class for registration and lookup.
     static const char* GetTypeName() { return "cAnimInfo"; }

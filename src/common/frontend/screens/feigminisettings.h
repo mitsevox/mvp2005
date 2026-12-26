@@ -35,7 +35,7 @@ public:
     virtual bool OnLeftReleased(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void SetEnabled(bool enabled);
-    virtual bool Unk248(cFEElement* element);
+    virtual bool OnClick(cFEElement* element);
 
 private:
     static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);

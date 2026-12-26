@@ -28,8 +28,8 @@
 int GetPitchGroup(int pitch);
 
 // Maps the raw rating index onto the approach table's integer settings.
-int Unk8024F59C(int rating);
-int Unk8024F5CC(int rating);
+int GetMissSetting(int rating);
+int GetChaseTakeSetting(int rating);
 
 // Debug menu: every fielder gets every dive in.
 extern bool gEverybodyCanAlwaysDive;
@@ -189,7 +189,7 @@ class cGameEvent;
 class cCatchGoal;
 class cActorModelPart;
 class cActorRenderClient;
-struct cPlayerChoice628;
+struct cPlayerModel;
 struct AssetTextureKey;
 class GeomSkeleton;
 class GeomIntersection;
@@ -542,7 +542,7 @@ public:
     void AdvanceCounter38();
     void Unk802526D4();
     void Unk80252A90();
-    void Unk802526D8();
+    void RefreshPitcherRatings();
     void SetMoundVisitBoost(float boost);
     void LimitSavedStamina();
     void RefreshStamina();
@@ -633,29 +633,29 @@ public:
     void Reset();
 
     // Follows every runner for a frame, and is done when none of them is left (0x8024FBEC).
-    void Unk8024FBEC(int stopped);
+    void UpdateRunnerWatch(int stopped);
 
     // Starts watching for a misplay whose runners may be on their way already (0x8024F930).
     void WatchRunners(int misplay, int droppedStrike);
 
     // Clears the watch; its argument is unused (0x8024FC74).
-    void Unk8024FC74(int unused);
+    void EndRunnerWatch(int unused);
 
     // Calls ChargeMisplay(mActive) on the first record in state 2 (reached), then clears the
     // watch (0x8024FC94).
-    void Unk8024FC94();
+    void ChargeRunnerMisplay();
 
     // When inactive: calls RecordBatterTarget on the batter's AI's +0xE0, then hands over to
-    // Unk8024FAE0 when the batter's AI's +0xF8 is set; otherwise watches the runner in slot
+    // WatchAllRunners when the batter's AI's +0xF8 is set; otherwise watches the runner in slot
     // (going to the base its slot stands for when mode is 1, else to its mTargetBase), clears
     // the other records and stores active in mActive (0x8024F810).
-    void Unk8024F810(int active, int unused, int slot, int mode);
+    void WatchRunner(int active, int unused, int slot, int mode);
 
     // When inactive: calls RecordBatterTarget on the batter's AI's +0xE0, then watches each runner
-    // whose +0x58C part's IsLiveRunner returns 1 (going to its mTargetBase, or to Unk80255028
+    // whose +0x58C part's IsLiveRunner returns 1 (going to its mTargetBase, or to GetAdvanceBase
     // when the part's +0x08 is 0), storing active in mActive; clears the other records
     // (0x8024FAE0).
-    void Unk8024FAE0(int active);
+    void WatchAllRunners(int active);
 
     cPlayer* mPlayer;               // 0x00 the player watching
     int mActive;                    // 0x04 the misplay it is for, one of eMisplay; 0 when off
@@ -679,9 +679,8 @@ public:
     int GetUnk94() const { return mInt94; }
     bool HasUnk94() const { return mInt94 != -1; }
 
-    // Unknown; sets +0x80 to 0, +0x84 to -1 and +0x88 to 0. Reset calls it before its last
-    // store (0x80250244).
-    void Unk80250244();
+    // Forgets the slot whose time is being kept.
+    void ClearTimedSlot();
 
     void RefreshRunnerRatings();
     void ResetSelection();
@@ -694,7 +693,7 @@ public:
     float GetSoftestThrowSpeed(float distance, float speed);
     float GetThrowSpeed(float meter, float distance, float speed);
     int GetPivotSide();
-    void SetUnk9C(int value);
+    void SetNearBase(int value);
     void NotifyFieldingEvent();
 
     void SetThrowSpeed(float speed) { mThrowSpeed = speed; }
@@ -769,20 +768,20 @@ public:
     float GetBatterRecordFloat(int category);
     float GetPitcherRecordFloat(int category);
 
-    int Unk80253DB0(int category, int split);
-    int Unk80253DF4(int category, int split);
-    float Unk80253E38(int category, int split);
-    int Unk80253E7C(int category, int group, int split);
-    float Unk80253EC4(int category, int group, int split);
-    int Unk80253F0C(int category, int group, int split);
-    float Unk80253F54(int category, int group, int split);
-    int Unk80253F9C(int category);
-    int Unk80253FDC(int category);
-    float Unk8025401C(int category);
-    int Unk8025405C(int category, int group);
-    float Unk802540A0(int category, int group);
-    int Unk802540E4(int category, int group);
-    float Unk80254128(int category, int group);
+    int GetBattingStat(int category, int split);
+    int GetPitchingStat(int category, int split);
+    float GetPitchingAverage(int category, int split);
+    int GetPitchingSplitStat(int category, int group, int split);
+    float GetPitchingSplitAverage(int category, int group, int split);
+    int GetBattingSplitStat(int category, int group, int split);
+    float GetBattingSplitAverage(int category, int group, int split);
+    int GetSeasonBattingStat(int category);
+    int GetSeasonPitchingStat(int category);
+    float GetSeasonPitchingAverage(int category);
+    int GetSeasonPitchingSplitStat(int category, int group);
+    float GetSeasonPitchingSplitAverage(int category, int group);
+    int GetSeasonBattingSplitStat(int category, int group);
+    float GetSeasonBattingSplitAverage(int category, int group);
 
     cPlayer* mPlayer;       // 0x00 the player they belong to
 };
@@ -798,7 +797,7 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     // Lookup hook slot. The full argument list is unresolved.
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
     float GetBaseProbability(int base);
 
     float mTimeWindowSecs;   // 0x04 "TimeWindowSecs", subtracted from a stored time
@@ -817,10 +816,10 @@ cBlownCallTunables* GetBlownCallTunables();
 //
 // The umpire can blow a call. The call is right in the end, but comes late: the time it is due is
 // kept, and the runner is only made safe, tagged or out when it has passed.
-class cPlayerPart58C {
+class cPlayerRunner {
 public:
-    cPlayerPart58C(cPlayer* player) : mPlayer(player) {}
-    virtual ~cPlayerPart58C() {}
+    cPlayerRunner(cPlayer* player) : mPlayer(player) {}
+    virtual ~cPlayerRunner() {}
 
     // Clears the part; Init calls it (0x802546E4).
     void Reset();
@@ -829,14 +828,14 @@ public:
     // first.
     int IsLiveRunner();
 
-    // Unknown; returns what 0x80258740 returns for the AI manager's +0x3B4 (0x80255028).
-    int Unk80255028();
+    // The base that the runner AI lets this runner go on to.
+    int GetAdvanceBase();
 
     int GetNextBase(bool fromSlot);
     int IsDoneRunning();
     int IsBatterAnimationAtHome();
     int CanTrackBase();
-    bool Unk80254B60();
+    bool CanBePutOut();
     int CanStillBeOut();
     int CanBeChased();
     int HasRunnerAheadForBase(int base);
@@ -934,11 +933,11 @@ public:
 };
 
 extern "C" {
-void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
+void SetRunnerTargetBaseAndNotify(cPlayerRunner* movement, int base, int update);
 }
 
-class cActionGoalUnk2;
-class cActionGoalUnk5;
+class cStandGoal;
+class cThrowGoal;
 class cCatchGoal;
 class cMoveGoal;
 class cUserPickupBallGoal;
@@ -991,41 +990,41 @@ public:
         mKind = kind;
         Reset();
     }
-    cActionGoal0* StartSwing() { Start(0); return (cActionGoal0*)mPayload; }
-    cActionGoal1* StartWindup() { Start(1); return (cActionGoal1*)mPayload; }
-    cActionGoalUnk2* StartStand() { Start(2); return (cActionGoalUnk2*)mPayload; }
-    cActionGoal3* StartGoal3() { Start(3); return (cActionGoal3*)mPayload; }
-    cMovementGoal4* StartMovement4() { Start(4); return (cMovementGoal4*)mPayload; }
-    cActionGoalUnk5* GetThrow() { return mKind == 5 ? (cActionGoalUnk5*)mPayload : 0; }
-    cActionGoalUnk5* StartThrow() { Start(5); return (cActionGoalUnk5*)mPayload; }
+    cSwingGoal* StartSwing() { Start(0); return (cSwingGoal*)mPayload; }
+    cDeliveryGoal* StartWindup() { Start(1); return (cDeliveryGoal*)mPayload; }
+    cStandGoal* StartStand() { Start(2); return (cStandGoal*)mPayload; }
+    cHideGoal* StartHide() { Start(3); return (cHideGoal*)mPayload; }
+    cRunGoal* StartMovement4() { Start(4); return (cRunGoal*)mPayload; }
+    cThrowGoal* GetThrow() { return mKind == 5 ? (cThrowGoal*)mPayload : 0; }
+    cThrowGoal* StartThrow() { Start(5); return (cThrowGoal*)mPayload; }
     cCatchGoal* GetCatch() { return mKind == 6 ? (cCatchGoal*)mPayload : 0; }
     cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
-    cActionGoal9* StartGoal9() { Start(9); return (cActionGoal9*)mPayload; }
+    cWaitGoal* StartWait() { Start(9); return (cWaitGoal*)mPayload; }
     cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
-    cActionGoal12* StartGoal12() { Start(12); return (cActionGoal12*)mPayload; }
-    cActionGoal11* StartGoal11() { Start(11); return (cActionGoal11*)mPayload; }
+    cLeadOffGoal* StartLeadOff() { Start(12); return (cLeadOffGoal*)mPayload; }
+    cAnimationGoal* StartAnimationGoal() { Start(11); return (cAnimationGoal*)mPayload; }
     void StartAnimation(unsigned int animation) {
         Start(11);
-        ((cActionGoal11*)mPayload)->SetActionKey(animation);
+        ((cAnimationGoal*)mPayload)->SetActionKey(animation);
     }
-    cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
+    cFollowGoal* StartPlayerMove() { Start(13); return (cFollowGoal*)mPayload; }
     cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
-    cActionGoal15* StartUmpireSignal() { Start(15); return (cActionGoal15*)mPayload; }
-    cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }
-    cActionGoal17* StartStep() { Start(17); return (cActionGoal17*)mPayload; }
+    cUmpireSignalGoal* StartUmpireSignal() { Start(15); return (cUmpireSignalGoal*)mPayload; }
+    cGestureGoal* StartGesture() { Start(16); return (cGestureGoal*)mPayload; }
+    cBatterStepGoal* StartStep() { Start(17); return (cBatterStepGoal*)mPayload; }
 
     // The goal when it is of this kind, else 0.
     cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
-    cActionGoalUnk2* GetStand() {
+    cStandGoal* GetStand() {
         if (mKind == 2)
-            return (cActionGoalUnk2*)mPayload;
+            return (cStandGoal*)mPayload;
         return 0;
     }
     cUserPickupBallGoal* GetPickup() { return mKind == 14 ? (cUserPickupBallGoal*)mPayload : 0; }
-    cMovementGoal4* GetMovement4() { return mKind == 4 ? (cMovementGoal4*)mPayload : 0; }
-    cActionGoal12* GetGoal12() { return mKind == 12 ? (cActionGoal12*)mPayload : 0; }
-    cActionGoal17* GetStep() { return mKind == 17 ? (cActionGoal17*)mPayload : 0; }
-    cActionGoal13* GetPlayerMove() { return mKind == 13 ? (cActionGoal13*)mPayload : 0; }
+    cRunGoal* GetMovement4() { return mKind == 4 ? (cRunGoal*)mPayload : 0; }
+    cLeadOffGoal* GetLeadOffGoal() { return mKind == 12 ? (cLeadOffGoal*)mPayload : 0; }
+    cBatterStepGoal* GetStep() { return mKind == 17 ? (cBatterStepGoal*)mPayload : 0; }
+    cFollowGoal* GetPlayerMove() { return mKind == 13 ? (cFollowGoal*)mPayload : 0; }
 
     // Set the shared values on the action's goal and on the movement request paired with it.
     void SetUnk34(int value) {
@@ -1060,16 +1059,17 @@ public:
     virtual int GetLeftConstraintNodeIndex() = 0;
     virtual int Unk80256B90(int value) = 0;
     virtual int Unk80256B98(int value) = 0;
-    virtual int Unk80256BA0() = 0;
-    virtual int Unk80256BB0() = 0;
+    virtual int GetTransformLimbNodeIndex() = 0;
+    virtual int GetBestDetailLevel() = 0;
     virtual int IsUnk71CPositive() = 0;
-    virtual bool Unk80256BFC() = 0;
-    virtual int Unk80256C30() = 0;
+    virtual bool IsMirrored() = 0;
+    virtual int IsShownMirrored() = 0;
     virtual const COORD3& GetModelScale() const = 0;
     virtual float GetModelScaleFactor() const = 0;
     virtual const COORD3& GetModelPosition() const = 0;
     virtual void SetChooserPosition(COORD3 position) = 0;
-    virtual void Unk80256CB4(float value) = 0;
+    // The animation chooser gives the height of the hips here after it has placed them.
+    virtual void SetHipsHeight(float value) = 0;
     virtual COORD3 GetAnimVector320() = 0;
     virtual COORD3 GetAnimVector338() = 0;
     virtual COORD3 GetAnimVector32C() = 0;
@@ -1084,16 +1084,16 @@ public:
     virtual void GetChoicePoint1(COORD3* point) = 0;
     virtual void GetChoicePoint2(COORD3* point) = 0;
     virtual void GetChoicePoint3(COORD3* point) = 0;
-    virtual int Unk80256EBC() = 0;
+    virtual int IsFlipped() = 0;
 };
 
 namespace EAGL { class Model; }
 struct SHAPE;
 
-// One of the models that the players are drawn with, for one detail level: the body, the two heads it can
-// have, and whose looks it was made for.
-struct cPlayerChoice628 {
-    cPlayerChoice628();
+// One of the models that the players are drawn with, for one detail level: the body, the two heads
+// it can have, and whose looks it was made for.
+struct cPlayerModel {
+    cPlayerModel();
     void SetFaceTexture(SHAPE* face);
     void SelectModelVariant(int alternate);
 
@@ -1152,7 +1152,7 @@ struct cRepeatedCatch {
 // The keys of the player's +0x734 record, one per pair of values (Init sets 19 as ints and 29
 // as floats; kValue14 and kValue31 it leaves unset). In progress: the keys the circle chooser
 // reads are named for its "type" strings; the rest are numbered.
-enum ePlayerValue734 {
+enum eChooserValue {
     kValue00,
     kValue01,
     kValue02,
@@ -1203,22 +1203,23 @@ enum ePlayerValue734 {
     kValue47,
     kValue48,
     kValue49,
-    kNumPlayerValues734
+    kNumChooserValues
 };
 
-// One value of the +0x734 record: an int or a float, by key.
-union cPlayerValue734 {
+// One value of cChooserValues: an int or a float, by key.
+union cChooserValue {
     int i;
     float f;
 };
 
-class cPlayerRecord734 {
+// What the choosers of animations go by: two values for each key.
+class cChooserValues {
 public:
-    cPlayerRecord734() {
+    cChooserValues() {
         memset(mValues, 0, sizeof(mValues));
         mInt190 = 1;
     }
-    virtual ~cPlayerRecord734() {}
+    virtual ~cChooserValues() {}
 
     // Sets both of key's values to v.
     void SetAll(int key, float v)
@@ -1268,7 +1269,7 @@ public:
     // The same, for a key that holds an int.
     int GetInt(int key) { return mValues[key][mInt190].i; }
 
-    cPlayerValue734 mValues[kNumPlayerValues734][2];    // 0x000 two per key; cleared when built
+    cChooserValue mValues[kNumChooserValues][2];    // 0x000 two per key; cleared when built
     int mInt190;            // 0x190 which value of each pair is in use: 1 when built
     int mInt194;            // 0x194 mInt190 as it was before UsePlan
 };
@@ -1394,7 +1395,7 @@ class cPlayer : public cPlayerActor,
                 public cPlayerRunnerWatch,
                 public cPlayerStatistics,
                 public cPlayerRatings,
-                public cPlayerPart58C,
+                public cPlayerRunner,
                 public cLibNodeUser,
                 public cChooseContext {
 public:
@@ -1402,8 +1403,8 @@ public:
     virtual ~cPlayer();
 
     // cAnimActor's virtuals.
-    // SceneSlot4 below, for the pose a track is showing.
-    virtual int SceneSlot5(int track);
+    // IsLeftHanded below, for the pose a track is showing.
+    virtual int IsTrackLeftHanded(int track);
     virtual void SetModelNoPose(int noPose);
 
     // cPlayerActor's virtuals.
@@ -1414,16 +1415,16 @@ public:
 
     // The player's own virtuals.
     virtual void DrawMoundShadow();
-    virtual void ClearAnimationChoice(cPlayerChoice628* choice);
+    virtual void ClearAnimationChoice(cPlayerModel* choice);
     virtual void ClearAnimationChoicesForOwner(AssetTextureCacheRecord* owner);
     // Sets the textures that the player's face is drawn with.
     virtual void SetFaceTextures(AssetTextureCacheRecord* value) { mFaceTextures = value; }
     // The player turns about the vertical axis only.
-    virtual void SetHeading(float x, float heading, float z) { Unk80244858(heading); }
+    virtual void SetHeading(float x, float heading, float z) { SetWrappedHeading(heading); }
     // Turns the player to the supplied angle in radians.
-    virtual void SetHeading(float heading) { Unk80244858(heading); }
+    virtual void SetHeading(float heading) { SetWrappedHeading(heading); }
     // Only the vertical component of the facing angles affects the player.
-    virtual void SetHeading(const COORD3& angles) { Unk80244858(angles.y); }
+    virtual void SetHeading(const COORD3& angles) { SetWrappedHeading(angles.y); }
     // Returns the heading as the yaw of an otherwise unrotated orientation.
     virtual COORD3 GetHeadingAngles()
     {
@@ -1432,13 +1433,13 @@ public:
         return angles;
     }
     // Whether the player is batting or throwing left-handed.
-    virtual bool SceneSlot4() { return mLeftHanded; }
+    virtual bool IsLeftHanded() { return mLeftHanded; }
     // Whether the player throws left-handed.
-    virtual bool Unk80256A90() { return Unk80256AC4(); }
+    virtual bool IsLeftHandedPitcher() { return IsLeftHandedThrower(); }
     // Reports the current player state through the scene virtual.
-    virtual bool Unk80256AC4() { return SceneSlot4(); }
+    virtual bool IsLeftHandedThrower() { return IsLeftHanded(); }
     // Reports the current player state through the scene virtual.
-    virtual bool Unk80256AF8() { return SceneSlot4(); }
+    virtual bool IsLeftHandedBatter() { return IsLeftHanded(); }
     virtual void ResetPlayer();
     // What chose the player's level of detail on a layer last: small when he is near the camera or
     // near the middle of the picture. 1e13 when he was not seen.
@@ -1449,15 +1450,15 @@ public:
     virtual int GetDrawnLevel() const;
 
     // cAnimClient's virtuals.
-    virtual void ClientSlot5();
-    virtual void ClientSlot6();
-    virtual void ClientSlot7();
+    virtual void UpdateFrame();
+    virtual void UpdateFirstHalf();
+    virtual void UpdateSecondHalf();
     virtual int SavePose(unsigned int** stream);
     virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
     virtual void ApplyTrack(int track);
     virtual void ClearTrack(int track);
     virtual void Update();
-    virtual void ClientSlot13();
+    virtual void RefreshClient();
     // Binds the textures of a track's model and shows the parts that the player wears; -1: of all.
     virtual void PrepareModel(int track);
 
@@ -1478,15 +1479,15 @@ public:
     // The chooser gets back the value it gave.
     virtual int Unk80256B98(int value) { return value; }
     // Returns the signed index at the start of the chooser record.
-    virtual int Unk80256BA0() { return gNoNode; }
+    virtual int GetTransformLimbNodeIndex() { return gNoNode; }
     // Gives the animation chooser the best detail level the tracks show.
-    virtual int Unk80256BB0() { return GetBestChoicePriority(); }
+    virtual int GetBestDetailLevel() { return GetBestChoicePriority(); }
     // Tests the signed halfword of player state that the chooser reads.
     virtual int IsUnk71CPositive() { return (short)mBits71C > 0; }
     // Gives the animation chooser the state returned by the scene virtual.
-    virtual bool Unk80256BFC() { return SceneSlot4(); }
+    virtual bool IsMirrored() { return IsLeftHanded(); }
     // Gives the animation chooser the hand the player is shown using in the second track.
-    virtual int Unk80256C30() { return SceneSlot5(1); }
+    virtual int IsShownMirrored() { return IsTrackLeftHanded(1); }
     // The scale of the player's placed model.
     virtual const COORD3& GetModelScale() const { return mScale; }
     // The common factor used on each model axis.
@@ -1496,7 +1497,7 @@ public:
     // Applies the position supplied by the chooser through the scene object.
     virtual void SetChooserPosition(COORD3 position) { SetPosition(position); }
     // Takes a value the animation chooser sets on the actor.
-    virtual void Unk80256CB4(float value) { SetFloat350(value); }
+    virtual void SetHipsHeight(float value) { SetFloat350(value); }
     // Supplies the first of the actor's auxiliary animation vectors.
     virtual COORD3 GetAnimVector320() { return mVec320; }
     // Supplies the third auxiliary animation vector.
@@ -1515,15 +1516,15 @@ public:
     virtual cLibNode* GetAnimationNode(int index) { return mNodes618[index]; }
     virtual void OnAnimationEvent(int event, const float* values, int value);
     // Gives the chooser the selected slot's first point.
-    virtual void GetChoicePoint0(COORD3* point) { Unk8023ECD4(0, point); }
+    virtual void GetChoicePoint0(COORD3* point) { GetChoicePoint(0, point); }
     // Gives the chooser the selected slot's second point.
-    virtual void GetChoicePoint1(COORD3* point) { Unk8023ECD4(1, point); }
+    virtual void GetChoicePoint1(COORD3* point) { GetChoicePoint(1, point); }
     // Gives the chooser the selected slot's third point.
-    virtual void GetChoicePoint2(COORD3* point) { Unk8023ECD4(2, point); }
+    virtual void GetChoicePoint2(COORD3* point) { GetChoicePoint(2, point); }
     // Gives the chooser the selected slot's fourth point.
-    virtual void GetChoicePoint3(COORD3* point) { Unk8023ECD4(3, point); }
+    virtual void GetChoicePoint3(COORD3* point) { GetChoicePoint(3, point); }
     // The player supplies no value for this chooser query.
-    virtual int Unk80256EBC() { return 0; }
+    virtual int IsFlipped() { return 0; }
     // Keeps the primary animation node in step with the player's pose visibility.
     virtual void SetNoPose(int noPose)
     {
@@ -1625,7 +1626,7 @@ public:
     void DrawDebugText();
     void DrawTextOverPlayer(float x, float y, int count, char** lines, int centred);
     // The throw the player is at, or 0.
-    cActionGoalUnk5* GetThrow() {
+    cThrowGoal* GetThrow() {
         cPlayerAction* action = GetFirstAction();
         if (action)
             return action->GetThrow();
@@ -1640,8 +1641,8 @@ public:
     void AdvanceCounter8E0();
     // Whether the player's head is modelled on the real one.
     bool HasOwnFace();
-    bool Unk80243944();
-    bool Unk8024394C();
+    bool IsReplayPrimaryFielder();
+    bool IsReplaySecondaryFielder();
     void Unk80244A60(cPlayerActionLink*);
     float GetRunRate(int mode);
     float GetFastRunSpeed();
@@ -1661,7 +1662,7 @@ public:
     float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
     // The speed up to which a fielder stands and walks, in inches a second.
     float GetWalkSpeed() const { return mFloat720; }
-    void SetPlayRate(float rate) { mRecord734.SetInUse(kValue09, rate); }
+    void SetPlayRate(float rate) { mChooserValues.SetInUse(kValue09, rate); }
     // Turns the player by an angle a frame, for a number of frames.
     void TurnBy(float angle, int frames) {
         mFloat954 = angle;
@@ -1678,7 +1679,7 @@ public:
         mInt974 = frames;
     }
     int GetGenericFaceSkinTone(int index);
-    void Unk802456C8(float delay, int active, cCatchGoal* goal);
+    void SetCatchWindow(float delay, int active, cCatchGoal* goal);
     void UpdateQueuedAnimation();
     void PlayQueuedAnimation();
     // Whether there is something the player looks at.
@@ -1716,7 +1717,7 @@ public:
     void LoadManagerAppearance();
     void LoadAppearance();
     // Refreshes what the player's parts work out from the ratings.
-    void Unk8024C0D0();
+    void RefreshFromRatings();
     // Picks out the few players whose names are listed here, for their own size and moves.
     void CheckSpecialNames();
     // The look of a player who is nobody on the roster.
@@ -1757,25 +1758,25 @@ public:
         }
         return wearsGlove;
     }
-    int Unk8023F1EC();
+    int IsStar();
 
     // Showing and hiding the pieces of the player's model.
-    void HideModelParts(cPlayerChoice628* choice);
+    void HideModelParts(cPlayerModel* choice);
     void HideModelParts(RenderModelGroupSlots* parts);
     int GetMakersMark(const int& slot, const AssetTextureKey* key);
-    void ShowUniform(cPlayerChoice628* choice, int hideLegs, int slot, const AssetTextureKey* key);
+    void ShowUniform(cPlayerModel* choice, int hideLegs, int slot, const AssetTextureKey* key);
     void ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
                      const AssetTextureKey* key);
-    void ShowHands(cPlayerChoice628* choice, int unused, int holdingBat, int slot,
+    void ShowHands(cPlayerModel* choice, int unused, int holdingBat, int slot,
                    const AssetTextureKey* key);
     void ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat, int slot, int gearModel,
                    const AssetTextureKey* key);
-    void ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey* key);
-    void ShowCatcherGear(cPlayerChoice628* choice, int hideLegs, int slot,
+    void ShowHat(cPlayerModel* choice, int slot, const AssetTextureKey* key);
+    void ShowCatcherGear(cPlayerModel* choice, int hideLegs, int slot,
                          const AssetTextureKey* key);
     void ShowCatcherGear(RenderModelGroupSlots* parts, int hideLegs, int slot,
                          const AssetTextureKey* key);
-    void RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* choice);
+    void RefreshArea(int slot, const cAnimTrack* track, cPlayerModel* choice);
 
     // Sets where a swing in the menus goes, and whether it is a bunt.
     void SetSwing(float x, float y, int isBunting)
@@ -1797,18 +1798,17 @@ public:
         mFixedPitchingSignature = pitching;
     }
     // Sets how fast the player runs, in inches a second.
-    void SetRunSpeed(float speed) { mRecord734.SetInUse(kValue01, speed); }
-    void SetValue02(float heading) { mRecord734.SetInUse(kValue02, heading); }
-    void SetValue03(int value) { mRecord734.SetInUse(kValue03, value); }
-    void SetValue43(int value) { mRecord734.SetInUse(kValue43, value); }
+    void SetRunSpeed(float speed) { mChooserValues.SetInUse(kValue01, speed); }
+    void SetValue02(float heading) { mChooserValues.SetInUse(kValue02, heading); }
+    void SetValue03(int value) { mChooserValues.SetInUse(kValue03, value); }
+    void SetValue43(int value) { mChooserValues.SetInUse(kValue43, value); }
     // How fast the next animation plays, 1 for its own speed.
-    void SetPlaySpeed(float speed) { mRecord734.SetInUse(kValue09, speed); }
+    void SetPlaySpeed(float speed) { mChooserValues.SetInUse(kValue09, speed); }
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
     void RefreshRunRates();
 
-    // Unknown; stores value at +0x8EC and calls RefreshRunRates when it changed (0x80242E28). The
-    // runner code calls it, and ai_all once, mostly with 1.
-    void Unk80242E28(float value);
+    // Makes the player's running animation play faster or slower than the ratings say.
+    void SetRunRateScale(float value);
 
     // Injury rolls, one for each way a player can be hurt.
     bool CanRollInjury();
@@ -1871,15 +1871,14 @@ public:
     bool CanDive(int byUser, const COORD3* target, const float* heading,
                  const float* speedSquared);
     bool RollDive();
-    // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
-    // player itself.
-    void Unk8024D178(cPlayer* player);
-    // Copies point to +0x8F8 (0x8024D1A4).
-    void Unk8024D1A4(const COORD3& point);
+    // The player that the next throw goes to.
+    void SetThrowReceiver(cPlayer* player);
+    // Where the next throw goes, when it has no receiver.
+    void SetThrowAimPoint(const COORD3& point);
     void SetFloat904(float time) { mFloat904 = time; }
     // Normalizes a heading in radians before storing it on the primary animation node.
-    void Unk80244858(float angle);
-    void Unk8023ECD4(int index, COORD3* point);
+    void SetWrappedHeading(float angle);
+    void GetChoicePoint(int index, COORD3* point);
     // Whether the player breaks the bat when they hit, by their own cheat or the debug menu's.
     int HasBreakBatCheat() const {
         if (gEverybodyBreakBatCheatPlayer)
@@ -1917,7 +1916,7 @@ public:
     cAnimationNode* mNodes618[3]; // 0x618 play the player's animations: the first the body's, the
                                 //       others unknown; deleted with the player
     float mFloat624;            // 0x624 unknown use: 0 after Init
-    cPlayerChoice628* mChoices628[6]; // 0x628 one selection record per slot, or 0
+    cPlayerModel* mModels[6];   // 0x628 the model of each detail level, or 0
     int mHasShadow[6];          // 0x640 whether the shadow is drawn, for each layer
     AssetTextureCacheRecord* mFaceTextures; // 0x658 the player's own face, for the close levels
     // The detail level a track's model has. Level 4 is no model.
@@ -1957,7 +1956,7 @@ public:
                                 //       the record's second pair
     float mFloat72C;            // 0x72C 263.2 after Init
     int mInt730;                // 0x730 unknown use: -1 after Init
-    cPlayerRecord734 mRecord734; // 0x734
+    cChooserValues mChooserValues; // 0x734
     float mFloat8D0;            // 0x8D0 the speed a step of the animation gave, blended to the real
     int mInt8D4;                // 0x8D4 how far that blend is: counts up to mInt8D8
     int mInt8D8;                // 0x8D8 how many updates it takes
@@ -1976,13 +1975,13 @@ public:
     float mFloat90C;            // 0x90C unknown use: 0 after Init
     cCatchGoal* mCatchGoal910;  // 0x910 catch goal for the pending selection, or 0
     int mInt914;                // 0x914 unknown use: 0 after Init
-    cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; Unk8024D178 sets it
+    cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; SetThrowReceiver sets it
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
     cPlayer* mTagRunner;        // 0x928 the runner the player is trying to tag, or 0
     int mHitBodyPart;           // 0x92C eBodyPart: where the ball hit the batter
     int mDodgeRegion;           // 0x930 eBodyRegion: what the batter pulls away from a pitch
     // The base-running goal of the first action; 0 when there is none.
-    cMovementGoal4* GetMovement4() { return mActions ? mActions->GetMovement4() : 0; }
+    cRunGoal* GetMovement4() { return mActions ? mActions->GetMovement4() : 0; }
 
     cPlayerAction* mActions;    // 0x934 the player's action list, empty when built
     int mInt938;                // 0x938 the next update moves the body's animations on in mode 2
@@ -2068,7 +2067,7 @@ public:
     virtual unsigned int GetTypeId() { return 0x4DACE415; }
     virtual cTunables* Create();
     // The throw meter has no extra work for this tuning hook.
-    virtual void Slot8(unsigned int nameHash) {}
+    virtual void OnLoaded(unsigned int nameHash) {}
 
     float GetHighestMeter() { return sHighestMeter; }
     float GetUnkD610() { return sUnkD610; }

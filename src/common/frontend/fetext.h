@@ -85,7 +85,7 @@ public:
         cFEElement::SetAlpha(alpha);
         mColor.SetAlpha(alpha);
     }
-    virtual void Unk0A8(float value) { SetAlpha(value); }
+    virtual void SetBlendAlpha(float value) { SetAlpha(value); }
     virtual void Unk158(int value) { mUnk6C = value; }
     // Whether a player is typing in it.
     virtual bool IsEditing() { return mEditable && mHighlighted; }
@@ -98,7 +98,7 @@ public:
     }
     // Draws the text on as many lines as it takes, or only counts them. Returns their height.
     virtual int DrawWrapped(bool draw);
-    virtual int Unk030() { return mText ? MEM_size(mText) : 0; }
+    virtual int GetMemorySize() { return mText ? MEM_size(mText) : 0; }
     virtual unsigned short* GetBuffer() { return mText; }
 
     void ShowColor(cFloatColor color) { SetTextColor(color); }

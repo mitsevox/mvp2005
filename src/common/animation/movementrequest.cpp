@@ -79,7 +79,7 @@ extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request)
 }
 
 // The setup value 0 to 4 as a part of a whole, by quarters.
-float cMovementRequest::GetUnk38Fraction()
+float cMovementRequest::GetPaceFraction()
 {
     float fraction = 0.0f;
     switch (mUnk38) {
@@ -472,7 +472,7 @@ unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int cat
         int atBase = 0;
         int far = 0;
         if (reach && tag) {
-            int base = runner->Unk80255028();
+            int base = runner->GetAdvanceBase();
             if (base != -1) {
                 float past = 6.0f;
                 float feet = 4.0f;
@@ -567,7 +567,7 @@ bool cMovementRequest::TagRunner(cPlayer* player, cPlayer* runner)
     case 0xF469A7C1: {
         int moving = 0;
         for (cPlayerAction* action = mAction; action; action = action->mNext) {
-            cActionGoal13* move = action->GetPlayerMove();
+            cFollowGoal* move = action->GetPlayerMove();
             if (move && move->GetUnk48() == 0) {
                 moving = 1;
                 break;
@@ -607,24 +607,24 @@ cPlayerAction::cPlayerAction()
 cMovementRequest* cPlayerAction::GetGoal()
 {
     switch (mKind) {
-    case 0: return (cActionGoal0*)mPayload;
-    case 1: return (cActionGoal1*)mPayload;
-    case 2: return (cActionGoalUnk2*)mPayload;
-    case 3: return (cActionGoal3*)mPayload;
-    case 4: return (cMovementGoal4*)mPayload;
-    case 5: return (cActionGoalUnk5*)mPayload;
+    case 0: return (cSwingGoal*)mPayload;
+    case 1: return (cDeliveryGoal*)mPayload;
+    case 2: return (cStandGoal*)mPayload;
+    case 3: return (cHideGoal*)mPayload;
+    case 4: return (cRunGoal*)mPayload;
+    case 5: return (cThrowGoal*)mPayload;
     case 6: return (cCatchGoal*)mPayload;
-    case 7: return (cActionGoal7*)mPayload;
-    case 8: return (cActionGoal8*)mPayload;
-    case 9: return (cActionGoal9*)mPayload;
+    case 7: return (cPlaceGoal*)mPayload;
+    case 8: return (cPreviewGoal*)mPayload;
+    case 9: return (cWaitGoal*)mPayload;
     case 10: return (cMoveGoal*)mPayload;
-    case 11: return (cActionGoal11*)mPayload;
-    case 12: return (cActionGoal12*)mPayload;
-    case 13: return (cActionGoal13*)mPayload;
+    case 11: return (cAnimationGoal*)mPayload;
+    case 12: return (cLeadOffGoal*)mPayload;
+    case 13: return (cFollowGoal*)mPayload;
     case 14: return (cUserPickupBallGoal*)mPayload;
-    case 15: return (cActionGoal15*)mPayload;
-    case 16: return (cActionGoal16*)mPayload;
-    case 17: return (cActionGoal17*)mPayload;
+    case 15: return (cUmpireSignalGoal*)mPayload;
+    case 16: return (cGestureGoal*)mPayload;
+    case 17: return (cBatterStepGoal*)mPayload;
     }
     return (cMovementRequest*)mPayload;
 }
@@ -642,24 +642,24 @@ void cPlayerAction::Reset()
     ResetGoal(this, &mMovement);
     mTimeCache.Init(mOwner);
     switch (mKind) {
-    case 0: ResetGoal(this, (cActionGoal0*)mPayload); break;
-    case 1: ResetGoal(this, (cActionGoal1*)mPayload); break;
-    case 2: ResetGoal(this, (cActionGoalUnk2*)mPayload); break;
-    case 3: ResetGoal(this, (cActionGoal3*)mPayload); break;
-    case 4: ResetGoal(this, (cMovementGoal4*)mPayload); break;
-    case 12: ResetGoal(this, (cActionGoal12*)mPayload); break;
-    case 5: ResetGoal(this, (cActionGoalUnk5*)mPayload); break;
+    case 0: ResetGoal(this, (cSwingGoal*)mPayload); break;
+    case 1: ResetGoal(this, (cDeliveryGoal*)mPayload); break;
+    case 2: ResetGoal(this, (cStandGoal*)mPayload); break;
+    case 3: ResetGoal(this, (cHideGoal*)mPayload); break;
+    case 4: ResetGoal(this, (cRunGoal*)mPayload); break;
+    case 12: ResetGoal(this, (cLeadOffGoal*)mPayload); break;
+    case 5: ResetGoal(this, (cThrowGoal*)mPayload); break;
     case 10: ResetGoal(this, (cMoveGoal*)mPayload); break;
-    case 13: ResetGoal(this, (cActionGoal13*)mPayload); break;
-    case 11: ResetGoal(this, (cActionGoal11*)mPayload); break;
+    case 13: ResetGoal(this, (cFollowGoal*)mPayload); break;
+    case 11: ResetGoal(this, (cAnimationGoal*)mPayload); break;
     case 6: ResetGoal(this, (cCatchGoal*)mPayload); break;
-    case 7: ResetGoal(this, (cActionGoal7*)mPayload); break;
-    case 8: ResetGoal(this, (cActionGoal8*)mPayload); break;
-    case 9: ResetGoal(this, (cActionGoal9*)mPayload); break;
+    case 7: ResetGoal(this, (cPlaceGoal*)mPayload); break;
+    case 8: ResetGoal(this, (cPreviewGoal*)mPayload); break;
+    case 9: ResetGoal(this, (cWaitGoal*)mPayload); break;
     case 14: ResetGoal(this, (cUserPickupBallGoal*)mPayload); break;
-    case 15: ResetGoal(this, (cActionGoal15*)mPayload); break;
-    case 16: ResetGoal(this, (cActionGoal16*)mPayload); break;
-    case 17: ResetGoal(this, (cActionGoal17*)mPayload); break;
+    case 15: ResetGoal(this, (cUmpireSignalGoal*)mPayload); break;
+    case 16: ResetGoal(this, (cGestureGoal*)mPayload); break;
+    case 17: ResetGoal(this, (cBatterStepGoal*)mPayload); break;
     }
 }
 
@@ -679,45 +679,45 @@ int cPlayerAction::Update()
         return 2;
     int result = 0;
     switch (mKind) {
-    case 0: result = ((cActionGoal0*)mPayload)->Update(player); break;
-    case 1: result = ((cActionGoal1*)mPayload)->Update(player); break;
-    case 2: result = ((cActionGoalUnk2*)mPayload)->Update(player); break;
-    case 3: result = ((cActionGoal3*)mPayload)->Update(player); break;
-    case 4: result = ((cMovementGoal4*)mPayload)->Update(player); break;
-    case 12: result = ((cActionGoal12*)mPayload)->Update(player); break;
+    case 0: result = ((cSwingGoal*)mPayload)->Update(player); break;
+    case 1: result = ((cDeliveryGoal*)mPayload)->Update(player); break;
+    case 2: result = ((cStandGoal*)mPayload)->Update(player); break;
+    case 3: result = ((cHideGoal*)mPayload)->Update(player); break;
+    case 4: result = ((cRunGoal*)mPayload)->Update(player); break;
+    case 12: result = ((cLeadOffGoal*)mPayload)->Update(player); break;
     case 10: result = ((cMoveGoal*)mPayload)->Update(player); break;
-    case 13: result = ((cActionGoal13*)mPayload)->Update(player); break;
-    case 11: result = ((cActionGoal11*)mPayload)->Update(player); break;
-    case 5: result = ((cActionGoalUnk5*)mPayload)->Update(player); break;
+    case 13: result = ((cFollowGoal*)mPayload)->Update(player); break;
+    case 11: result = ((cAnimationGoal*)mPayload)->Update(player); break;
+    case 5: result = ((cThrowGoal*)mPayload)->Update(player); break;
     case 6: result = ((cCatchGoal*)mPayload)->Update(player); break;
-    case 7: result = ((cActionGoal7*)mPayload)->Update(player); break;
-    case 8: result = ((cActionGoal8*)mPayload)->Update(player); break;
-    case 9: result = ((cActionGoal9*)mPayload)->Update(player); break;
+    case 7: result = ((cPlaceGoal*)mPayload)->Update(player); break;
+    case 8: result = ((cPreviewGoal*)mPayload)->Update(player); break;
+    case 9: result = ((cWaitGoal*)mPayload)->Update(player); break;
     case 14: result = ((cUserPickupBallGoal*)mPayload)->Update(player); break;
-    case 15: result = ((cActionGoal15*)mPayload)->Update(player); break;
-    case 16: result = ((cActionGoal16*)mPayload)->Update(player); break;
-    case 17: result = ((cActionGoal17*)mPayload)->Update(player); break;
+    case 15: result = ((cUmpireSignalGoal*)mPayload)->Update(player); break;
+    case 16: result = ((cGestureGoal*)mPayload)->Update(player); break;
+    case 17: result = ((cBatterStepGoal*)mPayload)->Update(player); break;
     }
     GetGoal()->RaiseUnk0C(2);
     return result;
 }
 
 // These goals keep the move being made: they give its points and leave the target as planned.
-inline void cActionGoal1::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
+inline void cDeliveryGoal::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
                                          COORD3* points, int* selection, int pointCount)
 {
     FillPoints(target, pointCount, selection, points);
     target->mUnkD8 = 1;
 }
 
-inline void cActionGoal3::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
+inline void cHideGoal::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
                                          COORD3* points, int* selection, int pointCount)
 {
     FillPoints(target, pointCount, selection, points);
     target->mUnkD8 = 1;
 }
 
-inline void cActionGoal8::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
+inline void cPreviewGoal::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
                                          COORD3* points, int* selection, int pointCount)
 {
     FillPoints(target, pointCount, selection, points);
@@ -731,27 +731,27 @@ void cPlayerAction::SelectMovement(cChooseTarget* target, int event, float time,
     cPlayer* player = mOwner;
     switch (mKind) {
     case 0:
-        ((cActionGoal0*)mPayload)
+        ((cSwingGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 1:
-        ((cActionGoal1*)mPayload)
+        ((cDeliveryGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 2:
-        ((cActionGoalUnk2*)mPayload)
+        ((cStandGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 3:
-        ((cActionGoal3*)mPayload)
+        ((cHideGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 4:
-        ((cMovementGoal4*)mPayload)
+        ((cRunGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 12:
-        ((cActionGoal12*)mPayload)
+        ((cLeadOffGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 10:
@@ -759,15 +759,15 @@ void cPlayerAction::SelectMovement(cChooseTarget* target, int event, float time,
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 13:
-        ((cActionGoal13*)mPayload)
+        ((cFollowGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 11:
-        ((cActionGoal11*)mPayload)
+        ((cAnimationGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 5:
-        ((cActionGoalUnk5*)mPayload)
+        ((cThrowGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 6:
@@ -775,15 +775,15 @@ void cPlayerAction::SelectMovement(cChooseTarget* target, int event, float time,
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 7:
-        ((cActionGoal7*)mPayload)
+        ((cPlaceGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 8:
-        ((cActionGoal8*)mPayload)
+        ((cPreviewGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 9:
-        ((cActionGoal9*)mPayload)
+        ((cWaitGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 14:
@@ -791,15 +791,15 @@ void cPlayerAction::SelectMovement(cChooseTarget* target, int event, float time,
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 15:
-        ((cActionGoal15*)mPayload)
+        ((cUmpireSignalGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 16:
-        ((cActionGoal16*)mPayload)
+        ((cGestureGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 17:
-        ((cActionGoal17*)mPayload)
+        ((cBatterStepGoal*)mPayload)
             ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     }
@@ -814,39 +814,39 @@ int cPlayerAction::HasSameGoal(cPlayerAction* other, cPlayer* player, cChooseTar
         case 1:
             return 0;
         case 2:
-            return ((cActionGoalUnk2*)mPayload)->HasSameGoal(*(cActionGoalUnk2*)other->mPayload);
+            return ((cStandGoal*)mPayload)->HasSameGoal(*(cStandGoal*)other->mPayload);
         case 0:
         case 3:
             return 1;
         case 4:
-            return ((cMovementGoal4*)mPayload)
-                ->HasSameMovement(*(cMovementGoal4*)other->mPayload, player, target);
+            return ((cRunGoal*)mPayload)
+                ->HasSameMovement(*(cRunGoal*)other->mPayload, player, target);
         case 12:
-            return ((cActionGoal12*)mPayload)->HasSameGoal((cActionGoal12*)other->mPayload, player);
+            return ((cLeadOffGoal*)mPayload)->HasSameGoal((cLeadOffGoal*)other->mPayload, player);
         case 10:
             return ((cMoveGoal*)mPayload)->HasSameGoal((cMoveGoal*)other->mPayload, player);
         case 13:
-            return ((cActionGoal13*)mPayload)
-                ->HasSameAlternateMovement((cActionGoal13*)other->mPayload);
+            return ((cFollowGoal*)mPayload)
+                ->HasSameAlternateMovement((cFollowGoal*)other->mPayload);
         case 11:
-            return ((cActionGoal11*)mPayload)->HasSameActionKey(*(cActionGoal11*)other->mPayload);
+            return ((cAnimationGoal*)mPayload)->HasSameActionKey(*(cAnimationGoal*)other->mPayload);
         case 5:
-            return ((cActionGoalUnk5*)mPayload)->HasSameGoal((cActionGoalUnk5*)other->mPayload);
+            return ((cThrowGoal*)mPayload)->HasSameGoal((cThrowGoal*)other->mPayload);
         case 6:
             return ((cCatchGoal*)mPayload)->HasSameGoal((cCatchGoal*)other->mPayload);
         case 7:
-            return ((cActionGoal7*)mPayload)->HasSameGoal(*(cActionGoal7*)other->mPayload);
+            return ((cPlaceGoal*)mPayload)->HasSameGoal(*(cPlaceGoal*)other->mPayload);
         case 8:
             return 0;
         case 9:
-            return ((cActionGoal9*)mPayload)->HasSameGoal((cActionGoal9*)other->mPayload);
+            return ((cWaitGoal*)mPayload)->HasSameGoal((cWaitGoal*)other->mPayload);
         case 14:
             return ((cUserPickupBallGoal*)mPayload)
                 ->CopyOverrides((cUserPickupBallGoal*)other->mPayload);
         case 15:
             return 0;
         case 16:
-            return ((cActionGoal16*)mPayload)->HasSameGoal((cActionGoal16*)other->mPayload);
+            return ((cGestureGoal*)mPayload)->HasSameGoal((cGestureGoal*)other->mPayload);
         case 17:
             return 0;
         }
@@ -863,7 +863,7 @@ void cPlayerAction::Predict(int event, cChooseTarget* target, float time, COORD3
     cPlayer* player = mOwner;
     cPlayerAction* first = (cPlayerAction*)FindActionChainFirst(this, -1);
     cPlayerAction* current = player->mActions;
-    player->mRecord734.UsePlan();
+    player->mChooserValues.UsePlan();
     for (cPlayerAction* action = first; action; action = action->mNext) {
         int goalEvent;
         if (time >= 0.0f || action == this)
@@ -883,7 +883,7 @@ void cPlayerAction::Predict(int event, cChooseTarget* target, float time, COORD3
         if (!target->mUnkD8 || action == this)
             break;
     }
-    player->mRecord734.Restore();
+    player->mChooserValues.Restore();
 }
 
 // Follows the previous links to the start of the action list.
@@ -984,7 +984,7 @@ int cPlayerAction::IsSliding(int* mode)
             }
             return 0;
         }
-        cActionGoal12* goal = action->GetGoal12();
+        cLeadOffGoal* goal = action->GetLeadOffGoal();
         if (goal)
             return goal->IsSliding();
     }
@@ -1004,11 +1004,11 @@ int cPlayerAction::IsFinished(cPlayer* player, cChooseTarget* target)
     case 3:
         return 0;
     case 4:
-        return ((cMovementGoal4*)mPayload)->IsFinished(player, target);
+        return ((cRunGoal*)mPayload)->IsFinished(player, target);
     case 10:
         return ((cMoveGoal*)mPayload)->IsFinished(player, target);
     case 12:
-        return ((cActionGoal12*)mPayload)->IsFinished(player);
+        return ((cLeadOffGoal*)mPayload)->IsFinished(player);
     case 5:
     case 6:
     case 7:
@@ -1029,8 +1029,8 @@ int cPlayerAction::IsFinished(cPlayer* player, cChooseTarget* target)
 // the line between the bases, it faces the base the runner is going to, and the runner is ahead.
 int cMovementRequest::IsChasingRunner(cPlayer* fielder, cPlayer* runner)
 {
-    cPlayerPart58C& running = *runner;
-    int base = running.Unk80255028();
+    cPlayerRunner& running = *runner;
+    int base = running.GetAdvanceBase();
     if (base == running.GetForceBase(0))
         return 0;
     int target = running.mTargetBase;

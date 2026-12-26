@@ -53,7 +53,7 @@ bool cFEIngameEndOfGame::OnAccept(int pad) {
 // The button is called what the screen is called. Quitting has no screen.
 void cFEIngameEndOfGame::GetNextScreen(char* name) {
     name[0] = 0;
-    if (GetUnk130() || GetChoice() != CHOICE_QUIT)
+    if (GetQuiet() || GetChoice() != CHOICE_QUIT)
         strncpy(name, mMenu->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName, 16);
 }
 
@@ -235,12 +235,12 @@ bool cFEIngameEndOfGame::Leave() {
         cFEManager::Get()->GoToNextScreen(this);
         return true;
     case CHOICE_REMATCH:
-        SetUnk130(1);
+        SetQuiet(1);
         gFirstGameLoop->mExitCode = 2;
         cFEManager::Get()->GoToNextScreen(this);
         return true;
     case CHOICE_QUIT:
-        SetUnk130(1);
+        SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(this);
         return true;
     }

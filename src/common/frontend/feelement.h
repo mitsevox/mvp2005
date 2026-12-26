@@ -55,7 +55,7 @@ public:
     virtual void Update();
     // Moves the element to a place between two frames of the front end.
     virtual void MoveTo(int x, int y, int startFrame, int endFrame);
-    virtual int Unk030() { return 0; }
+    virtual int GetMemorySize() { return 0; }
     // Places the element between two others: 0 is the first, 1 the second.
     virtual void Blend(cFEElement* from, cFEElement* to, float amount);
     virtual void SetVisible(bool visible);
@@ -74,12 +74,12 @@ public:
     virtual void SetLayer(int layer) { mLayer = layer; }
     virtual float GetAlpha() { return mAlpha; }
     virtual void SetAlpha(float alpha) { mAlpha = alpha; }
-    virtual void Unk0A8(float value) {}
+    virtual void SetBlendAlpha(float value) {}
     virtual bool CheckPointer(cFEScreen* screen);
     virtual bool Unk0B8(int value);
     virtual void SetPulsing(bool value) { mPulsing = value; }
     virtual bool IsPulsing() { return mPulsing; }
-    virtual void Unk0D0(int value) {}
+    virtual void SelectColor(int value) {}
     virtual void SetId(int id);
 
     // The controller that works the element: its own, or the one of the screen that is up.
@@ -166,7 +166,7 @@ public:
     virtual void SetSelected(bool selected);
     virtual void SetLayer(int layer);
     virtual void SetAlpha(float alpha);
-    virtual void Unk0A8(float value);
+    virtual void SetBlendAlpha(float value);
     virtual bool CheckPointer(cFEScreen* screen);
     virtual void SetPulsing(bool value);
     // Looks an element up by a path of names split by '/'.

@@ -28,10 +28,10 @@ public:
     virtual bool OnPrevious(int pad);
     virtual bool Unk1F0(int pad);
     virtual void OnNavBar(int command, int pad);
-    virtual void Unk240();
+    virtual void OnEndFrame();
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
-    virtual void Unk290();
+    virtual void OfferProfile();
 
     // The test of loading while the menus are up.
     void TestLoading();

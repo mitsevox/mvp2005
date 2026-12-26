@@ -77,7 +77,7 @@ enum
     CUE_TAG_UP,
     CUE_FOUL,
     CUE_FOUL_GROUNDER,
-    CUE_UNK31,
+    CUE_CLOSE_AT_FIRST,
     CUE_BUNT_ABORT,
     CUE_RUNNER_COLLISION,
     CUE_FORCE_PLAY
@@ -442,7 +442,7 @@ private:
     void SavePitchTarget();
     void OnFoul();
     void SayFoulGrounder();
-    void Unk80024378();
+    void OnCloseAtFirst();
     void SayBallInFlight();
     void SaveLaunch();
     static void Unk800244A8(int direction, int gap, int kind);

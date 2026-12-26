@@ -55,8 +55,8 @@ void cFEFPlayOrSim::OnEnter() {
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddAccept();
-    mLevel = cFESettings::Get()->mData.mUnk600;
-    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    mLevel = cFESettings::Get()->mData.mTeamLevel;
+    mTeam = cFESettings::Get()->mData.GetLevelTeam();
     if (mLevel == kTeamLevelMajor
         && calendar->HasAllStarGame(cSeason::Get()->GetCurrentDay(), kTeamLevelMajor)) {
         cDatabaseTableManager* database = gDatabase;
@@ -222,7 +222,7 @@ bool cFEFPlayOrSim::OnAccept(int pad) {
 }
 
 // The three buttons PLAY, SIM and MANAGE work as if the accept button was pressed.
-bool cFEFPlayOrSim::Unk248(cFEElement* element) {
+bool cFEFPlayOrSim::OnClick(cFEElement* element) {
     if (!strcmp(element->mName, "PLAY") || !strcmp(element->mName, "SIM") ||
         !strcmp(element->mName, "MANAGE")) {
         OnAccept(0);
@@ -256,7 +256,7 @@ bool cFEFPlayOrSim::OnRightReleased(int pad) {
 }
 
 // Works like the accept button.
-bool cFEFPlayOrSim::Unk210(int pad) {
+bool cFEFPlayOrSim::OnAutoAdvance(int pad) {
     OnAccept(pad);
     return true;
 }

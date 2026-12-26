@@ -1704,7 +1704,7 @@ void cGameConditions::Unk8006F918(int roll)
 }
 
 // The items the owner has built in the park, and how many there are.
-int* cGameConditions::GetUnk44(int* count)
+int* cGameConditions::GetParkItems(int* count)
 {
     *count = mUnk40;
     return mUnk44;

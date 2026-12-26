@@ -38,7 +38,7 @@ int FindBaseWithRunner(cPlayer* player, cPlayer* runner, int* base, int* previou
     *base = player->GetNearestBase(distanceSquared);
     int found = 0;
     *previousSide = 1;
-    if (*distanceSquared < 230400.0f && *base == runner->cPlayerPart58C::mInt30) {
+    if (*distanceSquared < 230400.0f && *base == runner->cPlayerRunner::mInt30) {
         *previousSide = IsNearerPreviousBase(*base, &runner->mPosition);
         found = 1;
     }
@@ -367,7 +367,7 @@ bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target) {
 
 // Whether the selected animation is one of 3, 4, 7, 16 and 20, or is 12 in its first 0.1 seconds, or
 // is one of 13 to 15 and has run for more than 0.8. A supplied target counts as time 0.
-bool Unk8026DB3C(cPlayer* player, cChooseTarget* target) {
+bool IsStandingAnimation(cPlayer* player, cChooseTarget* target) {
     int code = GetAnimationCode(player, target);
     float time = 0.0f;
     if (!target)
@@ -400,7 +400,7 @@ bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target) {
 
 // Whether the selected animation is one of 9 to 11 and 24 to 26, or is 12 and has run for more than
 // 0.1 seconds. The fielder and the movement goals ask it of the animation that is playing.
-bool Unk8026DC5C(cPlayer* player, cChooseTarget* target) {
+bool IsRunningAnimation(cPlayer* player, cChooseTarget* target) {
     bool matches = false;
     int code = GetAnimationCode(player, target);
     float time = 0.0f;

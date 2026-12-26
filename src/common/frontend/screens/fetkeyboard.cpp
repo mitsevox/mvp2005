@@ -77,7 +77,7 @@ void cFETKeyboard::Start(int allowed, bool withSound, int widthKind) {
 }
 
 // Keeps the cursor inside a text that was made shorter.
-void cFETKeyboard::Unk238() {
+void cFETKeyboard::OnBeginFrame() {
     int length = USTR_strlen(mText->GetText());
     if (length < mCursorPosition) {
         mCursorPosition = length;

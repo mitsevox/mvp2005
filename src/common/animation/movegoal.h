@@ -35,11 +35,11 @@ public:
     cMoveGoal* EnableFlag26();
     cMoveGoal* EnableFlag15();
     void SetFlags13And14() { mFlag14 = mFlag13 = 1; }
-    void SetUnk70(float value);
+    void SetArrivalTime(float value);
     void SetUnk70WithFlag19(float value);
-    cMoveGoal* SetUnk78(cPlayer* player);
+    cMoveGoal* SetRunnerToTag(cPlayer* player);
     cPlayer* GetUnk78() const { return mUnk78; }
-    cMoveGoal* SetUnk74(float value);
+    cMoveGoal* SetSpeedScale(float value);
     void RollReach(cPlayer* player, cTPScene* scene);
     unsigned int GetEventType(int mode);
     bool NeedsMovementAnimation(cPlayer* player);

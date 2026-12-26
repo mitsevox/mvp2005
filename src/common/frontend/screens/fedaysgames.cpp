@@ -67,7 +67,7 @@ void cFEDaysGames::ClearGames() {
 // Shows the games of the day at the level that the user has chosen.
 void cFEDaysGames::OnEnter() {
     cFEMenuScreen::OnEnter();
-    mLevel = cFESettings::Get()->mData.mUnk600;
+    mLevel = cFESettings::Get()->mData.mTeamLevel;
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     ShowDate();
     PrepareSimulation();
@@ -79,7 +79,7 @@ void cFEDaysGames::OnEnter() {
 // playoffs, of the end of the season for a dynasty, or for the main screen.
 void cFEDaysGames::OnPartOfYearOver() {
     cFEMenuScreen* screen = (cFEMenuScreen*)cFEManager::Get()->GetScreen("DAYSGAMES");
-    screen->SetUnk130(1);
+    screen->SetQuiet(1);
     cFEScreenName name;
     if (cSeason::Get()->IsPlayoffs()) {
         if (IsWorldChampion(gDatabase->GetLabelRowWord(0)))
@@ -97,7 +97,7 @@ void cFEDaysGames::OnPartOfYearOver() {
 }
 
 // Shows the games of another level.
-void cFEDaysGames::Unk230(int value, int value2) {
+void cFEDaysGames::OnTopBarChange(int value, int value2) {
     mLevel = value;
     ShowGames(mGameGrid->GetRow(), mLevel);
 }
@@ -128,7 +128,7 @@ void cFEDaysGames::FindGames(int level) {
     PackedCalendarDate date = cFESettings::Get()->mData.mDate;
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     int day = GetDayNumber(date);
-    mGameCount = calendar->ListGames(day, mGames, MAX_GAMES, cFESettings::Get()->mData.mUnk600);
+    mGameCount = calendar->ListGames(day, mGames, MAX_GAMES, cFESettings::Get()->mData.mTeamLevel);
     unsigned int team = GetAffiliate(gDatabase->GetLabelRowWord(0), level);
     mHasUserGame = 0;
     for (int i = 0; i < mGameCount; i++) {
@@ -141,7 +141,7 @@ void cFEDaysGames::FindGames(int level) {
 }
 
 // Always true.
-bool cFEDaysGames::Unk80450C44() {
+bool cFEDaysGames::MayLeavePopup() {
     return true;
 }
 
@@ -366,7 +366,7 @@ void cFEDaysGames::OnPlayAnswer(int choice, cFEMenuScreen* owner) {
 }
 
 // Shows the games again when that was asked for, and goes to the game once one is to be played.
-void cFEDaysGames::Unk240() {
+void cFEDaysGames::OnEndFrame() {
     if (!sShowsResults) {
         sShowsResults = -1;
         ShowGames(mGameGrid->GetRow(), mLevel);
@@ -392,7 +392,7 @@ void cFEDaysGames::OnNavBar(int command, int pad) {
         cFEManager::Get()->GoToNextScreen(this);
         break;
     case COMMAND_ASK:
-        mPopup->Set(this, OnPlayAnswer, Unk80450C44, 0, 3, -1, 1, 6406, 6402, 9951, 0, 0, 0);
+        mPopup->Set(this, OnPlayAnswer, MayLeavePopup, 0, 3, -1, 1, 6406, 6402, 9951, 0, 0, 0);
         mPopup->Open();
         break;
     case COMMAND_PLAY:

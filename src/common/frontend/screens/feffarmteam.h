@@ -39,9 +39,9 @@ public:
     virtual bool OnNextReleased(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual void Unk240();
+    virtual void OnEndFrame();
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
 
     // Which list has the player who was picked first.
     enum PICKED { PICKED_NONE, PICKED_ACTIVE, PICKED_INACTIVE };

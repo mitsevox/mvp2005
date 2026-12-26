@@ -20,9 +20,9 @@ public:
     virtual void OnExited();
     virtual bool OnAccept(int pad);
     virtual bool OnBack(int pad);
-    virtual void Unk238();
-    virtual void Unk240();
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnBeginFrame();
+    virtual void OnEndFrame();
+    virtual bool OnClick(cFEElement* element);
     virtual void GetNextScreen(char* name);
 
 private:

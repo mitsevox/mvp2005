@@ -20,7 +20,7 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk238();
+    virtual void OnBeginFrame();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
     virtual void Attach(cFEScreen* screen, int isHome, unsigned int team);

@@ -144,7 +144,7 @@ bool cFEMvpRewards::OnPointer(cFEElement* element, int row, int column, int valu
 }
 
 // Shows the mark for an open reward only on the column that is selected.
-void cFEMvpRewards::Unk240() {
+void cFEMvpRewards::OnEndFrame() {
     int column = mCell->GetColumn();
     if (mColumn != column) {
         mColumn = column;

@@ -27,7 +27,7 @@ class cRain : public cAnimClient {
 public:
     cRain(cTPScene* scene, int stadium);
     virtual ~cRain();
-    virtual void ClientSlot5() {}
+    virtual void UpdateFrame() {}
     // Moves the rain on and draws it.
     virtual void Update();
 

@@ -172,7 +172,7 @@ bool cFEFViewStaff::OnPointer(cFEElement* element, int cell, int row, int column
 }
 
 // The pointer selects a person.
-bool cFEFViewStaff::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEFViewStaff::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mCell)
         mCell->SetRow(row);
     return false;
@@ -184,7 +184,7 @@ void cFEFViewStaff::OnGridMove(cFEGridGroup* grid) {
 }
 
 // Follows what the navigation bar should offer.
-void cFEFViewStaff::Unk240() {
+void cFEFViewStaff::OnEndFrame() {
     UpdateNavBar();
 }
 
@@ -376,7 +376,7 @@ void cFEFViewStaff::OnContinueAnswer(int choice, cFEMenuScreen* owner) {
         break;
     case 1:
         cSeason::Get()->Resume(1);
-        cSeason::Get()->ClientSlot5();
+        cSeason::Get()->UpdateFrame();
         cFESettings::Get()->mData.mIsContractFromStaff = 0;
         screen->WaitForNextStage();
         break;

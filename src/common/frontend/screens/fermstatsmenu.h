@@ -24,8 +24,8 @@ public:
     virtual bool OnUpReleased(int pad);
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
-    virtual void Unk238();
-    virtual void Unk240();
+    virtual void OnBeginFrame();
+    virtual void OnEndFrame();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 

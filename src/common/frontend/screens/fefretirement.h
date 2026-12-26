@@ -28,8 +28,8 @@ public:
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
-    virtual void Unk240();
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual void OnEndFrame();
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
 
 private:
     enum eCommand { COMMAND_BACK, COMMAND_SORT, COMMAND_PLAYER_INFO, COMMAND_ADVANCE };

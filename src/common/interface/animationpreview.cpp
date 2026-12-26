@@ -41,7 +41,7 @@ cAnimationPreview* cAnimationPreview::Get()
 }
 
 // Nothing is done while the preview is off.
-void cAnimationPreview::ClientSlot5()
+void cAnimationPreview::UpdateFrame()
 {
     if (mActive) {
         switch (mState) {
@@ -61,7 +61,7 @@ void cAnimationPreview::ClientSlot5()
     }
 }
 
-// All the work is done in ClientSlot5.
+// All the work is done in UpdateFrame.
 void cAnimationPreview::Update()
 {
 }
@@ -88,7 +88,7 @@ void cAnimationPreview::UpdateStarting()
     if (mPlayer) {
         cPlayerAction* action = mPlayer->TakePooledActions(1);
         action->mKind = 8;
-        ((cActionGoal8*)action->mPayload)->SetPreview(mUnk24);
+        ((cPreviewGoal*)action->mPayload)->SetPreview(mUnk24);
         action->Reset();
         mPlayer->SetActions(action, 1);
     }

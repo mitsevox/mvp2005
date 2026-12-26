@@ -92,7 +92,7 @@ bool cFEStart::OnButton4(int pad) {
 }
 
 // A click does what the start button does, but no controller gets a profile.
-bool cFEStart::Unk248(cFEElement* element) {
+bool cFEStart::OnClick(cFEElement* element) {
     switch (mState) {
     case STATE_LEGAL:
     case STATE_MENUS_LOADED:

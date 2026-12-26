@@ -26,7 +26,7 @@ class cPresentationTransition : public cAnimClient {
 public:
     cPresentationTransition();
     virtual ~cPresentationTransition();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 
     static cPresentationTransition* Get();
@@ -62,7 +62,7 @@ class cPictureCopier : public cAnimClient {
 public:
     cPictureCopier();
     virtual ~cPictureCopier();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 
     static cPictureCopier* Get();

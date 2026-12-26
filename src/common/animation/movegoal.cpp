@@ -137,7 +137,7 @@ cMoveGoal* cMoveGoal::SetMode3() {
 }
 
 // Records a positive fielding value and enables its use, or clears that enable bit.
-void cMoveGoal::SetUnk70(float value) {
+void cMoveGoal::SetArrivalTime(float value) {
     if (value > 0.0f) {
         mUnk70 = value;
         mFlag20 = 1;
@@ -158,15 +158,15 @@ void cMoveGoal::SetUnk70WithFlag19(float value) {
 }
 
 // Carries the fielding task's word into movement mode 20.
-cMoveGoal* cMoveGoal::SetUnk78(cPlayer* player) {
+cMoveGoal* cMoveGoal::SetRunnerToTag(cPlayer* player) {
     mUnk78 = player;
     return this;
 }
 
 // Supplies the same motion override to both this goal and the embedded movement request.
-cMoveGoal* cMoveGoal::SetUnk74(float value) {
+cMoveGoal* cMoveGoal::SetSpeedScale(float value) {
     mFlag29 = 1;
     mUnk74 = value;
-    mMovement->SetUnk80(value);
+    mMovement->SetSpeedScale(value);
     return this;
 }

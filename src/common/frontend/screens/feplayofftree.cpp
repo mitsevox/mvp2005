@@ -50,7 +50,7 @@ void cFEPlayoffTree::OnEnter() {
         mNavBar->AddAccept(COMMAND_PLAY_ROUND);
     else
         mNavBar->AddBack(COMMAND_BACK);
-    int level = cFESettings::Get()->mData.mUnk600;
+    int level = cFESettings::Get()->mData.mTeamLevel;
     eLeague league = LEAGUE_AMERICAN;
     eLeague last = LEAGUE_AMERICAN;
     GetLevelLeagues(level, &league, &last);
@@ -62,7 +62,7 @@ void cFEPlayoffTree::OnEnter() {
             tables->ReadPayloadIntByKey(GetLevelTeamField(level), tables->GetLabelRowWord(0));
         league = (eLeague)tables->ReadLookupIntByKey(TEAM_LEAGUE, team);
     } else {
-        cFESettings::Get()->mData.GetUnk014(&mRound, &place, (int*)&league);
+        cFESettings::Get()->mData.GetPlayoffSeries(&mRound, &place, (int*)&league);
         GetLeagueLevel(league);
     }
     if (mRound == PLAYOFF_ROUND_OVER)
@@ -403,7 +403,7 @@ void cFEPlayoffTree::OnSpin(cFESpinGroup* spin, bool next) {
 }
 
 // The bar at the top turned to another level: shows the round that its first league plays now.
-void cFEPlayoffTree::Unk230(int value, int value2) {
+void cFEPlayoffTree::OnTopBarChange(int value, int value2) {
     ResetResourceLoadGroups(gAssetManager->GetArchiveCache());
     eLeague league = LEAGUE_AMERICAN;
     eLeague last = LEAGUE_AMERICAN;
@@ -428,7 +428,7 @@ void cFEPlayoffTree::OnNavBar(int command, int pad) {
         int round = mRoundList->GetValue();
         cFEGridGroup* grid = GetGrid();
         int place = grid->GetColumn() * grid->GetRowCount() + grid->GetRow();
-        cFESettings::Get()->mData.SetUnk014(round, place, mLeagueList->GetValue());
+        cFESettings::Get()->mData.SetPlayoffSeries(round, place, mLeagueList->GetValue());
         cFEManager::Get()->GoToScreen(name.mText, this);
         break;
     }

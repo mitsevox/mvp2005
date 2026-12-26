@@ -152,8 +152,8 @@ void ReleaseRookieBuffer()
     }
 }
 
-// Cache the archive at the caller's path.
-void LoadUnk802B8F6C(const char* path)
+// Loads the archive of the ballpark that the game is played in.
+void LoadStadiumArchive(const char* path)
 {
     if (ResourceFileExists(path, 0))
         gStadiumArchive = LoadResource(path, 0x500, 14, 0);
@@ -161,8 +161,8 @@ void LoadUnk802B8F6C(const char* path)
         gStadiumArchive = 0;
 }
 
-// Release the buffer cached by the path-based loader at 0x802B8F6C.
-void ReleaseUnk802B8FC0()
+// Frees the ballpark's archive.
+void ReleaseStadiumArchive()
 {
     if (gStadiumArchive) {
         MEM_free(gStadiumArchive);
@@ -188,8 +188,8 @@ void ReleaseFrontendMiscBuffer()
     }
 }
 
-// Cache the archive at the caller's path.
-void LoadUnk802B9098(const char* path)
+// Loads the database of the crowd's sounds.
+void LoadCrowdSoundArchive(const char* path)
 {
     if (ResourceFileExists(path, 0))
         gCrowdSoundArchive = LoadResource(path, 0x500, 14, 0);
@@ -197,8 +197,8 @@ void LoadUnk802B9098(const char* path)
         gCrowdSoundArchive = 0;
 }
 
-// Release the buffer cached by the path-based loader at 0x802B9098.
-void ReleaseUnk802B90EC()
+// Frees the database of the crowd's sounds.
+void ReleaseCrowdSoundArchive()
 {
     if (gCrowdSoundArchive) {
         MEM_free(gCrowdSoundArchive);
@@ -206,8 +206,8 @@ void ReleaseUnk802B90EC()
     }
 }
 
-// Cache the archive at the caller's path.
-void LoadUnk802B912C(const char* path)
+// Loads the database of the commentary's lines.
+void LoadSpeechArchive(const char* path)
 {
     if (ResourceFileExists(path, 0))
         gSpeechArchive = LoadResource(path, 0x500, 14, 0);
@@ -215,8 +215,8 @@ void LoadUnk802B912C(const char* path)
         gSpeechArchive = 0;
 }
 
-// Release the buffer cached by the path-based loader at 0x802B912C.
-void ReleaseUnk802B9180()
+// Frees the database of the commentary's lines.
+void ReleaseSpeechArchive()
 {
     if (gSpeechArchive) {
         MEM_free(gSpeechArchive);
@@ -4627,7 +4627,7 @@ extern const char* gHairPartName;
 cPackedAssetCache::cPackedAssetCache() : mBuffers(0), mBufferCount(0)
 {
     for (int level = 0; level < kModelLevelCount; level++) {
-        mModels[level] = new ((cMemHeap*)0) cPlayerChoice628[sModelCounts[level]];
+        mModels[level] = new ((cMemHeap*)0) cPlayerModel[sModelCounts[level]];
         for (int i = 0; i < sModelCounts[level]; i++) {
             mModels[level][i].mPriority = level;
             mModels[level][i].mIndex = i;
@@ -4675,7 +4675,7 @@ void cPackedAssetCache::ResetCachedResources()
     int i;
     for (i = 0; i < kModelLevelCount; i++) {
         for (int j = 0; j < sModelCounts[i]; j++) {
-            cPlayerChoice628* model = &mModels[i][j];
+            cPlayerModel* model = &mModels[i][j];
             if (model->mBody.mModel)
                 model->mBody.mModel->SetTextures(0);
             if (model->mSelected->mModel) {
@@ -4749,7 +4749,7 @@ void cPackedAssetCache::LoadBodies(int count, int level, ResourceLoaderHandle* h
     int index = 0;
     EAGL::DynamicLoader::Symbol symbol;
     for (int i = 0; i < count; i++) {
-        cPlayerChoice628* model = &mModels[level][i];
+        cPlayerModel* model = &mModels[level][i];
         handle->mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index, symbol);
         EAGL::Model* body = (EAGL::Model*)symbol.data;
         model->mBody.SetModel(body);
@@ -4816,23 +4816,23 @@ void cPackedAssetCache::LightModels()
 // Gives a player a model at a detail level: the one that was made for the same looks, or else one
 // that is free, or else the one that was drawn longest ago. When there is none the next level is
 // tried. The level after the last counts as found, without a model.
-cPlayerChoice628* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, const AssetTextureKey* key)
+cPlayerModel* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, const AssetTextureKey* key)
 {
     ModelTextureId id;
-    cPlayerChoice628* found = 0;
+    cPlayerModel* found = 0;
     bool isFound = false;
     bool isNew = false;
     if (level == kModelLevelCount) {
         isFound = true;
         isNew = false; // as it is already, here and in the loop
     }
-    cPlayerChoice628* unused = 0;
-    cPlayerChoice628* oldest = 0;
+    cPlayerModel* unused = 0;
+    cPlayerModel* oldest = 0;
     int oldestFrame = gFrameCount - 1;
     if (!isFound) {
         id.Set(key);
         for (int i = 0; i < sModelCounts[level]; i++) {
-            cPlayerChoice628* model = &mModels[level][i];
+            cPlayerModel* model = &mModels[level][i];
             if (!model->mUnk464) {
                 if (model->mOwner == player && model->mTextureId == id) {
                     found = model;
@@ -5007,7 +5007,7 @@ void cPackedAssetCache::LoadHeads(int count, int level, ResourceLoaderHandle* ha
     int index = 0;
     int index2004 = 0;
     for (i = 0; i < count; i++) {
-        cPlayerChoice628* model = &mModels[level][i];
+        cPlayerModel* model = &mModels[level][i];
         EAGL::DynamicLoader::Symbol symbol;
         handle->mLoader->GetNextSymbol(EAGL::DynamicLoader::ModelType, index, symbol);
         EAGL::Model* head = (EAGL::Model*)symbol.data;
@@ -5030,7 +5030,7 @@ void cPackedAssetCache::LoadHeads(int count, int level, ResourceLoaderHandle* ha
 
 // Unpacks a player's own head into a model of the nearest detail level. The key isn't used, and the text
 // that is written at the end isn't read.
-void cPackedAssetCache::UnpackHead(const AssetTextureKey*, cPackedAssetBuffer* buffer, cPlayerChoice628* model)
+void cPackedAssetCache::UnpackHead(const AssetTextureKey*, cPackedAssetBuffer* buffer, cPlayerModel* model)
 {
     ResourceLoaderHandle* handle = &mStagingHandles[model->mIndex];
     DELETE_AND_CLEAR(handle->mLoader);
@@ -5071,7 +5071,7 @@ void cPackedAssetCache::UnpackHead(const AssetTextureKey*, cPackedAssetBuffer* b
     points[3].z = 0.0f
 
 // Finds where the eyes and the hat are on a model's head. Only the nearest detail level has them.
-void cPackedAssetCache::FindHeadPoints(cPlayerChoice628* model)
+void cPackedAssetCache::FindHeadPoints(cPlayerModel* model)
 {
     COORD3* points = model->mPoints;
     switch (model->mPriority) {
@@ -5197,7 +5197,7 @@ void FormatPackedTextureName(char* name, const AssetTextureKey* key)
 // Gets a player's head ready: it is read into the packed cache unless it is there already, in place
 // of the one that was read longest ago. A model is given the head at once, unless this is ahead of
 // time.
-void cPackedAssetCache::LoadHead(int series, const AssetTextureKey* key, cPlayerChoice628* model, int isAhead)
+void cPackedAssetCache::LoadHead(int series, const AssetTextureKey* key, cPlayerModel* model, int isAhead)
 {
     int slot = -1;
     bool isFound = false;
@@ -5249,7 +5249,7 @@ void cPackedAssetCache::LoadHead(int series, const AssetTextureKey* key, cPlayer
 }
 
 // A model that nobody has yet. It shows the head of its own, not the one in the 2004 style.
-cPlayerChoice628::cPlayerChoice628()
+cPlayerModel::cPlayerModel()
     : mSelected(&mHead), mShadowModel(0), mOwner(0), mLastDrawn(0), mPriority(kModelLevelCount), mUnk464(0), mIndex(0),
       mRefCount(0), mFace(0)
 {
@@ -5258,7 +5258,7 @@ cPlayerChoice628::cPlayerChoice628()
 }
 
 // Keeps the selected model's face slot synchronized with the cached texture.
-void cPlayerChoice628::SetFaceTexture(SHAPE* face)
+void cPlayerModel::SetFaceTexture(SHAPE* face)
 {
     if (face != mFace) {
         EAGL::Model* model = mSelected->mModel;
@@ -5269,7 +5269,7 @@ void cPlayerChoice628::SetFaceTexture(SHAPE* face)
 }
 
 // Selects the alternate variant or restores the default variant.
-void cPlayerChoice628::SelectModelVariant(int alternate)
+void cPlayerModel::SelectModelVariant(int alternate)
 {
     if (alternate)
         mSelected = &mHead2004;

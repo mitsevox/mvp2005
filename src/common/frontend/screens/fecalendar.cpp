@@ -248,7 +248,7 @@ void cFECalendar::Init() {
     mHighlights = calendar->Get("CELLHIGHLIGHTS", true)->AsGridGroup();
     mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     if (cSeason::Get()->IsSpringTraining())
-        cFESettings::Get()->mData.SetUnk600(kTeamLevelMajor);
+        cFESettings::Get()->mData.SetTeamLevel(kTeamLevelMajor);
     for (int week = 0; week < NUM_WEEKS; ++week) {
         for (int weekday = 0; weekday < NUM_WEEKDAYS; ++weekday) {
             GetCell(week, weekday)
@@ -258,7 +258,7 @@ void cFECalendar::Init() {
         }
     }
     mCells->SetSoundEnabled(false);
-    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    mTeam = cFESettings::Get()->mData.GetLevelTeam();
     mPlayoffRound = GetPlayoffRound(gDatabase->GetTeamLevel(mTeam));
     SetSimulated(false);
 }
@@ -282,7 +282,7 @@ void cFECalendar::SetEnabled(bool enabled) {
 }
 
 // Another team was picked in the top bar: shows its games.
-void cFECalendar::Unk230(int league, int team) {
+void cFECalendar::OnTopBarChange(int league, int team) {
     mTeam = team;
     OnTeamChanged(team);
     RefreshMonth();
@@ -387,7 +387,7 @@ void cFECalendar::SetUpMonths() {
 
 // Shows the month and the day that the screen was left with, or today.
 void cFECalendar::Unk270() {
-    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    mTeam = cFESettings::Get()->mData.GetLevelTeam();
     SetUpMonths();
     bool setToDefaults = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS);
     if (setToDefaults == true) {
@@ -396,7 +396,7 @@ void cFECalendar::Unk270() {
         int index = 0;
         int monthIndex = 0;
         int month = 0;
-        cFESettings::Get()->mData.GetUnk000(&month, &index, &monthIndex);
+        cFESettings::Get()->mData.GetCalendarMonth(&month, &index, &monthIndex);
         mMonth = month;
         int week = GetWeek(index);
         int weekday = GetWeekday(index);
@@ -605,7 +605,7 @@ bool cFECalendar::MustUpdate() {
 }
 
 // Follows the list of months, the doubleheaders and what a simulation changes.
-void cFECalendar::Unk240() {
+void cFECalendar::OnEndFrame() {
     if (!IsEnabled())
         return;
     bool changed = false;
@@ -655,12 +655,12 @@ void cFECalendar::Unk240() {
 // Keeps the month and the day for when the screen comes back.
 void cFECalendar::OnExited() {
     int index = mCells->GetRow() * NUM_WEEKDAYS + mCells->GetColumn();
-    cFESettings::Get()->mData.SetUnk000(mMonth, index,
+    cFESettings::Get()->mData.SetCalendarMonth(mMonth, index,
                                         mMonths->Get("MONTH", true)->AsTextList()->GetIndex());
 }
 
 // The accept button on the frame of a square picks the day.
-bool cFECalendar::Unk248(cFEElement* element) {
+bool cFECalendar::OnClick(cFEElement* element) {
     if (element->mType == FEELEMENT_BUTTON && strcmp(element->mName, "SELECTED") == 0) {
         OnNavBar(-1, 0);
         return true;
@@ -669,7 +669,7 @@ bool cFECalendar::Unk248(cFEElement* element) {
 }
 
 // Keeps the selected square, to see whether the selection moves.
-void cFECalendar::Unk238() {
+void cFECalendar::OnBeginFrame() {
     mLastWeek = mHighlights->GetRow();
     mLastWeekday = mHighlights->GetColumn();
 }

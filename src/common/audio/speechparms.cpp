@@ -73,8 +73,8 @@ static const int gRunnerMasks[2][2][2] = {
     {{0x4401, 0x6810}, {0x6808, 0x7040}},
 };
 
-// Used by Unk800471DC. What its three questions are is unknown.
-static const int gUnk805B1CFC[2][2][2] = {
+// A bit for each way that the bases can be taken: by whether first, second and third base are.
+static const int kBasesTakenMasks[2][2][2] = {
     {{0x1, 0x82}, {0x42, 0x204}},
     {{0x12, 0x104}, {0x24, 0x408}},
 };
@@ -387,8 +387,8 @@ int HomeRunDistanceToMask(int feet)
     return mask;
 }
 
-// Tells a count of more than one from the others. What it counts is unknown.
-int Unk80043348(unsigned int value)
+// Whether the pitcher has allowed more than one home run.
+int SeveralHomeRunsToMask(unsigned int value)
 {
     return value > 1 ? 1 : 2;
 }
@@ -445,8 +445,8 @@ int HandToMask(int hand)
     return hand == 1 ? 1 : 2;
 }
 
-// The first and the third case of a value have a line. What the value says is unknown.
-int Unk80043664(int value)
+// A swing that was too early or too late has a line of its own, one that was in time has none.
+int SwingTimingToMask(int value)
 {
     switch (value) {
     case 0:
@@ -651,8 +651,8 @@ bool IsMajorLeagueGame(const cBackend* game)
     return game->mConditions->mLevel == 0;
 }
 
-// One bit for each case from 0 to 2. GetPitchQualityMask passes whether a pitch is an ordinary one.
-int Unk8004390C(int value)
+// A bit for each case from 0 to 2.
+int CaseToMask(int value)
 {
     if (value == 0) {
         return 1;
@@ -1143,7 +1143,7 @@ int PositionToBit(int position)
 }
 
 // The recordings of a side's names. There is only one set.
-int Unk80044820(int side)
+int TeamSideToMask(int side)
 {
     return 1;
 }
@@ -1154,20 +1154,20 @@ int BoolToMask(int value)
     return value == 0 ? 2 : 1;
 }
 
-// Tells a count of more than one from the others, for another line.
-int Unk80044D00(unsigned int value)
+// Whether the batter has hit more than one single in this game.
+int SeveralSinglesToMask(unsigned int value)
 {
     return value > 1 ? 1 : 2;
 }
 
-// Tells a count of more than one from the others, for another line.
-int Unk80044D14(unsigned int value)
+// Whether the batter has hit more than one double in this game.
+int SeveralDoublesToMask(unsigned int value)
 {
     return value > 1 ? 1 : 2;
 }
 
-// Tells a count of more than one from the others, for another line.
-int Unk80044D28(int value)
+// Whether the fielding team has made more than one error.
+int SeveralErrorsToMask(int value)
 {
     return value <= 1 ? 2 : 1;
 }
@@ -1290,8 +1290,8 @@ int HitCountToMask(unsigned int hits)
     return mask;
 }
 
-// Up to ten of something, and a bit of its own for none. What it counts is unknown.
-int Unk80044FF0(unsigned int count)
+// How many hits there were, up to ten. No hit has a bit of its own.
+int InningHitsToMask(unsigned int count)
 {
     int mask = 1;
     if (count > 10) {
@@ -1318,13 +1318,13 @@ int InningToBit(int inning)
 
 // Contact and power against the pitcher at hand, as parts of the highest rating. A batter that the flag
 // is set for has two more ranges for each.
-int Unk800446D8(float a, float b, int unknown)
+int BatterStrengthsToMask(float a, float b, int unknown)
 {
-    int mask = Unk80046828(a);
-    mask |= Unk800467C0(b);
+    int mask = ContactToMask(a);
+    mask |= PowerToMask(b);
     if (unknown) {
-        mask |= Unk80046964(a);
-        mask |= Unk80046924(b);
+        mask |= ContactAgainstPitcherToMask(a);
+        mask |= PowerAgainstPitcherToMask(b);
     }
     return mask;
 }
@@ -1347,11 +1347,11 @@ int IsNewParameterValue(EventSpec*, int parameter, unsigned int value, unsigned 
                 isNew = 1;
             }
         } else if (parameter == 6) {
-            isNew = Unk80044B2C(value);
+            isNew = IsNewParameter6Value(value);
         } else if (parameter == 5) {
-            isNew = Unk80044A20(value);
+            isNew = IsNewParameter5Value(value);
         } else if (parameter == 4) {
-            isNew = Unk80044A78(value);
+            isNew = IsNewParameter4Value(value);
         } else if (last != value) {
             isNew = 1;
         }
@@ -1378,14 +1378,14 @@ void ClearBatterParameterValues()
 }
 
 // Forgets the first two parameters.
-void Unk8004497C()
+void ClearFirstParameterValues()
 {
     gLastParameterValues[0] = -1;
     gLastParameterValues[1] = -1;
 }
 
 // What was said while the line was put together counts from the next line on.
-void Unk80044994()
+void CommitSaidValues()
 {
     gUnk806EF9A0.mSaid = gUnk806EF9A0.mSaidNow;
     gUnk806EF9A0.mSaidNow = 0;
@@ -1406,9 +1406,9 @@ void ResetParameterValues()
     gUnk806EF9B0 = 1848;
 }
 
-// Whether a line would repeat what the last value of parameter 3 already said. The two do not name
-// their cases alike, so the bits are compared pair by pair.
-int Unk80044A20(int value)
+// Whether a value for parameter 5 says something that the last value of parameter 4 did not say.
+// The two do not name their cases alike, so the bits are compared pair by pair.
+int IsNewParameter5Value(int value)
 {
     int last = gLastParameterValues[3];
     int isNew = 1;
@@ -1419,8 +1419,8 @@ int Unk80044A20(int value)
     return isNew;
 }
 
-// The same against the last values of parameters 4 and 5.
-int Unk80044A78(int value)
+// The same for parameter 4, against the last values of parameters 5 and 6.
+int IsNewParameter4Value(int value)
 {
     int last = gLastParameterValues[4];
     int last5 = gLastParameterValues[5];
@@ -1441,8 +1441,8 @@ int Unk80044A78(int value)
     return isNew;
 }
 
-// The same against parameter 3, for the values that parameter 5 can have.
-int Unk80044B2C(int value)
+// The same for parameter 6, against the last value of parameter 4.
+int IsNewParameter6Value(int value)
 {
     int last = gLastParameterValues[3];
     int isNew = 1;
@@ -1474,8 +1474,9 @@ void SaveParameterValue(EventSpec*, int parameter, unsigned int value, unsigned 
     }
 }
 
-// Two of the values are forgotten by themselves after one and two lines.
-int Unk80044C10(EventSpec*)
+// Called for each line that may be said. Parameter 7 is remembered for one line and parameter 8 for
+// two.
+int ExpireParameterValues(EventSpec*)
 {
     if (gUnk806EF9A8 == 1) {
         gLastParameterValues[6] = -1;
@@ -1755,8 +1756,8 @@ int RunsToMask(unsigned int runs)
     return mask;
 }
 
-// Up to 30 of something, as in RunsToMask. What it counts is unknown.
-int Unk80045740(unsigned int count)
+// The runs of the team that is behind, up to 30, as in RunsToMask.
+int TrailingRunsToMask(unsigned int count)
 {
     int mask = 2;
     if (count == 0) {
@@ -1781,8 +1782,8 @@ int WalksToMask(unsigned int walks)
     return mask;
 }
 
-// Tells a count of more than one from the others, for another line.
-int Unk800457A4(unsigned int value)
+// Whether the pitcher has allowed more than one run.
+int SeveralRunsAllowedToMask(unsigned int value)
 {
     return value > 1 ? 1 : 2;
 }
@@ -1836,8 +1837,8 @@ int SinglesToMask(int singles)
     return mask;
 }
 
-// Tells a count of more than one from the others, for another line.
-int Unk800458AC(unsigned int value)
+// Whether there was more than one hit, for the line about the singles of an inning.
+int SeveralHitsToMask(unsigned int value)
 {
     return value > 1 ? 1 : 2;
 }
@@ -1858,8 +1859,8 @@ int PlayerRatingToMask(float rating)
     return mask;
 }
 
-// Tells one from every other value. What the value says is unknown.
-int Unk80045920(int value)
+// Whether the runner who is out was nearly safe.
+int CloseCallToMask(int value)
 {
     return value != 1 ? 2 : 1;
 }
@@ -1948,10 +1949,10 @@ int PlayerHandToMask(cPlayer* player)
     int mask = 0;
     if (side == battingSide) {
         if (batter == player) {
-            mask = HandToMask(player->Unk80256AF8());
+            mask = HandToMask(player->IsLeftHandedBatter());
         }
     } else if (player->mInt460 == POSITION_PITCHER) {
-        mask = HandToMask(player->Unk80256A90());
+        mask = HandToMask(player->IsLeftHandedPitcher());
     }
     return mask;
 }
@@ -1961,9 +1962,9 @@ int PitcherRunAverageToMask(cPlayer* player)
 {
     int position = player->Get(PLAYERATTRIB_PRIMARY_POSITION);
     if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
-        float earnedRuns = player->Unk80253DF4(PITCHING_EARNED_RUNS, STATS_THIS_GAME);
-        int fullInnings = player->Unk80253DF4(PITCHING_INNINGS, STATS_THIS_GAME);
-        int outs = player->Unk80253DF4(PITCHING_OUTS, STATS_THIS_GAME);
+        float earnedRuns = player->GetPitchingStat(PITCHING_EARNED_RUNS, STATS_THIS_GAME);
+        int fullInnings = player->GetPitchingStat(PITCHING_INNINGS, STATS_THIS_GAME);
+        int outs = player->GetPitchingStat(PITCHING_OUTS, STATS_THIS_GAME);
         float innings = fullInnings + outs * 0.333333f;
         if (innings >= 0.1f) {
             float average = earnedRuns / innings;
@@ -2046,7 +2047,7 @@ int SpeedToMask(float speed)
 }
 
 // A batter's speed in three steps.
-int Unk80045F88(float rating)
+int BatterSpeedToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.83f) {
@@ -2060,7 +2061,7 @@ int Unk80045F88(float rating)
 }
 
 // The side that a batter bats from: right, left or both.
-int Unk80045FEC(int value)
+int BatsToMask(int value)
 {
     int mask = 0;
     if (value == 0) {
@@ -2073,9 +2074,8 @@ int Unk80045FEC(int value)
     return mask;
 }
 
-// How good something was, in steps. The first parameter puts it above them all. What it rates is
-// unknown.
-int Unk80046024(int unknown, float quality)
+// How well the bat met the ball, in steps. A bat that broke comes before them all.
+int BatContactToMask(int unknown, float quality)
 {
     int mask = 0x10;
     if (unknown) {
@@ -2122,8 +2122,8 @@ int HasRecordedNameToMask(int recorded)
     return recorded == 0 ? 2 : 1;
 }
 
-// Tells one from every other value, for another line.
-int Unk800461A0(int value)
+// Whether there was a throw in the play.
+int HasThrowToMask(int value)
 {
     return value == 1 ? 1 : 2;
 }
@@ -2153,7 +2153,7 @@ int WarmupPitchersToMask(int count, cPlayer* first, cPlayer* second)
     switch (count) {
     case 1:
         mask = 1;
-        if (first != 0 && first->Unk80256A90()) {
+        if (first != 0 && first->IsLeftHandedPitcher()) {
             mask |= 4;
         } else {
             mask |= 0x10;
@@ -2161,9 +2161,9 @@ int WarmupPitchersToMask(int count, cPlayer* first, cPlayer* second)
         break;
     case 2:
         mask = 2;
-        if (first != 0 && second != 0 && first->Unk80256A90() && second->Unk80256A90()) {
+        if (first != 0 && second != 0 && first->IsLeftHandedPitcher() && second->IsLeftHandedPitcher()) {
             mask |= 8;
-        } else if (first != 0 && second != 0 && !first->Unk80256A90() && !second->Unk80256A90()) {
+        } else if (first != 0 && second != 0 && !first->IsLeftHandedPitcher() && !second->IsLeftHandedPitcher()) {
             mask |= 0x20;
         } else {
             mask |= 0x40;
@@ -2394,8 +2394,8 @@ int WalkedInRunsToMask(int runs)
     return 0x800;
 }
 
-// Moves a number down to where its recordings start: they begin at 50.
-void Unk80046750(int* value)
+// Turns a number of innings into the number of its recording: they begin at 50.
+void InningsToRecording(int* value)
 {
     *value -= 50;
 }
@@ -2406,8 +2406,8 @@ void Unk80046760(int* value)
     *value -= 9;
 }
 
-// The same for recordings that begin at 199.
-void Unk80046770(int* value)
+// Turns a pitcher's strikeouts of a season into the number of their recording: they begin at 199.
+void StrikeoutsToRecording(int* value)
 {
     *value -= 199;
 }
@@ -2440,8 +2440,8 @@ int PositionGroupToMask(int position)
     return mask;
 }
 
-// The lowest and the highest part of the range.
-int Unk800467C0(float rating)
+// A batter's power, if it is among the lowest or the highest.
+int PowerToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.0 && rating < 0.2) {
@@ -2454,7 +2454,7 @@ int Unk800467C0(float rating)
 }
 
 // A batter's contact in steps, with a second bit for the lowest and the highest.
-int Unk80046828(float rating)
+int ContactToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.0 && rating < 0.2) {
@@ -2479,7 +2479,7 @@ int Unk80046828(float rating)
 }
 
 // A batter's power, when the one who pitches is a pitcher.
-int Unk80046924(float rating)
+int PowerAgainstPitcherToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.5 && rating < 1.01) {
@@ -2489,7 +2489,7 @@ int Unk80046924(float rating)
 }
 
 // A batter's contact, when the one who pitches is a pitcher.
-int Unk80046964(float rating)
+int ContactAgainstPitcherToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.0 && rating < 0.4) {
@@ -2505,7 +2505,7 @@ int Unk80046964(float rating)
 }
 
 // How good a batter is against left-handed pitchers, in four steps.
-int Unk80046A00(float rating)
+int AgainstLeftToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.0 && rating < 0.6) {
@@ -2524,7 +2524,7 @@ int Unk80046A00(float rating)
 }
 
 // How good a batter is against right-handed pitchers, in the same four steps.
-int Unk80046ACC(float rating)
+int AgainstRightToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.0 && rating < 0.6) {
@@ -2543,7 +2543,7 @@ int Unk80046ACC(float rating)
 }
 
 // How good a contact hitter a batter is, in four steps.
-int Unk80046B98(float rating)
+int ContactHitterToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.0 && rating < 0.6) {
@@ -2562,7 +2562,7 @@ int Unk80046B98(float rating)
 }
 
 // How well a batter bunts, in four steps.
-int Unk80046C64(float rating)
+int BuntingToMask(float rating)
 {
     int mask = 0;
     if (rating >= 0.0 && rating < 0.5) {
@@ -2581,7 +2581,7 @@ int Unk80046C64(float rating)
 }
 
 // A starter's stamina in three steps.
-int Unk80046D30(float stamina)
+int StarterStaminaToMask(float stamina)
 {
     int mask = 0;
     if (stamina >= 0.0 && stamina < 0.65) {
@@ -2597,7 +2597,7 @@ int Unk80046D30(float stamina)
 }
 
 // A reliever's stamina in three steps.
-int Unk80046DCC(float stamina)
+int RelieverStaminaToMask(float stamina)
 {
     int mask = 0;
     if (stamina >= 0.0 && stamina < 0.3) {
@@ -2803,14 +2803,14 @@ int MowPatternToMask(int pattern)
     return mask;
 }
 
-// One bit out of a table for three questions with a yes or a no. What they ask is unknown.
-int Unk800471DC(int a, int b, int c)
+// Which bases are taken, for the fielders' calls.
+int BasesTakenToMask(int a, int b, int c)
 {
-    return gUnk805B1CFC[a ? 1 : 0][b ? 1 : 0][c ? 1 : 0];
+    return kBasesTakenMasks[a ? 1 : 0][b ? 1 : 0][c ? 1 : 0];
 }
 
-// One bit for each case from 0 to 2. What the value says is unknown.
-int Unk80047218(int value)
+// How many are out, for the fielders' calls.
+int CalledOutsToMask(int value)
 {
     int mask = 0;
     if (value == 0) {
@@ -2847,8 +2847,8 @@ int GameTensionToMask(const cTPScene* scene)
     return mask;
 }
 
-// One bit for each case from 1 to 3. What the value says is unknown.
-int Unk800473D4(int value)
+// The base to throw to, for the fielders' calls.
+int ThrowBaseToMask(int value)
 {
     int mask = 0;
     if (value == 1) {

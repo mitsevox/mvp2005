@@ -2841,157 +2841,157 @@ int Speech_stadium_fly_in(int parm1)
 // Databases 1 to 7. Their events have no number in the table and are not recorded; the names
 // here carry the event id.
 
-int Speech_UnkC000(int parm1, int parm2)
+int Speech_HomeRunShow(int parm1, int parm2)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(6, 0, 0xC000), 2, parm1, parm2);
 }
 
-int Speech_Unk6075(int parm1, int parm2)
+int Speech_ChantHomeTeam(int parm1, int parm2)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x6075), 2, parm1, parm2);
 }
 
-int Speech_Unk6077(int parm1, int parm2, int parm3)
+int Speech_ChantPlayerType1(int parm1, int parm2, int parm3)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x6077), 3, parm1, parm2, parm3);
 }
 
-int Speech_Unk6079(int parm1, int parm2, int parm3)
+int Speech_ChantPlayerType2(int parm1, int parm2, int parm3)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x6079), 3, parm1, parm2, parm3);
 }
 
-int Speech_Unk607B(int parm1)
+int Speech_ChantMvp(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x607B), 1, parm1);
 }
 
-int Speech_Unk607D(int parm1)
+int Speech_ChantOverrated(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x607D), 1, parm1);
 }
 
-int Speech_Unk607E(int parm1)
+int Speech_ChantTomahawk(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x607E), 1, parm1);
 }
 
-int Speech_Unk607F(int parm1)
+int Speech_ChantLarry(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x607F), 1, parm1);
 }
 
-int Speech_Unk6083(int parm1)
+int Speech_ChantAntiLA(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x6083), 1, parm1);
 }
 
-int Speech_Unk6085(int parm1)
+int Speech_ChantAntiARI(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x6085), 1, parm1);
 }
 
-int Speech_Unk6087(int parm1)
+int Speech_ChantRallyMonkey(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(3, 0, 0x6087), 1, parm1);
 }
 
-int Speech_Unk8089()
+int Speech_OrganRally()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(4, 0, 0x8089), 0);
 }
 
-int Speech_Unk808A()
+int Speech_OrganShortRally()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(4, 0, 0x808A), 0);
 }
 
-int Speech_Unk808F()
+int Speech_SeventhInningMusic()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(4, 0, 0x808F), 0);
 }
 
-int Speech_Unk2008(int parm1, int parm2, int parm3, int parm4)
+int Speech_IntroduceBatter(int parm1, int parm2, int parm3, int parm4)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2008), 4, parm1, parm2, parm3, parm4);
 }
 
-int Speech_Unk2009(int parm1, int parm2, int parm3, int parm4)
+int Speech_AnnounceFielderChange(int parm1, int parm2, int parm3, int parm4)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2009), 4, parm1, parm2, parm3, parm4);
 }
 
-int Speech_Unk200C(int parm1, int parm2, int parm3, int parm4)
+int Speech_AnnounceFinalScore(int parm1, int parm2, int parm3, int parm4)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x200C), 4, parm1, parm2, parm3, parm4);
 }
 
-int Speech_Unk200D(int parm1)
+int Speech_AnnounceWelcome(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x200D), 1, parm1);
 }
 
-int Speech_Unk200E(int parm1, int parm2, int parm3, int parm4)
+int Speech_AnnouncePositionSwap(int parm1, int parm2, int parm3, int parm4)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x200E), 4, parm1, parm2, parm3, parm4);
 }
 
-int Speech_Unk200F(int parm1, int parm2)
+int Speech_AnnounceNextVisitor(int parm1, int parm2)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x200F), 2, parm1, parm2);
 }
 
-int Speech_Unk2011(int parm1, int parm2, int parm3)
+int Speech_AnnounceLosingPitcher(int parm1, int parm2, int parm3)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2011), 3, parm1, parm2, parm3);
 }
 
-int Speech_Unk2012(int parm1, int parm2, int parm3)
+int Speech_AnnounceWinningPitcher(int parm1, int parm2, int parm3)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2012), 3, parm1, parm2, parm3);
 }
 
-int Speech_Unk2013(int parm1, int parm2, int parm3)
+int Speech_AnnounceSavingPitcher(int parm1, int parm2, int parm3)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2013), 3, parm1, parm2, parm3);
 }
 
-int Speech_Unk2014()
+int Speech_AnnounceGoodbye()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2014), 0);
 }
 
-int Speech_Unk2015()
+int Speech_AnnounceRally()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2015), 0);
 }
 
-int Speech_Unk2016()
+int Speech_AnnounceFoul()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2016), 0);
 }
 
-int Speech_Unk2017()
+int Speech_AnnounceError()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2017), 0);
 }
 
-int Speech_Unk2018()
+int Speech_AnnounceStrikeout()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2018), 0);
 }
 
-int Speech_Unk2019()
+int Speech_AnnounceCollision()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x2019), 0);
 }
 
-int Speech_Unk201A()
+int Speech_AnnounceGreatThrow()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x201A), 0);
 }
 
-int Speech_Unk201B()
+int Speech_AnnounceHitBatter()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x201B), 0);
 }
@@ -3001,67 +3001,67 @@ int Speech_Unk201C()
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x201C), 0);
 }
 
-int Speech_Unk201D()
+int Speech_AnnouncePickoffs()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x201D), 0);
 }
 
-int Speech_Unk201F()
+int Speech_AnnounceErrorOther()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x201F), 0);
 }
 
-int Speech_UnkE000()
+int Speech_HalfInningMusic()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(7, 0, 0xE000), 0);
 }
 
-int Speech_UnkE001()
+int Speech_InningBreakMusic()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(7, 0, 0xE001), 0);
 }
 
-int Speech_UnkE006()
+int Speech_FirstInningBreakMusic()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(7, 0, 0xE006), 0);
 }
 
-int Speech_Unk4000(int parm1, int parm2)
+int Speech_CallOuts(int parm1, int parm2)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(2, 0, 0x4000), 2, parm1, parm2);
 }
 
-int Speech_Unk4001(int parm1, int parm2, int parm3, int parm4)
+int Speech_CallRunners(int parm1, int parm2, int parm3, int parm4)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(2, 0, 0x4001), 4, parm1, parm2, parm3, parm4);
 }
 
-int Speech_Unk4002(int parm1, int parm2)
+int Speech_CallDefense(int parm1, int parm2)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(2, 0, 0x4002), 2, parm1, parm2);
 }
 
-int Speech_Unk4004(int parm1, int parm2)
+int Speech_CallCrowdedFlyBall(int parm1, int parm2)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(2, 0, 0x4004), 2, parm1, parm2);
 }
 
-int Speech_Unk4006(int parm1)
+int Speech_CallFlyBall(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(2, 0, 0x4006), 1, parm1);
 }
 
-int Speech_Unk4007(int parm1, int parm2)
+int Speech_CallThrow(int parm1, int parm2)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(2, 0, 0x4007), 2, parm1, parm2);
 }
 
-int Speech_Unk4008(int parm1)
+int Speech_CallSteal(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(2, 0, 0x4008), 1, parm1);
 }
 
-int Speech_UnkA002(int parm1)
+int Speech_TeamRally(int parm1)
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(5, 0, 0xA002), 1, parm1);
 }

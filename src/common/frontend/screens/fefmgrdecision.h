@@ -29,9 +29,9 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
-    virtual void Unk290();
+    virtual void OfferProfile();
 
-    void Unk8046D9E8();
+    void PlayNextDay();
     void OnDayChanged();
     void SimulateToGame();
     void SimulateDay();

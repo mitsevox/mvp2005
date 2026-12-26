@@ -33,18 +33,18 @@ void cHandChooser::Resolve() {
     }
 }
 
-cAnimAsset* cHandChooser::ChooserSlot16(int index) {
+cAnimAsset* cHandChooser::GetAssetAt(int index) {
     Resolve();
     return mPairs.GetAt(index);
 }
 
-int cHandChooser::ChooserSlot14(cChoice* choice, cChooseContext* context) {
+int cHandChooser::ChooseAgain(cChoice* choice, cChooseContext* context) {
     return Choose(choice, context, 1, 0, 0, 0);
 }
 
 int cHandChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) {
     cPlayer* player = context->GetPlayer();
-    unsigned int hand = player->SceneSlot4() ? sLeft : sRight;
+    unsigned int hand = player->IsLeftHanded() ? sLeft : sRight;
     Resolve();
     choice->mAssetCount = 1;
     choice->mAssets[0] = mPairs.Get(hand, 0);

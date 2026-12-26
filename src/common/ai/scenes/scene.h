@@ -371,9 +371,9 @@ public:
     cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748);
     virtual ~cTPScene();
 
-    virtual void ClientSlot5();
-    virtual void ClientSlot6();
-    virtual void ClientSlot7();
+    virtual void UpdateFrame();
+    virtual void UpdateFirstHalf();
+    virtual void UpdateSecondHalf();
     virtual void Update();
     virtual void Reset();
     virtual void ResetForNewScene();
@@ -559,7 +559,7 @@ public:
     cBallActor* FindFlaggedBallInPool();
     bool IsScenarioMode();
     bool HasRunnersOnBase();
-    bool Unk801A2400();
+    bool CanSeeOffField();
     // Stops every actor's animation before the animation memory is emptied.
     void ReleaseAnimations();
     // What the light collider's geometry is, or 0 without one.

@@ -43,9 +43,9 @@ extern float gMistakeMovSecondary;
 extern const char* gPitchNames[16];
 
 // Which way a pitch breaks, and how fast it leaves the hand with what spin.
-COORD2 GetPitchBreak(cPitcherAIUnk38::PitchEntry* entry, int unit);
+COORD2 GetPitchBreak(cPitchTables::PitchEntry* entry, int unit);
 float GetPitchSpeedAndSpin(float effectiveness, float averageSpeed,
-                           cPitcherAIUnk38::PitchEntry* entry, COORD3* spin);
+                           cPitchTables::PitchEntry* entry, COORD3* spin);
 
 // The edges of what the hittable regions divide.
 inline float GetHittableMinX(cBatterAI* batter)

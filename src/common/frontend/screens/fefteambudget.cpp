@@ -181,7 +181,7 @@ bool cFEFTeamBudget::OnDownReleased(int pad) {
 }
 
 // The pointer picks a player and opens the player's card.
-bool cFEFTeamBudget::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEFTeamBudget::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mCell) {
         mCell->SetRow(row);
         OnNavBar(COMMAND_OPEN_INFO, 0);
