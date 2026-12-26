@@ -207,8 +207,9 @@ tells which file some of these ranges are from. There is no code to write for th
 By their texts, `.rodata` 0x80609A58..0x80609B60 (the map of the sound memory's heap) and
 0x80609C00..0x80609CA0 (the map of the main memory's) are printing functions of SND.
 
-The libraries' small variables (`.sdata` and `.sbss`) are defined in their files too (2026-12-26). Eight files
-of realcore start their `.sdata` on an 8-byte edge that nothing in them asks for; the reason is not known, and
+The libraries' small variables (`.sdata` and `.sbss`) are defined in their files too (2026-12-26). Only two
+ranges of zeros in `.sdata` have no owner, 0x806EE9F8..0x806EEA00 and 0x806EEAF8..0x806EEB08. Eight files of realcore
+start their `.sdata` on an 8-byte edge that nothing in them asks for; the reason is not known, and
 `SmallDataEdgeObject` in `configure.py` sets the edge.
 
 ## The gameplay objects (2026-12-01)

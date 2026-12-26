@@ -4,7 +4,7 @@
 #ifndef SKELETONNODES_H
 #define SKELETONNODES_H
 
-// The numbers are static members of a class in EA's code, which the compiler shows; the class's name is ours.
+// One number for each bone. The class's name is ours.
 class cSkeletonNodes {
 public:
     static signed char sHips;

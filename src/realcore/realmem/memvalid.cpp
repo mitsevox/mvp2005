@@ -6,6 +6,16 @@ inline unsigned int GetBigEndian32(const unsigned char* data) {
     return (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
 }
 
+// What a check of a heap can find wrong.
+enum {
+    kHeapErrorBadFreeLink = 1,  // A link of the free list does not lead to a free block or the sentinel.
+    kHeapErrorBadSentinel = 2,  // The sentinel is not marked as one.
+    kHeapErrorOverrun = 3,      // The word behind a block in use was written over.
+    kHeapErrorUnknownTag = 4,   // A block is neither in use, free nor the sentinel.
+    kHeapErrorBrokenLinks = 5,  // A block's neighbors do not link back to it.
+    kHeapErrorBadFreeList = 6   // The free list does not lead back to the sentinel both ways.
+};
+
 static int sHeapError = 0; // What the last failed check found wrong. Nothing reads it.
 
 // Checks that a free-list link points to a block or sentinel in memory.
@@ -15,7 +25,7 @@ int checkfreeblock(MEMBLOCK* block) {
         (block->tag == 0x4246 || block->tag == 0x4253)) {
         valid = 1;
     } else {
-        sHeapError = 1;
+        sHeapError = kHeapErrorBadFreeLink;
     }
     return valid;
 }
@@ -27,7 +37,7 @@ int checksentinel(MEMBLOCK* block) {
         if (block->classFlags & 0x8000) {
             valid = 1;
         } else {
-            sHeapError = 2;
+            sHeapError = kHeapErrorBadSentinel;
         }
     } else if (block->tag == 0x4246) {
         if (block->classFlags & 0x4000) {
@@ -42,13 +52,13 @@ int checksentinel(MEMBLOCK* block) {
             if (GetBigEndian32((unsigned char*)(block + 1) + block->size) == 0x42454E44) {
                 valid = 1;
             } else {
-                sHeapError = 3;
+                sHeapError = kHeapErrorOverrun;
             }
         } else {
             valid = 1;
         }
     } else {
-        sHeapError = 4;
+        sHeapError = kHeapErrorUnknownTag;
     }
     return valid;
 }
@@ -61,7 +71,7 @@ int checkblocklinks(MEMBLOCK* block) {
             if (block->classFlags & 0x8000) {
                 valid = 1;
             } else {
-                sHeapError = 2;
+                sHeapError = kHeapErrorBadSentinel;
             }
         } else if (block->tag == 0x4246) {
             if (block->classFlags & 0x4000) {
@@ -69,17 +79,17 @@ int checkblocklinks(MEMBLOCK* block) {
                 valid = freeBlock->nextFree && freeBlock->nextFree->previousFree == freeBlock &&
                         freeBlock->previousFree && freeBlock->previousFree->nextFree == freeBlock;
                 if (!valid) {
-                    sHeapError = 5;
+                    sHeapError = kHeapErrorBrokenLinks;
                 }
             }
         } else if (block->tag == 0x424D) {
             valid = block->next && block->next->previous == block &&
                     block->previous && block->previous->next == block;
             if (!valid) {
-                sHeapError = 5;
+                sHeapError = kHeapErrorBrokenLinks;
             }
         } else {
-            sHeapError = 4;
+            sHeapError = kHeapErrorUnknownTag;
         }
     }
     return valid;
@@ -101,7 +111,7 @@ int checkfreelist(MEMFREE* block) {
         }
     }
     if (!valid) {
-        sHeapError = 6;
+        sHeapError = kHeapErrorBadFreeList;
     }
     return valid;
 }

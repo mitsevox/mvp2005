@@ -2,7 +2,7 @@
 #include "realgraph/realfont/font.h"
 #include "gc/platformruntime.h"
 
-// The font is a static member of a class, which the compiler shows. The names are ours.
+// Holds the font once it is made. The names are ours.
 class cDebugFont {
 public:
     static FONT* sFont;

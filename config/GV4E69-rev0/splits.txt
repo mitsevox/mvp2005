@@ -160,7 +160,7 @@ common/ai/player/player_all.cpp:
 	.data       start:0x8061D228 end:0x8061E4C8
 	.bss        start:0x8068CA90 end:0x8068CD54
 	.bss        start:0x806E03EC end:0x806E07E0 align:4 common
-	.sbss       start:0x806EF9C6 end:0x806EF9C9 align:1 common
+	.sbss       start:0x806EF9C6 end:0x806EF9CE align:1 common
 
 common/ai/runner/runner_all.cpp:
 	.text       start:0x80256F9C end:0x8026C65C
@@ -174,7 +174,6 @@ common/animation/animation_all.cpp:
 	.data       start:0x8061E638 end:0x8061E968
 	.bss        start:0x8068CE60 end:0x8068D90C
 	.bss        start:0x806E07E0 end:0x806E0B98 align:4 common
-	.sbss       start:0x806EF9C9 end:0x806EF9CE align:1 common
 	.sbss       start:0x806EF9D0 end:0x806EF9DD align:4 common
 
 common/assetmanager/assetmanager_all.cpp:
