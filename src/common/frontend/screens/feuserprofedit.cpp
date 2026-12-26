@@ -96,7 +96,7 @@ void cFEUserProfEdit::ShowInfo() {
     group->Get("NAME", true)->AsText()->SetText(mConsoleName->GetText());
     unsigned int credits = 0;
     if (mProfile != -1)
-        credits = lbl_8061930C->GetRowColumn(mProfile, 8);
+        credits = lbl_8061930C->GetRowColumn(mProfile, PROFILE_CREDITS);
     sprintf(text, "%d", credits);
     group->Get("CREDITS", true)->AsText()->SetText(text);
 }

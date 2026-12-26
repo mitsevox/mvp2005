@@ -39,14 +39,6 @@ enum {
 };
 
 extern "C" {
-// The fields of the coaches', the scouts' and the trainers' tables that hold a rating.
-int fn_8052DD18();
-int fn_8052DD20(int index);
-int fn_8053125C();
-int fn_80531264(int index);
-int fn_80599A64();
-int fn_80599A6C(int index);
-
 int fn_805421B8(cAudioNames* names, const char* name);
 
 }
@@ -850,25 +842,25 @@ void cSeason::ResetStaffRatings()
         for (int field = 0; field < numRatings0; ++field)
             database->WriteTable0IntByRow(GetManagerRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
-    int numRatings1 = fn_8052DD18();
+    int numRatings1 = GetHittingCoachRatingCount();
     for (unsigned int row = 0; row < database->CountTable1Rows(); ++row) {
         for (int field = 0; field < numRatings1; ++field)
-            database->WriteTable1IntByRow(fn_8052DD20(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable1IntByRow(GetHittingCoachRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
-    int numRatings2 = fn_8053125C();
+    int numRatings2 = GetPitchingCoachRatingCount();
     for (unsigned int row = 0; row < database->CountTable2Rows(); ++row) {
         for (int field = 0; field < numRatings2; ++field)
-            database->WriteTable2IntByRow(fn_80531264(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable2IntByRow(GetPitchingCoachRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
     int numRatings3 = GetNumScoutRatings();
     for (unsigned int row = 0; row < database->CountTable3Rows(); ++row) {
         for (int field = 0; field < numRatings3; ++field)
             database->WriteTable3IntByRow(GetScoutRatingField(field), row, DYNASTY_STAFF_RATING);
     }
-    int numRatings4 = fn_80599A64();
+    int numRatings4 = GetTrainerRatingCount();
     for (unsigned int row = 0; row < database->CountTable4Rows(); ++row) {
         for (int field = 0; field < numRatings4; ++field)
-            database->WriteTable4IntByRow(fn_80599A6C(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable4IntByRow(GetTrainerRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
     database->PopulateSecondaryTableStorage();
 }

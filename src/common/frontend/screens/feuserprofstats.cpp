@@ -129,15 +129,15 @@ void cFEUserProfStats::UpdateStats() {
             int profile = columns[i] - 1;
             database->CopyRowLabel(profile, label, 9);
             mStats->SetCellText(0, columns[i], label, FEELEMENT_TEXT);
-            values[0] = database->GetRowColumn(profile, 10);
-            values[1] = database->GetRowColumn(profile, 11);
-            values[3] = database->GetRowColumn(profile, 12);
-            values[4] = database->GetRowColumn(profile, 13);
-            values[6] = database->GetRowColumn(profile, 6);
-            values[7] = database->GetRowColumn(profile, 7);
-            values[9] = database->GetRowColumn(profile, 3);
-            values[10] = database->GetRowColumn(profile, 4);
-            values[11] = database->GetRowColumn(profile, 5);
+            values[0] = database->GetRowColumn(profile, PROFILE_GAMES);
+            values[1] = database->GetRowColumn(profile, PROFILE_WINS);
+            values[3] = database->GetRowColumn(profile, PROFILE_COMPUTER_GAMES);
+            values[4] = database->GetRowColumn(profile, PROFILE_COMPUTER_WINS);
+            values[6] = database->GetRowColumn(profile, PROFILE_PLAYOFF_GAMES);
+            values[7] = database->GetRowColumn(profile, PROFILE_PLAYOFF_WINS);
+            values[9] = database->GetRowColumn(profile, PROFILE_NO_HITTERS);
+            values[10] = database->GetRowColumn(profile, PROFILE_SHUTOUTS);
+            values[11] = database->GetRowColumn(profile, PROFILE_PERFECT_GAMES);
             values[12] = database->GetRowSectionCount(profile, 2);
             values[13] = database->GetRowSectionCount(profile, 0);
             for (int row = 1; row <= NUM_STATS; row++) {
