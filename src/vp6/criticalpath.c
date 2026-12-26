@@ -30,13 +30,11 @@ int BilinearFiltersGC[8][2] = {
 };
 
 // Pixels are coded around the middle of their range, 128.
-extern float lbl_806EE9D0;
+float kPixelMiddle = 128.0f;
 // Half of what a pair of blend weights adds up to, 64, to round to the nearest pixel.
-extern float lbl_806EE9D4;
+float kHalfFilterSum = 64.0f;
 // The sideways blend of a block and of the row below it, waiting to be blended downward.
 short lbl_8069C7A8[9][8];
-// Which dequantization table each block of a macroblock uses: luma or chroma.
-extern const unsigned char lbl_806EFC40[6];
 
 // The smallest value of each coefficient token.
 const int lbl_80609204[12] = {
@@ -52,14 +50,14 @@ const int lbl_80609234[65] = {
      3
 };
 
-const unsigned char lbl_80609338[64] = {
+const unsigned char DefaultNonInterlacedScanBands[64] = {
      0,  0,  1,  1,  1,  2,  2,  2,  2,  2,  2,  3,  3,  4,  4,  4,
      5,  5,  5,  5,  6,  6,  7,  7,  7,  7,  7,  8,  8,  9,  9,  9,
      9,  9,  9, 10, 10, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12,
     12, 13, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15
 };
 
-const unsigned char lbl_80609378[64] = {
+const unsigned char DefaultInterlacedScanBands[64] = {
      0,  1,  0,  1,  1,  2,  5,  3,  2,  2,  2,  2,  4,  7,  8, 10,
      9,  7,  5,  4,  2,  3,  5,  6,  8,  9, 11, 12, 13, 12, 11, 10,
      9,  7,  5,  4,  6,  7,  9, 11, 12, 12, 13, 13, 14, 12, 11,  9,
@@ -68,7 +66,7 @@ const unsigned char lbl_80609378[64] = {
 
 // The frame each of the ten coding modes predicts from: 0 for none, 1 for the last frame, 2 for the
 // golden frame.
-const int lbl_806093B8[16] = {
+const int VP6_Mode2Frame[16] = {
     1, 0, 1, 1, 1, 2, 2, 1, 2, 2
 };
 
@@ -361,7 +359,7 @@ done:
 static inline void PredictDC(PB_INSTANCE *pbi, unsigned int block, short *lastDC, BLOCK_CONTEXT *above,
                              BLOCK_CONTEXT *left)
 {
-    unsigned char frame = lbl_806093B8[pbi->blockMode];
+    unsigned char frame = VP6_Mode2Frame[pbi->blockMode];
     unsigned char neighbors = 0;
     int dc = 0;
 
@@ -398,14 +396,14 @@ void VP6_DecodeBlock(PB_INSTANCE *pbi, unsigned int row, unsigned int column, un
     PredictDC(pbi, block, pbi->blockLastDC, pbi->blockAbove, pbi->blockLeft);
     pbi->blockAbove->codingMode = pbi->blockLeft->codingMode = pbi->blockModes[block];
     pbi->blockAbove->dc = pbi->blockLeft->dc = pbi->fragmentScratch[block * 64];
-    pbi->blockAbove->referenceFrame = pbi->blockLeft->referenceFrame = lbl_806093B8[pbi->blockMode];
+    pbi->blockAbove->referenceFrame = pbi->blockLeft->referenceFrame = VP6_Mode2Frame[pbi->blockMode];
 
     if (limit <= 1) {
-        lbl_8069C4A0[1](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
+        idct[1](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[kBlockQuantTable[block]],
                         pbi->residual);
         pbi->fragmentScratch[block * 64] = 0;
     } else if (limit <= 10) {
-        lbl_8069C4A0[9](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
+        idct[9](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[kBlockQuantTable[block]],
                         pbi->residual);
         memset(&pbi->fragmentScratch[block * 64], 0, 8 * sizeof(short));
         memset(&pbi->fragmentScratch[block * 64 + 8], 0, 4 * sizeof(short));
@@ -413,7 +411,7 @@ void VP6_DecodeBlock(PB_INSTANCE *pbi, unsigned int row, unsigned int column, un
         memset(&pbi->fragmentScratch[block * 64 + 24], 0, 4 * sizeof(short));
         pbi->fragmentScratch[block * 64 + 32] = 0;
     } else {
-        lbl_8069C4A0[63](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
+        idct[63](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[kBlockQuantTable[block]],
                          pbi->residual);
         memset(&pbi->fragmentScratch[block * 64], 0, 64 * sizeof(short));
     }
@@ -745,7 +743,7 @@ void VP6_FindNearestandNextNearest(PB_INSTANCE *pbi, unsigned int row, unsigned 
 
     for (i = 0; i < 12; ++i) {
         neighbor = pbi->motionNeighborOffsets[i] + base;
-        if (lbl_806093B8[pbi->macroblockModes[neighbor]] == frame) {
+        if (VP6_Mode2Frame[pbi->macroblockModes[neighbor]] == frame) {
             motion = *(unsigned int *)&pbi->macroblockMotion[neighbor];
             if (motion) {
                 *(unsigned int *)&nearest = motion;
@@ -758,7 +756,7 @@ void VP6_FindNearestandNextNearest(PB_INSTANCE *pbi, unsigned int row, unsigned 
 
     for (i = index + 1; i < 12; ++i) {
         neighbor = pbi->motionNeighborOffsets[i] + base;
-        if (lbl_806093B8[pbi->macroblockModes[neighbor]] == frame) {
+        if (VP6_Mode2Frame[pbi->macroblockModes[neighbor]] == frame) {
             motion = *(unsigned int *)&pbi->macroblockMotion[neighbor];
             if (motion != *(unsigned int *)&nearest && motion != 0) {
                 *(unsigned int *)&nextNearest = motion;
@@ -796,7 +794,7 @@ void VP6_PredictFilteredBlock(PB_INSTANCE *pbi, short *dest, unsigned int block)
     int first, second;
     int row, column;
 
-    if (lbl_806093B8[pbi->blockMode] == 2)
+    if (VP6_Mode2Frame[pbi->blockMode] == 2)
         reference = pbi->goldenFrame;
 
     if (pbi->profile == 0 || pbi->filterType == 0) {
@@ -837,27 +835,27 @@ void VP6_PredictFilteredBlock(PB_INSTANCE *pbi, short *dest, unsigned int block)
             x <<= 1;
             y <<= 1;
             if (pbi->profile == 0) {
-                lbl_806EF444(source + first, source + second, dest, pitch, x, y, 0);
+                FilterBlock(source + first, source + second, dest, pitch, x, y, 0);
             } else if (pbi->filterMode == 2) {
                 limit = pbi->filterMotionLimit ? 4 << (pbi->filterMotionLimit - 1) : 128;
                 if (pbi->filterMotionLimit > 0
                     && (abs(pbi->blockMotion[block].x) > limit || abs(pbi->blockMotion[block].y) > limit)) {
-                    lbl_806EF444(source + first, source + second, dest, pitch, x, y, 0);
+                    FilterBlock(source + first, source + second, dest, pitch, x, y, 0);
                 } else if (pbi->filterVarianceLimit) {
                     unsigned int variance = Var16Point(source + first, pitch);
-                    lbl_806EF444(source + first, source + second, dest, pitch, x, y,
+                    FilterBlock(source + first, source + second, dest, pitch, x, y,
                                  variance >= pbi->filterVarianceLimit);
                 } else {
-                    lbl_806EF444(source + first, source + second, dest, pitch, x, y, 1);
+                    FilterBlock(source + first, source + second, dest, pitch, x, y, 1);
                 }
             } else {
-                lbl_806EF444(source + first, source + second, dest, pitch, x, y, pbi->filterMode == 1);
+                FilterBlock(source + first, source + second, dest, pitch, x, y, pbi->filterMode == 1);
             }
         } else {
-            lbl_806EF444(source + first, source + second, dest, pitch, x, y, 0);
+            FilterBlock(source + first, source + second, dest, pitch, x, y, 0);
         }
     } else {
-        lbl_806EF430(source + first, dest, pitch);
+        UnpackBlock(source + first, dest, pitch);
     }
 }
 
@@ -866,17 +864,17 @@ void VP6_ReconstructBlock(PB_INSTANCE *pbi, unsigned int block)
 {
     int mode = pbi->blockMode;
     if (mode == 0) {
-        lbl_806EF418(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
+        ReconInter(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
                      pbi->lastFrame + pbi->reconstructionOffset, pbi->residual, pbi->blockPitch);
-    } else if (ModeUsesMC[mode] != 0) {
+    } else if (VP6_ModeUsesMC[mode] != 0) {
         VP6_PredictFilteredBlock(pbi, pbi->prediction, block);
-        lbl_806EF428(pbi->prediction, pbi->residual,
+        ReconBlock(pbi->prediction, pbi->residual,
                      pbi->currentFrame + pbi->reconstructionOffset, pbi->blockPitch);
     } else if (mode == 5) {
-        lbl_806EF418(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
+        ReconInter(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
                      pbi->goldenFrame + pbi->reconstructionOffset, pbi->residual, pbi->blockPitch);
     } else {
-        lbl_806EF414(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
+        ReconIntra(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
                      pbi->residual, pbi->blockPitch);
     }
 }
@@ -904,7 +902,7 @@ void ScalarReconIntra_GC(short *block, unsigned char *dest, const short *residua
         "psq_st      3, 6(%3), 0, 2\n"
         "add         %3, %3, %4\n"
         "bdnz        1b"
-        : : "b"(&lbl_806EE9D0), "r"(8), "b"(residual), "b"(dest), "r"(pitch));
+        : : "b"(&kPixelMiddle), "r"(8), "b"(residual), "b"(dest), "r"(pitch));
 }
 
 // Add the residual to a block copied straight from the reference frame.
@@ -1354,7 +1352,7 @@ void FilterBlock1dBil_GC(const unsigned char *source, short *dest, int pitch, in
         "psq_st      3, 12(%3), 0, 6\n"
         "addi        %3, %3, 16\n"
         "bdnz        1b"
-        : : "b"(&lbl_806EE9D4), "r"(8), "b"(source), "b"(dest), "r"(pitch), "b"(step), "b"(weights));
+        : : "b"(&kHalfFilterSum), "r"(8), "b"(source), "b"(dest), "r"(pitch), "b"(step), "b"(weights));
 }
 
 // Blend a block sideways, one row more than it has, then blend each row of that with the row below it.
@@ -1426,7 +1424,7 @@ void FilterBlock2dBil_GC(const unsigned char *source, short *dest, int pitch, co
         "psq_st      3, 12(%4), 0, 6\n"
         "addi        %4, %4, 16\n"
         "bdnz        2b"
-        : : "b"(lbl_8069C7A8), "b"(&lbl_806EE9D4), "r"(8 + 1), "b"(source), "b"(dest), "r"(pitch),
+        : : "b"(lbl_8069C7A8), "b"(&kHalfFilterSum), "r"(8 + 1), "b"(source), "b"(dest), "r"(pitch),
             "b"(horizontal), "b"(vertical));
 }
 

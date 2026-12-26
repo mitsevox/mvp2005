@@ -4,6 +4,9 @@
 #include "vputil.h"
 #include <string.h>
 
+// Whether a coding mode moves its prediction by a vector.
+int VP6_ModeUsesMC[10] = {0, 0, 1, 1, 1, 0, 1, 1, 1, 1};
+
 // Release the decoder's temporary pixel and transform buffers.
 void VP6_DeleteTmpBuffers(PB_INSTANCE *pbi)
 {
@@ -90,13 +93,16 @@ PB_INSTANCE *VP6_CreatePBInstance(void)
         return 0;
     }
     pbi->cpuFree = 70;
-    pbi->inverseTransform = lbl_8069C4A0;
+    pbi->inverseTransform = idct;
     memset(pbi->dcProbability, 0, sizeof(pbi->dcProbability));
     memset(pbi->acProbability, 0, sizeof(pbi->acProbability));
     return pbi;
 }
 
 int lbl_8069BF40[64];
+
+// How fast the processor is. This build has no figure for it.
+unsigned int CPUFrequency;
 
 void VP6_DMachineSpecificConfig(void);
 unsigned int VP6_GetProcessorFrequency(void);
@@ -105,10 +111,10 @@ unsigned int VP6_GetProcessorFrequency(void);
 void VP6_VPInitLibrary(void)
 {
     int i;
-    lbl_806EF39C = VP6_GetProcessorFrequency();
+    CPUFrequency = VP6_GetProcessorFrequency();
     VP6_DMachineSpecificConfig();
     for (i = 0; i < 64; ++i)
-        lbl_8069BF40[i] = ((short)kLumaDcSteps[i]) / 2 + 2;
+        lbl_8069BF40[i] = ((short)VP6_DcQuant[i]) / 2 + 2;
     InitPostProcessing(lbl_8069BF40, lbl_8069BF40, lbl_8069BF40, 7);
     InitVPUtil();
 }

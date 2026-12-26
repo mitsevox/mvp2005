@@ -51,7 +51,7 @@ private:
     MXAPACKETF packet;
 };
 
-// In progress. The unpackers allocate the decoder and pass it packet data and saved state.
+// The unpackers allocate the decoder and pass it packet data and saved state.
 class CMTBLKDecf {
 public:
     CMTBLKDecf();
@@ -69,7 +69,8 @@ private:
     int bufferedFrames;
     unsigned char *packetData;
     float *output;
-    short predictorSamples[2];
+    short seedCount;  // plain samples that a packet carries for the frame, and the first one's place
+    short seedStart;
     int frames;
     int bytes;
     int resetHeader;

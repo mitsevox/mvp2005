@@ -15,6 +15,46 @@ extern int gPoolMemoryTag;
 
 void* AllocateFromHeapSlot(int tag, const char* name, unsigned int size, int slot, int usePool);
 
+// The three allocators of a pool do the same: they take blocks from one heap slot and never from
+// its pool. This one is for the memory the pool cuts its blocks from.
+class cPoolMemoryAllocator {
+public:
+    virtual void* Allocate(unsigned int size)
+    {
+        return AllocateFromHeapSlot(gPoolMemoryTag, "soa allocator NEW", size, mSlot, 0);
+    }
+    virtual void Free(void* block) { delete[] (char*)block; }
+
+private:
+    int mSlot; // 0x0
+};
+
+// For small blocks whose list has run out.
+class cEmptyListAllocator {
+public:
+    virtual void* Allocate(unsigned int size)
+    {
+        return AllocateFromHeapSlot(gPoolMemoryTag, "soa allocator NEW", size, mSlot, 0);
+    }
+    virtual void Free(void* block) { delete[] (char*)block; }
+
+private:
+    int mSlot; // 0x0
+};
+
+// For blocks too large for a pool.
+class cLargeBlockAllocator {
+public:
+    virtual void* Allocate(unsigned int size)
+    {
+        return AllocateFromHeapSlot(gPoolMemoryTag, "soa allocator NEW", size, mSlot, 0);
+    }
+    virtual void Free(void* block) { delete[] (char*)block; }
+
+private:
+    int mSlot; // 0x0
+};
+
 // EA's small object allocator ("soa allocator" in its allocations' name): free lists of blocks in
 // a few sizes, all cut from one piece of memory. In progress.
 class cAllocationPool {
@@ -35,7 +75,7 @@ private:
         list = FindListForSize(size);
         if (!mFree[list]) {
             ++mMisses[list];
-            return AllocateFromHeapSlot(gPoolMemoryTag, "soa allocator NEW", size, mEmptyListSlot, 0);
+            return mEmptyListAllocator.Allocate(size);
         }
         return 0;
     }
@@ -63,8 +103,7 @@ public:
     void* Allocate(unsigned int size)
     {
         if (size > POOL_BLOCK_LIMIT) {
-            return AllocateFromHeapSlot(gPoolMemoryTag, "soa allocator NEW", size, mLargeBlockSlot,
-                                        0);
+            return mLargeBlockAllocator.Allocate(size);
         }
         int odd = size & 3;
         if (odd) {
@@ -102,10 +141,10 @@ private:
     unsigned int mMemorySize;   // 0x108
     char mPad10C[0xC0];         // 0x10C unresolved
     int mMisses[16];            // 0x1CC how often each list had run out
-    char mPad20C[0xC];          // 0x20C unresolved
-    int mEmptyListSlot;         // 0x218
-    int mUnk21C;                // 0x21C
-    int mLargeBlockSlot;        // 0x220
+    int mUnk20C;                // 0x20C
+    cPoolMemoryAllocator mMemoryAllocator;     // 0x210
+    cEmptyListAllocator mEmptyListAllocator;   // 0x218
+    cLargeBlockAllocator mLargeBlockAllocator; // 0x220
 };
 
 // In progress: the allocator's memory class selector and pool, as read by the registry lookups.
@@ -127,6 +166,8 @@ public:
 // Registry prefix used to route small allocations to their heap pools. In progress.
 class cHeapRegistry {
 public:
+    virtual ~cHeapRegistry() {}
+
     cAllocationPool* GetPool(int index);
     unsigned int GetPoolLimit(int index);
     int GetKey(int index);

@@ -17,8 +17,9 @@ SECTIONS
   .ctordtor 0x805A2BC0 : { *(.ctordtor) }
   .rodata   0x805A2DA0 : { *(.rodata) }
   .data     0x8060F120 : { *(.data) }
-  .bss      0x80686860 : { *(.bss) }
+  /* The start-up code clears the two sections of zeros between these names, which are SN's. */
+  .bss      0x80686860 : { _f_bss = .; *(.bss) _e_bss = .; }
   .sdata    0x806EE9C0 : { *(.sdata) }
-  .sbss     0x806EF380 : { *(.sbss) }
+  .sbss     0x806EF380 : { _f_sbss = .; *(.sbss) _e_sbss = .; }
   .sdata2   0x806EFC40 : { *(.sdata2) }
 }

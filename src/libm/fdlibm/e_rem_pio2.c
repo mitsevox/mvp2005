@@ -28,9 +28,9 @@
  * Table of constants for 2/pi, 396 Hex digits (476 decimal) of 2/pi 
  */
 #ifdef __STDC__
-static const __int32_t two_over_pi[] = {
+static const __int32_t two_over_pi[66] = {
 #else
-static __int32_t two_over_pi[] = {
+static __int32_t two_over_pi[66] = {
 #endif
 0xA2F983, 0x6E4E44, 0x1529FC, 0x2757D1, 0xF534DD, 0xC0DB62, 
 0x95993C, 0x439041, 0xFE5163, 0xABDEBB, 0xC561B7, 0x246E3A, 
@@ -46,9 +46,9 @@ static __int32_t two_over_pi[] = {
 };
 
 #ifdef __STDC__
-static const __int32_t npio2_hw[] = {
+static const __int32_t npio2_hw[32] = {
 #else
-static __int32_t npio2_hw[] = {
+static __int32_t npio2_hw[32] = {
 #endif
 0x3FF921FB, 0x400921FB, 0x4012D97C, 0x401921FB, 0x401F6A7A, 0x4022D97C,
 0x4025FDBB, 0x402921FB, 0x402C463A, 0x402F6A7A, 0x4031475C, 0x4032D97C,

@@ -26,8 +26,9 @@ void VP6_UpdateQ(QUANTIZER *quantizer, int version);
 QUANTIZER *VP6_CreateQuantizer(void);
 void VP6_DeleteQuantizer(QUANTIZER **quantizer);
 extern void (*VP6_BuildQuantIndex)(QUANTIZER *);
+extern const unsigned char kBlockQuantTable[6];
 
 // The step size of the first (DC) luma coefficient, by quality index.
-extern const unsigned short kLumaDcSteps[64];
+extern const unsigned short VP6_DcQuant[64];
 
 #endif

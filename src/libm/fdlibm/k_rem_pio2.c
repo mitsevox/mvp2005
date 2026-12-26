@@ -134,15 +134,15 @@
 #ifndef _DOUBLE_IS_32BITS
 
 #ifdef __STDC__
-static const int init_jk[] = {2,3,4,6}; /* initial value for jk */
+static const int init_jk[4] = {2,3,4,6}; /* initial value for jk */
 #else
-static int init_jk[] = {2,3,4,6}; 
+static int init_jk[4] = {2,3,4,6}; 
 #endif
 
 #ifdef __STDC__
-static const double PIo2[] = {
+static const double PIo2[8] = {
 #else
-static double PIo2[] = {
+static double PIo2[8] = {
 #endif
   1.57079625129699707031e+00, /* 0x3FF921FB, 0x40000000 */
   7.54978941586159635335e-08, /* 0x3E74442D, 0x00000000 */

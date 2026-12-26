@@ -19,9 +19,9 @@
 #include "fdlibm.h"
 
 #ifdef __STDC__
-static const float atanhi[] = {
+static const float atanhi[4] = {
 #else
-static float atanhi[] = {
+static float atanhi[4] = {
 #endif
   4.6364760399e-01, /* atan(0.5)hi 0x3eed6338 */
   7.8539812565e-01, /* atan(1.0)hi 0x3f490fda */
@@ -30,9 +30,9 @@ static float atanhi[] = {
 };
 
 #ifdef __STDC__
-static const float atanlo[] = {
+static const float atanlo[4] = {
 #else
-static float atanlo[] = {
+static float atanlo[4] = {
 #endif
   5.0121582440e-09, /* atan(0.5)lo 0x31ac3769 */
   3.7748947079e-08, /* atan(1.0)lo 0x33222168 */
@@ -41,9 +41,9 @@ static float atanlo[] = {
 };
 
 #ifdef __STDC__
-static const float aT[] = {
+static const float aT[11] = {
 #else
-static float aT[] = {
+static float aT[11] = {
 #endif
   3.3333334327e-01, /* 0x3eaaaaaa */
  -2.0000000298e-01, /* 0xbe4ccccd */

@@ -406,6 +406,10 @@ public:
     cBatterAI(cAIManager* manager, cTPScene* scene);
     virtual ~cBatterAI();
 
+    // What the batter offered at this pitch, and whether the pitch is still to be offered at.
+    int GetOfferKind() const { return mOffer.GetKind(); }
+    int HasOpenOffer() const { return mOffer.IsOpen(); }
+
     void Reset();
     void Init();
     // The AI manager's events, named for the manager function that sends them.
@@ -582,5 +586,15 @@ private:
 public:
     void SetUpBatter(cPlayer* batter);
 };
+
+inline int cBatterOffer::IsOpen() const
+{
+    return mOpen;
+}
+
+inline int cBatterOffer::GetKind() const
+{
+    return mKind;
+}
 
 #endif

@@ -2,6 +2,12 @@
 #include "quantize.h"
 #include <string.h>
 
+// Which dequantization table each block of a macroblock uses: luma or chroma.
+const unsigned char kBlockQuantTable[6] = {0, 0, 0, 0, 1, 1};
+
+// Picks the coefficient index builder for the processor.
+void (*VP6_BuildQuantIndex)(QUANTIZER *);
+
 // Step sizes from the coarsest to the finest quality: the luma coefficients after the first, the
 // same for chroma, then the first (DC) coefficient of luma and of chroma.
 const VP6_QUANT_SCALE kLumaAcSteps = {{
@@ -26,7 +32,7 @@ const unsigned int kChromaAcSteps[64] = {
      8,  7,  6,  5,  4,  3,  2,  1
 };
 
-const unsigned short kLumaDcSteps[64] = {
+const unsigned short VP6_DcQuant[64] = {
     47, 47, 47, 47, 45, 43, 43, 43, 43, 43, 42, 41, 41, 40, 40, 40,
     40, 35, 35, 35, 35, 33, 33, 33, 33, 32, 32, 32, 27, 27, 26, 26,
     25, 25, 24, 24, 23, 23, 19, 19, 19, 19, 18, 18, 17, 16, 16, 16,
@@ -78,7 +84,7 @@ void VP6_init_dequantizer(QUANTIZER *quantizer, int version)
         quantizer->dequant[0][quantizer->quantIndex[coefficient]] =
             (unsigned short)kLumaAcSteps.values[quantizer->frameQIndex] << 2;
     }
-    quantizer->dequant[0][0] = kLumaDcSteps[quantizer->frameQIndex] << 2;
+    quantizer->dequant[0][0] = VP6_DcQuant[quantizer->frameQIndex] << 2;
     for (coefficient = 1; coefficient < 64; ++coefficient) {
         quantizer->dequant[1][quantizer->quantIndex[coefficient]] =
             (unsigned short)kChromaAcSteps[quantizer->frameQIndex] << 2;

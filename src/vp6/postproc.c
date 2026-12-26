@@ -1,11 +1,51 @@
 #include "postproc.h"
 #include "loopfilter.h"
 #include "deblock.h"
+#include "dering.h"
+#include "scale.h"
 #include "simpledeblocker.h"
 #include "duck_mem.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+
+// The routines of the postprocessor, set by PostProcMachineSpecificConfig: a build for another
+// processor can bring its own.
+void (*FilteringVert_12)(int qIndex, unsigned char *pixels, int pitch);
+void (*FilteringHoriz_12)(int qIndex, unsigned char *pixels, int pitch);
+void (*FilteringVert_8)(int qIndex, unsigned char *pixels, int pitch);
+void (*FilteringHoriz_8)(int qIndex, unsigned char *pixels, int pitch);
+BAND_SCALE VerticalBand_4_5_Scale;
+BAND_SCALE LastVerticalBand_4_5_Scale;
+BAND_SCALE VerticalBand_3_5_Scale;
+BAND_SCALE LastVerticalBand_3_5_Scale;
+LINE_SCALE HorizontalLine_1_2_Scale;
+LINE_SCALE HorizontalLine_3_5_Scale;
+LINE_SCALE HorizontalLine_4_5_Scale;
+BAND_SCALE VerticalBand_1_2_Scale;
+BAND_SCALE LastVerticalBand_1_2_Scale;
+void (*FilterHoriz_Simple)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch,
+                           const int *bounds);
+void (*FilterVert_Simple)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch,
+                          const int *bounds);
+DERING_BLOCK DeringBlockWeak;
+DERING_BLOCK DeringBlockStrong;
+DEBLOCK_BAND DeblockLoopFilteredBand;
+DEBLOCK_BAND DeblockNonFilteredBand;
+DEBLOCK_BAND DeblockNonFilteredBandNewFilter;
+int *(*SetupBoundingValueArray)(POSTPROC_INSTANCE *postProc, int limit);
+int *(*SetupDeblockValueArray)(POSTPROC_INSTANCE *postProc, int limit);
+void (*FilterHoriz)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch,
+                    const int *bounds);
+void (*FilterVert)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch,
+                   const int *bounds);
+void (*ClampLevels)(const POSTPROC_INSTANCE *postProc, int black, int white, unsigned char *dest,
+                    const unsigned char *source);
+void (*FastDeInterlace)(const unsigned char *source, unsigned char *dest, int width, int height,
+                        int pitch);
+void (*PlaneAddNoise)(unsigned char *start, unsigned int width, unsigned int height, int pitch,
+                      int qIndex);
+int gUnk806EF40C; // nothing sets or reads it
 
 // Clips a pixel value from -256 to 511 to the range of a byte.
 unsigned char LimitVal_VP31[768];
@@ -27,21 +67,21 @@ void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int 
         }
     }
 
-    lbl_806EF448 = lumaScale;
-    lbl_806EF44C = chromaScale;
-    lbl_806EF450 = legacyScale;
+    DCQuantScaleV2 = lumaScale;
+    DCQuantScaleUV = chromaScale;
+    DCQuantScaleV1 = legacyScale;
     for (i = 0; i < 64; ++i)
-        lbl_8069C6A8[i] = legacyScale[i];
+        DeringModifierV1[i] = legacyScale[i];
 
     if (version > 5) {
-        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion6;
-        lbl_806EF454 = DeblockLimitsVersion6;
+        LoopFilterLimitValuesV2 = LoopFilterLimitValuesVp6;
+        DeblockLimitValuesV2 = DeblockLimitValuesVp6;
     } else if (version > 4) {
-        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion5;
-        lbl_806EF454 = DeblockLimitsVersion5;
+        LoopFilterLimitValuesV2 = LoopFilterLimitValuesVp5;
+        DeblockLimitValuesV2 = DeblockLimitValuesVp5;
     } else {
-        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion4;
-        lbl_806EF454 = DeblockLimitsVersion4;
+        LoopFilterLimitValuesV2 = LoopFilterLimitValuesVp4;
+        DeblockLimitValuesV2 = DeblockLimitValuesVp4;
     }
     PostProcMachineSpecificConfig(version);
 }
@@ -292,7 +332,7 @@ void PostProcess(POSTPROC_INSTANCE *postProc, int version, int frameType, int le
                 uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
                 memcpy(postProc->output + postProc->uOffset, postProc->frame + postProc->uOffset, uvBytes);
                 memcpy(postProc->output + postProc->vOffset, postProc->frame + postProc->vOffset, uvBytes);
-                lbl_806EF404(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
+                FastDeInterlace(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
                              8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
             } else {
                 SimpleDeblockFrame(postProc, postProc->decodedFrame, postProc->output);
@@ -318,7 +358,7 @@ void PostProcess(POSTPROC_INSTANCE *postProc, int version, int frameType, int le
                 uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
                 memcpy(postProc->output + postProc->uOffset, postProc->frame + postProc->uOffset, uvBytes);
                 memcpy(postProc->output + postProc->vOffset, postProc->frame + postProc->vOffset, uvBytes);
-                lbl_806EF404(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
+                FastDeInterlace(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
                              8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
             }
         } else {
@@ -326,7 +366,7 @@ void PostProcess(POSTPROC_INSTANCE *postProc, int version, int frameType, int le
             UpdateUMVBorder(postProc, postProc->output);
             DeringFrame(postProc, postProc->output, postProc->output);
             if (postProc->addNoise) {
-                lbl_806EF408(postProc->output + postProc->yOffset, 8 * postProc->horizontalFragments,
+                PlaneAddNoise(postProc->output + postProc->yOffset, 8 * postProc->horizontalFragments,
                              8 * postProc->verticalFragments, postProc->yPitch, frameQIndex);
             }
         }
@@ -343,7 +383,7 @@ void PostProcess(POSTPROC_INSTANCE *postProc, int version, int frameType, int le
                 uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
                 memcpy(postProc->output + postProc->uOffset, postProc->frame + postProc->uOffset, uvBytes);
                 memcpy(postProc->output + postProc->vOffset, postProc->frame + postProc->vOffset, uvBytes);
-                lbl_806EF404(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
+                FastDeInterlace(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
                              8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
             }
         } else {
@@ -361,7 +401,7 @@ void PostProcess(POSTPROC_INSTANCE *postProc, int version, int frameType, int le
                 uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
                 memcpy(postProc->output + postProc->uOffset, postProc->frame + postProc->uOffset, uvBytes);
                 memcpy(postProc->output + postProc->vOffset, postProc->frame + postProc->vOffset, uvBytes);
-                lbl_806EF404(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
+                FastDeInterlace(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
                              8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
             }
         } else {
@@ -379,7 +419,7 @@ void PostProcess(POSTPROC_INSTANCE *postProc, int version, int frameType, int le
             uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
             memcpy(postProc->output + postProc->uOffset, postProc->decodedFrame + postProc->uOffset, uvBytes);
             memcpy(postProc->output + postProc->vOffset, postProc->decodedFrame + postProc->vOffset, uvBytes);
-            lbl_806EF404(postProc->decodedFrame + postProc->yOffset, postProc->output + postProc->yOffset,
+            FastDeInterlace(postProc->decodedFrame + postProc->yOffset, postProc->output + postProc->yOffset,
                          8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
         }
         break;

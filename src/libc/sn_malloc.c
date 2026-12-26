@@ -9,6 +9,11 @@
 
 extern void OSPanic(const char *file, int line, const char *msg, ...);
 
+/* The game's own functions behind malloc and free: it sets them when it starts, and nothing calls
+ * them. */
+void *(*gPlatformAllocate)(int size) = NULL;
+int (*gPlatformFree)(void *allocation) = NULL;
+
 /* Stub: the game never uses the C heap; stops with the caller's address. */
 void *malloc(size_t n)
 {
