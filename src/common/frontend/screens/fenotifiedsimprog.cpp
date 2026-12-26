@@ -88,10 +88,10 @@ void cFENotifiedSimProg::OnEnter() {
         Get("X0Y1", true)->SetVisible(false);
         Get("X0Y2", true)->SetVisible(false);
         Get("X0Y3", true)->SetVisible(false);
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned short text[64];
         int league = manager->ReadPayloadValueByKey(ORG_SPRING, manager->GetLabelRowWord(0));
-        USTR_strcpy(text, lbl_8061977C->GetText(league ? 16472 : 16471));
+        USTR_strcpy(text, gLocale->GetText(league ? 16472 : 16471));
         text[3] = 0;
         Get("CELL", true)->AsGridGroup()->Get("X0Y0", true)->AsGroup()->Get("LEAGUE", true)
             ->AsText()->SetText(text);
@@ -153,8 +153,8 @@ void cFENotifiedSimProg::PlayToYearEnd(int withDates, int value2, int value3) {
         season->Play();
         ShowStart();
     }
-    int lastRow = lbl_8061930C->CountGames(0) - 1;
-    PackedCalendarDate lastDate = GetDayDate(lbl_8061930C->GetGameDay(lastRow, 0));
+    int lastRow = gDatabase->CountGames(0) - 1;
+    PackedCalendarDate lastDate = GetDayDate(gDatabase->GetGameDay(lastRow, 0));
     PackedCalendarDate date = GetDayDate(mTargetDay);
     date.day = 1;
     date.month = 1;
@@ -220,14 +220,14 @@ void cFENotifiedSimProg::Resume() {
 // Shows the arrangement that goes with mWithDates, with an empty meter in the middle of the screen.
 void cFENotifiedSimProg::ShowArrangement() {
     if (!cFESettings::Get()->IsTournament())
-        mTeam = lbl_8061930C->GetLabelRowWord(0);
+        mTeam = gDatabase->GetLabelRowWord(0);
     if (mWithDates == 1) {
         mArrangement = Get("FANCY", true)->AsGroup();
         Get("PLAIN", true)->SetVisible(false);
         if (mWithDates == 1) {
             int row = 0;
             cOrganizationWalk walk;
-            walk.Start(0, lbl_8061930C->GetLabelRowWord(0));
+            walk.Start(0, gDatabase->GetLabelRowWord(0));
             for (unsigned int team = walk.GetTeam(); team; team = walk.GetNext()) {
                 mCell->GetCell(row, 0)
                     ->Get("TEAMLOGO", true)
@@ -332,7 +332,7 @@ void cFENotifiedSimProg::ShowStart() {
     cSeason* season = cSeason::Get();
 
     if (season->IsRegularSeason()) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         int major = manager->CountGames(kTeamLevelMajor) - 1;
         int tripleA = manager->CountGames(kTeamLevelAAA) - 1;
         int doubleA = manager->CountGames(kTeamLevelAA) - 1;
@@ -347,7 +347,7 @@ void cFENotifiedSimProg::ShowStart() {
         unsigned short text[100];
         PackedCalendarDate date = GetDayDate(season->mTargetDay);
         FormatDate(&date, dateText, 2);
-        USTR_substitute(text, lbl_8061977C->GetText(16834), dateText);
+        USTR_substitute(text, gLocale->GetText(16834), dateText);
         mTargetDate->SetText(text);
     }
     ShowProgress();
@@ -356,29 +356,29 @@ void cFENotifiedSimProg::ShowStart() {
 // Shows the chemistry of the club of a level, on the days it plays.
 void cFENotifiedSimProg::ShowChemistry(int row, int day, int level, int* lastDay) {
     cSeason* season = cSeason::Get();
-    unsigned int major = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int major = gDatabase->GetLabelRowWord(0);
 
     if (*lastDay == day)
         return;
-    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(level, major);
+    unsigned int team = gDatabase->ReadPayloadIntByKey(level, major);
     if (*lastDay && season->mCalendar->HasGame(day, team) != 1)
         return;
     *lastDay = day;
     float chemistry = season->GetTeamStrength(team);
     SetMeterValue(mCell->GetCell(row, 0)->Get("METER", true)->AsGroup(), chemistry);
     if (HasDiagnosticSamples() && level == 0) {
-        unsigned int tripleA = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_AAA, major);
-        unsigned int doubleA = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_AA, major);
-        unsigned int singleA = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_A, major);
+        unsigned int tripleA = gDatabase->ReadPayloadIntByKey(ORG_TEAM_AAA, major);
+        unsigned int doubleA = gDatabase->ReadPayloadIntByKey(ORG_TEAM_AA, major);
+        unsigned int singleA = gDatabase->ReadPayloadIntByKey(ORG_TEAM_A, major);
         float chemistryAAA = season->GetTeamStrength(tripleA);
         float chemistryAA = season->GetTeamStrength(doubleA);
         float chemistryA = season->GetTeamStrength(singleA);
-        float winning = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 1);
-        float winningAAA = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, tripleA, 1);
-        float winningAA = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, doubleA, 1);
-        float winningA = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, singleA, 1);
+        float winning = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 1);
+        float winningAAA = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, tripleA, 1);
+        float winningAA = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, doubleA, 1);
+        float winningA = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, singleA, 1);
         AddDiagnosticSample(chemistry, chemistryAAA, chemistryAA, chemistryA, winning, winningAAA,
-                            winningAA, winningA, lbl_8061977C->GetText(GetManagerRatingText()));
+                            winningAA, winningA, gLocale->GetText(GetManagerRatingText()));
     }
 }
 
@@ -387,7 +387,7 @@ void cFENotifiedSimProg::ShowChemistry(int row, int day, int level, int* lastDay
 void cFENotifiedSimProg::ShowProgress() {
     unsigned short text[52];
     char number[56];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
 
     UpdateMeter();
     if (mWithDates != 1)
@@ -401,7 +401,7 @@ void cFENotifiedSimProg::ShowProgress() {
         cFEGroup* cell = mCell->GetCell(row, 0);
         int won = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
         int lost = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
-        USTR_sprintf(text, lbl_8061977C->GetText(9013), won, lost);
+        USTR_sprintf(text, gLocale->GetText(9013), won, lost);
         cell->Get("WLRECORD", true)->AsText()->SetText(text);
         int left = calendar->CountGamesLeft(team);
         if (left < 0)

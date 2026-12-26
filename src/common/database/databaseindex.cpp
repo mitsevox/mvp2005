@@ -4,6 +4,7 @@
 
 #include "common/assetmanager/assetmanager.h"
 #include "common/clamp.h"
+#include "common/database/components/datalookup.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/gamesettings.h"
@@ -22,40 +23,23 @@
 int GetTokenLength(const char* text, char stop);
 unsigned int ReadHexNumber(const char* text, int length);
 
-// The most columns a table can have in its text file, and what a column can hold.
+// The most columns a table can have in its text file.
 enum { MAX_TEXT_COLUMNS = 128, MAX_TEXT_PATH = 272, ROWS_PER_TURN_LOADING = 500 };
-enum {
-    COLUMN_INT = 0,
-    COLUMN_TEXT = 3
-};
 
-extern "C" cHashTable* fn_8052AE7C(cHashTable* hash);
-
-// The type of a column by its name, or -1 for a name that no table has.
-inline int GetColumnType(const char* name, int length)
-{
-    int type, column;
-    return gColumns->FindValues(type, column, name, length) ? type : -1;
-}
-
-// The number of a column in its table by its name, or -1.
-inline int GetColumn(const char* name, int length)
-{
-    int type, column;
-    return gColumns->FindValues(type, column, name, length) ? column : -1;
-}
+// The games that are on.
+cGameSettingsStore* gGameStore = 0;
 
 // Makes the scorekeepers of the two games that can be on, and what both know about the park.
 void cGameSettingsStore::Create()
 {
-    if (!lbl_806192E0)
-        lbl_806192E0 = new ((cMemHeap*)0) cGameSettingsStore;
+    if (!gGameStore)
+        gGameStore = new ((cMemHeap*)0) cGameSettingsStore;
 }
 
 // Deletes the scorekeepers.
 void cGameSettingsStore::Destroy()
 {
-    DELETE_AND_CLEAR(lbl_806192E0);
+    DELETE_AND_CLEAR(gGameStore);
 }
 
 // The pitches are logged for the first game.
@@ -259,7 +243,7 @@ void DatabaseAuxiliaryTailRow16Index::Transfer(char*& cursor, DatabaseBufferTran
 
 // The columns of all tables by their names, made with the first table, and how many tables have been
 // made. The count only goes up, and nothing else reads it.
-cHashTable* gColumns = 0;
+cDataLookup* gColumns = 0;
 unsigned int gNumColumnUsers = 0;
 // What a column without text gives.
 const char* gEmptyText = "";
@@ -272,10 +256,8 @@ cDatabaseIndex::cDatabaseIndex(const char* sourceName, cHashTable* lookup, unsig
       mRowCapacity(rowCount)
 {
     strcpy(mSourceName, sourceName);
-    if (!gColumns) {
-        cHashTable* storage = (cHashTable*)operator new(sizeof(cHashTable), (cMemHeap*)0);
-        gColumns = fn_8052AE7C(storage);
-    }
+    if (!gColumns)
+        gColumns = new ((cMemHeap*)0) cDataLookup;
     ++gNumColumnUsers;
 }
 
@@ -378,8 +360,8 @@ void cDatabaseIndex::LoadFromText()
             ++position;
             int size = GetTokenLength(position, ',');
             if (size > 0) {
-                types[columnCount] = GetColumnType(position, size);
-                columns[columnCount] = GetColumn(position, size);
+                types[columnCount] = gColumns->GetType(position, size);
+                columns[columnCount] = gColumns->GetColumn(position, size);
                 position += size + 1;
                 ++columnCount;
             } else {

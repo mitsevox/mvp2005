@@ -21,7 +21,7 @@ enum { NUM_JERSEY_NAMES = 433, NUM_LOCKED_JERSEYS = 119 };
 // How many panels show a uniform that is locked.
 static int sNumLockedPanels = 0;
 
-// The pictures of all uniforms, and the text with the name of each.
+// The pictures of all uniforms.
 static const char* sUniformPictures[NUM_JERSEY_NAMES] = {
     "000a", "000b", "000c", "000g", "000h", "000i", "000j", "000k", "000o", "001a", "001b", "001c",
     "001d", "001g", "001h", "001i", "001j", "001k", "001l", "001o", "002a", "002b", "002c", "002g",
@@ -61,12 +61,65 @@ static const char* sUniformPictures[NUM_JERSEY_NAMES] = {
     "117b", "118a", "118b", "119a", "119b", "120a", "120b", "121a", "121b", "122a", "122b", "123a",
     "123b"
 };
-extern const int lbl_805FCADC[];
 // The uniforms that have to be unlocked: the letter of each as a number, its club, and whether its
 // picture shows before that.
-extern const int lbl_805FC548[NUM_LOCKED_JERSEYS];
-extern const int lbl_805FC724[NUM_LOCKED_JERSEYS];
-extern const int lbl_805FC900[NUM_LOCKED_JERSEYS];
+static const int sLockedLetters[NUM_LOCKED_JERSEYS] = {
+    6, 6, 9, 7, 8, 6, 8, 6, 11, 7, 8, 6, 8, 6, 7, 7, 7, 7, 9, 7, 9, 6, 10, 7, 8, 6, 10, 7, 9, 6,
+    9, 8, 9, 6, 9, 7, 9, 9, 11, 7, 9, 9, 8, 6, 9, 8, 10, 9, 8, 6, 10, 8, 6, 7, 9, 7, 11, 8, 8,
+    6, 6, 9, 7, 8, 7, 11, 7, 12, 6, 10, 9, 10, 6, 9, 6, 13, 7, 9, 6, 8, 7, 10, 6, 8, 7, 7, 6, 6,
+    7, 7, 10, 7, 10, 6, 8, 7, 10, 7, 10, 6, 10, 7, 11, 6, 10, 6, 10, 7, 9, 6, 10, 7, 8, 8, 6,
+    10, 9, 10, 10
+};
+static const int sLockedClubs[NUM_LOCKED_JERSEYS] = {
+    9, 28, 11, 0, 8, 15, 5, 13, 11, 12, 15, 0, 27, 12, 1, 13, 26, 15, 10, 28, 25, 17, 6, 22, 0,
+    24, 9, 29, 13, 22, 4, 6, 2, 29, 14, 17, 8, 6, 23, 24, 18, 16, 23, 3, 15, 19, 28, 21, 11, 2,
+    0, 16, 26, 3, 5, 8, 19, 21, 12, 27, 7, 0, 16, 13, 20, 16, 2, 15, 8, 15, 19, 23, 4, 23, 20,
+    15, 27, 27, 23, 2, 7, 17, 10, 14, 5, 9, 25, 1, 21, 23, 19, 10, 3, 5, 18, 4, 7, 25, 16, 21,
+    11, 18, 15, 6, 21, 16, 22, 6, 12, 19, 20, 19, 29, 4, 18, 14, 29, 2, 4
+};
+static const int sIsLockedShown[NUM_LOCKED_JERSEYS] = {
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+};
+// The text with the name of each uniform, in the order of the pictures.
+static const int sUniformNames[NUM_JERSEY_NAMES] = {
+    20050, 20051, 20052, 20056, 20057, 22719, 22720, 22212, 23137, 20050, 20051, 20052, 20053,
+    20058, 20059, 20060, 20061, 22232, 22721, 23137, 20050, 20051, 20052, 20062, 20063, 23137,
+    20050, 20051, 20052, 20053, 20064, 20065, 22724, 22725, 23137, 20050, 20051, 20052, 20053,
+    20066, 20067, 20068, 20069, 22218, 23137, 20050, 20051, 20052, 20053, 20070, 20071, 22726,
+    22727, 23137, 20050, 20051, 20072, 20073, 22222, 23137, 20050, 20051, 20052, 20053, 20074,
+    20075, 22728, 22729, 23137, 20050, 20051, 20052, 20053, 20076, 20077, 20078, 20079, 22242,
+    23035, 23137, 20050, 20051, 20052, 20080, 20081, 22730, 23137, 20050, 20051, 20052, 20082,
+    20083, 22731, 22732, 22216, 23137, 23922, 20050, 20051, 20084, 20085, 22733, 22734, 23137,
+    20050, 20051, 20052, 20053, 22735, 22736, 23137, 20050, 20051, 20052, 20086, 20087, 22243,
+    23137, 20050, 20051, 20052, 20053, 22737, 22738, 23137, 20050, 20051, 20052, 20053, 22739,
+    22740, 22221, 23137, 20050, 20051, 20052, 22741, 22742, 22227, 23137, 20050, 20051, 20052,
+    20090, 20091, 22235, 23137, 20050, 20051, 20092, 20093, 22743, 22744, 22237, 22236, 23137,
+    20050, 20051, 20052, 20094, 20095, 22745, 22746, 23137, 20050, 20051, 20052, 20096, 20097,
+    22219, 23137, 20050, 20051, 20052, 20053, 20098, 20099, 22747, 22748, 23137, 20050, 20051,
+    20052, 20100, 20101, 22749, 22750, 22228, 22722, 22723, 22238, 23137, 20050, 20051, 20052,
+    20053, 20102, 20103, 20104, 20105, 22234, 23137, 20050, 20051, 20106, 20107, 22239, 23137,
+    20050, 20051, 20052, 20108, 20109, 22751, 22752, 22214, 23137, 20050, 20051, 20052, 20053,
+    22753, 22754, 22223, 22224, 23137, 20050, 20051, 20110, 20111, 23850, 23851, 23137, 20050,
+    20051, 20052, 20053, 20112, 20113, 22230, 23137, 20050, 20051, 20114, 20115, 22233, 23137,
+    20050, 20050, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050,
+    20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051,
+    20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050,
+    20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051,
+    20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050,
+    20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051,
+    20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050,
+    20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051,
+    20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050,
+    20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051,
+    20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050,
+    20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051,
+    20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050,
+    20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051, 20050, 20051,
+    20050, 20051, 20050, 20051
+};
 // The letters of the uniforms, in the order of the settings.
 static char sUniformLetters[] = {
     'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p'
@@ -115,7 +168,7 @@ void cFEJerseyPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
         mAnim = screen->FindAnim("HOMEJERSEYANIM");
         mTeamID = cFESettings::FindTeam(cFESettings::GetDefaultHomeTeamKey());
         TextureSetSource uniform(mTeamID, 0);
-        lbl_806192E0->mGames[0]->mSettings->mUniforms[TEAM_HOME] = uniform;
+        gGameStore->mGames[0]->mSettings->mUniforms[TEAM_HOME] = uniform;
         cFESettings::Get()->mData.mUnk530 = 1;
     } else {
         mSide = TEAM_AWAY;
@@ -131,7 +184,7 @@ void cFEJerseyPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
         mAnim = screen->FindAnim("AWAYJERSEYANIM");
         mTeamID = cFESettings::FindTeam(cFESettings::GetDefaultAwayTeamKey());
         TextureSetSource uniform(mTeamID, 1);
-        lbl_806192E0->mGames[0]->mSettings->mUniforms[TEAM_AWAY] = uniform;
+        gGameStore->mGames[0]->mSettings->mUniforms[TEAM_AWAY] = uniform;
         cFESettings::Get()->mData.mUnk52C = 1;
     }
     if (mGroup->FindPath("MAINLOGO"))
@@ -194,7 +247,7 @@ void cFEJerseyPanel::CloseForward()
         uniform.SetVariantLetter(picture[3]);
     }
     cFESettings::Get()->mData.mUnk530 = index;
-    lbl_806192E0->mGames[0]->mSettings->mUniforms[mSide] = uniform;
+    gGameStore->mGames[0]->mSettings->mUniforms[mSide] = uniform;
     mGroup->SetVisible(false);
 }
 
@@ -248,7 +301,7 @@ void cFEJerseyPanel::Update()
 {
     cFEPanel::Update();
     const char* picture = GetPicture();
-    int profile = lbl_8061930C->GetSelectedStoredRow();
+    int profile = gDatabase->GetSelectedStoredRow();
     if (picture[3] == 'p' && !IsUniformUnlocked(profile, mTeamID))
         mSpin->SpinNext();
     UpdateLock();
@@ -259,7 +312,7 @@ void cFEJerseyPanel::Update()
 int cFEJerseyPanel::UpdateLock()
 {
     const char* picture = GetPicture();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int profile = manager->GetSelectedStoredRow();
     if (cOnDemandManager::Get()->GetFileState(picture) == 5) {
         mOldJersey->SetTexture(mJersey->GetTextureAt(mJersey->GetIndex()), false);
@@ -275,9 +328,9 @@ int cFEJerseyPanel::UpdateLock()
         int variant = letter - 'a';
         if (letter >= 'g' && letter <= 'n') {
             for (int i = 0; i < NUM_LOCKED_JERSEYS; ++i) {
-                if (lbl_805FC724[i] == mTeamID && lbl_805FC548[i] == variant) {
+                if (sLockedClubs[i] == mTeamID && sLockedLetters[i] == variant) {
                     if (profile == -1 || !manager->GetRowPrimaryFlag(profile, i)) {
-                        if (lbl_805FC900[i]) {
+                        if (sIsLockedShown[i]) {
                             if (mSide == TEAM_AWAY)
                                 mGroup->GetPath("SG/AWAYJERSEY")->SetVisible(true);
                             else
@@ -343,7 +396,7 @@ bool cFEJerseyPanel::OnUp(int pad)
         mSpin->OnPrevious(true);
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID))
+            && !IsUniformUnlocked(gDatabase->GetControllerProfile(mController), mTeamID))
             mSpin->SpinPrevious();
         ShowJerseyName();
     }
@@ -367,7 +420,7 @@ bool cFEJerseyPanel::OnDown(int pad)
         mSpin->OnNext(true);
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID))
+            && !IsUniformUnlocked(gDatabase->GetControllerProfile(mController), mTeamID))
             mSpin->SpinNext();
         ShowJerseyName();
     }
@@ -413,7 +466,7 @@ void cFEJerseyPanel::OnSpin(cFESpinGroup* spin, bool next)
     if (spin == mSpin && !mScreen->FindAnim("ENTER")->mPlaying) {
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID)) {
+            && !IsUniformUnlocked(gDatabase->GetControllerProfile(mController), mTeamID)) {
             if (!next)
                 mSpin->SpinPrevious();
             else
@@ -453,7 +506,7 @@ void cFEJerseyPanel::ShowJerseyName()
             break;
         }
     }
-    mJerseyName->SetTextId(lbl_805FCADC[name]);
+    mJerseyName->SetTextId(sUniformNames[name]);
 }
 
 // Command 0 picks one at random, but not a locked one or the one that shows.
@@ -463,7 +516,7 @@ void cFEJerseyPanel::OnNavBar(int command, int pad)
         FrontendAudio::Get()->Play(163);
         int count = 0;
         int uniforms[15];
-        int profile = lbl_8061930C->GetSelectedStoredRow();
+        int profile = gDatabase->GetSelectedStoredRow();
         for (int i = 0; i < mJerseyCount; ++i) {
             bool isAllowed = true;
             const char* picture = mJersey->GetTextureAt(i);
@@ -472,8 +525,8 @@ void cFEJerseyPanel::OnNavBar(int command, int pad)
                 int variant = letter - 'a';
                 if (letter >= 'g' && letter <= 'n') {
                     for (int j = 0; j < NUM_LOCKED_JERSEYS; ++j) {
-                        if (lbl_805FC724[j] == mTeamID && lbl_805FC548[j] == variant
-                            && (profile == -1 || !lbl_8061930C->GetRowPrimaryFlag(profile, j)))
+                        if (sLockedClubs[j] == mTeamID && sLockedLetters[j] == variant
+                            && (profile == -1 || !gDatabase->GetRowPrimaryFlag(profile, j)))
                             isAllowed = false;
                     }
                 }

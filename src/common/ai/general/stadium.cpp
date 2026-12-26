@@ -23,12 +23,11 @@
 #include "common/render/debugtext.h"
 #include "common/render/scenerender.h"
 #include "common/render/scenerenderer.h"
+#include "common/debug/debugsettings.h"
+#include "gc/exception/gameglobals.h"
+#include "gc/exception/maingameloop.h"
 #include <string.h>
 
-extern bool gDrawStadium;
-extern bool gDraw3DCrowd;
-extern int gHide2DCrowd;
-extern bool gEnableStadiumMemoryQuota;
 void UpdateResourcePollerTime(ResourcePoller* poller);
 
 // Asset keys in stadium selection order, including the separately indexed night variants.

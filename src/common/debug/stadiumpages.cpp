@@ -72,9 +72,9 @@ cStadiumRenderPage::cStadiumRenderPage(cMenuPages* parent)
       mEnableStadiumMemoryQuota("Enable Stadium Memory Quota", false),
       mTestParticleSystem("Test Particle System", TestParticleSystem)
 {
-    if (lbl_80621580->GetInt("display_stadium_mem_usage", 0))
+    if (gIniFile->GetInt("display_stadium_mem_usage", 0))
         gDisplayMemoryUsage = true;
-    if (lbl_80621580->GetInt("enable_stadium_mem_quota", 0))
+    if (gIniFile->GetInt("enable_stadium_mem_quota", 0))
         gEnableStadiumMemoryQuota = true;
     AddItem(&mIrradianceAdjustmentRGB);
     AddItem(&mDisplayStadiumMarkers);

@@ -65,7 +65,7 @@ void cFETeamSelect::OnEnter()
     cFETwoTeamScreen::OnEnter();
     if (!cFESettings::Get()->IsFranchise()
         && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         for (int i = 0; i < 4; ++i)
             manager->SetControllerProfile(i, -1);
         manager->SetControllerProfile(mHomePanels.GetController(), manager->GetSelectedStoredRow());
@@ -109,6 +109,53 @@ void cFETeamSelect::OnEnter()
         anim->Start();
 }
 
+// Hands the clubs to the kind of game that is played. The computer plays as hard as the user.
+void cFETeamSelect::OnConfirm()
+{
+    cBackend* game = gGameStore->mGames[0];
+    unsigned int home = mHomeTeam.GetTeam();
+    unsigned int away = mAwayTeam.GetTeam();
+    cGameSettings* settings = game->mSettings;
+    if (cFESettings::Get()->IsManagerMode() == 1) {
+        cFEControllerSelect* select =
+            (cFEControllerSelect*)cFEManager::Get()->GetScreen("CNTRLSELECT");
+        int homeController = select->FindController(TEAM_HOME);
+        int awayController = select->FindController(TEAM_AWAY);
+        cFESettings::Get()->mData.mUnk550 = home;
+        cFESettings::Get()->mData.mUnk554 = away;
+        SetUpGame(home, away, homeController, awayController);
+    } else if (cFESettings::Get()->IsPlayNow() == 1 || cFESettings::Get()->IsScenario() == 1
+               || cFESettings::Get()->IsNetworkGame() == 1) {
+        settings->mSceneType = kSceneTypeBaseball;
+        int awayLineup;
+        int homeLineup;
+        gDatabase->GetGameLineupTypes(away, home, settings->mDesignatedHitterRule, &awayLineup,
+                                         &homeLineup);
+        cTeamSetup homeSetup(home, homeLineup, REST_NOBODY, 0);
+        cTeamSetup awaySetup(away, awayLineup, REST_NOBODY, 0);
+        game->mGame.mState->Setup(&homeSetup, &awaySetup, 0, 0, 0.0f);
+    } else if (cFESettings::Get()->IsExhibition() == 1) {
+        settings->mSceneType = kSceneTypeBaseball;
+        game->mGame.mState->SetTeams(home, away);
+    }
+    PlaceGame(game);
+    if (mAwayPanels.GetController() == 5 || mAwayPanels.GetController() == -1)
+        settings->SetDifficulty(TEAM_AWAY, settings->GetDifficulty(TEAM_HOME));
+    else if (mHomePanels.GetController() == 5 || mHomePanels.GetController() == -1)
+        settings->SetDifficulty(TEAM_HOME, settings->GetDifficulty(TEAM_AWAY));
+    if (cFESettings::Get()->IsPlayNow() == 1 && !AreOptionsKept())
+        SetDifficultyOptions(settings);
+    if (cFESettings::Get()->IsPlayNow() == 1)
+        game->OnStartOfGame();
+}
+
+// Stops the pictures that are still on their way.
+void cFETeamSelect::OnExit()
+{
+    cFETwoTeamScreen::OnExit();
+    cOnDemandManager::Get()->CancelLoads();
+}
+
 // The bar offers to go on only while no jersey is locked. The buttons for a profile and for a
 // random pick go while the only user has the popup for the profiles open, and every button but the
 // one back goes when no side has a user.
@@ -147,53 +194,6 @@ void cFETeamSelect::Update()
     ShowProfile(TEAM_AWAY, 0);
 }
 
-// Hands the clubs to the kind of game that is played. The computer plays as hard as the user.
-void cFETeamSelect::OnConfirm()
-{
-    cBackend* game = lbl_806192E0->mGames[0];
-    unsigned int home = mHomeTeam.GetTeam();
-    unsigned int away = mAwayTeam.GetTeam();
-    cGameSettings* settings = game->mSettings;
-    if (cFESettings::Get()->IsManagerMode() == 1) {
-        cFEControllerSelect* select =
-            (cFEControllerSelect*)cFEManager::Get()->GetScreen("CNTRLSELECT");
-        int homeController = select->FindController(TEAM_HOME);
-        int awayController = select->FindController(TEAM_AWAY);
-        cFESettings::Get()->mData.mUnk550 = home;
-        cFESettings::Get()->mData.mUnk554 = away;
-        SetUpGame(home, away, homeController, awayController);
-    } else if (cFESettings::Get()->IsPlayNow() == 1 || cFESettings::Get()->IsScenario() == 1
-               || cFESettings::Get()->IsNetworkGame() == 1) {
-        settings->mSceneType = kSceneTypeBaseball;
-        int awayLineup;
-        int homeLineup;
-        lbl_8061930C->GetGameLineupTypes(away, home, settings->mDesignatedHitterRule, &awayLineup,
-                                         &homeLineup);
-        cTeamSetup homeSetup(home, homeLineup, REST_NOBODY, 0);
-        cTeamSetup awaySetup(away, awayLineup, REST_NOBODY, 0);
-        game->mGame.mState->Setup(&homeSetup, &awaySetup, 0, 0, 0.0f);
-    } else if (cFESettings::Get()->IsExhibition() == 1) {
-        settings->mSceneType = kSceneTypeBaseball;
-        game->mGame.mState->SetTeams(home, away);
-    }
-    PlaceGame(game);
-    if (mAwayPanels.GetController() == 5 || mAwayPanels.GetController() == -1)
-        settings->SetDifficulty(TEAM_AWAY, settings->GetDifficulty(TEAM_HOME));
-    else if (mHomePanels.GetController() == 5 || mHomePanels.GetController() == -1)
-        settings->SetDifficulty(TEAM_HOME, settings->GetDifficulty(TEAM_AWAY));
-    if (cFESettings::Get()->IsPlayNow() == 1 && !AreOptionsKept())
-        SetDifficultyOptions(settings);
-    if (cFESettings::Get()->IsPlayNow() == 1)
-        game->OnStartOfGame();
-}
-
-// Stops the pictures that are still on their way.
-void cFETeamSelect::OnExit()
-{
-    cFETwoTeamScreen::OnExit();
-    cOnDemandManager::Get()->CancelLoads();
-}
-
 // The manager mode is for one user: with a controller on both sides a popup says so.
 void cFETeamSelect::OnNavBar(int command, int pad)
 {
@@ -222,19 +222,19 @@ void cFETeamSelect::PlaceGame(cBackend* game)
     int park;
     if (cFESettings::Get()->IsFranchise() == 1 && cSeason::Get()->IsSpringTraining() == 1) {
         park = PARK_SPRING_2;
-        unsigned int organization = lbl_8061930C->GetOrganization(home);
-        springLeague = lbl_8061930C->ReadPayloadValueByKey(ORG_SPRING, organization);
+        unsigned int organization = gDatabase->GetOrganization(home);
+        springLeague = gDatabase->ReadPayloadValueByKey(ORG_SPRING, organization);
         if (springLeague == 0)
             park = PARK_SPRING_1;
     } else if (game->IsSeasonAllStarGame() == 1) {
         PackedCalendarDate date(game->mConditions->mDate);
         park = GetAllStarBallpark(date.year);
-        if (GetTeamBallpark(cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(
-                ORG_TEAM_MLB, lbl_8061930C->GetLabelRowWord(0)))) == park)
+        if (GetTeamBallpark(cFESettings::FindTeam(gDatabase->ReadPayloadIntByKey(
+                ORG_TEAM_MLB, gDatabase->GetLabelRowWord(0)))) == park)
             park = PARK_OWNER;
     } else if (cFESettings::Get()->IsOwner() == 1
-               && home == lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB,
-                                                            lbl_8061930C->GetLabelRowWord(0))) {
+               && home == gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB,
+                                                            gDatabase->GetLabelRowWord(0))) {
         park = PARK_OWNER;
     } else {
         park = GetTeamBallpark(team);
@@ -245,7 +245,7 @@ void cFETeamSelect::PlaceGame(cBackend* game)
     else
         timeOfDay = game->mConditions->mTimeOfDay;
     int stadium = GetStadium(park, timeOfDay);
-    game->mConditions->mClimate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
+    game->mConditions->mClimate = gDatabase->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
     game->mConditions->SetStadium(stadium);
     game->SetTimeOfDay(timeOfDay);
     game->mConditions->mWindSpeed = GetBallparkWindSpeed(park);

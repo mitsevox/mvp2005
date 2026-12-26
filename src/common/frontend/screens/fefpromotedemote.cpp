@@ -85,12 +85,12 @@ void cFEFPromoteDemote::OnEnter() {
     mTeamNames->SetLeague(0, false);
     mTeamLogos->SetLeague(0, false);
     if (cFESettings::Get()->IsFranchise()) {
-        mOrganization = lbl_8061930C->GetLabelRowWord(0);
+        mOrganization = gDatabase->GetLabelRowWord(0);
         mOrganizationSpin->SetVisible(false);
         mOrganizationSpin->SetEnabled(false);
     } else {
-        mOrganization = lbl_8061930C->GetOrganization(cFESettings::GetUserTeamKey());
-        unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, mOrganization);
+        mOrganization = gDatabase->GetOrganization(cFESettings::GetUserTeamKey());
+        unsigned int team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, mOrganization);
         mTeamNames->SelectTeamByKey(team);
         mTeamLogos->SelectTeamByKey(team);
         mOrganizationSpin->SetVisible(true);
@@ -239,7 +239,7 @@ void cFEFPromoteDemote::OnSpin(cFESpinGroup* spin, bool next) {
         }
     } else if (spin == mOrganizationSpin) {
         mOrganization =
-            lbl_8061930C->GetOrganization(cFESettings::GetTeamKey(mTeamLogos->GetIndex()));
+            gDatabase->GetOrganization(cFESettings::GetTeamKey(mTeamLogos->GetIndex()));
     }
     ShowTeams();
     UpdateLists();
@@ -397,7 +397,7 @@ void cFEFPromoteDemote::UpdateNavBar() {
 
 // Shows the logos and names of the two teams of the organization that are compared.
 void cFEFPromoteDemote::ShowTeams() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = mOrganization;
     unsigned int majors = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     unsigned int teamAAA = tables->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
@@ -460,7 +460,7 @@ void cFEFPromoteDemote::ShowTeams() {
 void cFEFPromoteDemote::UpdateLists() {
     char text[500];
     unsigned short name[32];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = mOrganization;
     unsigned int leftTeam = 0;
     unsigned int rightTeam = 0;
@@ -553,7 +553,7 @@ void cFEFPromoteDemote::UpdateLists() {
 void cFEFPromoteDemote::ShowSelectedPlayer() {
     char text[32];
     unsigned short name[32];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     for (int side = 0; side < 2; ++side) {
         unsigned int player;
         cFEGroup* info;
@@ -643,7 +643,7 @@ void cFEFPromoteDemote::ShowSelectedPlayer() {
             pitching->SetVisible(true);
             int wins = tables->GetPitchingStat(PITCHING_WINS, player, set);
             int losses = tables->GetPitchingStat(PITCHING_LOSSES, player, set);
-            USTR_sprintf(name, lbl_8061977C->GetText(9013), wins, losses);
+            USTR_sprintf(name, gLocale->GetText(9013), wins, losses);
             pitching->Get("WLVAL", false)->AsText()->SetText(name);
             float average = tables->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set);
             FormatEarnedRunAverage(text, average);
@@ -665,7 +665,7 @@ void cFEFPromoteDemote::PickFromLeft(int row) {
             if (mRightPick == -1) {
                 mLeftPick = row;
                 mLeftGrid->SetCellSelected(row, 1, true);
-                if (lbl_8061930C->CountTeamPlayers(mRightTeam) < MAX_ROSTER_PLAYERS)
+                if (gDatabase->CountTeamPlayers(mRightTeam) < MAX_ROSTER_PLAYERS)
                     AskMoveRight();
                 else
                     TellSwapRight();
@@ -693,7 +693,7 @@ void cFEFPromoteDemote::PickFromRight(int row) {
             if (mLeftPick == -1) {
                 mRightPick = row;
                 mRightGrid->SetCellSelected(row, 1, true);
-                if (lbl_8061930C->CountTeamPlayers(mLeftTeam) < MAX_ROSTER_PLAYERS)
+                if (gDatabase->CountTeamPlayers(mLeftTeam) < MAX_ROSTER_PLAYERS)
                     AskMoveLeft();
                 else
                     TellSwapLeft();
@@ -715,7 +715,7 @@ void cFEFPromoteDemote::PickFromRight(int row) {
 
 // Lets the players of the two rows change teams, and fills the lists again.
 void cFEFPromoteDemote::SwapPlayers(int leftRow, int rightRow) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = mOrganization;
     unsigned int leftPlayer = mLeftPlayers[leftRow];
     unsigned int rightPlayer = mRightPlayers[rightRow];
@@ -802,7 +802,7 @@ void cFEFPromoteDemote::AskSwap() {
     unsigned short text[300];
     unsigned short leftName[32];
     unsigned short rightName[32];
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     mLeftGrid->SetEnabled(false);
     mRightGrid->SetEnabled(false);
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
@@ -858,15 +858,15 @@ void cFEFPromoteDemote::AskMoveRight() {
     unsigned short text[500];
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    int level = lbl_8061930C->GetTeamLevel(mRightTeam);
+    int level = gDatabase->GetTeamLevel(mRightTeam);
     int levelText = level == kTeamLevelMajor ? 16311
                     : level == kTeamLevelAAA ? 15330
                     : level == kTeamLevelAA  ? 15331
                                              : 23066;
     FormatPlayerName(name, mLeftPlayers[mLeftPick], 0);
-    USTR_sprintf(text, lbl_8061977C->GetText(20250), name, lbl_8061977C->GetText(levelText));
-    popup->Set(this, OnMoveRightAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-               lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    USTR_sprintf(text, gLocale->GetText(20250), name, gLocale->GetText(levelText));
+    popup->Set(this, OnMoveRightAnswer, 0, text, 2, -1, 1, gLocale->GetText(1001),
+               gLocale->GetText(1000), 0, 0, 0, 0);
     popup->Open();
 }
 
@@ -875,15 +875,15 @@ void cFEFPromoteDemote::AskMoveLeft() {
     unsigned short text[500];
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    int level = lbl_8061930C->GetTeamLevel(mLeftTeam);
+    int level = gDatabase->GetTeamLevel(mLeftTeam);
     int levelText = level == kTeamLevelMajor ? 16311
                     : level == kTeamLevelAAA ? 15330
                     : level == kTeamLevelAA  ? 15331
                                              : 23066;
     FormatPlayerName(name, mRightPlayers[mRightPick], 0);
-    USTR_sprintf(text, lbl_8061977C->GetText(20251), name, lbl_8061977C->GetText(levelText));
-    popup->Set(this, OnMoveLeftAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-               lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    USTR_sprintf(text, gLocale->GetText(20251), name, gLocale->GetText(levelText));
+    popup->Set(this, OnMoveLeftAnswer, 0, text, 2, -1, 1, gLocale->GetText(1001),
+               gLocale->GetText(1000), 0, 0, 0, 0);
     popup->Open();
 }
 
@@ -895,7 +895,7 @@ void cFEFPromoteDemote::OnMoveRightAnswer(int choice, cFEMenuScreen* owner) {
         screen->mLeftGrid->SetCellSelected(screen->mLeftPick, 1, false);
         screen->mLeftPick = -1;
     } else if (choice == 1) {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         unsigned int player = screen->mLeftPlayers[screen->mLeftPick];
         tables->RemoveTeamPlayer(screen->mLeftTeam, player);
         tables->AddTeamPlayer(screen->mRightTeam, player);
@@ -914,7 +914,7 @@ void cFEFPromoteDemote::OnMoveLeftAnswer(int choice, cFEMenuScreen* owner) {
         screen->mRightGrid->SetCellSelected(screen->mRightPick, 1, false);
         screen->mRightPick = -1;
     } else if (choice == 1) {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         unsigned int player = screen->mRightPlayers[screen->mRightPick];
         tables->RemoveTeamPlayer(screen->mRightTeam, player);
         tables->AddTeamPlayer(screen->mLeftTeam, player);
@@ -930,14 +930,14 @@ void cFEFPromoteDemote::TellSwapRight() {
     unsigned short text[500];
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    int level = lbl_8061930C->GetTeamLevel(mRightTeam);
+    int level = gDatabase->GetTeamLevel(mRightTeam);
     int levelText = level == kTeamLevelMajor ? 16311
                     : level == kTeamLevelAAA ? 15330
                     : level == kTeamLevelAA  ? 15331
                                              : 23066;
     FormatPlayerName(name, mLeftPlayers[mLeftPick], 0);
-    USTR_sprintf(text, lbl_8061977C->GetText(20252), lbl_8061977C->GetText(levelText), name);
-    popup->Set(this, OnLeftNoticeClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 0,
+    USTR_sprintf(text, gLocale->GetText(20252), gLocale->GetText(levelText), name);
+    popup->Set(this, OnLeftNoticeClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0, 0,
                0);
     popup->Open();
 }
@@ -947,14 +947,14 @@ void cFEFPromoteDemote::TellSwapLeft() {
     unsigned short text[500];
     unsigned short name[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    int level = lbl_8061930C->GetTeamLevel(mLeftTeam);
+    int level = gDatabase->GetTeamLevel(mLeftTeam);
     int levelText = level == kTeamLevelMajor ? 16311
                     : level == kTeamLevelAAA ? 15330
                     : level == kTeamLevelAA  ? 15331
                                              : 23066;
     FormatPlayerName(name, mRightPlayers[mRightPick], 0);
-    USTR_sprintf(text, lbl_8061977C->GetText(20252), lbl_8061977C->GetText(levelText), name);
-    popup->Set(this, OnRightNoticeClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0,
+    USTR_sprintf(text, gLocale->GetText(20252), gLocale->GetText(levelText), name);
+    popup->Set(this, OnRightNoticeClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0,
                0, 0);
     popup->Open();
 }

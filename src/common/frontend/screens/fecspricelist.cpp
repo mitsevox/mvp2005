@@ -33,9 +33,9 @@ cFECsPriceList::cFECsPriceList(cOwnerPrices* prices, const char* name, bool visi
 {
     mLedger = 0;
     mPrices = prices;
-    mLedger = lbl_8061930C->GetOwnerFinances()->GetLedger();
-    mSeats = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
-    mSeatLevel = lbl_8061930C->GetOwnerStadium()->GetUpgrade(1)->GetLevel();
+    mLedger = gDatabase->GetOwnerFinances()->GetLedger();
+    mSeats = (cSeatingUpgrade*)gDatabase->GetOwnerStadium()->GetUpgrade(1);
+    mSeatLevel = gDatabase->GetOwnerStadium()->GetUpgrade(1)->GetLevel();
 }
 
 // Finds the parts of the layout.
@@ -196,7 +196,7 @@ void cFECsPriceList::ShowSales(int item)
         }
         if (mPage == PAGE_OPPONENT_GAMES) {
             PackedCalendarDate date =
-                GetDayDate(lbl_8061930C->GetGameDay(mLedger->GetGame(games[row - 1]), 0));
+                GetDayDate(gDatabase->GetGameDay(mLedger->GetGame(games[row - 1]), 0));
             FormatDate(&date, text, FEDATE_SHORT);
             grid->SetCellText(row, 0, text, FEELEMENT_TEXT);
         }
@@ -224,8 +224,8 @@ void cFECsPriceList::ShowMonth(int item)
     cFEGroup* group = mPages->Get("LASTSEVEN", true)->AsGroup();
     int game = mLedger->GetLastGame();
     while (game >= 0
-           && lbl_8061930C->GetCurrentDay()
-                      - lbl_8061930C->GetGameDay(mLedger->GetGame(game), 0)
+           && gDatabase->GetCurrentDay()
+                      - gDatabase->GetGameDay(mLedger->GetGame(game), 0)
                   <= 30)
         --game;
     int count = mLedger->GetLastGame() - game;
@@ -260,7 +260,7 @@ void cFECsPriceList::SetUpGraph()
     mGraph.SetSeriesName("Avg.", mGraph.AddSeries(MAX_GAMES));
     unsigned short empty[1];
     USTR_frombytes(empty, (const unsigned char*)"");
-    mGraph.SetAxisNames(empty, lbl_8061977C->GetText(22522));
+    mGraph.SetAxisNames(empty, gLocale->GetText(22522));
     mGraph.SetBarName(6731, 0);
     mGraph.SetBarName(6731, 1);
     mGraph.SetBarName(6731, 2);
@@ -301,7 +301,7 @@ void cFECsPriceList::ShowSalesGraph(int item)
             mGraph.SetBar(0, i, sold);
             mGraph.SetBar(1, i, average);
             PackedCalendarDate date =
-                GetDayDate(lbl_8061930C->GetGameDay(mLedger->GetGame(games[i]), 0));
+                GetDayDate(gDatabase->GetGameDay(mLedger->GetGame(games[i]), 0));
             if (mLedger->GetSale(GetAccount(), item, games[i])->mAvailable > 0) {
                 unsigned short money[52];
                 unsigned short day[52];
@@ -317,7 +317,7 @@ void cFECsPriceList::ShowSalesGraph(int item)
                 unsigned short day[52];
                 USTR_frombytes(format, (const unsigned char*)"%s\n%s");
                 FormatDate(&date, day, FEDATE_SHORT);
-                USTR_sprintf(text, format, lbl_8061977C->GetText(6731), day);
+                USTR_sprintf(text, format, gLocale->GetText(6731), day);
                 mGraph.SetBarName(text, i);
             }
         }
@@ -370,8 +370,8 @@ void cFECsPriceList::ShowPage()
         mPages->Get("LASTFOUR", true)->AsGroup()->SetVisible(true);
         mPages->Get("LASTSEVEN", true)->AsGroup()->SetVisible(false);
         mPages->Get("BARGRAPH", true)->AsGroup()->SetVisible(false);
-        lbl_8061930C->ReadLookupTextByKey(2, GetNextOpponent(), team);
-        USTR_sprintf(text, lbl_8061977C->GetText(22431), team);
+        gDatabase->ReadLookupTextByKey(2, GetNextOpponent(), team);
+        USTR_sprintf(text, gLocale->GetText(22431), team);
         title->SetText(text);
         ShowSales(mGrid->GetRow());
         break;
@@ -396,8 +396,8 @@ void cFECsPriceList::ShowPage()
         mPages->Get("LASTFOUR", true)->AsGroup()->SetVisible(false);
         mPages->Get("LASTSEVEN", true)->AsGroup()->SetVisible(false);
         mPages->Get("BARGRAPH", true)->AsGroup()->SetVisible(true);
-        lbl_8061930C->ReadLookupTextByKey(2, GetNextOpponent(), team);
-        USTR_sprintf(text, lbl_8061977C->GetText(22431), team);
+        gDatabase->ReadLookupTextByKey(2, GetNextOpponent(), team);
+        USTR_sprintf(text, gLocale->GetText(22431), team);
         title->SetText(text);
         ShowSalesGraph(mGrid->GetRow());
         break;
@@ -542,7 +542,7 @@ int cFECsPriceList::GetNextGame()
 // The club of the majors that the owner has.
 unsigned int cFECsPriceList::GetTeam()
 {
-    return GetAffiliate(lbl_8061930C->GetLabelRowWord(0), 0);
+    return GetAffiliate(gDatabase->GetLabelRowWord(0), 0);
 }
 
 // The other club of the next game.

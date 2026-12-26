@@ -53,7 +53,7 @@ void cFEFFarmTeam::OnEnter() {
     if (mCanChangeTeam) {
         team = cFESettings::GetTeamKey(mTeamLogos->GetIndex());
     } else {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         team = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, tables->GetLabelRowWord(0));
     }
     mTeam = team;
@@ -225,7 +225,7 @@ void cFEFFarmTeam::MoveSelectedPlayer() {
                 if (!SwapPlayers(active, inactive, &reason)) {
                     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
                     popup->Set(this, OnMessageClosed, MayNotLeave, reason, 1, -1, 1,
-                               lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                               gLocale->GetText(9950), 0, 0, 0, 0, false);
                     popup->Open();
                     return;
                 }
@@ -249,7 +249,7 @@ void cFEFFarmTeam::MoveSelectedPlayer() {
                 if (!SwapPlayers(active, inactive, &reason)) {
                     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
                     popup->Set(this, OnMessageClosed, MayNotLeave, reason, 1, -1, 1,
-                               lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                               gLocale->GetText(9950), 0, 0, 0, 0, false);
                     popup->Open();
                     return;
                 }
@@ -306,7 +306,7 @@ int cFEFFarmTeam::SwapPlayers(unsigned int active, unsigned int inactive,
 void cFEFFarmTeam::UpdateLists() {
     char number[500];
     unsigned short name[400];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     ListTeamPlayers(&mActivePlayers, mTeam);
     ListHealthyPlayers(&mInactivePlayers, mTeam);
     SortByOverall(&mActivePlayers, 1);

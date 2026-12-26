@@ -28,7 +28,7 @@ void cFEFTermination::OnEnter() {
     navBar->Attach(this);
     navBar->AddAccept();
     mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    int team = cFESettings::FindTeam(lbl_8061930C->GetLabelRowWord(0));
+    int team = cFESettings::FindTeam(gDatabase->GetLabelRowWord(0));
     Get("HOMELOGOS", true)->AsShapeList()->SetIndex(team);
     int offer;
     mHasOffer = GetJobOffer(&offer);
@@ -46,6 +46,15 @@ void cFEFTermination::OnExit() {
     cFEMenuScreen::OnExit();
 }
 
+// Nothing is left to do.
+void cFEFTermination::OnExited() {}
+
+// Nothing to do.
+void cFEFTermination::Unk238() {}
+
+// Nothing to do.
+void cFEFTermination::Unk240() {}
+
 // Goes on to the offer, or tells first that there is none.
 bool cFEFTermination::OnAccept(int pad) {
     if (mHasOffer) {
@@ -56,15 +65,6 @@ bool cFEFTermination::OnAccept(int pad) {
     }
     return true;
 }
-
-// Nothing is left to do.
-void cFEFTermination::OnExited() {}
-
-// Nothing to do.
-void cFEFTermination::Unk238() {}
-
-// Nothing to do.
-void cFEFTermination::Unk240() {}
 
 // The popup was closed: goes on to the next screen.
 void cFEFTermination::OnPopupClosed(int choice, cFEMenuScreen* screen) {

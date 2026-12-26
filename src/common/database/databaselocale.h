@@ -22,6 +22,6 @@ private:
     void* mSecondarySource;
 };
 
-extern DatabaseLocaleResources* lbl_8061977C;
+extern DatabaseLocaleResources* gLocale;
 
 #endif

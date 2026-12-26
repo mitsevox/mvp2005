@@ -338,7 +338,7 @@ void cFEEventHandlerBMG2::Update() {
                && !mPointsToShow) {
         AddRound();
         if (!cFEManager::Get()->IsDemo() && !cFESettings::Get()->IsFranchise()
-            && !lbl_806192E0->mGames[0]->mConditions->mShortGame)
+            && !gGameStore->mGames[0]->mConditions->mShortGame)
             SaveScore(mGameTotal);
         SetCount(COUNT_PITCHES, mPitches);
         SetCount(COUNT_HITS, mHits);
@@ -916,7 +916,7 @@ void cFEEventHandlerBMG2::AddRound() {
 
 // Puts the player on the list of high scores.
 void cFEEventHandlerBMG2::SaveScore(int points) {
-    cBackend* backend = lbl_806192E0->mGames[0];
+    cBackend* backend = gGameStore->mGames[0];
     unsigned short* name = backend->mConditions->mScoreName;
     if (USTR_strlen(name) > 0)
         backend->mConditions->mHighScores.AddScore(

@@ -7,6 +7,7 @@
 #include "common/frontend/feitemlist.h"
 #include "common/frontend/feutil.h"
 #include "common/geomlib/geomlib.h"
+#include "common/debug/debugsettings.h"
 
 // The place of a foul pole that the ballpark does not have.
 const float kNoFoulPole = 999999.0f;
@@ -343,12 +344,14 @@ void* LoadResource(const char* path, int memoryClass, int archive, int* length)
     return result;
 }
 
-// Reads an archive entry into caller storage, falling back to a file read without an image.
+// Reads an archive entry into caller storage, falling back to a file read without an image. Returns how many
+// bytes it read, of a packed entry the size before it is unpacked.
 int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
 {
     void* image = 0;
     int mode = RESOURCE_READ_NOTHING;
     int offset;
+    int result = 0;
     int size = 0;
     ResolveResourceArchive(archive, &image, &mode);
     switch (mode) {
@@ -378,7 +381,8 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
         size = ReadResourceFileIntoBuffer(path, out, limit);
         break;
     }
-    return size;
+    result = size;
+    return result;
 }
 
 // An archive entry can borrow its storage from a mounted image.
@@ -1116,7 +1120,8 @@ void cBatModels::LightModels()
 }
 
 void DumpMemory();
-extern "C" void fn_8052A220();
+// The first function of the code that only the franchise modes load, DatabaseQuantizedValues::Clear.
+extern "C" void Clear__23DatabaseQuantizedValues();
 extern char lbl_8052A208[];
 extern char lbl_805A2BB0[];
 
@@ -1139,7 +1144,7 @@ cResourceMemoryPools::cResourceMemoryPools()
     mRegions[0].mChecksum = MEM_crc32(first, mRegions[0].mBackingSize);
     mRegions[0].mArchivePath = "frontend_codeoverlay.bin";
 
-    unsigned int secondAddress = reinterpret_cast<unsigned int>(fn_8052A220);
+    unsigned int secondAddress = reinterpret_cast<unsigned int>(Clear__23DatabaseQuantizedValues);
     char* second = reinterpret_cast<char*>(secondAddress);
     mRegions[1].mBase = second;
     mRegions[1].mBackingSize = reinterpret_cast<unsigned int>(lbl_805A2BB0) - secondAddress;
@@ -3635,9 +3640,7 @@ void cAssetTextureCache::SetModelTextureFromSet(EAGL::Model* model, cAssetTextur
 }
 
 extern bool gOverrideRightFielderUniform;
-extern int gTeamUniformForced;
 extern bool gOverrideHead;
-extern int gTeamUniformChanged;
 
 // Puts the hat, the jersey and its sleeves on the model.
 void cAssetTextureCache::SetJerseyTextures(EAGL::Model* model, cAssetTextureSet* set,
@@ -5521,7 +5524,7 @@ void cAssetSkeletonCache::LoadBoneProfiles()
 // Copies the bone profiles of the created players out of the database. Each scale there goes for both directions.
 void cAssetSkeletonCache::LoadCreatedPlayerProfiles()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (int player = 0; player < NUM_CREATED_PLAYERS; ++player) {
         int bank = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, GetCreatedPlayerKey(player));
         for (int bone = 0; bone < NUM_SCALED_BONES; ++bone) {
@@ -5555,113 +5558,3 @@ cAssetSkeletonCache::BoneProfile* cAssetSkeletonCache::GetBoneProfile(int index)
 
 // The number that stands for no bone.
 signed char gNoNode = -2;
-
-// Supplies the animation length through the asset manager interface.
-float cAssetManager::QueryAnimationDuration(unsigned int hash)
-{
-    return GetAnimationDuration(hash);
-}
-
-// Would tell an animation's name. The game does not keep the names.
-const char* cAssetManager::QueryAnimationName(unsigned int)
-{
-    return "";
-}
-
-// Releases both playback instances and the reference to their animation bank.
-void cAssetManager::ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
-                                             EAGLAnim::FnAnim* auxiliary)
-{
-    ReleaseAnimationInstances(hash, animation, auxiliary);
-}
-
-// Supplies the playback instances and their duration.
-bool cAssetManager::AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
-                                             EAGLAnim::FnAnim** auxiliary)
-{
-    return AcquireAnimationInstances(hash, duration, animation, auxiliary);
-}
-
-// Returns the cached index of the Hat node.
-int cAssetManager::GetHatNodeIndex()
-{
-    return gHatNode;
-}
-
-// Returns the cached index of the Head node.
-int cAssetManager::GetHeadNodeIndex()
-{
-    return gHeadNode;
-}
-
-// Returns the cached index of the Neck node.
-int cAssetManager::GetNeckNodeIndex()
-{
-    return gNeckNode;
-}
-
-// Returns the cached index of the left eye node.
-int cAssetManager::GetLeftEyeNodeIndex()
-{
-    return gLEyeNode;
-}
-
-// Returns the cached index of the right eye node.
-int cAssetManager::GetRightEyeNodeIndex()
-{
-    return gREyeNode;
-}
-
-// Returns the cached index of the Hips node.
-int cAssetManager::GetHipsNodeIndex()
-{
-    return gHipsNode;
-}
-
-// Returns the cached index of the Trajectory node.
-int cAssetManager::GetTrajectoryNodeIndex()
-{
-    return gTrajectoryNode;
-}
-
-// Reads the signed index at the start of the chooser record.
-int cAssetManager::GetChooserRecordIndex()
-{
-    return gNoNode;
-}
-
-// A second interface slot queries the same Hat node index.
-int cAssetManager::Unk802CB768()
-{
-    return gHatNode;
-}
-
-// Supplies the fixed value for this interface slot.
-int cAssetManager::Unk802CB778()
-{
-    return 15;
-}
-
-// Returns the cached index of the right thumb node.
-int cAssetManager::GetRightThumbNodeIndex()
-{
-    return gRThumbNode;
-}
-
-// Supplies the fixed value for this interface slot.
-int cAssetManager::Unk802CB790()
-{
-    return 8;
-}
-
-// Returns the cached index of the left thumb node.
-int cAssetManager::GetLeftThumbNodeIndex()
-{
-    return gLThumbNode;
-}
-
-// Supplies the fixed value for this interface slot.
-int cAssetManager::Unk802CB7A8()
-{
-    return 8;
-}

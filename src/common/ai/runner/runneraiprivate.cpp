@@ -27,6 +27,7 @@
 #include "common/interface/runnerinsets.h"
 #include "common/render/debugtext.h"
 #include "common/input/controllers.h"
+#include "common/debug/debugsettings.h"
 
 #include <string.h>
 
@@ -41,7 +42,6 @@ cPlayerAction* CreateFlyBallAction(cTPScene* scene, cPlayer* runner, cRunnerComm
 
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
-extern int gForceRunnerLeadoffLength;
 extern int gStolenBaseHeld;
 extern cStolenBaseEvent gHeldStolenBase;
 }
@@ -1749,7 +1749,7 @@ inline bool cRunnerAIPrivate::IsRunningOnPitch(cPlayer* runner) {
     int strikes = game->GetStrikes();
     bool fullCount = false;
     if (outs == 2 && balls == 3)
-        fullCount = strikes == *lbl_8061B9C4 - 1;
+        fullCount = strikes == *gStrikesForOut - 1;
     return fullCount;
 }
 

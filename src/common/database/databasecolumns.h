@@ -323,13 +323,13 @@ enum {
     TEAM_RECORD_GAMES = 2,
     TEAM_RECORD_WIN_PERCENTAGE = 5
 };
-// The first columns of that record itself, which ReadLookupPairIntByKey reads. The games that the
-// schedule marks have columns of their own. In a league with two halves those are the second half's.
+// The first columns of that record itself, which ReadLookupPairIntByKey reads. The games of
+// the second half of the season have columns of their own.
 enum {
     TEAM_RECORD_ROW_WINS,
     TEAM_RECORD_ROW_LOSSES,
-    TEAM_RECORD_ROW_MARKED_WINS,
-    TEAM_RECORD_ROW_MARKED_LOSSES
+    TEAM_RECORD_ROW_SECOND_HALF_WINS,
+    TEAM_RECORD_ROW_SECOND_HALF_LOSSES
 };
 
 // The columns of an organization's row (0x8062294C): its teams, its staff, whether it is one of the

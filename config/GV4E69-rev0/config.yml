@@ -113,7 +113,7 @@ add_relocations:
 # The language texts in AskAboutJob of cFEFTeamGoals: the low half sits after a branch.
 - source: .text:0x8049F3CC
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 # The manager of the screens in OnConfirm of cFEHrdPlaySelect: the low half sits after a branch.
 - source: .text:0x8050FA54
@@ -123,16 +123,16 @@ add_relocations:
 # The language texts in GetHandText of cFEIngameRoster: the low half sits after a branch.
 - source: .text:0x8010A7D0
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x8010A7DC
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 # The language texts in ShowContract of cFEPlayerInfoBar: the low half sits after a branch.
 - source: .text:0x8012930C
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 # Two loads of the bases of the batting averages in GetBattingAverage: the low halves sit after a
 # branch, so dtk leaves these two high halves as plain numbers.
@@ -175,24 +175,24 @@ add_relocations:
 # the low half after the cases meet.
 - source: .text:0x80121D84
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x80121D9C
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x80121DEC
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 # The language file in ShowTitle of the memory card screen, for the same reason.
 - source: .text:0x8013605C
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x80136074
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 # The front end's manager in OnAccept of the minigame settings, for the same reason.
 - source: .text:0x801151BC
@@ -294,14 +294,14 @@ add_relocations:
 - source: .text:0x8019E8B0
   type: ha
   target: sFramesToNextPitch
-# Two scouting reports pick a coach by level. Each branch loads the high half of lbl_8061930C and the
+# Two scouting reports pick a coach by level. Each branch loads the high half of gDatabase and the
 # branches meet at the load through it; dtk follows only the branch that falls into the load.
 - source: .text:0x8058B7E0
   type: ha
-  target: lbl_8061930C
+  target: gDatabase
 - source: .text:0x8058B998
   type: ha
-  target: lbl_8061930C
+  target: gDatabase
 # One function builds a list of players in each of two branches, and the branches share the end that
 # puts the list's vtable back. dtk loses the high half that each branch loaded.
 - source: .text:0x80589588
@@ -430,31 +430,31 @@ add_relocations:
 # Seven loads of the text resources in CheckTrade: the low half is in a tail that the cases share.
 - source: .text:0x80545570
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x805455A0
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x805455FC
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x80545658
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x80545710
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x8054576C
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 - source: .text:0x805457C8
   type: ha
-  target: lbl_8061977C
+  target: gLocale
   addend: 0
 
 block_relocations:

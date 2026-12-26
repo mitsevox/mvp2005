@@ -3,6 +3,7 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/playerlists.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -41,7 +42,7 @@ void cFETradeBlock::OnEnter() {
     if (cFESettings::Get()->mData.mUnk590) {
         int player = cFESettings::Get()->mData.mUnk594;
         if (!IsOffered(GetTeam(), player)
-            && lbl_8061930C->CountTradeBlock(GetTeam()) < MAX_OFFERED) {
+            && gDatabase->CountTradeBlock(GetTeam()) < MAX_OFFERED) {
             for (unsigned int i = 0; i < mPlayers.GetCount(); ++i) {
                 if (mPlayers[i] == player) {
                     mTeam->SetRow(i);
@@ -80,6 +81,13 @@ void cFETradeBlock::OnNavBar(int command, int pad) {
 void cFETradeBlock::OnGridMove(cFEGridGroup* grid) {
     ShowSelectedPlayer();
     UpdateNavBar();
+}
+
+// A press on one of the lists makes it the one in use.
+bool cFETradeBlock::OnPointer(cFEElement* element, int cell, int row, int column) {
+    if (element == mTeam || element == mBlock)
+        SetActiveGrid((cFEGridGroup*)element);
+    return false;
 }
 
 // Shows the trade block of another team.
@@ -136,13 +144,6 @@ bool cFETradeBlock::OnRightReleased(int pad) {
     return false;
 }
 
-// A press on one of the lists makes it the one in use.
-bool cFETradeBlock::OnPointer(cFEElement* element, int cell, int row, int column) {
-    if (element == mTeam || element == mBlock)
-        SetActiveGrid((cFEGridGroup*)element);
-    return false;
-}
-
 // Shows the trade block of a team.
 void cFETradeBlock::SetTeam(int team) {
     mTeamKey = team;
@@ -181,7 +182,7 @@ void cFETradeBlock::UpdateLists() {
 void cFETradeBlock::UpdateTeam() {
     unsigned int i = 0;
     unsigned int team = GetTeam();
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     char text[100];
     unsigned short name[100];
 
@@ -212,7 +213,7 @@ void cFETradeBlock::UpdateTeam() {
 // Fills the list of the players on offer with their position, name and overall rating.
 void cFETradeBlock::UpdateBlock() {
     unsigned int team = GetTeam();
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     char text[100];
     unsigned short name[100];
 
@@ -261,21 +262,21 @@ void cFETradeBlock::ShowSelectedPlayer() {
         if (!player)
             mPlayerCard->Hide();
         else
-            mPlayerCard->ShowPlayer(player, true, 2, true, false, 0, false);
+            mPlayerCard->ShowPlayer(player, true, ALL_STAT_SPLITS, true, false, 0, false);
         if (mTeam->GetColumn() != 1)
             mTeam->SetColumn(1);
     } else {
         int row = mBlock->GetRow();
         unsigned int team = GetTeam();
-        unsigned int player = lbl_8061930C->CountTradeBlock(team)
-                                  ? lbl_8061930C->GetTradeBlockPlayer(team, row)
+        unsigned int player = gDatabase->CountTradeBlock(team)
+                                  ? gDatabase->GetTradeBlockPlayer(team, row)
                                   : 0;
         if (mPlayerInfoBar->GetPlayer1())
             mPlayerInfoBar->SetPlayer1(player);
         if (!player)
             mPlayerCard->Hide();
         else
-            mPlayerCard->ShowPlayer(player, true, 2, true, false, 0, false);
+            mPlayerCard->ShowPlayer(player, true, ALL_STAT_SPLITS, true, false, 0, false);
         if (mBlock->GetColumn() != 1)
             mBlock->SetColumn(1);
     }
@@ -294,11 +295,11 @@ void cFETradeBlock::UpdateNavBar() {
         if (hasPlayers) {
             if (IsOffered(team, mPlayers[mTeam->GetRow()]))
                 mNavBar->Add(0, 6726, COMMAND_REMOVE);
-            else if (lbl_8061930C->CountTradeBlock(team) < MAX_OFFERED)
+            else if (gDatabase->CountTradeBlock(team) < MAX_OFFERED)
                 mNavBar->Add(0, 6725, COMMAND_ADD);
         }
     } else {
-        hasPlayers = lbl_8061930C->CountTradeBlock(team) != 0;
+        hasPlayers = gDatabase->CountTradeBlock(team) != 0;
         isInfoShown = mPlayerInfoBar->GetPlayer1() != 0;
         if (hasPlayers)
             mNavBar->Add(0, 6726, COMMAND_REMOVE);
@@ -317,7 +318,7 @@ void cFETradeBlock::UpdateNavBar() {
 void cFETradeBlock::AddSelectedPlayer() {
     unsigned int team = GetTeam();
     unsigned int player = mPlayers[mTeam->GetRow()];
-    lbl_8061930C->AddToTradeBlock(team, player);
+    gDatabase->AddToTradeBlock(team, player);
     ClosePlayerInfo();
     MarkOfferedPlayers();
     UpdateBlock();
@@ -325,7 +326,7 @@ void cFETradeBlock::AddSelectedPlayer() {
 
 // Takes the selected player of the list in use off the block.
 void cFETradeBlock::RemoveSelectedPlayer() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int team = GetTeam();
     cFEGridGroup* grid = GetActiveGrid();
     unsigned int player;
@@ -351,10 +352,10 @@ void cFETradeBlock::ShowInfo() {
     } else {
         int row = mBlock->GetRow();
         unsigned int team = GetTeam();
-        unsigned int player = lbl_8061930C->GetTradeBlockPlayer(team, row);
+        unsigned int player = gDatabase->GetTradeBlockPlayer(team, row);
         mPlayerInfoBar->SelectSide(0, false);
         mPlayerInfoBar->SetPlayer1(player);
-        mPlayerInfoBar->ShowArrows(0, lbl_8061930C->CountTradeBlock(team) > 1);
+        mPlayerInfoBar->ShowArrows(0, gDatabase->CountTradeBlock(team) > 1);
     }
     UpdateNavBar();
 }
@@ -377,7 +378,7 @@ void cFETradeBlock::ClosePlayerInfo() {
 
 // Whether a team offers the player.
 bool cFETradeBlock::IsOffered(unsigned int team, unsigned int player) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     int count = tables->CountTradeBlock(team);
     for (int i = 0; i < count; ++i) {
         if (tables->GetTradeBlockPlayer(team, i) == player)
@@ -392,9 +393,9 @@ void cFETradeBlock::AskAdd() {
     unsigned short text[200];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     FormatPlayerName(name, mPlayers[mTeam->GetRow()], FENAME_INITIAL);
-    USTR_sprintf(text, lbl_8061977C->GetText(19864), name);
-    popup->Set(this, OnAddAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-               lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    USTR_sprintf(text, gLocale->GetText(19864), name);
+    popup->Set(this, OnAddAnswer, 0, text, 2, -1, 1, gLocale->GetText(1001),
+               gLocale->GetText(1000), 0, 0, 0, 0);
     popup->Open();
 }
 
@@ -410,7 +411,7 @@ void cFETradeBlock::AskRemove() {
     unsigned short name[100];
     unsigned short text[200];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int team = GetTeam();
     cFEGridGroup* grid = GetActiveGrid();
     unsigned int player;
@@ -419,9 +420,9 @@ void cFETradeBlock::AskRemove() {
     else
         player = mPlayers[mTeam->GetRow()];
     FormatPlayerName(name, player, FENAME_INITIAL);
-    USTR_sprintf(text, lbl_8061977C->GetText(19865), name);
-    popup->Set(this, OnRemoveAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-               lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    USTR_sprintf(text, gLocale->GetText(19865), name);
+    popup->Set(this, OnRemoveAnswer, 0, text, 2, -1, 1, gLocale->GetText(1001),
+               gLocale->GetText(1000), 0, 0, 0, 0);
     popup->Open();
 }
 

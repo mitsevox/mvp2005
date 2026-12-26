@@ -14,6 +14,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/audio/audio.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/frontend/screens/feftopbar.h"
 #include "common/frontend/screens/fetbplayerinfo.h"
 #include "realcore/realstd/ustr.h"
@@ -21,7 +22,9 @@
 #include <stdio.h>
 
 // The texts for what became of an offer.
-extern const int sOfferStatusTexts[OFFER_ACCEPTED + 1];
+namespace {
+const int sOfferStatusTexts[OFFER_ACCEPTED + 1] = {18300, 18301, 18302};
+}  // namespace
 
 // Starts with nothing looked up or chosen.
 cFEFOfferStatus::cFEFOfferStatus(const char* name, bool visible, bool enabled, int x, int y,
@@ -48,7 +51,7 @@ void cFEFOfferStatus::OnEnter() {
     ShowOffers();
 
     unsigned short text[128];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = tables->GetLabelRowWord(0);
     if (tables->GetSavedGameOptions()->mUsesBudget == 1) {
         float payroll = tables->GetPayroll(organization);
@@ -69,7 +72,7 @@ void cFEFOfferStatus::OnEnter() {
 // Fills the list: each player's position, name, overall rating, what became of the offer, and the
 // offer itself. An empty list is hidden.
 void cFEFOfferStatus::ShowOffers() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     cFreeAgentOffers* offers = cSeason::Get()->mData.mOffers;
     unsigned short ratingFormat[32];
     USTR_frombytes(ratingFormat, (const unsigned char*)"%f");
@@ -93,7 +96,7 @@ void cFEFOfferStatus::ShowOffers() {
             mCell->SetCellText(i, 3, ratingText, FEELEMENT_TEXT);
             int status = offers->GetStatus(i);
             cContract contract = offers->GetUserContract(i);
-            const unsigned short* statusText = lbl_8061977C->GetText(sOfferStatusTexts[status]);
+            const unsigned short* statusText = gLocale->GetText(sOfferStatusTexts[status]);
             mCell->SetCellText(i, 4, statusText, FEELEMENT_TEXT);
             unsigned short format[32];
             USTR_frombytes(format, (const unsigned char*)"%d");
@@ -101,7 +104,7 @@ void cFEFOfferStatus::ShowOffers() {
             USTR_sprintf(years, format, contract.mYears);
             unsigned short money[32];
             FormatMoney(money, contract.mSalary, 0, 3);
-            USTR_substitute2(text, lbl_8061977C->GetText(18303), years, money);
+            USTR_substitute2(text, gLocale->GetText(18303), years, money);
             mCell->SetCellText(i, 5, text, FEELEMENT_TEXT);
         }
         mCell->SetHighlighted(true);
@@ -121,7 +124,7 @@ void cFEFOfferStatus::ShowPlayer() {
     int row = mCell->GetRow();
     if (row >= 0) {
         unsigned int player = cSeason::Get()->mData.mOffers->GetPlayer(row);
-        mTbPlayerInfo->ShowPlayer(player, true, 2, true, false, 1, false);
+        mTbPlayerInfo->ShowPlayer(player, true, ALL_STAT_SPLITS, true, false, 1, false);
     }
 }
 
@@ -170,7 +173,7 @@ void cFEFOfferStatus::OnNavBar(int command, int pad) {
         cContract contract;
         contract.mSalary = 0.0f;
         contract.mYears = 0;
-        offers->WithdrawOffer(offers->GetPlayer(row), lbl_8061930C->GetLabelRowWord(0));
+        offers->WithdrawOffer(offers->GetPlayer(row), gDatabase->GetLabelRowWord(0));
         ShowOffers();
         ShowPlayer();
         break;

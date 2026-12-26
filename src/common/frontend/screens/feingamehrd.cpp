@@ -9,7 +9,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 
 // The base does the work.
 cFEIngameHrd::cFEIngameHrd(const char* name, bool visible, bool enabled, int x, int y, int width,

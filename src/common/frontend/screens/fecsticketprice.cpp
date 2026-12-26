@@ -14,10 +14,10 @@
 // The base class gets the prices, too.
 cFECsTicketPrice::cFECsTicketPrice(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)
-    : cFECsPriceList(lbl_8061930C->GetOwnerFinances()->GetTicketPrices(), name, visible, enabled, x,
+    : cFECsPriceList(gDatabase->GetOwnerFinances()->GetTicketPrices(), name, visible, enabled, x,
                      y, width, height, layer)
 {
-    mTicketPrices = lbl_8061930C->GetOwnerFinances()->GetTicketPrices();
+    mTicketPrices = gDatabase->GetOwnerFinances()->GetTicketPrices();
 }
 
 // Nothing of its own to find.

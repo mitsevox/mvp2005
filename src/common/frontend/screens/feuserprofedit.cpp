@@ -96,7 +96,7 @@ void cFEUserProfEdit::ShowInfo() {
     group->Get("NAME", true)->AsText()->SetText(mConsoleName->GetText());
     unsigned int credits = 0;
     if (mProfile != -1)
-        credits = lbl_8061930C->GetRowColumn(mProfile, PROFILE_CREDITS);
+        credits = gDatabase->GetRowColumn(mProfile, PROFILE_CREDITS);
     sprintf(text, "%d", credits);
     group->Get("CREDITS", true)->AsText()->SetText(text);
 }
@@ -106,7 +106,7 @@ void cFEUserProfEdit::ShowInfo() {
 void cFEUserProfEdit::ShowProfile() {
     unsigned short label[9];
     unsigned short text[9];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int team = cFESettings::GetDefaultHomeTeamKey();
     if (mIsEdit == 1) {
         database->CopyRowLabel(mProfile, label, 9);
@@ -119,7 +119,7 @@ void cFEUserProfEdit::ShowProfile() {
         int count = database->GetStoredRowCount();
         for (i = 0; i < count; i++) {
             bool isTaken = false;
-            USTR_sprintf(text, lbl_8061977C->GetText(15344), i + 1);
+            USTR_sprintf(text, gLocale->GetText(15344), i + 1);
             for (int row = 0; row < count; row++) {
                 database->CopyRowLabel(row, label, 0);
                 if (!USTR_strcmp(label, text)) {
@@ -131,13 +131,13 @@ void cFEUserProfEdit::ShowProfile() {
                 break;
         }
         if (i >= count) {
-            USTR_sprintf(text, lbl_8061977C->GetText(15344), count + 1);
+            USTR_sprintf(text, gLocale->GetText(15344), count + 1);
             database->CopyRowLabel(0, label, 0);
         }
         mConsoleName->SetText(text);
         mCell->SetSelection(0, 0);
         if (database->GetStoredRowCount() < MAX_PROFILES)
-            lbl_8061930C->SetStoredReplacementRow(-1);
+            gDatabase->SetStoredReplacementRow(-1);
     }
     mTeamList->SelectTeam(team, false);
     mTeamShapes->SelectTeam(team, false);
@@ -148,9 +148,9 @@ void cFEUserProfEdit::ShowProfile() {
 // Tells the user when another profile has the name already.
 bool cFEUserProfEdit::WarnIfNameTaken(const unsigned short* name) {
     unsigned short label[9];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int profile = mProfile;
-    for (int i = 0; i < lbl_8061930C->GetStoredRowCount(); i++) {
+    for (int i = 0; i < gDatabase->GetStoredRowCount(); i++) {
         if (i != profile) {
             database->CopyRowLabel(i, label, 0);
             if (!USTR_strcmp(label, name)) {
@@ -216,11 +216,11 @@ void cFEUserProfEdit::OnActivateAnswer(int choice, cFEMenuScreen* owner) {
 // in use already. With nothing left to ask, the screen is left.
 void cFEUserProfEdit::AskNext(int asksToSave) {
     int question = mIsEdit == 1 ? 16328 : 16329;
-    if (lbl_8061930C->GetSelectedStoredRow() != mProfile && !asksToSave) {
+    if (gDatabase->GetSelectedStoredRow() != mProfile && !asksToSave) {
         unsigned short text[400];
-        USTR_substitute(text, lbl_8061977C->GetText(mIsEdit == 1 ? 16340 : 16341), mConsoleName->GetText());
-        mPopup->Set(this, OnActivateAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1000),
-                    lbl_8061977C->GetText(1001), 0, 0, 0, false);
+        USTR_substitute(text, gLocale->GetText(mIsEdit == 1 ? 16340 : 16341), mConsoleName->GetText());
+        mPopup->Set(this, OnActivateAnswer, 0, text, 2, -1, 1, gLocale->GetText(1000),
+                    gLocale->GetText(1001), 0, 0, 0, false);
         mPopup->SkipSound();
         mPopup->Open();
     } else if (asksToSave) {
@@ -244,10 +244,10 @@ void cFEUserProfEdit::AskNext(int asksToSave) {
 void cFEUserProfEdit::OnSaveAnswer(int choice, cFEMenuScreen* owner) {
     cFEUserProfEdit* screen = (cFEUserProfEdit*)cFEManager::Get()->FindScreen("USERPROFEDIT");
     if (screen->mIsEdit == 1) {
-        lbl_8061930C->SetRowWord(screen->mProfile, 0, screen->mTeamList->GetTeam());
-        lbl_8061930C->SetRowLabel(screen->mProfile, screen->mConsoleName->GetText());
+        gDatabase->SetRowWord(screen->mProfile, 0, screen->mTeamList->GetTeam());
+        gDatabase->SetRowLabel(screen->mProfile, screen->mConsoleName->GetText());
     } else {
-        screen->mProfile = lbl_8061930C->StoreRowLabelAndWord(screen->mConsoleName->GetText(),
+        screen->mProfile = gDatabase->StoreRowLabelAndWord(screen->mConsoleName->GetText(),
                                                               screen->mTeamList->GetTeam());
     }
     switch (choice) {

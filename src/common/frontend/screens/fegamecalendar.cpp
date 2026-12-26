@@ -59,7 +59,7 @@ void cFEGameCalendarCell::ShowGame(bool isPlayed, int game) {
     cFETextList* result = contents->Get("TOGGLE", true)->AsTextList();
     cFEElement* played = contents->Find("PLAYEDGAME", true);
     cFEElement* backing = contents->Get("BACKING", true);
-    int level = lbl_8061930C->GetTeamLevel(sTeam);
+    int level = gDatabase->GetTeamLevel(sTeam);
     contents->SetVisible(true);
     cFEElement* logo = contents->Find("TEAMLOGO", true);
     if (logo) {
@@ -73,8 +73,8 @@ void cFEGameCalendarCell::ShowGame(bool isPlayed, int game) {
     }
 
     if (isPlayed) {
-        int awayRuns = lbl_8061930C->GetGameRuns(game, TEAM_AWAY, level);
-        int homeRuns = lbl_8061930C->GetGameRuns(game, TEAM_HOME, level);
+        int awayRuns = gDatabase->GetGameRuns(game, TEAM_AWAY, level);
+        int homeRuns = gDatabase->GetGameRuns(game, TEAM_HOME, level);
         if (awayRuns > homeRuns)
             sprintf(score, "%d-%d", awayRuns, homeRuns);
         else
@@ -105,7 +105,7 @@ void cFEGameCalendarCell::ShowGame(bool isPlayed, int game) {
 
     if (sShowsPromotions)
         mPromotion->SetVisible(
-            lbl_8061930C->GetOwnerFinances()->GetPromotions()->HasPromotion(game));
+            gDatabase->GetOwnerFinances()->GetPromotions()->HasPromotion(game));
 }
 
 // Shows the other club's short name. An owner also sees how many people came to the park.
@@ -120,7 +120,7 @@ void cFEGameCalendarCell::OnSelected() {
         unsigned int team = mOpponent;
         if (mKind == CALENDAR_DAY_ALL_STAR)
             team = cFESettings::GetTeamKey(GetBallparkTeam(GetAllStarBallpark(mDate.year), 0, 0));
-        lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, team, name);
+        gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, team, name);
         opponent->SetText(name);
         opponent->SetVisible(true);
         contents->Get("BACKING", true)->SetVisible(true);
@@ -130,8 +130,8 @@ void cFEGameCalendarCell::OnSelected() {
         cFEScreen* calendar = cFEManager::Get()->GetScreen("GAMECALENDAR");
         cFEText* attendance = calendar->Get("ATTENDANCEVAL", true)->AsText();
         cFEText* average = calendar->Get("AVGATTENDVAL", true)->AsText();
-        if (lbl_8061930C->GetTeamLevel(sTeam) == kTeamLevelMajor) {
-            int value = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetAverageAttendance();
+        if (gDatabase->GetTeamLevel(sTeam) == kTeamLevelMajor) {
+            int value = gDatabase->GetOwnerFinances()->GetLedger()->GetAverageAttendance();
             if (value != -1) {
                 sprintf(text, "%d", value);
                 average->SetText(text);
@@ -150,21 +150,21 @@ void cFEGameCalendarCell::OnSelected() {
                 bool isHost = false;
                 int isAllStarGame =
                     cSeason::Get()->mCalendar->IsAllStarGame(game, kTeamLevelMajor);
-                unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+                unsigned int organization = gDatabase->GetLabelRowWord(0);
                 if (isAllStarGame) {
                     int team = cFESettings::FindTeam(
-                        lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
+                        gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
                     if (HostsAllStarGame(team, cSeason::Get()->GetCurrentDay()))
                         isHost = true;
                 }
-                if ((lbl_8061930C->GetGameTeam(game, TEAM_HOME, kTeamLevelMajor) == sTeam || isHost)
-                    && lbl_8061930C->IsGamePlayed(game, kTeamLevelMajor)
+                if ((gDatabase->GetGameTeam(game, TEAM_HOME, kTeamLevelMajor) == sTeam || isHost)
+                    && gDatabase->IsGamePlayed(game, kTeamLevelMajor)
                     && !cSeason::Get()->IsSpringTraining()) {
-                    int people = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetAttendance(game);
+                    int people = gDatabase->GetOwnerFinances()->GetLedger()->GetAttendance(game);
                     if (secondGame != kNoGame) {
-                        if (lbl_8061930C->IsGamePlayed(secondGame, kTeamLevelMajor)) {
+                        if (gDatabase->IsGamePlayed(secondGame, kTeamLevelMajor)) {
                             sprintf(text, "%d / %d", people,
-                                    lbl_8061930C->GetOwnerFinances()->GetLedger()->GetAttendance(
+                                    gDatabase->GetOwnerFinances()->GetLedger()->GetAttendance(
                                         secondGame));
                         } else {
                             sprintf(text, "%d", people);
@@ -197,8 +197,8 @@ void cFEGameCalendarCell::OnDeselected() {
 
 // The square shows the two games of a doubleheader by turns once the second has been played.
 int cFEGameCalendarCell::TakesTurns() {
-    int level = lbl_8061930C->GetTeamLevel(sTeam);
-    return lbl_8061930C->IsGamePlayed(mSecondGame, level);
+    int level = gDatabase->GetTeamLevel(sTeam);
+    return gDatabase->IsGamePlayed(mSecondGame, level);
 }
 
 // Starts with no elements.
@@ -234,7 +234,7 @@ void cFEGameCalendar::OnEnter() {
     mNavBar->Add(0, 16, -1);
     mNavBar->AddBack(-2);
     if (cFESettings::Get()->IsOwner()) {
-        if (lbl_8061930C->GetTeamLevel(mTeam) == kTeamLevelMajor
+        if (gDatabase->GetTeamLevel(mTeam) == kTeamLevelMajor
             && !cSeason::Get()->IsSpringTraining()) {
             mNavBar->Add(2, 5902, GAME_CALENDAR_SHOW_PROMOTIONS);
             mAttendanceTitle->SetVisible(true);
@@ -281,7 +281,7 @@ void cFEGameCalendar::SetEnabled(bool enabled) {
 // Fills the logo and the name with the clubs of the user's organization.
 void cFEGameCalendar::SetUpMonths() {
     cFECalendar::SetUpMonths();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mTeamLogo->Clear();
     unsigned int organization = database->GetLabelRowWord(0);
     cOrganizationWalk walk;
@@ -316,8 +316,8 @@ void cFEGameCalendar::OnMonthShown() {
 void cFEGameCalendar::ShowGamesBehind(unsigned int team) {
     char text[50];
     if (cSeason::Get()->IsRegularSeason()) {
-        int level = lbl_8061930C->GetTeamLevel(team);
-        int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
+        int level = gDatabase->GetTeamLevel(team);
+        int division = gDatabase->ReadLookupIntByKey(TEAM_DIVISION, team);
         sprintf(text, "%.1f", cSeason::Get()->GetStandings(level)->GetGamesBehind(division, team));
         GetPath("RIGHTSIDE/GB")->AsText()->SetText(text);
     } else {
@@ -332,7 +332,7 @@ void cFEGameCalendar::ShowMonthRecord() {
     int wins = 0;
     int losses = 0;
     cSeason::Get()->mCalendar->GetMonthRecord(mTeam, mMonth, &wins, &losses);
-    USTR_sprintf(text, lbl_8061977C->GetText(9013), wins, losses);
+    USTR_sprintf(text, gLocale->GetText(9013), wins, losses);
     Get("RIGHTSIDE", true)->AsGroup()->Get("WLNUMBER", true)->AsText()->SetText(text);
 }
 
@@ -347,7 +347,7 @@ void cFEGameCalendar::OnTeamChanged(unsigned int team) {
 // and not up to a day off after the last game.
 void cFEGameCalendar::OnDayPicked(cFECalendarCell* cell) {
     if (cell->mKind != CALENDAR_DAY_NONE) {
-        int level = lbl_8061930C->GetTeamLevel(mTeam);
+        int level = gDatabase->GetTeamLevel(mTeam);
         int day = GetDayNumber(cell->mDate);
         bool isOver = cell->mKind == CALENDAR_DAY_PLAYED || IsPast(cell->mDate)
                       || (day == cSeason::Get()->GetCurrentDay()
@@ -355,8 +355,8 @@ void cFEGameCalendar::OnDayPicked(cFECalendarCell* cell) {
         if (isOver) {
             AskWhatToDo(false);
         } else {
-            int games = lbl_8061930C->CountGames(level);
-            int lastDay = lbl_8061930C->GetGameDay(games - 1, level);
+            int games = gDatabase->CountGames(level);
+            int lastDay = gDatabase->GetGameDay(games - 1, level);
             if (cell->mKind == CALENDAR_DAY_OFF && day > lastDay)
                 TellAfterSeason(level, lastDay);
             else
@@ -379,7 +379,7 @@ bool cFEGameCalendar::IsPast(PackedCalendarDate date) {
 void cFEGameCalendar::TellAfterSeason(int level, int lastDay) {
     unsigned short dateText[32];
     unsigned short text[100];
-    DatabaseLocaleResources* resources = lbl_8061977C;
+    DatabaseLocaleResources* resources = gLocale;
     PackedCalendarDate date = GetDayDate(lastDay);
     FormatDate(&date, dateText, FEDATE_MONTH_AND_DAY);
     USTR_substitute2(text, resources->GetText(17972), resources->GetText(GetLevelText(level)),
@@ -460,7 +460,7 @@ void cFEGameCalendar::OnSeasonPartOver() {
     calendar->SetUnk130(1);
     cFEScreenName name;
     if (cSeason::Get()->IsPlayoffs()) {
-        if (IsWorldChampion(lbl_8061930C->GetLabelRowWord(0)))
+        if (IsWorldChampion(gDatabase->GetLabelRowWord(0)))
             name = "WINNER";
         else
             name = "PLAYOFFEND";

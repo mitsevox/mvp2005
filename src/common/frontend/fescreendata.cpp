@@ -184,7 +184,7 @@ void cFEScreenData::SetUnk600(int value)
 // Looks the number up in the database's first label row.
 int cFEScreenData::GetUnk600Payload()
 {
-    return GetAffiliate(lbl_8061930C->GetLabelRowWord(0), mUnk600);
+    return GetAffiliate(gDatabase->GetLabelRowWord(0), mUnk600);
 }
 
 // Clears the value beside the date.

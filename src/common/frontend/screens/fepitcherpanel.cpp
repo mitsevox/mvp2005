@@ -17,12 +17,12 @@ void cFEPitcherPanel::Init()
     cFEPanel::Init();
     if (mIsHome) {
         side = mScreen->Get("HOMESIDE", true)->AsGroup();
-        mGameTeam = lbl_806192E0->mGames[0]->mGame.mState->GetTeam(TEAM_HOME);
+        mGameTeam = gGameStore->mGames[0]->mGame.mState->GetTeam(TEAM_HOME);
     } else {
         side = mScreen->Get("AWAYSIDE", true)->AsGroup();
-        mGameTeam = lbl_806192E0->mGames[0]->mGame.mState->GetTeam(TEAM_AWAY);
+        mGameTeam = gGameStore->mGames[0]->mGame.mState->GetTeam(TEAM_AWAY);
     }
-    const unsigned short* city = lbl_8061977C->GetText(GetTeamName0IdByKey(mTeam));
+    const unsigned short* city = gLocale->GetText(GetTeamName0IdByKey(mTeam));
     side->Get("CITY", true)->AsText()->SetText(city);
     mInfo = side->Get("INFOGROUP", true)->AsGroup();
     mList = side->Get("SPGRID", true)->AsGridGroup();
@@ -84,9 +84,9 @@ void cFEPitcherPanel::Confirm()
     unsigned int pitcher = mPitchers[mList->GetRow()];
     if (mGameTeam->GetPlayerAtPosition(POSITION_PITCHER) != pitcher) {
         mGameTeam->SetPitcher(pitcher);
-        cBackend* game = lbl_806192E0->mGames[0];
+        cBackend* game = gGameStore->mGames[0];
         unsigned int homeTeam = game->mGame.mState->GetTeam(TEAM_HOME)->GetTeamID();
-        int isLefty = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, pitcher);
+        int isLefty = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, pitcher);
         int side = TEAM_HOME;
         if (homeTeam == mGameTeam->GetTeamID())
             side = TEAM_AWAY;

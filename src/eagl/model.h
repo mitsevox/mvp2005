@@ -262,7 +262,12 @@ public:
 
     int GetGroupCount() const { return mGroupCount; }
     // The group with a number and its name, or 0 when the model has no such group.
-    Group* GetGroup(int group) const { return group < mGroupCount ? &mGroups[group + 1] : 0; }
+    Group* GetGroup(int group) const
+    {
+        if (group < mGroupCount)
+            return &mGroups[group + 1];
+        return 0;
+    }
     const char* GetGroupName(int group) const
     {
         return group >= 0 && group < mGroupCount ? mGroupNames[group] : 0;

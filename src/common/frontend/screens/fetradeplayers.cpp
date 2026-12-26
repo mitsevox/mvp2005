@@ -45,13 +45,13 @@ void cFETradePlayers::Init() {
 void cFETradePlayers::OnEnter() {
     cFEMenuScreen::OnEnter();
     mCanTurnUser =
-        !cFESettings::Get()->IsFranchise() || !lbl_8061930C->GetSavedGameOptions()->mFairTrades;
+        !cFESettings::Get()->IsFranchise() || !gDatabase->GetSavedGameOptions()->mFairTrades;
     bool isFranchise = cFESettings::Get()->IsFranchise();
     mLeaves = 0;
     mUsesBudget =
-        cFESettings::Get()->IsFranchise() && lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1;
+        cFESettings::Get()->IsFranchise() && gDatabase->GetSavedGameOptions()->mUsesBudget == 1;
     mShowsMoney = mUsesBudget && cFESettings::Get()->IsDynasty() &&
-                  lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1;
+                  gDatabase->GetSavedGameOptions()->mUsesBudget == 1;
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, OnPlayerInfoClosed, 0, true, true,
                                 true, !isFranchise);
@@ -106,13 +106,13 @@ void cFETradePlayers::OnEnter() {
         ListPlayers(&mUser);
         ListPlayers(&mOpp);
     } else {
-        if (lbl_8061930C->CountLabelRows()) {
-            mUser.SelectTeam(lbl_8061930C->GetLabelRowWord(0));
+        if (gDatabase->CountLabelRows()) {
+            mUser.SelectTeam(gDatabase->GetLabelRowWord(0));
         } else {
             mUser.SelectTeam(cFESettings::GetUserTeamKey());
         }
         if (cFESettings::Get()->GetStamp() == FE_STAMP_EMAIL) {
-            unsigned int team = lbl_8061930C->GetPlayerTeam(cFESettings::Get()->mData.mUnk070);
+            unsigned int team = gDatabase->GetPlayerTeam(cFESettings::Get()->mData.mUnk070);
             if (team) {
                 mOpp.SelectTeam(team);
                 cFESettings::Get()->mData.SetUnk070(0);
@@ -129,8 +129,8 @@ void cFETradePlayers::OnEnter() {
         ClearPicks(&mUser);
         ClearPicks(&mOpp);
     }
-    mUser.mLeagueList->SelectValue(lbl_8061930C->GetTeamLevel(mUser.GetTeam()));
-    mOpp.mLeagueList->SelectValue(lbl_8061930C->GetTeamLevel(mOpp.GetTeam()));
+    mUser.mLeagueList->SelectValue(gDatabase->GetTeamLevel(mUser.GetTeam()));
+    mOpp.mLeagueList->SelectValue(gDatabase->GetTeamLevel(mOpp.GetTeam()));
 
     mUser.mTotalSalary = Get("E1", true)->AsText();
     mOpp.mTotalSalary = Get("E9999", true)->AsText();
@@ -196,7 +196,7 @@ void cFETradePlayers::UpdateControls() {
         mSide->mRosterGrid->SetHighlighted(true);
         if (mCanTurnUser || mSide != &mUser)
             mSide->mTeamSpin->SetEnabled(true);
-        bool isActive = lbl_8061930C->IsTeamActive(mSide->GetTeam());
+        bool isActive = gDatabase->IsTeamActive(mSide->GetTeam());
         mSide->mLeagueSpin->SetEnabled(isActive);
     }
 }
@@ -248,7 +248,7 @@ void cFETradePlayers::ListPlayers(cTradeSide* side) {
 void cFETradePlayers::ShowPlayers(cTradeSide* side) {
     cFEGridGroup* grid = side->mRosterGrid;
     int count = side->mPlayerCount;
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     char text[500];
     unsigned short name[30];
 
@@ -278,7 +278,7 @@ void cFETradePlayers::ShowPlayers(cTradeSide* side) {
 void cFETradePlayers::ShowPicks(cTradeSide* side) {
     cFEGridGroup* grid = side->mOfferGrid;
     int count = side->mPickCount;
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     char text[500];
     unsigned short name[30];
 
@@ -298,11 +298,11 @@ void cFETradePlayers::ShowPicks(cTradeSide* side) {
 
     float salary = 0.0f;
     for (int i = 0; i < side->mPickCount; ++i)
-        salary += lbl_8061930C->ReadAuxiliaryFloatByKey(PLAYER_SALARY, side->mPicks[i]);
+        salary += gDatabase->ReadAuxiliaryFloatByKey(PLAYER_SALARY, side->mPicks[i]);
     FormatMillions(name, salary);
     side->mTotalSalary->SetText(name);
     if (mShowsMoney) {
-        FormatMillions(name, lbl_8061930C->GetMoneyLeft(tables->GetOrganization(side->GetTeam())));
+        FormatMillions(name, gDatabase->GetMoneyLeft(tables->GetOrganization(side->GetTeam())));
         side->mBank->SetText(name);
     }
 }
@@ -324,7 +324,7 @@ void cFETradePlayers::ApplyLeague(cTradeSide* side) {
     side->mTeamLogo->SetLeague(league, false);
     side->mTeamName->SetLeague(league, false);
     if (!mCanTurnUser && side == &mUser) {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         unsigned int organization = tables->GetLabelRowWord(0);
         unsigned int team;
         switch (league) {
@@ -391,7 +391,7 @@ void cFETradePlayers::TogglePick(cTradeSide* side, unsigned int player) {
 // Starts the trade with one player, who is offered by the user when one of the club's four teams
 // has the player, else by the other side.
 void cFETradePlayers::PickPlayer(unsigned int player) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     cTradeSide* side = &mOpp;
     unsigned int organization = tables->GetLabelRowWord(0);
     unsigned int majors = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
@@ -416,15 +416,15 @@ void cFETradePlayers::OnSpin(cFESpinGroup* spin, bool next) {
         if (spin == side->mLeagueSpin)
             ApplyLeague(side);
         if (spin == side->mTeamSpin || spin == side->mLeagueSpin) {
-            if (lbl_8061930C->GetOrganization(side->GetTeam()) ==
-                lbl_8061930C->GetOrganization(other->GetTeam())) {
+            if (gDatabase->GetOrganization(side->GetTeam()) ==
+                gDatabase->GetOrganization(other->GetTeam())) {
                 if (!next)
                     side->mTeamSpin->SpinPrevious();
                 else
                     side->mTeamSpin->SpinNext();
             }
             // This asks about the side in use, not about the one of this turn of the loop.
-            bool isActive = lbl_8061930C->IsTeamActive(mSide->GetTeam());
+            bool isActive = gDatabase->IsTeamActive(mSide->GetTeam());
             side->mLeagueSpin->SetEnabled(isActive);
             if (spin == side->mLeagueSpin) {
                 ShowSide(side);
@@ -492,7 +492,7 @@ bool cFETradePlayers::OnPointer(cFEElement* element, int cell, int row, int colu
             side = &mOpp;
         }
         if (side) {
-            int league = lbl_8061930C->GetTeamLevel(lbl_8061930C->GetPlayerTeam(side->mPicks[row]));
+            int league = gDatabase->GetTeamLevel(gDatabase->GetPlayerTeam(side->mPicks[row]));
             if (league != side->mLeagueList->GetValue()) {
                 side->mLeagueList->SelectValue(league);
                 ApplyLeague(side);
@@ -521,7 +521,7 @@ bool cFETradePlayers::Unk258(cFEElement* element, int cell, int row, int column)
     }
     if (element == mOpp.mOfferGrid) {
         SelectSide(SIDE_OPPONENT);
-        int league = lbl_8061930C->GetTeamLevel(lbl_8061930C->GetPlayerTeam(mOpp.mPicks[row]));
+        int league = gDatabase->GetTeamLevel(gDatabase->GetPlayerTeam(mOpp.mPicks[row]));
         if (league != mOpp.mLeagueList->GetValue()) {
             mOpp.mLeagueList->SelectValue(league);
             ApplyLeague(&mOpp);
@@ -534,7 +534,7 @@ bool cFETradePlayers::Unk258(cFEElement* element, int cell, int row, int column)
     }
     if (element == mUser.mOfferGrid) {
         SelectSide(SIDE_USER);
-        int league = lbl_8061930C->GetTeamLevel(lbl_8061930C->GetPlayerTeam(mUser.mPicks[row]));
+        int league = gDatabase->GetTeamLevel(gDatabase->GetPlayerTeam(mUser.mPicks[row]));
         if (league != mUser.mLeagueList->GetValue()) {
             mUser.mLeagueList->SelectValue(league);
             ApplyLeague(&mUser);
@@ -551,11 +551,6 @@ bool cFETradePlayers::Unk258(cFEElement* element, int cell, int row, int column)
 // Nothing has to be done once the bar with the player's details is closed.
 void cFETradePlayers::OnPlayerInfoClosed() {}
 
-// Takes the button and does nothing with it.
-bool cFETradePlayers::OnLeftReleased(int pad) {
-    return true;
-}
-
 // Shows the whole trade and asks whether to make it, or says why the rules do not allow it. The
 // message comes only when both sides offer someone. Takes no part while the details are open.
 bool cFETradePlayers::OnButton2(int pad) {
@@ -569,24 +564,24 @@ bool cFETradePlayers::OnButton2(int pad) {
     if (!CheckTrade(&trade, mUsesBudget, &message)) {
         if (mUser.mPickCount > 0 && mOpp.mPickCount > 0) {
             popup->Set(this, OnRefusalClosed, MayNotLeave, message, 1, -1, 1,
-                       lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                       gLocale->GetText(9950), 0, 0, 0, 0, false);
             popup->SetOpenSound(1);
             popup->Open();
         }
     } else {
         confirm->Set(this, cFETradeConfirm::TRADE_BY_USER, OnTradeAnswer,
-                     lbl_8061930C->GetOrganization(mOpp.GetTeam()),
-                     lbl_8061930C->GetOrganization(mUser.GetTeam()),
+                     gDatabase->GetOrganization(mOpp.GetTeam()),
+                     gDatabase->GetOrganization(mUser.GetTeam()),
                      Max(mUser.mPickCount, mOpp.mPickCount));
         for (int i = 0; i < mOpp.mPickCount; ++i) {
             unsigned int player = mOpp.mPicks[i];
             confirm->ShowPlayer(player, cFETradeConfirm::LEFT, i,
-                                lbl_8061930C->GetPlayerTeam(player));
+                                gDatabase->GetPlayerTeam(player));
         }
         for (int i = 0; i < mUser.mPickCount; ++i) {
             unsigned int player = mUser.mPicks[i];
             confirm->ShowPlayer(player, cFETradeConfirm::RIGHT, i,
-                                lbl_8061930C->GetPlayerTeam(player));
+                                gDatabase->GetPlayerTeam(player));
         }
         confirm->SetOpenSound(1);
         confirm->Open();
@@ -642,6 +637,11 @@ bool cFETradePlayers::OnLeft(int pad) {
         mSelectedSide = SIDE_OPPONENT;
     SelectSide(mSelectedSide);
     OnPreviousReleased(pad);
+    return true;
+}
+
+// Takes the button and does nothing with it.
+bool cFETradePlayers::OnLeftReleased(int pad) {
     return true;
 }
 
@@ -788,7 +788,7 @@ void cFETradePlayers::MakeOffer() {
         MakeTrade(&trade);
         popup->Save();
         FormatTrade(text, &trade);
-        popup->Set(this, OnTradeDone, MayNotLeave, text, 1, -1, 1, lbl_8061977C->GetText(9950),
+        popup->Set(this, OnTradeDone, MayNotLeave, text, 1, -1, 1, gLocale->GetText(9950),
                    0, 0, 0, 0, false);
     } else {
         popup->Save();
@@ -801,12 +801,6 @@ void cFETradePlayers::MakeOffer() {
 
 // Nothing has to be done once the message is closed.
 void cFETradePlayers::OnRefusalClosed(int choice, cFEMenuScreen* owner) {}
-
-// The answer to the question whether to make the trade.
-void cFETradePlayers::OnTradeAnswer(int choice, cFEMenuScreen* owner) {
-    if (choice == 1)
-        ((cFETradePlayers*)owner)->MakeOffer();
-}
 
 // The trade is made: both sides start over with their new players.
 void cFETradePlayers::OnTradeDone(int choice, cFEMenuScreen* owner) {
@@ -822,6 +816,12 @@ void cFETradePlayers::MarkPicks(cTradeSide* side) {
     for (int i = 0; i < side->mPlayerCount; ++i)
         side->mRosterGrid->SetCellSelected(i, 1, IsPicked(side, side->mPlayers[i]));
     side->mRosterGrid->SetHighlighted(true);
+}
+
+// The answer to the question whether to make the trade.
+void cFETradePlayers::OnTradeAnswer(int choice, cFEMenuScreen* owner) {
+    if (choice == 1)
+        ((cFETradePlayers*)owner)->MakeOffer();
 }
 
 // The answer to the question whether to leave the offer of another club. Yes goes back.

@@ -68,7 +68,7 @@ void cFEMGPauseMenu::OnEnter() {
     }
     mPopup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     mPopup->SetPad(cFEPopup::PAD_OWNER);
-    if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == true) {
+    if (gGameStore->mGames[0]->mSettings->mIsDemo == true) {
         cFEScreenName name;
         name = "QUIT";
         cFEManager::Get()->GoToScreen(name.mText, 0);
@@ -167,17 +167,17 @@ void cFEMGPauseMenu::Leave() {
         break;
     case CHOICE_QUIT:
         if (cFESettings::Get()->GetStamp() != FE_STAMP_ENDOFGAME) {
-            lbl_806192E0->mGames[0]->ClearGameOver();
+            gGameStore->mGames[0]->ClearGameOver();
             if (cFESettings::Get()->IsFranchise()) {
                 switch (GetSceneType()) {
                 case kSceneTypeBattingMinigame: {
                     cBattingScores* scores = cOverlayManager::sManager->GetBattingScores(GetSceneAt(0));
-                    lbl_806192E0->mGames[0]->mGame.mScore = scores->mTotal + scores->mRoundPoints;
+                    gGameStore->mGames[0]->mGame.mScore = scores->mTotal + scores->mRoundPoints;
                     break;
                 }
                 case kSceneTypePitchingMinigame: {
                     cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
-                    cBackend* backend = lbl_806192E0->mGames[0];
+                    cBackend* backend = gGameStore->mGames[0];
                     backend->mGame.mScore = handler->GetTotal();
                     break;
                 }

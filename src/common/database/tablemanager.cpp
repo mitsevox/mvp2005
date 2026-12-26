@@ -11,28 +11,28 @@
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasepacking.h"
 
-extern "C" void fn_8053BEC8(DatabaseIndexedRowStore* store);
-
 // The text files of the menus and of the games, in English, Spanish, Japanese and a test language.
 const char* gTextFiles[6] = {
     "FEENG.LOC", "IGENG.LOC", "IDL_SPANISH.LOC", "FEJPN.LOC", "IGJPN.LOC", "IDL_ESPERANTO.LOC",
 };
+// The text the game shows.
+DatabaseLocaleResources* gLocale = 0;
 // A text that was not found.
 unsigned short gMissingText[128];
 
 // Allocates the shared locale owner when it is first needed.
 void InitializeDatabaseLocaleResources()
 {
-    if (!lbl_8061977C)
-        lbl_8061977C = new ((cMemHeap*)0) DatabaseLocaleResources;
+    if (!gLocale)
+        gLocale = new ((cMemHeap*)0) DatabaseLocaleResources;
 }
 
 // Releases the shared locale owner.
 void ShutdownDatabaseLocaleResources()
 {
-    if (lbl_8061977C) {
-        delete lbl_8061977C;
-        lbl_8061977C = 0;
+    if (gLocale) {
+        delete gLocale;
+        gLocale = 0;
     }
 }
 
@@ -352,7 +352,7 @@ void DatabaseLookupDescriptor::LoadFromText()
 {
     ClearRows();
     mIndex->LoadFromText();
-    fn_8053BEC8(mIndexedRows);
+    mIndexedRows->LoadFromText();
     mPairIndexes[0]->LoadFromText();
     mPairIndexes[1]->LoadFromText();
     mTailIndex->LoadFromText();
@@ -1743,7 +1743,7 @@ void DatabaseRecordBuffer::ClearBytes()
 void DatabaseRecordBuffer::SetKey(unsigned int key)
 {
     mKey = key;
-    mLevel = lbl_8061930C->GetTeamLevel(key);
+    mLevel = gDatabase->GetTeamLevel(key);
 }
 
 // Copies the six record words and the byte array, leaving the word at +0x18 alone.

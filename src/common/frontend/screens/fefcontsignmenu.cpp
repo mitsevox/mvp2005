@@ -32,7 +32,7 @@ void cFEFContSignMenu::OnEnter() {
     topBar->Get("LEAGUESG", true)->SetVisible(false);
     topBar->Get("LEAGUESG", true)->SetEnabled(false);
     cFESettings::Get()->mData.SetUnk600(0);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = tables->GetLabelRowWord(0);
     unsigned int team = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     mCell = Get("CELL", true)->AsGridGroup();
@@ -63,7 +63,7 @@ void cFEFContSignMenu::OnEnter() {
 // them go. Both ask first when a contract has run out.
 void cFEFContSignMenu::OnNavBar(int command, int pad) {
     cFEScreenName name;
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     switch (command) {
     case 4:
         if (HasExpiredContract(organization)) {
@@ -157,7 +157,7 @@ void cFEFContSignMenu::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        ReleaseExpiredPlayers(lbl_8061930C->GetLabelRowWord(0));
+        ReleaseExpiredPlayers(gDatabase->GetLabelRowWord(0));
         cSeason::Get()->Resume(0);
         OnFinished(owner);
         break;

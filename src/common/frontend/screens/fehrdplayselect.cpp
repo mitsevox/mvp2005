@@ -21,6 +21,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// The names of the difficulties, which nothing reads.
+static const char* sDifficultyNames[] = {"ROOKIE", "PRO", "ALLSTAR", "MVP"};
+
 // Gives each side its four panels.
 cFEHrdPlaySelect::cFEHrdPlaySelect(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)
@@ -66,7 +69,7 @@ void cFEHrdPlaySelect::OnEnter()
     cFETwoTeamScreen::OnEnter();
     if (!cFESettings::Get()->IsFranchise()
         && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         for (int i = 0; i < 4; ++i)
             manager->SetControllerProfile(i, -1);
         manager->SetControllerProfile(mHomePanels.GetController(), manager->GetSelectedStoredRow());
@@ -144,11 +147,11 @@ void cFEHrdPlaySelect::Update()
 // controller plays at the other side's difficulty.
 void cFEHrdPlaySelect::OnConfirm()
 {
-    cBackend* awayGame = lbl_806192E0->mGames[0];
-    cBackend* homeGame = lbl_806192E0->mGames[1];
+    cBackend* awayGame = gGameStore->mGames[0];
+    cBackend* homeGame = gGameStore->mGames[1];
     cGameSettings* awaySettings = awayGame->mSettings;
     cGameSettings* homeSettings = homeGame->mSettings;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cPlayerList<40> players;
     unsigned int homeTeam = mHomeTeam.GetTeam();
     unsigned int awayTeam = mAwayTeam.GetTeam();
@@ -226,8 +229,8 @@ void cFEHrdPlaySelect::OnConfirm()
     int park = GetTeamBallpark(homeID);
     int timeOfDay = GetRandom(3);
     int stadium = GetStadium(park, timeOfDay);
-    int climate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, homeTeam);
-    cBackend* game = lbl_806192E0->mGames[0];
+    int climate = gDatabase->ReadLookupIntByKey(TEAM_CLIMATEZONE, homeTeam);
+    cBackend* game = gGameStore->mGames[0];
     game->mConditions->mClimate = climate;
     game->mConditions->SetStadium(stadium);
     game->SetTimeOfDay(timeOfDay);
@@ -292,7 +295,7 @@ void cFEHrdPlaySelect::StoreControllers()
     cFEControllerSelect* select =
         (cFEControllerSelect*)cFEManager::Get()->GetScreen("CNTRLSELECT");
     if (select) {
-        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+        cGameSettings* settings = gGameStore->mGames[0]->mSettings;
         settings->SetController(TEAM_AWAY, select->FindController(TEAM_AWAY));
         settings->SetController(TEAM_HOME, select->FindController(TEAM_HOME));
         OnControllersStored();

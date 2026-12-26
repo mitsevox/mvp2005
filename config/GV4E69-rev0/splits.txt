@@ -99,8 +99,9 @@ common/frontend/frontend_all.cpp:
 
 gc/exception/exception_all.cpp:
 	.text       start:0x80147EBC end:0x80150E1C
+	.ctordtor   start:0x805A2BF0 end:0x805A2BF4 align:4
 	.rodata     start:0x805C3D68 end:0x805C5FC0
-	.data       start:0x8061B878 end:0x8061BD78
+	.data       start:0x8061B878 end:0x8061BD78 align:4
 	.bss        start:0x80687CE4 end:0x8068B708
 
 common/script/script_all.cpp:
@@ -170,6 +171,7 @@ common/animation/animation_all.cpp:
 
 common/assetmanager/assetmanager_all.cpp:
 	.text       start:0x802ACDB4 end:0x802CB808
+	.ctordtor   start:0x805A2C1C end:0x805A2C20 align:4
 	.rodata     start:0x805DED88 end:0x805E2430
 	.data       start:0x8061E968 end:0x8061ECA0
 	.bss        start:0x8068D90C end:0x8068DAF4

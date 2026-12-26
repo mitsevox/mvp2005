@@ -13,6 +13,7 @@
 #include "eagl/tar.h"
 #include "eagl/viewport.h"
 #include "common/render/native_render_api.h"
+#include "common/debug/debugsettings.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,11 +57,8 @@ float gTangents[NUM_TANGENTS] = {
     2.144507f, 2.355853f, 2.60509f, 2.904211f, 3.270853f, 3.73205f, 4.331476f, 5.144556f, 6.313756f,
     8.144347f, 11.43006f, 19.08113f, 57.29003f
 };
-// Three switches for the particles. Nothing sets the first one, the second one is set for each view,
-// and the third one is in the debug menu.
+// Hides the particles. Nothing sets it.
 int gHideParticles = 0;
-extern int gShowParticles;
-extern bool gDrawParticles;
 // The corners of a particle's picture, from its middle.
 COORD2 gParticleCorners[4] = {{0.5f, 0.5f}, {-0.5f, 0.5f}, {-0.5f, -0.5f}, {0.5f, -0.5f}};
 

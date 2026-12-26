@@ -88,7 +88,7 @@ bool cFESimProgress::IsMeterFull() {
 
 // Plays the next round of the playoffs when the last one is over at every level.
 void cFESimProgress::SetupNextPlayoffScheduleIfPossible() {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     mTarget = SIM_TARGET_PLAYOFF_ROUND;
     bool allDone = true;
     bool isRoundLeft = false;
@@ -166,8 +166,8 @@ void cFESimProgress::FixOtherRosters() {
     ListTeams(&teams, TEAMS_MAJORS | TEAMS_IN_LEAGUES);
     ListFreeAgents(&freeAgents, 0);
     for (unsigned int i = 0; i < teams.GetCount(); ++i) {
-        unsigned int organization = lbl_8061930C->GetOrganization(teams[i]);
-        if (organization != lbl_8061930C->GetLabelRowWord(0))
+        unsigned int organization = gDatabase->GetOrganization(teams[i]);
+        if (organization != gDatabase->GetLabelRowWord(0))
             FixRosters(organization, &freeAgents);
     }
 }
@@ -186,15 +186,15 @@ void cFESimProgress::PlaySpringTraining() {
 // Tells how the club and its affiliates did in the playoffs before it plays on.
 void cFESimProgress::ShowPlayoffResults() {
     unsigned short text[400];
-    DatabaseLocaleResources* locale = lbl_8061977C;
-    unsigned int team = lbl_8061930C->GetLabelRowWord(0);
+    DatabaseLocaleResources* locale = gLocale;
+    unsigned int team = gDatabase->GetLabelRowWord(0);
     int major = GetPlayoffStatusText(GetPlayoffStatus(team, kTeamLevelMajor));
     int tripleA = GetPlayoffStatusText(GetPlayoffStatus(team, kTeamLevelAAA));
     int doubleA = GetPlayoffStatusText(GetPlayoffStatus(team, kTeamLevelAA));
     int singleA = GetPlayoffStatusText(GetPlayoffStatus(team, kTeamLevelA));
     USTR_sprintf(text, locale->GetText(14576), locale->GetText(major), locale->GetText(tripleA),
                  locale->GetText(doubleA), locale->GetText(singleA));
-    GetPopup()->Set(this, OnResultsClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0,
+    GetPopup()->Set(this, OnResultsClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0,
                     1, 0);
     GetPopup()->Open();
 }

@@ -25,9 +25,6 @@ int gCareerGroup = -1;
 int gCareerPlayer = -1;
 int gCareerLeague = -1;
 
-// The names of the difficulties, which nothing reads.
-static const char* sDifficultyNames[] = {"ROOKIE", "PRO", "ALLSTAR", "MVP"};
-
 // Makes the lists, all of them empty.
 cFECareerStats::cFECareerStats(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
@@ -73,7 +70,7 @@ void cFECareerStats::OnEnter() {
     ListTeams();
     Refresh(FILL_BOTH, -1, -1);
     if (cFESettings::Get()->IsFranchise()) {
-        int team = GetAffiliate(lbl_8061930C->GetLabelRowWord(0), kTeamLevelMajor);
+        int team = GetAffiliate(gDatabase->GetLabelRowWord(0), kTeamLevelMajor);
         mTeams[kTeamLevelMajor].First();
         for (int i = 0; i < mTeams[kTeamLevelMajor].GetCount(); i++) {
             if (team == mTeams[kTeamLevelMajor].Get()) {
@@ -106,18 +103,18 @@ void cFECareerStats::Update() {
     cFEMenuScreen::Update();
 }
 
-// Makes one of the two lists the one in use and lights it.
-void cFECareerStats::SetActiveList(int list) {
-    mActiveList = list;
-    LightActiveList();
-}
-
 // Lights the list in use and darkens the other one.
 void cFECareerStats::LightActiveList() {
     mGroupGrid->SetHighlighted(false);
     mPlayerGrid->SetHighlighted(false);
     mGroupGrid->SetHighlighted(mActiveList == ACTIVE_GROUPS);
     mPlayerGrid->SetHighlighted(mActiveList == ACTIVE_PLAYERS);
+}
+
+// Makes one of the two lists the one in use and lights it.
+void cFECareerStats::SetActiveList(int list) {
+    mActiveList = list;
+    LightActiveList();
 }
 
 // Fills the lists that fill names and brings the arrows, the lights and the buttons up to date. The
@@ -526,15 +523,15 @@ void cFECareerStats::UpdateNavBar() {
     }
 }
 
+// The number of the other one of the two lists.
+int cFECareerStats::GetOtherList(int list) {
+    return list == 0;
+}
+
 // Another player was selected while the player information bar is up: the bar goes on to that one.
 void cFECareerStats::UpdatePlayerInfo() {
     if (mActiveList == ACTIVE_PLAYERS && mPlayerInfoBar->GetPlayer2() != 0)
         mPlayerInfoBar->SetPlayer2(mPlayers[mPlayerGrid->GetRow()]);
-}
-
-// The number of the other one of the two lists.
-int cFECareerStats::GetOtherList(int list) {
-    return list == 0;
 }
 
 // The scroll buttons are only there while the second list is used. No player is picked.
@@ -641,7 +638,7 @@ void cFECareerStats::GroupPlayers(int grouping, int level) {
             for (j = 0; j < mTeamPlayers[level][i].GetCount(); j++) {
                 int player = mTeamPlayers[level][i].Get();
                 int position =
-                    lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                    gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 mPositionPlayers[level][GetRowOfPosition(position)].Append(player);
                 mTeamPlayers[level][i].Step();
             }
@@ -652,7 +649,7 @@ void cFECareerStats::GroupPlayers(int grouping, int level) {
             for (i = 0; i < count; i++) {
                 int player = mFreeAgents[i];
                 int position =
-                    lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                    gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 int row = GetRowOfPosition(position);
                 mPositionPlayers[level][row].Append(player);
             }
@@ -674,7 +671,7 @@ void cFECareerStats::GroupPlayers(int grouping, int level) {
             unsigned int count = mTeamPlayers[level][i].GetCount();
             for (j = 0; j < count; j++) {
                 int player = mTeamPlayers[level][i][j];
-                lbl_8061930C->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, name);
+                gDatabase->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, name);
                 name[0] = toupper(name[0]);
                 int row = GetLetterRow(name[0]);
                 if (row != -1)
@@ -686,7 +683,7 @@ void cFECareerStats::GroupPlayers(int grouping, int level) {
             unsigned int count = mFreeAgents.GetCount();
             for (i = 0; i < count; i++) {
                 int player = mFreeAgents[i];
-                lbl_8061930C->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, name);
+                gDatabase->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, name);
                 name[0] = toupper(name[0]);
                 int row = GetLetterRow(name[0]);
                 if (row != -1)

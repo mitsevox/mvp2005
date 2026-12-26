@@ -76,8 +76,7 @@ public:
     TimelineChunk* mPoseScratch;   // 0x34 where the sample of one object is put together
 };
 
-// The loop start-up creates, and the first loop constructed. They are the same object.
-extern cGameLoop* gGameLoop;
+// The first loop that was constructed. It is the one that start-up makes (maingameloop.h).
 extern cGameLoop* gFirstGameLoop;
 
 // The last six frame rates, newest first, with their average and the lowest of them.

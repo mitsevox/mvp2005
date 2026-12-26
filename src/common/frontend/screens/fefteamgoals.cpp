@@ -196,7 +196,7 @@ void cFEFTeamGoals::ShowParts() {
     spin->Get("TEAM", true)->AsTextList()->SetLeague(GetTeamLeague(mTeam), false);
     spin->Get("TEAM", true)->AsTextList()->SelectTeamByKey(cFESettings::GetTeamKey(mTeam));
     spin->SetArrowsVisible(mCanChangeTeam);
-    if (lbl_8061930C->GetSavedGameOptions()->mUsesBudget != 1) {
+    if (gDatabase->GetSavedGameOptions()->mUsesBudget != 1) {
         Get("BUDGETSTUFF", true)->SetVisible(false);
         Get("BUDGETBACKING", true)->SetVisible(false);
     }
@@ -233,12 +233,12 @@ void cFEFTeamGoals::ShowOrganization() {
         unsigned int organization;
         unsigned int team;
         if (cFESettings::Get()->mStamp == FE_STAMP_TEAMGOALSMODE_ORGANIZATION_INFO) {
-            organization = lbl_8061930C->GetLabelRowWord(0);
-            team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+            organization = gDatabase->GetLabelRowWord(0);
+            team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
         } else {
             unsigned int key = cFESettings::GetUserTeamKey();
-            organization = lbl_8061930C->GetOrganization(key);
-            team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+            organization = gDatabase->GetOrganization(key);
+            team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
         }
         mTeam = cFESettings::FindTeam(team);
     }
@@ -250,9 +250,9 @@ void cFEFTeamGoals::ShowOrganization() {
         bar.mBar->SetVisible(true);
     }
     if (!cFESettings::Get()->IsOwner())
-        ShowNextButton(lbl_8061977C->GetText(6880));
+        ShowNextButton(gLocale->GetText(6880));
     else if (cFESettings::Get()->mStamp == FE_STAMP_TEAMGOALSMODE_ORGANIZATION_INFO)
-        ShowNextButton(lbl_8061977C->GetText(23314));
+        ShowNextButton(gLocale->GetText(23314));
     ShowTitle(PAGE_ORGANIZATION);
 }
 
@@ -274,7 +274,7 @@ void cFEFTeamGoals::ShowForChoice() {
     mHidesTicker = true;
     mChangesBudget = 0;
     if (mPage == PAGE_NONE)
-        mTeam = cFESettings::FindTeam(lbl_8061930C->GetLabelRowWord(0));
+        mTeam = cFESettings::FindTeam(gDatabase->GetLabelRowWord(0));
     unsigned int key = cFESettings::GetTeamKey(mTeam);
     HideBars();
     mBar = Get("LEFTBAR", true)->AsGroup();
@@ -285,7 +285,7 @@ void cFEFTeamGoals::ShowForChoice() {
     mTeamColour->SelectTeam(key, false);
     mGradient = mBar->Get("TOP", true)->AsGroup()->Get("GRADIENT", true)->AsShapeList();
     mGradient->SelectTeam(key, false);
-    ShowNextButton(lbl_8061977C->GetText(10652));
+    ShowNextButton(gLocale->GetText(10652));
     ShowTitle(PAGE_CHOICE);
 }
 
@@ -302,22 +302,22 @@ void cFEFTeamGoals::AskAboutJob() {
     unsigned short teamName[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
     bool isWanted = GetManagerRating() > 7 || cFESettings::Get()->mData.mIsFired;
-    lbl_8061930C->WritePayloadValueByKey(ORG_COMPLETEKEYGOALS, lbl_8061930C->GetLabelRowWord(0), 0);
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_NAME, cFESettings::Get()->mData.mOfferedTeam, name);
+    gDatabase->WritePayloadValueByKey(ORG_COMPLETEKEYGOALS, gDatabase->GetLabelRowWord(0), 0);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_NAME, cFESettings::Get()->mData.mOfferedTeam, name);
     USTR_decodehex(teamName, (const unsigned char*)name);
     if (!isWanted && !cFESettings::Get()->mData.mIsFired) {
-        USTR_substitute(text, lbl_8061977C->GetText(6904), teamName);
+        USTR_substitute(text, gLocale->GetText(6904), teamName);
     } else {
         int organization = mOrganization;
-        if (lbl_8061930C->GetOrganization(cFESettings::Get()->mData.mOfferedTeam) == organization)
-            USTR_substitute(text, lbl_8061977C->GetText(20023), teamName);
+        if (gDatabase->GetOrganization(cFESettings::Get()->mData.mOfferedTeam) == organization)
+            USTR_substitute(text, gLocale->GetText(20023), teamName);
         else
-            USTR_substitute(text, lbl_8061977C->GetText(6902), teamName);
+            USTR_substitute(text, gLocale->GetText(6902), teamName);
     }
     popup->SetOpenSound(0);
     popup->Set(this, OnJobAnswer, MayNotLeave, text, isWanted ? 3 : 1, -1, 1,
-               lbl_8061977C->GetText(13703), lbl_8061977C->GetText(13704),
-               lbl_8061977C->GetText(9104), 0, 0, false);
+               gLocale->GetText(13703), gLocale->GetText(13704),
+               gLocale->GetText(9104), 0, 0, false);
     popup->Open();
 }
 
@@ -341,7 +341,7 @@ void cFEFTeamGoals::ShowForNewSeason() {
     mBar->SetVisible(true);
     mTeamLogo = mBar->Get("TEAMLOGO", true)->AsShapeList();
     mTeamLogo->SelectTeam(cFESettings::GetTeamKey(mTeam), false);
-    mOrganization = lbl_8061930C->GetLabelRowWord(0);
+    mOrganization = gDatabase->GetLabelRowWord(0);
     AskAboutJob();
     SetEnabled(false);
     Get("BUTTONS", true)->SetHighlighted(false);
@@ -363,7 +363,7 @@ void cFEFTeamGoals::ShowForMonth() {
     mCanBeFired = 0;
     mChangesBudget = 0;
     mShowsMonth = 1;
-    mTeam = cFESettings::FindTeam(lbl_8061930C->GetLabelRowWord(0));
+    mTeam = cFESettings::FindTeam(gDatabase->GetLabelRowWord(0));
     HideBars();
     mBar = Get("MONTHLYBAR", true)->AsGroup();
     mBar->SetVisible(true);
@@ -386,9 +386,9 @@ void cFEFTeamGoals::ShowForSeasonEnd() {
     mCanBeFired = 0;
     mShowsMonth = 1;
     mChangesBudget = 0;
-    mTeam = cFESettings::FindTeam(lbl_8061930C->GetLabelRowWord(0));
+    mTeam = cFESettings::FindTeam(gDatabase->GetLabelRowWord(0));
     if (cSeason::Get()->IsRegularSeason()) {
-        cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
+        cTeamGoals goals(gDatabase->GetLabelRowWord(0), gDatabase);
         goals.OnRegularSeasonOver();
     }
     HideBars();
@@ -414,10 +414,10 @@ void cFEFTeamGoals::ShowForPlayoffsEnd() {
     mChangesBudget = 1;
     mShowsMonth = 0;
     mTeam = cFESettings::FindTeam(
-        lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, lbl_8061930C->GetLabelRowWord(0)));
+        gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, gDatabase->GetLabelRowWord(0)));
     cFESettings::Get()->mData.SetUnk600(GetTeamLeague(mTeam));
     if (!cFESettings::Get()->mGoesToOffseason) {
-        cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
+        cTeamGoals goals(gDatabase->GetLabelRowWord(0), gDatabase);
         goals.OnPlayoffsOver();
     }
     HideBars();
@@ -453,7 +453,7 @@ void cFEFTeamGoals::ShowForNewJob() {
 // Writes the title of a page.
 void cFEFTeamGoals::ShowTitle(int page) {
     const unsigned short* text = 0;
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     switch (page) {
     case PAGE_ORGANIZATION:
         if (mFirstPage == PAGE_ORGANIZATION &&
@@ -493,14 +493,14 @@ void cFEFTeamGoals::ShowTitle(int page) {
 void cFEFTeamGoals::OnExited() {
     if (mCanChangeTeam) {
         unsigned int key = cFESettings::GetTeamKey(mTeam);
-        int organization = lbl_8061930C->GetOrganization(key);
+        int organization = gDatabase->GetOrganization(key);
         cSeason::Get()->SetUserOrganization(organization);
-        if (!lbl_8061930C->ReadPayloadValueByKey(ORG_NUMYEARSIN, organization)) {
-            int strength = lbl_8061930C->ReadLookupIntByKey(TEAM_STRENGTH_TIER, key);
-            lbl_8061930C->GetEmailInbox()->SendWelcome(1);
-            if (lbl_8061930C->GetSavedGameOptions()->mUseRatingBoost == 1)
-                lbl_8061930C->GetEmailInbox()->SendWelcome(0);
-            lbl_8061930C->GetEmailInbox()->SendGoals(key, strength);
+        if (!gDatabase->ReadPayloadValueByKey(ORG_NUMYEARSIN, organization)) {
+            int strength = gDatabase->ReadLookupIntByKey(TEAM_STRENGTH_TIER, key);
+            gDatabase->GetEmailInbox()->SendWelcome(1);
+            if (gDatabase->GetSavedGameOptions()->mUseRatingBoost == 1)
+                gDatabase->GetEmailInbox()->SendWelcome(0);
+            gDatabase->GetEmailInbox()->SendGoals(key, strength);
         }
         cFESettings::Get()->mData.SetUnk600(0);
     }
@@ -542,17 +542,17 @@ bool cFEFTeamGoals::OnAccept(int pad) {
         if (mChangesBudget) {
             int steps = ChangeUserBudget();
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-            if (lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1) {
+            if (gDatabase->GetSavedGameOptions()->mUsesBudget == 1) {
                 if (steps) {
                     unsigned short text[100];
                     unsigned short money[20];
-                    FormatMoney(money, lbl_8061930C->GetMoney(Max(steps, -steps)), 0, 3);
-                    USTR_substitute2(text, lbl_8061977C->GetText(14161),
-                                     steps >= 0 ? lbl_8061977C->GetText(14162)
-                                                : lbl_8061977C->GetText(14163),
+                    FormatMoney(money, gDatabase->GetMoney(Max(steps, -steps)), 0, 3);
+                    USTR_substitute2(text, gLocale->GetText(14161),
+                                     steps >= 0 ? gLocale->GetText(14162)
+                                                : gLocale->GetText(14163),
                                      money);
                     popup->Set(this, OnGoalsAccepted, MayNotLeave, text, 1, -1, 1,
-                               lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                               gLocale->GetText(9950), 0, 0, 0, 0, false);
                 } else {
                     popup->Set(this, OnGoalsAccepted, MayNotLeave, 14807, 1, -1, 1, 9950, 0, 0, 0,
                                0, false);
@@ -654,12 +654,12 @@ bool cFEFTeamGoals::OnRightReleased(int pad) {
 // The number of an organization's team at the given level.
 int cFEFTeamGoals::FindTeamAtLevel(int level, int organization) {
     int field = GetLevelTeamField(level);
-    return cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(field, organization));
+    return cFESettings::FindTeam(gDatabase->ReadPayloadIntByKey(field, organization));
 }
 
 // Finds the four teams of a team's organization and shows their names and pictures in the bars.
 void cFEFTeamGoals::ShowLevelTeams(unsigned int team) {
-    unsigned int organization = lbl_8061930C->GetOrganization(team);
+    unsigned int organization = gDatabase->GetOrganization(team);
     for (DatabaseTeamLevel level = kTeamLevelMajor; level < kTeamLevelCount; ++level) {
         LevelBar& bar = mLevels[level];
         bar.mTeam = FindTeamAtLevel(bar.mLevel, organization);
@@ -684,7 +684,7 @@ void cFEFTeamGoals::ShowTeam() {
     ShowLevelTeams(key);
     if (mShowsMonth)
         ShowMonth();
-    unsigned int organization = lbl_8061930C->GetOrganization(key);
+    unsigned int organization = gDatabase->GetOrganization(key);
     int team = FindTeamAtLevel(mLevel, organization);
     switch (mPage) {
     case PAGE_ORGANIZATION:
@@ -711,7 +711,7 @@ void cFEFTeamGoals::ShowTeam() {
         break;
     case PAGE_JOB: {
         mTeamLogo->SelectTeam(cFESettings::GetTeamKey(team), false);
-        int level = lbl_8061930C->GetTeamLevel(key);
+        int level = gDatabase->GetTeamLevel(key);
         cFESettings::Get()->mData.SetUnk600(level);
         break;
     }
@@ -744,7 +744,7 @@ void cFEFTeamGoals::ShowLevelRatings() {
 // budget only the payroll is known.
 void cFEFTeamGoals::ShowMoney() {
     unsigned short text[52];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     int hasBudget = 0;
     if (tables->GetSavedGameOptions()->mUsesBudget == 1)
         hasBudget = 1;
@@ -774,13 +774,13 @@ void cFEFTeamGoals::ShowMoney() {
 void cFEFTeamGoals::ShowGoals() {
     unsigned short text[400];
     unsigned short progress[20];
-    unsigned int organization = lbl_8061930C->GetOrganization(cFESettings::GetTeamKey(mTeam));
+    unsigned int organization = gDatabase->GetOrganization(cFESettings::GetTeamKey(mTeam));
     bool showProgress = true;
     if (cFESettings::Get()->mStamp == FE_STAMP_TEAMGOALSMODE_TEAM_SELECT ||
         cFESettings::Get()->mStamp == FE_STAMP_TEAMGOALSMODE_MANAGEMENT_OFFER)
         showProgress = false;
     cFEGridGroup* grid = Get("CELL", true)->AsGridGroup();
-    cTeamGoals goals(organization, lbl_8061930C);
+    cTeamGoals goals(organization, gDatabase);
     for (int i = 0; i < cTeamGoals::kNumGoals; ++i) {
         goals.GetText(i, text);
         grid->SetCellText(i, 1, text, FEELEMENT_TEXT);
@@ -804,7 +804,7 @@ void cFEFTeamGoals::ShowGoals() {
 
 // Shows the logos of the major league team's three rivals.
 void cFEFTeamGoals::ShowRivals() {
-    cTeamRivals* rivals = lbl_8061930C->GetTeamRivals();
+    cTeamRivals* rivals = gDatabase->GetTeamRivals();
     LevelBar& bar = mLevels[kTeamLevelMajor];
     for (int i = 0; i < FE_NUM_ELEMENTS(bar.mRivals); ++i) {
         unsigned int rival = rivals->GetRivalAt(mTeam, i);
@@ -875,11 +875,11 @@ void cFEFTeamGoals::OnJobAnswer(int choice, cFEMenuScreen* owner) {
     switch (choice) {
     case 0: {
         cFESettings* settings = cFESettings::Get();
-        unsigned int organization = lbl_8061930C->GetOrganization(settings->mData.mOfferedTeam);
+        unsigned int organization = gDatabase->GetOrganization(settings->mData.mOfferedTeam);
         if (screen->mOrganization != organization) {
             cSeason::Get()->SetUserOrganization(organization);
         } else {
-            cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
+            cTeamGoals goals(gDatabase->GetLabelRowWord(0), gDatabase);
             goals.Reset(0);
         }
         name = "HAVEJOB";
@@ -940,15 +940,15 @@ void cFEFTeamGoals::ShowMonth() {
     if (cFESettings::Get()->mStamp != FE_STAMP_TEAMGOALSMODE_END_OF_REGULAR_SEASON) {
         calendar->GetMonthRecord(key, month, &wins, &losses);
     } else {
-        wins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, key, 1);
-        losses = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, key, 1);
+        wins = (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, key, 1);
+        losses = (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, key, 1);
     }
     sprintf(text, "%d-%d", wins, losses);
     bar->Get("WLVAL", true)->AsText()->SetText(text);
     DatabaseTeamRatings* ratings[kTeamLevelCount] = {
         &mRatings[kTeamLevelMajor], &mRatings[kTeamLevelAAA], &mRatings[kTeamLevelAA],
         &mRatings[kTeamLevelA]};
-    int rank = ratings[lbl_8061930C->GetTeamLevel(key)]->GetOverallRank(key);
+    int rank = ratings[gDatabase->GetTeamLevel(key)]->GetOverallRank(key);
     bar->Get("RATING", true)->AsText()->SetText(GetOrdinalText(rank));
 }
 
@@ -956,7 +956,7 @@ void cFEFTeamGoals::ShowMonth() {
 // the playoffs.
 void cFEFTeamGoals::ShowPlayoffs() {
     unsigned int key = cFESettings::GetTeamKey(mTeam);
-    int level = lbl_8061930C->GetTeamLevel(key);
+    int level = gDatabase->GetTeamLevel(key);
     int rating = GetManagerRatingText();
     mBar->GetPath("MEDIUM/RATING/RATING")->AsText()->SetTextId(rating);
     float strength = cSeason::Get()->GetTeamStrength(key);
@@ -964,7 +964,7 @@ void cFEFTeamGoals::ShowPlayoffs() {
     DatabaseTeamRatings* ratings[kTeamLevelCount] = {
         &mRatings[kTeamLevelMajor], &mRatings[kTeamLevelAAA], &mRatings[kTeamLevelAA],
         &mRatings[kTeamLevelA]};
-    int teamLevel = lbl_8061930C->GetTeamLevel(key);
+    int teamLevel = gDatabase->GetTeamLevel(key);
     ShowTeamRatings(mBar->Get("RATINGS", true)->AsGroup(), ratings[teamLevel], key, 1);
     int rank = ratings[teamLevel]->GetOverallRank(key);
     mBar->GetPath("RATINGS/OVERALL/RATING")->AsText()->SetText(GetOrdinalText(rank));
@@ -987,11 +987,11 @@ void cFEFTeamGoals::ShowPlayoffs() {
         unsigned int loser = 0;
         do {
             if (series.GetWinner(&loser) == key)
-                USTR_sprintf(text, lbl_8061977C->GetText(18112),
-                             lbl_8061977C->GetText(GetTeamName2IdByKey(loser)));
+                USTR_sprintf(text, gLocale->GetText(18112),
+                             gLocale->GetText(GetTeamName2IdByKey(loser)));
             else
-                USTR_sprintf(text, lbl_8061977C->GetText(18113),
-                             lbl_8061977C->GetText(GetTeamName2IdByKey(series.GetWinner(&loser))));
+                USTR_sprintf(text, gLocale->GetText(18113),
+                             gLocale->GetText(GetTeamName2IdByKey(series.GetWinner(&loser))));
             grid->SetCellText(row, 1, text, FEELEMENT_TEXT);
             int half = round == PLAYOFF_ROUND_LEAGUE ? index % 2 : 0;
             grid->SetCellValue(row, 0, GetChampionsRoundText(round, series.mLeague, half),
@@ -1014,7 +1014,7 @@ void cFEFTeamGoals::ShowStandings() {
     char text[100];
     if (cSeason::Get()->IsPlayoffs())
         return;
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = tables->GetLabelRowWord(0);
     unsigned int key = GetAffiliate(organization, mLevel);
     int division = tables->ReadLookupIntByKey(TEAM_DIVISION, key);
@@ -1027,7 +1027,7 @@ void cFEFTeamGoals::ShowStandings() {
     grid->SetRowCount(count + 1, false);
     group->Get("DIVISIONVAL", true)
         ->AsText()
-        ->SetText(lbl_8061977C->GetText(GetDivisionText(division)));
+        ->SetText(gLocale->GetText(GetDivisionText(division)));
     for (int i = 0; i < count; ++i) {
         unsigned int team = standings[i].mTeam;
         tables->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, team, text);
@@ -1035,14 +1035,14 @@ void cFEFTeamGoals::ShowStandings() {
         int wins;
         int losses;
         if (HasLeagueHalves(league)) {
-            // These two columns count the games that the schedule marks.
-            wins = tables->ReadLookupPairIntByKey(TEAM_RECORD_ROW_MARKED_WINS, team, 1);
-            losses = tables->ReadLookupPairIntByKey(TEAM_RECORD_ROW_MARKED_LOSSES, team, 1);
+            // These two columns count the games of the second half.
+            wins = tables->ReadLookupPairIntByKey(TEAM_RECORD_ROW_SECOND_HALF_WINS, team, 1);
+            losses = tables->ReadLookupPairIntByKey(TEAM_RECORD_ROW_SECOND_HALF_LOSSES, team, 1);
         } else {
             wins = (int)tables->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
             losses = (int)tables->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
         }
-        percentage = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 1);
+        percentage = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 1);
         sprintf(text, "%d", wins);
         grid->SetCellText(i + 1, 1, text, FEELEMENT_TEXT_BUTTON);
         sprintf(text, "%d", losses);
@@ -1064,9 +1064,9 @@ void cFEFTeamGoals::OnGoalsAccepted(int choice, cFEMenuScreen* screen) {
     screen->SetUnk130(1);
     cFEManager::Get()->GoToNextScreen(screen);
     if (!IsManagerFired()) {
-        unsigned int team = lbl_8061930C->GetLabelRowWord(0);
-        int years = lbl_8061930C->ReadPayloadValueByKey(ORG_NUMYEARSIN, team);
-        lbl_8061930C->WritePayloadValueByKey(ORG_NUMYEARSIN, team, years == 29 ? 0 : years + 1);
+        unsigned int team = gDatabase->GetLabelRowWord(0);
+        int years = gDatabase->ReadPayloadValueByKey(ORG_NUMYEARSIN, team);
+        gDatabase->WritePayloadValueByKey(ORG_NUMYEARSIN, team, years == 29 ? 0 : years + 1);
     }
 }
 
@@ -1113,7 +1113,7 @@ void cFEFTeamGoals::OnNavBar(int command, int pad) {
 // Shows which of the three years of the long goals this is.
 void cFEFTeamGoals::ShowYear() {
     char text[32];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     int year = tables->CountLabelRows()
                    ? tables->ReadPayloadValueByKey(ORG_NUMYEARSIN, tables->GetLabelRowWord(0)) % 3
                    : 0;

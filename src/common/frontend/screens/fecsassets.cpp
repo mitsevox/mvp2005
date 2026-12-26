@@ -24,7 +24,7 @@ cFECsAssets::cFECsAssets(const char* name, bool visible, bool enabled, int x, in
     mInfo = 0;
     mNavBar = 0;
     mLedger = 0;
-    mLedger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    mLedger = gDatabase->GetOwnerFinances()->GetLedger();
 }
 
 // Finds the grid and the box in the layout.
@@ -59,16 +59,16 @@ void cFECsAssets::OnExit()
 void cFECsAssets::FillGrid()
 {
     int count = 0;
-    cOwnerItems* shops[3] = { lbl_8061930C->GetOwnerFinances()->GetStands(),
-                              lbl_8061930C->GetOwnerFinances()->GetStores(),
-                              lbl_8061930C->GetOwnerFinances()->GetStaff() };
+    cOwnerItems* shops[3] = { gDatabase->GetOwnerFinances()->GetStands(),
+                              gDatabase->GetOwnerFinances()->GetStores(),
+                              gDatabase->GetOwnerFinances()->GetStaff() };
     cStadiumUpgrade* upgrades[kNumStadiumUpgrades] = {
-        lbl_8061930C->GetOwnerStadium()->GetUpgrade(0),
-        lbl_8061930C->GetOwnerStadium()->GetUpgrade(1),
-        lbl_8061930C->GetOwnerStadium()->GetUpgrade(2),
-        lbl_8061930C->GetOwnerStadium()->GetUpgrade(3),
-        lbl_8061930C->GetOwnerStadium()->GetUpgrade(4),
-        lbl_8061930C->GetOwnerStadium()->GetUpgrade(5)
+        gDatabase->GetOwnerStadium()->GetUpgrade(0),
+        gDatabase->GetOwnerStadium()->GetUpgrade(1),
+        gDatabase->GetOwnerStadium()->GetUpgrade(2),
+        gDatabase->GetOwnerStadium()->GetUpgrade(3),
+        gDatabase->GetOwnerStadium()->GetUpgrade(4),
+        gDatabase->GetOwnerStadium()->GetUpgrade(5)
     };
     int hasKind[4];
     int before;
@@ -158,27 +158,27 @@ void cFECsAssets::ShowRow(int row)
     switch (mAssets[row].mKind) {
     case ASSET_TITLE: // never used: FillGrid writes the titles itself
         USTR_frombytes(text, (const unsigned char*)indent);
-        AppendText(text, lbl_8061977C->GetText(1203));
+        AppendText(text, gLocale->GetText(1203));
         mGrid->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);
         break;
     case ASSET_STAND:
-        shop = lbl_8061930C->GetOwnerFinances()->GetStands();
+        shop = gDatabase->GetOwnerFinances()->GetStands();
         // fall through
     case ASSET_STORE:
         if (!shop)
-            shop = lbl_8061930C->GetOwnerFinances()->GetStores();
+            shop = gDatabase->GetOwnerFinances()->GetStores();
         // fall through
     case ASSET_STAFF: {
         if (!shop)
-            shop = lbl_8061930C->GetOwnerFinances()->GetStaff();
+            shop = gDatabase->GetOwnerFinances()->GetStaff();
         USTR_frombytes(text, (const unsigned char*)indent);
-        AppendText(text, lbl_8061977C->GetText(shop->GetItem(mAssets[row].mItem)->mName));
+        AppendText(text, gLocale->GetText(shop->GetItem(mAssets[row].mItem)->mName));
         mGrid->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);
         if (shop->GetCountLeft(mAssets[row].mItem) + shop->GetCount(mAssets[row].mItem) > 1) {
             sprintf(amount, "%d/%d", shop->GetCount(mAssets[row].mItem),
                     shop->GetCountLeft(mAssets[row].mItem) + shop->GetCount(mAssets[row].mItem));
         } else {
-            USTR_strcpyW(amount, lbl_8061977C->GetText(6731));
+            USTR_strcpyW(amount, gLocale->GetText(6731));
         }
         mGrid->SetCellText(row, 1, amount, FEELEMENT_TEXT_BUTTON);
         FormatMoney(text,
@@ -188,9 +188,9 @@ void cFECsAssets::ShowRow(int row)
         break;
     }
     case ASSET_UPGRADE: {
-        cStadiumUpgrade* upgrade = lbl_8061930C->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem);
-        USTR_sprintf(text, lbl_8061977C->GetText(22596), indent,
-                     lbl_8061977C->GetText(upgrade->GetName()), upgrade->GetLevel() + 1);
+        cStadiumUpgrade* upgrade = gDatabase->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem);
+        USTR_sprintf(text, gLocale->GetText(22596), indent,
+                     gLocale->GetText(upgrade->GetName()), upgrade->GetLevel() + 1);
         mGrid->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);
         mGrid->SetCellValue(row, 1, 6731, FEELEMENT_TEXT_BUTTON);
         FormatUpgradeValue(upgrade, text);
@@ -243,30 +243,30 @@ void cFECsAssets::OnNavBar(int command, int pad)
 void cFECsAssets::AskToSell(int row)
 {
     cOwnerItems* shop = 0;
-    DatabaseLocaleResources* resources = lbl_8061977C;
-    cStadiumUpgrade* upgrade = lbl_8061930C->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem);
+    DatabaseLocaleResources* resources = gLocale;
+    cStadiumUpgrade* upgrade = gDatabase->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem);
     unsigned short text[200];
     unsigned short money[16];
     switch (mAssets[row].mKind) {
     case ASSET_STAND:
-        shop = lbl_8061930C->GetOwnerFinances()->GetStands();
+        shop = gDatabase->GetOwnerFinances()->GetStands();
         // fall through
     case ASSET_STORE:
         if (!shop)
-            shop = lbl_8061930C->GetOwnerFinances()->GetStores();
+            shop = gDatabase->GetOwnerFinances()->GetStores();
         FormatMoney(money, shop->GetResaleValue(mAssets[row].mItem, 1), 0, 3);
         USTR_sprintf(text, resources->GetText(5337),
                      resources->GetText(shop->GetItem(mAssets[row].mItem)->mName), money);
         break;
     case ASSET_STAFF:
-        shop = lbl_8061930C->GetOwnerFinances()->GetStaff();
+        shop = gDatabase->GetOwnerFinances()->GetStaff();
         FormatMoney(money, shop->GetResaleValue(mAssets[row].mItem, 1), 0, 3);
         USTR_sprintf(text, resources->GetText(5335),
                      resources->GetText(shop->GetItem(mAssets[row].mItem)->mName), money);
         break;
     case ASSET_UPGRADE:
         FormatMoney(money, upgrade->GetLevelResaleValue(upgrade->GetLevel()), 0, 3);
-        USTR_sprintf(text, lbl_8061977C->GetText(5329), upgrade->GetLevel() + 1, money);
+        USTR_sprintf(text, gLocale->GetText(5329), upgrade->GetLevel() + 1, money);
         break;
     }
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
@@ -289,28 +289,28 @@ void cFECsAssets::Sell()
     int row = mGrid->GetRow();
     switch (mAssets[row].mKind) {
     case ASSET_STAND:
-        lbl_8061930C->GetOwnerFinances()->GetStands()->Sell(mAssets[row].mItem, 1);
-        if (lbl_8061930C->GetOwnerFinances()->GetStands()->GetCount(mAssets[row].mItem) > 0) {
+        gDatabase->GetOwnerFinances()->GetStands()->Sell(mAssets[row].mItem, 1);
+        if (gDatabase->GetOwnerFinances()->GetStands()->GetCount(mAssets[row].mItem) > 0) {
             isGone = false;
             ShowRow(row);
             mGrid->SetHighlighted(true);
         }
         break;
     case ASSET_STORE:
-        lbl_8061930C->GetOwnerFinances()->GetStores()->Sell(mAssets[row].mItem, 1);
-        if (lbl_8061930C->GetOwnerFinances()->GetStores()->GetCount(mAssets[row].mItem) > 0) {
+        gDatabase->GetOwnerFinances()->GetStores()->Sell(mAssets[row].mItem, 1);
+        if (gDatabase->GetOwnerFinances()->GetStores()->GetCount(mAssets[row].mItem) > 0) {
             isGone = false;
             ShowRow(row);
             mGrid->SetHighlighted(true);
         }
         break;
     case ASSET_STAFF:
-        lbl_8061930C->GetOwnerFinances()->GetStaff()->Sell(mAssets[row].mItem, 1);
+        gDatabase->GetOwnerFinances()->GetStaff()->Sell(mAssets[row].mItem, 1);
         break;
     case ASSET_UPGRADE:
-        lbl_8061930C->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem)->SellLevel(
-            lbl_8061930C->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem)->GetLevel());
-        if (lbl_8061930C->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem)->GetLevel() > 0) {
+        gDatabase->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem)->SellLevel(
+            gDatabase->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem)->GetLevel());
+        if (gDatabase->GetOwnerStadium()->GetUpgrade(mAssets[row].mItem)->GetLevel() > 0) {
             isGone = false;
             ShowRow(row);
             mGrid->SetHighlighted(true);
@@ -358,7 +358,7 @@ bool cFECsAssets::OnUpReleased(int pad)
 void cFECsAssets::FormatUpgradeValue(cStadiumUpgrade* upgrade, unsigned short* text)
 {
     if (upgrade->GetLevel() <= 0) {
-        USTR_strcpy(text, lbl_8061977C->GetText(6731));
+        USTR_strcpy(text, gLocale->GetText(6731));
     } else {
         float value = 0.0f;
         for (int level = upgrade->GetLevel(); level > 0; --level)

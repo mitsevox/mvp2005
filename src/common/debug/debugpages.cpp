@@ -42,6 +42,9 @@
 #include "common/render/scenerenderer.h"
 #include "common/render/stadiumanims.h"
 #include "common/input/controllers.h"
+#include "common/debug/debugsettings.h"
+#include "gc/exception/gameglobals.h"
+#include "gc/exception/maingameloop.h"
 
 // The numbers of the players' heads go from 1 up to this.
 enum { kHighestHead = 900 };
@@ -49,8 +52,6 @@ enum { kHighestHead = 900 };
 extern "C" int ReportDebugMessage(const char* format, ...);
 extern "C" void UpdateHeapFreeSpaceSamples();
 const TextureSetProfile* GetTextureSetProfile(int index);
-
-extern int lbl_80621518;                     // whether the menu or the demo started the script
 
 // A place that the debug camera was left at.
 struct cDebugCameraPlace {
@@ -103,21 +104,17 @@ extern bool gDisablePlayerCollisionVolumes;
 extern int gDisplayAnimationLists;
 extern bool gDisplayCollisionGeometry;
 extern bool gDisplayLodStats;
-extern bool gDisplayNames;
 extern bool gDisplayPlayerLOD;
 extern bool gDrawBallPath;
 extern bool gDrawCameraMen;
-extern bool gDrawFPSCounter;
 extern bool gDrawField;
 extern bool gDrawFocusRoleFuturePos;
 extern bool gDrawFocusRoleLookAtInfo;
 extern bool gDrawGameStatus;
 extern bool gDrawNet;
 extern bool gDrawPitchTypeSelection;
-extern bool gDrawPlayers;
 extern bool gDrawSelectedFielderIndicator;
 extern bool gDrawSky;
-extern bool gDrawStadium;
 extern bool gDrawVariableStrikeZone;
 extern int gDroppedCatches;
 extern bool gDropHitBallActive;
@@ -147,8 +144,6 @@ extern bool gOnlyPosedCollisionGeometry;
 extern bool gOrbitCamera;
 extern bool gOverrideHatDecision;
 extern bool gOverrideRightFielderUniform;
-extern bool gPBCursorsVisible;
-extern bool gPBMetersVisible;
 extern const char* gPitchRegionNames[11];
 extern int gPlayerLODMax;
 extern bool gReloadCurrentPlayOnRestart;
@@ -157,7 +152,6 @@ extern int gRoutineCatches;
 extern bool gShowCatchStats;
 extern bool gShowDefensiveStrategy;
 extern bool gShowDirtOnUniform;
-extern bool gStadiumViewer;
 extern bool gTaggingVisualizeOn;
 extern bool gTipNextBall;
 extern int gUnintentionalMisses;
@@ -186,7 +180,7 @@ void RestartFromDebugMenu()
 {
     cGameLoop* loop = gFirstGameLoop;
     loop->mExitCode = 3;
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     loop->mPaused = 0;
     EnableControllerRumble();
 }
@@ -196,7 +190,7 @@ void QuitFromDebugMenu()
 {
     cGameLoop* loop = gFirstGameLoop;
     loop->mExitCode = 1;
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     loop->mPaused = 0;
     EnableControllerRumble();
 }
@@ -239,6 +233,8 @@ const char* kAwayAttributeNames[NUM_ATTRS] = {
     "AWAY_THROWACC", "AWAY_FIELDING", "AWAY_RANGE", "AWAY_DURABILITY", "AWAY_PLATEDISCIPLINE",
     "AWAY_STEALAGGRESS", "AWAY_BASERUNNING", "AWAY_PITCHCONTROL", "AWAY_PITCHERSTAMINA",
 };
+// Whether the menu can be brought up.
+int gCanOpenDebugMenu = 1;
 // Whether the game loop writes the date and the time of the build on the screen. Nothing sets it.
 int gShowBuildDate = 0;
 // Whether all of the timing is shown.
@@ -753,7 +749,7 @@ cDebugAudioPage::cDebugAudioPage(cMenuPages* parent)
     AddItem(&mPBPStreamGreedy);
     AddItem(&mPAStreamGreedy);
     AddItem(&mReduceStreamBufferSize);
-    gEnableFieldZoneLines = lbl_80621580->GetInt("AudioEnableFieldZoneLines", 0);
+    gEnableFieldZoneLines = gIniFile->GetInt("AudioEnableFieldZoneLines", 0);
 }
 
 // Takes a button and hands the values on to the game.
@@ -1145,7 +1141,7 @@ void cGameplayTuningPage::WriteSettings()
 // The team of whoever has the menu, the visitors if it is not the home team.
 int cGameplayTuningPage::GetUserSide() const
 {
-    if (GetSettings()->GetController(TEAM_HOME) == lbl_80620418)
+    if (GetSettings()->GetController(TEAM_HOME) == gDebugMenuController)
         return TEAM_HOME;
     return TEAM_AWAY;
 }
@@ -1285,7 +1281,7 @@ void cMiscPage::Leave()
 void cMenuPages::SortItems()
 {
     char names[1024] = "";
-    lbl_80621580->GetString("debug_menu_order", names);
+    gIniFile->GetString("debug_menu_order", names);
     int place = 0;
     for (char* name = strtok(names, ":"); name; name = strtok(0, ":")) {
         int i;
@@ -1307,9 +1303,9 @@ cDebugMenuDisplay::cDebugMenuDisplay(cMenuPages* menu, int alwaysShown)
       mAlwaysShown(alwaysShown)
 {
     if (!gDebugEnabled)
-        lbl_806204E4 = 0;
-    if (lbl_80621580->IsOn("disable_debug_menu"))
-        lbl_806204E4 = 0;
+        gCanOpenDebugMenu = 0;
+    if (gIniFile->IsOn("disable_debug_menu"))
+        gCanOpenDebugMenu = 0;
     mMenu = menu;
     mMenu->Open();
     if (mAlwaysShown) {
@@ -1331,7 +1327,7 @@ void cDebugMenuDisplay::HandleButton(int button)
     case MENU_OPEN:
         if (!mAlwaysShown) {
             mMenu->Open();
-            if (lbl_80620414) {
+            if (gIsDebugMenuUp) {
                 Hide();
                 loop->mPaused = 0;
                 EnableControllerRumble();
@@ -1343,7 +1339,7 @@ void cDebugMenuDisplay::HandleButton(int button)
         }
         break;
     default:
-        if (lbl_80620414)
+        if (gIsDebugMenuUp)
             gOpenMenuPage->HandleButton(button);
         break;
     }
@@ -1452,7 +1448,7 @@ cPitchingPage::cPitchingPage(cMenuPages* parent)
     mRegions[8] = &mRegionLowerRight;
     for (int i = 0; i < 9; i++)
         AddItem(mRegions[i]);
-    if (lbl_80621580->GetInt("auto_game_log", 0))
+    if (gIniFile->GetInt("auto_game_log", 0))
         gDumpGameLogs = true;
 }
 
@@ -1871,12 +1867,12 @@ void ReadHeadLooks()
             players.SetPosition(0);
             for (unsigned int i = 0; i < players.GetCount(); i++) {
                 int player = players.Get();
-                int head = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_FACE, player);
+                int head = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_FACE, player);
                 if (head <= kHighestHead) {
                     gHeadSkinTones[head] =
-                        lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_SKIN_TONE, player);
+                        gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_SKIN_TONE, player);
                     gHeadFace2004Styles[head] =
-                        lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_FACE2004STYLE, player);
+                        gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_FACE2004STYLE, player);
                 }
                 players.Step();
             }
@@ -1887,12 +1883,12 @@ void ReadHeadLooks()
             staff.SetPosition(0);
             for (unsigned int i = 0; i < staff.GetCount(); i++) {
                 int manager = staff.Get();
-                int head = lbl_8061930C->ReadTable0IntByKey(MANAGER_FACE, manager);
+                int head = gDatabase->ReadTable0IntByKey(MANAGER_FACE, manager);
                 if (head <= kHighestHead) {
                     gHeadSkinTones[head] =
-                        lbl_8061930C->ReadTable0IntByKey(MANAGER_SKINTONE, manager);
+                        gDatabase->ReadTable0IntByKey(MANAGER_SKINTONE, manager);
                     gHeadFace2004Styles[head] =
-                        lbl_8061930C->ReadTable0IntByKey(MANAGER_FACE2004STYLE, manager);
+                        gDatabase->ReadTable0IntByKey(MANAGER_FACE2004STYLE, manager);
                 }
                 staff.Step();
             }
@@ -2143,27 +2139,27 @@ cRenderPage::cRenderPage(cMenuPages* parent)
       mDynamicVsync("Dynamic Vsync", &gDynamicVsync, false),
       mDynamicVsyncCutoff("Dynamic Vsync cutoff", &gDynamicVsyncCutoff, 49, 1, 0, 100)
 {
-    if (lbl_80621580) {
-        if (lbl_80621580->GetInt("KillDebugText", 0))
+    if (gIniFile) {
+        if (gIniFile->GetInt("KillDebugText", 0))
             gDrawDebugText = false;
-        if (lbl_80621580->GetInt("KillMeters", 0))
+        if (gIniFile->GetInt("KillMeters", 0))
             gPBMetersVisible = false;
-        if (lbl_80621580->GetInt("KillFPSCounter", 0))
+        if (gIniFile->GetInt("KillFPSCounter", 0))
             gDrawFPSCounter = false;
-        if (lbl_80621580->GetInt("hide_debug_lines", 0))
+        if (gIniFile->GetInt("hide_debug_lines", 0))
             gHideLines = true;
-        if (lbl_80621580->GetInt("hide_all_2d_objects", 0))
+        if (gIniFile->GetInt("hide_all_2d_objects", 0))
             gHideFlatPictures = true;
-        if (lbl_80621580->GetInt("hide_variable_strike_zone", 0))
+        if (gIniFile->GetInt("hide_variable_strike_zone", 0))
             gDrawVariableStrikeZone = false;
-        if (lbl_80621580->GetInt("HidePlayer", 0))
+        if (gIniFile->GetInt("HidePlayer", 0))
             gDrawPlayers = false;
-        if (lbl_80621580->GetInt("HideStadium", 0))
+        if (gIniFile->GetInt("HideStadium", 0))
             gDrawStadium = false;
-        if (lbl_80621580->GetInt("show_xbox_safe_zone", 0))
+        if (gIniFile->GetInt("show_xbox_safe_zone", 0))
             gDrawXboxSafeZone = true;
         gShowDefensiveStrategy = mDrawDefensiveAlignment.GetValue();
-        if (lbl_80621580->GetInt("show_def_strategy", 0))
+        if (gIniFile->GetInt("show_def_strategy", 0))
             gShowDefensiveStrategy = true;
     }
     AddItem(&mShowGPUTimer);
@@ -2335,7 +2331,7 @@ int gFastForwardGranularity = 0;
 void FastForward()
 {
     cTPScene* scene = gGameLoop->GetScene(0);
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     if (scene) {
         if (gFastForwardMaxInning > 0)
             scene->mBackend->mSettings->mInningLimit = gFastForwardMaxInning;
@@ -2852,9 +2848,9 @@ bool gUseJumbotron = false;
 void PlayAutoReplay()
 {
     gFirstGameLoop->GetScene(0)->mScriptManager->StartReplay(4);
-    lbl_80621518 = 1;
+    gScriptStartedByMenu = 1;
     cGameLoop* loop = gFirstGameLoop;
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     loop->mPaused = 0;
     EnableControllerRumble();
 }
@@ -2882,9 +2878,9 @@ void PlayScript()
     if (gUseAutoReplayTransitions)
         list.AddTransitionOut();
     playback->Append(list);
-    lbl_80621518 = 1;
+    gScriptStartedByMenu = 1;
     cGameLoop* loop = gFirstGameLoop;
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     loop->mPaused = 0;
     EnableControllerRumble();
 }
@@ -2909,6 +2905,8 @@ void ClearScriptEvent()
     *GetCurrentScriptEvent() = kNoEvent;
 }
 
+// Whether the menu or the demo started the script.
+int gScriptStartedByMenu = 0;
 // Whether the scripts are played one after the other, and what the scripts take the game for.
 bool gScriptDemoLoopOn = false;
 bool gOverRideGameIntensity = false;
@@ -2973,7 +2971,7 @@ cScriptMenuPage::cScriptMenuPage(cMenuPages* parent)
     AddItem(&mOverRideCameraSelection);
     AddItem(&mCameraSelection);
     AddItem(&mScriptDemoLoopOn);
-    if (lbl_80621580->GetInt("sort_script_menu", 0))
+    if (gIniFile->GetInt("sort_script_menu", 0))
         SortNamedKeys(kScriptTypes, kScriptTypeNames, SCRIPT_COUNT);
     SortNamedKeys(kGameEvents, kGameEventNames, NUM_GAME_EVENTS);
 }

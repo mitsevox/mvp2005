@@ -610,7 +610,7 @@ cFEUserProfileRow::cFEUserProfileRow(eFEOption option) : cFEOptionRow(option, 15
 
 // Shows the profile that is in use.
 void cFEUserProfileRow::Load() {
-    SelectValue(lbl_8061930C->GetSelectedStoredRow());
+    SelectValue(gDatabase->GetSelectedStoredRow());
     ShowName();
 }
 
@@ -622,7 +622,7 @@ void cFEUserProfileRow::Refresh() {
     GetLabel()->SetTextId(mLabelId);
     cFETextList* list = GetTextList();
     list->Clear();
-    int count = lbl_8061930C->GetStoredRowCount();
+    int count = gDatabase->GetStoredRowCount();
     list->Add(16309, -1);
     for (int index = 0; index < count; ++index)
         list->Add(8, index);
@@ -642,7 +642,7 @@ void cFEUserProfileRow::ShowName() {
     if (profile == -1) {
         GetTextList()->SetTextId(16309);
     } else {
-        lbl_8061930C->CopyRowLabel(profile, name, 0);
+        gDatabase->CopyRowLabel(profile, name, 0);
         GetTextList()->SetText(name);
     }
 }
@@ -824,7 +824,7 @@ void cFEPlayerRow::Store() {
 // A place without a player, or with one who is not in the database, says so.
 void cFEPlayerRow::ShowName() {
     unsigned short name[128];
-    if (mPlayerID && lbl_8061930C->HasAuxiliaryKey(mPlayerID)) {
+    if (mPlayerID && gDatabase->HasAuxiliaryKey(mPlayerID)) {
         FormatPlayerName(name, mPlayerID, FENAME_INITIAL);
         GetTextList()->SetText(name);
     } else {
@@ -836,8 +836,8 @@ void cFEPlayerRow::ShowName() {
 // batting order for the others. A base can also be empty.
 void cFEPlayerRow::OnSpin(int direction) {
     int step = 0;
-    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
-    cBackend* game = lbl_806192E0->mGames[0];
+    cGameSettings* settings = gDatabase->GetSavedGameOptions();
+    cBackend* game = gGameStore->mGames[0];
     switch (direction) {
     case 0:
         step = -1;
@@ -868,7 +868,7 @@ void cFEPlayerRow::OnSpin(int direction) {
         do {
             index = (index + step + count) % count;
             int playerID = team->mPlayers.mEntries[(unsigned char)index].mPlayerID;
-            if (lbl_8061930C->IsPitcher(playerID)) {
+            if (gDatabase->IsPitcher(playerID)) {
                 mPlayerID = playerID;
                 team->SetPitcher(playerID);
                 break;

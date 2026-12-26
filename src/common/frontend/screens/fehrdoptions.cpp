@@ -27,6 +27,6 @@ bool cFEHrdOptions::OnAccept(int pad) {
 
 // Gets both games of the showdown ready to be played.
 void cFEHrdOptions::OnExited() {
-    lbl_806192E0->mGames[0]->OnStartOfGame();
-    lbl_806192E0->mGames[1]->OnStartOfGame();
+    gGameStore->mGames[0]->OnStartOfGame();
+    gGameStore->mGames[1]->OnStartOfGame();
 }

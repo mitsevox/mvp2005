@@ -236,7 +236,7 @@ void cFEIngameTuning::FillSliders() {
     mSliders->Init();
     int i;
     for (i = 0; i < mSliders->GetRowCount(); ++i) {
-        mSliders->SetCellText(i, 0, lbl_8061977C->GetText(sliders[i].mTextId),
+        mSliders->SetCellText(i, 0, gLocale->GetText(sliders[i].mTextId),
                               FEELEMENT_TEXT_BUTTON);
         int side = cFEPauseMenu::GetPausedSide();
         int value = GetSceneAt(0)->mBackend->mSettings->GetTuning(sliders[i].mTuning, side, 0);
@@ -254,7 +254,7 @@ void cFEIngameTuning::ShowTitle() {
     if (GetSceneType() == kSceneTypeBaseball) {
         int titles[] = {3202, 3203, 3204, 3205, 1450, 3202};
         unsigned short text[100];
-        const DatabaseLocaleResources* locale = lbl_8061977C;
+        const DatabaseLocaleResources* locale = gLocale;
         USTR_substitute2(text, locale->GetText(1451), locale->GetText(1399),
                          locale->GetText(titles[mPage]));
         Get("TITLE", true)->AsText()->SetText(text);

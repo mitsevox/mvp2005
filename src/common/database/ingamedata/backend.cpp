@@ -7,7 +7,7 @@
 #include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/season.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
 #include "common/ai/general/fieldpoints.h"
@@ -217,15 +217,15 @@ void cBackend::OnEvent(int code, cGameEvent* payload, int)
 // game adds nothing to the players' totals. It only decides the award for its best player.
 void cBackend::SaveToSeason()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int homeID = mGame.GetState()->mTeams[TEAM_HOME].mRecord.mKey;
     int awayID = mGame.GetState()->mTeams[TEAM_AWAY].mRecord.mKey;
     int homeRuns = mGame.GetState()->mTeams[TEAM_HOME].GetRuns();
     int awayRuns = mGame.GetState()->mTeams[TEAM_AWAY].GetRuns();
-    // The schedule marks some of its games, whose wins and losses have columns of their own.
-    int marked = database->GetGameMark(mConditions->mSeasonGame, mConditions->mLevel);
-    int wins = marked ? TEAM_RECORD_ROW_MARKED_WINS : TEAM_RECORD_ROW_WINS;
-    int losses = !marked ? TEAM_RECORD_ROW_LOSSES : TEAM_RECORD_ROW_MARKED_LOSSES;
+    // The second half of the season has columns of its own.
+    int isSecondHalf = database->GetGameSeasonHalf(mConditions->mSeasonGame, mConditions->mLevel);
+    int wins = isSecondHalf ? TEAM_RECORD_ROW_SECOND_HALF_WINS : TEAM_RECORD_ROW_WINS;
+    int losses = !isSecondHalf ? TEAM_RECORD_ROW_LOSSES : TEAM_RECORD_ROW_SECOND_HALF_LOSSES;
     if (homeRuns > awayRuns) {
         database->WriteLookupPairIntByKey(
             wins, homeID, 1, database->ReadLookupPairIntByKey(wins, homeID, 1) + 1);
@@ -494,7 +494,7 @@ void cBackend::SaveToSeason()
 // Copies the injuries players came out of the game with to the database.
 void cBackend::SaveInjuries()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         cInGameTeam& team = mGame.GetState()->mTeams[side];
         unsigned int count = team.mRosterCount;
@@ -513,7 +513,7 @@ void cBackend::SaveInjuries()
 // Takes a game off the suspensions of both clubs' players.
 void cBackend::AgeInjuries()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         cInGameTeam& team = mGame.GetState()->mTeams[side];
         unsigned int teamID = team.mRecord.mKey;
@@ -549,7 +549,7 @@ void cBackend::SaveFatigue(cInGameTeam* team, int rosterIndex, int row)
             fatigue += share;
         }
     }
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     float before = database->ReadAuxiliaryIntByRow(PLAYERATTRIB_PLAYEDTODAY, row) * 0.0625f;
     float after = before + fatigue;
     database->WriteAuxiliaryIntByRow(PLAYERATTRIB_PLAYEDTODAY, row, int(after * 16.0f));
@@ -1186,7 +1186,7 @@ void cBackend::OnBall(cBallEvent* event)
 void cBackend::OnStrike()
 {
     mConditions->mPitchLog->SetPitchResult(PITCH_STRIKE);
-    if (mGame.GetState()->GetStrikes() == *lbl_8061B9C4)
+    if (mGame.GetState()->GetStrikes() == *gStrikesForOut)
         mConditions->mPitchLog->SetPlayResult(PLAY_STRIKEOUT);
     mConditions->mPitchLog->OnPitchDone();
     ++mGame.GetState()->mState.mStrikes;
@@ -1486,7 +1486,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
         int ranges[3][2] = {{1, 4}, {5, 7}, {8, 10}};
         unsigned int i = 0;
         int group = 1;  // 0 for a starting pitcher
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         for (; i < 5; ++i) {
             if (database->GetStarter(teamID, i) == playerID) {
                 group = 0;
@@ -1619,9 +1619,9 @@ void cGameConditions::SetStadium(int stadium)
     mUnk40 = 0;
     mUnk78 = 0;
     if (mPark == PARK_OWNER) {
-        if (lbl_8061930C->GetOwnerStadium()->IsBuilt()) {
-            mUnk78 = lbl_8061930C->GetOwnerStadium()->GetOptions(0)->GetSelection();
-            cSeatingUpgrade* seats = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
+        if (gDatabase->GetOwnerStadium()->IsBuilt()) {
+            mUnk78 = gDatabase->GetOwnerStadium()->GetOptions(0)->GetSelection();
+            cSeatingUpgrade* seats = (cSeatingUpgrade*)gDatabase->GetOwnerStadium()->GetUpgrade(1);
             int i;
             for (i = 0; i < 5; ++i)
                 mCapacity += seats->GetSectionSeats(i);
@@ -1630,8 +1630,8 @@ void cGameConditions::SetStadium(int stadium)
                 found[i] = 0;
             for (i = 0; i < 13; ++i) {
                 for (int j = 0; j < 9; ++j) {
-                    if (lbl_8061930C->GetOwnerFinances()->GetStands()->GetCount(j) > 0
-                        && lbl_8061930C->GetOwnerFinances()->GetStands()->GetStandStock(i, j) > 0
+                    if (gDatabase->GetOwnerFinances()->GetStands()->GetCount(j) > 0
+                        && gDatabase->GetOwnerFinances()->GetStands()->GetStandStock(i, j) > 0
                         && !found[i]) {
                         found[i] = 1;
                         mUnk44[mUnk40] = i;

@@ -51,7 +51,7 @@ void cFEFEmailRequest::OnEnter() {
 // mark for an answer that is ready. The reports on players have no such marks.
 void cFEFEmailRequest::ListRequests() {
     int row = 0;
-    const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     mCell->SetRowCount(50, false);
     mCell->Init();
     for (int i = 0; i < kEmailKindCount; i++) {
@@ -92,7 +92,7 @@ void cFEFEmailRequest::SetRow(int row, int kind, int slot) {
 void cFEFEmailRequest::ShowDay(int day, int row) {
     unsigned short text[32];
     if (day == 0) {
-        USTR_strcpy(text, lbl_8061977C->GetText(3004));
+        USTR_strcpy(text, gLocale->GetText(3004));
     } else {
         PackedCalendarDate date = GetDayDate(day);
         FormatDate(&date, text, FEDATE_MONTH_AND_DAY);
@@ -111,7 +111,7 @@ void cFEFEmailRequest::ShowSelectedRequest() {
         int row = mCell->GetRow();
         int slot = mRows[row].mSlot;
         int kind = mRows[row].mKind;
-        const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+        const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
         if (kind != kEmailKindCount) {
             const DatabaseEmailSlot* request = inbox->GetSlot(kind, slot);
             if (!request->IsAsked()) {
@@ -153,7 +153,7 @@ void cFEFEmailRequest::OnNavBar(int command, int pad) {
         int row = mCell->GetRow();
         int kind = mRows[row].mKind;
         int slot = mRows[row].mSlot;
-        DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+        DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
         inbox->Ask(kind, slot, mAskedPlayer);
         mAskedPlayer = 0;
         ShowDay(inbox->GetSlot(kind, slot)->mAsked, row);
@@ -175,7 +175,7 @@ void cFEFEmailRequest::OnNavBar(int command, int pad) {
         break;
     case COMMAND_READ: {
         int row = mCell->GetRow();
-        const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+        const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
         int slot = mRows[row].mSlot;
         int kind = mRows[row].mKind;
         DatabaseCompactRow email = inbox->GetSlot(kind, slot)->GetEmail();
@@ -198,11 +198,11 @@ void cFEFEmailRequest::ShowPlayerList(bool isShown) {
         mPlayer->SetVisible(true);
         mCellGrid->SetEnabled(true);
         int row = mCell->GetRow();
-        const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+        const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
         int kind = mRows[row].mKind;
         int slot = mRows[row].mSlot;
         const DatabaseEmailSlot* request = inbox->GetSlot(kind, slot);
-        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+        unsigned int organization = gDatabase->GetLabelRowWord(0);
         int field;
         switch (request->mSender) {
         case 7451:
@@ -221,7 +221,7 @@ void cFEFEmailRequest::ShowPlayerList(bool isShown) {
             field = ORG_TEAM_MLB;
             break;
         }
-        unsigned int team = lbl_8061930C->ReadPayloadIntByKey(field, organization);
+        unsigned int team = gDatabase->ReadPayloadIntByKey(field, organization);
         mPlayers.cPickListBase<int>::Clear();
         ListTeamPlayers(&mPlayers, team);
         SortByName(&mPlayers, false);

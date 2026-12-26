@@ -6,11 +6,10 @@
 #include "common/ai/scenes/scenestates.h"
 #include "gc/exception/gameloop.h"
 #include "common/animation/animclientregistry.h"
+#include "common/debug/debugsettings.h"
 
 #include <string.h>
 
-// The controller that moves the replay's clock with its triggers, or -1.
-extern int lbl_80620418;
 // How far a trigger is pressed before it counts, and where it counts in full.
 static float gScrubTriggerStart = 0.15f;
 static float gScrubTriggerEnd = 1.0f;
@@ -68,7 +67,7 @@ float cSceneBase::ScrubReplayTime(cPresentationView* layer)
 {
     const float speed = 2.0f;
     float time = layer->GetTime();
-    int controller = lbl_80620418;
+    int controller = gDebugMenuController;
     if (controller != -1) {
         float step = 0.0f;
         float back = ReadControllerValue(controller, 0x2E);

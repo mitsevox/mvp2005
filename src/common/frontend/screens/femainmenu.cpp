@@ -17,14 +17,12 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
-#include "common/frontend/screens/screens_all.h"
 #include "common/inifile.h"
 #include "common/input/controllers.h"
+#include "gc/exception/gameglobals.h"
+#include "realcore/realmath/random.h"
 
 #include <string.h>
-
-// How many demonstrations have started. The debug text with the time the game has been up shows it.
-extern int gDemoCount;
 
 // Sets the volumes and the songs of the menus to the saved options, and starts the music.
 cFEMainMenu::cFEMainMenu(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -34,7 +32,7 @@ cFEMainMenu::cFEMainMenu(const char* name, bool visible, bool enabled, int x, in
     mPointerX = 0;
     mPointerY = 0;
     mHasAsked = 0;
-    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+    cGameSettings* settings = gDatabase->GetSavedGameOptions();
     FrontendAudio* audio = FrontendAudio::Get();
     for (int group = 0; group < NUM_VOLUME_GROUPS; group++)
         audio->SetGroupVolume(group, settings->GetVolume(group), true);
@@ -46,7 +44,7 @@ cFEMainMenu::cFEMainMenu(const char* name, bool visible, bool enabled, int x, in
 // also shows faces of players.
 void cFEMainMenu::Init() {
     cFEMenuScreen::Init();
-    lbl_8061930C->SetGameMode(0);
+    gDatabase->SetGameMode(0);
     if (gOdmTest)
         cOnDemandManager::Get()->SetFileLimit(9);
 }
@@ -87,6 +85,11 @@ void cFEMainMenu::OnEnter() {
 void cFEMainMenu::OnExit() {
     if (gOdmTest)
         cOnDemandManager::Get()->CancelLoads();
+}
+
+// A random number from 0 up to, but not including, the given one.
+unsigned int RangedRandInt(unsigned int upperBound) {
+    return random() % upperBound;
 }
 
 // One of the stadiums, by its place in the list.
@@ -145,9 +148,10 @@ void cFEMainMenu::Update() {
             if (FindAnim("ENTERSPECIAL2"))
                 FindAnim("ENTERSPECIAL2")->Start();
             if (!mPopup->IsEnabled()
-                && (!lbl_8061930C->GetStoredRowCount() || lbl_8061930C->IsStoredRowDirty(0))) {
+                && (!gDatabase->GetStoredRowCount() || gDatabase->IsStoredRowDirty(0))) {
                 if (!mHasAsked) {
-                    if (lbl_80621580)
+                    if (gIniFile && !gIniFile->GetInt("fe_movie_off", 0)
+                        && !gIniFile->GetInt("skip_fe", 0))
                         AskForProfile();
                     mHasAsked = 1;
                 }
@@ -270,9 +274,9 @@ void cFEMainMenu::GetNextScreen(char* name) {
                     ->GetType(FEELEMENT_TEXT_BUTTON, true)
                     ->mName,
                 16);
-    cGameSettings* settings = lbl_806192E0->GetGame(0)->GetSettings();
+    cGameSettings* settings = gGameStore->GetGame(0)->GetSettings();
     if (!settings->mIsDemo)
-        settings->CopyFrom(lbl_8061930C->GetSavedGameOptions());
+        settings->CopyFrom(gDatabase->GetSavedGameOptions());
 }
 
 // The selection in the menu is lit only while the screen has the controller.

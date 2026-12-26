@@ -67,7 +67,7 @@ cRain::~cRain()
 // seven games out of nine, and it never rains without end.
 void cRain::Initialize(cStadium* stadium)
 {
-    int pattern = lbl_80621580->GetInt("rain_pattern", RAIN_NONE);
+    int pattern = gIniFile->GetInt("rain_pattern", RAIN_NONE);
 
     mNumDrops = NUM_DROPS;
     mTopColour = 0x6C79800F;
@@ -90,7 +90,7 @@ void cRain::Initialize(cStadium* stadium)
         if (choice <= RAIN_LONG_SHOWER)
             pattern = choice;
     }
-    SetPattern((eRainPattern)pattern, lbl_80621580->GetInt("rain_quick", 0));
+    SetPattern((eRainPattern)pattern, gIniFile->GetInt("rain_quick", 0));
     gRainPattern = (eRainPattern)pattern;
 
     mSize.x = 7500.0f;

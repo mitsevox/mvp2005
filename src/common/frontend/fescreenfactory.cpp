@@ -339,8 +339,8 @@ void cFEScreenFactory::Init(int gameState)
         gAssetManager->LoadFont(26);
         break;
     case FE_GAMESTATE_INGAME:
-        if (lbl_806192E0->mGames[0]->mSettings->mSceneType == kSceneTypeBaseball
-            || lbl_806192E0->mGames[0]->mSettings->mSceneType == kSceneTypePreviewStadium)
+        if (gGameStore->mGames[0]->mSettings->mSceneType == kSceneTypeBaseball
+            || gGameStore->mGames[0]->mSettings->mSceneType == kSceneTypePreviewStadium)
             kilobytes = 428;
         else
             kilobytes = 210;
@@ -353,9 +353,9 @@ void cFEScreenFactory::Init(int gameState)
         gAssetManager->LoadFont(25);
         gAssetManager->LoadFont(26);
         gAssetManager->LoadFont(27);
-        if (lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypeBattingMinigame
-            || lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypePitchingMinigame
-            || lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypeHomeRunShowdown) {
+        if (gGameStore->mGames[0]->mSettings->GetSceneType() == kSceneTypeBattingMinigame
+            || gGameStore->mGames[0]->mSettings->GetSceneType() == kSceneTypePitchingMinigame
+            || gGameStore->mGames[0]->mSettings->GetSceneType() == kSceneTypeHomeRunShowdown) {
             gAssetManager->LoadFont(28);
             gAssetManager->LoadFont(29);
         }
@@ -430,7 +430,7 @@ void cFEScreenFactory::LoadLayouts(int gameState)
         path = sMenuLayouts;
         break;
     case FE_GAMESTATE_INGAME:
-        switch (lbl_806192E0->mGames[0]->mSettings->mSceneType) {
+        switch (gGameStore->mGames[0]->mSettings->mSceneType) {
         case kSceneTypeHomeRunShowdown:
         case kSceneTypePitcherShowdown:
         case kSceneTypeDuel:
@@ -439,7 +439,7 @@ void cFEScreenFactory::LoadLayouts(int gameState)
             path = sMiniGameLayouts;
             break;
         default:
-            if (UsesCoopOverlays(lbl_806192E0->mGames[0]->mConditions->mStadium))
+            if (UsesCoopOverlays(gGameStore->mGames[0]->mConditions->mStadium))
                 path = sGameLayouts2;
             else
                 path = sGameLayouts;
@@ -2298,12 +2298,12 @@ void LoadShapes(int gameState)
         LoadShapeArchive("frontend/feonlycm.big", 0x400);
         break;
     case FE_GAMESTATE_INGAME: {
-        if (UsesCoopOverlays(lbl_806192E0->mGames[0]->mConditions->mStadium))
+        if (UsesCoopOverlays(gGameStore->mGames[0]->mConditions->mStadium))
             LoadShapeArchive("frontend/coopov.big", 0x400);
         else
             LoadShapeArchive("frontend/igonly.big", 0x400);
         LoadShapeArchive("frontend/shared.big", 0x400);
-        int miniGame = lbl_806192E0->mGames[0]->mSettings->mSceneType;
+        int miniGame = gGameStore->mGames[0]->mSettings->mSceneType;
         switch (miniGame) {
         case kSceneTypeHomeRunShowdown:
         case kSceneTypePitcherShowdown:
@@ -2333,7 +2333,7 @@ void LoadShapes(int gameState)
 void LoadTeamLogos()
 {
     cAssetManager* assets = gAssetManager;
-    cBackend** games = lbl_806192E0->mGames;
+    cBackend** games = gGameStore->mGames;
     unsigned int home;
     unsigned int away;
     cBackend* game = games[0];

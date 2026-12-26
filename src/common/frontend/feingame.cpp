@@ -25,7 +25,7 @@
 #include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fepausemenu.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "realcore/realmath.h"
 #include "common/audio/audio.h"
 #include "common/audio/soundbank.h"
@@ -74,7 +74,7 @@ void ShowGameStatus(cFEGroup* inning, cFEShapeList* half, cFEGroup* count, cFEGr
     int outs = backend->mGame.GetState()->GetOuts();
     if (scene->mUnk700->mUmpireAI->GetBlownCall()) {
         if (scene->mUnk700->mUnk3A4->mOffer.CountsAsSwing()) {
-            if (strikes == *lbl_8061B9C4)
+            if (strikes == *gStrikesForOut)
                 --outs;
             --strikes;
         } else {
@@ -482,7 +482,7 @@ void ShowThrowingHand(cPlayer* player, cFEGroup* group, const char* name) {
         textId = 6554;
         break;
     }
-    group->Get(name, true)->AsText()->SetText(lbl_8061977C->GetText(textId));
+    group->Get(name, true)->AsText()->SetText(gLocale->GetText(textId));
 }
 
 // Walks the pitcher gave up.
@@ -502,7 +502,7 @@ cTPScene* GetSceneAt(unsigned int slot) {
 
 // Asks the settings of the first game.
 eSceneType GetSceneType() {
-    return (eSceneType)lbl_806192E0->mGames[0]->mSettings->GetSceneType();
+    return (eSceneType)gGameStore->mGames[0]->mSettings->GetSceneType();
 }
 
 // In a showdown of batters each plays for the team at bat of their game, in one of pitchers for the

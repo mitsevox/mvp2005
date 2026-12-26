@@ -99,7 +99,7 @@ void cFETeamDialog::Unk2B8()
 unsigned int cFETeamDialog::GetTeamHash()
 {
     char name[56];
-    lbl_8061930C->ReadLookupTextByKey(0, mTeams.GetPicked(), name);
+    gDatabase->ReadLookupTextByKey(0, mTeams.GetPicked(), name);
     return HashTableKey(name);
 }
 
@@ -107,8 +107,8 @@ unsigned int cFETeamDialog::GetTeamHash()
 void cFETeamDialog::ShowTeam()
 {
     char text[56];
-    lbl_8061930C->ReadLookupTextByKey(1, mTeams.GetPicked(), text);
+    gDatabase->ReadLookupTextByKey(1, mTeams.GetPicked(), text);
     cFEText* name = Get("TEAMNAME", true)->AsText();
-    lbl_8061930C->ReadLookupTextByKey(3, mTeams.GetPicked(), text);
+    gDatabase->ReadLookupTextByKey(3, mTeams.GetPicked(), text);
     cFEText* city = Get("TEAMCITY", true)->AsText();
 }

@@ -8,8 +8,8 @@
 #include <stdio.h>
 #include <string.h>
 
-extern cFrameRateCapture* gFrameRateCapture;
-extern cFreeMemoryCapture* gFreeMemoryCapture;
+cFrameRateCapture* gFrameRateCapture = 0;
+cFreeMemoryCapture* gFreeMemoryCapture = 0;
 
 // Replaces a text file. Creating it first empties any earlier copy.
 void cStadiumCapture::WriteTextFile(const char* filename, const char* text)

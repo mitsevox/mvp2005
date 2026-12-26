@@ -114,12 +114,12 @@ float cFEBEASTMomentumLogic::GetMomentum(unsigned int team)
 {
     float momentum = InitialMomentum - MinMomentum;
     momentum /= MaxMomentum - MinMomentum;
-    if ((int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1) > 0) {
-        if (lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 1) > 0.5f)
+    if ((int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1) > 0) {
+        if (gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, 1) > 0.5f)
             momentum += 0.05f;
         else
             momentum -= 0.05f;
-        momentum += lbl_8061930C->GetStreak(team) * 0.02f;
+        momentum += gDatabase->GetStreak(team) * 0.02f;
         if (momentum < 0.1f)
             momentum = 0.3f;
         else if (momentum > 0.9f)
@@ -143,9 +143,9 @@ int cFEBEASTMomentumLogic::GetGameImpact(int game, int level, int isPlayoffs, in
             impact = PlayoffImpact;
         } else {
             int opponentSide = TEAM_AWAY;
-            float games = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1);
+            float games = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, team, 1);
             float played = games / numGames;
-            int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
+            int division = gDatabase->ReadLookupIntByKey(TEAM_DIVISION, team);
             int race = standings->GetStatus(division, team);
             if (race == RACE_FACING_ELIMINATION)
                 return FacingElimination;
@@ -155,7 +155,7 @@ int cFEBEASTMomentumLogic::GetGameImpact(int game, int level, int isPlayoffs, in
                 impact -= PlayoffClinched;
             else if (race == RACE_CLINCHING_GAME)
                 return ClinchingGame;
-            if (lbl_8061930C->GetGameTeam(game, TEAM_HOME, level) == team)
+            if (gDatabase->GetGameTeam(game, TEAM_HOME, level) == team)
                 impact += HomeGameImpact;
             else
                 opponentSide = TEAM_HOME;
@@ -179,9 +179,9 @@ int cFEBEASTMomentumLogic::GetGameImpact(int game, int level, int isPlayoffs, in
             impact += (int)(points * played + 0.5f);
 
             points = 0;
-            unsigned int opponent = lbl_8061930C->GetGameTeam(game, opponentSide, level);
-            int opponentDivision = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, opponent);
-            if (lbl_8061930C->GetTeamLevel(team) == lbl_8061930C->GetTeamLevel(opponent)) {
+            unsigned int opponent = gDatabase->GetGameTeam(game, opponentSide, level);
+            int opponentDivision = gDatabase->ReadLookupIntByKey(TEAM_DIVISION, opponent);
+            if (gDatabase->GetTeamLevel(team) == gDatabase->GetTeamLevel(opponent)) {
                 if (opponentDivision != DIVISION_SPECIAL)
                     behind = standings->GetGamesBehind(opponentDivision, opponent);
                 else

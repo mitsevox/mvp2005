@@ -93,17 +93,17 @@ void cFEFDraftPlayer::OnEnter() {
     mLeagueList = mLeagueSpin->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
     unsigned int organization;
     if (mMode == MODE_NO_FRANCHISE)
-        organization = lbl_8061930C->GetOrganization(cFESettings::GetUserTeamKey());
+        organization = gDatabase->GetOrganization(cFESettings::GetUserTeamKey());
     else
-        organization = lbl_8061930C->GetLabelRowWord(0);
+        organization = gDatabase->GetLabelRowWord(0);
     mLeagueList->Clear();
-    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    unsigned int team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     mLeagueList->Add(16311, team);
-    team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
+    team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
     mLeagueList->Add(16312, team);
-    team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
+    team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
     mLeagueList->Add(16313, team);
-    team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_A, organization);
+    team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_A, organization);
     mLeagueList->Add(22901, team);
     if (mMode == MODE_NO_FRANCHISE) {
         mTeamSpin->SetEnabled(true);
@@ -158,9 +158,9 @@ void cFEFDraftPlayer::OnEnter() {
                                                : cFESettings::Get()->mData.GetUnk600Payload();
     } else {
         mPlayers = cSeason::Get()->GetDraftPlayers();
-        mTeam = lbl_8061930C->ReadPayloadIntByKey(GetLevelTeamField(kTeamLevelMajor),
-                                                  lbl_8061930C->GetLabelRowWord(0));
-        bool isUser = lbl_8061930C->GetOrganization(mTeam) == lbl_8061930C->GetLabelRowWord(0);
+        mTeam = gDatabase->ReadPayloadIntByKey(GetLevelTeamField(kTeamLevelMajor),
+                                                  gDatabase->GetLabelRowWord(0));
+        bool isUser = gDatabase->GetOrganization(mTeam) == gDatabase->GetLabelRowWord(0);
         SetEnabled(isUser);
         mNavBar->SetVisible(isUser);
         for (int i = 1; i <= 4; ++i)
@@ -497,7 +497,7 @@ void cFEFDraftPlayer::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
 void cFEFDraftPlayer::OnSignAnswer(int choice, cFEMenuScreen* owner) {
     cFEFDraftPlayer* screen = (cFEFDraftPlayer*)owner;
     if (choice == 1) {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         unsigned int player = screen->GetUnsignedPlayer(screen->mUnsignedGrid->GetRow());
         unsigned int team = screen->mTeam;
         cContract contract;
@@ -568,7 +568,7 @@ void cFEFDraftPlayer::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
 // Takes the selected player off the team: outside a franchise off its roster, in one by releasing
 // the player.
 void cFEFDraftPlayer::ReleaseSelected() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int player = mTeamPlayers[mTeamGrid->GetRow()];
     if (mMode == MODE_NO_FRANCHISE)
         tables->RemoveTeamPlayer(mTeam, player);
@@ -626,7 +626,7 @@ void cFEFDraftPlayer::ShowUnsignedPlayers() {
         return;
     }
     mUnsignedGrid->SetVisible(true);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     int position = GetPosition();
     cPlayerDraft* draft = IsSigning() ? 0 : cSeason::Get()->GetDraft();
     unsigned int i;
@@ -680,7 +680,7 @@ void cFEFDraftPlayer::ShowUnsignedPlayers() {
 void cFEFDraftPlayer::ShowTeamPlayers() {
     unsigned short name[400];
     char rating[104];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     cPickListOf<int, 250> players;
     mTeamPlayers[0] = 0;
     mTeamNames->SelectTeam(mTeam, false);
@@ -762,7 +762,8 @@ void cFEFDraftPlayer::ShowSelectedPlayer() {
             bool isOffseason = false;
             if (cSeason::Get()->IsOffseason())
                 isOffseason = true;
-            playerInfo->ShowPlayer(mTeamPlayers[row], !isOffseason, 2, 0, 0, 0, !mIsFranchise);
+            playerInfo->ShowPlayer(mTeamPlayers[row], !isOffseason, ALL_STAT_SPLITS, 0, 0, 0,
+                                   !mIsFranchise);
         }
     } else {
         unsigned int player;
@@ -774,8 +775,8 @@ void cFEFDraftPlayer::ShowSelectedPlayer() {
             player = mTeamPlayers[row];
         }
         bool isOffseason = isFantasy || cSeason::Get()->IsOffseason();
-        playerInfo->ShowPlayer(player, !isOffseason, 2, isFranchise && !isFantasy, isUnsigned, 0,
-                               !mIsFranchise);
+        playerInfo->ShowPlayer(player, !isOffseason, ALL_STAT_SPLITS, isFranchise && !isFantasy,
+                               isUnsigned, 0, !mIsFranchise);
     }
 }
 
@@ -805,7 +806,7 @@ void cFEFDraftPlayer::UpdateNavBar() {
         cFEManager::Get()->SetUnkC0(false);
     }
     bool usesBudget = cFESettings::Get()->IsOwner() ||
-                      lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1;
+                      gDatabase->GetSavedGameOptions()->mUsesBudget == 1;
     bool isFranchise = cFESettings::Get()->IsFranchise();
     if (mMode == MODE_NO_FRANCHISE || (isFranchise && IsSigning() && !usesBudget)) {
         if (mActiveGrid->GetRowCount() > 0) {
@@ -840,7 +841,7 @@ void cFEFDraftPlayer::UpdateNavBar() {
 void cFEFDraftPlayer::ShowRequirements() {
     char number[104];
     unsigned short text[100];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int team = mTeam;
     int numPlayers = tables->CountTeamPlayers(team);
     int numPitchers = tables->CountPitchers(team);
@@ -867,7 +868,7 @@ void cFEFDraftPlayer::ShowRequirements() {
         numNeeded = 20;
         break;
     }
-    USTR_sprintf(text, lbl_8061977C->GetText(20373), numNeeded);
+    USTR_sprintf(text, gLocale->GetText(20373), numNeeded);
     Get("REQUIREMENTS", true)->AsGroup()->Get("PLAYERSREQ", true)->AsText()->SetText(text);
     sprintf(number, "%d", numPitchers);
     mPitcherCount->SetText(number);
@@ -1015,9 +1016,9 @@ void cFEFDraftPlayer::AskDraft() {
     unsigned short text[1000];
     unsigned short name[200];
     FormatPlayerName(name, mUnsignedPlayers[mUnsignedGrid->GetRow()], 1);
-    USTR_substitute(text, lbl_8061977C->GetText(14545), name);
+    USTR_substitute(text, gLocale->GetText(14545), name);
     mPopup->Set(this, cFEFDraftPlayer::OnDraftAnswer, MayNotLeave, text, 2, -1, 1,
-                lbl_8061977C->GetText(1001), lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+                gLocale->GetText(1001), gLocale->GetText(1000), 0, 0, 0, 0);
     mPopup->Open();
 }
 
@@ -1026,9 +1027,9 @@ void cFEFDraftPlayer::AskSign() {
     unsigned short text[1000];
     unsigned short name[200];
     FormatPlayerName(name, mUnsignedPlayers[mUnsignedGrid->GetRow()], 1);
-    USTR_substitute(text, lbl_8061977C->GetText(14544), name);
-    mPopup->Set(this, OnSignAnswer, MayNotLeave, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-                lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    USTR_substitute(text, gLocale->GetText(14544), name);
+    mPopup->Set(this, OnSignAnswer, MayNotLeave, text, 2, -1, 1, gLocale->GetText(1001),
+                gLocale->GetText(1000), 0, 0, 0, 0);
     mPopup->Open();
 }
 
@@ -1050,9 +1051,9 @@ void cFEFDraftPlayer::AskRelease() {
     unsigned short name[200];
     unsigned int player = mTeamPlayers[mTeamGrid->GetRow()];
     FormatPlayerName(name, player, FENAME_INITIAL);
-    USTR_substitute(text, lbl_8061977C->GetText(GetContractYearsTextId(player)), name);
-    mPopup->Set(this, OnReleaseAnswer, MayNotLeave, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-                lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    USTR_substitute(text, gLocale->GetText(GetContractYearsTextId(player)), name);
+    mPopup->Set(this, OnReleaseAnswer, MayNotLeave, text, 2, -1, 1, gLocale->GetText(1001),
+                gLocale->GetText(1000), 0, 0, 0, 0);
     mPopup->Open();
 }
 
@@ -1117,15 +1118,15 @@ void cFEFDraftPlayer::SelectTeam(unsigned int team) {
     mTeamLogos->SelectTeam(team, true);
     mTeamNames->SelectTeam(team, true);
     GetPath("LOWERART/TEAMLOGO")->AsShapeList()->SelectTeam(team, true);
-    unsigned int organization = lbl_8061930C->GetOrganization(team);
+    unsigned int organization = gDatabase->GetOrganization(team);
     mLeagueList->Clear();
-    unsigned int leagueTeam = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    unsigned int leagueTeam = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     mLeagueList->Add(16311, leagueTeam);
-    leagueTeam = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
+    leagueTeam = gDatabase->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
     mLeagueList->Add(16312, leagueTeam);
-    leagueTeam = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
+    leagueTeam = gDatabase->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
     mLeagueList->Add(16313, leagueTeam);
-    leagueTeam = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_A, organization);
+    leagueTeam = gDatabase->ReadPayloadIntByKey(ORG_TEAM_A, organization);
     mLeagueList->Add(22901, leagueTeam);
     mLeagueList->SetIndex(mLeagueList->FindTeamKey(team));
 }

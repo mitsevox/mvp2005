@@ -44,7 +44,7 @@ void cFEUserProfSelect::OnEnter() {
     navBar->Attach(this);
     navBar->AddBack(COMMAND_BACK);
     navBar->Add(0, 16, COMMAND_ACCEPT);
-    int profile = lbl_8061930C->GetSelectedStoredRow();
+    int profile = gDatabase->GetSelectedStoredRow();
     ShowProfile(profile, Get("INFO", true)->AsGroup());
     ShowProfiles();
     if (profile == -1)
@@ -86,9 +86,9 @@ void cFEUserProfSelect::ShowProfiles() {
     unsigned short label[9];
     char text[16];
     int firstRow = 0;
-    int count = lbl_8061930C->GetStoredRowCount();
-    cDatabaseTableManager* database = lbl_8061930C;
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    int count = gDatabase->GetStoredRowCount();
+    cDatabaseTableManager* database = gDatabase;
+    DatabaseLocaleResources* locale = gLocale;
     if (mPurpose == FOR_USE)
         count++;
     mProfiles->SetRowCount(count, false);

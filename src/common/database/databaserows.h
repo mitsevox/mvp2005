@@ -731,10 +731,6 @@ struct DatabaseIndexedWordPair {
     unsigned int mSecond;
 };
 
-struct DatabaseIndexedRow;
-// The place of a player on a team's roster, or -1.
-extern "C" unsigned int FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word);
-
 // The four lineups of a team: with the designated hitter or without, for the hand of the pitcher
 // they face.
 enum {
@@ -758,6 +754,33 @@ enum eDisabledList {
     NUM_DISABLED_LISTS
 };
 
+// What a player does in a lineup, by the codes of the roster file.
+enum eRosterRole {
+    ROLE_PITCHER,              // no code gives it
+    ROLE_CATCHER,              // C
+    ROLE_FIRST_BASE,           // 1B
+    ROLE_SECOND_BASE,          // 2B
+    ROLE_THIRD_BASE,           // 3B
+    ROLE_SHORTSTOP,            // SS
+    ROLE_LEFT_FIELD,           // LF
+    ROLE_CENTER_FIELD,         // CF
+    ROLE_RIGHT_FIELD,          // RF
+    ROLE_DESIGNATED_HITTER,    // DH
+    ROLE_STARTER_1,            // SP1
+    ROLE_STARTER_2,
+    ROLE_STARTER_3,
+    ROLE_STARTER_4,
+    ROLE_STARTER_5,
+    ROLE_MIDDLE_RELIEVER = 16, // MR
+    ROLE_LONG_RELIEVER,        // LR or RP
+    ROLE_SETUP_MAN,            // SU
+    ROLE_CLOSER,               // CP
+    ROLE_NONE                  // on the bench
+};
+
+// The batters that a team needs.
+enum { MIN_ROSTER_HITTERS = 9 };
+
 // The roles of relief pitchers.
 enum {
     RELIEF_LONG,
@@ -769,13 +792,15 @@ enum {
 // In progress. The players of a team and the roles of its pitchers. Each list has its storage at the
 // end; the pitchers are kept by their places among the players.
 struct DatabaseRosterLists {
-    cPickListBase<unsigned int> mPlayers;        // 0x00
+    DatabaseRosterLists();
+
+    cPickListBase<int> mPlayers;                 // 0x00
     cPickListBase<unsigned char> mRotation;      // 0x14 the one picked starts next
     cPickListBase<unsigned char> mLongRelief;    // 0x28
     cPickListBase<unsigned char> mMiddleRelief;  // 0x3C
     cPickListBase<unsigned char> mSetup;         // 0x50
     cPickListBase<unsigned char> mCloser;        // 0x64
-    unsigned int mPlayerValues[25];              // 0x78
+    int mPlayerValues[25];                       // 0x78
     unsigned char mRotationValues[NUM_ROTATION_PLACES]; // 0xDC
     unsigned char mLongReliefValues[3];          // 0xE1
     unsigned char mMiddleReliefValues[4];        // 0xE4
@@ -789,6 +814,8 @@ struct DatabaseRosterLists {
 // In progress. Keyed access selects one 480-byte row: a team's roster, with its pitchers' roles, its
 // four lineups, its disabled players and the players it offers for a trade.
 struct DatabaseIndexedRow {
+    DatabaseIndexedRow();
+
     DatabaseRosterLists mRoster; // 0x00
     DatabaseIndexedRowSection mSections[NUM_TEAM_LINEUPS];
     DatabaseIndexedWordPair mPairs[NUM_DISABLED_LISTS][2];
@@ -829,11 +856,17 @@ struct DatabaseIndexedRow {
     {
         return mSections[lineup].mIndexes[position];
     }
+    // The roster place of a player, or NO_ROSTER_INDEX.
+    unsigned char FindRosterPlace(unsigned int playerID) const;
+    unsigned char FindPlayer(unsigned int playerID) const { return FindRosterPlace(playerID); }
+    // The place of a pitcher in the rotation, or -1.
+    int FindRotationPlace(unsigned int playerID);
+    void AddStarter(unsigned int playerID);
     // How many of the four lineups a player of the team is in.
     int CountLineups(unsigned int playerID) const
     {
         int count = 0;
-        int place = FindDatabaseIndexedRowByteIndex(this, playerID);
+        int place = FindRosterPlace(playerID);
         for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
             for (int position = 0; position < NUM_LINEUP_POSITIONS; ++position) {
                 if (mSections[lineup].mIndexes[position] == place)
@@ -848,6 +881,18 @@ struct DatabaseIndexedRow {
         return mSections[lineup].mIndexes[mSections[lineup].mMappings[spot]];
     }
     void SetFielder(unsigned int lineup, unsigned int position, unsigned int playerID);
+    void SetBatter(unsigned int lineup, unsigned int spot, unsigned int playerID);
+    // Has whoever plays a position bat at a place in the order.
+    void SetBatterPosition(unsigned int lineup, unsigned int spot, unsigned int position)
+    {
+        mSections[lineup].mMappings[spot] = position;
+    }
+    void SetRole(unsigned int lineup, int role, unsigned int playerID);
+    void ChooseNextStarter(int isSeries);
+    int GetRosterProblem() const;
+    int GetDisabledDaysLeft(unsigned int list, unsigned int playerID, int day) const;
+    void RemovePlayer(unsigned int playerID);
+    void RemoveFromRoster(unsigned int playerID);
 
     virtual ~DatabaseIndexedRow();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -862,11 +907,21 @@ struct DatabasePayloadEntry {
     unsigned int mFifthWord;
 };
 
+// The players that the user can put in order at a position.
+enum { NUM_DEPTH_PLACES = 10 };
+
 // In progress. The entry count and high flag follow the two arrays.
 struct DatabasePayloadRow {
     DatabasePayloadRow();
+    void ClearPlayers();
+    // The player at a place in the list of a position, or 0.
+    unsigned int GetPlayer(unsigned int position, unsigned char rank) const { return mWords[position][rank]; }
+    void SetPlayer(unsigned int position, unsigned char rank, unsigned int playerID)
+    {
+        mWords[position][rank] = playerID;
+    }
 
-    unsigned int mWords[10][10];
+    unsigned int mWords[NUM_LINEUP_POSITIONS][NUM_DEPTH_PLACES]; // the players by position, the best first
     DatabasePayloadEntry mEntries[25];
     unsigned int mHighFlag : 1;
     unsigned int mEntryCount : 5;
@@ -882,7 +937,17 @@ struct DatabasePayloadStore {
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     void ClearRows();
+    // Drops the players who are no longer on one of the organization's four teams.
+    void DropLostPlayers(unsigned int organization);
     DatabasePayloadRow* GetRowArray() const { return mRows; }
+    unsigned int GetPlayer(unsigned int row, unsigned int position, unsigned char rank) const
+    {
+        return mRows[row].GetPlayer(position, rank);
+    }
+    void SetPlayer(unsigned int row, unsigned int position, unsigned char rank, unsigned int playerID)
+    {
+        mRows[row].SetPlayer(position, rank, playerID);
+    }
 
 private:
     unsigned int mCapacity;
@@ -890,7 +955,6 @@ private:
 };
 
 extern "C" {
-void fn_8052FC4C(DatabasePayloadStore* store, unsigned int organization);
 unsigned int ReadDatabasePayloadRowWord(const DatabasePayloadStore* store, int forwarded,
                                        unsigned int row, unsigned char field);
 void WriteDatabasePayloadRowWord(DatabasePayloadStore* store, int forwarded, unsigned int row,
@@ -932,9 +996,10 @@ struct DatabaseIndexedRowStore {
 
     int FindRowIndex(unsigned int key) const;
     void ResetStorage();
+    void LoadFromText();
 
 private:
-    char mUnknown000[4]; // First store word is unresolved.
+    unsigned int mChecksum; // of the store when the file was read
     cHashTable* mLookup;
     unsigned int mCapacity;
 
@@ -987,16 +1052,12 @@ public:
     DatabaseIndexedRow* GetOrInsertRow(unsigned int key);
 
 private:
-    char mUnknown14[0x40]; // Unmodeled fields before the native dispatch pointer at +0x54.
+    char mSourceName[64]; // 0x14 the text file
 };
 
 extern "C" {
 void IndexedRowClearTailWords(DatabaseIndexedRow* row);
 int IndexedRowFindBackingWord(const DatabaseIndexedRow* row, unsigned int word);
-void fn_8053AD1C(DatabaseIndexedRow* row, int unk);
-int fn_8053B064(const DatabaseIndexedRow* row);
-void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
-int fn_8053BAD0(const DatabaseIndexedRow* row, unsigned int list, unsigned int playerID, int day);
 int IndexedRowAppendTailWord(DatabaseIndexedRow* row, unsigned int word);
 void IndexedRowRemoveTailWord(DatabaseIndexedRow* row, unsigned int word);
 unsigned int IndexedRowCountTailWords(const DatabaseIndexedRow* row);
@@ -1011,9 +1072,7 @@ unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, u
 unsigned int ReadDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int position);
 void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word);
 void SetDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word, unsigned int position);
-void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word);
 void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row);
-int FindDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int word);
 void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs);
 void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs);
 void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);

@@ -23,6 +23,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
+#include "common/inifile.h"
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
@@ -160,7 +161,7 @@ void cFEFsimperatbat::Init() {
 void cFEFsimperatbat::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFESettings::Get()->mData.SetShowsGameStats(1);
-    mGame = lbl_806192E0->mGames[0];
+    mGame = gGameStore->mGames[0];
     mSettings = mGame->mSettings;
     mState = mGame->mGame.mState;
     mTeams[TEAM_HOME] = &mGame->mGame.mState->mTeams[TEAM_HOME];
@@ -171,12 +172,12 @@ void cFEFsimperatbat::OnEnter() {
     FrontendAudio::Get()->StartCrowd(mGame->mConditions->mAttendance);
     FrontendAudio::Get()->SetCrowdIntensity(mCrowdIntensity);
     if (cFESettings::Get()->GetStamp() == FE_STAMP_SIM_MODE_PER_AT_BAT)
-        Unk80498584();
+        ReadManagerModeOptions();
     ((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"))->Attach(this);
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
 
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int organization = database->GetLabelRowWord(0);
     int awayTeam = mTeams[TEAM_AWAY]->GetTeamID();
     int homeTeam = mTeams[TEAM_HOME]->GetTeamID();
@@ -265,6 +266,9 @@ void cFEFsimperatbat::OnExit() {
 // if the game is over.
 void cFEFsimperatbat::Update() {
     cFEMenuScreen::Update();
+    if (gIniFile->GetInt("managermode_active", 0)
+        && gIniFile->GetInt("managermode_reloadplay", 0))
+        ReadManagerModeOptions();
     if (mIsGameOver == true && mMode != MODE_GAME_OVER && IsStill() == true)
         SetMode(MODE_GAME_OVER);
     FrontendAudio::Get()->Update();
@@ -2030,9 +2034,9 @@ void cFEFsimperatbat::PinchHitForPitcher() {
                 cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
                 FormatPlayerName(hitterName, mTeams[mBattingSide]->GetCurrentBatterID(), 0);
                 FormatPlayerName(pitcherName, mTeams[mBattingSide]->GetPlayerID(batter), 0);
-                USTR_sprintf(text, lbl_8061977C->GetText(20383), hitterName, pitcherName);
+                USTR_sprintf(text, gLocale->GetText(20383), hitterName, pitcherName);
                 popup->Set(this, OnMessageClosed, MayNotLeave, text, 1, -1, 1,
-                           lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                           gLocale->GetText(9950), 0, 0, 0, 0, false);
                 popup->Open();
             }
         }
@@ -2341,7 +2345,7 @@ void cFEFsimperatbat::TellInjury(int rosterIndex) {
     int player = team->GetPlayerID(rosterIndex);
     int injury = team->GetPlayerRating(PLAYERATTRIB_INJURYTYPE, rosterIndex);
     int length = team->GetPlayerRating(PLAYERATTRIB_INJURYDURATION, rosterIndex);
-    DatabaseLocaleResources* language = lbl_8061977C;
+    DatabaseLocaleResources* language = gLocale;
     FormatPlayerName(name, player, 0);
     USTR_sprintf(days, language->GetText(14672), length);
     USTR_substitute2(injuryText, language->GetText(13400), name, language->GetText(GetInjuryTextId(injury)));
@@ -2360,10 +2364,10 @@ void cFEFsimperatbat::TellInjury(int rosterIndex) {
     cFESettings::Get()->mData.mPlayerToReplace = player;
     if (team->mManagerEjected)
         popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 1, -1, 1,
-                   lbl_8061977C->GetText(13208), 0, 0, 0, 0, false);
+                   gLocale->GetText(13208), 0, 0, 0, 0, false);
     else
         popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 2, -1, 1,
-                   lbl_8061977C->GetText(13208), lbl_8061977C->GetText(13206), 0, 0, 0, false);
+                   gLocale->GetText(13208), gLocale->GetText(13206), 0, 0, 0, false);
     popup->Open();
 }
 
@@ -2376,16 +2380,16 @@ void cFEFsimperatbat::TellEjection(int rosterIndex) {
     cInGameTeam* team = mTeams[mUserSide];
     int player = team->GetPlayerID(rosterIndex);
     FormatPlayerName(name, player, 0);
-    USTR_substitute(text, lbl_8061977C->GetText(16714), name);
+    USTR_substitute(text, gLocale->GetText(16714), name);
     AppendText(text, " ");
-    AppendText(text, lbl_8061977C->GetText(13405));
+    AppendText(text, gLocale->GetText(13405));
     cFESettings::Get()->mData.mPlayerToReplace = player;
     if (team->mManagerEjected)
         popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 1, -1, 1,
-                   lbl_8061977C->GetText(13208), 0, 0, 0, 0, false);
+                   gLocale->GetText(13208), 0, 0, 0, 0, false);
     else
         popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 2, -1, 1,
-                   lbl_8061977C->GetText(13208), lbl_8061977C->GetText(13206), 0, 0, 0, false);
+                   gLocale->GetText(13208), gLocale->GetText(13206), 0, 0, 0, false);
     popup->SetPad(cFEPopup::PAD_OWNER);
     popup->SetOwnId(cFESettings::Get()->mData.mController);
     popup->Open();
@@ -2453,9 +2457,31 @@ int cFEFsimperatbat::GetSelectedPitcher() {
 // Nothing is left of what it did.
 void cFEFsimperatbat::Unk80498580() {}
 
-// Only the room for a text is left of what it did.
-void cFEFsimperatbat::Unk80498584() {
-    char text[160];
+// Puts the game in a situation from the options file: the score, the inning, the count and the
+// runners. The shipping game finds no option, so nothing is ever changed. That the score goes into
+// the first inning and that a runner is a roster index are guesses, and what was done with the two
+// batting orders is not known.
+void cFEFsimperatbat::ReadManagerModeOptions() {
+    if (!gIniFile->GetInt("managermode_active", 0))
+        return;
+    mTeams[TEAM_HOME]->SetInningRuns(0, gIniFile->GetInt("managermode_home_score", 0));
+    mTeams[TEAM_AWAY]->SetInningRuns(0, gIniFile->GetInt("managermode_away_score", 0));
+    mGame->SetInning(gIniFile->GetInt("managermode_inning", 0));
+    mGame->SetBattingSide(gIniFile->GetInt("managermode_half_inning", 0) ? TEAM_HOME : TEAM_AWAY);
+    mGame->SetOuts(gIniFile->GetInt("managermode_outs", 0));
+    mGame->SetBalls(gIniFile->GetInt("managermode_balls", 0));
+    mGame->SetStrikes(gIniFile->GetInt("managermode_strikes", 0));
+    static const char* const kRunnerOptions[] = {
+        "managermode_runneronfirst", "managermode_runneronsecond", "managermode_runneronthird"};
+    for (int base = BASE_FIRST; base <= BASE_THIRD; base++) {
+        int rosterIndex = gIniFile->GetInt(kRunnerOptions[base], NO_ROSTER_INDEX);
+        if (rosterIndex != NO_ROSTER_INDEX)
+            mState->SetBaseRunner((FieldBase)base, rosterIndex, 0, 0);
+    }
+    char homeOrder[80];
+    char awayOrder[80];
+    gIniFile->GetString("managermode_home_battingorder", homeOrder);
+    gIniFile->GetString("managermode_away_battingorder", awayOrder);
 }
 
 // The answer to whether to leave the game: the second one leaves.

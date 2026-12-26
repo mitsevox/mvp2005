@@ -31,25 +31,25 @@ void cFESaveLeague::OnEnter() {
     const unsigned short* action = 0;
     switch (mAction) {
     case cFECardAccess::ACTION_LOAD:
-        action = lbl_8061977C->GetText(1561);
+        action = gLocale->GetText(1561);
         break;
     case cFECardAccess::ACTION_SAVE:
-        action = lbl_8061977C->GetText(1560);
+        action = gLocale->GetText(1560);
         break;
     case cFECardAccess::ACTION_DELETE:
-        action = lbl_8061977C->GetText(1562);
+        action = gLocale->GetText(1562);
         break;
     case cFECardAccess::ACTION_UNK3:
-        action = lbl_8061977C->GetText(1544);
+        action = gLocale->GetText(1544);
         break;
     }
     if (mFileName) {
         if (cFESettings::Get()->IsOwner()) {
             USTR_frombytes(format, (const unsigned char*)"%s");
-            USTR_sprintf(title, format, lbl_8061977C->GetText(22337));
+            USTR_sprintf(title, format, gLocale->GetText(22337));
         } else if (cFESettings::Get()->IsDynasty()) {
             USTR_frombytes(format, (const unsigned char*)"%s");
-            USTR_sprintf(title, format, lbl_8061977C->GetText(17965));
+            USTR_sprintf(title, format, gLocale->GetText(17965));
         } else {
             USTR_frombytes(format, (const unsigned char*)"%s %s");
             USTR_sprintf(title, format, action, mFileName);

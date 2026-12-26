@@ -1,5 +1,6 @@
 // battingpages.cpp: the debug menu's pages for batting, for the defense's choices and for hits and
 // pitches with set values. Included by debug_all.cpp. The file name is ours.
+#include "common/debug/battingpages.h"
 #include "common/debug/debugpages.h"
 #include "common/render/debugtext.h"
 
@@ -12,6 +13,8 @@
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/database/zoneratings.h"
 #include "common/inifile.h"
+#include "gc/exception/gameglobals.h"
+#include "gc/exception/maingameloop.h"
 
 // The spin of a hit made from the hit page.
 COORD3 gHitSpin = gZeroCoord3;
@@ -27,7 +30,6 @@ COORD2 gPredictionTestSwingTarget;
 
 // The game's own switches and numbers that the pages change.
 extern bool gAbbrvSwingCalcs;
-extern int gRandomSeed;
 
 // The furthest that the prediction test's target can be moved.
 static const COORD2 kHighestTarget = {3.0f, 3.0f};
@@ -778,37 +780,37 @@ void DumpCurrentValues()
 // scenes and the menu. The shipping game finds no option, so nothing is ever taken.
 void ReadDebugSettings()
 {
-    if (lbl_80621580->GetInt("set_debug_hit", 0)) {
+    if (gIniFile->GetInt("set_debug_hit", 0)) {
         gDebugHitActive = true;
-        gLeftRightAngleToHit = lbl_80621580->GetFloat("debug_hit_yaw", 0.0f);
-        gUpDownAngleToHit = lbl_80621580->GetFloat("debug_hit_pitch", 0.0f);
-        gVelocityMPHToHit = lbl_80621580->GetFloat("debug_hit_velocity", 0.0f);
-        gDebugHitIncrement = lbl_80621580->GetFloat("debug_hit_increment", 0.0f);
-        gContactPt = MakeCoords(lbl_80621580->GetFloat("debug_hit_contactpoint_x", 0.0f),
-                                lbl_80621580->GetFloat("debug_hit_contactpoint_y", 0.0f),
-                                lbl_80621580->GetFloat("debug_hit_contactpoint_z", 0.0f));
-        gHitSpin = MakeCoords(lbl_80621580->GetFloat("debug_hit_spin_x", 0.0f),
-                              lbl_80621580->GetFloat("debug_hit_spin_y", 0.0f),
-                              lbl_80621580->GetFloat("debug_hit_spin_z", 0.0f));
+        gLeftRightAngleToHit = gIniFile->GetFloat("debug_hit_yaw", 0.0f);
+        gUpDownAngleToHit = gIniFile->GetFloat("debug_hit_pitch", 0.0f);
+        gVelocityMPHToHit = gIniFile->GetFloat("debug_hit_velocity", 0.0f);
+        gDebugHitIncrement = gIniFile->GetFloat("debug_hit_increment", 0.0f);
+        gContactPt = MakeCoords(gIniFile->GetFloat("debug_hit_contactpoint_x", 0.0f),
+                                gIniFile->GetFloat("debug_hit_contactpoint_y", 0.0f),
+                                gIniFile->GetFloat("debug_hit_contactpoint_z", 0.0f));
+        gHitSpin = MakeCoords(gIniFile->GetFloat("debug_hit_spin_x", 0.0f),
+                              gIniFile->GetFloat("debug_hit_spin_y", 0.0f),
+                              gIniFile->GetFloat("debug_hit_spin_z", 0.0f));
     }
-    if (lbl_80621580->GetInt("set_debug_wind", 0)) {
+    if (gIniFile->GetInt("set_debug_wind", 0)) {
         gWindActive = true;
         cStadium* stadium = gFirstGameLoop->GetScene(0)->mStadium;
-        stadium->SetWind(lbl_80621580->GetFloat("debug_wind_curspeed", 0.0f),
-                         lbl_80621580->GetFloat("debug_wind_curdir", 0.0f),
-                         lbl_80621580->GetFloat("debug_wind_basespeed", 0.0f),
-                         lbl_80621580->GetFloat("debug_wind_basedir", 0.0f));
+        stadium->SetWind(gIniFile->GetFloat("debug_wind_curspeed", 0.0f),
+                         gIniFile->GetFloat("debug_wind_curdir", 0.0f),
+                         gIniFile->GetFloat("debug_wind_basespeed", 0.0f),
+                         gIniFile->GetFloat("debug_wind_basedir", 0.0f));
     }
-    int seed = lbl_80621580->GetInt("set_random_seed", 0);
+    int seed = gIniFile->GetInt("set_random_seed", 0);
     if (seed)
         gRandomSeed = seed;
-    if (lbl_80621580->GetInt("set_debug_pitch", 0)) {
+    if (gIniFile->GetInt("set_debug_pitch", 0)) {
         gSpecifyTargetAndSpeed = true;
-        gPitchType = lbl_80621580->GetInt("debug_pitch_type", 0);
-        gPitchSpeed = lbl_80621580->GetFloat("debug_pitch_speed", 0.0f);
-        gPitchTarget = MakeCoords(lbl_80621580->GetFloat("debug_pitch_target_x", 0.0f),
-                                  lbl_80621580->GetFloat("debug_pitch_target_y", 0.0f));
-        gPitchTuningIncrement = lbl_80621580->GetFloat("debug_pitch_increment", 0.0f);
+        gPitchType = gIniFile->GetInt("debug_pitch_type", 0);
+        gPitchSpeed = gIniFile->GetFloat("debug_pitch_speed", 0.0f);
+        gPitchTarget = MakeCoords(gIniFile->GetFloat("debug_pitch_target_x", 0.0f),
+                                  gIniFile->GetFloat("debug_pitch_target_y", 0.0f));
+        gPitchTuningIncrement = gIniFile->GetFloat("debug_pitch_increment", 0.0f);
     }
 }
 

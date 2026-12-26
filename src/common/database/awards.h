@@ -82,11 +82,11 @@ public:
     int RankAtPosition(int award, cPickList<int>* teams, int statLevel, int position, int count,
                        cAwardCandidate* candidates, float share, cPickList<int>* freeAgents);
     unsigned int PickCyYoung(cPickList<int>* teams, int statLevel, float* value);
-    void RankCyYoung(cPickList<int>* teams, int statLevel, float share, int count,
-                     cAwardCandidate* candidates);
+    int RankCyYoung(cPickList<int>* teams, int statLevel, float share, int count,
+                    cAwardCandidate* candidates);
     unsigned int PickReliever(cPickList<int>* teams, int statLevel, float* value);
     unsigned int PickMVP(cPickList<int>* teams, int statLevel, float* value);
-    void RankMVP(cPickList<int>* teams, int statLevel, float share, int count, cAwardCandidate* candidates);
+    int RankMVP(cPickList<int>* teams, int statLevel, float share, int count, cAwardCandidate* candidates);
     unsigned int PickRookie(cPickList<int>* teams, int statLevel, float* value);
     cAwardCandidate* PickGoldGloves(int award, cPickList<int>* teams, int statLevel, float* value);
     cAwardCandidate* PickSilverSluggers(int award, cPickList<int>* teams, int statLevel, float* value);

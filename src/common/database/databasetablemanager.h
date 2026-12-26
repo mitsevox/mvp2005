@@ -852,8 +852,8 @@ public:
     unsigned int GetGameTeam(unsigned int game, int side, int level) const;
     unsigned short GetGameDay(unsigned int game, int level) const;
     unsigned int GetGameTime(unsigned int game, int level) const;
-    unsigned int GetGameMark(unsigned int game, int level) const;
-    unsigned int GetGameInnings(unsigned int game, int level) const;
+    unsigned int GetGameSeasonHalf(unsigned int game, int level) const;
+    unsigned int GetGameLastInning(unsigned int game, int level) const;
     int IsGamePlayed(unsigned int game, int level) const;
     unsigned int CountLinkRows() const;
     void ClearLinkRows();
@@ -929,7 +929,7 @@ public:
     int FindFielder(unsigned int teamID, unsigned int playerID, unsigned int lineup, PlayerPosition* position) const;
     unsigned int GetBatter(unsigned int teamID, unsigned int lineup, unsigned int spot) const;
     unsigned char GetBatterIndex(unsigned int teamID, unsigned int lineup, unsigned int spot) const;
-    void ChooseNextStarter(unsigned int teamID, int unk);
+    void ChooseNextStarter(unsigned int teamID, int isSeries);
     int GetRosterProblem(unsigned int teamID) const;
     int GetDisabledDaysLeft(unsigned int teamID, unsigned int list, unsigned int playerID, int day) const;
     int FindLongReliever(unsigned int teamID, unsigned int playerID, int* place) const;
@@ -1050,7 +1050,7 @@ public:
     unsigned int mFirstPlayerID; // 0x208 the player in the first row
 };
 
-extern cDatabaseTableManager* lbl_8061930C;
+extern cDatabaseTableManager* gDatabase;
 
 extern "C" {
 unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);

@@ -44,9 +44,9 @@ void cOwnerModeSubMenu::Enter() {
     mPayroll.SetValue(gForcedPayroll);
     mForceOwnerRating.SetValue(gUsesForcedOwnerRating);
     mOwnerRating.SetValue(gForcedOwnerRating);
-    if (lbl_8061930C->CountLabelRows() && cFESettings::Get()->IsOwner()) {
-        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-        unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    if (gDatabase->CountLabelRows() && cFESettings::Get()->IsOwner()) {
+        unsigned int organization = gDatabase->GetLabelRowWord(0);
+        unsigned int team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
         bool isHappinessForced = gIsFanHappinessForced;
         gIsFanHappinessForced = false;
         mActualFanHappiness.SetValue(GetFanHappiness(team, 0));

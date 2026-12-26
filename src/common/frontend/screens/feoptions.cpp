@@ -82,8 +82,8 @@ bool cFEOptions::OnPointer(cFEElement* element, int cell, int row, int column) {
 // SAVESYS is to do with the options.
 void cFEOptions::GetNextScreen(char* name) {
     const char* option = mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
-    const unsigned short* fileName = lbl_8061977C->GetText(1550);
-    const unsigned short* deletedName = lbl_8061977C->GetText(1550);
+    const unsigned short* fileName = gLocale->GetText(1550);
+    const unsigned short* deletedName = gLocale->GetText(1550);
     if (!strcmp(option, "SAVEOPTIONS"))
         cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_SAVE,
                                             cFECardAccess::SECTIONS_SETTINGS, 0, fileName);

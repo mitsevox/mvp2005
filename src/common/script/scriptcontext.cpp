@@ -15,17 +15,16 @@
 #include "common/camera/presentationcamera.h"
 #include "common/frontend/feingame.h"
 #include "common/inifile.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/animation/animclientregistry.h"
 #include "common/audio/audio.h"
 #include "common/render/debugtext.h"
 #include "common/audio/gamesounds.h"
 #include "common/render/native_render_api.h"
 #include "common/input/controllers.h"
+#include "common/debug/debugsettings.h"
 #include <stdio.h>
 #include <string.h>
-
-extern int lbl_80621518;                      // The debug menu or the demo started the script.
 
 // Starts with nothing to play on the view.
 cScriptPlayback::cScriptPlayback(cTPScene* scene, cPresentationView* view)
@@ -39,8 +38,8 @@ cScriptPlayback::cScriptPlayback(cTPScene* scene, cPresentationView* view)
     mAutoSkipTime = -1.0f;
     for (int i = 0; i < 3; ++i)
         mContexts[i].Attach(scene, this, view);
-    mDisabled = lbl_80621580->GetInt("disable_scripting", 0) ||
-                lbl_80621580->GetInt("stadium_viewer", 0);
+    mDisabled = gIniFile->GetInt("disable_scripting", 0) ||
+                gIniFile->GetInt("stadium_viewer", 0);
     Reset();
 }
 
@@ -140,8 +139,8 @@ void cScriptPlayback::Cleanup()
         mScene->mScoreboard->StopCelebration();
     if (!mQueue.IsTransitionDropped())
         Unk8016B148();
-    if (lbl_80621518) {
-        lbl_80621518 = 0;
+    if (gScriptStartedByMenu) {
+        gScriptStartedByMenu = 0;
         mScene->SetUpPlayAgain();
     }
     cScriptCleanupEvent event;
@@ -638,8 +637,8 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
         }
     }
     mScriptHash = scriptHash;
-    if (lbl_80621580->GetInt("demo_mode_button_through_scripts", 0) ||
-        lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1)
+    if (gIniFile->GetInt("demo_mode_button_through_scripts", 0) ||
+        gGameStore->mGames[0]->mSettings->mIsDemo == 1)
         mScene->GetLayerPlayback(cTPScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
 

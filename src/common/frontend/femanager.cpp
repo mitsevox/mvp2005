@@ -26,11 +26,12 @@
 #include "common/frontend/festatemachine.h"
 #include "common/frontend/fetransitionactions.h"
 #include "common/frontend/feutil.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/audio/audio.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
 #include "common/input/controllers.h"
+#include "common/debug/debugsettings.h"
 
 #include <string.h>
 
@@ -39,7 +40,6 @@ extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 // Prints to the debug output; a retail game has none.
 extern "C" void TraceProgress(const char* text);
 
-extern int lbl_80620414;
 extern int gReplayActive;
 
 // The two sides of a game, as something to count through: the visitors and the home team.
@@ -184,7 +184,7 @@ void cFEManager::Purge()
     gAssetManager->ReleaseAllShapes();
     if (!sFirstMenus) {
         cSeason::Get()->DeleteData();
-        lbl_8061977C->ReleaseSources(1, 0);
+        gLocale->ReleaseSources(1, 0);
     }
 }
 
@@ -203,8 +203,8 @@ void cFEManager::RecordResult()
     int subGameMode = cFESettings::Get()->mData.mUnk658;
     if (subGameMode == GAMEMODE_BATTINGMINIGAME2 || subGameMode == GAMEMODE_PITCHINGMINIGAME)
         return;
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     int homeRuns = game->mGame.mState->mTeams[1].GetRuns();
     int awayRuns = game->mGame.mState->mTeams[0].GetRuns();
     int awayUser = game->mSettings->mControllerSlots[0];
@@ -249,7 +249,7 @@ cFEState* cFEManager::GetFirstState(int gameState)
         return cFEStateMachine::Get()->GetStateAfter(FE_GAMESTATE_FRONTEND_START, 0);
     case FE_GAMESTATE_FRONTEND: {
         mInMenus = 1;
-        cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+        cGameSettings* settings = gDatabase->GetSavedGameOptions();
         FrontendAudio* audio = FrontendAudio::Get();
         audio->SetGroupVolume(VOLUME_GROUP_CROWD,
                               settings->mVolumes.GetVolume(VOLUME_GROUP_CROWD) / 255.0f, true);
@@ -268,9 +268,9 @@ cFEState* cFEManager::GetFirstState(int gameState)
         movie->Play(movie->mMenuMovie, 1);
         RestoreSubGameMode();
         cTunablesList::Get()->LoadFallback();
-        if (lbl_806192E0->mGames[0]->mGameOver) {
+        if (gGameStore->mGames[0]->mGameOver) {
             RecordResult();
-            lbl_8061930C->SaveHighScores();
+            gDatabase->SaveHighScores();
             if (AwardPoints())
                 return cFEStateMachine::Get()->GetReturnState(FE_GAMEEND_POINTS);
             return cFEStateMachine::Get()->GetReturnState(FE_GAMEEND_PLAYED);
@@ -281,7 +281,7 @@ cFEState* cFEManager::GetFirstState(int gameState)
     case FE_GAMESTATE_INGAME:
         mInMenus = 0;
         ReadPadBackendWord();
-        switch (lbl_806192E0->mGames[0]->mSettings->mSceneType) {
+        switch (gGameStore->mGames[0]->mSettings->mSceneType) {
         case kSceneTypeHomeRunShowdown:
             return cFEStateMachine::Get()->GetStateAfter(FE_GAMESTATE_INGAME, sHomeRunDerbyControl);
         case kSceneTypePitcherShowdown:
@@ -307,7 +307,7 @@ cFEState* cFEManager::GetFirstState(int gameState)
 bool cFEManager::AwardPoints()
 {
     int points = 0;
-    cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+    cGameSettings* settings = gGameStore->mGames[0]->mSettings;
     if (settings->mSceneType == kSceneTypeHomeRunShowdown) {
         points = AwardHomeRunShowdown(0);
         points += AwardHomeRunShowdown(1);
@@ -337,7 +337,7 @@ bool cFEManager::AwardPoints()
 void cFEManager::Init(int gameState)
 {
     TraceProgress("start of cFEManager::Init");
-    if (lbl_80621580->GetInt("fe_movie_off", 0))
+    if (gIniFile->GetInt("fe_movie_off", 0))
         cFEMoviePlayer::Get()->mDisabled = 1;
     TraceProgress("cFEManager::Init before purge");
     Purge();
@@ -346,14 +346,14 @@ void cFEManager::Init(int gameState)
     if (gameState == FE_GAMESTATE_INGAME) {
         mDemo.Start();
         mIsDemo = GetSceneAt(0)->mBackend->mSettings->mIsDemo == 1;
-        sButtonsInDemo = lbl_80621580->GetInt("allow_demo_pause", 0);
+        sButtonsInDemo = gIniFile->GetInt("allow_demo_pause", 0);
     } else {
-        lbl_8061977C->LoadSource(0, 1);
+        gLocale->LoadSource(0, 1);
         if (gameState == FE_GAMESTATE_FRONTEND) {
             cGameSettings* settings = 0;
-            if (lbl_806192E0->mGames[0])
-                settings = lbl_806192E0->mGames[0]->mSettings;
-            cGameSettings* saved = lbl_8061930C ? lbl_8061930C->GetSavedGameOptions() : 0;
+            if (gGameStore->mGames[0])
+                settings = gGameStore->mGames[0]->mSettings;
+            cGameSettings* saved = gDatabase ? gDatabase->GetSavedGameOptions() : 0;
             if (settings && saved) {
                 for (int number = 0; number < NUM_TUNINGS; ++number) {
                     for (eFESide side = FE_SIDE_AWAY; side < FE_NUM_SIDES; ++side) {
@@ -382,8 +382,8 @@ void cFEManager::Init(int gameState)
         gRenderManager->DrawLoadingProgress(4, 0.4f);
         cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_MENUS);
         gRenderManager->DrawLoadingProgress(4, 0.55f);
-        lbl_8061B9A0 = new ((cMemHeap*)0) cFEDebugMenu(0);
-        lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B9A0, 0);
+        gFEDebugMenu = new ((cMemHeap*)0) cFEDebugMenu(0);
+        gDebugMenuDisplay = new ((cMemHeap*)0) cDebugMenuDisplay(gFEDebugMenu, 0);
         SetDebugMenuControls(29, 30);
         break;
     case FE_GAMESTATE_INGAME: {
@@ -391,7 +391,7 @@ void cFEManager::Init(int gameState)
         TraceProgress("cFEManager::Init InitOnDemandManager");
         cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_GAME);
         TraceProgress("cFEManager::Init after InitOnDemandManager");
-        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+        cGameSettings* settings = gGameStore->mGames[0]->mSettings;
         if (!settings->mIsDemo) {
             FrontendAudio* audio = FrontendAudio::Get();
             for (int group = 0; group < NUM_VOLUME_GROUPS; ++group)
@@ -454,7 +454,7 @@ void cFEManager::ClientSlot5()
         cOnDemandManager::Get()->Update();
         cFEPictureFader::Get()->Update();
         mLayout->Update();
-        if (!lbl_80620414)
+        if (!gIsDebugMenuUp)
             CheckButtons();
         if (gFEAutoAdvance && sFrameCount - sLastAutoAdvance > 240) {
             sLastAutoAdvance = sFrameCount;
@@ -664,12 +664,12 @@ void cFEManager::PrepareGame()
     if (gSharingControllers)
         gSharingControllers = false;
     gAssetManager->GetSkeletonCache()->LoadCreatedPlayerProfiles();
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     cGameSettings* settings = game->mSettings;
     bool quickGame = cFESettings::Get()->IsPlayNow() || cFESettings::Get()->IsExhibition();
     int level = game->mConditions->mLevel;
     if (cFESettings::Get()->IsFranchise() && mSubGameMode != GAMEMODE_PREVIEW_STADIUM) {
-        unsigned int row = lbl_8061930C->GetLabelRowWord(0);
+        unsigned int row = gDatabase->GetLabelRowWord(0);
         int payload = GetAffiliate(row, level);
         if (cSeason::Get()->IsPlayoffs()) {
             SetGameSeries(game->mConditions->mSeasonGame, level);
@@ -697,7 +697,7 @@ void cFEManager::PrepareGame()
     if (cFESettings::Get()->IsExhibition() == true || cFESettings::Get()->IsNetworkGame() == true)
         settings->SetGameMode(GAMEMODE_PLAYNOW);
     else
-        settings->SetGameMode(lbl_8061930C->GetGameMode());
+        settings->SetGameMode(gDatabase->GetGameMode());
     if (mSubGameModeSet)
         SetMiniGame(mSubGameMode);
     if (game->mConditions->mStadium == 0x22 || game->mConditions->mStadium == 0x55)
@@ -722,16 +722,16 @@ void cFEManager::RestoreSubGameMode()
     if (mSubGameModeSet) {
         cFESettings::Get()->mData.mUnk658 = mSubGameMode;
         mSubGameModeSet = 0;
-        SetMiniGame(lbl_8061930C->GetSavedGameOptions()->mGameMode);
+        SetMiniGame(gDatabase->GetSavedGameOptions()->mGameMode);
     }
 }
 
 // Goes into the database's settings and those of both games.
 void cFEManager::SetMiniGame(int gameMode)
 {
-    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+    cGameSettings* settings = gDatabase->GetSavedGameOptions();
     int miniGame = settings->GetSceneType(gameMode);
     settings->mSceneType = miniGame;
-    lbl_806192E0->mGames[0]->mSettings->mSceneType = miniGame;
-    lbl_806192E0->mGames[1]->mSettings->mSceneType = miniGame;
+    gGameStore->mGames[0]->mSettings->mSceneType = miniGame;
+    gGameStore->mGames[1]->mSettings->mSceneType = miniGame;
 }

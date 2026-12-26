@@ -38,11 +38,6 @@ enum {
     INJURY_FOR_GOOD = 255
 };
 
-extern "C" {
-int fn_805421B8(cAudioNames* names, const char* name);
-
-}
-
 // The season, or 0 outside of one.
 cSeason* cSeason::sSeason = 0;
 
@@ -115,7 +110,7 @@ void cSeasonData::Create(cDatabaseTableManager* manager, cSeasonCalendar* calend
         mAudioNames = new ((cMemHeap*)0) cAudioNames;
     if (!mPoints)
         mPoints = new ((cMemHeap*)0) cSeasonPoints;
-    lbl_8061930C->AssignAudioIDs();
+    gDatabase->AssignAudioIDs();
 }
 
 // Stops a game that is being simulated and deletes everything.
@@ -168,9 +163,9 @@ cSeason::cSeason()
         delete this;
     } else {
         sSeason = this;
-        mFirstDay = lbl_8061930C->GetCurrentDay();
+        mFirstDay = gDatabase->GetCurrentDay();
         if (!mCalendar)
-            mCalendar = new ((cMemHeap*)0) cSeasonCalendar(lbl_8061930C);
+            mCalendar = new ((cMemHeap*)0) cSeasonCalendar(gDatabase);
     }
 }
 
@@ -211,12 +206,12 @@ void cSeason::ClientSlot5()
     case SEASON_STEP_ROSTER_MOVES: {
         cSeasonData& data = mData;
         data.mRosterMoves->Update();
-        lbl_8061930C->GetOwnerFinances()->UpdatePayrollRevenue(0);
-        lbl_8061930C->GetOwnerFinances()->PassDays();
+        gDatabase->GetOwnerFinances()->UpdatePayrollRevenue(0);
+        gDatabase->GetOwnerFinances()->PassDays();
         if (IsSpringTraining() == true) {
-            cDatabaseTableManager* database = lbl_8061930C;
+            cDatabaseTableManager* database = gDatabase;
             unsigned int count = database->CountPayloadRows();
-            unsigned int user = lbl_8061930C->GetLabelRowWord(0);
+            unsigned int user = gDatabase->GetLabelRowWord(0);
             int today = database->GetCurrentDay();
             int week = data.mSchedule->GetSpringTrainingWeek(today);
             for (unsigned int row = 0; row < count; ++row) {
@@ -245,7 +240,7 @@ void cSeason::ClientSlot5()
             mState = SEASON_STOPPED;
             break;
         }
-        if (lbl_8061930C->GetOwnerFinances()->UpdateNews()) {
+        if (gDatabase->GetOwnerFinances()->UpdateNews()) {
             mStop = SEASON_STOP_OWNER_NEWS;
             mState = SEASON_STOPPED;
         }
@@ -311,7 +306,7 @@ void cSeason::ClientSlot5()
 // Makes what the season works with, before it is played.
 void cSeason::CreateData()
 {
-    mData.Create(lbl_8061930C, mCalendar);
+    mData.Create(gDatabase, mCalendar);
 }
 
 // Deletes it when the front end closes.
@@ -415,7 +410,7 @@ bool cSeason::IsSpringTrainingOver()
 // only the majors count.
 bool cSeason::IsScheduleOver()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int majors = database->CountGames(kTeamLevelMajor);
     int tripleA = database->CountGames(kTeamLevelAAA);
     int doubleA = database->CountGames(kTeamLevelAA);
@@ -435,7 +430,7 @@ bool cSeason::IsScheduleOver()
 // games is not used.
 void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMode, int)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cSeasonData& data = mData;
     SetKind(kind);
     SetInnings();
@@ -462,7 +457,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
         database->GetOwnerStadium()->SetDefaults();
         database->GetSavedGameOptions()->mUsesBudget = 0;
     }
-    lbl_8061930C->GetEmailInbox()->Reset();
+    gDatabase->GetEmailInbox()->Reset();
     StartOffseason(mKind);
     mOffseason->StartWithDraft();
     mIsFantasyDraftPending = 0;
@@ -504,7 +499,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     if (mKind != SEASON_MANAGER)
         database->PrepareSecondaryRows();
     data.mSchedule->StartFirstYear();
-    mDay = mFirstDay = lbl_8061930C->GetCurrentDay();
+    mDay = mFirstDay = gDatabase->GetCurrentDay();
     mDaysToGo = 0;
     SetFirstRoles();
     AfterLoad();
@@ -539,7 +534,7 @@ void cSeason::StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode)
         mOffseason->StartStaffDraft(order, staffDraftMode);
         if (order == DRAFT_ORDER_USERS_FIRST)
             mIsStaffDraftPending = 1;
-        lbl_8061930C->RemoveAllStaff();
+        gDatabase->RemoveAllStaff();
     }
 }
 
@@ -554,17 +549,17 @@ void cSeason::End(int giveAwards)
             else if (ArePlayoffsOver() || IsPlayoffs())
                 CountAwards(1);
         }
-        lbl_8061930C->GetSavedGameOptions()->mUsesBudget = 1;
+        gDatabase->GetSavedGameOptions()->mUsesBudget = 1;
     }
-    lbl_8061930C->GetOwnerStadium()->ResetState();
-    lbl_8061930C->ClearLabelRows();
-    lbl_8061930C->LoadRosters();
-    lbl_8061930C->GetOwnerFinances()->EndSeason();
-    lbl_8061930C->GetEmailInbox()->Reset();
+    gDatabase->GetOwnerStadium()->ResetState();
+    gDatabase->ClearLabelRows();
+    gDatabase->LoadRosters();
+    gDatabase->GetOwnerFinances()->EndSeason();
+    gDatabase->GetEmailInbox()->Reset();
     Reset();
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
-        lbl_8061930C->ClearSchedule(level);
-    lbl_8061930C->LoadSchedule(kTeamLevelMajor);
+        gDatabase->ClearSchedule(level);
+    gDatabase->LoadSchedule(kTeamLevelMajor);
     mKind = SEASON_NONE;
     mPhase = SEASON_PHASE_NONE;
     mState = SEASON_IDLE;
@@ -578,7 +573,7 @@ void cSeason::End(int giveAwards)
 // the choice can be put in order.
 void cSeason::SetUserOrganization(unsigned int organization)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int previous = 0;
     if (database->CountLabelRows())
         previous = database->GetLabelRowWord(0);
@@ -591,7 +586,7 @@ void cSeason::SetUserOrganization(unsigned int organization)
     database->GetOwnerStadium()->SetStoredKey(organization);
     database->SetPayloadHighFlag(organization, 0);
     {
-        cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
+        cTeamGoals goals(gDatabase->GetLabelRowWord(0), gDatabase);
         goals.Reset(0);
     }
     if (previous != organization)
@@ -609,7 +604,7 @@ void cSeason::SetUserOrganization(unsigned int organization)
 // The number of the recording of a last name for the announcers, or 0 when there is none.
 int cSeason::GetAudioID(const char* name)
 {
-    int id = fn_805421B8(mData.mAudioNames, name);
+    int id = mData.mAudioNames->Find(name);
     if (id <= 0)
         id = 0;
     else
@@ -629,10 +624,10 @@ void cSeason::StartRegularSeason(int)
     mPhase = SEASON_PHASE_REGULAR;
     mPreviousStep = mStep;
     mStep = SEASON_STEP_START_DAY;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (IsSpringTraining() == true) {
         mData.mSchedule->ScheduleRegularSeason();
-        lbl_8061930C->GetOwnerFinances()->StartSeason();
+        gDatabase->GetOwnerFinances()->StartSeason();
         mState = SEASON_STOPPED;
         mStop = SEASON_STOP_REGULAR_SEASON;
         RankTeams(TEAMS_MAJORS, 1);
@@ -640,8 +635,8 @@ void cSeason::StartRegularSeason(int)
         database->LoadSchedule(kTeamLevelMajor);
     }
     int previousDay = mDay;
-    mDay = lbl_8061930C->GetCurrentDay();
-    mTime = lbl_8061930C->GetCurrentTime();
+    mDay = gDatabase->GetCurrentDay();
+    mTime = gDatabase->GetCurrentTime();
     mDaysToGo = mDay - previousDay;
     UpdatePhase();
 }
@@ -650,7 +645,7 @@ void cSeason::StartRegularSeason(int)
 // for the owner's long goals.
 void cSeason::StartSpringTraining(int)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     database->ClearSecondaryRows();
     database->ResetPayloadEntries(database->GetLabelRowWord(0));
     mData.mSchedule->ScheduleSpringTraining();
@@ -675,7 +670,7 @@ void cSeason::StartSpringTraining(int)
             }
         }
     }
-    cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
+    cTeamGoals goals(gDatabase->GetLabelRowWord(0), gDatabase);
     goals.Reset(1);
 }
 
@@ -686,7 +681,7 @@ void cSeason::EndRegularSeason(int)
     CountAwards(0);
     data.mSchedule->SchedulePlayoffs();
     if (!data.mSchedule->IsRegularSeason()) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         database->PrepareSecondaryRows();
         database->ClearSecondaryRows();
         unsigned int count = database->CountPayloadRows();
@@ -709,13 +704,13 @@ void cSeason::EndRegularSeason(int)
 // Counts the year's awards and goes on to the offseason.
 void cSeason::EndPlayoffs(int)
 {
-    lbl_8061930C->GetOwnerFinances()->SaveYearBalance();
-    unsigned int user = lbl_8061930C->GetLabelRowWord(0);
-    SaveStarPower(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, user));
+    gDatabase->GetOwnerFinances()->SaveYearBalance();
+    unsigned int user = gDatabase->GetLabelRowWord(0);
+    SaveStarPower(gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, user));
     CountAwards(1);
     mPreviousStep = mStep;
     mStep = SEASON_STEP_OFFSEASON;
-    mDay = lbl_8061930C->GetCurrentDay() + 1;
+    mDay = gDatabase->GetCurrentDay() + 1;
     mTime = -1;
     mTargetDay = -1;
     mTargetTime = -1;
@@ -730,7 +725,7 @@ void cSeason::FillRosters()
 {
     cPlayerList<3250> freeAgents;
     ListFreeAgents(&freeAgents, 0);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int user = database->GetLabelRowWord(0);
     int count = database->CountPayloadRows();
     for (int row = 0; row < count; ++row) {
@@ -767,7 +762,7 @@ void cSeason::LeaveOffseason()
 void cSeason::Play()
 {
     if (mState != SEASON_STOPPED) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         int previousDay = mDay;
         mDay = database->GetCurrentDay();
         mTime = database->GetCurrentTime();
@@ -783,7 +778,7 @@ void cSeason::Play()
 void cSeason::PlayToDay(int day)
 {
     if (mState != SEASON_STOPPED) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         mFirstDay = database->GetCurrentDay();
         int lastTime = database->GetCurrentTime();
         int lastDay = database->GetCurrentDay();
@@ -812,7 +807,7 @@ void cSeason::PlayToDay(int day)
 // The day of the first game that has not been played.
 int cSeason::GetCurrentDay() const
 {
-    return lbl_8061930C->GetCurrentDay();
+    return gDatabase->GetCurrentDay();
 }
 
 // Stops playing days.
@@ -824,7 +819,7 @@ void cSeason::Stop()
 // Puts new players in the places of the legends, and lets everyone see them.
 void cSeason::ReplaceLegends()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cPlayerDraft* draft = new ((cMemHeap*)0x100) cPlayerDraft;
     draft->Prepare(1);
     draft->GeneratePlayers(1, 1);
@@ -836,7 +831,7 @@ void cSeason::ReplaceLegends()
 // Gives every coach, scout and trainer the same rating, because the staff has no part in a dynasty.
 void cSeason::ResetStaffRatings()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int numRatings0 = GetManagerRatingCount();
     for (unsigned int row = 0; row < database->CountTable0Rows(); ++row) {
         for (int field = 0; field < numRatings0; ++field)
@@ -868,7 +863,7 @@ void cSeason::ResetStaffRatings()
 // Takes the managers without a club out of the league, for the owner mode.
 void cSeason::RemoveManagers()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (unsigned int row = GetFirstStaffRow(STAFF_TABLE_MANAGERS) == 1; row < database->CountManagerRows(); ++row) {
         if (!database->ReadManagerIntByRow(MANAGER_REALLIFE, row)
             && database->RemoveStaff(STAFF_TABLE_MANAGERS, database->GetManagerRowKey(row)) == 1)
@@ -943,7 +938,7 @@ int cSeason::Resume(int isUser)
         isResumed = 1;
         break;
     case SEASON_STOP_INJURY: {
-        unsigned int team = lbl_8061930C->GetPlayerTeam(mPlayer);
+        unsigned int team = gDatabase->GetPlayerTeam(mPlayer);
         if (team)
             FixLineups(team);
         mState = SEASON_IDLE;
@@ -953,7 +948,7 @@ int cSeason::Resume(int isUser)
         break;
     }
     case SEASON_STOP_PLAYER_HEALED: {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         unsigned int team = database->GetPlayerTeam(GetHealedPlayer());
         if (team)
             AddToLineups(team, GetHealedPlayer());
@@ -1009,7 +1004,7 @@ int cSeason::Resume(int isUser)
         }
         break;
     case SEASON_STOP_DISABLED_LIST: {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         ReturnHealedPlayers(database->GetOrganization(GetListedTeam()));
         mStop = SEASON_STOP_NONE;
         mPlayer = 0;
@@ -1086,7 +1081,7 @@ int cSeason::GetDisabledList() const
 // and what is wrong with it.
 int cSeason::CheckUserRosters(unsigned int* team, int* problem)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int count = database->CountLabelRows();
     for (int user = 0; user < count; ++user) {
         unsigned int organization = database->GetLabelRowWord(user);
@@ -1103,7 +1098,7 @@ int cSeason::CheckUserRosters(unsigned int* team, int* problem)
 // The same for every club in the league.
 int cSeason::CheckAllRosters(unsigned int* team, int* problem)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int count = database->CountPayloadRows();
     for (int row = 0; row < count; ++row) {
         int levels = 0;
@@ -1139,8 +1134,8 @@ void cSeason::SetUpUserGame(int level, int isSimulated, int hasFanInterest)
         SetBullpenRest();
         SetNextVisitor();
         SetStreaks();
-        cBackend* game = lbl_806192E0->mGames[0];
-        cDatabaseTableManager* database = lbl_8061930C;
+        cBackend* game = gGameStore->mGames[0];
+        cDatabaseTableManager* database = gDatabase;
         cGameSettings* settings = game->mSettings;
         unsigned int home = game->GetTeam(TEAM_HOME)->GetTeamID();
         unsigned int away = game->GetTeam(TEAM_AWAY)->GetTeamID();
@@ -1179,7 +1174,7 @@ int cSeason::SimulateAtBat(int offensePlay, int defensePlay, int userSide)
 // Picks the favorite of the game that was set up.
 cBackend* cSeason::ChooseFavorite()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     game->mGame.mState->ChooseFavorite();
     return game;
 }
@@ -1187,7 +1182,7 @@ cBackend* cSeason::ChooseFavorite()
 // Gets the simulator ready to go on with the user's game from where it stands. It plays nothing yet.
 void cSeason::SetUpSimulator()
 {
-    mData.mSimulator->SetUpToGoOn(lbl_806192E0->mGames[0]);
+    mData.mSimulator->SetUpToGoOn(gGameStore->mGames[0]);
 }
 
 // Stores a game that is over in the season: its result, the injuries, the goals of the users who
@@ -1195,8 +1190,8 @@ void cSeason::SetUpSimulator()
 void cSeason::FinishGame()
 {
     int wasHurt[25][NUM_TEAM_SIDES];
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     cSeasonData& data = mData;
     NoteInjuries(wasHurt);
     database->RecordGame(game);
@@ -1211,7 +1206,7 @@ void cSeason::FinishGame()
     unsigned int home = game->GetTeam(TEAM_HOME)->GetTeamID();
     unsigned int away = game->GetTeam(TEAM_AWAY)->GetTeamID();
     if (!IsAllStarTeam(home) && !IsAllStarTeam(away))
-        lbl_8061930C->GetEmailInbox()->Update(kEmailEventGamePlayed, 0);
+        gDatabase->GetEmailInbox()->Update(kEmailEventGamePlayed, 0);
     unsigned int homeOrganization = database->GetOrganization(home);
     unsigned int awayOrganization = database->GetOrganization(away);
     unsigned int user = database->GetLabelRowWord(0);
@@ -1244,7 +1239,7 @@ void cSeason::FinishGame()
 // Stores the game that a user has played.
 void cSeason::RecordUserGame()
 {
-    lbl_8061930C->RecordMiniGameAward(lbl_806192E0->mGames[0]);
+    gDatabase->RecordMiniGameAward(gGameStore->mGames[0]);
 }
 
 // How much stronger or weaker than even a club is, -1 to 1, from the home club's side.
@@ -1331,7 +1326,7 @@ int cSeason::GetSeasonPart(int game, unsigned int team)
 {
     if (IsPlayoffs() == 1)
         return SEASON_PART_LATE;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int count = database->CountGames(database->GetTeamLevel(team));
     float part = float(game) / float(count);
     if (part <= 0.85f) {
@@ -1347,7 +1342,7 @@ int cSeason::GetSeasonPart(int game, unsigned int team)
 int cSeason::GetFanInterest(int game, unsigned int team)
 {
     if (!gUsesForcedFanInterest) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         int level = database->GetTeamLevel(team);
         if (level == kTeamLevelCount)
             return 10;
@@ -1379,7 +1374,7 @@ void cSeason::Unk800A3DF4()
 void cSeason::Load(char* buffer, unsigned int size, unsigned int sections, int unk)
 {
     DatabaseBufferReader reader;
-    lbl_8061930C->TransferSections(buffer, size, sections, unk, reader);
+    gDatabase->TransferSections(buffer, size, sections, unk, reader);
     SetKindFromSections(sections);
     AfterLoad();
 }
@@ -1389,7 +1384,7 @@ void cSeason::AfterLoad()
 {
     UpdatePhase();
     mPreviousStep = SEASON_STEP_ROSTER_MOVES;
-    mDay = lbl_8061930C->GetCurrentDay();
+    mDay = gDatabase->GetCurrentDay();
 }
 
 // Starts the next day. A new date brings messages for the owner and roster moves, and the season
@@ -1401,7 +1396,7 @@ void cSeason::StartDay()
         kEmailEventSunday, kEmailEventMonday, kEmailEventNone, kEmailEventWednesday,
         kEmailEventNone, kEmailEventFriday, kEmailEventNone
     };
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (mPhase == SEASON_PHASE_NONE)
         UpdatePhase();
     cSeasonData& data = mData;
@@ -1435,17 +1430,17 @@ void cSeason::StartDay()
                 mStop = SEASON_STOP_ALL_STARS;
             }
         }
-        lbl_8061930C->GetEmailInbox()->Update(kEmailEventDay, day);
-        lbl_8061930C->GetEmailInbox()->RemoveExpired(day);
-        lbl_8061930C->GetEmailInbox()->Update(weekdayEvents[GregorianWeekday(date.month - 1, date.day, date.year)],
+        gDatabase->GetEmailInbox()->Update(kEmailEventDay, day);
+        gDatabase->GetEmailInbox()->RemoveExpired(day);
+        gDatabase->GetEmailInbox()->Update(weekdayEvents[GregorianWeekday(date.month - 1, date.day, date.year)],
                                               day);
         unsigned char daysInMonth = GetDaysInMonth(date.month - 1, date.year);
         if (daysInMonth == date.day)
-            lbl_8061930C->GetEmailInbox()->Update(kEmailEventMonthEnd, day);
+            gDatabase->GetEmailInbox()->Update(kEmailEventMonthEnd, day);
         else if (date.day == 15)
-            lbl_8061930C->GetEmailInbox()->Update(kEmailEventFifteenth, day);
+            gDatabase->GetEmailInbox()->Update(kEmailEventFifteenth, day);
         else if (date.day == 20)
-            lbl_8061930C->GetEmailInbox()->Update(kEmailEventTwentieth, day);
+            gDatabase->GetEmailInbox()->Update(kEmailEventTwentieth, day);
         mDay = day;
         mStep = SEASON_STEP_ROSTER_MOVES;
         data.mRosterMoves->Start();
@@ -1572,7 +1567,7 @@ void cSeason::StartNextPhase()
 // Whether every level has played its last game. A level without a schedule has.
 int cSeason::AreAllSchedulesOver()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int areOver = 1;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
         int isOver = !database->CountGames(level)
@@ -1585,7 +1580,7 @@ int cSeason::AreAllSchedulesOver()
 // Whether the next game of a level is one for the users: their own club's, or the all-star game.
 int cSeason::IsUserGame(int level)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (unsigned int user = 0; user < database->CountLabelRows(); ++user) {
         unsigned int team = database->ReadPayloadIntByKey(GetLevelTeamField(level), database->GetLabelRowWord(user));
         unsigned int game = database->GetNextGame(level);
@@ -1606,8 +1601,8 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
 {
     if (mPreviousStep == SEASON_STEP_ROSTER_MOVES)
         mPreviousStep = SEASON_STEP_START_DAY;
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     cGameSettings* settings = game->mSettings;
     settings->CopyFrom(database->GetSavedGameOptions());
     settings->SetController(TEAM_HOME, -1);
@@ -1723,12 +1718,12 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     game->GetTeam(TEAM_AWAY)->mInjuriesLeft = awayInjuries;
     data.mSimulator->SetUp(game);
 
-    int row = lbl_8061930C->GetSelectedStoredRow();
+    int row = gDatabase->GetSelectedStoredRow();
     game->mConditions->mHasRivalryJoke = 0;
     if (row != -1) {
         unsigned short label[32];
         char name[32];
-        lbl_8061930C->CopyRowLabel(row, label, 32);
+        gDatabase->CopyRowLabel(row, label, 32);
         USTR_strcpyW(name, label);
         unsigned int length = strlen(name);
         for (unsigned int i = 0; i < length; ++i) {
@@ -1757,7 +1752,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
 void cSeason::PlayNextGame()
 {
     int nextGame = 0;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int nextLevel = kTeamLevelCount;
     int nextDay = -1;
     int nextTime = -1;
@@ -1810,7 +1805,7 @@ int cSeason::IsTradeDeadlineOver() const
 // Sets the length of the games for the kind of season: always nine innings.
 void cSeason::SetInnings()
 {
-    cGameSettings* options = lbl_8061930C->GetSavedGameOptions();
+    cGameSettings* options = gDatabase->GetSavedGameOptions();
     switch (mKind) {
     case SEASON_DYNASTY:
     case SEASON_OWNER:
@@ -1827,10 +1822,10 @@ void cSeason::SetInnings()
 void cSeason::Reset()
 {
     cSeasonData& data = mData;
-    unsigned int team = lbl_8061930C->FindLookupKeyByFirstValue(0);
-    cBackend* game = lbl_806192E0->mGames[0];
+    unsigned int team = gDatabase->FindLookupKeyByFirstValue(0);
+    cBackend* game = gGameStore->mGames[0];
     cGameSettings* settings = game->mSettings;
-    settings->CopyFrom(lbl_8061930C->GetSavedGameOptions());
+    settings->CopyFrom(gDatabase->GetSavedGameOptions());
     game->Reset();
     float homeRuns = data.mStadiumFactors->GetHomeRuns(team);
     float hits = data.mStadiumFactors->GetHits(team);
@@ -1863,8 +1858,8 @@ void cSeason::Reset()
 // Notes who on the two clubs is hurt before a game's injuries are stored, by place on the roster.
 void cSeason::NoteInjuries(int (*isHurt)[2])
 {
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
         unsigned int team = game->GetTeam(side)->GetTeamID();
         unsigned int count = database->CountTeamPlayers(team);
@@ -1884,8 +1879,8 @@ void cSeason::NoteInjuries(int (*isHurt)[2])
 // the rotation, and the season stops when it is the user's. One injury a club is enough.
 void cSeason::ReportInjuries(int (*wasHurt)[2])
 {
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     unsigned char i;
     mPlayer = 0;
     unsigned int user = database->GetLabelRowWord(0);
@@ -1927,7 +1922,7 @@ void cSeason::ReportInjuries(int (*wasHurt)[2])
                     database->AddTeamPlayer(club, player);
                     for (i = 0; i <= 4; ++i)
                         database->SetStarter(club, rotation[i], i);
-                    lbl_8061930C->GetEmailInbox()->SendInjury(player, club, injury, days);
+                    gDatabase->GetEmailInbox()->SendInjury(player, club, injury, days);
                     if (days > 45)
                         database->WriteAuxiliaryIntByKey(PLAYERATTRIB_TOOINJURED, player, 1);
                     if (database->GetOrganization(club) == user) {
@@ -1954,7 +1949,7 @@ static inline int IsFirstUser(cDatabaseTableManager* database, unsigned int orga
 // too. Otherwise, or when it does not work, the club and what is wrong with it.
 int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* problem)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cTeamList<130> teams;
     cPlayerList<3250> freeAgents;
     int hasFreeAgents = 0;
@@ -1995,7 +1990,7 @@ int cSeason::CheckOrganizations(int checkUser, int, unsigned int* team, int* pro
 // What keeps a club from playing, or 0: too few players, too few healthy hitters, no money left.
 int cSeason::CheckTeam(unsigned int team)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int problem = database->GetRosterProblem(team);
     if (problem)
         return problem;
@@ -2040,7 +2035,7 @@ int cSeason::CheckTeam(unsigned int team)
 // Reads the calendar again.
 void cSeason::ResetCalendar()
 {
-    mCalendar->SetSchedules(lbl_8061930C);
+    mCalendar->SetSchedules(gDatabase);
 }
 
 // How well a club draws, up to 1: the star power of the hitters in its lineup and that of its next
@@ -2048,8 +2043,8 @@ void cSeason::ResetCalendar()
 float cSeason::GetStarterRating(unsigned int team)
 {
     if (!gUsesForcedStarterRating) {
-        cDatabaseTableManager* database = lbl_8061930C;
-        int section = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_AWAY].mLineup.mType;
+        cDatabaseTableManager* database = gDatabase;
+        int section = gGameStore->mGames[0]->mGame.mState->mTeams[TEAM_AWAY].mLineup.mType;
         float total = 0.0f;
         float count = 0.0f;
         unsigned int player;
@@ -2072,8 +2067,8 @@ float cSeason::GetStarterRating(unsigned int team)
 // Tells the game how well the visitors draw. In the minors they are all alike.
 void cSeason::SetVisitorStrength()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
-    if (lbl_8061930C->GetTeamLevel(game->GetTeam(TEAM_HOME)->GetTeamID()) == kTeamLevelMajor)
+    cBackend* game = gGameStore->mGames[0];
+    if (gDatabase->GetTeamLevel(game->GetTeam(TEAM_HOME)->GetTeamID()) == kTeamLevelMajor)
         game->SetVisitorStrength(GetStarterRating(game->GetTeam(TEAM_AWAY)->GetTeamID()));
     else
         game->SetVisitorStrength(0.75f);
@@ -2083,8 +2078,8 @@ void cSeason::SetVisitorStrength()
 void cSeason::CalculateHomeWinningPercentage()
 {
     if (mKind == SEASON_OWNER) {
-        cDatabaseTableManager* database = lbl_8061930C;
-        cBackend* game = lbl_806192E0->mGames[0];
+        cDatabaseTableManager* database = gDatabase;
+        cBackend* game = gGameStore->mGames[0];
         unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, database->GetLabelRowWord(0));
         if (team == game->GetTeam(TEAM_HOME)->GetTeamID())
             GetFanHappiness(team, 1);
@@ -2094,7 +2089,7 @@ void cSeason::CalculateHomeWinningPercentage()
 // How many games a club is behind the leader of its division, 0 for one that is in none.
 static inline float GetGamesBehind(cStandings* standings, unsigned int team)
 {
-    int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
+    int division = gDatabase->ReadLookupIntByKey(TEAM_DIVISION, team);
     if (division != DIVISION_SPECIAL)
         return standings->GetGamesBehind(division, team);
     return 0.0f;
@@ -2105,8 +2100,8 @@ static inline float GetGamesBehind(cStandings* standings, unsigned int team)
 // without the user's club is sold out.
 void cSeason::SetAttendance()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
-    cBackend* game = lbl_806192E0->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
+    cBackend* game = gGameStore->mGames[0];
     float attendance = 1.0f;
     int isUserGame = 0;
     unsigned int user = database->GetLabelRowWord(0);
@@ -2173,8 +2168,8 @@ void cSeason::SetAttendance()
 // more than any other.
 void cSeason::SetFanInterest()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
-    cBackend* game = lbl_806192E0->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
+    cBackend* game = gGameStore->mGames[0];
     int userSide = NUM_TEAM_SIDES;
     unsigned int user = database->GetLabelRowWord(0);
     for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY && userSide == NUM_TEAM_SIDES; ++side) {
@@ -2199,7 +2194,7 @@ void cSeason::SetFanInterest()
 // matters: 1 in the season, and more in the playoffs, most in the last game of a series.
 void cSeason::SetBullpenRest()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     int homeStakes = 1;
     int awayStakes = 1;
     if (IsPlayoffs() == 1) {
@@ -2221,8 +2216,8 @@ void cSeason::SetBullpenRest()
 // Tells the game who comes to the home club's park after these visitors.
 void cSeason::SetNextVisitor()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     int level = game->mConditions->mLevel;
     unsigned int home = game->GetTeam(TEAM_HOME)->GetTeamID();
     int next = mCalendar->FindGame(database->GetNextGame(level) + 1, kSearchForward, kGameNotPlayed,
@@ -2235,8 +2230,8 @@ void cSeason::SetNextVisitor()
 // Tells the game how many games in a row the two clubs have won or lost.
 void cSeason::SetStreaks()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     unsigned int home = game->mGame.GetState()->mTeams[TEAM_HOME].mRecord.mKey;
     unsigned int away = game->mGame.GetState()->mTeams[TEAM_AWAY].mRecord.mKey;
     game->GetTeam(TEAM_AWAY)->mStreak = database->GetStreak(away);
@@ -2247,7 +2242,7 @@ void cSeason::SetStreaks()
 // last year starts from nothing.
 void cSeason::AdvancePayrolls()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cTeamList<130> teams;
     ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_MAJORS);
     for (unsigned int i = 0; i < teams.GetCount(); ++i) {
@@ -2272,7 +2267,7 @@ int cSeason::GetMiniGameReward(unsigned int player, int miniGame, int hand, int 
 // regular season ends, and the rounds of the playoffs at the end of the year.
 void cSeason::CountAwards(int isEndOfYear)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int i;
     int place;
     if (!isEndOfYear) {

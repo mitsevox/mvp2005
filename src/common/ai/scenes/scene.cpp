@@ -34,7 +34,7 @@
 #include "common/script/scriptmanager.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "gc/exception/positioniterator.h"
 #include "eagl/dlopen.h"
 #include "eagl/eaglanim.h"
@@ -57,6 +57,7 @@
 #include "common/render/scenerenderer.h"
 #include "common/render/screeneffects.h"
 #include "common/input/controllers.h"
+#include "common/debug/debugsettings.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -785,9 +786,6 @@ void cTPScene::DrawHitTargets()
     }
 }
 
-extern "C" {
-extern bool gDisplayFullPerfInfo;             // The debug text of the AI's states is shown.
-}
 // Where on the screen the text starts, further right for a right-handed batter.
 static float gStatesTextRight = 0.85f;
 static float gStatesTextLeft = 0.05f;
@@ -2186,7 +2184,7 @@ const cSceneRules* cTPScene::GetRules()
 }
 
 // The shared input latches hold one full word per action.
-bool gViewportTest; // a tuning setting (beastglobals.cpp); nothing else reads it
+bool gViewportTest; // a tuning setting (cBeastGlobals::Register); nothing else reads it
 int gLatchedControls[265];
 
 // A control stays latched until the latches are cleared, so that a press in either half of a frame
@@ -2475,15 +2473,12 @@ bool cSceneReplay::NextController(int& controller)
     return false;
 }
 
-extern int lbl_80620414;
-extern int lbl_80620418; // the controller that moves the debug replay, or -1
-
 void cSceneReplay::Update()
 {
-    if (!lbl_80620414) {
+    if (!gIsDebugMenuUp) {
         int controller = cFESettings::Get()->mData.mController;
         if (controller == -1)
-            controller = lbl_80620418;
+            controller = gDebugMenuController;
         if (mScene->mMode == 12)
             controller = 0;
 

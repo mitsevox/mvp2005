@@ -98,6 +98,17 @@ void cFECredits::NextRecord() {
     }
 }
 
+// Shows as much of the file as fits, from the next record on.
+void cFECredits::ShowNextPage() {
+    mPersonCell->SetVisible(false);
+    mSongCell->SetVisible(false);
+    cFECreditsRecord* record = GetRecord(mRecord);
+    if (record->IsCategory())
+        ShowCategory(record);
+    else
+        ShowRecord(record);
+}
+
 // Moves the old title of the page out and the new one in, and then shows the people or the songs
 // that follow it.
 void cFECredits::ShowCategory(cFECreditsRecord* record) {
@@ -301,17 +312,6 @@ void cFECredits::Update() {
             }
         }
     }
-}
-
-// Shows as much of the file as fits, from the next record on.
-void cFECredits::ShowNextPage() {
-    mPersonCell->SetVisible(false);
-    mSongCell->SetVisible(false);
-    cFECreditsRecord* record = GetRecord(mRecord);
-    if (record->IsCategory())
-        ShowCategory(record);
-    else
-        ShowRecord(record);
 }
 
 // Stops the film behind the credits and leaves the screen.

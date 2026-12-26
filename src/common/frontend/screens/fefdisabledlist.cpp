@@ -101,9 +101,9 @@ bool cFEFDisabledList::OnAccept(int pad) {
     if (!mCell->IsCellVisible(row, 2))
         return false;
     unsigned int player = GetPlayer(row);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     FormatPlayerName(name, player, 0);
-    int injuryDays = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
+    int injuryDays = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
     int length = USTR_strlen(name) + 1;
     for (int i = 0; i < length; ++i) {
         if (name[i] <= 127)
@@ -120,10 +120,10 @@ bool cFEFDisabledList::OnAccept(int pad) {
         }
     }
     if (isOnRoster) {
-        USTR_sprintf(text, lbl_8061977C->GetText(16569), upperName, injuryDays);
+        USTR_sprintf(text, gLocale->GetText(16569), upperName, injuryDays);
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-        popup->Set(this, OnMoveAnswer, MayLeave, text, 3, -1, 1, lbl_8061977C->GetText(16567),
-                   lbl_8061977C->GetText(16568), lbl_8061977C->GetText(9951), 0, 0, false);
+        popup->Set(this, OnMoveAnswer, MayLeave, text, 3, -1, 1, gLocale->GetText(16567),
+                   gLocale->GetText(16568), gLocale->GetText(9951), 0, 0, false);
         mMoves[0] = MOVE_TO_15_DAYS;
         mMoves[1] = MOVE_TO_60_DAYS;
         mMoves[2] = MOVE_NOWHERE;
@@ -136,21 +136,21 @@ bool cFEFDisabledList::OnAccept(int pad) {
         int injuryLeft = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
         if (daysLeft <= 0) {
             if (injury && injuryLeft > 0) {
-                USTR_sprintf(text, lbl_8061977C->GetText(16569), upperName, injuryDays);
+                USTR_sprintf(text, gLocale->GetText(16569), upperName, injuryDays);
                 cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
                 popup->Set(this, OnMoveAnswer, MayLeave, text, 4, -1, 1,
-                           lbl_8061977C->GetText(17962), lbl_8061977C->GetText(16567),
-                           lbl_8061977C->GetText(16568), lbl_8061977C->GetText(9951), 0, false);
+                           gLocale->GetText(17962), gLocale->GetText(16567),
+                           gLocale->GetText(16568), gLocale->GetText(9951), 0, false);
                 mMoves[0] = MOVE_TO_TEAM;
                 mMoves[1] = MOVE_TO_15_DAYS;
                 mMoves[2] = MOVE_TO_60_DAYS;
                 mMoves[3] = MOVE_NOWHERE;
                 popup->Open();
             } else {
-                USTR_sprintf(text, lbl_8061977C->GetText(17963), upperName);
+                USTR_sprintf(text, gLocale->GetText(17963), upperName);
                 cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
                 popup->Set(this, OnMoveAnswer, MayLeave, text, 2, -1, 1,
-                           lbl_8061977C->GetText(17962), lbl_8061977C->GetText(9951), 0, 0, 0,
+                           gLocale->GetText(17962), gLocale->GetText(9951), 0, 0, 0,
                            false);
                 mMoves[0] = MOVE_TO_TEAM;
                 mMoves[1] = MOVE_NOWHERE;
@@ -159,29 +159,29 @@ bool cFEFDisabledList::OnAccept(int pad) {
                 popup->Open();
             }
         } else if (list == DISABLED_LIST_15_DAYS) {
-            USTR_sprintf(text, lbl_8061977C->GetText(17964), upperName, daysLeft);
+            USTR_sprintf(text, gLocale->GetText(17964), upperName, daysLeft);
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-            popup->Set(this, OnMoveAnswer, MayLeave, text, 2, -1, 1, lbl_8061977C->GetText(16568),
-                       lbl_8061977C->GetText(9951), 0, 0, 0, false);
+            popup->Set(this, OnMoveAnswer, MayLeave, text, 2, -1, 1, gLocale->GetText(16568),
+                       gLocale->GetText(9951), 0, 0, 0, false);
             mMoves[0] = MOVE_TO_60_DAYS;
             mMoves[1] = MOVE_NOWHERE;
             mMoves[2] = MOVE_NOWHERE;
             mMoves[3] = MOVE_NOWHERE;
             popup->Open();
         } else if (daysLeft <= 15) {
-            USTR_sprintf(text, lbl_8061977C->GetText(17964), upperName, daysLeft);
+            USTR_sprintf(text, gLocale->GetText(17964), upperName, daysLeft);
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-            popup->Set(this, OnMoveAnswer, MayLeave, text, 2, -1, 1, lbl_8061977C->GetText(16567),
-                       lbl_8061977C->GetText(9951), 0, 0, 0, false);
+            popup->Set(this, OnMoveAnswer, MayLeave, text, 2, -1, 1, gLocale->GetText(16567),
+                       gLocale->GetText(9951), 0, 0, 0, false);
             mMoves[0] = MOVE_TO_15_DAYS;
             mMoves[1] = MOVE_NOWHERE;
             mMoves[2] = MOVE_NOWHERE;
             mMoves[3] = MOVE_NOWHERE;
             popup->Open();
         } else {
-            USTR_sprintf(text, lbl_8061977C->GetText(17964), upperName, daysLeft);
+            USTR_sprintf(text, gLocale->GetText(17964), upperName, daysLeft);
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-            popup->Set(this, OnMoveAnswer, MayLeave, text, 1, -1, 1, lbl_8061977C->GetText(9951), 0,
+            popup->Set(this, OnMoveAnswer, MayLeave, text, 1, -1, 1, gLocale->GetText(9951), 0,
                        0, 0, 0, false);
             mMoves[0] = MOVE_NOWHERE;
             mMoves[1] = MOVE_NOWHERE;
@@ -277,7 +277,7 @@ void cFEFDisabledList::Unk230(int value, int value2) {
 // Lists the injured players who are still on the roster, then those on each of the two disabled
 // lists, every part under a title of its own. Returns how many players there are.
 int cFEFDisabledList::FillList() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     cPlayerList<40> players;
     ListInjuredOnRoster(&players, mTeam);
     unsigned int numInjured = players.GetCount();
@@ -314,7 +314,7 @@ int cFEFDisabledList::FillList() {
 // Makes a row the title of a part of the list. It shows only the text and cannot be selected.
 void cFEFDisabledList::DisableRow(int row, int textId) {
     mCell->SetCellVisible(row, 2, false);
-    mCell->SetCellText(row, 5, lbl_8061977C->GetText(textId), FEELEMENT_TEXT_BUTTON);
+    mCell->SetCellText(row, 5, gLocale->GetText(textId), FEELEMENT_TEXT_BUTTON);
     mCell->SetRowEnabled(row, false);
 }
 
@@ -326,10 +326,10 @@ int cFEFDisabledList::FillRows(int row, const int* players, int count) {
     unsigned short text[400];
     if (count == 0) {
         mCell->SetCellVisible(row, 2, false);
-        mCell->SetCellText(row, 0, lbl_8061977C->GetText(16346), FEELEMENT_TEXT_BUTTON);
+        mCell->SetCellText(row, 0, gLocale->GetText(16346), FEELEMENT_TEXT_BUTTON);
         return 1;
     }
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     for (int i = 0; i < count; ++i) {
         mCell->SetCellVisible(row + i, 2, true);
         mCell->SetRowEnabled(row, true);
@@ -388,7 +388,7 @@ void cFEFDisabledList::ShowSelectedPlayer() {
     }
     mPortrait->SetVisible(true);
     mPlayerInfo->SetVisible(true);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int player = GetPlayer(row);
     FormatPlayerName(name, player, FENAME_INITIAL | FENAME_DROP_FIRST);
     mPlayerName->SetText(name);
@@ -400,7 +400,7 @@ void cFEFDisabledList::ShowSelectedPlayer() {
     if (injury == 0)
         mInjury->SetText("");
     else
-        mInjury->SetText(lbl_8061977C->GetText(GetInjuryTextId(injury)));
+        mInjury->SetText(gLocale->GetText(GetInjuryTextId(injury)));
     sprintf(text, "%d Days", tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player));
     mInjuryTime->SetText(text);
     int statSet = GetLevelStatSet(tables->GetTeamLevel(mTeam), 1);
@@ -532,11 +532,11 @@ bool cFEFDisabledList::MayLeave() {
 
 // Takes a player off the disabled list and back to the team, unless the roster is full.
 void cFEFDisabledList::MoveToTeam(unsigned int player) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     if (tables->CountTeamPlayers(mTeam) > 24) {
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-        popup->Set(this, OnMoveAnswer, MayLeave, lbl_8061977C->GetText(17966), 1, -1, 1,
-                   lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+        popup->Set(this, OnMoveAnswer, MayLeave, gLocale->GetText(17966), 1, -1, 1,
+                   gLocale->GetText(9950), 0, 0, 0, 0, false);
         mMoves[0] = MOVE_NOWHERE;
         mMoves[1] = MOVE_NOWHERE;
         mMoves[2] = MOVE_NOWHERE;
@@ -556,12 +556,12 @@ void cFEFDisabledList::MoveToTeam(unsigned int player) {
 // Puts a player on one of the disabled lists, unless it is full. The days on the shorter list count
 // for the longer one.
 void cFEFDisabledList::MoveToList(unsigned int player, int list) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     if (tables->CountDisabledPlayers(mTeam, list) > 1 &&
         !tables->IsDisabledPlayer(mTeam, list, player)) {
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-        popup->Set(this, OnMoveAnswer, MayLeave, lbl_8061977C->GetText(17967), 1, -1, 1,
-                   lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+        popup->Set(this, OnMoveAnswer, MayLeave, gLocale->GetText(17967), 1, -1, 1,
+                   gLocale->GetText(9950), 0, 0, 0, 0, false);
         mMoves[0] = MOVE_NOWHERE;
         mMoves[1] = MOVE_NOWHERE;
         mMoves[2] = MOVE_NOWHERE;

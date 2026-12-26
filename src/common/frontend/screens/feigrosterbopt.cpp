@@ -33,7 +33,7 @@ void cFEIGRosterBOpt::OnEnter() {
         int playerID;
         bool isPlayOver = false;
         int side = cFESettings::Get()->mData.mBattingLineupSide;
-        int controller = lbl_806192E0->mGames[0]->mSettings->GetController(side);
+        int controller = gGameStore->mGames[0]->mSettings->GetController(side);
         cFESettings::Get()->mData.mController = controller;
         SetOwnId(controller);
         cTPScene* scene = GetSceneAt(0);
@@ -66,7 +66,7 @@ void cFEIGRosterBOpt::OnEnter() {
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
         popup->SetPad(cFEPopup::PAD_OWNER);
         popup->SetOwnId(cFESettings::Get()->mData.mController);
-        popup->Set(this, OnMessageRead, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 0,
+        popup->Set(this, OnMessageRead, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0, 0,
                    false);
         popup->Open();
     }

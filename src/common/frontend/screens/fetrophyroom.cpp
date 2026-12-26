@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "common/database/awards.h"
+#include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/leagues.h"
 #include "common/database/databaselocale.h"
@@ -16,9 +17,17 @@
 #include "common/frontend/ondemandmanager.h"
 #include "realcore/realstd/ustr.h"
 
-// By honor: the text that describes the trophy, and the number of its picture.
-extern const int kTrophyTexts[NUM_HONOR_ENTRIES];
-extern const int kTrophyPictures[NUM_HONOR_ENTRIES];
+// By honor: the name of the trophy, which nothing reads, the text that describes it, and the number of
+// its picture.
+const int cFETrophyRoom::sNames[NUM_HONOR_ENTRIES] = {
+    17050, 17051, 17052, 17053, 17054, 17055, 17056, 17057, 17058, 17059, 17061
+};
+const int cFETrophyRoom::sTexts[NUM_HONOR_ENTRIES] = {
+    17062, 17063, 17064, 17065, 17066, 17067, 17068, 17069, 17070, 17071, 17073
+};
+const int cFETrophyRoom::sPictures[NUM_HONOR_ENTRIES] = {
+    0, 1, 11, 3, 5, 7, 1, 9, 10, 8, 6
+};
 
 // Starts with nothing looked up or chosen.
 cFETrophyRoom::cFETrophyRoom(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -49,7 +58,7 @@ void cFETrophyRoom::Init() {
 // Shows whose trophies they are and lists the trophies. There is none for a division series.
 void cFETrophyRoom::OnEnter() {
     cFEMenuScreen::OnEnter();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddBack();
@@ -73,91 +82,6 @@ void cFETrophyRoom::OnEnter() {
     mShownTrophy = HONOR_ENTRY_WORLD_SERIES;
     mTrophyList->SelectValue(HONOR_ENTRY_WORLD_SERIES);
     ShowTrophy();
-}
-
-// Shows the picture of the trophy, what it is for and how often the user won it. Titles of the club
-// are listed with the year and the club, awards of its players with the year, the player, his
-// position and the league, as many as the profile keeps. Of the others only the number is known.
-void cFETrophyRoom::ShowTrophy() {
-    char text[50];
-    unsigned short title[50];
-    unsigned short name[18];
-    cFEGridGroup* grid;
-    cDatabaseTableManager* database = lbl_8061930C;
-    cOnDemandManager::Get()->LoadAward(mTrophyShape, kTrophyPictures[mShownTrophy]);
-    mDescription->SetText(lbl_8061977C->GetText(kTrophyTexts[mShownTrophy]));
-    unsigned int type = database->GetRowSectionType(mProfile, mShownTrophy);
-    unsigned int count = database->GetRowSectionCount(mProfile, mShownTrophy);
-    unsigned int places = database->GetRowSectionCapacity(mProfile, mShownTrophy);
-    switch (type) {
-    case HONOR_ENTRY_TYPE_TOTAL:
-        mTotal->SetVisible(true);
-        mHistory->SetVisible(false);
-        sprintf(text, "%d", count);
-        mTotal->Get("TOTAL", true)->AsText()->SetText(text);
-        break;
-    case HONOR_ENTRY_TYPE_PLAYER:
-        mTotal->SetVisible(false);
-        mHistory->SetVisible(true);
-        if (places == 1)
-            USTR_strcpy(title, lbl_8061977C->GetText(17076));
-        else
-            USTR_sprintf(title, lbl_8061977C->GetText(17074), places);
-        mHistory->Get("TITLE", true)->AsText()->SetText(title);
-        grid = mHistory->Get("GRID", true)->AsGridGroup();
-        grid->SetVisibleRowCount(MIN(places, count));
-        grid->SetVisibleColumnCount(4);
-        if (grid->GetVisibleRowCount() > 0) {
-            grid->SetVisible(true);
-            grid->Init();
-        } else {
-            grid->SetVisible(false);
-        }
-        for (unsigned int i = 0; i < places && i < count; i++) {
-            sprintf(text, "%d",
-                    database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_YEAR));
-            grid->SetCellText(i, 0, text, FEELEMENT_TEXT);
-            database->ReadRowSectionEntryText(mProfile, mShownTrophy, i, name, 18);
-            grid->SetCellText(i, 1, name, FEELEMENT_TEXT);
-            int position =
-                database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_POSITION);
-            grid->SetCellText(i, 2, GetPositionName(position), FEELEMENT_TEXT);
-            int league = database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_LEAGUE);
-            grid->SetCellText(i, 3, lbl_8061977C->GetText(GetLeagueText(league)),
-                              FEELEMENT_TEXT);
-        }
-        sprintf(text, "%d", count);
-        mHistory->Get("TOTAL", true)->AsText()->SetText(text);
-        break;
-    case HONOR_ENTRY_TYPE_CLUB:
-        mTotal->SetVisible(false);
-        mHistory->SetVisible(true);
-        if (places == 1)
-            USTR_strcpy(title, lbl_8061977C->GetText(17076));
-        else
-            USTR_sprintf(title, lbl_8061977C->GetText(17074), places);
-        mHistory->Get("TITLE", true)->AsText()->SetText(title);
-        grid = mHistory->Get("GRID", true)->AsGridGroup();
-        grid->SetVisibleRowCount(MIN(places, count));
-        grid->SetVisibleColumnCount(2);
-        if (grid->GetVisibleRowCount() > 0) {
-            grid->SetVisible(true);
-            grid->Init();
-        } else {
-            grid->SetVisible(false);
-        }
-        for (unsigned int i = 0; i < places && i < count; i++) {
-            sprintf(text, "%u",
-                    database->GetRowSectionEntryHalfword(mProfile, mShownTrophy, i));
-            grid->SetCellText(i, 0, text, FEELEMENT_TEXT);
-            unsigned int team = database->GetRowSectionEntryWord(mProfile, mShownTrophy, i);
-            grid->SetCellText(i, 1, lbl_8061977C->GetText(GetTeamName0IdByKey(team)),
-                              FEELEMENT_TEXT);
-        }
-        sprintf(text, "%d", count);
-        mHistory->Get("TOTAL", true)->AsText()->SetText(text);
-        break;
-    }
 }
 
 // Stops loading the pictures and leaves the screen.
@@ -197,4 +121,89 @@ bool cFETrophyRoom::OnRightReleased(int pad) {
 void cFETrophyRoom::OnSpin(cFESpinGroup* spin, bool next) {
     mShownTrophy = mTrophyList->GetValue();
     ShowTrophy();
+}
+
+// Shows the picture of the trophy, what it is for and how often the user won it. Titles of the club
+// are listed with the year and the club, awards of its players with the year, the player, his
+// position and the league, as many as the profile keeps. Of the others only the number is known.
+void cFETrophyRoom::ShowTrophy() {
+    char text[50];
+    unsigned short title[50];
+    unsigned short name[18];
+    cFEGridGroup* grid;
+    cDatabaseTableManager* database = gDatabase;
+    cOnDemandManager::Get()->LoadAward(mTrophyShape, sPictures[mShownTrophy]);
+    mDescription->SetText(gLocale->GetText(sTexts[mShownTrophy]));
+    unsigned int type = database->GetRowSectionType(mProfile, mShownTrophy);
+    unsigned int count = database->GetRowSectionCount(mProfile, mShownTrophy);
+    unsigned int places = database->GetRowSectionCapacity(mProfile, mShownTrophy);
+    switch (type) {
+    case HONOR_ENTRY_TYPE_TOTAL:
+        mTotal->SetVisible(true);
+        mHistory->SetVisible(false);
+        sprintf(text, "%d", count);
+        mTotal->Get("TOTAL", true)->AsText()->SetText(text);
+        break;
+    case HONOR_ENTRY_TYPE_PLAYER:
+        mTotal->SetVisible(false);
+        mHistory->SetVisible(true);
+        if (places == 1)
+            USTR_strcpy(title, gLocale->GetText(17076));
+        else
+            USTR_sprintf(title, gLocale->GetText(17074), places);
+        mHistory->Get("TITLE", true)->AsText()->SetText(title);
+        grid = mHistory->Get("GRID", true)->AsGridGroup();
+        grid->SetVisibleRowCount(MIN(places, count));
+        grid->SetVisibleColumnCount(4);
+        if (grid->GetVisibleRowCount() > 0) {
+            grid->SetVisible(true);
+            grid->Init();
+        } else {
+            grid->SetVisible(false);
+        }
+        for (unsigned int i = 0; i < places && i < count; i++) {
+            sprintf(text, "%d",
+                    database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_YEAR));
+            grid->SetCellText(i, 0, text, FEELEMENT_TEXT);
+            database->ReadRowSectionEntryText(mProfile, mShownTrophy, i, name, 18);
+            grid->SetCellText(i, 1, name, FEELEMENT_TEXT);
+            int position =
+                database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_POSITION);
+            grid->SetCellText(i, 2, GetPositionName(position), FEELEMENT_TEXT);
+            int league = database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_LEAGUE);
+            grid->SetCellText(i, 3, gLocale->GetText(GetLeagueText(league)),
+                              FEELEMENT_TEXT);
+        }
+        sprintf(text, "%d", count);
+        mHistory->Get("TOTAL", true)->AsText()->SetText(text);
+        break;
+    case HONOR_ENTRY_TYPE_CLUB:
+        mTotal->SetVisible(false);
+        mHistory->SetVisible(true);
+        if (places == 1)
+            USTR_strcpy(title, gLocale->GetText(17076));
+        else
+            USTR_sprintf(title, gLocale->GetText(17074), places);
+        mHistory->Get("TITLE", true)->AsText()->SetText(title);
+        grid = mHistory->Get("GRID", true)->AsGridGroup();
+        grid->SetVisibleRowCount(MIN(places, count));
+        grid->SetVisibleColumnCount(2);
+        if (grid->GetVisibleRowCount() > 0) {
+            grid->SetVisible(true);
+            grid->Init();
+        } else {
+            grid->SetVisible(false);
+        }
+        for (unsigned int i = 0; i < places && i < count; i++) {
+            sprintf(text, "%u",
+                    database->GetRowSectionEntryHalfword(mProfile, mShownTrophy, i));
+            grid->SetCellText(i, 0, text, FEELEMENT_TEXT);
+            unsigned int team = database->GetRowSectionEntryWord(mProfile, mShownTrophy, i);
+            grid->SetCellText(i, 1, gLocale->GetText(GetTeamName0IdByKey(team)),
+                              FEELEMENT_TEXT);
+        }
+        sprintf(text, "%d", count);
+        mHistory->Get("TOTAL", true)->AsText()->SetText(text);
+        break;
+    }
 }

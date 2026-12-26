@@ -45,7 +45,7 @@ void cFEDailyFinance::OnEnter() {
 // the last row of its first page, or on the row above the old one if that is further down.
 void cFEDailyFinance::ShowPage(int showsItems) {
     unsigned short text[100];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
 
     int lastRow = MAX(mGrid->GetCellRowCount(), mGrid->GetRow()) - 1;
     mGrid->SetRowCount(200, false);
@@ -54,23 +54,23 @@ void cFEDailyFinance::ShowPage(int showsItems) {
     int revenue = 0;
     int homeCount = 0;
     int row = 0;
-    cSeasonCalendar calendar(lbl_8061930C);
+    cSeasonCalendar calendar(gDatabase);
     int games[30];
     int day = cSeason::Get()->GetDay();
     int homeGames[2] = {-1, -1};
 
     unsigned int team = database->ReadPayloadIntByKey(GetLevelTeamField(kTeamLevelMajor),
-                                                      lbl_8061930C->GetLabelRowWord(0));
+                                                      gDatabase->GetLabelRowWord(0));
     int count =
         calendar.ListGames(cSeason::Get()->GetDay(), games, calendar.CountGames(day, 0), 0);
     for (int i = 0; i < count; ++i) {
         if (calendar.GetSide(0, games[i], team) == 0)
             homeGames[homeCount++] = games[i];
         int isAllStarGame = cSeason::Get()->mCalendar->IsAllStarGame(games[i], 0);
-        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+        unsigned int organization = gDatabase->GetLabelRowWord(0);
         if (isAllStarGame &&
             HostsAllStarGame(cFESettings::FindTeam(
-                                 lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization)),
+                                 gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization)),
                              cSeason::Get()->GetCurrentDay()))
             homeGames[homeCount++] = games[i];
     }
@@ -86,14 +86,14 @@ void cFEDailyFinance::ShowPage(int showsItems) {
         AddRevenue(mGrid, &row, kOwnerRevenuePayroll, 23661, 23665, showsItems));
     mGrid->SetCellValue(row - 1, 5, 22534, FEELEMENT_TEXT_BUTTON);
     FormatMoney(text, revenue, 0, 0);
-    mGrid->SetCellText(row, 0, lbl_8061977C->GetText(23707), FEELEMENT_TEXT_BUTTON);
+    mGrid->SetCellText(row, 0, gLocale->GetText(23707), FEELEMENT_TEXT_BUTTON);
     mGrid->SetCellText(row, 4, text, FEELEMENT_TEXT_BUTTON);
     mGrid->SetRowSelected(row, true);
     ++row;
     mGrid->SetCellValue(row - 1, 5, 22535, FEELEMENT_TEXT_BUTTON);
 
     ++row;
-    mGrid->SetCellText(row, 0, lbl_8061977C->GetText(23708), FEELEMENT_TEXT_BUTTON);
+    mGrid->SetCellText(row, 0, gLocale->GetText(23708), FEELEMENT_TEXT_BUTTON);
     mGrid->SetRowSelected(row, true);
     ++row;
     int expenses = 0;
@@ -121,7 +121,7 @@ void cFEDailyFinance::ShowPage(int showsItems) {
         AddExpense(mGrid, &row, kOwnerExpenseSouvenirStores, 22586, 22712, showsItems));
     mGrid->SetCellValue(row - 1, 5, 22534, FEELEMENT_TEXT_BUTTON);
     FormatMoney(text, expenses, 0, 0);
-    mGrid->SetCellText(row, 0, lbl_8061977C->GetText(23709), FEELEMENT_TEXT_BUTTON);
+    mGrid->SetCellText(row, 0, gLocale->GetText(23709), FEELEMENT_TEXT_BUTTON);
     mGrid->SetCellText(row, 4, text, FEELEMENT_TEXT_BUTTON);
     mGrid->SetRowSelected(row, true);
     ++row;
@@ -129,7 +129,7 @@ void cFEDailyFinance::ShowPage(int showsItems) {
 
     ++row;
     FormatMoney(text, revenue - expenses, 0, 0);
-    mGrid->SetCellText(row, 0, lbl_8061977C->GetText(23710), FEELEMENT_TEXT_BUTTON);
+    mGrid->SetCellText(row, 0, gLocale->GetText(23710), FEELEMENT_TEXT_BUTTON);
     mGrid->SetCellText(row, 4, text, FEELEMENT_TEXT_BUTTON);
     mGrid->SetRowSelected(row, true);
     ++row;
@@ -145,13 +145,13 @@ void cFEDailyFinance::ShowPage(int showsItems) {
 // not been played yet brings nothing. Returns the total.
 int cFEDailyFinance::AddGame(cFEGridGroup* grid, int* row, int* game, int number,
                              int showsItems) {
-    cSeasonCalendar calendar(lbl_8061930C);
+    cSeasonCalendar calendar(gDatabase);
     unsigned short text[100];
     int total = 0;
-    DatabaseLocaleResources* locale = lbl_8061977C;
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
-    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(GetLevelTeamField(kTeamLevelMajor),
-                                                      lbl_8061930C->GetLabelRowWord(0));
+    DatabaseLocaleResources* locale = gLocale;
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->GetLedger();
+    unsigned int team = gDatabase->ReadPayloadIntByKey(GetLevelTeamField(kTeamLevelMajor),
+                                                      gDatabase->GetLabelRowWord(0));
     int place = ledger->FindGame(*game);
     int line = *row;
 
@@ -262,8 +262,8 @@ int cFEDailyFinance::AddRevenue(cFEGridGroup* grid, int* row, int account, int n
                                 int totalNameId, int showsItems) {
     unsigned short text[100];
     cOwnerPrices* prices = GetPrices(account);
-    DatabaseLocaleResources* locale = lbl_8061977C;
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    DatabaseLocaleResources* locale = gLocale;
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->GetLedger();
     int count = prices->GetCount();
     int line = *row;
 
@@ -319,8 +319,8 @@ int cFEDailyFinance::AddExpense(cFEGridGroup* grid, int* row, int account, int n
     cOwnerItems* items = GetItems(account);
     if (items)
         count = items->GetItemCount();
-    DatabaseLocaleResources* locale = lbl_8061977C;
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    DatabaseLocaleResources* locale = gLocale;
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->GetLedger();
     int line = *row;
     int amount = ROUND_MONEY(ledger->GetDailyExpense(account));
 
@@ -373,7 +373,7 @@ int cFEDailyFinance::AddExpense(cFEGridGroup* grid, int* row, int account, int n
 
 // The goods whose sales are booked in one of the revenue accounts.
 cOwnerPrices* cFEDailyFinance::GetPrices(int revenue) {
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
     switch (revenue) {
     case kOwnerRevenueTickets:
         return finances->GetTicketPrices();
@@ -387,10 +387,32 @@ cOwnerPrices* cFEDailyFinance::GetPrices(int revenue) {
     return 0;
 }
 
+// Leaves, or shows or hides the lines for the single items.
+void cFEDailyFinance::OnNavBar(int command, int pad) {
+    switch (command) {
+    case COMMAND_BACK: {
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    case COMMAND_SHOW_ITEMS:
+        FrontendAudio::Get()->Play(157);
+        ShowPage(1);
+        mNavBar->Add(3, 14322, COMMAND_HIDE_ITEMS);
+        break;
+    case COMMAND_HIDE_ITEMS:
+        FrontendAudio::Get()->Play(157);
+        ShowPage(0);
+        mNavBar->Add(3, 22525, COMMAND_SHOW_ITEMS);
+        break;
+    }
+}
+
 // The things whose costs are booked in one of the expense accounts. The payrolls have none.
 cOwnerItems* cFEDailyFinance::GetItems(int expense) {
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
-    cOwnerStadium* stadium = lbl_8061930C->GetOwnerStadium();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
+    cOwnerStadium* stadium = gDatabase->GetOwnerStadium();
     switch (expense) {
     case kOwnerExpensePayroll:
         return 0;
@@ -418,28 +440,6 @@ cOwnerItems* cFEDailyFinance::GetItems(int expense) {
         return finances->GetStores();
     }
     return 0;
-}
-
-// Leaves, or shows or hides the lines for the single items.
-void cFEDailyFinance::OnNavBar(int command, int pad) {
-    switch (command) {
-    case COMMAND_BACK: {
-        cFEScreenName name;
-        name = "BACK";
-        cFEManager::Get()->GoToScreen(name.mText, this);
-        break;
-    }
-    case COMMAND_SHOW_ITEMS:
-        FrontendAudio::Get()->Play(157);
-        ShowPage(1);
-        mNavBar->Add(3, 14322, COMMAND_HIDE_ITEMS);
-        break;
-    case COMMAND_HIDE_ITEMS:
-        FrontendAudio::Get()->Play(157);
-        ShowPage(0);
-        mNavBar->Add(3, 22525, COMMAND_SHOW_ITEMS);
-        break;
-    }
 }
 
 // Moves down in the list of amounts.

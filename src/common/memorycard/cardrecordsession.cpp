@@ -31,7 +31,7 @@ cCardRecordSessionBase::cCardRecordSessionBase(int slot)
     ClearMessage();
     mUnkB4 = 0;
     mUnkB8 = 0;
-    USTR_strcpy(mGameTitle, lbl_8061977C->GetText(1540));
+    USTR_strcpy(mGameTitle, gLocale->GetText(1540));
     int length = USTR_strlen(mGameTitle);
     for (int i = 0; i < length; ++i) {
         if (mGameTitle[i] == ' ')

@@ -2,9 +2,7 @@
 
 #include "common/animation/chooser.h"
 #include "common/script/scriptcommandcontext.h"
-
-extern bool gOverRideCameraSelection;
-extern int gCameraSelection;
+#include "common/debug/debugsettings.h"
 
 // Starts with every subroutine choice disabled.
 cGosubRandom::cGosubRandom() : cScriptCommand(gGosubRandomType)

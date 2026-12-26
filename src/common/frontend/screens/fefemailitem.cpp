@@ -46,7 +46,7 @@ void cFEFEmailItem::OnEnter() {
     cFESettings::Get()->mData.GetEmail(&mEmail, &mRow, &folder, &place);
     if (mRow >= 0)
         mNavBar->Add(2, 1562, COMMAND_DELETE);
-    const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     const DatabaseEmailKind* kind = inbox->GetKind(mEmail.GetKind());
     DatabaseEmailReader reader(mEmail);
     unsigned short text[512];
@@ -107,11 +107,17 @@ void cFEFEmailItem::OnEnter() {
         sender->Get("HOWOLD", true)->AsText()->SetTextId(7487);
     } else if (age > 1) {
         unsigned short ageText[128];
-        USTR_sprintf(ageText, lbl_8061977C->GetText(7488), age);
+        USTR_sprintf(ageText, gLocale->GetText(7488), age);
         sender->Get("HOWOLD", true)->AsText()->SetText(ageText);
     } else {
         sender->Get("HOWOLD", true)->SetVisible(false);
     }
+}
+
+// Stops loading pictures.
+void cFEFEmailItem::OnExit() {
+    cFEMenuScreen::OnExit();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Goes back, opens or closes the bar with the player's details, deletes the message or does what
@@ -122,7 +128,7 @@ void cFEFEmailItem::OnNavBar(int command, int pad) {
     case COMMAND_BACK: {
         cFEScreenName name;
         if (mRow >= 0) {
-            lbl_8061930C->GetCompactRow(mRow)->mFlags.mExpires = 1;
+            gDatabase->GetCompactRow(mRow)->mFlags.mExpires = 1;
             name = "BACK";
         } else {
             name = "BACK2";
@@ -148,7 +154,7 @@ void cFEFEmailItem::OnNavBar(int command, int pad) {
         AskDelete();
         break;
     case COMMAND_ACTION: {
-        const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+        const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
         const DatabaseEmailKind* kind = inbox->GetKind(mEmail.GetKind());
         int check = kind->CheckAction(mEmail);
         DatabaseEmailReader reader(mEmail);
@@ -172,9 +178,9 @@ void cFEFEmailItem::OnNavBar(int command, int pad) {
             return;
         case kEmailCheckLevel: {
             unsigned int player = reader.GetPlayer();
-            unsigned int team = lbl_8061930C->GetPlayerTeam(player);
+            unsigned int team = gDatabase->GetPlayerTeam(player);
             int oldLevel = reader.mEmail.GetCodeX();
-            int level = lbl_8061930C->GetTeamLevel(team);
+            int level = gDatabase->GetTeamLevel(team);
             if (oldLevel != level) {
                 TellLevelChanged(player, oldLevel, level);
                 return;
@@ -184,7 +190,7 @@ void cFEFEmailItem::OnNavBar(int command, int pad) {
         case kEmailCheckTradeBlock: {
             unsigned int player = reader.GetPlayer();
             unsigned int team = reader.mEmail.GetSecondWord();
-            if (!lbl_8061930C->IsOnTradeBlock(team, player)) {
+            if (!gDatabase->IsOnTradeBlock(team, player)) {
                 TellOffTradeBlock(team, player);
                 return;
             }
@@ -230,8 +236,8 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         }
         data->SetUnk074(page);
         data->mUnk070 = reader.GetPlayer();
-        unsigned int team = lbl_8061930C->GetPlayerTeam(reader.GetPlayer());
-        data->SetUnk600(lbl_8061930C->GetTeamLevel(team));
+        unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
+        data->SetUnk600(gDatabase->GetTeamLevel(team));
         break;
     }
     case kEmailRosterAdvice: {
@@ -252,8 +258,8 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         break;
     }
     case kEmailPlayerReport: {
-        unsigned int team = lbl_8061930C->GetPlayerTeam(reader.GetPlayer());
-        data->SetUnk600(lbl_8061930C->GetTeamLevel(team));
+        unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
+        data->SetUnk600(gDatabase->GetTeamLevel(team));
         data->SetUnk074(9039);
         data->mUnk070 = reader.GetPlayer();
         break;
@@ -262,20 +268,20 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         data->SetUnk600(reader.mEmail.GetCodeY());
         break;
     case kEmailDisabledListAdvice: {
-        unsigned int team = lbl_8061930C->GetPlayerTeam(reader.GetPlayer());
-        data->SetUnk600(lbl_8061930C->GetTeamLevel(team));
+        unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
+        data->SetUnk600(gDatabase->GetTeamLevel(team));
         break;
     }
     case kEmailInjuryNews: {
-        unsigned int team = lbl_8061930C->GetPlayerTeam(reader.GetPlayer());
-        int topic = LEAGUE_NEWS_INJURIES;
+        unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
+        int topic = LEAGUE_NEWS_TEAM_INJURIES;
         if (reader.mEmail.GetInjury() == INJURY_SUSPENDED)
             topic = LEAGUE_NEWS_SUSPENSIONS;
         data->SetUnk07C(topic, team);
         break;
     }
     case kEmailTradeNews:
-        data->SetUnk07C(LEAGUE_NEWS_TRADES, GetTeamKey(reader.mEmail.GetCodeX()));
+        data->SetUnk07C(LEAGUE_NEWS_TEAM_TRANSACTIONS, GetTeamKey(reader.mEmail.GetCodeX()));
         break;
     case kEmailLeaderNews: {
         int column = LEADERS_HOME_RUNS;
@@ -315,11 +321,11 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         break;
     }
     case kEmailPlayerAwards: {
-        const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+        const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
         const DatabaseEmailPlayerAwards* awards =
             (const DatabaseEmailPlayerAwards*)inbox->GetKind(kEmailPlayerAwards);
         int award = awards->GetCode(email);
-        unsigned int team = lbl_8061930C->GetPlayerTeam(reader.GetPlayer());
+        unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
         if (award == 1)
             data->SetUnk07C(LEAGUE_NEWS_CY_YOUNG, team);
         else
@@ -327,7 +333,7 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         break;
     }
     case kEmailScoutingReport: {
-        const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+        const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
         const DatabaseEmailScoutingReport* scout =
             (const DatabaseEmailScoutingReport*)inbox->GetKind(kEmailScoutingReport);
         switch (scout->GetReport(email)) {
@@ -336,13 +342,13 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
         case 5:
         case 6:
         case 7:
-            data->SetUnk600(lbl_8061930C->GetTeamLevel(reader.mEmail.GetFirstWord()));
+            data->SetUnk600(gDatabase->GetTeamLevel(reader.mEmail.GetFirstWord()));
             break;
         case 3:
         case 4: {
-            unsigned int team = lbl_8061930C->GetPlayerTeam(reader.GetPlayer());
+            unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
             if (team)
-                data->SetUnk600(lbl_8061930C->GetTeamLevel(team));
+                data->SetUnk600(gDatabase->GetTeamLevel(team));
             break;
         }
         }
@@ -351,10 +357,17 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
     }
 }
 
+// Gives the team that a message stores as a row of the table of teams.
+unsigned int cFEFEmailItem::GetTeamKey(int row) {
+    char name[104];
+    gDatabase->ReadLookupTextByRow(0, row, name);
+    return HashTableKey(name);
+}
+
 // Offers what the message is about on the navigation bar, unless the time for it has passed or it
 // changes a roster while no player can move.
 void cFEFEmailItem::ShowActionButton(const DatabaseCompactRow& email) {
-    const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     const DatabaseEmailKind* kind = inbox->GetKind(email.GetKind());
     cSeason* season = cSeason::Get();
     int textId = 0;
@@ -366,7 +379,7 @@ void cFEFEmailItem::ShowActionButton(const DatabaseCompactRow& email) {
             if (email.GetDay() != today)
                 return;
         } else if (check == kEmailCheckTradesOnly) {
-            if (lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1 &&
+            if (gDatabase->GetSavedGameOptions()->mTradeDeadline == 1 &&
                 cSeason::Get()->IsTradeDeadlineOver())
                 return;
         } else if (check == kEmailCheckRegularSeasonOnly) {
@@ -380,19 +393,6 @@ void cFEFEmailItem::ShowActionButton(const DatabaseCompactRow& email) {
         }
         mNavBar->Add(0, textId, COMMAND_ACTION);
     }
-}
-
-// Stops loading pictures.
-void cFEFEmailItem::OnExit() {
-    cFEMenuScreen::OnExit();
-    cOnDemandManager::Get()->CancelLoads();
-}
-
-// Gives the team that a message stores as a row of the table of teams.
-unsigned int cFEFEmailItem::GetTeamKey(int row) {
-    char name[104];
-    lbl_8061930C->ReadLookupTextByRow(0, row, name);
-    return HashTableKey(name);
 }
 
 // The answer to AskDelete: with yes the list deletes the message once this screen has gone back to
@@ -409,6 +409,20 @@ void cFEFEmailItem::OnDeleteAnswer(int choice, cFEMenuScreen* owner) {
     }
 }
 
+// Tells the user why a player who should be traded for cannot be: the player is already on one of
+// the user's teams.
+void cFEFEmailItem::TellJoinedOrganization(unsigned int player) {
+    unsigned short text[256];
+    unsigned short name[256];
+    DatabaseLocaleResources* resources = gLocale;
+    FormatPlayerName(name, player, 0);
+    USTR_sprintf(text, resources->GetText(7408), name);
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
+    popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0, 0,
+               0);
+    popup->Open();
+}
+
 // Asks whether to delete the message.
 void cFEFEmailItem::AskDelete() {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
@@ -416,30 +430,16 @@ void cFEFEmailItem::AskDelete() {
     popup->Open();
 }
 
-// Tells the user why a player who should be traded for cannot be: the player is already on one of
-// the user's teams.
-void cFEFEmailItem::TellJoinedOrganization(unsigned int player) {
-    unsigned short text[256];
-    unsigned short name[256];
-    DatabaseLocaleResources* resources = lbl_8061977C;
-    FormatPlayerName(name, player, 0);
-    USTR_sprintf(text, resources->GetText(7408), name);
-    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 0,
-               0);
-    popup->Open();
-}
-
 // Tells the user that a team no longer offers the player.
 void cFEFEmailItem::TellOffTradeBlock(unsigned int team, unsigned int player) {
     unsigned short text[256];
     unsigned short name[256];
-    DatabaseLocaleResources* resources = lbl_8061977C;
+    DatabaseLocaleResources* resources = gLocale;
     FormatPlayerName(name, player, 0);
     int teamId = GetTeamName1IdByKey(team);
     USTR_substitute2(text, resources->GetText(7407), name, resources->GetText(teamId));
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 0,
+    popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0, 0,
                0);
     popup->Open();
 }
@@ -462,14 +462,14 @@ void cFEFEmailItem::TellRecovered() {
 void cFEFEmailItem::TellLevelChanged(unsigned int player, int oldLevel, int level) {
     unsigned short text[256];
     unsigned short name[256];
-    DatabaseLocaleResources* resources = lbl_8061977C;
+    DatabaseLocaleResources* resources = gLocale;
     FormatPlayerName(name, player, 0);
     int oldLevelId = GetLevelText(oldLevel);
     int levelId = GetLevelText(level);
     USTR_sprintf(text, resources->GetText(7404), name, resources->GetText(oldLevelId),
                  resources->GetText(levelId));
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 0,
+    popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0, 0,
                0);
     popup->Open();
 }
@@ -486,20 +486,20 @@ void cFEFEmailItem::TellWithoutTeam(unsigned int player) {
 void cFEFEmailItem::TellLeftOrganization(unsigned int player) {
     unsigned short text[256];
     unsigned short name[256];
-    DatabaseLocaleResources* resources = lbl_8061977C;
+    DatabaseLocaleResources* resources = gLocale;
     FormatPlayerName(name, player, 0);
     USTR_sprintf(text, resources->GetText(7400), name);
-    unsigned int team = lbl_8061930C->GetPlayerTeam(player);
+    unsigned int team = gDatabase->GetPlayerTeam(player);
     if (team == 0) {
         AppendText(text, resources->GetText(7402));
     } else {
-        int level = lbl_8061930C->GetTeamLevel(team);
+        int level = gDatabase->GetTeamLevel(team);
         if (level == kTeamLevelMajor) {
             USTR_sprintf(name, resources->GetText(7401),
                          resources->GetText(GetTeamName0IdByKey(team)));
         } else {
-            unsigned int organization = lbl_8061930C->GetOrganization(team);
-            unsigned int majorTeam = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+            unsigned int organization = gDatabase->GetOrganization(team);
+            unsigned int majorTeam = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
             USTR_sprintf(name, resources->GetText(7403),
                          resources->GetText(GetTeamName1IdByKey(majorTeam)),
                          resources->GetText(GetLevelText(level)),
@@ -508,7 +508,7 @@ void cFEFEmailItem::TellLeftOrganization(unsigned int player) {
         AppendText(text, name);
     }
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0, 0, 0,
+    popup->Set(this, OnMessageClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0, 0, 0,
                0);
     popup->Open();
 }

@@ -43,12 +43,12 @@ void cFETuningOptions::OnEnter() {
 
 // Tells the saved settings, which do nothing about it.
 void cFETuningOptions::OnExit() {
-    lbl_8061930C->GetSavedGameOptions()->Unk80087B10();
+    gDatabase->GetSavedGameOptions()->Unk80087B10();
 }
 
 // Saves the numbers of all difficulties.
 bool cFETuningOptions::OnAccept(int pad) {
-    lbl_8061930C->GetSavedGameOptions()->SetTuningDifficulty(
+    gDatabase->GetSavedGameOptions()->SetTuningDifficulty(
         cFEOptionRow::sSettings->mTuningDifficulty);
     bool used = cFEUnkSmartOptions::OnAccept(pad);
     CopyNumbers(SAVE_NUMBERS);
@@ -86,7 +86,7 @@ bool cFETuningOptions::OnNextReleased(int pad) {
 // Both settings have to be at the same difficulty for each copy.
 void cFETuningOptions::CopyNumbers(eCopy direction) {
     for (int difficulty = 0; difficulty < 4; ++difficulty) {
-        cGameSettings* saved = lbl_8061930C->GetSavedGameOptions();
+        cGameSettings* saved = gDatabase->GetSavedGameOptions();
         cGameSettings* settings = cFEOptionRow::sSettings;
         saved->SetTuningDifficulty(difficulty);
         settings->SetTuningDifficulty(difficulty);

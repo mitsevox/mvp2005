@@ -46,7 +46,7 @@ void cFEManagerOptions::OnExited() {
 // Loads the clubs and players of the disc once.
 void cFEManagerOptions::DoWork() {
     if (!mWorkDone) {
-        lbl_8061930C->LoadRosters();
+        gDatabase->LoadRosters();
         mWorkDone = true;
     }
 }

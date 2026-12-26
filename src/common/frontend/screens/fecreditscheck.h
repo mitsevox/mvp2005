@@ -3,6 +3,7 @@
 #ifndef FECREDITSCHECK_H
 #define FECREDITSCHECK_H
 
+#include "common/database/mvppoints.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -34,6 +35,14 @@ public:
     void UpdatePictures();
 
 private:
+    enum { NUM_GAME_GOALS = 38, NUM_SHOWDOWN_GOALS = 36, NUM_MINIGAME_GOALS = 30 };
+    static const int sTextIds[NUM_POINTS_GOALS];
+    static const unsigned int sPictures[NUM_POINTS_GOALS];
+    static const int sAllGoals[NUM_POINTS_GOALS];
+    static const int sGameGoals[NUM_GAME_GOALS];
+    static const int sShowdownGoals[NUM_SHOWDOWN_GOALS];
+    static const int sMinigameGoals[NUM_MINIGAME_GOALS];
+
     // What a goal has for a picture, an eCreditPicture.
     unsigned int GetPicture(int goal);
 

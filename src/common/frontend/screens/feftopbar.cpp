@@ -120,7 +120,7 @@ void cFEFTopBar::SetTeam(int team) {
 // Tells every screen that is up which level was chosen and which club the user has there.
 void cFEFTopBar::OnLeagueChanged() {
     int level = mLeagueList->GetIndex();
-    int team = GetAffiliate(lbl_8061930C->GetLabelRowWord(0), level);
+    int team = GetAffiliate(gDatabase->GetLabelRowWord(0), level);
     cFESettings::Get()->mData.SetUnk600(level);
     cFELayout* layout = cFEManager::Get()->GetLayout();
     for (int i = 0; i < layout->GetNumScreens(); ++i)

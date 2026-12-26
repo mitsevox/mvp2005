@@ -1,5 +1,6 @@
 #include "common/frontend/screens/fepointssummary.h"
 
+#include "common/ai/general/skilltunables.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/mvppoints.h"
@@ -15,6 +16,18 @@
 
 #include <string.h>
 #include <stdio.h>
+
+// The name of each goal.
+const int kGoalTextIds[NUM_POINTS_GOALS] = {
+    17900, 17902, 17903, 17904, 17905, 17906, 17907, 22010, 22012, 22013, 22014, 17908, 17909,
+    17910, 17911, 17913, 17914, 22015, 22016, 17945, 17946, 22017, 22018, 17953, 22019, 17947,
+    17948, 17949, 17950, 17951, 17952, 22020, 17954, 22021, 22022, 17955, 17956, 22023, 22024,
+    22025, 22026, 22027, 22028, 22029, 22030, 22031, 22032, 22033, 22034, 22035, 22036, 22037,
+    22038, 17958, 20149, 20154, 22039, 22040, 22041, 22042, 22043, 20155, 20148, 20159, 20150,
+    20151, 20152, 20153, 22044, 20156, 20157, 20158, 20160, 20162, 23600, 23601, 23602, 23603,
+    23604, 23609, 23608, 23607, 23606, 23605, 23610, 23611, 23612, 23613, 23614, 23619, 23618,
+    23617, 23616, 23615, 23900, 23901, 23902, 23903, 23904, 23624, 23623, 23622, 23621, 23620
+};
 
 // Starts with nothing looked up or chosen.
 cFEPointsSummary::cFEPointsSummary(const char* name, bool visible, bool enabled, int x, int y,
@@ -53,9 +66,9 @@ void cFEPointsSummary::OnEnter() {
     else
         mInfo->Get("SG1", true)->AsSpinGroup()->SetVisible(false);
     ShowDetails(1);
-    USTR_sprintf(text, lbl_8061977C->GetText(18563), total);
+    USTR_sprintf(text, gLocale->GetText(18563), total);
     if (!season->GetPoints()->mWasShown) {
-        popup->SetReward(this, OnTotalAnswer, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0,
+        popup->SetReward(this, OnTotalAnswer, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0,
                          0, 0);
         popup->SetOpenSound(1);
         popup->Open();
@@ -209,7 +222,7 @@ void cFEPointsSummary::ShowDetails(int isNewProfile) {
     unsigned short text[256];
     cSeason* season = cSeason::Get();
     if (isNewProfile) {
-        mInfo->SetCellText(0, 0, lbl_8061930C->GetRow(mProfile)->mLabel, FEELEMENT_TEXT);
+        mInfo->SetCellText(0, 0, gDatabase->GetRow(mProfile)->mLabel, FEELEMENT_TEXT);
         mPoints->SetRowCount(season->GetPoints()->mProfiles[mProfile].mGoalCount, false);
         mPoints->SetRow(0);
         mPoints->Init();
@@ -221,7 +234,7 @@ void cFEPointsSummary::ShowDetails(int isNewProfile) {
             } else if (season->GetPoints()->mProfiles[mProfile].mGoals[i].mCount > 1) {
                 USTR_frombytes(format, (const unsigned char*)"%s x%d");
                 USTR_sprintf(text, format,
-                             lbl_8061977C->GetText(
+                             gLocale->GetText(
                                  kGoalTextIds[(char)season->GetPoints()->mProfiles[mProfile].mGoals[i].mGoal]),
                              season->GetPoints()->mProfiles[mProfile].mGoals[i].mCount);
                 mPoints->SetCellText(i, 0, text, FEELEMENT_TEXT_BUTTON);
@@ -238,16 +251,16 @@ void cFEPointsSummary::ShowDetails(int isNewProfile) {
         USTR_frombytes(format, (const unsigned char*)"%s %s");
         switch (season->GetPoints()->mProfiles[mProfile].mDifficulty) {
         case DIFFICULTY_ROOKIE:
-            USTR_sprintf(text, format, lbl_8061977C->GetText(3208), lbl_8061977C->GetText(3316));
+            USTR_sprintf(text, format, gLocale->GetText(3208), gLocale->GetText(3316));
             break;
         case DIFFICULTY_PRO:
-            USTR_sprintf(text, format, lbl_8061977C->GetText(3209), lbl_8061977C->GetText(3316));
+            USTR_sprintf(text, format, gLocale->GetText(3209), gLocale->GetText(3316));
             break;
         case DIFFICULTY_ALLSTAR:
-            USTR_sprintf(text, format, lbl_8061977C->GetText(3210), lbl_8061977C->GetText(3316));
+            USTR_sprintf(text, format, gLocale->GetText(3210), gLocale->GetText(3316));
             break;
         case DIFFICULTY_MVP:
-            USTR_sprintf(text, format, lbl_8061977C->GetText(19818), lbl_8061977C->GetText(3316));
+            USTR_sprintf(text, format, gLocale->GetText(19818), gLocale->GetText(3316));
             break;
         }
         mTotals->SetCellText(1, 0, text, FEELEMENT_TEXT);

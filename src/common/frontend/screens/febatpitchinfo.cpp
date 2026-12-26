@@ -62,7 +62,7 @@ void cFEBatPitchInfo::Show(unsigned int player, int showFullName, int set, int i
     char text[100];
     unsigned short name[100];
     float average;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (!player) {
         Hide();
         return;
@@ -97,8 +97,8 @@ void cFEBatPitchInfo::Show(unsigned int player, int showFullName, int set, int i
     if (database->IsPitcher(player) && !asBatter) {
         mPitcherInfo->SetRowCount(mPitcherInfo->GetRowCount(), false);
         mPitcherInfo->Init();
-        int current = lbl_8061930C->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, player);
-        int stamina = lbl_8061930C->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, player);
+        int current = gDatabase->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, player);
+        int stamina = gDatabase->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, player);
         if (cFESettings::Get()->IsFranchise())
             sprintf(text, "%d/%d", Min(current, 99), Min(stamina, 99));
         else

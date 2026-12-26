@@ -219,9 +219,9 @@ void cFEIngameBMG::ShowPitchesLeft(int pitches) {
 // Writes the number, and keeps it for the high scores when no round before it was as high.
 void cFEIngameBMG::ShowRound(int round) {
     unsigned short text[100];
-    USTR_sprintf(text, lbl_8061977C->GetText(9016), round);
+    USTR_sprintf(text, gLocale->GetText(9016), round);
     mParts.mStatus->AsGroup()->Get("ROUNDVAL", true)->AsText()->SetText(text);
-    lbl_806192E0->mGames[0]->mConditions->mHighScores.SetBestRound(round);
+    gGameStore->mGames[0]->mConditions->mHighScores.SetBestRound(round);
 }
 
 // Fills the bar as far as the points go.

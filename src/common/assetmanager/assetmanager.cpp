@@ -57,6 +57,7 @@
 #include "unk/platformruntime.h"
 #include "common/render/rain.h"
 #include "common/render/scenerender.h"
+#include "common/debug/debugsettings.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -138,9 +139,6 @@ int gGrainFrames = 8;
 
 // The name of the record that holds the light from each direction.
 static const unsigned int gIrradBlockName = HashString("irparams", 0);
-
-// The debug switch that goes through the values of the tags.
-extern bool gCycleGeometry;
 
 // How many of the players' models there are at each detail level. The heads of level 0 are unpacked
 // into theirs one at a time.
@@ -1345,7 +1343,7 @@ void cAssetManager::LoadFont(int font)
 {
     if (!mFontBuffers[font]) {
         const char* language = 0;
-        switch (lbl_8061977C->GetLocaleIndex()) {
+        switch (gLocale->GetLocaleIndex()) {
         case 0:
         case 1:
             language = "_en";
@@ -2055,7 +2053,7 @@ void cJumbotronPicture::Release()
         delete mPictures[i];
         SetPicture(i, 0);
     }
-    DELETE_AND_CLEAR(mTitleTexture);
+    SetTitleTexture(0);
 }
 
 // Shows the groups of a model that belong to the choices made for the ballpark. Most groups are shown from

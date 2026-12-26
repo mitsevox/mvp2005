@@ -8,13 +8,11 @@
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/pitchlog.h"
+#include "common/debug/debugsettings.h"
 
 // The names the tuning records of the steal and of the hit and run are filed under.
 static const unsigned int gStealTuneName = HashString("stealtune", 0);
 static const unsigned int gHitNRunName = HashString("hitnrun", 0);
-
-// Debug switch: the play to use on every pitch, or -1.
-extern int gForcedOffensiveStrategy;
 
 // What the plays are called, from eOffensiveStrategy's first, -1, on.
 const char* gOffensiveStrategyNames[8] = {

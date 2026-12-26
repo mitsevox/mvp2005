@@ -320,7 +320,7 @@ void cInGameState::ResetCount()
 // count.
 void cInGameState::ChooseFavorite()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int homeTeam = mTeams[TEAM_HOME].mRecord.mKey;
     unsigned int awayTeam = mTeams[TEAM_AWAY].mRecord.mKey;
     int favorite = NUM_TEAM_SIDES;

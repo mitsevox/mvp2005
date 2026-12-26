@@ -31,11 +31,11 @@
 #include "common/script/scriptcommandcontext.h"
 #include "gamelib/corelib/geometry.h"
 #include "common/camera/cameraprivate.h"
+#include "common/animation/animclientregistry.h"
 #include <math.h>
 
 extern const COORD3 gUnitX;
 extern const COORD3 gNoCoords;
-extern int gUpdatingAnimClients;
 extern bool gJamesOptimizationTest;
 
 

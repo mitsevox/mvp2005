@@ -59,7 +59,7 @@ void cFENewOwnerOptions::OnExited() {
 // The player can have the clubs and players of the disc back.
 void cFENewOwnerOptions::DoWork() {
     if (FindRow(OPTION_4D)->GetValue() == 1 && !mWorkDone) {
-        lbl_8061930C->LoadRosters();
+        gDatabase->LoadRosters();
         mWorkDone = true;
     }
 }

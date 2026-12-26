@@ -38,41 +38,10 @@ void cFEFEmail::Init() {
         int row;
         int folder;
         data->GetEmail(&email, &row, &folder, &mPlace);
-        lbl_8061930C->GetEmailInbox()->SetReadExpiry(row);
+        gDatabase->GetEmailInbox()->SetReadExpiry(row);
         mPlace--;
     }
     data->SetDeletesEmail(false);
-}
-
-// Shows today's date and the messages. Back from reading one, the folder it was in is shown again
-// and the message is selected; in the folder of the new messages, where it no longer is, that is
-// the one before it.
-void cFEFEmail::OnEnter() {
-    unsigned short text[32];
-    cFEMenuScreen::OnEnter();
-    mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
-    mNavBar->Attach(this);
-    mNavBar->AddBack(COMMAND_BACK);
-    mNavBar->Add(3, 15, COMMAND_OPTIONS);
-    PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
-    FormatDate(&date, text, FEDATE_WEEKDAY);
-    Get("DATE", true)->AsText()->SetText(text);
-    if (cFESettings::Get()->mStamp == FE_STAMP_EMAIL) {
-        DatabaseCompactRow email;
-        int row;
-        int place;
-        cFESettings::Get()->mData.GetEmail(&email, &row, &mFolder, &place);
-        if (mPlace < 0) {
-            mPlace = place;
-            if (mFolder == FEEMAILFOLDER_NEW)
-                mPlace--;
-        }
-    } else {
-        int level = cFESettings::Get()->mData.mUnk600;
-        cFESettings::Get()->mData.mUnk038 = level;
-    }
-    ShowFolder();
-    ShowFolderTitles();
 }
 
 // The titles are lit only while the screen has the controller, and so are the messages when there
@@ -147,11 +116,21 @@ bool cFEFEmail::OnRightReleased(int pad) {
 void cFEFEmail::AskWhatToDelete() {
     unsigned short text[200];
     int folderId = GetFolderTitleId(mFolder);
-    DatabaseLocaleResources* resources = lbl_8061977C;
+    DatabaseLocaleResources* resources = gLocale;
     USTR_sprintf(text, resources->GetText(7440), resources->GetText(folderId));
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     popup->Set(this, OnWhatToDeleteAnswer, 0, text, 3, -1, 1, resources->GetText(7441),
                resources->GetText(7442), resources->GetText(9951), 0, 0, 0);
+    popup->Open();
+}
+
+// Asks whether to delete the selected message, or every message of the folder.
+void cFEFEmail::AskDelete(cFEMenuScreen* owner, int all) {
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    if (all)
+        popup->Set(owner, OnDeleteAllAnswer, 0, 7432, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    else
+        popup->Set(owner, OnDeleteAnswer, 0, 7486, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
     popup->Open();
 }
 
@@ -167,16 +146,6 @@ void cFEFEmail::OnWhatToDeleteAnswer(int choice, cFEMenuScreen* owner) {
     case 2:
         break;
     }
-}
-
-// Asks whether to delete the selected message, or every message of the folder.
-void cFEFEmail::AskDelete(cFEMenuScreen* owner, int all) {
-    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    if (all)
-        popup->Set(owner, OnDeleteAllAnswer, 0, 7432, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
-    else
-        popup->Set(owner, OnDeleteAnswer, 0, 7486, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
-    popup->Open();
 }
 
 // The answer to the question whether to delete the selected message.
@@ -209,14 +178,14 @@ void cFEFEmail::DeleteSelected() {
     int row = mRows[place];
     if (place > 0 && mCell->GetRowCount() - 1 > 0)
         mPlace = place - 1;
-    lbl_8061930C->GetEmailInbox()->SetReadExpiry(row);
+    gDatabase->GetEmailInbox()->SetReadExpiry(row);
     ShowFolder();
     ShowFolderTitles();
 }
 
 // Deletes every message of the folder except the ones that came today.
 void cFEFEmail::DeleteAll() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cSeason* season = cSeason::Get();
     DatabaseEmailInbox* inbox = database->GetEmailInbox();
     int count = mCell->GetRowCount();
@@ -287,7 +256,7 @@ void cFEFEmail::OnNavBar(int command, int pad) {
 // subject and the day it came. An empty folder has one row that says so and nothing to open or
 // delete.
 void cFEFEmail::ShowFolder() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mTitles->SetSelection(0, mFolder);
     int total = database->CountCompactRows();
     int count = CountEmails(mFolder);
@@ -295,8 +264,8 @@ void cFEFEmail::ShowFolder() {
         mCell->SetRowCount(1, false);
         mCell->Init();
         mCell->SetCellVisible(0, 2, false);
-        mCell->SetCellText(0, 1, lbl_8061977C->GetText(7505), FEELEMENT_TEXT);
-        mCell->SetCellText(0, 3, lbl_8061977C->GetText(7505), FEELEMENT_TEXT);
+        mCell->SetCellText(0, 1, gLocale->GetText(7505), FEELEMENT_TEXT);
+        mCell->SetCellText(0, 3, gLocale->GetText(7505), FEELEMENT_TEXT);
         mCell->SetCellVisible(0, 3, false);
         mCell->SetRow(0);
         mNavBar->Remove(2);
@@ -305,7 +274,7 @@ void cFEFEmail::ShowFolder() {
         mCell->SetRowCount(count, false);
         mCell->Init();
         mCell->SetColumn(1);
-        const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+        const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
         int found = 0;
         int i;
         for (i = 0; i < total; i++) {
@@ -342,6 +311,23 @@ void cFEFEmail::ShowFolder() {
     }
 }
 
+// Shows the names of the four folders, each with the number of its messages behind it.
+void cFEFEmail::ShowFolderTitles() {
+    unsigned short title[128];
+    unsigned short format[16];
+    unsigned short number[16];
+    for (int i = 0; i < 4; i++) {
+        int count = CountEmails(i);
+        USTR_strcpy(title, gLocale->GetText(GetFolderTitleId(i)));
+        if (count) {
+            USTR_frombytes(format, (const unsigned char*)"(%d)");
+            USTR_sprintf(number, format, count);
+            AppendText(title, number);
+        }
+        mTitles->SetCellText(0, i, title, FEELEMENT_TEXT_BUTTON);
+    }
+}
+
 // Gives the text id of a folder's name.
 int cFEFEmail::GetFolderTitleId(int folder) {
     int textId = 0;
@@ -362,26 +348,40 @@ int cFEFEmail::GetFolderTitleId(int folder) {
     return textId;
 }
 
-// Shows the names of the four folders, each with the number of its messages behind it.
-void cFEFEmail::ShowFolderTitles() {
-    unsigned short title[128];
-    unsigned short format[16];
-    unsigned short number[16];
-    for (int i = 0; i < 4; i++) {
-        int count = CountEmails(i);
-        USTR_strcpy(title, lbl_8061977C->GetText(GetFolderTitleId(i)));
-        if (count) {
-            USTR_frombytes(format, (const unsigned char*)"(%d)");
-            USTR_sprintf(number, format, count);
-            AppendText(title, number);
+// Shows today's date and the messages. Back from reading one, the folder it was in is shown again
+// and the message is selected; in the folder of the new messages, where it no longer is, that is
+// the one before it.
+void cFEFEmail::OnEnter() {
+    unsigned short text[32];
+    cFEMenuScreen::OnEnter();
+    mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    mNavBar->Attach(this);
+    mNavBar->AddBack(COMMAND_BACK);
+    mNavBar->Add(3, 15, COMMAND_OPTIONS);
+    PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
+    FormatDate(&date, text, FEDATE_WEEKDAY);
+    Get("DATE", true)->AsText()->SetText(text);
+    if (cFESettings::Get()->mStamp == FE_STAMP_EMAIL) {
+        DatabaseCompactRow email;
+        int row;
+        int place;
+        cFESettings::Get()->mData.GetEmail(&email, &row, &mFolder, &place);
+        if (mPlace < 0) {
+            mPlace = place;
+            if (mFolder == FEEMAILFOLDER_NEW)
+                mPlace--;
         }
-        mTitles->SetCellText(0, i, title, FEELEMENT_TEXT_BUTTON);
+    } else {
+        int level = cFESettings::Get()->mData.mUnk600;
+        cFESettings::Get()->mData.mUnk038 = level;
     }
+    ShowFolder();
+    ShowFolderTitles();
 }
 
 // Hands a message of the list to EMAILITEM, with its place, so that it is selected again later.
 void cFEFEmail::PassEmail(int row) {
-    DatabaseCompactRow* email = lbl_8061930C->GetCompactRow(mRows[row]);
+    DatabaseCompactRow* email = gDatabase->GetCompactRow(mRows[row]);
     cFEScreenData* data = &cFESettings::Get()->mData;
     data->SetEmail(*email, mRows[row], mFolder, row);
     cFESettings::Get()->mData.SetDeletesEmail(false);

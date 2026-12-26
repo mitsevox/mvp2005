@@ -166,7 +166,7 @@ void cFECreditsRecord::AddText(const char* text)
         if (*letter == '\n' || *letter == '\r')
             *letter = ' ';
         if (*letter == 0x99)
-            *letter = lbl_8061977C->GetText(0x337E)[0];
+            *letter = gLocale->GetText(0x337E)[0];
     }
     mTextCount++;
 }

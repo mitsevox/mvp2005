@@ -19,9 +19,6 @@ extern "C" void AppendTextFile(const char* name, const char* text, int length);
 DiagnosticSample* gHappinessSamples = 0;
 int gNumHappinessSamples = 0;
 
-// What "Personality" offers.
-static const char* sPersonalityNames[NUM_PERSONALITIES] = {"Selfish", "S/T", "T/S", "Team"};
-
 // Opens the page with the first personality and the first step of the share of games won.
 void cHappinessSubMenu::Enter() {
     cMenuPages::Enter();
@@ -34,8 +31,8 @@ void cHappinessSubMenu::Enter() {
     mRoleWeight.SetValue(GetHappinessWeight(mPersonality.GetChoice(), HAPPINESS_ROLE));
     mContractWeight.SetValue(GetHappinessWeight(mPersonality.GetChoice(), HAPPINESS_CONTRACT));
     mWinning.SetValue(GetWinningStep(mShownStep - 1));
-    if (lbl_8061930C->CountLabelRows())
-        mChemistry.SetValue(GetTeamChemistry(lbl_8061930C->GetLabelRowWord(0)));
+    if (gDatabase->CountLabelRows())
+        mChemistry.SetValue(GetTeamChemistry(gDatabase->GetLabelRowWord(0)));
 }
 
 // Keeps the numbers on the page. EA's mistake: the share of games won goes to the step after the
@@ -57,10 +54,11 @@ void BeginDiagnosticSamples() {
 
 // Writes a line for each day of the record. Single-A is left out.
 void WriteDiagnosticSamples() {
+    const char* const fileName = "HappyTrack.csv";
     const char* const header =
         "Date,MLB Chemistry,MLB Win%,AAA Chemistry,AAA Win%,AA Chemistry,AA Win%,Grade\n";
-    StartTextFile("HappyTrack.csv");
-    AppendTextFile("HappyTrack.csv", header, strlen(header));
+    StartTextFile(fileName);
+    AppendTextFile(fileName, header, strlen(header));
     for (int i = 0; i < gNumHappinessSamples; ++i) {
         char line[64];
         char grade[128];
@@ -71,17 +69,18 @@ void WriteDiagnosticSamples() {
                 gHappinessSamples[i].mWinning[0], gHappinessSamples[i].mChemistry[1],
                 gHappinessSamples[i].mWinning[1], gHappinessSamples[i].mChemistry[2],
                 gHappinessSamples[i].mWinning[2], grade);
-        AppendTextFile("HappyTrack.csv", line, strlen(line));
+        AppendTextFile(fileName, line, strlen(line));
     }
 }
 
 // The type of a player (S, S/T, T/S or T) decides how much each part can add.
 void WriteTeamHappiness() {
+    const char* const fileName = "TeamHappiness.csv";
     const char* const header =
         "Last,First,Star,Type,Overall,MAX,Indiv,MAX,Team,MAX,Role,MAX,Contract,MAX\n";
-    StartTextFile("TeamHappiness.csv");
-    AppendTextFile("TeamHappiness.csv", header, strlen(header));
-    cDatabaseTableManager* database = lbl_8061930C;
+    StartTextFile(fileName);
+    AppendTextFile(fileName, header, strlen(header));
+    cDatabaseTableManager* database = gDatabase;
     unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, database->GetLabelRowWord(0));
     int count = database->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i) {
@@ -95,7 +94,7 @@ void WriteTeamHappiness() {
         float role = 0.0f;
         float contract = 0.0f;
         float overall = GetPlayerHappiness(player, &own, &teamPart, &role, &contract);
-        int type = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
+        int type = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
         own *= 4.0f;
         teamPart *= 4.0f;
         role *= 4.0f;
@@ -112,7 +111,7 @@ void WriteTeamHappiness() {
         sprintf(line, "%s,%s,%d,%s,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f\n",
                 last, first, stars, types[type], overall, mostOverall, own, mostOwn, teamPart,
                 mostTeam, role, mostRole, contract, mostContract);
-        AppendTextFile("TeamHappiness.csv", line, strlen(line));
+        AppendTextFile(fileName, line, strlen(line));
     }
 }
 
@@ -180,8 +179,8 @@ void cHappinessSubMenu::HandleButton(int button) {
             SetHappinessWeight(mShownPersonality, HAPPINESS_CONTRACT, mContractWeight.GetValue());
         }
     }
-    if (lbl_8061930C->CountLabelRows())
-        mChemistry.SetValue(GetTeamChemistry(lbl_8061930C->GetLabelRowWord(0)));
+    if (gDatabase->CountLabelRows())
+        mChemistry.SetValue(GetTeamChemistry(gDatabase->GetLabelRowWord(0)));
     if (!gHappinessSamples) {
         mStart.CopyLabel("Start HappyTrack(tm) 2.0");
         mDump.CopyLabel("[------------------]");
@@ -192,6 +191,9 @@ void cHappinessSubMenu::HandleButton(int button) {
         mStop.CopyLabel("Stop HappyTrack(tm) 2.0");
     }
 }
+
+// What "Personality" offers.
+static const char* sPersonalityNames[NUM_PERSONALITIES] = {"Selfish", "S/T", "T/S", "Team"};
 
 // Fills the page.
 cHappinessSubMenu::cHappinessSubMenu(cMenuPages* parent)

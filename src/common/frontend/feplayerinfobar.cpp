@@ -427,13 +427,13 @@ void cFEPlayerInfoBar::ShowPlayer(cFEGroup* side, unsigned int player, int set) 
     unsigned int team;
     FindPlayerTeam(&teams, &teamSide, player);
     if (teams)
-        mGame = lbl_806192E0->mGames[0];
+        mGame = gGameStore->mGames[0];
     if (mGame) {
         teamSide = GetTeamSide(side);
         teams = mGame->mGame.GetState()->mTeams;
         team = mGame->GetTeam(teamSide)->GetTeamID();
     } else {
-        database = lbl_8061930C;
+        database = gDatabase;
         team = database->GetPlayerTeam(player);
         if (set == STATS_THIS_YEAR) {
             if (!mKeepsStatSet && team)
@@ -484,7 +484,7 @@ void cFEPlayerInfoBar::ShowPlayer(cFEGroup* side, unsigned int player, int set) 
     int secondPosition =
         GetPlayerAttribute(teams, PLAYERATTRIB_SECONDARY_POSITION, teamSide, player);
     if (position == POSITION_PITCHER || position == POSITION_RELIEVER || position == secondPosition)
-        grid->SetCellText(2, 1, lbl_8061977C->GetText(1203), FEELEMENT_TEXT);
+        grid->SetCellText(2, 1, gLocale->GetText(1203), FEELEMENT_TEXT);
     else
         grid->SetCellText(2, 1, GetPositionName(secondPosition), FEELEMENT_TEXT);
     if (cFEManager::Get()->GetInGame() && cFESettings::Get()->IsFranchise()) {
@@ -492,7 +492,7 @@ void cFEPlayerInfoBar::ShowPlayer(cFEGroup* side, unsigned int player, int set) 
     } else {
         int birthday = GetPlayerAttribute(teams, PLAYERATTRIB_BIRTHDAY, teamSide, player);
         int age = cFESettings::Get()->IsFranchise()
-                      ? GetAgeOnDay(birthday, lbl_8061930C->GetCurrentDay())
+                      ? GetAgeOnDay(birthday, gDatabase->GetCurrentDay())
                       : GetAgeBeforeSeason(birthday);
         sprintf(text, "%d", age);
         grid->SetCellText(3, 1, text, FEELEMENT_TEXT);
@@ -537,7 +537,7 @@ void cFEPlayerInfoBar::ShowPlayer(cFEGroup* side, unsigned int player, int set) 
         float role = 0.0f;
         float contract = 0.0f;
         float happiness = GetPlayerHappiness(player, &own, &club, &role, &contract);
-        int personality = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
+        int personality = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
         own *= 4.0f;
         club *= 4.0f;
         role *= 4.0f;
@@ -699,17 +699,17 @@ void cFEPlayerInfoBar::ShowContract(cFEGroup* side, unsigned int player) {
     unsigned short format[100];
     unsigned short money[50];
     unsigned short text[100];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFEGroup* group = side->Get("CONTRACT", true)->AsGroup();
     int years = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player);
     const unsigned short* yearsText =
-        years == 1 ? lbl_8061977C->GetText(7263) : lbl_8061977C->GetText(7262);
+        years == 1 ? gLocale->GetText(7263) : gLocale->GetText(7262);
     USTR_frombytes(format, (const unsigned char*)"%d %s");
     USTR_sprintf(text, format, years, yearsText);
     group->Get("CONTRACTLEN", true)->AsText()->SetText(text);
     FormatSalary(money, player);
     USTR_frombytes(format, (const unsigned char*)"%s %s %s");
-    USTR_sprintf(text, format, money, lbl_8061977C->GetText(9041), lbl_8061977C->GetText(9042));
+    USTR_sprintf(text, format, money, gLocale->GetText(9041), gLocale->GetText(9042));
     group->Get("CONTRACT", true)->AsText()->SetText(text);
 
     int role = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PROMISEDROLE, player);
@@ -723,7 +723,7 @@ void cFEPlayerInfoBar::ShowContract(cFEGroup* side, unsigned int player) {
         levelText = sPromisedLevelTexts[role / NUM_HITTER_ROLES];
     }
     USTR_frombytes(format, (const unsigned char*)"%s %s");
-    USTR_sprintf(text, format, lbl_8061977C->GetText(levelText), lbl_8061977C->GetText(roleText));
+    USTR_sprintf(text, format, gLocale->GetText(levelText), gLocale->GetText(roleText));
     group->Get("ROLE", true)->AsText()->SetText(text);
     cFEElement* mood = group->Find("HAPPYDESC", true);
     if (mood) {
@@ -917,7 +917,7 @@ void cFEPlayerInfoBar::ShowScouting(cFEGroup* side, unsigned int player) {
         cFEElement* element = group ? group->Get("SCOUTDESC", true) : 0;
         cFEText* report = element ? element->AsText() : 0;
         if (report) {
-            cDatabaseTableManager* database = lbl_8061930C;
+            cDatabaseTableManager* database = gDatabase;
             unsigned short text[1024] = { 0 };
             // Whose wordings a position has. A designated hitter has those of a first baseman, and
             // a reliever those of a pitcher.
@@ -977,9 +977,9 @@ void cFEPlayerInfoBar::ShowScouting(cFEGroup* side, unsigned int player) {
             int row = rows[database->GetPlayerPosition(player)];
             float overall = GetOverallRating(GetPlayerOverall(player, 0));
             int wording = GetOverallWording(age, overall, stars);
-            AppendText(text, lbl_8061977C->GetText(11998));
+            AppendText(text, gLocale->GetText(11998));
             AppendText(text, " ");
-            AppendText(text, lbl_8061977C->GetText(positions[row] + wording));
+            AppendText(text, gLocale->GetText(positions[row] + wording));
             AppendText(text, ".  ");
             if (database->IsPitcher(player)) {
                 GetPitchWordings(database, player, wordings[row]);
@@ -1001,9 +1001,9 @@ void cFEPlayerInfoBar::ShowScouting(cFEGroup* side, unsigned int player) {
                                 ? GetPitchSkill(database, wordings[row][pick], player)
                                 : GetScoutedSkill(database, pick, player);
                 wording = GetSkillWording(age, skill + adjustment, stars);
-                AppendText(text, lbl_8061977C->GetText(11999));
+                AppendText(text, gLocale->GetText(11999));
                 AppendText(text, " ");
-                AppendText(text, lbl_8061977C->GetText(wordings[row][pick] + wording));
+                AppendText(text, gLocale->GetText(wordings[row][pick] + wording));
                 AppendText(text, ".  ");
                 wordings[row][pick] = 0;
                 pick = (pick + ((seed >> 22) + year) % count) % count;
@@ -1545,8 +1545,8 @@ bool cFEPlayerInfoBar::CanSeeContract(unsigned int player) {
     if (!cFEManager::Get()->GetInGame()) {
         cFESettings* settings = cFESettings::Get();
         if (settings->IsFranchise()
-            && (lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1 || settings->IsOwner())) {
-            cDatabaseTableManager* database = lbl_8061930C;
+            && (gDatabase->GetSavedGameOptions()->mUsesBudget == 1 || settings->IsOwner())) {
+            cDatabaseTableManager* database = gDatabase;
             if (database->CountLabelRows()) {
                 unsigned int organization = database->GetLabelRowWord(0);
                 unsigned int majors = database->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
@@ -1678,7 +1678,7 @@ void cFEPlayerInfoBar::ShowPage(cFEGroup* side, unsigned int player) {
         list = side->Get("HSPIN", true)->AsGroup()->Get("PITCHERS", true)->AsTextList();
         const unsigned short* title = list->GetTextAt(list->GetIndex());
         for (i = 0; i < FE_NUM_ELEMENTS(sPitcherPages); i++) {
-            if (USTR_strcmp(lbl_8061977C->GetText(sPitcherPages[i].mTitle), title) == 0) {
+            if (USTR_strcmp(gLocale->GetText(sPitcherPages[i].mTitle), title) == 0) {
                 shown = i;
                 break;
             }
@@ -1691,7 +1691,7 @@ void cFEPlayerInfoBar::ShowPage(cFEGroup* side, unsigned int player) {
         list = side->Get("HSPIN", true)->AsGroup()->Get("BATTERS", true)->AsTextList();
         const unsigned short* title = list->GetTextAt(list->GetIndex());
         for (i = 0; i < FE_NUM_ELEMENTS(sBatterPages); i++) {
-            if (USTR_strcmp(lbl_8061977C->GetText(sBatterPages[i].mTitle), title) == 0) {
+            if (USTR_strcmp(gLocale->GetText(sBatterPages[i].mTitle), title) == 0) {
                 shown = i;
                 break;
             }
@@ -1915,13 +1915,13 @@ void cFEPlayerInfoBar::FormatMood(unsigned int player, unsigned short* text) {
     float club = 0.0f;
     float role = 0.0f;
     float contract = 0.0f;
-    if (!lbl_8061930C->GetPlayerTeam(player)
-        || !lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player)) {
+    if (!gDatabase->GetPlayerTeam(player)
+        || !gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player)) {
         text[0] = 0;
         return;
     }
     GetPlayerHappiness(player, &own, &club, &role, &contract);
-    int personality = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
+    int personality = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
     int games = CountClubGames(player);
     role /= GetMostHappiness(player, personality, HAPPINESS_ROLE, games);
     contract /= GetMostHappiness(player, personality, HAPPINESS_CONTRACT, games);
@@ -1953,12 +1953,12 @@ void cFEPlayerInfoBar::FormatMood(unsigned int player, unsigned short* text) {
     int roleText = sRoleMoods[roleMood][roleWording];
     bool tellsRole = games >= 20;
     char name[100];
-    lbl_8061930C->ReadAuxiliaryTextByKey(PLAYERTEXT_FIRSTNAME, player, name);
+    gDatabase->ReadAuxiliaryTextByKey(PLAYERTEXT_FIRSTNAME, player, name);
     USTR_decodehex(text, (const unsigned char*)name);
-    AppendText(text, lbl_8061977C->GetText(contractText));
+    AppendText(text, gLocale->GetText(contractText));
     if (tellsRole) {
-        AppendText(text, lbl_8061977C->GetText(3004));
-        AppendText(text, lbl_8061977C->GetText(roleText));
+        AppendText(text, gLocale->GetText(3004));
+        AppendText(text, gLocale->GetText(roleText));
     }
 }
 

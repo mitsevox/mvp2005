@@ -31,14 +31,25 @@ int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned in
                        float salary, unsigned int years, int role, int isUser, int level);
 
 // The roles for the places in the lists, by level.
-extern const int sPitcherRoles[4][NUM_PITCHER_ROLES];
-extern const int sHitterRoles[4][NUM_HITTER_ROLES];
+namespace {
+const int sPitcherRoles[4][NUM_PITCHER_ROLES] = {
+    {19, 18, 17, 16, 15},
+    {14, 13, 12, 11, 10},
+    {9, 8, 7, 6, 5},
+    {4, 3, 2, 1, 0}
+};
+const int sHitterRoles[4][NUM_HITTER_ROLES] = {
+    {15, 14, 13, 12},
+    {11, 10, 9, 8},
+    {7, 6, 5, 4},
+    {3, 2, 1, 0}
+};
+}  // namespace
+
 // The texts for them, and for the levels.
 static int sPitcherStatusTexts[NUM_PITCHER_ROLES] = {16206, 20031, 16203, 16204, 16205};
 static int sHitterStatusTexts[NUM_HITTER_ROLES] = {16200, 16201, 16202, 16199};
 static int sRoleLevelTexts[] = {23066, 16313, 16312, 16311};
-// How much more a player wants after one offer that was too low, and after two.
-extern const float sOfferMarkups[3];
 
 // Has no state of its own.
 cFEFPlayerContract::cFEFPlayerContract(const char* name, bool visible, bool enabled, int x, int y,
@@ -72,7 +83,7 @@ void cFEFPlayerContract::OnEnter() {
     mCell->SetCellEnabled(5, 0, canRelease);
     mCell->SetCellVisible(5, 0, canRelease);
 
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     mTeam = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, tables->GetLabelRowWord(0));
     mPlayer = cFESettings::Get()->mData.mContractPlayer;
     cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
@@ -200,7 +211,7 @@ void cFEFPlayerContract::GoBack() {
 
 // The role that the lists stand for: the place in its level and the level, the lowest first.
 int cFEFPlayerContract::GetRole(unsigned int player, int status, int level) {
-    if (lbl_8061930C->IsPitcher(player))
+    if (gDatabase->IsPitcher(player))
         return sPitcherRoles[level][status];
     return sHitterRoles[level][status];
 }
@@ -209,11 +220,13 @@ int cFEFPlayerContract::GetRole(unsigned int player, int status, int level) {
 // answers at once, and somebody who has been offered too little may lose patience: the more often,
 // the higher the salary has to be.
 void cFEFPlayerContract::MakeOffer() {
+    // How much more a player wants after one offer that was too low, and after two.
+    static const float sOfferMarkups[] = {0.0f, 0.04f, 0.09f};
     float salary = mSalaryList->GetNumber();
     const unsigned int years = mTermList->GetNumber();
     int textId = 0;
     int role = GetRole(mPlayer, mStatusList->GetIndex(), mLevelList->GetIndex());
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     if (mIsFreeAgent && cSeason::Get()->IsOffseason()) {
         if (salary == 0.0f) {
             mPopup->Set(this, cFEPopup::IgnoreAnswer, cFEPopup::MayAlwaysStay, 14835, 1, -1, 1,
@@ -234,10 +247,10 @@ void cFEFPlayerContract::MakeOffer() {
             cSeason::Get()->mData.mOffers->AddOffer(team, mPlayer, contract, round, 1);
             tables->ReadAuxiliaryWideTextByKey(PLAYERTEXT_FIRSTNAME, mPlayer, firstName);
             tables->ReadAuxiliaryWideTextByKey(PLAYERTEXT_LASTNAME, mPlayer, lastName);
-            USTR_substitute2(name, lbl_8061977C->GetText(14531), firstName, lastName);
-            USTR_substitute(message, lbl_8061977C->GetText(18305), name);
+            USTR_substitute2(name, gLocale->GetText(14531), firstName, lastName);
+            USTR_substitute(message, gLocale->GetText(18305), name);
             mPopup->Set(this, OnDone, cFEPopup::MayAlwaysStay, message, 1, -1, 1,
-                        lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                        gLocale->GetText(9950), 0, 0, 0, 0, false);
             mPopup->Open();
         }
     } else {
@@ -255,8 +268,8 @@ void cFEFPlayerContract::MakeOffer() {
                 mCell->SetHighlighted(false);
             } else if (result == SIGNING_ROSTER_FULL) {
                 mPopup->Set(this, cFEPopup::IgnoreAnswer, cFEPopup::MayAlwaysStay,
-                            lbl_8061977C->GetText(mIsRookie ? 18274 : 6724), 1, -1, 1,
-                            lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                            gLocale->GetText(mIsRookie ? 18274 : 6724), 1, -1, 1,
+                            gLocale->GetText(9950), 0, 0, 0, 0, false);
                 mPopup->Open();
                 mCell->SetHighlighted(false);
             } else {
@@ -282,15 +295,15 @@ void cFEFPlayerContract::MakeOffer() {
                 USTR_decodehex(teamName, (const unsigned char*)name);
                 int level = tables->GetTeamLevel(team);
                 if (mIsFreeAgent || mIsRookie) {
-                    const unsigned short* format = lbl_8061977C->GetText(20303);
-                    const unsigned short* answer = lbl_8061977C->GetText(textId);
+                    const unsigned short* format = gLocale->GetText(20303);
+                    const unsigned short* answer = gLocale->GetText(textId);
                     USTR_sprintf(message, format, answer, teamName,
-                                 lbl_8061977C->GetText(GetLevelText(level)));
+                                 gLocale->GetText(GetLevelText(level)));
                 } else {
-                    USTR_sprintf(message, lbl_8061977C->GetText(textId));
+                    USTR_sprintf(message, gLocale->GetText(textId));
                 }
                 mPopup->Set(this, OnSigned, cFEPopup::MayAlwaysStay, message, 1, -1, 1,
-                            lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                            gLocale->GetText(9950), 0, 0, 0, 0, false);
                 mPopup->Open();
             }
         } else {
@@ -324,18 +337,18 @@ void cFEFPlayerContract::AskToRelease() {
     unsigned short name[100];
     unsigned short text[500];
     FormatPlayerName(name, mPlayer, FENAME_INITIAL);
-    USTR_substitute(text, lbl_8061977C->GetText(GetContractYearsTextId(mPlayer)), name);
+    USTR_substitute(text, gLocale->GetText(GetContractYearsTextId(mPlayer)), name);
     mPopup->SetOpenSound(1);
-    const unsigned short* no = lbl_8061977C->GetText(1001);
+    const unsigned short* no = gLocale->GetText(1001);
     mPopup->Set(this, OnReleaseAnswer, cFEPopup::MayAlwaysStay, text, 2, -1, 1, no,
-                lbl_8061977C->GetText(1000), 0, 0, 0, false);
+                gLocale->GetText(1000), 0, 0, 0, false);
     mPopup->Open();
 }
 
 // Releases the player and says so. The screen is brought up to date behind the message and takes no
 // input until it is closed.
 void cFEFPlayerContract::ReleasePlayer() {
-    lbl_8061930C->ReleasePlayer(mPlayer, 0);
+    gDatabase->ReleasePlayer(mPlayer, 0);
     mPopup->Set(this, OnReleased, cFEPopup::MayAlwaysStay, 7260, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
     FillStatusList();
     ShowDemands();
@@ -383,18 +396,18 @@ void cFEFPlayerContract::ShowDemands() {
     unsigned int player = mPlayer;
     cSeason::Get()->GetPlayerDemands()->Ask(mTeam, player, &salary, &years, &role, 0, 0);
     FormatMillions(text, salary);
-    USTR_sprintf(line, lbl_8061977C->GetText(14493), years, text);
+    USTR_sprintf(line, gLocale->GetText(14493), years, text);
     mAsking1->SetText(line);
     unsigned short format[16];
     USTR_frombytes(format, (const unsigned char*)"%s %s");
-    int isPitcher = lbl_8061930C->IsPitcher(player);
-    const unsigned short* status = lbl_8061977C->GetText(GetStatusTextId(role, isPitcher));
-    const unsigned short* levelText = lbl_8061977C->GetText(GetLevelTextId(role, isPitcher));
+    int isPitcher = gDatabase->IsPitcher(player);
+    const unsigned short* status = gLocale->GetText(GetStatusTextId(role, isPitcher));
+    const unsigned short* levelText = gLocale->GetText(GetLevelTextId(role, isPitcher));
     unsigned short roleLine[128];
     USTR_sprintf(roleLine, format, levelText, status);
     mAsking2->SetText(roleLine);
     int level = GetRoleLevel(role, isPitcher);
-    const float lowest = level != 3 ? lbl_8061930C->GetSalaryBase() : 300000.0f;
+    const float lowest = level != 3 ? gDatabase->GetSalaryBase() : 300000.0f;
     mSalaryList->SetRange(lowest, mSalaryList->GetLastNumber(), mSalaryList->GetStep(), "$");
     mSalaryList->SetNumber(mSalaryList->GetLastNumber() < salary ? mSalaryList->GetLastNumber()
                                                                  : salary);
@@ -408,7 +421,7 @@ void cFEFPlayerContract::ShowDemands() {
 // Shows the club's budget, its payroll and what is left.
 void cFEFPlayerContract::ShowMoney() {
     unsigned short text[100];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = tables->GetOrganization(mTeam);
     int hasBudget = 0;
     if (tables->GetSavedGameOptions()->mUsesBudget == 1)
@@ -434,7 +447,7 @@ void cFEFPlayerContract::ShowMoney() {
 
 // Lists the roles that a contract can promise: five for a pitcher and four for a hitter.
 void cFEFPlayerContract::FillStatusList() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     mStatusList->Clear();
     if (tables->IsPitcher(mPlayer)) {
         for (int i = 0; i < NUM_PITCHER_ROLES; ++i)
@@ -464,10 +477,10 @@ void cFEFPlayerContract::OnSigned(int choice, cFEMenuScreen* owner) {
     } else if (!screen->mIsFreeAgent) {
         int count = 0;
         cPickListOf<int, 250> players;
-        ListOrganizationPlayers(&players, lbl_8061930C->GetOrganization(screen->mTeam));
+        ListOrganizationPlayers(&players, gDatabase->GetOrganization(screen->mTeam));
         int number = players.GetCount();
         for (int i = 0; i < number; ++i) {
-            if (!lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, players[i]))
+            if (!gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, players[i]))
                 ++count;
         }
         isLast = count == 0;
@@ -497,10 +510,10 @@ void cFEFPlayerContract::OnDone(int choice, cFEMenuScreen* owner) {
     if (!screen->mIsRookie && !screen->mIsFreeAgent) {
         int count = 0;
         cPickListOf<int, 250> players;
-        ListOrganizationPlayers(&players, lbl_8061930C->GetOrganization(screen->mTeam));
+        ListOrganizationPlayers(&players, gDatabase->GetOrganization(screen->mTeam));
         int number = players.GetCount();
         for (int i = 0; i < number; ++i) {
-            if (!lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, players[i]))
+            if (!gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, players[i]))
                 ++count;
         }
         isLast = count == 0;
@@ -571,7 +584,7 @@ bool cFEFPlayerContract::OnPointer(cFEElement* element, int cell, int row, int c
 // Another level was chosen: the lowest salary goes with it.
 void cFEFPlayerContract::OnSpin(cFESpinGroup* spin, bool next) {
     float salary = mSalaryList->GetNumber();
-    float lowest = mLevelList->GetIndex() != 3 ? lbl_8061930C->GetSalaryBase() : 300000.0f;
+    float lowest = mLevelList->GetIndex() != 3 ? gDatabase->GetSalaryBase() : 300000.0f;
     mSalaryList->SetRange(lowest, mSalaryList->GetLastNumber(), mSalaryList->GetStep(), "$");
     mSalaryList->SetNumber(salary < lowest ? lowest : salary);
 }

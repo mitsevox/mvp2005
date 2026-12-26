@@ -15,13 +15,9 @@
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/spline.h"
+#include "common/debug/battingpages.h"
 
 extern cBallTunables* gBallTuning;
-
-extern bool gOverrideBatterAttributes;
-extern float gOverriddenPower;
-extern float gOverriddenContact;
-extern float gOverriddenBuntingAbility;
 
 // Rolls the band a fielder of a rating band reacts like this time.
 int cPlayer::RollReactionBand(int band)

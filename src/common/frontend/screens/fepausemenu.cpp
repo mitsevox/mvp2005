@@ -15,7 +15,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
 #include "common/script/scriptcommandcontext.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 
 // The menu is found when the screen comes up.
 cFEPauseMenu::cFEPauseMenu(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -213,7 +213,7 @@ bool cFEPauseMenu::Leave() {
         return true;
     case CHOICE_QUIT: {
         SetUnk130(true);
-        lbl_806192E0->mGames[0]->ClearGameOver();
+        gGameStore->mGames[0]->ClearGameOver();
         cFEScreenName name;
         name = GetRowName();
         cFEManager::Get()->GoToScreen(name.mText, this);

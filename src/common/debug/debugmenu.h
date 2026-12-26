@@ -6,6 +6,7 @@
 
 #include "common/animation/animactor.h"
 #include "common/database/picklist.h"
+#include "common/debug/debugsettings.h"
 #include "eagl/singledraw.h"
 #include "realcore/realmath.h"
 
@@ -523,12 +524,8 @@ public:
 // Puts names in the order of the alphabet, and the values that belong to them in the same order.
 void SortNamedKeys(int* keys, const char** names, int count);
 
-// The page that is open, and whether the menu is up.
+// The page that is open.
 extern cMenuPages* gOpenMenuPage;
-extern int lbl_80620414;
-
-// Whether the menu can be brought up.
-extern int lbl_806204E4;
 
 // Reads what the controllers ask of the menu.
 eMenuButton ReadMenuButton();
@@ -542,13 +539,13 @@ public:
     // Reads the controllers.
     virtual void ClientSlot5()
     {
-        if (lbl_806204E4 == 1)
+        if (gCanOpenDebugMenu == 1)
             HandleButton(ReadMenuButton());
     }
     // Draws the page that is open.
     virtual void Update()
     {
-        if (lbl_80620414)
+        if (gIsDebugMenuUp)
             gOpenMenuPage->Update();
     }
     // Opens that page again.
@@ -560,17 +557,14 @@ private:
     int mAlwaysShown;  // 0x308 whether it is there from the start and cannot be taken away
 };
 
-extern cDebugMenuDisplay* lbl_8061B998;
-extern cDebugMenu* lbl_8061B99C;
+extern cDebugMenuDisplay* gDebugMenuDisplay;
+extern cDebugMenu* gDebugMenu;
 
 // The two controls that open a debug menu, either of them.
 extern int gDebugMenuFirstControl;
 extern int gDebugMenuSecondControl;
 
-// The controller that has the menu, -1 for any.
-extern int lbl_80620418;
-
-inline void SetDebugMenuController(int controller) { lbl_80620418 = controller; }
+inline void SetDebugMenuController(int controller) { gDebugMenuController = controller; }
 
 inline void SetDebugMenuControls(int first, int second)
 {

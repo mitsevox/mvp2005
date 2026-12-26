@@ -163,7 +163,7 @@ void cFETextList::SelectNumber(int number)
 int cFETextList::GetNumberAt(int index)
 {
     char text[100];
-    USTR_strcpyW(text, lbl_8061977C->GetText(mTextIds[index]));
+    USTR_strcpyW(text, gLocale->GetText(mTextIds[index]));
     return atoi(text);
 }
 
@@ -182,7 +182,7 @@ int cFETextList::GetValueAt(int index)
 // What an entry says in the language file.
 const unsigned short* cFETextList::GetTextAt(int index)
 {
-    return lbl_8061977C->GetText(mTextIds[index]);
+    return gLocale->GetText(mTextIds[index]);
 }
 
 // The list was made with a text of some team: which of the team texts it is says what kind of name
@@ -289,16 +289,16 @@ void cFETextList::AddTeams(bool byTable)
                 unsigned int home;
                 if (cFESettings::Get()->IsHomeRunDerby() || cFESettings::Get()->IsPitcherShowdown()
                     || cFESettings::Get()->IsBatterPitcherDuel()) {
-                    home = lbl_806192E0->mGames[1]->mGame.mState->mTeams[0].mRecord.mKey;
-                    away = lbl_806192E0->mGames[0]->mGame.mState->mTeams[0].mRecord.mKey;
+                    home = gGameStore->mGames[1]->mGame.mState->mTeams[0].mRecord.mKey;
+                    away = gGameStore->mGames[0]->mGame.mState->mTeams[0].mRecord.mKey;
                 } else {
-                    away = lbl_806192E0->mGames[0]->mGame.mState->mTeams[0].mRecord.mKey;
-                    home = lbl_806192E0->mGames[0]->mGame.mState->mTeams[1].mRecord.mKey;
+                    away = gGameStore->mGames[0]->mGame.mState->mTeams[0].mRecord.mKey;
+                    home = gGameStore->mGames[0]->mGame.mState->mTeams[1].mRecord.mKey;
                 }
                 if (cFESettings::FindTeam(away) != team && cFESettings::FindTeam(home) != team)
                     continue;
             } else {
-                cDatabaseTableManager* database = lbl_8061930C;
+                cDatabaseTableManager* database = gDatabase;
                 int row = database->GetSelectedStoredRow();
                 if (row == -1 || !database->GetRowTailFlag(row, team == ALL_STARS_HOME))
                     continue;
@@ -322,7 +322,7 @@ void cFETextList::AddStadiums(bool byTeam, bool withExtras, bool hideLocked)
             if (!withExtras)
                 continue;
             if (hideLocked) {
-                cDatabaseTableManager* database = lbl_8061930C;
+                cDatabaseTableManager* database = gDatabase;
                 int profile = database->GetSelectedStoredRow();
                 if (!IsRewardStadiumKnown(row)
                     && (profile == -1 || !database->GetRowSecondaryFlag(profile, row))) {

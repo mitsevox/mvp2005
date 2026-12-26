@@ -164,7 +164,7 @@ void cFETeamPanel::UpdateRatings()
 {
     unsigned int team = GetSelectedTeam();
     DatabaseTeamRatings ratings;
-    ratings.Load(lbl_8061930C->GetTeamLevel(team));
+    ratings.Load(gDatabase->GetTeamLevel(team));
     ShowTeamRatings(mRatings, &ratings, team, 1);
 }
 
@@ -221,13 +221,13 @@ void cFETeamPanel::UpdateLeagueArrows()
         return;
     }
     unsigned int team = GetSelectedTeam();
-    unsigned int organization = lbl_8061930C->GetOrganization(team);
+    unsigned int organization = gDatabase->GetOrganization(team);
     if (mController == 5 || mController == -1) {
         mLeagueSpin->SetEnabled(false);
         return;
     }
     if (!mCanChangeLeague || !mCanChangeTeam
-        || !lbl_8061930C->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
+        || !gDatabase->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
         mLeagueSpin->SetEnabled(false);
         mLeagueSpin->SetArrowsVisible(false);
         return;
@@ -332,7 +332,7 @@ bool cFETeamPanel::OnPrevious(int pad)
 {
     if ((!cFESettings::Get()->IsFranchise() || cFESettings::Get()->IsMiniGame()) && mCanChangeTeam
         && mCanChangeLeague) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int organization = manager->GetOrganization(GetSelectedTeam());
         if (manager->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
             mLeagueSpin->OnPrevious(true);
@@ -349,7 +349,7 @@ bool cFETeamPanel::OnPreviousReleased(int pad)
 {
     if ((!cFESettings::Get()->IsFranchise() || cFESettings::Get()->IsMiniGame()) && mCanChangeTeam
         && mCanChangeLeague) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int organization = manager->GetOrganization(GetSelectedTeam());
         if (manager->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
             mLeagueSpin->OnPreviousReleased();
@@ -366,7 +366,7 @@ bool cFETeamPanel::OnNext(int pad)
 {
     if ((!cFESettings::Get()->IsFranchise() || cFESettings::Get()->IsMiniGame()) && mCanChangeTeam
         && mCanChangeLeague) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int organization = manager->GetOrganization(GetSelectedTeam());
         if (manager->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
             mLeagueSpin->OnNext(true);
@@ -383,7 +383,7 @@ bool cFETeamPanel::OnNextReleased(int pad)
 {
     if ((!cFESettings::Get()->IsFranchise() || cFESettings::Get()->IsMiniGame()) && mCanChangeTeam
         && mCanChangeLeague) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int organization = manager->GetOrganization(GetSelectedTeam());
         if (manager->ReadPayloadValueByKey(ORG_IS_FRANCHISE, organization)) {
             mLeagueSpin->OnNextReleased();

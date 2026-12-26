@@ -16,11 +16,10 @@
 #include "common/audio/speechrequest.h"
 #include "common/audio/speechstate.h"
 #include "common/audio/entryring.h"
+#include "gc/exception/gameglobals.h"
 
 bool IsKeyAbsentFromHistories(int key);
 
-// How many strikes make an out.
-extern const int* lbl_8061B9C4;
 // The zones of the strike zone, as the pitcher sees them: from the top down, and in each row from left to
 // right.
 static const int gZoneGrid[3][3] = {
@@ -660,7 +659,7 @@ void Commentator::OnEndOfInning(int entry, PlayState* play)
 // everybody sees go foul. When it is close the announcer describes the hit as if it were fair.
 void Commentator::OnFoul(int entry, PlayState* play)
 {
-    if (!mSaidFoul && play->mStrikes < *lbl_8061B9C4) {
+    if (!mSaidFoul && play->mStrikes < *gStrikesForOut) {
         int hit = FindNext(mPlayStart, SITUATION_HIT_BY_BALL);
         bool notDropped = mEvents[mNewest].mSituation != SITUATION_DROPPED_CATCH
             && FindNext(entry, SITUATION_DROPPED_CATCH) == -1;
@@ -1938,7 +1937,7 @@ void Commentator::RecapHitByPitch(int entry, PlayState* play)
 // More about a strike.
 void Commentator::RecapStrike(int entry, PlayState* play)
 {
-    if (entry >= 0 && play->mStrikes < *lbl_8061B9C4 && play->mStealAttempts == 0 && play->mUnk38 == 0) {
+    if (entry >= 0 && play->mStrikes < *gStrikesForOut && play->mStealAttempts == 0 && play->mUnk38 == 0) {
         mSpeechDB->Say(SPEECH_TRIGGER_AFTER_STRIKE, play);
         mSpeechDB->Say(SPEECH_TRIGGER_WIDGET, play);
         if (play->IsBunt() && play->mUnk40C == 1) {
@@ -2424,7 +2423,7 @@ void Commentator::SayError(int entry, PlayState* play)
 // Says what a bunt did.
 void Commentator::SayBuntResult(PlayState* play)
 {
-    if (play->mStrikes < *lbl_8061B9C4 && play->mHitType == HIT_TYPE_BUNT && play->mOuts < 3 && !mSaidBunt) {
+    if (play->mStrikes < *gStrikesForOut && play->mHitType == HIT_TYPE_BUNT && play->mOuts < 3 && !mSaidBunt) {
         mSpeechDB->Say(SPEECH_TRIGGER_BUNT, play);
         mSaidBunt = 1;
     }
@@ -2433,7 +2432,7 @@ void Commentator::SayBuntResult(PlayState* play)
 // More about a bunt.
 void Commentator::SayAfterBunt(PlayState* play)
 {
-    if (play->mStrikes < *lbl_8061B9C4 && play->mHitType == HIT_TYPE_BUNT && play->mOuts < 3 && !mSaidAfterBunt) {
+    if (play->mStrikes < *gStrikesForOut && play->mHitType == HIT_TYPE_BUNT && play->mOuts < 3 && !mSaidAfterBunt) {
         mSpeechDB->Say(SPEECH_TRIGGER_AFTER_BUNT, play);
         mSaidAfterBunt = 1;
     }
@@ -3516,7 +3515,7 @@ void Commentator::SayBatterIntro(int entry, PlayState* play)
     }
     if (zone != -1 && ai->mZones.GetRating(play->Unk8001CD94(zone, mirrored)) == kHotZone) {
         if (cFESettings::Get()->IsFranchise() == true) {
-            int games = (int)lbl_806192E0->mGames[0]->mGame.mState->GetTeam(TEAM_HOME)->mTeamRecord.ReadFloat(2, 0);
+            int games = (int)gGameStore->mGames[0]->mGame.mState->GetTeam(TEAM_HOME)->mTeamRecord.ReadFloat(2, 0);
             if (games + 1 > 80) {
                 Speech_batter_intro_cc(play->GetBatterStrengthsMask(), play->GetSpeedMask(),
                                        PitchZoneToMask(zone, false, false), play->GetAtBatsMask(),
@@ -3531,7 +3530,7 @@ void Commentator::SayBatterIntro(int entry, PlayState* play)
 // More about a foul.
 void Commentator::RecapFoul(int entry, PlayState* play)
 {
-    if (play->mStrikes < *lbl_8061B9C4) {
+    if (play->mStrikes < *gStrikesForOut) {
         mSpeechDB->Say(SPEECH_TRIGGER_AFTER_FOUL, play);
         if (play->mStrikes == 2 && play->mFouls > 2 && rand() % 10 < 3) {
             Speech_foul_multi_w2strikes_cc(play->GetCountMask(), play->GetFoulAreaMask());

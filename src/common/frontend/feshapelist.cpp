@@ -181,16 +181,16 @@ void cFEShapeList::AddTeams(bool byTable)
                 unsigned int home;
                 if (cFESettings::Get()->IsHomeRunDerby() || cFESettings::Get()->IsPitcherShowdown()
                     || cFESettings::Get()->IsBatterPitcherDuel()) {
-                    home = lbl_806192E0->mGames[1]->mGame.mState->mTeams[0].mRecord.mKey;
-                    away = lbl_806192E0->mGames[0]->mGame.mState->mTeams[0].mRecord.mKey;
+                    home = gGameStore->mGames[1]->mGame.mState->mTeams[0].mRecord.mKey;
+                    away = gGameStore->mGames[0]->mGame.mState->mTeams[0].mRecord.mKey;
                 } else {
-                    away = lbl_806192E0->mGames[0]->mGame.mState->mTeams[0].mRecord.mKey;
-                    home = lbl_806192E0->mGames[0]->mGame.mState->mTeams[1].mRecord.mKey;
+                    away = gGameStore->mGames[0]->mGame.mState->mTeams[0].mRecord.mKey;
+                    home = gGameStore->mGames[0]->mGame.mState->mTeams[1].mRecord.mKey;
                 }
                 if (cFESettings::FindTeam(away) != team && cFESettings::FindTeam(home) != team)
                     continue;
             } else {
-                cDatabaseTableManager* database = lbl_8061930C;
+                cDatabaseTableManager* database = gDatabase;
                 int row = database->GetSelectedStoredRow();
                 if (row == -1 || !database->GetRowTailFlag(row, team == ALL_STARS_AWAY ? 0 : 1))
                     continue;

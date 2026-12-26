@@ -35,7 +35,7 @@ void cFEUnpluggedCtrl::FindControllers() {
         mControllers[0] = GetController(0);
         mControllers[1] = GetController(1);
     } else {
-        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+        cGameSettings* settings = gGameStore->mGames[0]->mSettings;
         mControllers[0] = settings->mControllerSlots[0];
         mControllers[1] = settings->mControllerSlots[1];
     }
@@ -114,6 +114,6 @@ void cFEUnpluggedCtrl::PauseGame() {
 void cFEUnpluggedCtrl::ShowController(int controller) {
     unsigned short text[200];
     cFEText* label = Get("LABEL", true)->AsText();
-    USTR_sprintf(text, lbl_8061977C->GetText(23811), controller + 1, controller + 1);
+    USTR_sprintf(text, gLocale->GetText(23811), controller + 1, controller + 1);
     label->SetText(text);
 }

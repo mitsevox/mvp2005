@@ -32,7 +32,7 @@ cFECsSetup::cFECsSetup(const char* name, bool visible, bool enabled, int x, int 
     mChanged = 0;
     for (int i = 0; i < kNumStadiumParts; i++)
         mParts[i].Clear();
-    mCollection = lbl_8061930C->GetOwnerStadium();
+    mCollection = gDatabase->GetOwnerStadium();
 }
 
 // Finds the parts of the layout, and pairs the parts of the ballpark with the rows of the menu.
@@ -72,7 +72,7 @@ void cFECsSetup::OnEnter() {
     cFEGroup* cell = mSetup->GetCell(7, 0)->AsGroup();
     unsigned short text[100];
     if (mCollection->GetUpgrade(1)->GetLevel() <= 2) {
-        USTR_sprintf(text, lbl_8061977C->GetText(5612), 4);
+        USTR_sprintf(text, gLocale->GetText(5612), 4);
         mSetup->SetCellEnabled(7, 0, false);
         cell->Get("NEEDS", true)->AsText()->SetText(text);
         cell->Get("NEEDS", true)->SetVisible(true);
@@ -82,7 +82,7 @@ void cFECsSetup::OnEnter() {
     }
     cell = mSetup->GetCell(6, 0)->AsGroup();
     if (mCollection->GetUpgrade(1)->GetLevel() <= 3) {
-        USTR_sprintf(text, lbl_8061977C->GetText(5612), 5);
+        USTR_sprintf(text, gLocale->GetText(5612), 5);
         mSetup->SetCellEnabled(6, 0, false);
         cell->Get("NEEDS", true)->AsText()->SetText(text);
         cell->Get("NEEDS", true)->SetVisible(true);

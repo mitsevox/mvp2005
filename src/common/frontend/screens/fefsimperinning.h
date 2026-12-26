@@ -34,8 +34,6 @@ private:
     enum eCommand { COMMAND_ACCEPT, COMMAND_BACK, COMMAND_SWAP_STATISTICS };
     enum { SPEED_SLOW, SPEED_NORMAL, SPEED_FAST, NUM_SPEEDS };
 
-    static const float sHalfInningTimes[NUM_SPEEDS]; // seconds from one half inning to the next
-
     int mMode;
     int mIsGameOver; // stays 0: Update keeps the answer of the simulator to itself
     unsigned int mTeam; // the user's, or the all-star team of its league

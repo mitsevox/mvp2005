@@ -246,8 +246,7 @@ extern "C" int ReleaseArchiveBuffer(void* bytes)
 #include "common/debug/stadiumpages.cpp"
 #include "common/curves.cpp"
 #include "common/stateregistry.cpp"
-
-extern bool gDrawFPSCounter;
+#include "gc/exception/gameglobals.h"
 
 // Samples both free-space measures and records a new low for either one.
 extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, unsigned int* largestBlock,
@@ -263,6 +262,8 @@ extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, un
     }
 }
 
+// The options file.
+cIniFile* gIniFile = 0;
 const char* gUnk80621584 = "None";
 // What is free in the default heap, the main heap and the front end's: all of it, the largest block,
 // and the least that each has been. The lows start at 500 MB.

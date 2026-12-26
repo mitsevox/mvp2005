@@ -1,5 +1,6 @@
 #include "common/frontend/statpumpersubmenu.h"
 
+#include "common/database/components/datalookup.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/playerlists.h"
@@ -9,15 +10,6 @@
 #include "gc/exception/gameloop.h"
 
 #include <string.h>
-
-// EA's names of the statistics (common/database/database_all.cpp).
-extern const char* gBatStatColumns[];
-extern const char* gSplitBatStatColumns[];
-extern const char* gBatCareerColumns[];
-extern const char* gFieldStatColumns[];
-extern const char* gPitchCareerColumns[];
-extern const char* gPitchStatColumns[];
-extern const char* gSplitPitchStatColumns[];
 
 cPlayerStatPumperSubMenu* cPlayerStatPumperSubMenu::sInstance = 0;
 
@@ -30,7 +22,7 @@ static const char** sStatNames[NUM_STATKINDS] = {
     gBatCareerColumns, gSplitBatStatColumns, gBatStatColumns, gFieldStatColumns,
     gPitchCareerColumns, gSplitPitchStatColumns, gPitchStatColumns
 };
-extern const int lbl_805FC52C[NUM_STATKINDS];
+static const int sStatCounts[NUM_STATKINDS] = {7, 12, 4, 3, 9, 11, 14};
 
 // The most that a statistic can be set to.
 enum { kMaxStat = 10000 };
@@ -52,7 +44,7 @@ cPlayerStatPumperSubMenu::cPlayerStatPumperSubMenu(cMenuPages* parent)
     AddItem(&mUsesRightItem);
     for (int kind = 0; kind < NUM_STATKINDS; ++kind) {
         mStatItems[kind].ReplaceLabel(sStatKindNames[kind]);
-        mStatItems[kind].SetNames(sStatNames[kind], lbl_805FC52C[kind]);
+        mStatItems[kind].SetNames(sStatNames[kind], sStatCounts[kind]);
         mValueItems[kind].ReplaceLabel("value");
         mValueItems[kind].SetLowest(0);
         mValueItems[kind].SetHighest(kMaxStat);
@@ -81,7 +73,7 @@ cPlayerStatPumperSubMenu::~cPlayerStatPumperSubMenu() {
 // pitching.
 void cPlayerStatPumperSubMenu::ReadStats(int kind) {
     unsigned int player = mPlayerIDs[mPlayer];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (kind == STATKIND_CAREER_BATTING || kind == STATKIND_ALL) {
         mStats[STATKIND_CAREER_BATTING] = mStatItems[STATKIND_CAREER_BATTING].GetChoice();
         mValues[STATKIND_CAREER_BATTING] =
@@ -131,7 +123,7 @@ void cPlayerStatPumperSubMenu::ReadStats(int kind) {
 // Writes all the numbers on the page to the database.
 void cPlayerStatPumperSubMenu::WriteStats() {
     unsigned int player = mPlayerIDs[mPlayer];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     database->WriteAuxiliaryTailIntByKey(mStats[STATKIND_CAREER_BATTING], player,
                                          mValues[STATKIND_CAREER_BATTING]);
     database->WriteAuxiliaryGroupSubindexIntByKey(mStats[STATKIND_BATTING_SPLIT], player,
@@ -156,7 +148,7 @@ void cPlayerStatPumperSubMenu::WriteStats() {
 void cPlayerStatPumperSubMenu::ShowName() {
     char lastName[16];
     unsigned int player = mPlayerIDs[mPlayer];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     database->ReadAuxiliaryTextByKey(PLAYERTEXT_FIRSTNAME, player, mName);
     database->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, lastName);
     strcat(mName, " ");
@@ -202,12 +194,12 @@ void cPlayerStatPumperSubMenu::Enter() {
     cMenuPages::Enter();
     if (!cFESettings::Get()->IsFranchise()) {
         ReportDebugMessage("Cannot start StatPumperSubMenu in a non-franchise game!\n");
-        if (lbl_8061B9A0)
-            lbl_8061B9A0->Open();
+        if (gFEDebugMenu)
+            gFEDebugMenu->Open();
         return;
     }
     cPickListOf<int, 250> players;
-    mOrganization = lbl_8061930C->GetLabelRowWord(0);
+    mOrganization = gDatabase->GetLabelRowWord(0);
     ListAllRosters(&players, mOrganization);
     if (players.IsFilled() == 1) {
         players.First();

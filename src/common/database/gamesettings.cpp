@@ -356,8 +356,8 @@ void cGameSettings::SetController(int side, int controller)
 {
     const int userTexts[NUM_CONTROLLERS] = { 0x261B, 0x261C, 0x3959, 0x395A };
     mControllerSlots[side] = controller;
-    if (controller != -1 && lbl_8061977C->IsGameText())
-        SetUserName(controller, lbl_8061977C->GetText(userTexts[controller]));
+    if (controller != -1 && gLocale->IsGameText())
+        SetUserName(controller, gLocale->GetText(userTexts[controller]));
 }
 
 // Keeps the name of the user of a controller, cut short if it is too long.

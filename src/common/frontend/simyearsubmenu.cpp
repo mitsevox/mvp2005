@@ -1,6 +1,6 @@
 #include "common/frontend/simyearsubmenu.h"
 
-#include "common/frontend/screens/fedebugactions.h"
+#include "common/frontend/fedebugmenu.h"
 
 // How often the rosters are written to a file while the seasons are played.
 enum eDumpSpan { DUMPSPAN_NONE, DUMPSPAN_DAY, DUMPSPAN_MONTH, DUMPSPAN_YEAR, NUM_DUMPSPANS };

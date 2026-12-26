@@ -72,7 +72,7 @@ void cFEPitcherInfo::ShowPitcher(int side, cPlayer* pitcher, int isReliever) {
     cFEGroup* stats;
     if (isReliever) {
         stats = reliefStats;
-        DatabaseLocaleResources* locale = lbl_8061977C;
+        DatabaseLocaleResources* locale = gLocale;
         group->GetPath("PITCHERGRP/TITLE")->AsText()->SetText(locale->GetText(142));
         ShowSaves(pitcher, team, stats, "SAVES");
     } else {

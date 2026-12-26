@@ -105,15 +105,15 @@ void cFEFTodaysGame::OnEnter() {
 void cFEFTodaysGame::FindGame(int team) {
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     mTeam = team;
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     mGame = calendar->FindFirstGame(cSeason::Get()->GetCurrentDay(), level);
     int allStarGame = calendar->FindAllStarGame(level);
     Get("ALLSTARGAME", true)->SetVisible(false);
     if (allStarGame != kNoGame && !cSeason::Get()->IsPlayoffs() &&
-        lbl_8061930C->GetGameDay(allStarGame, level) == cSeason::Get()->mDay) {
+        gDatabase->GetGameDay(allStarGame, level) == cSeason::Get()->mDay) {
         mGameKind = ALL_STAR_GAME;
         Get("ALLSTARGAME", true)->SetVisible(true);
-        mTeam = GetAllStarTeam(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, mTeam));
+        mTeam = GetAllStarTeam(gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, mTeam));
         mGameImpact->SetVisible(false);
     } else if (calendar->HasGame(cSeason::Get()->GetCurrentDay(), mTeam) == true) {
         mGame = calendar->FindGame(cSeason::Get()->GetCurrentDay(), mTeam);
@@ -144,7 +144,7 @@ void cFEFTodaysGame::FindGame(int team) {
         Get("CONTROLS", true)->SetVisible(false);
         Get("MAIN", true)->SetVisible(false);
         cFEText* noGames = Get("NOGAMES", true)->AsText();
-        DatabaseLocaleResources* locale = lbl_8061977C;
+        DatabaseLocaleResources* locale = gLocale;
         const unsigned short* format = locale->GetText(9611);
         USTR_sprintf(text, format, locale->GetText(GetTeamName1IdByKey(mTeam)));
         noGames->SetText(text);
@@ -203,12 +203,12 @@ void cFEFTodaysGame::OnNavBar(int command, int pad) {
             topBar->LockLeague(false);
         } else {
             if (mPage == PAGE_STARTER) {
-                mPlayerInfoBar->SetPlayer2(lbl_8061930C->GetNextStarter(mOpponent));
+                mPlayerInfoBar->SetPlayer2(gDatabase->GetNextStarter(mOpponent));
                 mPlayerInfoBar->SelectSide(1, false);
                 mPlayerInfoBar->SetVisible(true);
             } else {
                 mPlayerInfoBar->SetPlayer2(
-                    lbl_8061930C->GetBatter(mOpponent, mLineup, mLineupGrid->GetRow()));
+                    gDatabase->GetBatter(mOpponent, mLineup, mLineupGrid->GetRow()));
                 mPlayerInfoBar->SelectSide(1, false);
                 mPlayerInfoBar->SetVisible(true);
                 mLineupGrid->SetEnabled(false);
@@ -227,7 +227,7 @@ bool cFEFTodaysGame::OnPointer(cFEElement* element, int cell, int row, int colum
     if (lineup == element && !mPlayerInfoBar->mVisible) {
         cFEGroup* info = Get("INFOGROUP", true)->AsGroup();
         lineup->SetRow(row);
-        ShowBatterRatings(info, lbl_8061930C->GetBatter(mOpponent, mLineup, row), 2, true);
+        ShowBatterRatings(info, gDatabase->GetBatter(mOpponent, mLineup, row), 2, true);
         if (row != mRow) {
             FrontendAudio::Get()->Play(153);
             mRow = row;
@@ -279,7 +279,7 @@ bool cFEFTodaysGame::OnUp(int pad) {
         cFEGroup* info = Get("INFOGROUP", true)->AsGroup();
         mLineupGrid->OnUp();
         int row = mLineupGrid->GetRow();
-        ShowBatterRatings(info, lbl_8061930C->GetBatter(mOpponent, mLineup, row), 2, true);
+        ShowBatterRatings(info, gDatabase->GetBatter(mOpponent, mLineup, row), 2, true);
         return true;
     }
     if (mPage == PAGE_MATCHUP) {
@@ -320,7 +320,7 @@ bool cFEFTodaysGame::OnDown(int pad) {
         cFEGroup* info = Get("INFOGROUP", true)->AsGroup();
         mLineupGrid->OnDown();
         int row = mLineupGrid->GetRow();
-        ShowBatterRatings(info, lbl_8061930C->GetBatter(mOpponent, mLineup, row), 2, true);
+        ShowBatterRatings(info, gDatabase->GetBatter(mOpponent, mLineup, row), 2, true);
         return true;
     }
     if (mPage == PAGE_MATCHUP) {
@@ -356,8 +356,8 @@ void cFEFTodaysGame::ShowOpponent() {
     if (mGameKind == NO_GAME)
         return;
     unsigned short text[52];
-    int level = lbl_8061930C->GetTeamLevel(mOpponent);
-    HoursAndMinutes time = MinutesToHoursAndMinutes(lbl_8061930C->GetGameTime(mGame, level));
+    int level = gDatabase->GetTeamLevel(mOpponent);
+    HoursAndMinutes time = MinutesToHoursAndMinutes(gDatabase->GetGameTime(mGame, level));
     ShowOpponentTeam();
     cFEGroup* game = Get("TODAYSGAME", true)->AsGroup();
     mUserTeamLogo = game->Get("USERTEAMLOGO", true)->AsShapeList();
@@ -462,7 +462,7 @@ void cFEFTodaysGame::ShowOpponentTeam() {
     cFEGroup* stats = Get("OPPSTATS", true)->AsGroup();
     if (mGameKind == TEAM_GAME) {
         DatabaseTeamRatings ratings;
-        ratings.Load(lbl_8061930C->GetTeamLevel(mOpponent));
+        ratings.Load(gDatabase->GetTeamLevel(mOpponent));
         ShowTeamRatings(stats, &ratings, mOpponent, 0);
         stats->SetVisible(true);
     } else {
@@ -476,10 +476,10 @@ void cFEFTodaysGame::ShowStarter() {
     char firstName[400];
     char lastName[400];
     unsigned short batsAndThrows[20];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int player = tables->GetNextStarter(mOpponent);
     cFEGroup* starter = Get("STARTER", true)->AsGroup();
-    int set = GetLevelStatSet(lbl_8061930C->GetTeamLevel(mOpponent), true);
+    int set = GetLevelStatSet(gDatabase->GetTeamLevel(mOpponent), true);
     tables->ReadAuxiliaryTextByKey(PLAYERTEXT_FIRSTNAME, player, firstName);
     tables->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, lastName);
     int number = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_JERSEYNUM, player);
@@ -534,17 +534,17 @@ void cFEFTodaysGame::ShowMatchup() {
     } else {
         mMatchupGrid->SetRowCount(count, false);
         mMatchupGrid->Init();
-        DatabaseLocaleResources* locale = lbl_8061977C;
+        DatabaseLocaleResources* locale = gLocale;
         mHasPlayed = true;
-        int level = lbl_8061930C->GetTeamLevel(mOpponent);
+        int level = gDatabase->GetTeamLevel(mOpponent);
         for (int i = 0; i < count; ++i) {
             unsigned short result[100];
             unsigned short day[50];
             bool isWin;
-            PackedCalendarDate date = GetDayDate(lbl_8061930C->GetGameDay(mGamesPlayed[i], level));
+            PackedCalendarDate date = GetDayDate(gDatabase->GetGameDay(mGamesPlayed[i], level));
             int side = calendar->GetSide(level, mGamesPlayed[i], mTeam);
-            int homeRuns = lbl_8061930C->GetGameRuns(mGamesPlayed[i], TEAM_HOME, level);
-            int awayRuns = lbl_8061930C->GetGameRuns(mGamesPlayed[i], TEAM_AWAY, level);
+            int homeRuns = gDatabase->GetGameRuns(mGamesPlayed[i], TEAM_HOME, level);
+            int awayRuns = gDatabase->GetGameRuns(mGamesPlayed[i], TEAM_AWAY, level);
             FormatDate(&date, day, FEDATE_NUMBERS);
             mMatchupGrid->SetCellText(i, 0, day, FEELEMENT_TEXT);
             if (side == TEAM_HOME) {
@@ -577,7 +577,7 @@ void cFEFTodaysGame::ShowMatchup() {
         mMatchupGrid->SetHighlighted(true);
     }
     cFEGroup* record = matchup->Get("SEASONRECORD", true)->AsGroup();
-    int level = lbl_8061930C->GetTeamLevel(mTeam);
+    int level = gDatabase->GetTeamLevel(mTeam);
     cFEShapeList* logo = record->Get("TEAMLOGO2", true)->AsShapeList();
     logo->SetLeague(level, false);
     logo->SelectTeam(mOpponent, false);
@@ -605,13 +605,13 @@ void cFEFTodaysGame::ShowMatchup() {
     }
     int losses = count - wins;
     line = record->Get("RECORD1", true)->AsText();
-    sprintf(text, "%d-%d", (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, mTeam, 1),
-            (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, mTeam, 1));
+    sprintf(text, "%d-%d", (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, mTeam, 1),
+            (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, mTeam, 1));
     line->SetText(text);
     line = record->Get("RECORD2", true)->AsText();
     sprintf(text, "%d-%d",
-            (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, mOpponent, 1),
-            (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, mOpponent, 1));
+            (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, mOpponent, 1),
+            (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, mOpponent, 1));
     line->SetText(text);
     line = record->Get("VSOPP1", true)->AsText();
     sprintf(text, "%d-%d", wins, losses);
@@ -631,14 +631,14 @@ void cFEFTodaysGame::ShowLineup(int lineup) {
     cFEGroup* info = Get("INFOGROUP", true)->AsGroup();
     mLineup = lineup;
     mLineupGrid->SetHighlightsRow(true);
-    int set = GetLevelStatSet(lbl_8061930C->GetTeamLevel(mOpponent), true);
+    int set = GetLevelStatSet(gDatabase->GetTeamLevel(mOpponent), true);
     for (int i = 0; i < NUM_LINEUP_SPOTS; ++i) {
-        unsigned int player = lbl_8061930C->GetBatter(mOpponent, mLineup, i);
+        unsigned int player = gDatabase->GetBatter(mOpponent, mLineup, i);
         if (i == 0)
             leadoff = player;
         sprintf(text, "%d", i + 1);
         mLineupGrid->SetCellText(i, 0, text, FEELEMENT_TEXT_BUTTON);
-        lbl_8061930C->FindFielder(mOpponent, player, mLineup, &position);
+        gDatabase->FindFielder(mOpponent, player, mLineup, &position);
         sprintf(text, "%s", GetLineupPositionName(position));
         mLineupGrid->SetCellText(i, 1, text, FEELEMENT_TEXT_BUTTON);
         FormatPlayerName(name, player, FENAME_INITIAL);
@@ -646,13 +646,13 @@ void cFEFTodaysGame::ShowLineup(int lineup) {
         FormatBatsAndThrows(name, player);
         mLineupGrid->SetCellText(i, 3, name, FEELEMENT_TEXT_BUTTON);
         sprintf(text, "%d",
-                lbl_8061930C->GetBattingSplitStat(BATTING_HOME_RUNS, player, set, ALL_STAT_SPLITS));
+                gDatabase->GetBattingSplitStat(BATTING_HOME_RUNS, player, set, ALL_STAT_SPLITS));
         mLineupGrid->SetCellText(i, 4, text, FEELEMENT_TEXT_BUTTON);
         float average =
-            lbl_8061930C->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS);
+            gDatabase->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS);
         FormatAverage(text, average);
         mLineupGrid->SetCellText(i, 5, DropLeadingZero(text), FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d%%", lbl_8061930C->GetFreshness(player));
+        sprintf(text, "%d%%", gDatabase->GetFreshness(player));
         mLineupGrid->SetCellText(i, 6, text, FEELEMENT_TEXT_BUTTON);
     }
     mLineupGrid->SetRow(0);

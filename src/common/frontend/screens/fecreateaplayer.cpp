@@ -7,6 +7,7 @@
 #include "common/ai/physics/bat.h"
 #include "common/animation/animationnode.h"
 #include "common/calendar.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
@@ -219,16 +220,24 @@ static int sHiddenFrames = 0;
 
 // The batting stances and the deliveries, in the order of the lists.
 enum { NUM_BATTING_STANCES = 66, NUM_DELIVERIES = 59 };
-extern const int sBattingStances[NUM_BATTING_STANCES];
-extern const int sDeliveries[NUM_DELIVERIES];
+static const int sBattingStances[NUM_BATTING_STANCES] = {
+    0, 27, 23, 1, 6, 2, 5, 4, 3, 61, 62, 63, 39, 20, 24, 59, 36, 42, 57, 65, 58, 32, 38, 29, 25,
+    47, 33, 30, 16, 54, 15, 50, 51, 46, 18, 45, 17, 12, 49, 14, 55, 22, 7, 43, 37, 40, 48, 64,
+    56, 10, 26, 13, 52, 8, 35, 21, 53, 19, 41, 9, 44, 11, 34, 60, 31, 28
+};
+static const int sDeliveries[NUM_DELIVERIES] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 24, 53, 54, 55, 14, 57, 35, 50, 33, 36, 19, 20, 42, 56, 51,
+    12, 10, 46, 16, 25, 13, 47, 15, 40, 41, 39, 22, 18, 11, 27, 58, 49, 21, 44, 29, 45, 43, 30,
+    48, 32, 17, 52, 37, 28, 23, 26, 31, 34, 38
+};
 
 // The pounds that the muscles of each part of the body add when its meter is full, for each build.
-extern const int sThinPartWeights[];
-extern const int sAveragePartWeights[];
-extern const int sHeavyPartWeights[];
+static const int sThinPartWeights[cFECreateaplayer::NUM_BODYPARTS] = {30, 30, 5, 1, 0, 7, 1, 1};
+static const int sAveragePartWeights[cFECreateaplayer::NUM_BODYPARTS] = {30, 30, 7, 2, 0, 10, 1, 1};
+static const int sHeavyPartWeights[cFECreateaplayer::NUM_BODYPARTS] = {25, 25, 7, 2, 0, 8, 1, 1};
 
 // The body of the game's own that each build starts from.
-extern const int sBodyTypeProfiles[];
+static const int sBodyTypeProfiles[] = {26, 31, 36};
 
 enum {
     SHORTEST_HEIGHT = 66,    // inches, the first of the list
@@ -251,7 +260,7 @@ cFECreateaplayer::cFECreateaplayer(const char* name, bool visible, bool enabled,
     mKind = PLAYER_WITH_PHOTO;
     mHasFreeBody = 0;
     mScene = 0;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (int i = 0; i < NUM_CREATED_PLAYERS; i++) {
         mSlots[i].mPlayer = GetCreatedPlayerKey(i);
         mSlots[i].mIsFree =
@@ -302,7 +311,7 @@ void cFECreateaplayer::Init() {
     LoadCreatePlayerBuffer();
     gAssetManager->MountModelArchives();
     if (!mScene) {
-        cBackend* game = lbl_806192E0->mGames[0];
+        cBackend* game = gGameStore->mGames[0];
         mScene = new ((cMemHeap*)0x100) cTPScene(game, 1, 10240, 0);
     }
     mScene->GetLayer(LAYER_PLAYER)->mClearFlags = EAGL::CLEAR_Z | EAGL::CLEAR_STENCIL;
@@ -605,7 +614,7 @@ void cFECreateaplayer::OnEnter() {
     mPitch2VelocityList->SetRange(53.0f, 86.0f, 1.0f, "%.0f");
 
     if (cFESettings::Get()->GetStamp() == FE_STAMP_EDITCREATEDPLAYER) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         int player = cFESettings::Get()->mData.mEditedPlayer;
         int i = 0;
         for (i = 0; i < NUM_CREATED_PLAYERS; i++) {
@@ -633,7 +642,7 @@ void cFECreateaplayer::OnEnter() {
 
     mThrows = mThrowsList->GetIndex();
     if (cFESettings::Get()->GetStamp() == FE_STAMP_EDITCREATEDPLAYER) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         unsigned int player = cFESettings::Get()->mData.mEditedPlayer;
         char firstName[16];
         char lastName[16];
@@ -690,7 +699,7 @@ void cFECreateaplayer::OnEnter() {
         int bodyType = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_BODYTYPE, player);
         if (mKind == PLAYER_WITH_PHOTO || mKind == PLAYER_WITHOUT_PHOTO)
             bodyType = cPlayer::GetBodyType(
-                lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, player));
+                gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, player));
         mBodyTypeList->SetIndex(bodyType);
         if (mKind != PLAYER_WITH_PHOTO) {
             float face = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_FACE, player);
@@ -1184,7 +1193,7 @@ void cFECreateaplayer::CheckCheats() {
         if (!strcmp(firstName, katie) && !strcmp(lastName, roy))
             UnlockEverything();
         else if (!strcmp(firstName, "neverlose") && !strcmp(lastName, "sight"))
-            UnlockUniform(lbl_8061930C->GetSelectedStoredRow(), SPECIAL_UNIFORM_TEAM);
+            UnlockUniform(gDatabase->GetSelectedStoredRow(), SPECIAL_UNIFORM_TEAM);
     }
 }
 
@@ -1592,7 +1601,7 @@ void cFECreateaplayer::ShowNoMovement(cFETextList* movement) {
 
 // What the player on the pages is worth this season, in steps of the lowest salary.
 int cFECreateaplayer::GetSalary() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     PlayerOverall player;
     player.mContact[SPLIT_RIGHT] =
         (float)mContactVsRight / database->GetAuxiliarySecondaryFieldMaximum(LRATTRIB_CONTACT);
@@ -1638,7 +1647,7 @@ int cFECreateaplayer::GetSalary() {
     player.mStarPower = mStarPower;
     float overall = CalculateOverall(&player);
     int age = GetDayDate(cSeason::Get()->GetCurrentDay()).year - mBirthYear;
-    return GetMarketSalarySteps(lbl_8061930C, overall, age, position);
+    return GetMarketSalarySteps(gDatabase, overall, age, position);
 }
 
 // A line of a page was turned, or the pages were. A new page starts with its first line. A player
@@ -2363,7 +2372,7 @@ int cFECreateaplayer::FindFreeSlot(int* slot) {
 // free, with no contract and no injury. A player who is changed in a franchise keeps the salary.
 // How often the ball goes where follows from the hand and the contact.
 void cFECreateaplayer::SavePlayer() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int player = 0;
     if (cFESettings::Get()->GetStamp() == FE_STAMP_EDITCREATEDPLAYER) {
         player = mPlayer;
@@ -2678,7 +2687,7 @@ int cFECreateaplayer::GetBone(int meter) {
 int cFECreateaplayer::SetFreeBody(int player) {
     if (!mHasFreeBody) {
         if (cFESettings::Get()->GetStamp() == FE_STAMP_EDITCREATEDPLAYER && player) {
-            cDatabaseTableManager* database = lbl_8061930C;
+            cDatabaseTableManager* database = gDatabase;
             int profile = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, player);
             float scale;
             const float margin = 0.1f;
@@ -2722,7 +2731,7 @@ int cFECreateaplayer::SetFreeBody(int player) {
 // Reads the body of a created player.
 void cFECreateaplayer::LoadBody(int player) {
     TransferMeters(METERS_FROM_DATABASE, player);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int profile = FindCreatedPlayer(player);
     for (int i = 0; i < NUM_SCALED_BONES; i++)
         mBoneScales[i] = database->GetBankValue(profile, i);
@@ -2780,7 +2789,7 @@ void cFECreateaplayer::TransferMeters(int transfer, int player) {
     if (player) {
         profile = FindCreatedPlayer(player);
         if (transfer == METERS_TO_DATABASE)
-            lbl_8061930C->WriteAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, player, profile);
+            gDatabase->WriteAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, player, profile);
     } else if (transfer == METERS_FROM_BODY_TYPE) {
         int bodyType = mBodyTypeList->GetIndex();
         profile = sBodyTypeProfiles[bodyType];
@@ -2834,7 +2843,7 @@ void cFECreateaplayer::TransferMeter(int meter, int part, int transfer, int play
     int toDatabase = transfer == METERS_TO_DATABASE;
     int toScreen = transfer == METERS_TO_SCREEN;
     float value = GetMeterValue(mMeters[meter]);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     float scale = GetScale(part, value);
     int bone = SCALED_L_COLLER_BONE;
     int hasOneBone = 1;
@@ -2940,7 +2949,7 @@ void cFECreateaplayer::TransferMeter(int meter, int part, int transfer, int play
 // The scale as the database would keep it: it goes in and out of the last created player's body,
 // which is put back.
 float cFECreateaplayer::RoundScale(float scale) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     float old = database->GetBankValue(NUM_CREATED_PLAYERS - 1, SCALED_L_FOREARM_TWIST);
     database->SetBankValue(NUM_CREATED_PLAYERS - 1, SCALED_L_FOREARM_TWIST, scale);
     float rounded = database->GetBankValue(NUM_CREATED_PLAYERS - 1, SCALED_L_FOREARM_TWIST);
@@ -3059,9 +3068,9 @@ void cFECreateaplayer::FillSecondPositions(int position, int second) {
 // player or a created one without a club can become any.
 void cFECreateaplayer::FillPositions(int position) {
     mPositionList->Clear();
-    if (mKind != PLAYER_CREATED || (mPlayer && lbl_8061930C->GetPlayerTeam(mPlayer))) {
+    if (mKind != PLAYER_CREATED || (mPlayer && gDatabase->GetPlayerTeam(mPlayer))) {
         int player = cFESettings::Get()->mData.mEditedPlayer;
-        if (lbl_8061930C->IsPitcher(player)) {
+        if (gDatabase->IsPitcher(player)) {
             mPositionList->Add(9665, POSITION_PITCHER);
             mPositionList->Add(14400, POSITION_RELIEVER);
         } else {
@@ -3231,7 +3240,7 @@ void cFECreateaplayer::OnNavBar(int command, int pad) {
 // Whether the player is a pitcher of the game with a face of their own.
 bool cFECreateaplayer::IsPitcherWithPhoto() {
     if (mKind == PLAYER_WITH_PHOTO) {
-        int position = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, mPlayer);
+        int position = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, mPlayer);
         if (position == POSITION_PITCHER || position == POSITION_RELIEVER)
             return true;
     }
@@ -3241,7 +3250,7 @@ bool cFECreateaplayer::IsPitcherWithPhoto() {
 // Whether the player is a pitcher of the game without one.
 bool cFECreateaplayer::IsPitcherWithoutPhoto() {
     if (mKind == PLAYER_WITHOUT_PHOTO) {
-        int position = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, mPlayer);
+        int position = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, mPlayer);
         if (position == POSITION_PITCHER || position == POSITION_RELIEVER)
             return true;
     }

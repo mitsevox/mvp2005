@@ -152,8 +152,8 @@ class cFullGamePoints : public cPointsGame {
 public:
     cFullGamePoints(int side)
     {
-        mManager = lbl_8061930C;
-        mGame = lbl_806192E0->mGames[0];
+        mManager = gDatabase;
+        mGame = gGameStore->mGames[0];
         int other = side == 0;
         mPlayer.mTeam = &mGame->mGame.GetState()->mTeams[side];
         mOpponent.mTeam = &mGame->mGame.GetState()->mTeams[other];
@@ -194,9 +194,9 @@ public:
     {
         int player = side == 0;
         int other = player == 1 ? 0 : 1;
-        mManager = lbl_8061930C;
-        mGame = lbl_806192E0->mGames[player];
-        cBackend* otherGame = lbl_806192E0->mGames[other];
+        mManager = gDatabase;
+        mGame = gGameStore->mGames[player];
+        cBackend* otherGame = gGameStore->mGames[other];
         mPlayer.mTeam = &mGame->mGame.GetState()->mTeams[1];
         mOpponent.mTeam = &otherGame->mGame.GetState()->mTeams[1];
         mPlayer.mDifficulty = mGame->mSettings->GetDifficulty(1);
@@ -218,9 +218,9 @@ public:
     {
         int player = side == 0;
         int other = player == 1 ? 0 : 1;
-        mManager = lbl_8061930C;
-        mGame = lbl_806192E0->mGames[player];
-        cBackend* otherGame = lbl_806192E0->mGames[other];
+        mManager = gDatabase;
+        mGame = gGameStore->mGames[player];
+        cBackend* otherGame = gGameStore->mGames[other];
         mPlayer.mTeam = &mGame->mGame.GetState()->mTeams[0];
         mOpponent.mTeam = &otherGame->mGame.GetState()->mTeams[0];
         mPlayer.mDifficulty = mGame->mSettings->GetDifficulty(0);

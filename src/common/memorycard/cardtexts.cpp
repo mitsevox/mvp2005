@@ -222,7 +222,7 @@ const unsigned short* cTextRecordWorkspace::GetQuestionText(int question) const 
         id = TEXT_NONE;
         break;
     }
-    return lbl_8061977C->GetText(id);
+    return gLocale->GetText(id);
 }
 
 // What the player reads during a step.
@@ -252,7 +252,7 @@ const unsigned short* cTextRecordWorkspace::GetStepText(int step) const {
         id = TEXT_NONE;
         break;
     }
-    return lbl_8061977C->GetText(id);
+    return gLocale->GetText(id);
 }
 
 // The game's own words, and the texts that numbers are written into.
@@ -278,7 +278,7 @@ const unsigned short* cTextRecordWorkspace::GetWordText(int piece) const {
         id = TEXT_NONE;
         break;
     }
-    return lbl_8061977C->GetText(id);
+    return gLocale->GetText(id);
 }
 
 // What is done with the file, for the inside of a text or as a title.
@@ -321,7 +321,7 @@ const unsigned short* cTextRecordWorkspace::GetActionText(int request, bool insi
             break;
         }
     }
-    return lbl_8061977C->GetText(id);
+    return gLocale->GetText(id);
 }
 
 // The text of an answer.
@@ -350,7 +350,7 @@ const unsigned short* cTextRecordWorkspace::GetOptionText(int option) const {
         id = TEXT_NONE;
         break;
     }
-    return lbl_8061977C->GetText(id);
+    return gLocale->GetText(id);
 }
 
 // The text that a line of the list is made from.
@@ -376,7 +376,7 @@ const unsigned short* cTextRecordWorkspace::GetLabelText(int label) const {
         id = TEXT_NONE;
         break;
     }
-    return lbl_8061977C->GetText(id);
+    return gLocale->GetText(id);
 }
 
 // Starts with an empty string and joins the end of the shared list.
@@ -633,7 +633,7 @@ cTextRecordSource* cTextRecordCollection::CreateFileList(cEncodedRecord** record
     unsigned short line[256];
     cTextRecordNode* record = 0;
     const unsigned short* text = 0;
-    const unsigned short* noName = lbl_8061977C->GetText(1616);
+    const unsigned short* noName = gLocale->GetText(1616);
     bool isAny = false;
     ClearSource();
     for (int i = 0; i < count; ++i) {

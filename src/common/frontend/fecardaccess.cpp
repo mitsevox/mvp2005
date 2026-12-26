@@ -34,7 +34,7 @@ cFECardAccess::~cFECardAccess() {
 // Puts the chosen parts of the database into the buffer, to be saved.
 void cFECardAccess::WriteData() {
     DatabaseBufferWriter writer;
-    lbl_8061930C->TransferSections(mData, mDataSize, mSections, mUnk2C, writer);
+    gDatabase->TransferSections(mData, mDataSize, mSections, mUnk2C, writer);
 }
 
 // Takes what was loaded out of the buffer. A season replaces the one that is played, with its logos.
@@ -45,7 +45,7 @@ void cFECardAccess::ReadData() {
         ReloadMenuLogos();
     } else {
         DatabaseBufferReader reader;
-        lbl_8061930C->TransferSections(mData, mDataSize, mSections, mUnk2C, reader);
+        gDatabase->TransferSections(mData, mDataSize, mSections, mUnk2C, reader);
     }
 }
 
@@ -53,7 +53,7 @@ void cFECardAccess::ReadData() {
 void cFECardAccess::Prepare() {
     Release(true);
     cOnDemandManager::Get()->ReleaseFinished();
-    mData = lbl_8061930C->AllocateTransferScratch(&mDataSize, mSections);
+    mData = gDatabase->AllocateTransferScratch(&mDataSize, mSections);
     if (!mIcon)
         mIcon = (char*)LoadResource("saveico.tpl", 0x100, 10, &mIconSize);
     if (!mBanner)

@@ -247,8 +247,8 @@ void cFEFRightBar::ShowPage() {
 void cFEFRightBar::ShowTeam() {
     unsigned short text[128];
     bool isDynasty = cFESettings::Get()->IsDynasty();
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-    unsigned int club = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
+    unsigned int club = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     GetArt()->Get("COLORBAR", true)->AsShapeList()->SelectValue(club);
     GetArt()->Get("GRADIENT", true)->AsShapeList()->SelectValue(club);
     unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
@@ -262,11 +262,11 @@ void cFEFRightBar::ShowTeam() {
         GetTop()->Get("MGRRATINGVAL1", true)->AsText()->SetTextId(rating);
     } else {
         ShowFanHappiness(GetTop()->Get("FANSTATUS", true)->AsGroup());
-        FormatMoney(text, lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance(), 0, 3);
+        FormatMoney(text, gDatabase->GetOwnerFinances()->GetLedger()->GetBalance(), 0, 3);
         GetTop()->Get("BANKBALANCE", true)->AsText()->SetText(text);
     }
     DatabaseTeamRatings ratings;
-    ratings.Load(lbl_8061930C->GetTeamLevel(team));
+    ratings.Load(gDatabase->GetTeamLevel(team));
     ShowTeamRatings(GetTop(), &ratings, team, 0);
 }
 
@@ -279,7 +279,7 @@ void cFEFRightBar::ShowTodaysGame() {
     int day = cFESettings::Get()->mData.GetDay();
     unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
     int game = calendar->FindGame(day, team);
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     bool hasGame = game != kNoGame;
     bool isWaiting = false;
     cFEGroup* today = Get("GAMETODAY", true)->AsGroup();
@@ -304,7 +304,7 @@ void cFEFRightBar::ShowTodaysGame() {
         noGame->SetVisible(false);
         bye->SetVisible(true);
         cFEText* message = bye->Get("TX1", true)->AsText();
-        DatabaseLocaleResources* locale = lbl_8061977C;
+        DatabaseLocaleResources* locale = gLocale;
         const unsigned short* format = locale->GetText(9612);
         USTR_sprintf(line, format, locale->GetText(GetTeamName1IdByKey(team)));
         message->SetText(line);
@@ -318,9 +318,9 @@ void cFEFRightBar::ShowTodaysGame() {
         group->Get("GAMEIMPACT", true)->SetVisible(true);
         group->Get("OPPLOGO", true)
             ->AsShapeList()
-            ->SetLeague(lbl_8061930C->GetTeamLevel(opponent), false);
+            ->SetLeague(gDatabase->GetTeamLevel(opponent), false);
         group->Get("OPPLOGO", true)->AsShapeList()->SelectValue(opponent);
-        lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, opponent, text);
+        gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, opponent, text);
         GetPath("RIGHTBARBOTTOM/TODAYSGAME/GAMETODAY/TEAM")->AsText()->SetText(text);
         GetPath("RIGHTBARBOTTOM/TODAYSGAME/GAMETODAY/TEAM1")->AsText()->SetText(text);
         float momentum = cFEBEASTMomentumLogic::Get()->GetMomentum(opponent);
@@ -329,7 +329,7 @@ void cFEFRightBar::ShowTodaysGame() {
         sprintf(text, "%d", cSeason::Get()->GetFanInterest(game, team));
         group->Get("GAMEIMPACTVAL", true)->AsText()->SetText(text);
         DatabaseTeamRatings ratings;
-        ratings.Load(lbl_8061930C->GetTeamLevel(opponent));
+        ratings.Load(gDatabase->GetTeamLevel(opponent));
         ShowTeamRatings(group, &ratings, opponent, 0);
     } else {
         unsigned short line[100];
@@ -339,7 +339,7 @@ void cFEFRightBar::ShowTodaysGame() {
         noGame->SetVisible(true);
         bye->SetVisible(false);
         cFEText* message = noGame->Get("TX1", true)->AsText();
-        DatabaseLocaleResources* locale = lbl_8061977C;
+        DatabaseLocaleResources* locale = gLocale;
         const unsigned short* format = locale->GetText(9611);
         USTR_sprintf(line, format, locale->GetText(GetTeamName1IdByKey(team)));
         message->SetText(line);
@@ -360,10 +360,10 @@ void cFEFRightBar::ShowTodaysGame() {
             int index = cFESettings::FindTeam(opponent);
             logo->SetLeague(mLevel, false);
             logo->SelectTeam(cFESettings::GetTeamKey(index), false);
-            lbl_8061930C->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, opponent, line);
+            gDatabase->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, opponent, line);
             next->Get("TEAM", true)->AsText()->SetText(line);
             next->Get("TEAM1", true)->AsText()->SetText(line);
-            PackedCalendarDate gameDate = GetDayDate(lbl_8061930C->GetGameDay(game, mLevel));
+            PackedCalendarDate gameDate = GetDayDate(gDatabase->GetGameDay(game, mLevel));
             FormatDate(&gameDate, date, FEDATE_NUMBERS);
             dateText->SetText(date);
         }
@@ -379,7 +379,7 @@ void cFEFRightBar::ShowUpcomingGames() {
     cFEGroup* games = Get("UPCOMINGGAMES", true)->AsGroup();
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     if (cSeason::Get()->IsPlayoffs()) {
         int round = GetPlayoffRound(level);
         if (round == PLAYOFF_ROUND_OVER) {
@@ -421,7 +421,7 @@ void cFEFRightBar::ShowUpcomingGames() {
         int interest = cSeason::Get()->GetFanInterest(game, team);
         ++game;
         USTR_decodehex(format, (const unsigned char*)"%s %d");
-        USTR_sprintf(text, format, lbl_8061977C->GetText(6066), interest);
+        USTR_sprintf(text, format, gLocale->GetText(6066), interest);
         impact->SetText(text);
     }
 }
@@ -430,34 +430,34 @@ void cFEFRightBar::ShowUpcomingGames() {
 void cFEFRightBar::ShowTeamInfo() {
     unsigned short text[16];
     cFEGroup* info = Get("TEAMINFO", true)->AsGroup();
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     int team = cFESettings::FindTeam(organization);
     int hasBudget = 0;
-    if (lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1)
+    if (gDatabase->GetSavedGameOptions()->mUsesBudget == 1)
         hasBudget = 1;
     info->Get("USERTEAMLOGO", true)->AsShapeList()->SetIndex(team);
     if (hasBudget) {
-        float budget = lbl_8061930C->GetBudget(organization);
+        float budget = gDatabase->GetBudget(organization);
         FormatMoney(text, budget, 0, 3);
         info->Get("BUDGETVAL", true)->AsText()->SetText(text);
     } else {
         info->Get("BUDGETVAL", true)->AsText()->SetTextId(6731);
     }
-    float payroll = lbl_8061930C->GetPayroll(organization);
+    float payroll = gDatabase->GetPayroll(organization);
     FormatMoney(text, payroll, 0, 3);
     info->Get("PAYROLLVAL", true)->AsText()->SetText(text);
     if (hasBudget) {
-        float penalty = lbl_8061930C->GetPenalty(organization, 0);
+        float penalty = gDatabase->GetPenalty(organization, 0);
         FormatMoney(text, penalty, 0, 3);
         info->Get("PENALTYVAL", true)->AsText()->SetText(text);
     } else {
         info->Get("PENALTYVAL", true)->AsText()->SetTextId(6731);
     }
     USTR_strcpy(text, info->Get("PENALTYVAL", true)->AsText()->GetText());
-    AppendText(text, lbl_8061977C->GetText(19819));
+    AppendText(text, gLocale->GetText(19819));
     info->Get("PENALTYVAL", true)->AsText()->SetText(text);
     if (hasBudget) {
-        float money = lbl_8061930C->GetMoneyLeft(organization);
+        float money = gDatabase->GetMoneyLeft(organization);
         FormatMoney(text, money, 0, 3);
         info->Get("BANKVAL", true)->AsText()->SetText(text);
     } else {
@@ -468,7 +468,7 @@ void cFEFRightBar::ShowTeamInfo() {
 // Shows the standings of the club's division, with the club's own row marked.
 void cFEFRightBar::ShowStandings() {
     char text[100];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int team = GetAffiliate(tables->GetLabelRowWord(0), mLevel);
     int division = tables->ReadLookupIntByKey(TEAM_DIVISION, team);
     cDivisionStandings& standings = GetDivisionStandings(division, 0);
@@ -478,7 +478,7 @@ void cFEFRightBar::ShowStandings() {
     grid->SetRowCount(count + 1, false);
     group->Get("DIVISIONVAL", true)
         ->AsText()
-        ->SetText(lbl_8061977C->GetText(GetDivisionText(division)));
+        ->SetText(gLocale->GetText(GetDivisionText(division)));
     for (unsigned int i = 0; i < count; ++i) {
         cDivisionStanding standing = standings[i];
         tables->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, standing.mTeam, text);
@@ -510,7 +510,7 @@ void cFEFRightBar::ShowOwnerMoney() {
     float expenses = 0.0f;
     float revenue = 0.0f;
     float profit = 0.0f;
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->GetLedger();
     int row = 0;
     for (int i = 0; i < kNumOwnerRevenues; ++i)
         revenue += ledger->GetRevenue(i);
@@ -530,7 +530,7 @@ void cFEFRightBar::ShowOwnerMoney() {
         cFloatColor green(77, 192, 20, 255);
         grid->GetCell(row++, 1)->GetType(FEELEMENT_TEXT, true)->AsText()->SetTextColor(green);
     }
-    float balance = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance();
+    float balance = gDatabase->GetOwnerFinances()->GetLedger()->GetBalance();
     FormatMoney(text, balance, 0, 3);
     grid->SetCellText(row, 1, text, FEELEMENT_TEXT);
     if (balance < 0.0f) {
@@ -544,8 +544,8 @@ void cFEFRightBar::ShowOwnerMoney() {
 
 // Shows the rating of the user as an owner in words.
 void cFEFRightBar::ShowOwnerRating() {
-    unsigned int team = lbl_8061930C->GetLabelRowWord(0);
-    int textId = GetFanInterestText(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, team));
+    unsigned int team = gDatabase->GetLabelRowWord(0);
+    int textId = GetFanInterestText(gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, team));
     Get("OWNERRATINGVAL", true)->AsText()->SetTextId(textId);
 }
 
@@ -556,7 +556,7 @@ bool cFEFRightBar::IsRegularSeason() {
 
 // Whether the clubs have to keep to a budget. Never for an owner.
 bool cFEFRightBar::UsesBudget() {
-    return lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1 && !IsOwner();
+    return gDatabase->GetSavedGameOptions()->mUsesBudget == 1 && !IsOwner();
 }
 
 // Whether the franchise is in owner mode.

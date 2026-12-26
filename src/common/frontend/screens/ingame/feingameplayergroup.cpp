@@ -130,7 +130,7 @@ void cFEPlayerGrp::ShowSeason(cPlayer* player) {
 
 // Adds one thing the batter did to the line. The number is only written when it is more than one.
 void cFEPlayerGrp::AppendCount(unsigned short* text, int count, int textId, int isNext) {
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     unsigned short part[20];
     part[0] = 0;
     if (isNext)

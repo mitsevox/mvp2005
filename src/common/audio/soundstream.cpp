@@ -6,13 +6,11 @@
 #include "common/audio/commentary.h"
 #include "common/audio/crowd.h"
 #include "spch/spch.h"
+#include "common/debug/debugsettings.h"
 
 // Gives the sound events the memory that they stream through.
 extern "C" int SNDAEMS_streaminit(void* memory, int size, int numStreams);
 extern "C" int SNDSTRM_setgreedylevel(int sndstreamhandle, int level);
-
-// The debug menu's cut of the crowd's memory, in kilobytes.
-extern int gReduceStreamBufferSize;
 
 // What the sound library says of a request.
 enum
