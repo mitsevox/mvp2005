@@ -18,7 +18,7 @@ extern "C" int MEM_free(void* pointer) {
         MEMHOOKINFO* event = 0;
         if (Realmem::gAllocFreeCallbacks.beforeFree) {
             int usedSize = (char*)block->next - (char*)block;
-            SetHookInfo(&info, MEM_getblockname(pointer), block, usedSize, 0, 0, block->classFlags,
+            SetHookInfo(&info, MEM_name(pointer), block, usedSize, 0, 0, block->classFlags,
                         pointer, block->size);
             event = &info;
             Realmem::gAllocFreeCallbacks.beforeFree(event);
@@ -42,7 +42,7 @@ extern "C" int MEM_free(void* pointer) {
             after->previous = block;
         }
         if (!(before->classFlags & 0xC000)) {
-            int size = Max(before->size + MEM_getblockoverhead(0, before->classFlags), 8);
+            int size = Max(before->size + MEM_tailsize(0, before->classFlags), 8);
             MEMBLOCK* end = (MEMBLOCK*)((char*)before + ((size + sizeof(MEMBLOCK) + 3) & ~3));
             if (block != end) {
                 end->classFlags = block->classFlags;

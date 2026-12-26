@@ -571,7 +571,7 @@ void cGameLoop::RunFrame()
     gTicksInWindow += frameTicks;
     ++gFramesInWindow;
 
-    unsigned int seconds = TIMER_getticks() / TIMER_getfrequency();
+    unsigned int seconds = TIMER_gettick() / TIMER_getfrequency();
     unsigned int hours = (unsigned int)(seconds * (1.0f / 3600.0f));
     unsigned int minutes = (unsigned int)((seconds - hours * 3600) * (1.0f / 60.0f));
     unsigned int secondsLeft = seconds - hours * 3600 - minutes * 60;
@@ -826,7 +826,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 void cGameLoop::UnloadGameAssets(cBackend* setup)
 {
     cOnDemandManager::Get()->ReleaseFinished();
-    gUnloadStartTime = TIMER_getticks();
+    gUnloadStartTime = TIMER_gettick();
     int sceneType = setup->mSettings->mSceneType;
     cAssetManager* assetManager = gAssetManager;
     gRenderManager->ReleaseTextureTarget();

@@ -1,7 +1,7 @@
 // animrecord.h: the bases of the records the animation graph is made of, and cChooser, the base of
 // the tuning records that pick an animation for a player (cRandom, cLinearChooser, cPitchChooser
 // and the other "cXxxChooser" records). Their own code is in the animation library
-// (gamelib/animlib/Unk8037B3AC.cpp). It stands apart from common/animation/chooser.h because
+// (gamelib/animlib/animlib_all.cpp). It stands apart from common/animation/chooser.h because
 // animgraph.h is read before the scene's headers. Every name here is ours (evidence.tsv).
 #ifndef GAMELIB_ANIMLIB_ANIMRECORD_H
 #define GAMELIB_ANIMLIB_ANIMRECORD_H

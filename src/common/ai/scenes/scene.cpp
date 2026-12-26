@@ -1084,7 +1084,7 @@ void cTPScene::LoadActorTextures()
         const float start = 0.95f;
         const float end = 1.0f;
         float progress = 0.0f;
-        int now = TIMER_getticks();
+        int now = TIMER_gettick();
         int last = now;
         int nextUpdate = now + 30;
         while (gLoadingScreenTime + 300 > now) {
@@ -1093,7 +1093,7 @@ void cTPScene::LoadActorTextures()
                 progress = start + (now - gLoadingScreenTime) * ((end - start) / 300.0f);
                 gRenderManager->DrawLoadingProgress(1, progress);
             }
-            now = TIMER_getticks();
+            now = TIMER_gettick();
             if (now != last) {
                 last = now;
                 SYNCTASK_run(0);
@@ -2550,7 +2550,7 @@ void cSceneReplay::UpdateSpeed(int controller)
     }
 
     bool toggle = (int)ReadControllerValue(controller, 0x38) != 0;
-    if (mButtonPressed && mButtonDeadline <= (int)TIMER_getticks()) {
+    if (mButtonPressed && mButtonDeadline <= (int)TIMER_gettick()) {
         if (mScreen) {
             mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, false);
             mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, false);
@@ -2857,7 +2857,7 @@ void cSceneReplay::PressPlayButton()
 {
     mButtonPressed = 1;
     int delay = TIMER_getfrequency() / 10;
-    mButtonDeadline = TIMER_getticks() + delay;
+    mButtonDeadline = TIMER_gettick() + delay;
     if (mScreen) {
         mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, mPlaying);
         mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, !mPlaying);

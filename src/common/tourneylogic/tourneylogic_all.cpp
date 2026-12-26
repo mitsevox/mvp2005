@@ -6068,7 +6068,7 @@ int FindTradeOffer(DatabaseLinkRow* offer, int unused)
     cTeamList<130> teams;
     DatabaseLinkRow trade;
     DatabaseLinkCompanionRow signing;
-    int ticks = TIMER_getticks();
+    int ticks = TIMER_gettick();
     unsigned int user = manager->GetLabelRowWord(0);
     unsigned int majors = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, user);
     unsigned int tripleA = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, user);
@@ -6129,7 +6129,7 @@ int FindTradeOffer(DatabaseLinkRow* offer, int unused)
                             MakeTrade(&trade);
                     }
                 }
-                int now = TIMER_getticks();
+                int now = TIMER_gettick();
                 if (now != ticks) {
                     SYNCTASK_run(0);
                     ticks = now;

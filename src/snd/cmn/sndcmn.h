@@ -685,7 +685,7 @@ int SNDBANKI_playpatch(void *psampledata, TAGGEDPATCH *ptp, int bhandle, int pat
 void iSNDcalcpitch(int chan);
 int iSNDdetunetolinear(int detune);
 
-// Unk803B4160.c
+// slib.c
 void iSNDcalcvol(int chan);
 
 // srender.c

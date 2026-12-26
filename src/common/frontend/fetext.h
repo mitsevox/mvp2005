@@ -98,7 +98,7 @@ public:
     }
     // Draws the text on as many lines as it takes, or only counts them. Returns their height.
     virtual int DrawWrapped(bool draw);
-    virtual int Unk030() { return mText ? MEM_getblocksize(mText) : 0; }
+    virtual int Unk030() { return mText ? MEM_size(mText) : 0; }
     virtual unsigned short* GetBuffer() { return mText; }
 
     void ShowColor(cFloatColor color) { SetTextColor(color); }

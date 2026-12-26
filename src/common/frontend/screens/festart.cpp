@@ -117,22 +117,22 @@ void cFEStart::Update() {
 void cFEStart::UpdateState() {
     switch (mState) {
     case STATE_LEGAL:
-        if (gLegalStart + 300 <= TIMER_getticks()) {
+        if (gLegalStart + 300 <= TIMER_gettick()) {
             SetVisible(true);
             Get("LEGALGRP", true)->SetVisible(false);
             mUnk1F0 = 0;
             mState = STATE_LEGAL_GONE;
-            mStateStart = TIMER_getticks();
+            mStateStart = TIMER_gettick();
         }
         break;
     case STATE_LEGAL_GONE:
-        if (mStateStart + 15 <= TIMER_getticks()) {
+        if (mStateStart + 15 <= TIMER_gettick()) {
             cFEManager::Get()->PostInit(FE_GAMESTATE_FRONTEND_START);
             mState = STATE_MENUS_LOADED;
         }
         break;
     case STATE_MENUS_LOADED:
-        if (mStateStart + 240 <= TIMER_getticks()) {
+        if (mStateStart + 240 <= TIMER_gettick()) {
             mState = STATE_WAITING;
             mDemo.ResetIdleTime();
             FindAnim("STARTKA")->Start();

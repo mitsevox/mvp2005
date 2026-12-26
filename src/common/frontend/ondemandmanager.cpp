@@ -1533,7 +1533,7 @@ void cOnDemandManager::OpenArchive(const char* path, HANDLE_def** archive, int* 
 int cOnDemandManager::GetArchiveBufferSize(const char* path)
 {
     void* header = LoadResourceArchiveHeader(path, 0);
-    int size = FILE_sizepackz(BIG_find(header, 0, 0, 0, 0) + 1);
+    int size = FILE_sizepackz(BIG_locate(header, 0, 0, 0, 0) + 1);
     MEM_free(header);
     return size + 1000;
 }

@@ -23,7 +23,7 @@ int gSpchPickWeightScales[8] = {1, 4, 16, 64, 256, 1024, 4096, 16384};
 SPCHSentenceChoice gSpchChoices[SPCH_CHANNELS];
 
 // Reads the two keys that events select a database by.
-void iSPCH_GetDataKeys(VoxData* data, unsigned int* bankKey, unsigned int* dataId) {
+void SPCH_GetEventDatInfo(VoxData* data, unsigned int* bankKey, unsigned int* dataId) {
     *bankKey = data->bankKey;
     *dataId = data->dataId;
 }
@@ -194,7 +194,7 @@ int iSPCH_SampleExists(PhrasePickInfo* pick, VOXBANKHDR* header, int sample) {
 }
 
 // Adds a sample to the list of candidates. Returns 0 when the list is full.
-int iSPCH_AppendSampleCandidate(SentencePickInfo* picks, int sample) {
+int iSPCH_AddSampleToValidPicks(SentencePickInfo* picks, int sample) {
     int added = 0;
     if (picks->candidateCount < 255) {
         picks->candidates[picks->candidateCount] = sample;
@@ -245,7 +245,7 @@ int iSPCH_ChooseSamples(SentencePickInfo* picks, VoxSentence* sentence, PhrasePi
                         oldestSample = i;
                     }
                 } else {
-                    if (iSPCH_AppendSampleCandidate(picks, i)) {
+                    if (iSPCH_AddSampleToValidPicks(picks, i)) {
                         count++;
                     }
                     if (postsParm) {
@@ -256,7 +256,7 @@ int iSPCH_ChooseSamples(SentencePickInfo* picks, VoxSentence* sentence, PhrasePi
             values += stride;
         }
         if (count == 0 && oldestSample != -1) {
-            if (iSPCH_AppendSampleCandidate(picks, oldestSample)) {
+            if (iSPCH_AddSampleToValidPicks(picks, oldestSample)) {
                 count = 1;
             }
             if (postsParm) {
@@ -271,7 +271,7 @@ int iSPCH_ChooseSamples(SentencePickInfo* picks, VoxSentence* sentence, PhrasePi
 }
 
 // Returns how long a number of bytes of speech plays, in hundredths of a second.
-int iSPCH_BytesToCentiseconds(int bytes) {
+int iSPCH_ConvertTime(int bytes) {
     int time = 0;
     if (gDataRate != 0) {
         time = bytes * 100 / gDataRate;
@@ -296,17 +296,17 @@ int iSPCH_SentenceLength(VoxSentence* sentence, SentencePickInfo* picks) {
             i++;
         } while (i < phraseCount);
     }
-    return iSPCH_BytesToCentiseconds(bytes);
+    return iSPCH_ConvertTime(bytes);
 }
 
 // Unpacks a pick weight: the lower five bits times the scale the upper three select.
-int iSPCH_ExpandPickWeight(unsigned int weight) {
+int iSPCH_DecodeWeight(unsigned int weight) {
     return (weight & 31) * gSpchPickWeightScales[(weight >> 5) & 7];
 }
 
 // Puts the event's sentences in a random order in which heavier ones tend to come first. Sentences
 // without a weight come last.
-void iSPCH_RandomizeSentences(VoxEvent* event, unsigned char* order) {
+void iSPCH_OrderSentences(VoxEvent* event, unsigned char* order) {
     int weights[256];
     int total;
     int count;
@@ -318,8 +318,8 @@ void iSPCH_RandomizeSentences(VoxEvent* event, unsigned char* order) {
     total = 0;
     for (i = 0; i < sentenceCount; i++) {
         VoxSentence* sentence = iSPCH_GetSentence(event, i);
-        weights[i] = iSPCH_ExpandPickWeight(sentence->pickWeight);
-        total += iSPCH_ExpandPickWeight(sentence->pickWeight);
+        weights[i] = iSPCH_DecodeWeight(sentence->pickWeight);
+        total += iSPCH_DecodeWeight(sentence->pickWeight);
     }
     count = 0;
     while (total > 0) {
@@ -336,7 +336,7 @@ void iSPCH_RandomizeSentences(VoxEvent* event, unsigned char* order) {
     }
     for (i = 0; i < sentenceCount; i++) {
         VoxSentence* sentence = iSPCH_GetSentence(event, i);
-        if (iSPCH_ExpandPickWeight(sentence->pickWeight) == 0) {
+        if (iSPCH_DecodeWeight(sentence->pickWeight) == 0) {
             order[count++] = i;
         }
     }
@@ -708,14 +708,14 @@ int iSPCH_MakeSampleRequests(VoxEvent* event, VoxSentence* sentence, EventSpec* 
                 iSPCHBank_AddToQueue(header, sample);
             }
         }
-        length = iSPCH_BytesToCentiseconds(bytes);
+        length = iSPCH_ConvertTime(bytes);
     }
 done:
     return length;
 }
 
 // Starts a sentence without any candidate samples.
-void iSPCH_InitSentencePicks(SentencePickInfo* picks) {
+void iSPCH_InitSentencePickInfo(SentencePickInfo* picks) {
     picks->candidateCount = 0;
     picks->phraseCount = 0;
     for (int i = 0; i < SPCH_MAX_PHRASES; i++) {
@@ -768,7 +768,7 @@ void iSPCH_SaveChosenSentence(SentencePickInfo* picks, unsigned int channel, Vox
 }
 
 // Tells whether a channel has a sentence ready to play.
-int iSPCH_HasChosenSentence(unsigned int channel) {
+int iSPCH_OneChosen(unsigned int channel) {
     return gSpchChoices[channel].valid;
 }
 
@@ -776,7 +776,7 @@ int iSPCH_HasChosenSentence(unsigned int channel) {
 // Returns the number of phrases.
 int iSPCH_PlayChosen(unsigned int channel) {
     int phraseCount = 0;
-    if (channel < SPCH_CHANNELS && iSPCH_HasChosenSentence(channel)) {
+    if (channel < SPCH_CHANNELS && iSPCH_OneChosen(channel)) {
         EventSpec event = *(EventSpec*)gSpchChoices[channel].parameters;
         iSPCH_RuleSet(&event, gSpchChoices[channel].event, gSpchChoices[channel].sentenceIndex,
                       gSpchChoices[channel].parameters);
@@ -864,7 +864,7 @@ int iSPCH_ChooseSentence(unsigned int* parameters) {
             }
         }
         rules = iSPCH_GetRuleSettings(&spec, event, parameters, &unknownRules);
-        iSPCH_RandomizeSentences(event, order);
+        iSPCH_OrderSentences(event, order);
         sentenceCount = event->sentenceCount;
         if (sentenceCount <= 0) {
             chosen = -1;
@@ -888,7 +888,7 @@ int iSPCH_ChooseSentence(unsigned int* parameters) {
                     }
                     if (parmsMatch) {
                         SentencePickInfo picks;
-                        iSPCH_InitSentencePicks(&picks);
+                        iSPCH_InitSentencePickInfo(&picks);
                         if (iSPCH_SentenceGetChoices(&picks, sentence, parameters, filter) > 0) {
                             chosen = iSPCH_SentenceMakeChoice(&spec, &picks, sentence, filter, maxLength);
                             if (chosen) {
@@ -930,6 +930,6 @@ int iSPCH_ChooseSingleSentence(int slot) {
 }
 
 // Sets how far ahead of the clock the queue looks when it decides whether an event has expired.
-void SPCH_SetQueueLookahead(unsigned int ticks) {
+void SPCH_SetPreLoadTicks(unsigned int ticks) {
     gPreLoadTicks = ticks;
 }

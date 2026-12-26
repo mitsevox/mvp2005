@@ -40,7 +40,7 @@ void iSPCH_InitCsis(void* data) {
             Csis::FunctionClient* client = &interfaces[i].client;
             client->pClientFunc = iSPCH_CsisCb;
             VoxEvent* event = (VoxEvent*)((char*)voxData + iSPCH_GetTableOffset(voxData->eventOffsets, i));
-            client->pClientData = (void*)iSPCH_PackEventSpec(voxData->bankKey, voxData->dataId, event->eventId);
+            client->pClientData = (void*)SPCH_MakeEventSpec(voxData->bankKey, voxData->dataId, event->eventId);
             Csis::Function::Subscribe(&interfaces[i].handle, client);
         }
         voxData->registered = 1;

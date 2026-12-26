@@ -296,7 +296,7 @@ void* LoadResource(const char* path, int memoryClass, int archive, int* length)
         break;
     case RESOURCE_READ_IN_PLACE:
         if (image) {
-            BIG_find(image, path, 0, &offset, length);
+            BIG_locate(image, path, 0, &offset, length);
             result = (char*)image + offset;
         } else {
             result = LoadResourceFileWithExtraFlag(path, &fileSize, memoryClass);
@@ -306,7 +306,7 @@ void* LoadResource(const char* path, int memoryClass, int archive, int* length)
         break;
     case RESOURCE_READ_COPY:
         if (image) {
-            BIG_find(image, path, 0, &offset, &size);
+            BIG_locate(image, path, 0, &offset, &size);
             result = (char*)image + offset;
             void* buffer;
             int unpackedSize = unpacksizez(result);
@@ -332,7 +332,7 @@ void* LoadResource(const char* path, int memoryClass, int archive, int* length)
         result = LoadResourceFileWithExtraFlag(path, &fileSize, memoryClass);
         if (result) {
             if (length)
-                *length = MEM_getblocksize(result);
+                *length = MEM_size(result);
         } else if (length) {
             *length = 0;
         }
@@ -359,7 +359,7 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
         break;
     case RESOURCE_READ_IN_PLACE:
         if (image) {
-            BIG_find(image, path, 0, &offset, &size);
+            BIG_locate(image, path, 0, &offset, &size);
             if (size > limit)
                 size = limit;
             MEM_copy(out, (char*)image + offset, size);
@@ -369,7 +369,7 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
         break;
     case RESOURCE_READ_COPY:
         if (image) {
-            BIG_find(image, path, 0, &offset, &size);
+            BIG_locate(image, path, 0, &offset, &size);
             if (unpacksize((char*)image + offset))
                 unpack((char*)image + offset, out);
             else
@@ -1273,7 +1273,7 @@ public:
     virtual void Print(const char*) {}
     virtual void* Alloc(unsigned int size, const char*) { return MEM_allocsize(size); }
     virtual void Free(void* block) { MEM_free(block); }
-    virtual int GetSize(void* block) { return MEM_getblocksize(block); }
+    virtual int GetSize(void* block) { return MEM_size(block); }
 };
 
 static cGeomHost gGeomHost;
@@ -4106,7 +4106,7 @@ void cAssetTextureCache::LoadVariantShape(AssetTextureShapeRecord* stored,
     char path[64];
     FormatTextureVariantFileName(path, key);
     void* source = LoadPackedResourceFile(path, 0x500);
-    MEM_copy(stored->mBuffer, source, MEM_getblocksize(source));
+    MEM_copy(stored->mBuffer, source, MEM_size(source));
     DCStoreRange(stored->mBuffer, kFaceFileSize);
     MEM_free(source);
     stored->mShape = SHAPE_find(stored->mBuffer, "face");
@@ -4651,10 +4651,10 @@ void MeasureHeadFiles()
     int maxRelocationSize = 0;
     int maxFacePacked = 0;
     void* header = LoadResourceArchiveHeader("models.big", 0x100);
-    int count = BIG_entrycount(header);
+    int count = BIG_count(header);
     for (int i = 0; i < count; i++) {
         int size = 0;
-        const char* name = BIG_find(header, 0, i, 0, &size);
+        const char* name = BIG_locate(header, 0, i, 0, &size);
         int length = strlen(name);
         if ((name[0] == 'c' || name[0] == 'g') && strcmp(&name[length - 4], ".ord") == 0) {
             maxPacked = Max(FILE_sizepackz(name), maxPacked);

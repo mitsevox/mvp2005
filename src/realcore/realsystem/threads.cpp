@@ -53,7 +53,7 @@ void THREAD_destroy(THREAD* thread) {
 }
 
 // Wake the thread blocked on this alarm's adjacent signal.
-static void SignalThreadDelay(OSAlarm* alarm, OSContext*) {
+static void AlarmHandler(OSAlarm* alarm, OSContext*) {
     SIGNAL_set(&((ThreadDelay*)alarm)->signal);
 }
 
@@ -65,7 +65,7 @@ void THREAD_yield64(OSTime ticks) {
         ThreadDelay delay;
         SIGNAL_create(&delay.signal);
         OSCreateAlarm(&delay.alarm);
-        OSSetAlarm(&delay.alarm, ticks, SignalThreadDelay);
+        OSSetAlarm(&delay.alarm, ticks, AlarmHandler);
         SIGNAL_wait(&delay.signal);
         OSCancelAlarm(&delay.alarm);
     }

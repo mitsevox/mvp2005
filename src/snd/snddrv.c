@@ -240,7 +240,7 @@ void SNDDRV_audiocallback(void *data, void *) {
     if (snddrv.mixerActive) {
         for (int bus = 0; bus < gFxBusCount; ++bus) {
             if (sndmix.fx[bus]) {
-                float *buffer = MIX_getFxbuffer(bus);
+                float *buffer = MIX_getwetbuffer(bus);
                 long *left = output->l;
                 lbl_8069E1E0 = buffer;
                 for (int i = 0; i < SNDDRV_CALLBACK_FRAMES; ++i) {

@@ -2,6 +2,6 @@
 #include "spch.h"
 
 // Returns the table for the game to fill in before speech starts.
-SPCHHostCallbacks* SPCH_GetHostCallbacks(void) {
+SPCHHostCallbacks* SPCH_GetExtVecs(void) {
     return &gExtVecs;
 }

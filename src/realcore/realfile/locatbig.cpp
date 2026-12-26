@@ -66,28 +66,28 @@ int BIG_sizeofheader(const void* header) {
 }
 
 // Finds an archive entry for the file queue with no saved directory position.
-const char* BIG_findforfilesys(const void* header, const char* filename, int index, int* offset, int* size) {
-    return BIG_findentry(header, filename, index, offset, size, 0, 0);
+const char* BIG_locatez(const void* header, const char* filename, int index, int* offset, int* size) {
+    return BIG_locateentryz(header, filename, index, offset, size, 0, 0);
 }
 
 // Finds an archive entry by name or index from the start of the directory.
-const char* BIG_find(const void* header, const char* filename, int index, int* offset, int* size) {
-    return BIG_findentry(header, filename, index, offset, size, 0, 0);
+const char* BIG_locate(const void* header, const char* filename, int index, int* offset, int* size) {
+    return BIG_locateentryz(header, filename, index, offset, size, 0, 0);
 }
 
 // Returns the offset from the archive header to a named entry, or zero if absent.
-int BIG_entryoffset(const void* header, const char* filename) {
+int BIG_locateoffset(const void* header, const char* filename) {
     int offset = 0;
     if (filename) {
-        BIG_findwithposition(header, filename, 0, &offset, 0, 0, 0);
+        BIG_locateentry(header, filename, 0, &offset, 0, 0, 0);
     }
     return offset;
 }
 
 // Returns a pointer to a named entry in a loaded archive, or null if absent.
-const void* BIG_entrydata(const void* header, const char* filename) {
+const void* BIG_pointer(const void* header, const char* filename) {
     const void* data = 0;
-    int offset = BIG_entryoffset(header, filename);
+    int offset = BIG_locateoffset(header, filename);
     if (offset) {
         data = static_cast<const unsigned char*>(header) + offset;
     }
@@ -95,7 +95,7 @@ const void* BIG_entrydata(const void* header, const char* filename) {
 }
 
 // Reads the number of entries stored in the archive directory.
-int BIG_entrycount(const void* header) {
+int BIG_count(const void* header) {
     const unsigned char* bytes = static_cast<const unsigned char*>(header);
     int count = 0;
     switch (BIG_typeofheader(header)) {
@@ -113,8 +113,8 @@ int BIG_entrycount(const void* header) {
 }
 
 // Copies the indexed entry name, clearing the destination if the entry is absent.
-char* BIG_entryname(const void* header, int index, char* destination) {
-    const char* filename = BIG_findwithposition(header, 0, index, 0, 0, 0, 0);
+char* BIG_name(const void* header, int index, char* destination) {
+    const char* filename = BIG_locateentry(header, 0, index, 0, 0, 0, 0);
     if (filename) {
         strcpy(destination, filename);
         return destination;
@@ -183,7 +183,7 @@ int BIG_debuginfo(const void* header, int* version, unsigned int* label) {
 
 // Finds an archive entry by name, or by index when no name is given, and returns its name.
 // position and positionIndex let a caller resume the search where the last one ended.
-const char* BIG_findentry(const void* header, const char* filename, int index,
+const char* BIG_locateentryz(const void* header, const char* filename, int index,
                           int* offset, int* size, const unsigned char** position, int* positionIndex) {
     const unsigned char* bytes = static_cast<const unsigned char*>(header);
     int entryIndex = -1;
@@ -279,7 +279,7 @@ const char* BIG_findentry(const void* header, const char* filename, int index,
 }
 
 // Finds an archive entry, optionally continuing from a saved directory position.
-const char* BIG_findwithposition(const void* header, const char* filename, int index,
+const char* BIG_locateentry(const void* header, const char* filename, int index,
                                  int* offset, int* size, const unsigned char** position, int* positionIndex) {
-    return BIG_findentry(header, filename, index, offset, size, position, positionIndex);
+    return BIG_locateentryz(header, filename, index, offset, size, position, positionIndex);
 }

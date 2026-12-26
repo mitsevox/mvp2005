@@ -169,7 +169,7 @@ extern "C" void MIX_create(MIXCREATEOPTS *options) {
     MIXI_initunpack16();
     MIXI_initunpackxa();
     MIXI_initunpackmt();
-    MIXI_initroutines();
+    MIX_reset();
     for (i = 0; i < sndmix.options.channels; ++i) {
         sndmix.outputFilter[i] = 0;
         SFILTER_ft24_32init(&sndmix.converter[i]);
@@ -206,7 +206,7 @@ extern "C" void MIX_destroy() {
 }
 
 // Picks the routines that the mixer uses to add up samples and to read 16 bit ones.
-void MIXI_initroutines() {
+void MIX_reset() {
     sndmix.mixSamples = mixc;
     sndmix.decode16 = decode16x87;
     sndmix.maxFrames = MIX_MAX_FRAMES;

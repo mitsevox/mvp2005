@@ -34,9 +34,9 @@ extern "C" void SYSTEM_abortmessage(const char* format, ...) {
     } else {
         message[0] = 0;
     }
-    PRINT_printf(2, "ERROR: %s", message);
+    PRINT_string(2, "ERROR: %s", message);
     if (REALabortfilename) {
-        PRINT_printf(2, "FILE %s LINE %d\n", REALabortfilename, REALabortlinenum);
+        PRINT_string(2, "FILE %s LINE %d\n", REALabortfilename, REALabortlinenum);
     }
     REAL_exit();
 }

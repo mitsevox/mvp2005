@@ -155,7 +155,7 @@ void cFETitle::NextStep() {
         EAGL::RenderContextExtension::SetScreenClearOptimization(false);
         SetVisible(true);
         mLegalFrame = cFEManager::sFrameCount;
-        gLegalStart = TIMER_getticks();
+        gLegalStart = TIMER_gettick();
         Get("LEGAL", true)->SetVisible(true);
         break;
     }

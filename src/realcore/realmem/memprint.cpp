@@ -21,7 +21,7 @@ void MEM_printblockline(const char* format, ...) {
     va_start(args, format);
     vsprintf(line, format, args);
     va_end(args);
-    PRINT_printf(2, line);
+    PRINT_string(2, line);
 }
 
 // Prints a heap's block information using the regular diagnostic columns.
@@ -46,7 +46,7 @@ void MEM_dumpclass(int memoryClass, const char* format, MEMPRINT print) {
     } else {
         for (MEMBLOCK* block = heap->first; block; block = block->next) {
             const void* payload = block + 1;
-            const char* name = MEM_getblockname(payload);
+            const char* name = MEM_name(payload);
             if (!name) {
                 name = "";
             }

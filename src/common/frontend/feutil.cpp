@@ -1567,14 +1567,14 @@ void LoadLogos(int memoryClass)
     cAssetManager* assets = gAssetManager;
     assets->AllocateArchiveBuffers();
     void* header = LoadResourceArchiveHeader(path, 0x100);
-    int count = BIG_entrycount(header);
+    int count = BIG_count(header);
     int part = count / 11;
     float progress = 0.7f;
     float step = 0.025f;
     HANDLE_def* archive;
     FILESYS_addbigsync(path, 0x100, 0, &archive);
     for (int i = 0; i < count; i++) {
-        assets->PrimeArchiveRecord(BIG_entryname(header, i, name), 1);
+        assets->PrimeArchiveRecord(BIG_name(header, i, name), 1);
         if (i % part == 1) {
             progress += step;
             gRenderManager->DrawLoadingProgress(4, progress);
@@ -1627,7 +1627,7 @@ void LoadShapeArchive(const char* path, int memoryClass)
 {
     cAssetManager* assets = gAssetManager;
     void* header = LoadResourceArchiveHeader(path, 0x100);
-    int count = BIG_entrycount(header);
+    int count = BIG_count(header);
     if (strcmp(path, "frontend/shared.big") == 0) {
         MeasureBigFile(header, 2);
         CheckBigFileLimit();
@@ -1639,7 +1639,7 @@ void LoadShapeArchive(const char* path, int memoryClass)
     FILESYS_addbigsync(path, 0x100, 0, &archive);
     for (int i = 0; i < count; i++) {
         char name[128];
-        assets->LoadShapeFile(BIG_entryname(header, i, name), 1, memoryClass, 0);
+        assets->LoadShapeFile(BIG_name(header, i, name), 1, memoryClass, 0);
     }
     FILESYS_delbigsync(archive, 100);
     delete[] (char*)header;
@@ -1650,7 +1650,7 @@ void ReleaseShapeArchive(const char* path)
 {
     cAssetManager* assets = gAssetManager;
     void* header = LoadResourceArchiveHeader(path, 0x100);
-    int count = BIG_entrycount(header);
+    int count = BIG_count(header);
     if (strcmp(path, "frontend/shared.big") == 0) {
         MeasureBigFile(header, 2);
         CheckBigFileLimit();
@@ -1662,7 +1662,7 @@ void ReleaseShapeArchive(const char* path)
     FILESYS_addbigsync(path, 0x100, 0, &archive);
     for (int i = 0; i < count; i++) {
         char name[128];
-        assets->ReleaseShapeFile(BIG_entryname(header, i, name), 1);
+        assets->ReleaseShapeFile(BIG_name(header, i, name), 1);
     }
     FILESYS_delbigsync(archive, 100);
     delete[] (char*)header;

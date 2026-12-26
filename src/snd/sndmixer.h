@@ -41,7 +41,7 @@ void MIX_create(MIXCREATEOPTS *options);
 void MIX_createFxglobals();
 void MIX_destroy();
 void MIX_destroyFxglobals();
-float *MIX_getFxbuffer(int bus);
+float *MIX_getwetbuffer(int bus);
 int MIX_getframe(int voice);
 void MIX_play(int voice);
 void MIX_playinit(int index, int samplerep, int source, void *samples, void *loopSamples, void *stretchData,
@@ -55,7 +55,7 @@ void SNDSYS_linkmaincpumixer();
 }
 
 int SNDMIXI_volramp(SNDMIXVOICE *voice);
-void MIXI_initroutines();
+void MIX_reset();
 void MIXI_interpolateto0(float *previous, float *output);
 void MIXI_interpolatemix(float from, float to, float *input, float *output);
 void MIXI_stop(int voice);

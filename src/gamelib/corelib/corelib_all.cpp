@@ -107,7 +107,7 @@ void FreeHeapBlock(void* block)
                 return;
             }
         }
-        MEM_fill(block, 0xAA55AA55, MEM_getblocksize(block));
+        MEM_fill(block, 0xAA55AA55, MEM_size(block));
         MEM_free(block);
     }
 }

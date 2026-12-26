@@ -138,10 +138,10 @@ public:
     virtual bool SkipsDisabled() { return mSkipsDisabled; }
     virtual int Unk030()
     {
-        return (mOffsetsX ? MEM_getblocksize(mOffsetsX) : 0) +
-               (mOffsetsY ? MEM_getblocksize(mOffsetsY) : 0) +
-               (mTexts ? MEM_getblocksize(mTexts) : 0) + (mCells ? MEM_getblocksize(mCells) : 0) +
-               (mFlags ? MEM_getblocksize(mFlags) : 0);
+        return (mOffsetsX ? MEM_size(mOffsetsX) : 0) +
+               (mOffsetsY ? MEM_size(mOffsetsY) : 0) +
+               (mTexts ? MEM_size(mTexts) : 0) + (mCells ? MEM_size(mCells) : 0) +
+               (mFlags ? MEM_size(mFlags) : 0);
     }
 
     // The state of one cell.

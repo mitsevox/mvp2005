@@ -296,10 +296,10 @@ void UpdateControllers(const cCameraView* camera) {
 
 // Services the task queue and sampling while controller connections settle.
 void WaitForControllerSample() {
-    unsigned int start = TIMER_getticks();
+    unsigned int start = TIMER_gettick();
     unsigned int lastTick = start;
     do {
-        unsigned int tick = TIMER_getticks();
+        unsigned int tick = TIMER_gettick();
         if (tick != lastTick) {
             SYNCTASK_run(0);
             gPadInputManager->SaveSamples(-1, -1);

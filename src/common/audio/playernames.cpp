@@ -155,7 +155,7 @@ bool PlayerNames::LoadBank(const char* name, void* archive, Bank* bank)
             bank->mHandle = SPCH_AddBank(bank->mpHeader);
             gSpeechBankCount++;
         }
-        bank->mOffset = BIG_entryoffset(archive, data);
+        bank->mOffset = BIG_locateoffset(archive, data);
         result = true;
     }
     return result;
@@ -313,7 +313,7 @@ void PlayerNames::LoadPbpStadiums()
 void PlayerNames::UnloadBank(Bank* bank)
 {
     if (bank->mHandle != -1) {
-        SPCH_RemoveBank(bank->mHandle);
+        SPCH_FreeBank(bank->mHandle);
         gSpeechBankCount--;
         bank->mHandle = -1;
     }

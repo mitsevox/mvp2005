@@ -11,7 +11,7 @@ extern unsigned char lbl_806EEAB1;
 // The alarm that drives the timer.
 OSAlarm lbl_806B82E0;
 
-static void TimerAlarmCallback(OSAlarm*, OSContext*);
+static void AlarmHandler(OSAlarm*, OSContext*);
 
 // Initializes the SDK alarm service once, even if several subsystems use it.
 void InitAlarm() {
@@ -33,7 +33,7 @@ int TIMER_init(int frequency) {
     OSTime start = OSGetTime();
     OSTime period = (int)((float)OS_TIMER_CLOCK * (1.0f / frequency));
     ttInit();
-    OSSetPeriodicAlarm(&lbl_806B82E0, start, period, TimerAlarmCallback);
+    OSSetPeriodicAlarm(&lbl_806B82E0, start, period, AlarmHandler);
     lbl_806EEAB1 = 1;
     REAL_addexit(TIMER_restore);
     return TIMERhz;
@@ -60,6 +60,6 @@ void ttDoTimerMsg() {
 }
 
 // The alarm runs in interrupt context, so timer callbacks are deferred to the worker.
-static void TimerAlarmCallback(OSAlarm*, OSContext*) {
+static void AlarmHandler(OSAlarm*, OSContext*) {
     ttMsg(TIMERMSG_TIMER);
 }

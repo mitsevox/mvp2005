@@ -8,7 +8,7 @@
 using namespace EAGL;
 
 // The timer's ticks since it was started. EAGL counts them unsigned, the game's header signed.
-extern "C" unsigned int TIMER_getticks();
+extern "C" unsigned int TIMER_gettick();
 // The timer's ticks per second, set by TIMER_init.
 extern int TIMERhz;
 
@@ -106,7 +106,7 @@ void ProfilerRegion::DrawRegions() {
                 x += 34.0f;
                 index++;
             } else {
-                region->mFlash = TIMER_getticks();
+                region->mFlash = TIMER_gettick();
             }
         }
         gDrawGouraud->InternalFlush();
@@ -114,12 +114,12 @@ void ProfilerRegion::DrawRegions() {
     gViewport->EndView();
 
     if (gAutoCycleHighlight) {
-        if (TIMER_getticks() - gTimerTicks >= TIMERhz) {
-            gTimerTicks = TIMER_getticks();
+        if (TIMER_gettick() - gTimerTicks >= TIMERhz) {
+            gTimerTicks = TIMER_gettick();
             gHighlightPos++;
         }
     } else {
-        gTimerTicks = TIMER_getticks();
+        gTimerTicks = TIMER_gettick();
     }
     if (gHighlightPos >= index)
         gHighlightPos = 0;
@@ -182,7 +182,7 @@ void ProfilerRegion::DrawRegion(float x, float y, unsigned int index, int pass, 
         colour = 0x000000FF;
     }
     if (mFlash) {
-        unsigned int ticks = TIMER_getticks();
+        unsigned int ticks = TIMER_gettick();
         if (ticks - mFlash >= TIMERhz)
             mFlash = 0;
         else if (ticks & 8)

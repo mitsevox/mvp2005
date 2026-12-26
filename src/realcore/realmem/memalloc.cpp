@@ -7,7 +7,7 @@ MEMHOOKS Realmem::gAllocFreeCallbacks;
 int (*MEM_allocfailcallback)(int, int size, int memoryClass) = 0;
 
 // Returns the extra bytes included in a block request for the selected heap.
-int MEM_getblockoverhead(const void*, int memoryClass) {
+int MEM_tailsize(const void*, int memoryClass) {
     return memclass[memoryClass & 63]->blockOverhead;
 }
 
@@ -54,7 +54,7 @@ void* MEM_allocaligna(const char* name, int size, int alignment, int offset, int
         } else {
             mask = alignment - 1;
         }
-        int used = Max(size + MEM_getblockoverhead(0, memoryClass), 8);
+        int used = Max(size + MEM_tailsize(0, memoryClass), 8);
         if (mask < 3) {
             mask = 3;
         }

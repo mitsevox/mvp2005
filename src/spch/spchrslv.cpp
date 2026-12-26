@@ -22,7 +22,7 @@ int iSPCH_BindData(char* data, unsigned int channel) {
         unsigned int bankKey;
         unsigned int dataId;
         int i;
-        iSPCH_GetDataKeys(newData, &bankKey, &dataId);
+        SPCH_GetEventDatInfo(newData, &bankKey, &dataId);
         for (i = 0; i < SPCH_CHANNELS; i++) {
             if (gEventDats[i].data != 0 && gEventDats[i].data->dataId == dataId &&
                 gEventDats[i].data->bankKey == bankKey) {

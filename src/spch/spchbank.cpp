@@ -5,7 +5,7 @@
 #include <string.h>
 
 // Starts with no banks loaded.
-void iSPCH_InitBankTable(void) {
+void iSPCH_InitBanks(void) {
     gVoxBanks = 0;
     gNumBanks = 0;
     gBankCount = 0;
@@ -13,7 +13,7 @@ void iSPCH_InitBankTable(void) {
 }
 
 // Forgets the bank table when the library shuts down.
-void iSPCH_ResetBankTable(void) {
+void iSPCH_DisposeBanks(void) {
     gVoxBanks = 0;
     gNumBanks = 0;
     gBankCount = 0;
@@ -37,7 +37,7 @@ void SPCH_SetCycle(unsigned int cycle) {
 }
 
 // Returns the workspace size for one handle and bank header pointer per bank.
-unsigned int SPCH_GetBankMemorySize(unsigned int count) {
+unsigned int SPCH_GetBankPtrMemSize(unsigned int count) {
     return count * sizeof(SPCHBankEntry);
 }
 
@@ -157,7 +157,7 @@ int iSPCH_FindBankIndexFromHandle(int handle) {
 }
 
 // Forgets a bank before its memory is released, closing the gap it leaves in the table.
-void SPCH_RemoveBank(int handle) {
+void SPCH_FreeBank(int handle) {
     if (gVoxBanks) {
         int index = iSPCH_FindBankIndexFromHandle(handle);
         if (index >= 0) {
@@ -259,7 +259,7 @@ void iSPCH_ClearCycleBits(VOXBANKHDR* header) {
 
 // Returns the first sample of a cycle group. The first groups get one sample more when the samples
 // do not divide evenly.
-unsigned int iSPCH_CycleBoundary(unsigned int group, int sampleCount, int groupCount) {
+unsigned int iSPCH_GetStartSample(unsigned int group, int sampleCount, int groupCount) {
     int groupSize = sampleCount / groupCount;
     unsigned int remainder = sampleCount % groupCount;
     unsigned int boundary;
@@ -282,8 +282,8 @@ void iSPCH_SetCycleBits(VOXBANKHDR* header) {
     int groupCount = cycles[0];
     if (groupCount > 0) {
         unsigned int group = gGameNum % groupCount;
-        unsigned int start = iSPCH_CycleBoundary(group, sampleCount, groupCount);
-        int count = iSPCH_CycleBoundary(group + 1, sampleCount, groupCount) - start;
+        unsigned int start = iSPCH_GetStartSample(group, sampleCount, groupCount);
+        int count = iSPCH_GetStartSample(group + 1, sampleCount, groupCount) - start;
         int index = start / 8 + 1;
         int bit = start % 8;
         for (int i = 0; i < count; i++) {

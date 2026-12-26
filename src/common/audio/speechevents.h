@@ -486,7 +486,7 @@ enum SpeechEvent
 void RecordSpeechEvent(int event);
 
 // Packs a speech database's two keys and one of its event ids into the word the library takes.
-extern "C" unsigned int iSPCH_PackEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event);
+extern "C" unsigned int SPCH_MakeEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event);
 
 // Queues an event with its parameters. The speech library installs it when it starts up.
 extern "C" int (*gSPCH_AddEvent)(int eventSpec, int parmCount, ...);

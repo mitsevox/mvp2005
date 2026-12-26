@@ -33,7 +33,7 @@ int gSpchAddingEvent = 0;
 int gSpchPlaying = 0;
 
 // Packs an event's number and its database's keys into the word that events are queued with.
-unsigned int iSPCH_PackEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event) {
+unsigned int SPCH_MakeEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event) {
     EventSpec spec;
     unsigned int packed;
     spec.dataId = dataId;
@@ -188,7 +188,7 @@ done:
 }
 
 // Tells whether the event added last on a channel is still waiting.
-int iSPCH_HasLastEvent(unsigned int channel) {
+int iSPCH_CheckLastEventIndex(unsigned int channel) {
     return (unsigned int)gVoxEvents.lastSlots[channel] < SPCH_QUEUE_SIZE;
 }
 
@@ -414,7 +414,7 @@ void iSPCH_ClearOldEvents(int slot) {
 }
 
 // Asks the game's filter, if it has set one, whether the event may be spoken.
-int iSPCH_AllowEvent(EventSpec* event) {
+int iSPCH_Callback_EventRule(EventSpec* event) {
     int allowed = 1;
     if (gCallbacks.filterEvent) {
         allowed = gCallbacks.filterEvent(event);
@@ -426,7 +426,7 @@ int iSPCH_AllowEvent(EventSpec* event) {
 void SPCH_PlayLastEvent(unsigned int channel) {
     if (!gSpchPlaying) {
         gSpchPlaying = 1;
-        if (channel < SPCH_CHANNELS && iSPCH_HasLastEvent(channel)) {
+        if (channel < SPCH_CHANNELS && iSPCH_CheckLastEventIndex(channel)) {
             int slot = gVoxEvents.lastSlots[channel];
             int chosen;
             iSPCH_ClearSentenceChoiceChannel(channel);
@@ -446,7 +446,7 @@ int SPCH_Play(unsigned int channel) {
     int played = 0;
     if (!gSpchPlaying) {
         gSpchPlaying = 1;
-        if (iSPCH_HasChosenSentence(channel) || SPCH_Choose(channel)) {
+        if (iSPCH_OneChosen(channel) || SPCH_Choose(channel)) {
             played = iSPCH_PlayChosen(channel);
         }
     }
@@ -467,7 +467,7 @@ int SPCH_Choose(unsigned int channel) {
                 return chosen;
             }
             event = *(EventSpec*)gVoxEvents.events[slot].parameters;
-            if (iSPCH_AllowEvent(&event) == 1) {
+            if (iSPCH_Callback_EventRule(&event) == 1) {
                 iSPCH_ClearSentenceChoiceChannel(channel);
                 chosen = iSPCH_ChooseSingleSentence(slot);
                 if (chosen) {

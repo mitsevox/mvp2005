@@ -115,7 +115,7 @@ MIXFXNODE **lbl_806AA2C0;
 MIXFXBUFFERS lbl_806AA2C4;
 
 // Finds the buffer that the voices sent to an effects bus are added up in.
-extern "C" float *MIX_getFxbuffer(int bus) {
+extern "C" float *MIX_getwetbuffer(int bus) {
     return lbl_806AA2C4.inputs[bus];
 }
 

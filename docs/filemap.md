@@ -165,14 +165,18 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   (docs/disc-inspection.md). All 25 link from `src/rendermethods/`.
 - **gamelib**, two static-init runs: corelib 0x80377048..0x8037B3AC and animlib
   0x8037B3AC..0x8038BC58, named by the `libraries/gamelib/source/` paths in their data. Each may
-  be one unit or several files; only their edges are claimed.
+  be one unit or several files; only their edges are claimed (`corelib_all.cpp`, `animlib_all.cpp`).
 - **Small gaps in SND, spch, Csis, EAGL, realgraph, realcore and realmemcard** (91 units). A run of
   functions that the UEFA, FIFA 2005 or Sims 2 map puts in one object is that object (the code
   between its first and last match included); where objalign checks the object's tail, the
-  object takes as many functions back from that tail as the map lists. What no map names is a placeholder unit named by its
-  start address (`snd/Unk803A9450.c`), listed in `docs/placeholders.tsv`; such a unit may hold more
-  than one file. An edge is exact only where both neighbouring functions are placed, or at a
-  static-init end.
+  object takes as many functions back from that tail as the map lists. An edge is exact only where both
+  neighbouring functions are placed, or at a static-init end.
+- **The rest of the gaps** (2026-12-26). The maps list each library's files in link order, with the names of
+  their functions and variables (`refnames/uefa-lib-objects.tsv`, `fifa05-lib-objects.tsv`), and nfsmw's
+  public decompilation has the same for sources of the sound and system libraries. Read side by side with
+  MVP's code, they name the file of nearly every function that was left. Six files that no map lists have
+  names of ours (T4): `snd/sbpatpre.c`, `realmem/osheap.cpp`, `realsystem/removetimer.cpp`,
+  `realsystem/crc32.cpp`, `realcodec/refencode.cpp` and `realstd/ustrconvert.cpp`.
 
 - **SN's debug stub**, 0x80403E80..0x80406DCC: `libsn/ppcdown.c`, `fileserver.c`, `proview.c` and
   `tealeaf.c`, the objects emoose/re4 links before FSasync.c (owner's OK to fetch it, 2026-12-02).
@@ -378,8 +382,10 @@ The `.data` from 0x80624208 to the end of the C library's at 0x8062F908 has owne
 - **`vp6/`.** `postproc.c` picks the tables of the deblocking and loop filters and hands them on, but its
   code stands before all of these files. The tables stand between those of `vputil.c`, `dering.c` and
   `criticalpath.c`, in the places of `deblock.c` and `loopfilter.c`.
-- **`snd/`.** Two pieces belong to files without code: the version text (0x806262B4) and a table that
-  nothing reads (0x806263F4). Their names, `Unk806262B4.c` and `Unk806263F4.c`, are ours.
+- **`snd/`.** The version text (0x806262B4) is a file without code, `author.cpp` in the maps. The table that
+  nothing reads (0x806263F4) stands where `sdownmix.cpp` has its data. The names of the output modes and the
+  constants around them (0x80609658, 0xA0 bytes, the size of `ssys.o`'s constants in the maps) are read by
+  nothing: the linker dropped the functions that used them. They stay in dtk's auto units.
 - **`fontstdf.cpp`** is the standard font alone, a file that the SN maps name. The build takes its bytes, and
   those of the "fail" picture in `eagl/tar.cpp`, from the original.
 

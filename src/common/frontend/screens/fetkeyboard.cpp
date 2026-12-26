@@ -409,7 +409,7 @@ void cFETKeyboard::PlaceCursor() {
     before[mCursorPosition] = 0;
     cAssetManager* assets = gAssetManager;
     FONT* font = assets->GetFont(mText->GetFont());
-    int lineHeight = FONT_getlineadvance(font);
+    int lineHeight = FONT_getheight(font);
     mText->SetText(before);
     int height = mText->GetWrappedHeight();
     int spacing = mText->GetLineSpacing();

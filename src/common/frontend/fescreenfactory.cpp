@@ -485,7 +485,7 @@ cFELayout* cFEScreenFactory::BuildLayout(const char* name)
 // dropped, so that every line ends in a single character.
 void cFEScreenFactory::ReadFile(const char* name)
 {
-    const void* packed = BIG_entrydata(mLayouts, name);
+    const void* packed = BIG_pointer(mLayouts, name);
     int memory = mGameState == FE_GAMESTATE_INGAME ? mHeap : 0;
     int size = unpacksize(packed);
     char* text = new ((cMemHeap*)(memory | 0x100)) char[size + 1024];

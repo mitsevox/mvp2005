@@ -7,12 +7,12 @@
 const char* MEM_getblocktrailertext(const void* pointer);
 
 // Reads the size field of the allocation's block header.
-int MEM_getblocksize(const void* pointer) {
+int MEM_size(const void* pointer) {
     return (((const MEMBLOCK*)pointer) - 1)->size;
 }
 
 // This build supplies no name for the allocated block.
-const char* MEM_getblockname(const void*) {
+const char* MEM_name(const void*) {
     return 0;
 }
 

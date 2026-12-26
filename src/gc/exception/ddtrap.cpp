@@ -450,7 +450,7 @@ void cExceptionHandler::ReportSystem()
     unsigned int mainLargest = GetMainHeapLargestFreeBlockKiB();
     unsigned int frontendFree = GetFrontendHeapFreeKiB();
     unsigned int frontendLargest = GetFrontendHeapLargestFreeBlockKiB();
-    int ticks = TIMER_getticks();
+    int ticks = TIMER_gettick();
     unsigned int time = ticks / TIMER_getfrequency();
     unsigned int hours = time / 3600.0f;
     unsigned int minutes = (time - hours * 3600) / 60.0f;

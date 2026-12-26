@@ -68,7 +68,7 @@ void PRINT_init() {
 }
 
 // Formats enabled messages once for all active output devices.
-void PRINT_vprintf(int channel, const char* format, va_list args) {
+void PRINT_vstring(int channel, const char* format, va_list args) {
     if (!PRINTinitialized)
         PRINT_init();
     if (gPrintChannels[channel].enabled) {
@@ -82,10 +82,10 @@ void PRINT_vprintf(int channel, const char* format, va_list args) {
 }
 
 // Sends a variadic format request through the channel's diagnostic output.
-void PRINT_printf(int channel, const char* format, ...) {
+void PRINT_string(int channel, const char* format, ...) {
     va_list args;
     va_start(args, format);
-    PRINT_vprintf(channel, format, args);
+    PRINT_vstring(channel, format, args);
     va_end(args);
 }
 

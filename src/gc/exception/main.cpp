@@ -537,7 +537,7 @@ void RunFrontend()
         ReadHeadLooks();
 
     if (gIsFirstFrontend) {
-        while (gBootScreenTime + 240 > TIMER_getticks()) {
+        while (gBootScreenTime + 240 > TIMER_gettick()) {
         }
         cFEManager::Get()->Init(FE_GAMESTATE_TITLE);
         gGameLoop->Run();

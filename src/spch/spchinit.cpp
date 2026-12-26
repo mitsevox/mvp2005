@@ -2,7 +2,7 @@
 #include "spch.h"
 
 // Gives the library the game's routines for allocating and releasing memory.
-void SPCH_SetMemoryCallbacks(SPCHAllocateCallback allocate, SPCHReleaseCallback release) {
+void SPCH_SetMemCallbacks(SPCHAllocateCallback allocate, SPCHReleaseCallback release) {
     gSpchAllocate = allocate;
     gSpchRelease = release;
 }
@@ -48,7 +48,7 @@ int SPCH_GetSampleDataRate(int sampleRate, int sampleBits, CompressionType compr
 }
 
 // Gives the library the game's routines for testing a speech rule and for hearing that one was used.
-void SPCH_SetRuleCallbacks(SPCHRuleTestCallback testRule, SPCHRuleSetCallback setRule) {
+void SPCH_InitRuleCallbacks(SPCHRuleTestCallback testRule, SPCHRuleSetCallback setRule) {
     if (gSPCH_Initialized == SPCH_INITIALIZED) {
         gCallbacks.testRule = testRule;
         gCallbacks.setRule = setRule;
@@ -56,7 +56,7 @@ void SPCH_SetRuleCallbacks(SPCHRuleTestCallback testRule, SPCHRuleSetCallback se
 }
 
 // Forgets every call back into the game.
-void iSPCH_ClearCallbacks(void) {
+void iSPCH_InitCallbacks(void) {
     gCallbacks.requestSample = 0;
     gCallbacks.testRule = 0;
     gCallbacks.setRule = 0;
@@ -65,7 +65,7 @@ void iSPCH_ClearCallbacks(void) {
 }
 
 // Gives the library the game's routine that can veto an event.
-void SPCH_SetEventFilter(SPCHEventFilterCallback filter) {
+void SPCH_InitEventRuleCallback(SPCHEventFilterCallback filter) {
     if (gSPCH_Initialized == SPCH_INITIALIZED) {
         gCallbacks.filterEvent = filter;
     }
@@ -76,20 +76,20 @@ void SPCH_SetEventFilter(SPCHEventFilterCallback filter) {
 int SPCH_Init(SPCHSampleRequestCallback requestSample, unsigned int seed, int bytesPerSecond) {
     spchlibauthor[0] = 'S';
     if (gSpchAllocate != 0 && gSpchRelease != 0) {
-        iSPCH_ClearCallbacks();
+        iSPCH_InitCallbacks();
         gCallbacks.requestSample = requestSample;
         gGameNum = seed;
         gDataRate = bytesPerSecond;
         gSPCH_AddEvent = SPCH_AddEventV;
         iSPCH_InitRandom(seed);
         iSPCH_InitSentenceChoice();
-        SPCH_SetQueueLookahead(0);
+        SPCH_SetPreLoadTicks(0);
         for (int i = 0; i < SPCH_CHANNELS; i++) {
             gFilterSetting[i] = 0;
         }
         iSPCH_InitEventDat();
         iSPCH_InitInGame();
-        iSPCH_InitBankTable();
+        iSPCH_InitBanks();
         iSPCH_InitEventQueue();
         gSPCH_Initialized = SPCH_INITIALIZED;
         return 1;
@@ -98,11 +98,11 @@ int SPCH_Init(SPCHSampleRequestCallback requestSample, unsigned int seed, int by
 }
 
 // Stops the library: forgets the game's routines and the loaded banks and databases.
-void SPCH_Shutdown(void) {
+void SPCH_Deinit(void) {
     if (gSPCH_Initialized == SPCH_INITIALIZED) {
         gSPCH_Initialized = 0;
-        iSPCH_ClearCallbacks();
-        iSPCH_ResetBankTable();
+        iSPCH_InitCallbacks();
+        iSPCH_DisposeBanks();
         iSPCH_InitEventDat();
     }
 }
