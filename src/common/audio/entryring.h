@@ -7,7 +7,7 @@
 // Each entry belongs to a fixed storage slot even when its contents are replaced.
 struct RingEntry
 {
-    explicit RingEntry(unsigned int index = (unsigned int)-1);
+    explicit RingEntry(unsigned int index = (unsigned int)-1) { Clear(index); }
 
     void Set(float timestamp, int key)
     {
@@ -53,8 +53,8 @@ private:
     RingEntry* mpEntries;
 };
 
-// The lines that were said lately, by their numbers.
-extern EntryRing* lbl_80687600;
-extern EntryRing* lbl_80687604;
+// The lines that the database let through, and those that the commentators noted themselves, by their numbers.
+extern EntryRing* gSaidLineHistory;
+extern EntryRing* gSpeechEventHistory;
 
 #endif

@@ -224,13 +224,7 @@ struct SoundEventFunctions
     int (*mpStop)(void** instance, int force);
 };
 
-extern const SoundBankInfo gSoundBankInfo[NUM_SOUND_BANKS];
-extern const AudioModeInfo gAudioModeInfo[NUM_AUDIO_MODES];
-extern const SoundInfo gSoundInfo[NUM_SOUNDS];
-extern const VolumeInfo gVolumeInfo[NUM_SOUND_VOLUMES];
 extern const SoundEventFunctions gSoundEventFunctions[SOUND_FRONTEND_FIRST];
-extern const CrowdBankPaths gCrowdBankPaths[NUM_CROWD_LEVELS];
-extern const UmpireBankPath gUmpireBankPaths[3];
 
 extern SoundBankManager* gSoundBankManager;
 

@@ -6,13 +6,14 @@
 #include "common/ai/general/basedirections.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
-#include "common/audio/ambientmixer.h"
 #include "common/audio/audio.h"
 #include "common/audio/audioaimixer.h"
 #include "common/audio/crowd.h"
 #include "common/audio/gamesounds.h"
 #include "common/audio/speechstate.h"
+#include "common/audio/commentary.h"
 
+class cAmbientAudioMixer;
 class cAnimActor;
 
 enum
@@ -697,12 +698,6 @@ private:
     float mHeardHeat;              // 0x7F0 how heated an argument was when the crowd last reacted
     int mUnk7F4;                   // 0x7F4
 };
-
-// How the crowd tells the depth of a hit.
-extern const int gCrowdDepths[4];
-
-// The crowd's reactions to a play of the side that it is against.
-extern const int gOpposingCrowdKinds[NUM_CROWD_KINDS];
 
 #include "common/ai/general/moundinfeet.h"
 
