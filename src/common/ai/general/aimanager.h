@@ -5,6 +5,7 @@
 
 class cEmotionMixer;
 class cGameEvent;
+class cPlayer;
 class cTPScene;
 
 // The AI manager's injury state. Its caller supplies the receiver at manager offset 0x228.
@@ -122,7 +123,7 @@ public:
     ~cLineupSnapshot();
 
     void Init(cTPScene* scene);
-    void Clear();
+    void ReadDebugScenario();
     int CountRuns(int side);
     // Puts the scene back to what was saved. Returns whether a player could not be found.
     int Restore();

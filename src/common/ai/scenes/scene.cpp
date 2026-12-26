@@ -475,8 +475,10 @@ int cTPScene::GetSideForController(int slot)
 
 extern "C" {
 extern bool gIsQuickMenuUp;                     // The quick menu is up: the play waits.
-extern float lbl_8061CA28;
 }
+// How fast the debug ball is thrown: 75 miles an hour, in inches a second.
+static float gDebugBallSpeed = 75.0f * 17.6f;
+int gUnk8061CA2C = 0; // nothing reads this
 // The ball that is thrown to try something out does not spin.
 static const COORD3 kDebugBallSpin = gZeroCoord3;
 
@@ -571,7 +573,7 @@ void cTPScene::ThrowDebugBall()
             COORD3 position = GetLayerCamera(kMainLayer)->mDebugView->GetPosition();
             COORD3 ahead, up, side;
             GetLayerCamera(kMainLayer)->mDebugView->CopyViewAxes(&ahead, &up, &side);
-            ahead = Scale(Normalize(ahead), lbl_8061CA28);
+            ahead = Scale(Normalize(ahead), gDebugBallSpeed);
             ball->mFlight->mUsesBallpark = 1;
             ball->LaunchDebugBall(position, ahead, kDebugBallSpin);
         }
@@ -689,10 +691,8 @@ void cTPScene::GetTargetCorners(float size, float time, COORD3 center, COORD3* f
     AddTo(*nearLeft, center);
 }
 
-extern "C" {
-extern const COORD3 gHitTargetPlaces[3]; // Where the targets are.
-extern float lbl_8061CA30;               // Seconds until a target has grown.
-}
+extern COORD3 gHitTargetPlaces[3]; // Where the targets are.
+static float gTargetGrowTime = 4.0f; // Seconds until a target has grown.
 
 // The targets grow from the moment the ball is hit until it comes down, and then fade.
 void cTPScene::DrawHitTargets()
@@ -770,7 +770,7 @@ void cTPScene::DrawHitTargets()
                                  &innerD);
                 GetTargetCorners(size, time, gHitTargetPlaces[i], &outerA, &outerB, &outerC,
                                  &outerD);
-                float grown = time / lbl_8061CA30;
+                float grown = time / gTargetGrowTime;
                 grown = CLAMP(grown, 0.0f, 1.0f);
                 float left = 1.0f - grown;
                 cFloatColor color(1.0f, 1.0f, 1.0f, alpha * left, 1.0f);
@@ -787,10 +787,11 @@ void cTPScene::DrawHitTargets()
 
 extern "C" {
 extern bool gDisplayFullPerfInfo;             // The debug text of the AI's states is shown.
-extern float lbl_8061CA34;
-extern float lbl_8061CA38;
-extern float lbl_8061CA3C;
 }
+// Where on the screen the text starts, further right for a right-handed batter.
+static float gStatesTextRight = 0.85f;
+static float gStatesTextLeft = 0.05f;
+static float gStatesTextTop = 0.56f;
 
 void cTPScene::DrawDebugStates()
 {
@@ -838,10 +839,10 @@ void cTPScene::DrawDebugStates()
         cAIManager* manager = mUnk700;
         if (manager) {
             const float line = 0.03f;
-            float x = lbl_8061CA38;
-            float y = lbl_8061CA3C;
+            float x = gStatesTextLeft;
+            float y = gStatesTextTop;
             if (GetCurrentBatter() && !GetCurrentBatter()->SceneSlot4())
-                x = lbl_8061CA34;
+                x = gStatesTextRight;
 
             char text[128];
             sprintf(text, "R (%d,%d)", manager->mRunnerAI->mUnkC == 1, manager->mRunnerAI->GetPhase());
@@ -1103,8 +1104,8 @@ void cTPScene::LoadActorTextures()
     }
 }
 
-extern int lbl_8061CA40; // the controllers are being recorded
-extern int lbl_8061CA44; // games until they are recorded again
+static int gRecordPads = 1; // the controllers are being recorded
+static int gGamesUntilPadsRecorded = 3; // games until they are recorded again
 extern bool gRecordsControllers; // a switch for the programmers: record the controllers
 
 // The first game records every controller, and the next three play theirs back from the recording.
@@ -1114,7 +1115,7 @@ static void UpdatePadRecording()
     int count = GetControllerDeviceCount();
     for (int i = 0; i < count; ++i) {
         cPadInput* pad = GetControllerDevice(i);
-        if (lbl_8061CA40) {
+        if (gRecordPads) {
             pad->StartRecording(1500);
         } else {
             char name[256];
@@ -1125,13 +1126,13 @@ static void UpdatePadRecording()
         }
     }
 
-    if (lbl_8061CA40 == 1) {
-        lbl_8061CA40 = 0;
+    if (gRecordPads == 1) {
+        gRecordPads = 0;
     } else {
-        --lbl_8061CA44;
-        if (lbl_8061CA44 == 0) {
-            lbl_8061CA40 = 1;
-            lbl_8061CA44 = 5;
+        --gGamesUntilPadsRecorded;
+        if (gGamesUntilPadsRecorded == 0) {
+            gRecordPads = 1;
+            gGamesUntilPadsRecorded = 5;
         }
     }
 }
@@ -1696,12 +1697,6 @@ void cTPScene::CreateBatPhysics()
 {
 }
 
-// The programmers' own settings are not in the released game.
-inline int ReadDebugText(const char* name, char* text)
-{
-    return 0;
-}
-
 inline void ReadDebugPitcher(const char* name, int* playerID, int* stamina)
 {
     *playerID = 0;
@@ -1720,10 +1715,10 @@ void cTPScene::LoadDebugPitcher(int side)
         char name[256];
         int playerID;
         int stamina;
-        if (side == TEAM_HOME)
-            ReadDebugPitcher("home_team", &playerID, &stamina);
-        else
+        if (side != TEAM_HOME)
             ReadDebugPitcher("away_team", &playerID, &stamina);
+        else
+            ReadDebugPitcher("home_team", &playerID, &stamina);
 
         cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
         if (playerID && team.FindRosterIndex(playerID, 0) != NO_ROSTER_INDEX) {
@@ -1736,6 +1731,11 @@ void cTPScene::LoadDebugPitcher(int side)
             }
         }
         sprintf(name, "debug_pitcher_historic_%s_num", side == TEAM_HOME ? "home" : "away");
+        int count = ReadDebugNumber(name);
+        for (int i = 0; i < count; ++i) {
+            sprintf(name, "debug_pitcher_%s_%d", side == TEAM_HOME ? "home" : "away", i);
+            ReadDebugPitcher(name, &playerID, &stamina);
+        }
     }
 }
 
@@ -2186,7 +2186,8 @@ const cSceneRules* cTPScene::GetRules()
 }
 
 // The shared input latches hold one full word per action.
-extern int lbl_8068BF34[265];
+bool gViewportTest; // a tuning setting (beastglobals.cpp); nothing else reads it
+int gLatchedControls[265];
 
 // A control stays latched until the latches are cleared, so that a press in either half of a frame
 // is seen.
@@ -2194,30 +2195,30 @@ void cTPScene::SampleControls()
 {
     int pitching = GetControllerSlot(GetPitchingSide());
     int batting = GetControllerSlot(GetBattingSide());
-    if (!lbl_8068BF34[0xC4])
-        lbl_8068BF34[0xC4] = IsControllerControlActive(pitching, 0xC4);
-    if (!lbl_8068BF34[0xC7])
-        lbl_8068BF34[0xC7] = IsControllerControlActive(pitching, 0xC7);
-    if (!lbl_8068BF34[0xC5])
-        lbl_8068BF34[0xC5] = IsControllerControlActive(pitching, 0xC5);
-    if (!lbl_8068BF34[0x76])
-        lbl_8068BF34[0x76] = IsControllerControlActive(batting, 0x76);
+    if (!gLatchedControls[0xC4])
+        gLatchedControls[0xC4] = IsControllerControlActive(pitching, 0xC4);
+    if (!gLatchedControls[0xC7])
+        gLatchedControls[0xC7] = IsControllerControlActive(pitching, 0xC7);
+    if (!gLatchedControls[0xC5])
+        gLatchedControls[0xC5] = IsControllerControlActive(pitching, 0xC5);
+    if (!gLatchedControls[0x76])
+        gLatchedControls[0x76] = IsControllerControlActive(batting, 0x76);
 }
 
 // Clears the scene's shared control latches before the next input sample.
 void cTPScene::ClearLatchedControls()
 {
-    MEM_fill(lbl_8068BF34, 0, sizeof(lbl_8068BF34));
-    lbl_8068BF34[0xC4] = 0;
-    lbl_8068BF34[0xC7] = 0;
-    lbl_8068BF34[0xC5] = 0;
-    lbl_8068BF34[0xC6] = 0;
+    MEM_fill(gLatchedControls, 0, sizeof(gLatchedControls));
+    gLatchedControls[0xC4] = 0;
+    gLatchedControls[0xC7] = 0;
+    gLatchedControls[0xC5] = 0;
+    gLatchedControls[0xC6] = 0;
 }
 
 // The shared latch has no per-controller selection at this read.
 int cTPScene::GetLatchedControl(int, int action)
 {
-    return lbl_8068BF34[action];
+    return gLatchedControls[action];
 }
 
 // Scenarios keep their bullpen pairing when play would otherwise reset it.
@@ -2301,6 +2302,11 @@ int cTPScene::CountRunnersAtHome()
     }
     return count;
 }
+
+// Each camera mode marks which replay control modes may select it.
+extern const int sReplayCameraRules[14] = {
+    0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+};
 
 cSceneReplay::cSceneReplay(cTPScene* scene)
 {
@@ -2512,10 +2518,10 @@ void cSceneReplay::Leave()
     cFEManager::Get()->GoToScreen(name.mText, 0);
 }
 
-extern float lbl_8061CA48; // speeds of the triggers and of the two buttons
-extern float lbl_8061CA4C;
-extern float lbl_8061CA50; // where a trigger starts to count, and where it ends
-extern float lbl_8061CA54;
+static float gReplayTriggerSpeed = 1.0f; // speeds of the triggers and of the two buttons
+static float gReplayButtonSpeed = 3.0f;
+static float gReplayTriggerStart = 0.15f; // where a trigger starts to count, and where it ends
+static float gReplayTriggerEnd = 1.0f;
 
 // Two triggers move the replay either way, faster the further they are pulled. Two buttons move it
 // at a steady higher speed, and one more has it run by itself.
@@ -2523,23 +2529,23 @@ void cSceneReplay::UpdateSpeed(int controller)
 {
     float back = ReadControllerValue(controller, 0x2E);
     float forward = ReadControllerValue(controller, 0x2F);
-    back = InterpolateSceneValue(lbl_8061CA50, CLAMP(back, 0.0f, lbl_8061CA54), lbl_8061CA54);
-    forward = InterpolateSceneValue(lbl_8061CA50, CLAMP(forward, 0.0f, lbl_8061CA54), lbl_8061CA54);
+    back = InterpolateSceneValue(gReplayTriggerStart, CLAMP(back, 0.0f, gReplayTriggerEnd), gReplayTriggerEnd);
+    forward = InterpolateSceneValue(gReplayTriggerStart, CLAMP(forward, 0.0f, gReplayTriggerEnd), gReplayTriggerEnd);
     back *= back;
     forward *= forward;
     float fastBack = ReadControllerValue(controller, 0x30) > 0.0f;
     float fastForward = ReadControllerValue(controller, 0x31) > 0.0f;
     if (mScreen) {
         mScreen->PressButton(cFEIngameReplay::BUTTON_REWIND,
-                             AbsoluteValue(back) > lbl_8061CA50 * lbl_8061CA50);
+                             AbsoluteValue(back) > gReplayTriggerStart * gReplayTriggerStart);
         mScreen->PressButton(cFEIngameReplay::BUTTON_FORWARD,
-                             AbsoluteValue(forward) > lbl_8061CA50 * lbl_8061CA50);
+                             AbsoluteValue(forward) > gReplayTriggerStart * gReplayTriggerStart);
         mScreen->PressButton(cFEIngameReplay::BUTTON_FASTREWIND, AbsoluteValue(fastBack) > 0.0f);
         mScreen->PressButton(cFEIngameReplay::BUTTON_FASTFORWARD,
                              AbsoluteValue(fastForward) > 0.0f);
     }
 
-    float speed = (forward - back) * lbl_8061CA48 + (fastForward - fastBack) * lbl_8061CA4C;
+    float speed = (forward - back) * gReplayTriggerSpeed + (fastForward - fastBack) * gReplayButtonSpeed;
     if (speed == 0.0f) {
         if (mAutoPlay)
             speed = 0.08f;
@@ -2586,11 +2592,6 @@ void cSceneReplay::StopAutoPlay()
     mAutoPlay = 0;
 }
 
-// Each camera mode marks which replay control modes may select it.
-static const int sReplayCameraRules[14] = {
-    0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
-};
-
 // Advance to the next camera that supports the current replay controls.
 void cSceneReplay::NextCamera()
 {
@@ -2632,11 +2633,11 @@ void cSceneReplay::UpdateCameraControls(int controller)
 }
 
 // What the controls of the free replay camera do in one update when they are held all the way.
-extern float gReplayZoomSpeed;       // inches
-extern float gReplayTiltSpeed;       // radians
-extern float gReplayTurnSpeed;       // radians
-extern float gReplayMoveSpeed;       // inches
-extern float gReplayHighlightRadius; // the camera's point stays with somebody this near, in inches
+float gReplayZoomSpeed = 360.0f * (1.0f / 60.0f);  // inches
+float gReplayTiltSpeed = 2.0f * 0.017453294f; // radians
+float gReplayTurnSpeed = 2.0f * 0.017453294f; // radians
+float gReplayMoveSpeed = 1080.0f * (1.0f / 60.0f); // inches
+float gReplayHighlightRadius = 12.0f; // the camera's point stays with somebody this near, in inches
 
 // Moves the free camera, which is at the end of a pole that stands at a point of the field. Two
 // controls make the pole longer and shorter, two turn it and two move the point. A point that comes

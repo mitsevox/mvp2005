@@ -529,7 +529,7 @@ void cDefSubstitutionMgr::MakeDefensiveReplacements() {
 
 // The worst glove behind the pitcher, or 0 when all the positions left to check are in good hands.
 cPlayer* cDefSubstitutionMgr::FindWeakestFielder(int side, cCheckedPosition* checked) {
-    float lowest = 0.65f;
+    float lowest = kGoodFielderRating;
     cPlayer* weakest = 0;
     for (cPositionIterator position(mScene, POSITIONS_BEHIND_PITCHER);
          position.GetPosition() != cPositionIterator::END; ++position) {
@@ -573,7 +573,7 @@ void cDefSubstitutionMgr::RestRegulars() {
 
 // The best all-round player among the positions left to check, or 0 when nobody stands out.
 cPlayer* cDefSubstitutionMgr::FindRegularToRest(int side, cCheckedPosition* checked, int reason) {
-    float highest = 0.75f;
+    float highest = kStandoutRating;
     cPlayer* regular = 0;
     for (cPositionIterator position(mScene, POSITIONS_BEHIND_PITCHER);
          position.GetPosition() != cPositionIterator::END; ++position) {

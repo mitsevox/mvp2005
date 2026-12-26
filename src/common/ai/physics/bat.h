@@ -9,6 +9,9 @@
 
 class cTPScene;
 
+// What gravity adds to the speed in a frame, in inches a second.
+static const COORD3 sGravityPerFrame = {0.0f, -6.4304466f, 0.0f};
+
 // Takes the turn of a bat's length and its location from a transform.
 void ExtractBatPose(const MATRIX4* matrix, cQuat* rotation, COORD3* position);
 

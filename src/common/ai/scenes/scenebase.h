@@ -4,9 +4,9 @@
 #ifndef SCENEBASE_H
 #define SCENEBASE_H
 
-#include "common/ai/player/player.h"
 #include "common/ai/scenes/presentationview.h"
-#include "common/animation/animactor.h"
+#include "common/animation/animclient.h"
+#include "gamelib/corelib/libnode.h"
 #include "realcore/realmath.h"
 #include "common/replay/timelinesamples.h"
 
@@ -81,7 +81,7 @@ public:
     int mTicksLeft;              // 0x55C ticks this frame still has to run
 
 private:
-    // The replay time that the right stick of the watching controller moves to.
+    // The replay time that the triggers of the watching controller move to.
     float ScrubReplayTime(cPresentationView* layer);
 };
 

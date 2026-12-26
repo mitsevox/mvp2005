@@ -254,7 +254,7 @@ Two build rules came with it (`GameObject` in `configure.py`):
   means a missing inline in a header: look for it in the DWARF and the maps, and list the bytes as
   leftovers only when no source names it. A zero word in the run can be an empty string: the one
   between geomlib.h's path and `EAGL::GCBuffer::mbegin` in all 32 objects is what `cAnimClientBase`'s
-  constructor passes to `SetName` (`tp.h` reads `animactor.h`). A string of ours that the original
+  constructor passes to `SetName` (`tp.h` reads `animclient.h`). A string of ours that the original
   lacks means an inline that belongs in another header.
 - **Where a constant table stands (2026-12-25).** ProDG writes a `static const` table of a file at the end
   of the object's `.rodata`, after the constants of all functions, in the order in which the file has the

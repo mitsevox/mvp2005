@@ -10,9 +10,10 @@
 static const float gSlowThrowLob = tanf(18.0f * 0.017453294f);
 static const float gFastThrowLob = tanf(11.0f * 0.017453294f);
 // The ball is to roll until it stops, not only to come down.
-extern int gThrowRollsToStop;
-// Where the throws of the table start.
-extern const COORD3 kThrowTableStart;
+int gThrowRollsToStop = 0;
+// A ball whose speed over the ground is below the root of this, about 9.4 inches a second, has
+// stopped.
+float gStoppedSpeedSquared = 88.0f;
 
 // The lob goes from that of a 35 mph throw to that of an 80 mph one.
 float GetThrowLob(float speed)
@@ -99,7 +100,7 @@ void cThrowSolver::BuildTable(cBallActor* ball, cPlayer* player)
         for (int j = 0; j < kDistances; j++) {
             gThrowRollsToStop = j == 0;
             row->mSpeed = speed;
-            COORD3 from = kThrowTableStart;
+            COORD3 from = {12000.0f, 120.0f, 12000.0f};
             float reach = distance;
             COORD3 to = {reach, 0.0f, 0.0f};
             to = Add(to, from);

@@ -265,6 +265,81 @@ common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAE50	0x805EAED0	six for
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF28	0x805EAF6C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF6C	0x805EAF70	the text 0, the condition of the same assert
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EBA5C	0x805EBA60	the padding before the int-to-float double at 0x805EBA60, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CB71C	0x805CB74C	path string of geomsphere.h, from an inline the general AI code never uses
+common/ai/ai_all.cpp	.rodata	leftover	0x805CB74C	0x805CB780	path string of geomspheremesh.h, from an inline the general AI code never uses
+common/ai/ai_all.cpp	.rodata	leftover	0x805CB780	0x805CB7B0	path string of geomskeleton.h, from an inline the general AI code never uses
+common/ai/ai_all.cpp	.rodata	leftover	0x805CB850	0x805CB870	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/ai/ai_all.cpp	.rodata	leftover	0x805CB870	0x805CB8F0	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+common/ai/ai_all.cpp	.rodata	leftover	0x805CB914	0x805CB958	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/ai/ai_all.cpp	.rodata	shared	0x805CB958	0x805CB95C	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
+common/ai/ai_all.cpp	.rodata	filler	0x805CBD18	0x805CBD18	our object pads 4 bytes before cBullpenPair::AdvancePitch's int-to-float double; with the leftovers in place it needs none
+common/ai/ai_all.cpp	.rodata	leftover	0x805CC774	0x805CC7AC	strings use_controller_settings, home_controller and away_controller, the names of settings of the programmers, of a function the linker dropped, between the constants of cAIManager::Update and cAIManager::SetUpHalfInning
+common/ai/ai_all.cpp	.rodata	leftover	0x805CC804	0x805CC820	string reset_debug_hit_on_restart, the name of a setting of the programmers, of a function the linker dropped, between the constants of cAIManager::SetUpScenario and cAIManager::FindDisputedCall
+common/ai/ai_all.cpp	.rodata	leftover	0x805CC86C	0x805CC870	the padding before the int-to-float double at 0x805CC870, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CC918	0x805CC954	strings ai_always_play_offense, ai_always_play_defense and INFOMODE, the names of settings of the programmers, of a function the linker dropped, between the constants of cAIManager::ReplacePlayer and cEmotionMixer::Register
+common/ai/ai_all.cpp	.rodata	leftover	0x805CCB8C	0x805CCB90	the padding before the int-to-float double at 0x805CCB90, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CD584	0x805CD588	the padding before the int-to-float double at 0x805CD588, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CD96C	0x805CDA5C	table of 30 pairs, a number (4, 3, 72, 73, then 42 to 67) and 60, that no code reads, between the constants of cBall::ClassName and cBallActor::LoadSceneTuning
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDA7C	0x805CDA8C	string print_ball_info, the name of a setting of the programmers, of a function the linker dropped, between the constants of cBall::ClassName and cBallActor::LoadSceneTuning
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDB7C	0x805CDB90	floats 17.6, 1, 0, 0.785398, 1 of a function the linker dropped, between the constants of cBallActor::HoldInBareHand and cBallActor::Pitch
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDBB4	0x805CDBB8	the padding before the int-to-float double at 0x805CDBB8, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDBD8	0x805CDBDC	float -1 of a function the linker dropped, between the constants of cBallActor::RecordPitchPath and cBallActor::GetPathEndTime
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDC04	0x805CDC08	the padding before the int-to-float double at 0x805CDC08, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDD68	0x805CDD6C	float 0 of a function the linker dropped, between the constants of cBallActor::BendToCatch and cBallActor::GetOverWallTime
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDDC8	0x805CDDCC	float 0.707107 of a function the linker dropped, between the constants of cBallActor::GetPlatePoint and cBallActor::BreakLoose
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDEC0	0x805CDEC4	float 1000 of a function the linker dropped, between the constants of cBallActor::CheckMiniGameTargets and cBallActor::TryDeflection
+common/ai/ai_all.cpp	.rodata	filler	0x805CDF10	0x805CDF10	our object pads 4 bytes before cBallActor::PredictHitBatter's int-to-float double; with the leftovers in place it needs none
+common/ai/ai_all.cpp	.rodata	leftover	0x805CDFEC	0x805CE008	floats 65, -65, 0, 0.3, 0.7, 2288, 0.000437063 of a function the linker dropped, between the constants of cBallActor::FindPlaybackSamples and cBall::Register
+common/ai/ai_all.cpp	.rodata	filler	0x805CE318	0x805CE318	our object pads 4 bytes before cBallFlight::FindPlaneCrossing's int-to-float double; with the leftovers in place it needs none
+common/ai/ai_all.cpp	.rodata	leftover	0x805CE338	0x805CE370	floats 0, 120, 24, 5, 0.1, 3.14159, 0.628319, 96, 0, 1, 0.5 and an int-to-float double of a function the linker dropped, between the constants of cBallFlight::GetPoseState and cBatMotion::Update
+common/ai/ai_all.cpp	.rodata	leftover	0x805CE378	0x805CE384	floats 1, 0, 6 of a function the linker dropped, between the constants of cBatMotion::Update and cBatMotion::AdvancePose
+common/ai/ai_all.cpp	.rodata	leftover	0x805CE3D4	0x805CE3D8	the padding before the double 1e-06 at 0x805CE3D8, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CE62C	0x805CE630	float 0 of a function the linker dropped, between the constants of cSceneBase::SetRate and cSceneBase::IsBehind
+common/ai/ai_all.cpp	.rodata	leftover	0x805CE634	0x805CE638	the padding before the int-to-float double at 0x805CE638, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CEB34	0x805CEB38	float 0.2 of a function the linker dropped, between the constants of cSceneReplay::UpdateSpeed and cSceneReplay::UpdateManualCameraPosition
+common/ai/ai_all.cpp	.rodata	leftover	0x805CEDDC	0x805CEDE0	the padding before the int-to-float double at 0x805CEDE0, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805CFE88	0x805CFE8C	float -48 of a function the linker dropped, between the constants of cUmpireAI::MeasureLateThrow and IsOutsideFoulLines
+common/ai/ai_all.cpp	.rodata	leftover	0x805CFE90	0x805CFE94	float 1080 of a function the linker dropped, between the constants of IsOutsideFoulLines and IsOutsideUmpireFieldBounds
+common/ai/ai_all.cpp	.rodata	leftover	0x805CFFF0	0x805CFFF4	float 0 of a function the linker dropped, between the constants of cBatPoseHistory::cSample::Clear and cPitchPathPoint::Reset
+common/ai/ai_all.cpp	.rodata	leftover	0x805CFFF8	0x805D0000	floats 0, 0 of a function the linker dropped, between the constants of cPitchPathPoint::Reset and cBallActor::GetBatterScale
+common/ai/ai_all.cpp	.rodata	leftover	0x805D0004	0x805D0008	the padding before the int-to-float double at 0x805D0008, which our object needs only once the leftovers are in place
+common/ai/ai_all.cpp	.rodata	leftover	0x805D0014	0x805D0020	an int-to-float double of a function the linker dropped, between the constants of cPitchPathPoint::Reset and cBallActor::GetBatterScale
+common/ai/ai_all.cpp	.rodata	leftover	0x805D0024	0x805D0028	float 0 of a function the linker dropped, between the constants of cBallActor::GetBatterScale and cUmpireAI::GetTouchedBase
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D7E5C	0x805D7E8C	path string of geomsphere.h, from an inline the player code never uses
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D7E8C	0x805D7EC0	path string of geomspheremesh.h, from an inline the player code never uses
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D7EC0	0x805D7EF0	path string of geomskeleton.h, from an inline the player code never uses
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D7F90	0x805D7FB0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D7FB0	0x805D8030	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D8054	0x805D8098	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D8098	0x805D809C	the text 0, the condition of the same assert
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D8EDC	0x805D8EE0	the padding before the int-to-float double at 0x805D8EE0, which our object needs only once the leftovers are in place
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D8EEC	0x805D8EF8	float 1 and an int-to-float double of a function the linker dropped, between the constants of cPlayer::SetModelScaleFromSize and cPlayer::ClientSlot5
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D90B4	0x805D90B8	the padding before the int-to-float double at 0x805D90B8, which our object needs only once the leftovers are in place
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D9274	0x805D9278	float 100000 of a function the linker dropped, between the constants of cPlayer::TagRunner and cPlayer::GetActionTime
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D92DC	0x805D92E0	float 100000 of a function the linker dropped, between the constants of cPlayer::GetRunTime and cPlayer::GetFieldingTime
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D935C	0x805D93AC	floats 0, 0.159155, 0.5, 6.28319, 0.392699, 0.8, 0.55, 48, 87.2727, 0, 1, 0.3, 18, 60, 0.4, 70.8, 177, 0, 1, -1 of a function the linker dropped, between the constants of cPlayer::GetTimeToBase and cPlayer::GetRunRate
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D93BC	0x805D93CC	floats 1, 0.838, 0.599, 0.248 of a function the linker dropped, between the constants of cPlayer::GetRunSpeed and cPlayer::GetScaledRunSpeed
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D9828	0x805D982C	float 0 of a function the linker dropped, between the constants of cThrowMeterTunables::Register and cRunnerWatch::Unk8024FAE0
+common/ai/player/player_all.cpp	.rodata	filler	0x805D9840	0x805D9840	our object pads 4 bytes before cPlayerRunnerWatch::IsSelectionWindowOpen's int-to-float double; with the leftovers in place it needs none
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D988C	0x805D9890	float 0 of a function the linker dropped, between the constants of cPlayerRunnerWatch::HasEmptySlotWindow and cPlayerRunnerWatch::GetThrowSpeed
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D98B4	0x805D98B8	the padding before the int-to-float double at 0x805D98B8, which our object needs only once the leftovers are in place
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D98FC	0x805D990C	string ForceInjuries, the name of a setting of the programmers, of a function the linker dropped, between the constants of cPlayerRunnerWatch::GetPivotSide and cPlayer::ApplyInjury
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D9A50	0x805D9A80	floats 100, 1e-06, 0, 100, 1e-06, 0 and two int-to-float doubles of a function the linker dropped, between the constants of cPlayer::RollDiveCatchInjury and cPlayer::RollHomeTagInjury
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805D9EEC	0x805D9F1C	path string of geomsphere.h, from an inline the runner code never uses
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805D9F1C	0x805D9F50	path string of geomspheremesh.h, from an inline the runner code never uses
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805D9F50	0x805D9F80	path string of geomskeleton.h, from an inline the runner code never uses
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DA020	0x805DA040	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DA040	0x805DA0C0	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DA118	0x805DA15C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DA15C	0x805DA160	the text 0, the condition of the same assert
+common/ai/runner/runner_all.cpp	.rodata	filler	0x805DAC78	0x805DAC78	our object pads 4 bytes before cRunnerAI::PlayPickoff's int-to-float double; with the leftovers in place it needs none
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DACF4	0x805DACF8	float 0 of a function the linker dropped, between the constants of cRunnerAI::FindClosestRunnerToBase and cRunAttrib::Reset
+common/ai/runner/runner_all.cpp	.rodata	filler	0x805DAD48	0x805DAD48	our object pads 4 bytes before cRunAttrib::RollValue's int-to-float double; with the leftovers in place it needs none
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB538	0x805DB53C	float -1 of a function the linker dropped, between the constants of cRunnerFieldContext::ComputeFieldingEstimate and cRunnerFieldContext::GetBallFieldingPoint
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB558	0x805DB560	floats 0, 60 of a function the linker dropped, between the constants of cRunnerFieldContext::GetScaledRunnerSpeed and cRunnerFieldContext::FindFielderBaseInRange
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB564	0x805DB56C	floats 1, -1 of a function the linker dropped, between the constants of cRunnerFieldContext::FindFielderBaseInRange and cRunnerFieldContext::GetFielderTravelTime
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB74C	0x805DB750	the padding before the int-to-float double at 0x805DB750, which our object needs only once the leftovers are in place
+common/ai/runner/runner_all.cpp	.rodata	leftover	0x805DB9DC	0x805DB9EC	floats 32400, 2, 144, 0 of a function the linker dropped, between the constants of cRunnerAIPrivate::ReadFlyBall and cRunnerCommands::Clear
 common/interface/interface_all.cpp	.rodata	leftover	0x805E5984	0x805E59B4	path string of geomsphere.h, from an inline the game never uses
 common/interface/interface_all.cpp	.rodata	leftover	0x805E59B4	0x805E59E8	path string of geomspheremesh.h, from an inline the game never uses
 common/interface/interface_all.cpp	.rodata	leftover	0x805E59E8	0x805E5A18	path string of geomskeleton.h, from an inline the game never uses
