@@ -44,7 +44,7 @@ void cFEFPlayerProgress::Init() {
 // Starts spring training for the user's organization. The list comes when it is over.
 void cFEFPlayerProgress::OnEnter() {
     cFEMenuScreen::OnEnter();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mSimProgress = (cFESimProgress*)cFEManager::Get()->FindScreen("SIMPROGRESS");
     mSimProgress->SetEndCallback(OnTrainingEnd);
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
@@ -155,7 +155,7 @@ bool cFEFPlayerProgress::OnPointer(cFEElement* element, int cell, int row, int c
 
 // Remembers how good every player of the organization is and plays spring training.
 void cFEFPlayerProgress::StartTraining() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mPlayers.Clear();
     ListOrganizationPlayers(&mPlayers, mOrganization);
     unsigned int count = mPlayers.GetCount();
@@ -183,7 +183,7 @@ int cFEFPlayerProgress::FindSnapshot(unsigned int player) {
 // better or worse than before, and with the team, the contract and the level. What each player asks
 // for in a contract is worked out again too, since it depends on how good the player is.
 void cFEFPlayerProgress::ListPlayers() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cSeason* season = cSeason::Get();
     mPlayers.Clear();
     ListOrganizationPlayers(&mPlayers, mOrganization);
@@ -217,10 +217,10 @@ void cFEFPlayerProgress::ListPlayers() {
         mProgression->SetCellText(i, 4, value, FEELEMENT_TEXT);
         int years = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player);
         FormatSalary(salary, player);
-        USTR_sprintf(text, lbl_8061977C->GetText(14493), years, salary);
+        USTR_sprintf(text, gLocale->GetText(14493), years, salary);
         mProgression->SetCellText(i, 5, text, FEELEMENT_TEXT);
         int level = GetLeagueLevel(database->ReadLookupIntByKey(TEAM_LEAGUE, team));
-        mProgression->SetCellText(i, 6, lbl_8061977C->GetText(GetLevelText(level)),
+        mProgression->SetCellText(i, 6, gLocale->GetText(GetLevelText(level)),
                                   FEELEMENT_TEXT);
         cContract contract;
         cContract demand;
@@ -263,7 +263,7 @@ void cFEFPlayerProgress::ShowPlayer(unsigned int player) {
     unsigned short name[100];
     cPlayerSnapshot now;
     char change[32];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     FormatPlayerName(name, player, FENAME_NUMBER_LAST | FENAME_POSITION);
     mName->SetText(name);
     cOnDemandManager::Get()->LoadFaceByKey(mFace, player);

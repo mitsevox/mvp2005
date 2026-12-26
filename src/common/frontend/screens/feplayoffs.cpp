@@ -45,7 +45,7 @@ void cOrganizationWalk::Start(int level, unsigned int team) {
 
 // The club the walk is on.
 unsigned int cOrganizationWalk::GetTeam() {
-    return lbl_8061930C->ReadPayloadIntByKey(mLevel, mMajorTeam);
+    return gDatabase->ReadPayloadIntByKey(mLevel, mMajorTeam);
 }
 
 // Goes one level down.
@@ -63,7 +63,7 @@ unsigned int cOrganizationWalk::GetNext() {
     case 3:
         return 0;
     }
-    return lbl_8061930C->ReadPayloadIntByKey(mLevel, mMajorTeam);
+    return gDatabase->ReadPayloadIntByKey(mLevel, mMajorTeam);
 }
 
 // The text for how a club did in the playoffs.
@@ -154,7 +154,7 @@ int GetPlayoffTrophy(int league) {
 // length and the games that both teams have won. The game's visitors can be the series' home team.
 void SetGameSeries(unsigned int game, int level) {
     if (cFESettings::Get()->IsFranchise()) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         if (database) {
             unsigned int homeTeam = database->GetGameTeam(game, TEAM_HOME, level);
             unsigned int awayTeam = database->GetGameTeam(game, TEAM_AWAY, level);

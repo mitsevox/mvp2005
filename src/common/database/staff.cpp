@@ -273,7 +273,7 @@ int ScaleStaffRating(int number)
 // Whether somebody is one of the standard staff, whom the staff generator makes up for a dynasty.
 bool IsStandardStaff(int kind, unsigned int staff)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     bool isStandard = false;
     switch (kind) {
     case STAFF_TABLE_MANAGERS:
@@ -299,14 +299,14 @@ bool IsStandardStaff(int kind, unsigned int staff)
 float GetStaffSalary(int kind, unsigned int staff)
 {
     int steps = GetStaffSalarySteps(kind, staff);
-    float salary = lbl_8061930C->GetStaffSalary(steps);
+    float salary = gDatabase->GetStaffSalary(steps);
     return salary;
 }
 
 // The same in the steps it is kept in.
 int GetStaffSalarySteps(int kind, unsigned int staff)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int steps = 0;
     switch (kind) {
     case STAFF_TABLE_MANAGERS:
@@ -331,7 +331,7 @@ int GetStaffSalarySteps(int kind, unsigned int staff)
 // The years that are left of a contract.
 int GetStaffContractYears(int kind, unsigned int staff)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int years = 0;
     switch (kind) {
     case STAFF_TABLE_MANAGERS:
@@ -356,7 +356,7 @@ int GetStaffContractYears(int kind, unsigned int staff)
 // Sets the salary of somebody, in the steps it is kept in.
 void SetStaffSalarySteps(int kind, unsigned int staff, int steps)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     switch (kind) {
     case STAFF_TABLE_MANAGERS:
         database->WriteTable0IntByKey(MANAGER_SALARY, staff, steps);
@@ -379,7 +379,7 @@ void SetStaffSalarySteps(int kind, unsigned int staff, int steps)
 // Sets the years that are left of a contract.
 void SetStaffContractYears(int kind, unsigned int staff, int years)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     switch (kind) {
     case STAFF_TABLE_MANAGERS:
         database->WriteTable0IntByKey(MANAGER_CONTRACTLEN, staff, years);

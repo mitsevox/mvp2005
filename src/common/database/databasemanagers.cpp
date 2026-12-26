@@ -451,7 +451,7 @@ float DatabaseWideRowIndex::ReadDateDay(unsigned int row)
 float DatabaseWideRowIndex::ReadSalary(unsigned int row)
 {
     int level = ReadInt(MANAGER_SALARY, row);
-    float salary = lbl_8061930C->GetStaffSalary(level);
+    float salary = gDatabase->GetStaffSalary(level);
     return salary;
 }
 

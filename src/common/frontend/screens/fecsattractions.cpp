@@ -16,7 +16,7 @@
 // The shop is the club's staff.
 cFECsAttractions::cFECsAttractions(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)
-    : cFECsShop(lbl_8061930C->GetOwnerFinances()->GetStaff(), name, visible, enabled, x, y, width,
+    : cFECsShop(gDatabase->GetOwnerFinances()->GetStaff(), name, visible, enabled, x, y, width,
                 height, layer)
 {
 }
@@ -85,7 +85,7 @@ void cFECsAttractions::OnNavBar(int command, int pad)
 void cFECsAttractions::AskToTrade(int isSale, int item)
 {
     unsigned short text[200];
-    DatabaseLocaleResources* resources = lbl_8061977C;
+    DatabaseLocaleResources* resources = gLocale;
     if (isSale) {
         unsigned short money[16];
         FormatMoney(money, mShop->GetResaleValue(item, 1), 0, 3);

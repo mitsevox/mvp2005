@@ -134,11 +134,11 @@ void FormatTime(const HoursAndMinutes* time, unsigned short* text)
     if (hours == 0)
         hours = 12;
     if (isMorning)
-        USTR_sprintf(buffer, lbl_8061977C->GetText(0x2332), hours, time->minutes,
-                     lbl_8061977C->GetText(0x1A7C));
+        USTR_sprintf(buffer, gLocale->GetText(0x2332), hours, time->minutes,
+                     gLocale->GetText(0x1A7C));
     else
-        USTR_sprintf(buffer, lbl_8061977C->GetText(0x2332), hours, time->minutes,
-                     lbl_8061977C->GetText(0x1A7B));
+        USTR_sprintf(buffer, gLocale->GetText(0x2332), hours, time->minutes,
+                     gLocale->GetText(0x1A7B));
     USTR_strcpy(text, buffer);
 }
 
@@ -147,21 +147,21 @@ void FormatDate(const PackedCalendarDate* date, unsigned short* text, int style)
 {
     unsigned short buffer[32];
     if (style == FEDATE_NUMBERS) {
-        USTR_sprintf(buffer, lbl_8061977C->GetText(0x2333), date->month, date->day, date->year);
+        USTR_sprintf(buffer, gLocale->GetText(0x2333), date->month, date->day, date->year);
     } else if (style == FEDATE_WEEKDAY) {
-        USTR_sprintf(buffer, lbl_8061977C->GetText(0x2336),
-                     lbl_8061977C->GetText(GetWeekdayNameId(date)),
-                     lbl_8061977C->GetText(GetMonthNameId(date->month - 1)),
+        USTR_sprintf(buffer, gLocale->GetText(0x2336),
+                     gLocale->GetText(GetWeekdayNameId(date)),
+                     gLocale->GetText(GetMonthNameId(date->month - 1)),
                      GetOrdinalText(date->day), date->year);
     } else if (style == FEDATE_MONTH_AND_DAY) {
-        USTR_substitute2(buffer, lbl_8061977C->GetText(0x2334),
-                         lbl_8061977C->GetText(GetMonthNameId(date->month - 1)),
+        USTR_substitute2(buffer, gLocale->GetText(0x2334),
+                         gLocale->GetText(GetMonthNameId(date->month - 1)),
                          GetOrdinalText(date->day));
     } else {
         unsigned short format[12];
         USTR_frombytes(format, (const unsigned char*)"%s %d");
         USTR_sprintf(buffer, format,
-                     lbl_8061977C->GetText(GetMonthAbbreviationId(date->month - 1)), date->day);
+                     gLocale->GetText(GetMonthAbbreviationId(date->month - 1)), date->day);
     }
     USTR_strcpy(text, buffer);
 }
@@ -319,19 +319,19 @@ const unsigned short* GetHandText(int hand)
         id = 0x2B35;
         break;
     }
-    return lbl_8061977C->GetText(id);
+    return gLocale->GetText(id);
 }
 
 // Writes the hands a player bats and throws with, such as "L/R".
 unsigned short* FormatBatsAndThrows(unsigned short* text, unsigned int player)
 {
     unsigned short format[20];
-    int bats = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_BATS, player);
-    int throws = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, player);
+    int bats = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_BATS, player);
+    int throws = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, player);
     const unsigned short* batsText = GetHandText(bats);
     const unsigned short* throwsText = GetHandText(throws);
     USTR_frombytes(format, (const unsigned char*)"%s%s%s");
-    USTR_sprintf(text, format, batsText, lbl_8061977C->GetText(0x2351), throwsText);
+    USTR_sprintf(text, format, batsText, gLocale->GetText(0x2351), throwsText);
     return text;
 }
 
@@ -394,7 +394,7 @@ unsigned short* FormatPersonName(unsigned short* text, int table, unsigned int k
 {
     char first[20];
     char last[20];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     switch (table) {
     case FEPERSON_MANAGER:
         database->ReadTable0TextByKey(0, key, first);
@@ -487,7 +487,7 @@ static int GetTextIdWidth(int font, int id)
     float y;
     float width;
     float height;
-    FONT_getrect16(gAssetManager->GetFont(font), lbl_8061977C->GetText(id), &x, &y, &width,
+    FONT_getrect16(gAssetManager->GetFont(font), gLocale->GetText(id), &x, &y, &width,
                    &height);
     return (int)width;
 }
@@ -536,10 +536,10 @@ void RefillTextList(cFETextList* list)
     };
     int* texts;
     const unsigned short* first = list->GetTextAt(0);
-    bool is1 = USTR_strcmp(lbl_8061977C->GetText(0x33F4), first) == 0;
-    bool is2 = USTR_strcmp(lbl_8061977C->GetText(0x33FF), first) == 0;
-    bool is3 = USTR_strcmp(lbl_8061977C->GetText(0x340A), first) == 0;
-    bool is4 = USTR_strcmp(lbl_8061977C->GetText(0x3415), first) == 0;
+    bool is1 = USTR_strcmp(gLocale->GetText(0x33F4), first) == 0;
+    bool is2 = USTR_strcmp(gLocale->GetText(0x33FF), first) == 0;
+    bool is3 = USTR_strcmp(gLocale->GetText(0x340A), first) == 0;
+    bool is4 = USTR_strcmp(gLocale->GetText(0x3415), first) == 0;
     if (is1)
         texts = texts1;
     else if (is2)
@@ -855,7 +855,7 @@ unsigned short* FormatMoney(unsigned short* text, int amount, int showCents, int
 // Writes what a player earns.
 void FormatSalary(unsigned short* text, unsigned int player)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     float salary = database->GetSalary(database->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
     FormatMillions(text, salary);
 }
@@ -984,12 +984,12 @@ void ShowPlayerRows(const unsigned int* players, const int* labels, int end, int
         cell = column;
         FindPlayerTeam(&teams, &side, player);
         if (labelsAreTextIds)
-            grid->SetCellText(row, cell++, lbl_8061977C->GetText(labels[i]), FEELEMENT_TEXT);
+            grid->SetCellText(row, cell++, gLocale->GetText(labels[i]), FEELEMENT_TEXT);
         else
             grid->SetCellText(row, cell++, GetPositionName(labels[i]), FEELEMENT_TEXT);
 
         if (player == 0) {
-            USTR_strcpy(name, lbl_8061977C->GetText(0x37F5));
+            USTR_strcpy(name, gLocale->GetText(0x37F5));
         } else {
             FormatPlayerName(name, player, FENAME_INITIAL);
             grid->SetCellText(row, cell++, name, FEELEMENT_TEXT);
@@ -1000,7 +1000,7 @@ void ShowPlayerRows(const unsigned int* players, const int* labels, int end, int
             hand = GetPlayerAttribute(teams, PLAYERATTRIB_THROWS, side, player);
         else
             hand = GetPlayerAttribute(teams, PLAYERATTRIB_BATS, side, player);
-        grid->SetCellText(row, cell++, lbl_8061977C->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
+        grid->SetCellText(row, cell++, gLocale->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
 
         if (player == 0) {
             grid->GetCell(row, cell)->SetVisible(false);
@@ -1282,8 +1282,8 @@ bool IsMajorLeagueTeam(int team)
 void FormatTeamAndLeague(unsigned int key, unsigned short* text)
 {
     unsigned short line[32];
-    DatabaseLocaleResources* locale = lbl_8061977C;
-    int league = GetLeagueLevel(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, key));
+    DatabaseLocaleResources* locale = gLocale;
+    int league = GetLeagueLevel(gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, key));
     USTR_substitute2(line, locale->GetText(0x2337), locale->GetText(GetTeamName1IdByKey(key)),
                      locale->GetText(GetLevelText(league)));
     USTR_strcpy(text, line);
@@ -1339,7 +1339,7 @@ void ShowStadiumUpgrade(int isPart, cFEGroup* group, cStadiumUpgrade* upgrade, i
     }
     FormatMoney(text, upgrade->GetTotalYearlyCost(level), 0, 3);
     totalCost->SetText(text);
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     USTR_sprintf(text, locale->GetText(isPart ? 0x14EC : 0x14E6), level + 1);
     levelText->SetText(text);
     cFEElement* pros = group->Find("PROS", false);
@@ -1362,7 +1362,7 @@ void ApplyOwnerStadium()
 {
     const char* upgradeTags[] = { "Scoreboard", "Seat", "Celebration", "Lighting", "Logo",
                                   "Restaurant" };
-    cOwnerStadium* stadium = lbl_8061930C->GetOwnerStadium();
+    cOwnerStadium* stadium = gDatabase->GetOwnerStadium();
     ResourceTagStore* tags = gResourceTags;
     int grass[] = { -1, 0, 1 };
     int unk5[] = { 1, 2, 3 };
@@ -1395,7 +1395,7 @@ void ApplyOwnerStadium()
     if (nameOption == 0)
         name = ((cStadiumNames*)stadium->GetOptions(0))->GetTypedName();
     else
-        name = lbl_8061977C->GetText(stadium->GetOptions(0)->GetOption(nameOption));
+        name = gLocale->GetText(stadium->GetOptions(0)->GetOption(nameOption));
     char stadiumName[24];
     USTR_strcpyW(stadiumName, name);
     LowerText(stadiumName);
@@ -1492,7 +1492,7 @@ int GetSpecialStadiumCityId(int stadium)
 // Offers the user profile that is in use on a bar, with its name, or the choice of one.
 void AddProfileButton(cFENavBar* navBar, int command)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int profile = database->GetSelectedStoredRow();
     if (profile != -1) {
         unsigned short name[12];
@@ -1513,15 +1513,15 @@ void AddProfileButton(cFENavBar* navBar, int command)
 // Shows a user profile: its name, its favourite club and how many points it has. -1 is no profile.
 void ShowProfile(int profile, cFEGroup* group)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFEText* name = group->Get("NAME", true)->AsText();
     cFEText* team = group->Get("TEAM", true)->AsText();
     cFEText* credits = group->Get("CREDITS", true)->AsText();
     cFEShapeList* logos = group->Get("TEAMSL", true)->AsShapeList();
     if (profile == -1) {
-        name->SetText(lbl_8061977C->GetText(0x3FB5));
-        team->SetText(lbl_8061977C->GetText(0x1A4B));
-        credits->SetText(lbl_8061977C->GetText(0x1A4B));
+        name->SetText(gLocale->GetText(0x3FB5));
+        team->SetText(gLocale->GetText(0x1A4B));
+        credits->SetText(gLocale->GetText(0x1A4B));
         logos->SetVisible(false);
     } else {
         unsigned short text[32];
@@ -1542,7 +1542,7 @@ void ShowProfile(int profile, cFEGroup* group)
 // none any more.
 void UseProfile(int profile, int pad)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     database->SetSelectedStoredRow(profile);
     int oldPad = database->FindStoredSelectionSlot(profile);
     database->SetControllerProfile(pad, profile);
@@ -1556,10 +1556,10 @@ void PrepareProfileSave(int profile)
     if (profile == -1)
         return;
     cFEScreenData* data = &cFESettings::Get()->mData;
-    data->SetUnk4C4(1, 0x200000, 0, lbl_8061977C->GetText(0x60D));
-    DatabaseStoredRow* row = lbl_8061930C->GetRow(profile);
+    data->SetUnk4C4(1, 0x200000, 0, gLocale->GetText(0x60D));
+    DatabaseStoredRow* row = gDatabase->GetRow(profile);
     cFESettings::Get()->mData.mUnk4E0 = row;
-    lbl_8061930C->SetStoredReplacementRow(profile);
+    gDatabase->SetStoredReplacementRow(profile);
 }
 
 // Reads the logos of all the clubs into the asset manager's cache, and moves the loading bar.
@@ -1676,7 +1676,7 @@ void ReleaseShapeArchive(const char* path)
 // when he is not the one shown before, or when always says so. Returns who he is.
 int ShowCurrentPitcher(cFEGroup* group, int side, int shownPitcher, int always)
 {
-    cInGameTeam* team = lbl_806192E0->mGames[0]->mGame.GetState()->GetTeam(side);
+    cInGameTeam* team = gGameStore->mGames[0]->mGame.GetState()->GetTeam(side);
     int pitcher = team->GetPlayerAtPosition(POSITION_PITCHER);
     if (pitcher != shownPitcher || always)
         ShowPitcherName(group, team, pitcher);
@@ -1744,12 +1744,12 @@ int ShowPitchingStaff(cFEGroup* group, unsigned int key, int fillTable, int row)
 {
     unsigned short name[100];
     char number[400];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int index = 0;
     cFEGroup* pitcherGroup = group->Get("PITCHER", true)->AsGroup();
     cFEGroup* infoGroup = pitcherGroup->Get("INFOGROUP", true)->AsGroup();
     cFEGridGroup* grid = pitcherGroup->Get("PITCHGRID", false)->AsGridGroup();
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     cInGameState* state = game->mGame.GetState();
     cGameSettings* settings = game->mSettings;
     cInGameTeam* team;
@@ -1856,7 +1856,7 @@ int ShowPitchingStaff(cFEGroup* group, unsigned int key, int fillTable, int row)
         pitcherGroup->Get("STATS", true)->AsGroup()->Get("NUMBERS", true)->AsGroup();
     FormatBatsAndThrows(name, player);
     numbers->Get("B/TVAL", true)->AsText()->SetText(name);
-    int level = GetLevelStatSet(lbl_8061930C->GetTeamLevel(key), 1);
+    int level = GetLevelStatSet(gDatabase->GetTeamLevel(key), 1);
     int wins = database->GetPitchingStat(PITCHING_WINS, player, level);
     int losses = database->GetPitchingStat(PITCHING_LOSSES, player, level);
     sprintf(number, "%d-%d", wins, losses);
@@ -1876,7 +1876,7 @@ void ShowPitchTable(cFEGroup* group, unsigned int pitcher)
     char number[16];
     cFEGridGroup* grid = group->Get("CELL2", true)->AsGridGroup();
     grid->SetEnabled(false);
-    if (lbl_8061930C->IsPitcher(pitcher) == 1) {
+    if (gDatabase->IsPitcher(pitcher) == 1) {
         int row;
         for (row = 0; row < grid->GetRowCount(); row++) {
             cFETextList* list =
@@ -1911,13 +1911,13 @@ void ShowPitchingStaffRow(cFEGridGroup* grid, int row, unsigned int player, bool
     FindPlayerTeam(&teams, &side, player);
     FormatPlayerName(name, player, FENAME_INITIAL);
     grid->SetCellText(row, 0, name, FEELEMENT_TEXT_BUTTON);
-    unsigned int team = lbl_8061930C->GetPlayerTeam(player);
-    int level = GetLevelStatSet(lbl_8061930C->GetTeamLevel(team), 1);
-    int wins = lbl_8061930C->GetPitchingStat(PITCHING_WINS, player, level);
-    int losses = lbl_8061930C->GetPitchingStat(PITCHING_LOSSES, player, level);
+    unsigned int team = gDatabase->GetPlayerTeam(player);
+    int level = GetLevelStatSet(gDatabase->GetTeamLevel(team), 1);
+    int wins = gDatabase->GetPitchingStat(PITCHING_WINS, player, level);
+    int losses = gDatabase->GetPitchingStat(PITCHING_LOSSES, player, level);
     sprintf(number, "%d-%d", wins, losses);
     grid->SetCellText(row, 1, number, FEELEMENT_TEXT_BUTTON);
-    float average = lbl_8061930C->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, level);
+    float average = gDatabase->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, level);
     FormatEarnedRunAverage(number, average);
     grid->SetCellText(row, 2, number, FEELEMENT_TEXT_BUTTON);
     int energy = GetPitcherAttribute(teams, PITCHATTRIB_CURRENT_STAMINA_NL, side, player);
@@ -1939,14 +1939,14 @@ void FormatRosterProblem(unsigned int key, int problem, unsigned short* text)
     unsigned short club[200];
     unsigned short format[4];
     unsigned short number[4];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     database->ReadLookupTextByKey(1, key, field);
     USTR_decodehex(name, (const unsigned char*)field);
     DatabaseTeamLevel level = (DatabaseTeamLevel)database->GetTeamLevel(key);
     if (level == kTeamLevelCount)
         level = kTeamLevelMajor;
-    const unsigned short* league = lbl_8061977C->GetText(GetLevelText(level));
-    USTR_sprintf(club, lbl_8061977C->GetText(0x4F35), name, league);
+    const unsigned short* league = gLocale->GetText(GetLevelText(level));
+    USTR_sprintf(club, gLocale->GetText(0x4F35), name, league);
 
     int textId;
     switch (problem) {
@@ -1979,7 +1979,7 @@ void FormatRosterProblem(unsigned int key, int problem, unsigned short* text)
         return;
     }
 
-    const unsigned short* message = lbl_8061977C->GetText(textId);
+    const unsigned short* message = gLocale->GetText(textId);
     if (problem == ROSTER_TOO_SMALL) {
         int limit = -1;
         switch (level) {
@@ -2043,7 +2043,7 @@ unsigned int GetStaffMember(unsigned int organization, int role, int level)
 {
     if (!cFESettings::Get()->IsOwner())
         return 0;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int job = 0;
     switch (role) {
     case FEPERSON_MANAGER:
@@ -2102,7 +2102,7 @@ bool IsEmailInFolder(int folder, const DatabaseCompactRow* email)
     bool isNew = !isRead;
     if (folder == FEEMAILFOLDER_NEW)
         return isNew;
-    const DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    const DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     switch (inbox->GetKind(email->mFlags.mKind)->GetPicture(*email)) {
     case FEEMAILPICTURE_FANS:
         return !isNew && ((1 << folder) & (1 << FEEMAILFOLDER_NEW));
@@ -2145,7 +2145,7 @@ bool IsEmailInFolder(int folder, const DatabaseCompactRow* email)
 // Counts the emails in a folder. One that has been read and waits for its day to go does not count.
 int CountEmails(int folder)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int count = database->CountCompactRows();
     int total = count;
     for (int i = 0; i < total; i++) {
@@ -2235,7 +2235,7 @@ void StartNewSeason()
     int numGames = cFESettings::Get()->mData.mUnk520;
     cSeason::Get()->Start(kind, flags, fantasyDraftMode, staffDraftMode, numGames);
     cSeason::RankTeams(TEAMS_MAJORS, 1);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int count = database->CountPayloadRows();
     for (int i = 0; i < count; i++) {
         unsigned int organization = database->GetPayloadRowKey(i);
@@ -2245,7 +2245,7 @@ void StartNewSeason()
     }
     cFESettings::Get()->mData.mUnk528 = 1;
     if (!AreOptionsKept())
-        SetDifficultyOptions(lbl_8061930C->GetSavedGameOptions());
+        SetDifficultyOptions(gDatabase->GetSavedGameOptions());
 }
 
 // Has the season set up its fantasy draft and its staff draft with the modes chosen in the menus. The
@@ -2262,13 +2262,13 @@ void StartSeasonDrafts()
 // what money it has left. An owner's money is shown elsewhere.
 void ShowRosterRequirements(unsigned int organization, cFEGroup* panel)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cPlayerList<120> players;
     char number[100];
     unsigned short text[100];
 
     cFEGroup* group = panel->Get("PLAYERS", true)->AsGroup();
-    USTR_sprintf(text, lbl_8061977C->GetText(0x4F95), MIN_ORGANIZATION_PLAYERS);
+    USTR_sprintf(text, gLocale->GetText(0x4F95), MIN_ORGANIZATION_PLAYERS);
     group->Get("PLAYERSREQ", true)->AsText()->SetText(text);
     ListAllRosters(&players, organization);
     KeepPlayersUnderContract(&players);
@@ -2276,7 +2276,7 @@ void ShowRosterRequirements(unsigned int organization, cFEGroup* panel)
     group->Get("NUMPLAYERS", true)->AsText()->SetText(number);
 
     group = panel->Get("PITCHERS", true)->AsGroup();
-    USTR_sprintf(text, lbl_8061977C->GetText(0x4F95), MIN_ORGANIZATION_PITCHERS);
+    USTR_sprintf(text, gLocale->GetText(0x4F95), MIN_ORGANIZATION_PITCHERS);
     group->Get("PITCHERSREQ", true)->AsText()->SetText(text);
     ListOrganizationPitchers(&players, organization);
     KeepPlayersUnderContract(&players);
@@ -2309,7 +2309,7 @@ int AreRosterMovesAllowed()
 void ShowMoney(cFEGroup* group, unsigned int organization)
 {
     unsigned short text[100];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFEText* bank = group->Get("BANK", true)->AsText();
     if (cFESettings::Get()->IsDynasty()) {
         float money = database->GetMoneyLeft(organization);
@@ -2333,10 +2333,10 @@ void FormatTrade(unsigned short* text, const DatabaseLinkRow* trade)
     unsigned short name[100];
     char code[100];
     unsigned short team[100];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     bool isFranchise = cFESettings::Get()->IsFranchise();
-    USTR_strcpy(text, lbl_8061977C->GetText(0x238C));
-    AppendText(text, lbl_8061977C->GetText(0x4ED2));
+    USTR_strcpy(text, gLocale->GetText(0x238C));
+    AppendText(text, gLocale->GetText(0x4ED2));
     for (int side = 0; side <= 1; side++) {
         for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, side); i++) {
             unsigned int player = GetDatabaseLinkSectionWord(trade, side, i);
@@ -2353,19 +2353,19 @@ void FormatTrade(unsigned short* text, const DatabaseLinkRow* trade)
                 FormatPlayerName(name, player, FENAME_INITIAL);
                 database->ReadLookupTextByKey(2, club, code);
                 USTR_frombytes(team, (const unsigned char*)code);
-                USTR_sprintf(line, lbl_8061977C->GetText(0x4ED3), name, team);
+                USTR_sprintf(line, gLocale->GetText(0x4ED3), name, team);
                 AppendText(text, line);
             }
         }
         if (side == 0 && !isFranchise)
-            AppendText(text, lbl_8061977C->GetText(0x4ED4));
+            AppendText(text, gLocale->GetText(0x4ED4));
     }
 }
 
 // Gives the average attendance of an owner's last home games.
 int GetAverageAttendance(int games)
 {
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->GetLedger();
     if (games <= 0)
         return 0;
     int game = ledger->GetLastGame();
@@ -2378,8 +2378,8 @@ int GetAverageAttendance(int games)
 // Shows in the group's meter how the fans of the user's club feel.
 void ShowFanHappiness(cFEGroup* group)
 {
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
+    unsigned int team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     float happiness = GetFanHappiness(team, 0);
     SetMeterValue(group->Get("METER", true)->AsGroup(), happiness);
 }
@@ -2395,10 +2395,10 @@ void ShowHomeGame(cFEGroup* group, int game, unsigned int team)
     if (game >= 0) {
         isAllStarGame = cSeason::Get()->mCalendar->IsAllStarGame(game, 0);
         if (isAllStarGame)
-            team = GetAllStarTeam(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, team));
+            team = GetAllStarTeam(gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, team));
     }
     unsigned int opponent = 0;
-    cOwnerPromotions* promotions = lbl_8061930C->GetOwnerFinances()->GetPromotions();
+    cOwnerPromotions* promotions = gDatabase->GetOwnerFinances()->GetPromotions();
 
     cFEElement* element = group->Find("OPPINFO", true);
     if (element)
@@ -2409,7 +2409,7 @@ void ShowHomeGame(cFEGroup* group, int game, unsigned int team)
     element = group->Find("OPP", true);
     if (element) {
         if (game >= 0) {
-            int level = lbl_8061930C->GetTeamLevel(team);
+            int level = gDatabase->GetTeamLevel(team);
             opponent = cSeason::Get()->mCalendar->GetOpponent(level, game, team);
             element->AsShapeList()->SelectTeam(opponent, false);
         }
@@ -2431,7 +2431,7 @@ void ShowHomeGame(cFEGroup* group, int game, unsigned int team)
     if (element) {
         if (game >= 0 && !isAllStarGame) {
             int interest;
-            if (lbl_8061930C->IsGamePlayed(game, 0))
+            if (gDatabase->IsGamePlayed(game, 0))
                 interest = promotions->GetFanInterest(game);
             else
                 interest = cSeason::Get()->GetFanInterest(game, team);
@@ -2444,7 +2444,7 @@ void ShowHomeGame(cFEGroup* group, int game, unsigned int team)
 
     element = group->Find("ATTENDANCE", true);
     if (element) {
-        if (game >= 0 && lbl_8061930C->IsGamePlayed(game, 0)) {
+        if (game >= 0 && gDatabase->IsGamePlayed(game, 0)) {
             sprintf(number, "%d", promotions->GetAttendance(game));
             element->AsText()->SetText(number);
         } else {
@@ -2477,8 +2477,8 @@ void ShowHomeGame(cFEGroup* group, int game, unsigned int team)
 // ballpark would bring.
 float GetClubValue()
 {
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
-    cOwnerStadium* stadium = lbl_8061930C->GetOwnerStadium();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
+    cOwnerStadium* stadium = gDatabase->GetOwnerStadium();
     float value = finances->GetLedger()->GetBalance();
     for (int i = 0; i < finances->GetStores()->GetItemCount(); i++)
         value += finances->GetStores()->GetUnitResaleValue(i) * finances->GetStores()->GetCount(i);
@@ -2497,7 +2497,7 @@ float GetClubValue()
 // Counts how often the user's players have played one of the minigames of spring training.
 int CountMiniGames(int miniGame)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int count = 0;
     unsigned int organization = database->GetLabelRowWord(0);
     for (unsigned int i = 0; i < database->CountPayloadEntries(organization); i++) {
@@ -2511,7 +2511,7 @@ int CountMiniGames(int miniGame)
 // turns against pitchers who throw with one hand count.
 int GetMiniGamePoints(int player, int miniGame, int hand)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int points = 0;
     unsigned int organization = database->GetLabelRowWord(0);
     for (unsigned int i = 0; i < database->CountPayloadEntries(organization); i++) {
@@ -2539,7 +2539,7 @@ int GetMiniGame(int stamp)
 // contracts in a franchise, and in a dynasty only with a budget.
 int GetContractYearsTextId(unsigned int player)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     bool isFranchise = cFESettings::Get()->IsFranchise();
     bool isOwner = cFESettings::Get()->IsOwner();
     bool usesBudget = database->GetSavedGameOptions()->mUsesBudget == 1;
@@ -2651,13 +2651,13 @@ int GetHandTextId(int hand)
 void UnlockEverythingAndUniform()
 {
     UnlockEverything();
-    UnlockSpecialUniform(lbl_8061930C->GetSelectedStoredRow());
+    UnlockSpecialUniform(gDatabase->GetSelectedStoredRow());
 }
 
 // Unlocks every reward of the profile in use: the legends join the rosters at once.
 void UnlockEverything()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int profile = database->GetSelectedStoredRow();
     if (profile != -1) {
         for (int i = 0; i < NUM_UNLOCKABLE_JERSEYS; i++)
@@ -2678,7 +2678,7 @@ void UnlockEverything()
 // Unlocks the special uniform of a team for a profile, if the team has one.
 void UnlockUniform(int profile, int team)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (profile != -1 && !IsUniformUnlocked(profile, team) && team == SPECIAL_UNIFORM_TEAM) {
         database->SetRowStatusFlag(profile, 0);
         database->MarkStoredRowDirty(profile);
@@ -2688,7 +2688,7 @@ void UnlockUniform(int profile, int team)
 // Whether a profile has unlocked the special uniform of a team.
 int IsUniformUnlocked(int profile, int team)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (profile == -1)
         return 0;
     if (team == SPECIAL_UNIFORM_TEAM)

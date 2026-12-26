@@ -18,22 +18,9 @@
 #include "gc/exception/gameloop.h"
 #include "common/debug/debugpages.h"
 #include "common/render/debugtext.h"
+#include "common/debug/battingpages.h"
 #include <stdio.h>
 #include <string.h>
-
-// The debug menu's own hot and cold zones for every batter, and whether they are used.
-extern bool gOverrideBatterAttributes;
-extern int gBatterZoneRatings[9];
-
-// The debug menu's own aim and timing for the CPU batter, each with its switch. With the timing
-// taken over the batter always swings, off by a draw between the two ends.
-extern bool gOverrideCPUBatterTiming;
-extern float gCPUTimingMin;
-extern float gCPUTimingMax;
-extern bool gOverrideCPUBatterLRIntent;
-extern float gLRIntent;
-extern bool gOverrideCPUBatterUDIntent;
-extern float gUDIntent;
 
 // The name the batter's tuning record is filed under.
 static const unsigned int gBatterTunablesName = HashString("batterai", 0);

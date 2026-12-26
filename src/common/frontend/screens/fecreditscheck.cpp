@@ -61,7 +61,7 @@ cFECreditsCheck::cFECreditsCheck(const char* name, bool visible, bool enabled, i
 // in games.
 void cFECreditsCheck::OnEnter() {
     cFEMenuScreen::OnEnter();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddBack();
@@ -117,12 +117,12 @@ void cFECreditsCheck::UpdateList() {
         unsigned int picture = GetPicture(goals[i]);
         if (picture <= PICTURE_RUNNING)
             mCell->SetCellValue(i, 0, picture, FEELEMENT_SHAPE_LIST);
-        mCell->SetCellText(i, 1, lbl_8061977C->GetText(kCreditTextIds[goals[i]]),
+        mCell->SetCellText(i, 1, gLocale->GetText(kCreditTextIds[goals[i]]),
                            FEELEMENT_TEXT_BUTTON);
         char points[400];
         sprintf(points, "%d", GetGoalPoints(goals[i]));
         mCell->SetCellText(i, 2, points, FEELEMENT_TEXT_BUTTON);
-        if (lbl_8061930C->TestRowBit(mProfile, goals[i]))
+        if (gDatabase->TestRowBit(mProfile, goals[i]))
             mCell->SetCellValue(i, 3, IsRepeatableGoal(goals[i]) ? 1 : 0, FEELEMENT_SHAPE_LIST);
         else
             mCell->SetCellVisible(i, 3, false);

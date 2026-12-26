@@ -72,7 +72,7 @@ void cFELineupPinchHitter::OnEnter() {
     mPick1 = -1;
     mPick2 = -1;
     mActiveGrid = mCell1;
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     if (game->mSettings->mControllerSlots[TEAM_HOME] != -1)
         ShowTeam(game->mGame.mState->mTeams[TEAM_HOME].mRecord.mKey);
     else
@@ -357,7 +357,7 @@ void cFELineupPinchHitter::SetActiveGrid(cFEGridGroup* grid) {
 // selected.
 void cFELineupPinchHitter::UpdateLists() {
     TeamSide side = GetSide();
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     cInGameState* state = game->mGame.mState;
     cInGameTeam* team = &state->mTeams[side];
     unsigned short name[40];
@@ -385,13 +385,13 @@ void cFELineupPinchHitter::UpdateLists() {
         grid->SetCellText(i, 0, string, FEELEMENT_TEXT);
         if (!position) {
             FormatPlayerName(shortName, player, FENAME_INITIAL);
-            USTR_sprintf(name, lbl_8061977C->GetText(14578), shortName);
+            USTR_sprintf(name, gLocale->GetText(14578), shortName);
         } else {
             FormatPlayerName(name, player, FENAME_INITIAL);
         }
         grid->SetCellText(i, 1, name, FEELEMENT_TEXT);
         int hand = team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_BATS, rosterIndex);
-        grid->SetCellText(i, 2, lbl_8061977C->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
+        grid->SetCellText(i, 2, gLocale->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
         sprintf(string, "%d%%",
                 team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_ENERGYLEVEL, rosterIndex));
         grid->SetCellText(i, 3, string, FEELEMENT_TEXT);
@@ -439,7 +439,7 @@ void cFELineupPinchHitter::UpdateLists() {
         FormatPlayerName(name, player, FENAME_INITIAL);
         grid->SetCellText(row, 1, name, FEELEMENT_TEXT);
         int hand = team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_BATS, i);
-        grid->SetCellText(row, 2, lbl_8061977C->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
+        grid->SetCellText(row, 2, gLocale->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
         sprintf(string, "%d%%", team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_ENERGYLEVEL, i));
         grid->SetCellText(row, 3, string, FEELEMENT_TEXT);
         if (!team->GetPlayerStatus(i)) {
@@ -510,7 +510,7 @@ void cFELineupPinchHitter::PickFromList2(int row) {
 // Puts a player of the bench into the game for a player of the batting order.
 void cFELineupPinchHitter::SwapPlayers(int row1, int row2) {
     TeamSide side = GetSide();
-    cInGameState* state = lbl_806192E0->mGames[0]->mGame.mState;
+    cInGameState* state = gGameStore->mGames[0]->mGame.mState;
     cInGameTeam* team = &state->mTeams[side];
     unsigned char rosterIndex = team->FindRosterIndex(mPlayers2[row2], 1);
     PlayerPosition position = team->FindPositionByPlayer(mPlayers1[row1]);
@@ -541,7 +541,7 @@ bool cFELineupPinchHitter::IsPlayerInfoShown() {
 // Which of the two teams in the game the screen shows. The away team counts only when somebody
 // plays it.
 TeamSide cFELineupPinchHitter::GetSide() {
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     cGameSettings* settings = game->mSettings;
     cInGameState* state = game->mGame.mState;
     if (mTeam == state->mTeams[TEAM_AWAY].mRecord.mKey &&

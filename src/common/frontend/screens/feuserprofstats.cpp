@@ -101,7 +101,7 @@ void cFEUserProfStats::UpdateStats() {
     char text[400];
     int columns[MAX_PROFILES];
     int values[NUM_STATS];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int count = database->GetStoredRowCount();
     mStats->SetRowCount(NUM_STATS + 1, false);
     mStats->SetColumnCount(count + 1, false);

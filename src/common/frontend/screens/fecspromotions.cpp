@@ -41,7 +41,7 @@ void cFECsPromotions::Init() {
     mToggle = Get("TOGGLE", true)->AsSpinGroup();
     mInfo = Get("INFO", true)->AsGroup();
     mGrid = Get("GRID", true)->AsGridGroup();
-    mPromotions = lbl_8061930C->GetOwnerFinances()->GetPromotions();
+    mPromotions = gDatabase->GetOwnerFinances()->GetPromotions();
     mPicture = mInfo->Get("PIC", true)->AsShape();
     mTitle = mInfo->Get("TITLE", true)->AsText();
     cOnDemandManager::Get()->SetFileLimit(9);
@@ -51,7 +51,7 @@ void cFECsPromotions::Init() {
 // unless one of the two has its promotion or has been played.
 void cFECsPromotions::OnEnter() {
     cFEMenuScreen::OnEnter();
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mNavBar->Attach(this);
     mNavBar->AddBack(COMMAND_BACK);
@@ -64,7 +64,7 @@ void cFECsPromotions::OnEnter() {
         mToggle->SetEnabled(false);
         mCanSwitchGames = 0;
     }
-    cOwnerPromotions* promotions = lbl_8061930C->GetOwnerFinances()->GetPromotions();
+    cOwnerPromotions* promotions = gDatabase->GetOwnerFinances()->GetPromotions();
     mGames[0] = promotions->HasPromotion(game) || tables->IsGamePlayed(game, 0) ? -1 : game;
     if (secondGame > -1)
         mGames[1] = promotions->HasPromotion(secondGame) || tables->IsGamePlayed(secondGame, 0)
@@ -75,8 +75,8 @@ void cFECsPromotions::OnEnter() {
         mToggle->SetEnabled(false);
         mGame = mGames[0] == -1;
     }
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
+    unsigned int team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     ShowFanHappiness(mInfo);
     ShowMoney(mInfo, organization);
     ShowHomeGame(Get("RIGHTBAR", true)->AsGroup(), mGames[mGame], team);
@@ -94,11 +94,11 @@ void cFECsPromotions::OnExit() {
 // Shows the day of the game, and which of the two games it is when there are two.
 void cFECsPromotions::ShowDate() {
     unsigned short text[100];
-    PackedCalendarDate date = GetDayDate(lbl_8061930C->GetGameDay(mGames[mGame], 0));
+    PackedCalendarDate date = GetDayDate(gDatabase->GetGameDay(mGames[mGame], 0));
     FormatDate(&date, text, FEDATE_MONTH_AND_DAY);
     if (mCanSwitchGames) {
         unsigned short numbered[100];
-        USTR_sprintf(numbered, lbl_8061977C->GetText(5999), mGame + 1, text);
+        USTR_sprintf(numbered, gLocale->GetText(5999), mGame + 1, text);
         mDate->SetText(numbered);
     } else {
         mDate->SetText(text);
@@ -131,10 +131,10 @@ void cFECsPromotions::FillGrid() {
 void cFECsPromotions::AskToBook() {
     unsigned short question[252];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     int promotion = mGrid->GetRow();
     cOwnerItems::Item* item = mPromotions->GetItem(promotion);
-    float balance = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance();
+    float balance = gDatabase->GetOwnerFinances()->GetLedger()->GetBalance();
     unsigned short money[100];
     float price = GetPrice(promotion);
     if (price <= balance || price <= 0.0f) {

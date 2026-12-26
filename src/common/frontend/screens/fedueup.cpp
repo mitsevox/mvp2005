@@ -46,7 +46,7 @@ void cFEDueUp::ShowScore(int awayTeam, int homeTeam) {
     int away = GetTeamName2Id(awayTeam);
     int home = GetTeamName2Id(homeTeam);
     cFEGridGroup* grid = Get("GAMESTATS", true)->AsGridGroup();
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     grid->GetCell(1, 0)->Get("TEXT", true)->AsText()->SetText(locale->GetText(away));
     grid->GetCell(2, 0)->Get("TEXT", true)->AsText()->SetText(locale->GetText(home));
     ShowLineScore(grid);

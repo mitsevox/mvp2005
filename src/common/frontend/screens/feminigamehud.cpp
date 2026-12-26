@@ -33,7 +33,7 @@ void cFEMiniGameHud::OnEnter() {
     UseRadialControllerDeadZone();
     gFirstGameLoop->mPaused = false;
     EnableControllerRumble();
-    Get("DEMOLOOP", true)->AsGroup()->SetVisible(lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1);
+    Get("DEMOLOOP", true)->AsGroup()->SetVisible(gGameStore->mGames[0]->mSettings->mIsDemo == 1);
     cOverlayManager::sManager->OnScreenOpened();
 }
 
@@ -65,7 +65,7 @@ void cFEMiniGameHud::Update() {
 // Pauses the game. Any button ends the demonstration, and a controller that does not play is first
 // asked to take a side.
 bool cFEMiniGameHud::OnButton4(int pad) {
-    if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1) {
+    if (gGameStore->mGames[0]->mSettings->mIsDemo == 1) {
         cFEScreenName name;
         name = "FORCEQUIT";
         cFEManager::Get()->GoToScreen(name.mText, 0);

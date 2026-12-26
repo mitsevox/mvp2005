@@ -17,6 +17,7 @@
 #include "gc/exception/gameloop.h"
 #include "realcore/realfile/syncfile.h"
 #include "common/render/debugtext.h"
+#include "common/debug/debugsettings.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,8 +26,6 @@ const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
 
 // Whether the front end shows how long the demonstration has gone on.
 extern bool gDrawFPSCounter;
-// The step of a soak test of the scripted scenes.
-extern bool gScriptDemoLoopOn;
 
 enum { FRAMES_PER_SECOND = 60 };
 
@@ -47,10 +46,10 @@ static int sNextTeam = 0;
 // Whether the user's team is the one every user has at first, the Yankees.
 static bool HasDefaultTeam()
 {
-    if (lbl_8061930C->GetSelectedStoredRow() == -1)
+    if (gDatabase->GetSelectedStoredRow() == -1)
         return true;
     int team =
-        cFESettings::FindTeam(lbl_8061930C->GetRowWord(lbl_8061930C->GetSelectedStoredRow(), 0));
+        cFESettings::FindTeam(gDatabase->GetRowWord(gDatabase->GetSelectedStoredRow(), 0));
     return team == 18;
 }
 
@@ -67,14 +66,14 @@ cFEDemo::cFEDemo()
     mIdleStart = -1;
     mDisabled = 0;
     mGameStart = -1;
-    mChoice = lbl_80621580->GetInt("demo_random_selection_method", DEMO_CHOICE_USER);
+    mChoice = gIniFile->GetInt("demo_random_selection_method", DEMO_CHOICE_USER);
 }
 
 // The next game is not a demonstration unless Update makes it one.
 void cFEDemo::ResetIdleTime()
 {
     mIdleStart = cFEManager::sFrameCount;
-    lbl_806192E0->mGames[0]->mSettings->mIsDemo = 0;
+    gGameStore->mGames[0]->mSettings->mIsDemo = 0;
 }
 
 // Called when a game comes up, whether it is a demonstration or not.
@@ -158,8 +157,8 @@ bool cFEDemo::Update()
 // team's own park. Nobody plays: both sides are the computer's.
 void cFEDemo::PrepareGame()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     cGameSettings* settings = game->mSettings;
     settings->CopyFrom(database->GetSavedGameOptions());
     settings->SetController(TEAM_AWAY, -1);
@@ -201,8 +200,8 @@ void cFEDemo::PrepareGame()
     ++sNumSoaks;
     char awayName[50] = "";
     char homeName[50] = "";
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, away, awayName);
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, home, homeName);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, away, awayName);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, home, homeName);
     ReportDebugMessage("\n\n***********************************\n");
     ReportDebugMessage("SOAKING REGULAR GAME - Soak #%d\n", sNumSoaks);
     ReportDebugMessage("HOME: %d (%s) -- AWAY: %d (%s) -- Stadium: %s\n", home, homeName, away, awayName,
@@ -215,7 +214,7 @@ void cFEDemo::PrepareGame()
     ReportDebugMessage("***********************************\n\n");
     settings->mIsDemo = 1;
     settings->SetGameMode(GAMEMODE_PLAYNOW);
-    lbl_8061930C->SetGameMode(GAMEMODE_PLAYNOW);
+    gDatabase->SetGameMode(GAMEMODE_PLAYNOW);
     game->OnStartOfGame();
 }
 
@@ -223,8 +222,8 @@ void cFEDemo::PrepareGame()
 // second.
 void cFEDemo::PrepareSoloGame(int gameMode)
 {
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     cGameSettings* settings = game->mSettings;
     settings->CopyFrom(database->GetSavedGameOptions());
     settings->SetController(TEAM_AWAY, -1);
@@ -274,8 +273,8 @@ void cFEDemo::PrepareSoloGame(int gameMode)
     ++sNumSoaks;
     char awayName[50] = "";
     char homeName[50] = "";
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, away, awayName);
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, home, homeName);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, away, awayName);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, home, homeName);
     ReportDebugMessage("\n\n***********************************\n");
     ReportDebugMessage("SOAKING %s MINIGAME GAME - Soak #%d\n",
                        gameMode == GAMEMODE_BATTINGMINIGAME2 ? "BATTING" : "PITCHING", sNumSoaks);
@@ -289,7 +288,7 @@ void cFEDemo::PrepareSoloGame(int gameMode)
     ReportDebugMessage("***********************************\n\n");
     settings->mIsDemo = 1;
     settings->SetGameMode(gameMode);
-    lbl_8061930C->SetGameMode(gameMode);
+    gDatabase->SetGameMode(gameMode);
     game->OnStartOfGame();
 }
 
@@ -298,15 +297,15 @@ void cFEDemo::PrepareSoloGame(int gameMode)
 // is meant to differ from the first two, but the test only sends it back when all three are the same.
 void cFEDemo::PrepareShowdown(int gameMode)
 {
-    cBackend* left = lbl_806192E0->mGames[0];
-    cBackend* right = lbl_806192E0->mGames[1];
+    cBackend* left = gGameStore->mGames[0];
+    cBackend* right = gGameStore->mGames[1];
     cGameSettings* leftSettings = left->mSettings;
     cGameSettings* rightSettings = right->mSettings;
     unsigned int batting = 0;
     left->Reset();
     right->Reset();
-    leftSettings->CopyFrom(lbl_8061930C->GetSavedGameOptions());
-    rightSettings->CopyFrom(lbl_8061930C->GetSavedGameOptions());
+    leftSettings->CopyFrom(gDatabase->GetSavedGameOptions());
+    rightSettings->CopyFrom(gDatabase->GetSavedGameOptions());
     leftSettings->SetController(TEAM_AWAY, -1);
     leftSettings->SetController(TEAM_HOME, -1);
     rightSettings->SetController(TEAM_AWAY, -1);
@@ -316,7 +315,7 @@ void cFEDemo::PrepareShowdown(int gameMode)
     do {
         away = PickTeam(TEAM_AWAY);
     } while (away == home);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cInGameState* leftState = left->mGame.GetState();
     cInGameState* rightState = right->mGame.GetState();
     int homeStarters = database->CountStarters(home);
@@ -363,8 +362,8 @@ void cFEDemo::PrepareShowdown(int gameMode)
     ++sNumSoaks;
     char awayName[50] = "";
     char homeName[50] = "";
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, away, awayName);
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, home, homeName);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, away, awayName);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, home, homeName);
     ReportDebugMessage("\n\n***********************************\n");
     if (gameMode == GAMEMODE_HRDERBY) {
         ReportDebugMessage("SOAKING HOMERUN SHOWDOWN - Soak #%d\n", sNumSoaks);
@@ -394,11 +393,11 @@ void cFEDemo::PrepareShowdown(int gameMode)
     if (gameMode == GAMEMODE_HRDERBY) {
         leftSettings->SetGameMode(GAMEMODE_HRDERBY);
         rightSettings->SetGameMode(GAMEMODE_HRDERBY);
-        lbl_8061930C->SetGameMode(GAMEMODE_HRDERBY);
+        gDatabase->SetGameMode(GAMEMODE_HRDERBY);
     } else if (gameMode == GAMEMODE_PITCHERSHOWDOWN) {
         leftSettings->SetGameMode(GAMEMODE_PITCHERSHOWDOWN);
         rightSettings->SetGameMode(GAMEMODE_PITCHERSHOWDOWN);
-        lbl_8061930C->SetGameMode(GAMEMODE_PITCHERSHOWDOWN);
+        gDatabase->SetGameMode(GAMEMODE_PITCHERSHOWDOWN);
     }
     left->OnStartOfGame();
     right->OnStartOfGame();
@@ -624,7 +623,7 @@ unsigned int cFEDemo::PickRandomTeam(int side)
 // team of the same division, itself too.
 unsigned int cFEDemo::PickUserTeam(int side)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int team = database->GetRowWord(database->GetSelectedStoredRow(), 0);
     int index = cFESettings::FindTeam(team);
     if (side == TEAM_AWAY) {
@@ -764,15 +763,15 @@ void cFEDemo::SetUpGame(cTPScene* scene)
     bool loadBases = false;
     bool loadHomeBullpen = false;
     bool loadAwayBullpen = false;
-    if (lbl_80621580->IsOn("demo_home_is_human_controlled"))
+    if (gIniFile->IsOn("demo_home_is_human_controlled"))
         homeIsHuman = true;
-    if (lbl_80621580->IsOn("demo_away_is_human_controlled"))
+    if (gIniFile->IsOn("demo_away_is_human_controlled"))
         awayIsHuman = true;
-    if (lbl_80621580->IsOn("demo_load_bases"))
+    if (gIniFile->IsOn("demo_load_bases"))
         loadBases = true;
-    if (lbl_80621580->IsOn("demo_load_home_bullpen"))
+    if (gIniFile->IsOn("demo_load_home_bullpen"))
         loadHomeBullpen = true;
-    if (lbl_80621580->IsOn("demo_load_away_bullpen"))
+    if (gIniFile->IsOn("demo_load_away_bullpen"))
         loadAwayBullpen = true;
     scene->CopyControllerSlots(0);
     if (loadBases) {

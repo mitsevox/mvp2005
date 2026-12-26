@@ -46,7 +46,7 @@ void cInGameTeam::SetupLineup(unsigned int teamID, unsigned int lineupType)
 {
     Reset();
     mRecord.SetKey(teamID);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mLineup.mType = lineupType;
     mLineup.mUnk24 = 1;
     unsigned int count = database->CountBatters(teamID, lineupType);
@@ -81,7 +81,7 @@ void cInGameTeam::SetupPitcher(unsigned int teamID, int playerID, int withCatche
     ++mRosterCount;
     if (withCatcher == 1) {
         unsigned char catcher = mRosterCount;
-        mPlayers.mEntries[catcher].mPlayerID = lbl_8061930C->GetFielder(teamID, LINEUP_VS_RIGHT, POSITION_CATCHER);
+        mPlayers.mEntries[catcher].mPlayerID = gDatabase->GetFielder(teamID, LINEUP_VS_RIGHT, POSITION_CATCHER);
         mLineup.mPositions[1] = catcher;
         ++mRosterCount;
     }
@@ -1102,7 +1102,7 @@ float cInGameTeam::GetPitcherEnergy()
 void cInGameTeam::LoadPlayers(int ratingsOnly)
 {
     char text[256];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     DatabaseRecordBuffer& record = mRecord;
     int level = record.mLevel;
     unsigned int teamID = record.mKey;
@@ -1228,7 +1228,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
 // club also gets its players' places among the league's leaders.
 void cInGameTeam::LoadStandings()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     DatabaseRecordBuffer& record = mRecord;
     int teamID = record.mKey;
     int level = record.mLevel;
@@ -1320,7 +1320,7 @@ void cInGameTeam::LoadLevelRanks(int level, const int* teams, int teamCount)
     cPlayerList<MAX_LEAGUE_PLAYERS> players;
     int leaders[NUM_LEADERS];
     float values[MAX_LEAGUE_PLAYERS];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int count = database->CountTeamPlayers(mRecord.mKey);
     unsigned char row;
     SortByBattingSplit(database, players, values, teams, teamCount, 1, level, 0, 1);
@@ -1423,7 +1423,7 @@ void cInGameTeam::ApplyRatingBoost(float boost)
 {
     if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining())
         return;
-    if (!lbl_8061930C->GetSavedGameOptions()->mUseRatingBoost)
+    if (!gDatabase->GetSavedGameOptions()->mUseRatingBoost)
         return;
     float scale = boost * 0.1f;
     scale = scale * 0.7f;
@@ -1484,7 +1484,7 @@ void cInGameTeam::SaveSnapshot()
 // Lists the club's players and marks the injured ones.
 void cInGameTeam::LoadRoster()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int teamID = mRecord.mKey;
     mRosterCount = database->CountTeamPlayers(teamID);
     for (unsigned char i = 0; i < mRosterCount; ++i) {
@@ -1502,7 +1502,7 @@ void cInGameTeam::LoadRoster()
 void cInGameTeam::LoadLineup(int type)
 {
     if (mLineup.mType != type) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         int designatedHitter = type == 0 || type == 2;
         mLineup.mType = type;
         unsigned char pitcher = mLineup.mPositions[POSITION_PITCHER];
@@ -1535,7 +1535,7 @@ void cInGameTeam::LoadLineup(int type)
 // A healthy pitcher without a role takes the first one with room.
 void cInGameTeam::LoadPitchingStaff()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int teamID = mRecord.mKey;
     mStaff.mStarters.Clear();
     mStaff.mLongRelievers.Clear();
@@ -1746,7 +1746,7 @@ void cInGameTeam::RestPlayersByDurability(int)
 // rotation.
 void cInGameTeam::RestTiredStarter()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int pitcher = GetPlayerAtPosition(POSITION_PITCHER);
     int spot = 0;
     database->FindStarter(mRecord.mKey, pitcher, &spot);
@@ -1893,7 +1893,7 @@ int cInGameTeam::FindReplacement(PlayerPosition position, cPickListBase<unsigned
 // The players the club lists for a position, best first.
 void cInGameTeam::GetDepthChart(PlayerPosition position, cPickListBase<unsigned char>& players)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int count = database->CountLabelRows();
     unsigned int key = database->GetOrganization(mRecord.mKey);
     players.Clear();

@@ -76,13 +76,13 @@ void cFEItemList::SetLeague(int league, bool byTable)
             if (mUnkBit3 && value == 0) {
                 SelectValue(0);
             } else {
-                cDatabaseTableManager* database = lbl_8061930C;
+                cDatabaseTableManager* database = gDatabase;
                 if (!database->ReadPayloadValueByKey(ORG_IS_FRANCHISE, database->GetOrganization(value))) {
                     SetIndex(0);
                 } else {
                     int field = GetLevelTeamField(mLeague);
-                    int row = lbl_8061930C->GetOrganization(value);
-                    int club = lbl_8061930C->ReadPayloadIntByKey(field, row);
+                    int row = gDatabase->GetOrganization(value);
+                    int club = gDatabase->ReadPayloadIntByKey(field, row);
                     SelectValue(club);
                 }
             }

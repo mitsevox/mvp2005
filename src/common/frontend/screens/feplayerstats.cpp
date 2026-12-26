@@ -128,7 +128,7 @@ void cFEPlayerStats::OnEnter() {
         mLeagueSpin->SetEnabled(!cSeason::Get()->IsSpringTraining() &&
                                 !cSeason::Get()->IsPlayoffs());
     }
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (database->CountLabelRows() != 0) {
         unsigned int team = GetAffiliate(database->GetLabelRowWord(0), level);
         if (GetPlayoffRound(level) >= PLAYOFF_ROUND_DIVISION) {
@@ -575,7 +575,7 @@ unsigned short* cFEPlayerStats::FormatYear(unsigned short* text, int year) {
         id = 8274;
         break;
     }
-    USTR_strcpy(text, lbl_8061977C->GetText(id));
+    USTR_strcpy(text, gLocale->GetText(id));
     return text;
 }
 
@@ -595,7 +595,7 @@ unsigned short* cFEPlayerStats::FormatSplit(unsigned short* text, int kind, int 
         id = 8301;
         break;
     }
-    USTR_strcpy(text, lbl_8061977C->GetText(id));
+    USTR_strcpy(text, gLocale->GetText(id));
     return text;
 }
 
@@ -605,7 +605,7 @@ unsigned short* cFEPlayerStats::FormatTitle(unsigned short* text, int kind, int 
     unsigned short split[100];
     FormatYear(year, GetYear(page));
     FormatSplit(split, kind, GetSplit(page));
-    USTR_substitute2(text, lbl_8061977C->GetText(9012), year, split);
+    USTR_substitute2(text, gLocale->GetText(9012), year, split);
     return text;
 }
 

@@ -34,7 +34,7 @@ void cFEFRetirement::Init() {
 // Picks the players who retire: the ones who belong to a club, and of the others those over 24 who
 // are at least a bit of a star.
 void cFEFRetirement::ListRetired(const cPickList<int>* from, cPickList<int>* retired) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int year = GetDayDate(cSeason::Get()->GetCurrentDay()).year;
     retired->Clear();
     for (unsigned int i = 0; i < from->GetCount(); i++) {
@@ -61,10 +61,10 @@ void cFEFRetirement::OnEnter() {
     navBar->AddBack(COMMAND_BACK);
     navBar->AddAccept(COMMAND_ADVANCE);
     navBar->Add(2, 8218, COMMAND_SORT);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cPickList<int>* players = cSeason::Get()->GetDraftPlayers();
     int firstDay = database->GetGameDay(0, kTeamLevelMajor);
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     mPlayers.Clear();
     ListRetired(players, &mPlayers);
     SortByBirthYear(&mPlayers, 0);
@@ -87,18 +87,18 @@ void cFEFRetirement::OnEnter() {
         mCell->SetCellText(row, COLUMN_OVERALL, text, FEELEMENT_TEXT);
         unsigned int team = database->GetPlayerTeam(player);
         if (team) {
-            mCell->SetCellText(row, COLUMN_TEAM, lbl_8061977C->GetText(GetTeamName1IdByKey(team)),
+            mCell->SetCellText(row, COLUMN_TEAM, gLocale->GetText(GetTeamName1IdByKey(team)),
                                FEELEMENT_TEXT);
             if (database->GetOrganization(team) == organization) {
                 for (int column = 0; column < mCell->GetColumnCount(); column++)
                     mCell->SetCellSelected(row, column, true);
             }
             int level = GetLeagueLevel(database->ReadLookupIntByKey(TEAM_LEAGUE, team));
-            mCell->SetCellText(row, COLUMN_LEVEL, lbl_8061977C->GetText(GetLevelText(level)),
+            mCell->SetCellText(row, COLUMN_LEVEL, gLocale->GetText(GetLevelText(level)),
                                FEELEMENT_TEXT_BUTTON);
         } else {
-            mCell->SetCellText(row, COLUMN_TEAM, lbl_8061977C->GetText(14472), FEELEMENT_TEXT);
-            mCell->SetCellText(row, COLUMN_LEVEL, lbl_8061977C->GetText(6731),
+            mCell->SetCellText(row, COLUMN_TEAM, gLocale->GetText(14472), FEELEMENT_TEXT);
+            mCell->SetCellText(row, COLUMN_LEVEL, gLocale->GetText(6731),
                                FEELEMENT_TEXT_BUTTON);
         }
         int injury = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);

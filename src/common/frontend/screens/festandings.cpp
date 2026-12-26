@@ -209,8 +209,8 @@ void cFEStandings::ListDivisions() {
         mTeamList->Add(16474, 1);
         mTeamList->Add(16474, 1);
         unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
-        unsigned int organization = lbl_8061930C->GetOrganization(team);
-        int league = lbl_8061930C->ReadPayloadValueByKey(ORG_SPRING, organization);
+        unsigned int organization = gDatabase->GetOrganization(team);
+        int league = gDatabase->ReadPayloadValueByKey(ORG_SPRING, organization);
         mTeamList->SelectValue(league);
         mCell->SetColumnCount(20, false);
     } else if (cFESettings::Get()->IsFranchise() == true) {
@@ -222,7 +222,7 @@ void cFEStandings::ListDivisions() {
         for (eDivision division = (eDivision)first; division <= last; ++division)
             mTeamList->Add(GetDivisionText(division), division);
         unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
-        int current = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
+        int current = gDatabase->ReadLookupIntByKey(TEAM_DIVISION, team);
         mTeamList->SelectValue(current);
         if (cFESettings::Get()->mStamp == FE_STAMP_STANDINGS_FRANCHISE_STATIC)
             mCell->SetColumnCount(8, false);
@@ -235,7 +235,7 @@ void cFEStandings::ListDivisions() {
 
 // Ranks the teams of a group of spring training by their wins.
 void cFEStandings::FindSpringStandings(cDivisionStandings* standings, int group) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     unsigned int sets[] = { TEAMS_UNK4000000, TEAMS_UNK4000000, TEAMS_UNK8000000, TEAMS_UNK8000000,
                             TEAMS_UNK8000000 };
@@ -264,7 +264,7 @@ void cFEStandings::FindSpringStandings(cDivisionStandings* standings, int group)
 // (KIND_SEASON) the keys of the teams are never filled in, though the streak and the averages are
 // looked up by them.
 void cFEStandings::UpdateStandings() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int division = mTeamList->GetValue();
     int level = GetDivisionLevel(division);
     cFEGroup* half = mFranchiseGroup->Get("DISPLAYHALF", true)->AsGroup();
@@ -352,23 +352,23 @@ void cFEStandings::UpdateStandings() {
                     place = PLAYOFFS_PLACE_OPEN;
                 switch (place) {
                 case PLAYOFFS_NOT_IN:
-                    texts[i] = lbl_8061977C->GetText(3004);
+                    texts[i] = gLocale->GetText(3004);
                     break;
                 case PLAYOFFS_DIVISION_WINNER:
                     isClinched = 1;
-                    texts[i] = lbl_8061977C->GetText(8120);
+                    texts[i] = gLocale->GetText(8120);
                     break;
                 case PLAYOFFS_WILD_CARD:
                     isClinched = 1;
-                    texts[i] = lbl_8061977C->GetText(8121);
+                    texts[i] = gLocale->GetText(8121);
                     break;
                 case PLAYOFFS_DIVISION_WILD_CARD:
                 case PLAYOFFS_PLACE_OPEN:
                     isClinched = 1;
-                    texts[i] = lbl_8061977C->GetText(8122);
+                    texts[i] = gLocale->GetText(8122);
                     break;
                 default:
-                    texts[i] = lbl_8061977C->GetText(3004);
+                    texts[i] = gLocale->GetText(3004);
                     break;
                 }
             }
@@ -378,7 +378,7 @@ void cFEStandings::UpdateStandings() {
             mFranchiseGroup->Get("CLINCHED", true)->SetVisible(true);
         else
             mFranchiseGroup->Get("CLINCHED", true)->SetVisible(false);
-        title[0] = lbl_8061977C->GetText(3311);
+        title[0] = gLocale->GetText(3311);
         mCell->SetColumnTexts(1, title, FEELEMENT_TEXT, 0, 0);
         for (i = 0; i < count; i++) {
             database->ReadLookupWideTextByKey(TEAMTEXT_NAME, teams[i], names[i]);
@@ -388,7 +388,7 @@ void cFEStandings::UpdateStandings() {
     }
     mFirstColumn = mKind != KIND_SEASON ? -1 : 0;
     shown = mFirstColumn + 3;
-    title[0] = lbl_8061977C->GetText(6500);
+    title[0] = gLocale->GetText(6500);
     mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
     for (i = 0; i < count; i++) {
         int wins = (*standings)[i].mWins;
@@ -397,7 +397,7 @@ void cFEStandings::UpdateStandings() {
     }
     mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
     shown = mFirstColumn + 4;
-    title[0] = lbl_8061977C->GetText(6501);
+    title[0] = gLocale->GetText(6501);
     mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
     for (i = 0; i < count; i++) {
         int losses = (*standings)[i].mLosses;
@@ -406,7 +406,7 @@ void cFEStandings::UpdateStandings() {
     }
     mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
     shown = mFirstColumn + 5;
-    title[0] = lbl_8061977C->GetText(6502);
+    title[0] = gLocale->GetText(6502);
     mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
     for (i = 0; i < count; i++) {
         float wins = (*standings)[i].mWins;
@@ -418,37 +418,37 @@ void cFEStandings::UpdateStandings() {
     }
     mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
     shown = mFirstColumn + 6;
-    title[0] = lbl_8061977C->GetText(6511);
+    title[0] = gLocale->GetText(6511);
     mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
     for (i = 0; i < count; i++) {
         if (mKind != KIND_SPRING_TRAINING) {
             float behind = (*standings)[i].mGamesBehind;
             // EA's slip: the dash for a team that is not behind is written over right away.
             if (behind <= 0.0f)
-                USTR_strcpyW(numbers[i], lbl_8061977C->GetText(15312));
+                USTR_strcpyW(numbers[i], gLocale->GetText(15312));
             sprintf(numbers[i], "%.1f", behind);
         } else {
-            USTR_strcpyW(numbers[i], lbl_8061977C->GetText(15312));
+            USTR_strcpyW(numbers[i], gLocale->GetText(15312));
         }
         numberTexts[i] = numbers[i];
     }
     mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
     shown = mFirstColumn + 7;
-    title[0] = lbl_8061977C->GetText(6503);
+    title[0] = gLocale->GetText(6503);
     mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
     for (i = 0; i < count; i++) {
         value = database->GetStreak(teams[i]);
         if (value < 0.0f)
-            USTR_sprintf(wideNumbers[i], lbl_8061977C->GetText(15311), (int)-value);
+            USTR_sprintf(wideNumbers[i], gLocale->GetText(15311), (int)-value);
         else if (value > 0.0f)
-            USTR_sprintf(wideNumbers[i], lbl_8061977C->GetText(15310), (int)value);
+            USTR_sprintf(wideNumbers[i], gLocale->GetText(15310), (int)value);
         else
-            USTR_strcpy(wideNumbers[i], lbl_8061977C->GetText(15312));
+            USTR_strcpy(wideNumbers[i], gLocale->GetText(15312));
         texts[i] = wideNumbers[i];
     }
     mCell->SetColumnTexts(shown, texts, FEELEMENT_TEXT, 1, count);
     shown = mFirstColumn + 8;
-    title[0] = lbl_8061977C->GetText(6504);
+    title[0] = gLocale->GetText(6504);
     mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
     for (i = 0; i < count; i++) {
         sprintf(numbers[i], "%d", (*standings)[i].mRuns);
@@ -457,7 +457,7 @@ void cFEStandings::UpdateStandings() {
     mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
     if (cFESettings::Get()->mStamp != FE_STAMP_STANDINGS_FRANCHISE_STATIC) {
         shown = mFirstColumn + 9;
-        title[0] = lbl_8061977C->GetText(6505);
+        title[0] = gLocale->GetText(6505);
         mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
         for (i = 0; i < count; i++) {
             sprintf(numbers[i], "%d", (*standings)[i].mRunsAllowed);
@@ -475,7 +475,7 @@ void cFEStandings::UpdateStandings() {
             for (i = 0; i < count; i++)
                 GetTeamRecords(teams[i], game, &records[i]);
             shown = mFirstColumn + 10;
-            title[0] = lbl_8061977C->GetText(6512);
+            title[0] = gLocale->GetText(6512);
             mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
             for (i = 0; i < count; i++) {
                 int wins = records[i].mLastTen.mWins;
@@ -485,7 +485,7 @@ void cFEStandings::UpdateStandings() {
             }
             mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
             shown = mFirstColumn + 11;
-            title[0] = lbl_8061977C->GetText(6513);
+            title[0] = gLocale->GetText(6513);
             mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
             for (i = 0; i < count; i++) {
                 int wins = records[i].mHome.mWins;
@@ -495,7 +495,7 @@ void cFEStandings::UpdateStandings() {
             }
             mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
             shown = mFirstColumn + 12;
-            title[0] = lbl_8061977C->GetText(6514);
+            title[0] = gLocale->GetText(6514);
             mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
             for (i = 0; i < count; i++) {
                 int wins = records[i].mRoad.mWins;
@@ -508,7 +508,7 @@ void cFEStandings::UpdateStandings() {
                 mFirstColumn -= 3;
             } else {
                 shown = mFirstColumn + 13;
-                title[0] = lbl_8061977C->GetText(6515);
+                title[0] = gLocale->GetText(6515);
                 mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
                 for (i = 0; i < count; i++) {
                     int wins = records[i].mDivisions[0].mWins;
@@ -518,7 +518,7 @@ void cFEStandings::UpdateStandings() {
                 }
                 mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
                 shown = mFirstColumn + 14;
-                title[0] = lbl_8061977C->GetText(6516);
+                title[0] = gLocale->GetText(6516);
                 mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
                 for (i = 0; i < count; i++) {
                     int wins = records[i].mDivisions[1].mWins;
@@ -528,7 +528,7 @@ void cFEStandings::UpdateStandings() {
                 }
                 mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
                 shown = mFirstColumn + 15;
-                title[0] = lbl_8061977C->GetText(6517);
+                title[0] = gLocale->GetText(6517);
                 mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
                 for (i = 0; i < count; i++) {
                     int wins = records[i].mDivisions[2].mWins;
@@ -540,7 +540,7 @@ void cFEStandings::UpdateStandings() {
             }
         }
         shown = mFirstColumn + 16;
-        title[0] = lbl_8061977C->GetText(6506);
+        title[0] = gLocale->GetText(6506);
         mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
         for (i = 0; i < count; i++) {
             value = database->GetTeamBattingAverage(teams[i], mStatSet);
@@ -549,7 +549,7 @@ void cFEStandings::UpdateStandings() {
         }
         mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
         shown = mFirstColumn + 17;
-        title[0] = lbl_8061977C->GetText(6507);
+        title[0] = gLocale->GetText(6507);
         mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
         for (i = 0; i < count; i++) {
             sprintf(numbers[i], "%d", database->GetTeamHomeRuns(teams[i], mStatSet));
@@ -557,7 +557,7 @@ void cFEStandings::UpdateStandings() {
         }
         mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
         shown = mFirstColumn + 18;
-        title[0] = lbl_8061977C->GetText(6508);
+        title[0] = gLocale->GetText(6508);
         mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
         for (i = 0; i < count; i++) {
             sprintf(numbers[i], "%d", database->GetTeamSteals(teams[i], mStatSet));
@@ -565,7 +565,7 @@ void cFEStandings::UpdateStandings() {
         }
         mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
         shown = mFirstColumn + 19;
-        title[0] = lbl_8061977C->GetText(6509);
+        title[0] = gLocale->GetText(6509);
         mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
         for (i = 0; i < count; i++) {
             sprintf(numbers[i], "%.2f", database->GetTeamEarnedRunAverage(teams[i], mStatSet));
@@ -573,7 +573,7 @@ void cFEStandings::UpdateStandings() {
         }
         mCell->SetColumnTexts(shown, numberTexts, FEELEMENT_TEXT, 1, count);
         shown = mFirstColumn + 20;
-        title[0] = lbl_8061977C->GetText(6510);
+        title[0] = gLocale->GetText(6510);
         mCell->SetColumnTexts(shown, title, FEELEMENT_TEXT, 0, 0);
         for (i = 0; i < count; i++) {
             value = database->GetTeamFieldingAverage(teams[i], mStatSet);

@@ -789,9 +789,9 @@ void cRenderManager::ReleaseTextureTarget()
 void cRenderManager::LoadReservedFont()
 {
     gAssetManager->LoadFont(cAssetManager::kReservedFont);
-    mDisableFog = lbl_80621580->GetInt("disable_fog", 0);
-    gMirroringOff = lbl_80621580->GetInt("MirrorTest", 0);
-    if (lbl_80621580->IsOn("show_xbox_safe_zone"))
+    mDisableFog = gIniFile->GetInt("disable_fog", 0);
+    gMirroringOff = gIniFile->GetInt("MirrorTest", 0);
+    if (gIniFile->IsOn("show_xbox_safe_zone"))
         gDrawXboxSafeZone = true;
 }
 

@@ -122,7 +122,7 @@ cFEUnlockables::cFEUnlockables(const char* name, bool visible, bool enabled, int
 // Opens the shop for the profile in use, with the layout and the title of what the stamp says.
 void cFEUnlockables::OnEnter() {
     cFEMenuScreen::OnEnter();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddBack();
@@ -175,7 +175,7 @@ void cFEUnlockables::Update() {
 
 // Buys the reward of the selected row.
 bool cFEUnlockables::OnAccept(int pad) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int credits = database->GetRowColumn(mProfile, PROFILE_CREDITS);
     int row = mGrid->GetRow();
     switch (mReward) {
@@ -183,7 +183,7 @@ bool cFEUnlockables::OnAccept(int pad) {
         unsigned int price = database->GetRowExtendedFlagThreshold(mProfile, row);
         if (price <= credits && row != kTeamPrizePlayer2 && row != kTeamPrizePlayer1) {
             database->TrySetRowExtendedFlag(mProfile, row, 0);
-            mGrid->SetCellText(row, 0, lbl_8061977C->GetText(sPlayerNames[row]),
+            mGrid->SetCellText(row, 0, gLocale->GetText(sPlayerNames[row]),
                                FEELEMENT_TEXT_BUTTON);
             mGrid->SetCellVisible(row, 2, false);
             database->UpdateUnlockedPlayer(mProfile, row);
@@ -191,14 +191,14 @@ bool cFEUnlockables::OnAccept(int pad) {
                 database->TrySetRowExtendedFlag(mProfile, kTeamPrizePlayer1, 0);
                 database->TrySetRowTailFlag(mProfile, 0, 0);
                 mGrid->SetCellText(kTeamPrizePlayer1, 0,
-                                   lbl_8061977C->GetText(sPlayerNames[kTeamPrizePlayer1]),
+                                   gLocale->GetText(sPlayerNames[kTeamPrizePlayer1]),
                                    FEELEMENT_TEXT_BUTTON);
             }
             if (database->GetRowTailFlag(mProfile, 1) == 0 && HasWholeTeam(1)) {
                 database->TrySetRowExtendedFlag(mProfile, kTeamPrizePlayer2, 0);
                 database->TrySetRowTailFlag(mProfile, 1, 0);
                 mGrid->SetCellText(kTeamPrizePlayer2, 0,
-                                   lbl_8061977C->GetText(sPlayerNames[kTeamPrizePlayer2]),
+                                   gLocale->GetText(sPlayerNames[kTeamPrizePlayer2]),
                                    FEELEMENT_TEXT_BUTTON);
             }
             mGrid->SetRow(row);
@@ -212,7 +212,7 @@ bool cFEUnlockables::OnAccept(int pad) {
         unsigned int price = database->GetRowPrimaryFlagThreshold(mProfile, row);
         if (price <= credits) {
             database->TrySetRowPrimaryFlag(mProfile, row, 0);
-            mGrid->SetCellText(row, 0, lbl_8061977C->GetText(sUniformNames[row]),
+            mGrid->SetCellText(row, 0, gLocale->GetText(sUniformNames[row]),
                                FEELEMENT_TEXT_BUTTON);
             mGrid->SetCellVisible(row, 2, false);
             mGrid->SetRow(row);
@@ -228,7 +228,7 @@ bool cFEUnlockables::OnAccept(int pad) {
         unsigned int price = database->GetRowSecondaryFlagThreshold(mProfile, row);
         if (price <= credits) {
             database->TrySetRowSecondaryFlag(mProfile, row, 0);
-            mGrid->SetCellText(row, 0, lbl_8061977C->GetText(sStadiumNames[row]),
+            mGrid->SetCellText(row, 0, gLocale->GetText(sStadiumNames[row]),
                                FEELEMENT_TEXT_BUTTON);
             mGrid->SetCellVisible(row, 2, false);
             mGrid->SetRow(row);
@@ -298,8 +298,8 @@ bool cFEUnlockables::OnPointer(cFEElement* element, int cell, int row, int colum
 // Lists the rewards with their prices. One that is owned has no price, and one that is a secret
 // has no name until it is bought.
 void cFEUnlockables::FillGrid() {
-    cDatabaseTableManager* database = lbl_8061930C;
-    DatabaseLocaleResources* texts = lbl_8061977C;
+    cDatabaseTableManager* database = gDatabase;
+    DatabaseLocaleResources* texts = gLocale;
     char text[400];
     switch (mReward) {
     case REWARD_PLAYERS:
@@ -387,7 +387,7 @@ void cFEUnlockables::FillGrid() {
 // Offers to buy the selected reward, unless it is owned or not for sale.
 void cFEUnlockables::UpdateNavBar() {
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int row = mGrid->GetRow();
     int isOwned = 1;
     switch (mReward) {
@@ -415,7 +415,7 @@ void cFEUnlockables::UpdateNavBar() {
 void cFEUnlockables::ShowCredits() {
     char text[400];
     int count;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     sprintf(text, "%d", database->GetRowColumn(mProfile, PROFILE_CREDITS));
     mUser->Get("CREDITS", true)->AsText()->SetText(text);
     switch (mReward) {
@@ -443,7 +443,7 @@ void cFEUnlockables::ShowCredits() {
 void cFEUnlockables::ShowPictures() {
     char name[100];
     cFEShape* picture = 0;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int count = mGrid->GetVisibleRowCount();
     int first = mGrid->GetFirstVisibleRow();
     if (mReward != REWARD_STADIUMS) {
@@ -555,7 +555,7 @@ int cFEUnlockables::FindStadium(int stadium) {
 
 // Whether the profile owns all 25 players of a legends team.
 bool cFEUnlockables::HasWholeTeam(unsigned int team) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int players[30];
     if (team > 1)
         return true;

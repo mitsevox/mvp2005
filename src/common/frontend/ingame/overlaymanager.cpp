@@ -172,7 +172,7 @@ int cOverlayManager::GetHandlerCount(int scene) {
 void cOverlayManager::Finish(int result) {
     mFinished = 1;
     mResult = result;
-    cBackend* backend = lbl_806192E0->mGames[0];
+    cBackend* backend = gGameStore->mGames[0];
     if (backend->mSettings->mIsDemo == 1)
         backend->ClearGameOver();
     else

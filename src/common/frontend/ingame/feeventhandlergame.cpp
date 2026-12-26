@@ -374,7 +374,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
             mScene->mPitchMeter->DrawStrikeZone();
         break;
     case PLAYEREVENT_BATTER_READY:
-        if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1) {
+        if (gGameStore->mGames[0]->mSettings->mIsDemo == 1) {
             cFEManager* manager = cFEManager::Get();
             if (manager)
                 manager->GetDemo()->SetUpGame(mScene);

@@ -216,9 +216,9 @@ void cFEFTeamBudget::OnNavBar(int command, int pad) {
         mCell->SetHighlighted(true);
         bool isRookie = mList == LIST_ROOKIES;
         unsigned int player = mPlayers[mCell->GetRow()];
-        unsigned int team = lbl_8061930C->GetPlayerTeam(player);
+        unsigned int team = gDatabase->GetPlayerTeam(player);
         if (team)
-            statSet = GetLevelStatSet(lbl_8061930C->GetTeamLevel(team), 1);
+            statSet = GetLevelStatSet(gDatabase->GetTeamLevel(team), 1);
         mPlayerInfoBar->ShowPlayers(player, 0, false, statSet, 0, isRookie, true, false, true,
                                     false);
         mPlayerInfoBar->ShowArrows(0, mCell->GetRowCount() > 1);
@@ -286,7 +286,7 @@ void cFEFTeamBudget::ShowPlayers() {
     float overall;
     char text[104];
     unsigned short name[100];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     int isWholeOrganization = 0;
     unsigned int team = 0;
     unsigned int organization = tables->GetLabelRowWord(0);
@@ -391,7 +391,7 @@ void cFEFTeamBudget::ShowPlayers() {
             unsigned short money[64];
             unsigned short line[128];
             FormatMillions(money, salary);
-            USTR_sprintf(line, lbl_8061977C->GetText(14493), years, money);
+            USTR_sprintf(line, gLocale->GetText(14493), years, money);
             mCell->SetCellText(row, COLUMN_CONTRACT, line, FEELEMENT_TEXT);
         }
         mCell->SetHighlighted(true);
@@ -415,7 +415,7 @@ static inline bool UsesBudget(cDatabaseTableManager* tables) {
 // payroll has a figure.
 void cFEFTeamBudget::ShowMoney() {
     unsigned short text[100];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     bool usesBudget = UsesBudget(tables);
     unsigned int organization = tables->GetLabelRowWord(0);
     if (usesBudget) {

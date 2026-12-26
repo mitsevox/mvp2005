@@ -23,7 +23,7 @@ void cFEMvpRewards::OnEnter() {
     char text[400];
     unsigned short name[9];
     cFEMenuScreen::OnEnter();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int profile = database->GetSelectedStoredRow();
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);

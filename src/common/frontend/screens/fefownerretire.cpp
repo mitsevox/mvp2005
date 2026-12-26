@@ -45,7 +45,7 @@ void cFEFOwnerRetire::OnEnter() {
     unsigned short money[128];
 
     cFEMenuScreen::OnEnter();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mCell = Get("CELL", true)->AsGridGroup();
     if (cSeason::Get()->IsRegularSeasonOver())
         cSeason::Get()->CountAwards(0);
@@ -106,9 +106,9 @@ void cFEFOwnerRetire::OnEnter() {
     sprintf(text, "%d", database->ReadSecondaryPayloadIntByKey(HONOR_A_TITLE, organization));
     mCell->SetCellText(11, 1, text, FEELEMENT_TEXT);
 
-    unsigned int userOrganization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int userOrganization = gDatabase->GetLabelRowWord(0);
     int ratingText = GetFanInterestText(
-        lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, userOrganization));
+        gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, userOrganization));
     Get("OWNERRATINGVAL", true)->AsText()->SetTextId(ratingText);
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);

@@ -30,7 +30,7 @@ void cFEPromoCalendarCell::SetElements(cFEGroup* group, cFEButton* highlight) {
     if (!sNavBar)
         sNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     if (!sPromotions)
-        sPromotions = lbl_8061930C->GetOwnerFinances()->GetPromotions();
+        sPromotions = gDatabase->GetOwnerFinances()->GetPromotions();
     if (!sDetails)
         sDetails = cFEManager::Get()->FindScreen("PROMOCALENDAR")->Get("RIGHTBAR", true)->AsGroup();
 }
@@ -67,7 +67,7 @@ void cFEPromoCalendarCell::ShowGame(bool isPlayed, int game) {
         }
     }
     if (played)
-        played->SetVisible(isPlayed || lbl_8061930C->IsGamePlayed(game, kTeamLevelMajor));
+        played->SetVisible(isPlayed || gDatabase->IsGamePlayed(game, kTeamLevelMajor));
     mPromotion->SetVisible(sPromotions->HasPromotion(game));
 }
 
@@ -78,7 +78,7 @@ int cFEPromoCalendarCell::CheckKind(int game) {
         return DropGames();
     } else if (mKind == CALENDAR_DAY_PLAYED) {
         cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         int team = cFESettings::FindTeam(sTeam);
         int level = database->GetTeamLevel(sTeam);
         int isHost = HostsAllStarGame(team, database->GetGameDay(game, level));
@@ -108,7 +108,7 @@ bool cFEPromoCalendarCell::CanBook() {
     if (canBook) {
         int game = mGame;
         int secondGame = mSecondGame;
-        cOwnerPromotions* promotions = lbl_8061930C->GetOwnerFinances()->GetPromotions();
+        cOwnerPromotions* promotions = gDatabase->GetOwnerFinances()->GetPromotions();
         canBook = !promotions->HasPromotion(game);
         if (!canBook && secondGame > kNoGame)
             canBook = !promotions->HasPromotion(secondGame);
@@ -131,7 +131,7 @@ cFEPromoCalendar::cFEPromoCalendar(const char* name, bool visible, bool enabled,
 
 // Turns the menus back to the club that they showed before.
 cFEPromoCalendar::~cFEPromoCalendar() {
-    int level = lbl_8061930C->GetTeamLevel(mLastTeam);
+    int level = gDatabase->GetTeamLevel(mLastTeam);
     cFESettings::Get()->mData.SetUnk600(level);
 }
 
@@ -153,8 +153,8 @@ void cFEPromoCalendar::OnEnter() {
     navBar->Attach(this);
     navBar->AddBack(-2);
     unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
-    unsigned int organization = lbl_8061930C->GetOrganization(team);
-    mTeam = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    unsigned int organization = gDatabase->GetOrganization(team);
+    mTeam = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     GetSelectedCell()->OnSelected();
 }
 
@@ -186,7 +186,7 @@ void cFEPromoCalendar::ShowToday() {
     int game = cSeason::Get()->mCalendar->FindGame(0, kSearchForward, kGameNotPlayed, 0, mTeam,
                                                    kOpponentAny, TEAM_HOME, 0, kNoDivision);
     if (game != kNoGame)
-        ShowDay(lbl_8061930C->GetGameDay(game, kTeamLevelMajor));
+        ShowDay(gDatabase->GetGameDay(game, kTeamLevelMajor));
     else
         cFECalendar::ShowToday();
 }

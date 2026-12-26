@@ -242,11 +242,11 @@ void cFEPopup::Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBack
     grid->Init();
     mAlignment = alignment;
     mChoiceCount = choiceCount;
-    SetTexts(textId ? lbl_8061977C->GetText(textId) : 0, choiceCount,
-             choice1 ? lbl_8061977C->GetText(choice1) : 0,
-             choice2 ? lbl_8061977C->GetText(choice2) : 0,
-             choice3 ? lbl_8061977C->GetText(choice3) : 0,
-             choice4 ? lbl_8061977C->GetText(choice4) : 0, withDate);
+    SetTexts(textId ? gLocale->GetText(textId) : 0, choiceCount,
+             choice1 ? gLocale->GetText(choice1) : 0,
+             choice2 ? gLocale->GetText(choice2) : 0,
+             choice3 ? gLocale->GetText(choice3) : 0,
+             choice4 ? gLocale->GetText(choice4) : 0, withDate);
     ShowTexts();
     if (Find("ART", true))
         Arrange(1, 25, 4, 12, 12, 12, width);
@@ -311,7 +311,7 @@ void cFEPopup::SetWait(cFEMenuScreen* owner, cFEPopupWaitCallback onFrame,
     grid->Init();
     mAlignment = alignment;
     mChoiceCount = 0;
-    SetTexts(textId ? lbl_8061977C->GetText(textId) : 0, 0, 0, 0, 0, 0, 0);
+    SetTexts(textId ? gLocale->GetText(textId) : 0, 0, 0, 0, 0, 0, 0);
     ShowTexts();
     if (Find("ART", true))
         Arrange(1, 25, 4, 12, 12, 12, width);
@@ -367,11 +367,11 @@ void cFEPopup::SetTexts(const unsigned short* text, int choiceCount, const unsig
             unsigned short date[40];
             FormatDate(&today, date, 0);
             int length = USTR_strlen(text) + USTR_strlen(date) +
-                         USTR_strlen(lbl_8061977C->GetText(9107)) + 2;
+                         USTR_strlen(gLocale->GetText(9107)) + 2;
             mText = new ((cMemHeap*)0x100) unsigned short[length];
             unsigned short* copy = new ((cMemHeap*)0x100) unsigned short[USTR_strlen(text) + 1];
             USTR_strcpy(copy, text);
-            USTR_substitute2(mText, lbl_8061977C->GetText(9107), date, copy);
+            USTR_substitute2(mText, gLocale->GetText(9107), date, copy);
             delete copy;
         } else {
             mText = new ((cMemHeap*)0x100) unsigned short[USTR_strlen(text) + 1];

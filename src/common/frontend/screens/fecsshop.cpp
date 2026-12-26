@@ -23,7 +23,7 @@ cFECsShop::cFECsShop(cOwnerItems* shop, const char* name, bool visible, bool ena
     mNavBar = 0;
     mShop = shop;
     mLedger = 0;
-    mLedger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    mLedger = gDatabase->GetOwnerFinances()->GetLedger();
 }
 
 // Finds the grid and the box in the layout.

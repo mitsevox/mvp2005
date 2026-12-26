@@ -99,7 +99,7 @@ void cFELineupBatting::OnEnter() {
     mActiveGrid = mCell1;
     ShowTeam(team);
     SetLineup(lineup);
-    mLeagueList->SetIndex(lbl_8061930C->GetTeamLevel(team));
+    mLeagueList->SetIndex(gDatabase->GetTeamLevel(team));
     mNavBar->Attach(this);
     UpdateNavBar();
     if (cFESettings::Get()->mData.mUnk590) {
@@ -170,7 +170,7 @@ bool cFELineupBatting::OnAccept(int pad) {
 // Leaves the screen, unless a lineup of the team or of one of its farm teams is incomplete and the
 // user has to answer for it first.
 bool cFELineupBatting::OnBack(int pad) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     if (!cSeason::Get()->IsOffseason()) {
         if (!CheckLineups(mTeam))
             return true;
@@ -449,8 +449,8 @@ void cFELineupBatting::ShowTeam(unsigned int team) {
     mTeamLogo->SelectTeam(team, true);
     mTeamName->SelectTeam(team, true);
     cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
-    bool isFranchise = lbl_8061930C->ReadPayloadValueByKey(
-                           ORG_IS_FRANCHISE, lbl_8061930C->GetOrganization(team)) != 0;
+    bool isFranchise = gDatabase->ReadPayloadValueByKey(
+                           ORG_IS_FRANCHISE, gDatabase->GetOrganization(team)) != 0;
     topBar->LockLeague(!isFranchise);
     mLeagueSpin->SetEnabled(isFranchise);
     mLeagueSpin->SetArrowsVisible(isFranchise);
@@ -487,7 +487,7 @@ void cFELineupBatting::SetActiveGrid(cFEGridGroup* grid) {
 // Drops the picks and fills both lists: the batting order with each player's position in the field,
 // and the healthy hitters who are not in it. The selected row stays selected if it is still there.
 void cFELineupBatting::UpdateLists() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int team = mTeam;
     unsigned int lineup = mLineup;
     mPlayers1[0] = 0;
@@ -518,17 +518,17 @@ void cFELineupBatting::UpdateLists() {
         if (player) {
             if (!position) {
                 FormatPlayerName(shortName, player, FENAME_INITIAL);
-                USTR_sprintf(name, lbl_8061977C->GetText(14578), shortName);
+                USTR_sprintf(name, gLocale->GetText(14578), shortName);
             } else {
                 FormatPlayerName(name, player, FENAME_INITIAL);
             }
             grid->SetCellText(i, column++, name, FEELEMENT_TEXT);
         } else {
-            grid->SetCellText(i, column++, lbl_8061977C->GetText(14325), FEELEMENT_TEXT);
+            grid->SetCellText(i, column++, gLocale->GetText(14325), FEELEMENT_TEXT);
         }
         if (player) {
             int hand = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_BATS, player);
-            grid->SetCellText(i, column++, lbl_8061977C->GetText(GetHandTextId(hand)),
+            grid->SetCellText(i, column++, gLocale->GetText(GetHandTextId(hand)),
                               FEELEMENT_TEXT);
         } else {
             grid->SetCellText(i, column++, "", FEELEMENT_TEXT);
@@ -557,7 +557,7 @@ void cFELineupBatting::UpdateLists() {
         FormatPlayerName(name, player, FENAME_INITIAL);
         grid->SetCellText(i, 1, name, FEELEMENT_TEXT);
         int hand = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_BATS, player);
-        grid->SetCellText(i, 2, lbl_8061977C->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
+        grid->SetCellText(i, 2, gLocale->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
         sprintf(string, "%d%%", tables->GetFreshness(player));
         grid->SetCellText(i, 3, string, FEELEMENT_TEXT);
         players.Step();
@@ -576,7 +576,7 @@ void cFELineupBatting::UpdateLists() {
 // Picks a place in the batting order, puts the player back when it is the same one again, or
 // changes the places of two players. With an empty place picked the bench cannot be used.
 void cFELineupBatting::PickFromList1(int row) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     FrontendAudio::Get()->Play(163);
     if (mPick1 == -1) {
         if (mPick2 == -1) {
@@ -615,9 +615,9 @@ void cFELineupBatting::PickFromList2(int row) {
         if (mPick1 == -1) {
             mPick2 = row;
             mCell2->SetCellSelected(row, 1, true);
-            int count = lbl_8061930C->CountBatters(mTeam, mLineup);
+            int count = gDatabase->CountBatters(mTeam, mLineup);
             for (int i = 0; i < count; i++) {
-                if (!lbl_8061930C->GetBatterPosition(mTeam, mLineup, i)) {
+                if (!gDatabase->GetBatterPosition(mTeam, mLineup, i)) {
                     mCell1->SetRowEnabled(i, false);
                     SetActiveGrid(mCell2);
                     mEmptyRow = i;
@@ -643,7 +643,7 @@ void cFELineupBatting::PickFromList2(int row) {
 // happens at an empty place. In the second list it is the row of mPick1 that loses its mark, not
 // that of mPick2.
 void cFELineupBatting::SwapPlayers(int row1, int row2) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int position = tables->GetBatterPosition(mTeam, mLineup, row1);
     unsigned int player = mPlayers2[row2];
     if (position) {
@@ -672,15 +672,15 @@ bool cFELineupBatting::IsPlayerInfoShown() {
 
 // Asks the user what to do when a lineup of the team has nobody for a position.
 bool cFELineupBatting::CheckLineups(unsigned int team) {
-    if (lbl_8061930C->GetRosterProblem(team) != ROSTER_POSITION_OPEN)
+    if (gDatabase->GetRosterProblem(team) != ROSTER_POSITION_OPEN)
         return true;
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     unsigned short text[1000];
     FormatRosterProblem(team, ROSTER_POSITION_OPEN, text);
-    AppendText(text, lbl_8061977C->GetText(20288));
+    AppendText(text, gLocale->GetText(20288));
     mTeamToFix = team;
-    popup->Set(this, OnLineupsAnswer, 0, text, 3, -1, 1, lbl_8061977C->GetText(17752),
-               lbl_8061977C->GetText(19878), lbl_8061977C->GetText(20289), 0, 0, 0);
+    popup->Set(this, OnLineupsAnswer, 0, text, 3, -1, 1, gLocale->GetText(17752),
+               gLocale->GetText(19878), gLocale->GetText(20289), 0, 0, 0);
     popup->Open();
     return false;
 }
@@ -691,7 +691,7 @@ void cFELineupBatting::OnLineupsAnswer(int choice, cFEMenuScreen* owner) {
     if (!choice)
         return;
     if (choice == 1) {
-        if (!lbl_8061930C->GetOrganization(screen->mTeamToFix))
+        if (!gDatabase->GetOrganization(screen->mTeamToFix))
             RebuildTeam(screen->mTeamToFix);
         else
             FixRosters(screen->mTeamToFix);

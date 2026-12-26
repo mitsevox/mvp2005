@@ -30,7 +30,7 @@ void cFEMGHiScores::OnEnter() {
     navBar->Add(0, 6666, 0);
     navBar->SetOwnId(cFESettings::Get()->mData.mController);
     SetOwnId(cFESettings::Get()->mData.mController);
-    switch (lbl_806192E0->mGames[0]->mSettings->GetSceneType()) {
+    switch (gGameStore->mGames[0]->mSettings->GetSceneType()) {
     case kSceneTypeBattingMinigame:
         Get("MINIGAME", true)->AsTextList()->SetIndex(0);
         break;
@@ -39,7 +39,7 @@ void cFEMGHiScores::OnEnter() {
         break;
     }
     int skill = 0;
-    switch (lbl_806192E0->mGames[0]->mSettings->mDifficulty[TEAM_AWAY]) {
+    switch (gGameStore->mGames[0]->mSettings->mDifficulty[TEAM_AWAY]) {
     case 0:
         skill = 0;
         break;
@@ -73,7 +73,7 @@ void cFEMGHiScores::OnSpin(cFESpinGroup* spin, bool next) {
 
 // Shows the players and their points. The pitching minigame has two lists, with and without a clock.
 void cFEMGHiScores::ShowScores() {
-    cHighScores* scores = &lbl_806192E0->mGames[0]->mConditions->mHighScores;
+    cHighScores* scores = &gGameStore->mGames[0]->mConditions->mHighScores;
     int place = 0;
     int difficulty = 1;
     switch (mSkills->GetIndex()) {

@@ -55,17 +55,20 @@ enum {
     SIZE_OWNER_FINANCES = 0x13400
 };
 
+// The game's database.
+cDatabaseTableManager* gDatabase = 0;
+
 // Makes the database.
 void cDatabaseTableManager::Create()
 {
-    if (!lbl_8061930C)
-        lbl_8061930C = new ((cMemHeap*)0) cDatabaseTableManager;
+    if (!gDatabase)
+        gDatabase = new ((cMemHeap*)0) cDatabaseTableManager;
 }
 
 // Deletes the database.
 void cDatabaseTableManager::Destroy()
 {
-    DELETE_AND_CLEAR(lbl_8061930C);
+    DELETE_AND_CLEAR(gDatabase);
 }
 
 // Makes the tables and everything else that is kept with them. There can be only one database.
@@ -101,7 +104,7 @@ cDatabaseTableManager::cDatabaseTableManager()
       mStaffSalaryStep(50000.0f),
       mMoneyStep(100000.0f)
 {
-    if (lbl_8061930C) {
+    if (gDatabase) {
         delete this;
         return;
     }
@@ -150,7 +153,7 @@ cDatabaseTableManager::cDatabaseTableManager()
         mTeamRivals = new ((cMemHeap*)0) cTeamRivals(this);
     if (!mNodeTreeOwner)
         mNodeTreeOwner = new ((cMemHeap*)0) DatabaseNodeTreeOwner;
-    lbl_8061930C = this;
+    gDatabase = this;
 }
 
 // Deletes everything that is kept with the tables, and then the tables.

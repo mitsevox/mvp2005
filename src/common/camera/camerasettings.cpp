@@ -16,6 +16,7 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/gameloop.h"
 #include "common/input/controllers.h"
+#include "common/debug/debugsettings.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,7 +24,6 @@
 extern "C" void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
 cQuat QuatBetween(const COORD3& from, const COORD3& to);
 extern bool gOrbitCamera;
-extern int lbl_80620418; // the controller that flies the debug camera, or -1
 extern int lbl_806EEADC; // how often the timer ticks in a second
 
 // What the controls of the controller do for the debug camera and for a pole that is turned by
@@ -290,7 +290,7 @@ void cCameraTargetSettings::FindAngles(int track, COORD3* angles, float* scale, 
     angles->y += AngleBetween(0.7853982f, angles->y) * mLateralDrift;
 
     if (gOrbitCamera) {
-        int controller = lbl_80620418;
+        int controller = gDebugMenuController;
         float zoom = 24.0f * (3.141593f / 180.0f);
         zoom *= 1.0f - ReadControllerValue(controller, kControlSlower);
         float change = ReadControllerValue(controller, kControlRise) * zoom * zoom;
@@ -515,7 +515,7 @@ COORD3 cDebugCameraManual::Move(COORD3 position, cCameraView* view) {
     COORD3 axisY;
     COORD3 axisX;
     view->CopyViewAxes(&axisZ, &axisY, &axisX);
-    int controller = lbl_80620418;
+    int controller = gDebugMenuController;
     float speed = 200.0f / lbl_806EEADC;
     speed *= 1.0f - ReadControllerValue(controller, kControlSlower);
     float forward = 0.0f;
@@ -541,7 +541,7 @@ COORD3 cDebugCameraManual::Move(COORD3 position, cCameraView* view) {
 
 // Turns the camera with the left stick.
 COORD3 cDebugCameraManual::Turn(COORD3 angles, cCameraView*) {
-    int controller = lbl_80620418;
+    int controller = gDebugMenuController;
     float push;
     float angle;
     float speed = 1.5f * (3.141593f / 180.0f);
@@ -567,7 +567,7 @@ COORD3 cDebugCameraManual::Turn(COORD3 angles, cCameraView*) {
 // Makes the picture wider or narrower.
 float cDebugCameraManual::Zoom(cCameraView* view) {
     float speed = 0.33333334f;
-    int controller = lbl_80620418;
+    int controller = gDebugMenuController;
     if (controller == -1)
         return view->GetProjectionScale();
     speed *= 1.0f - ReadControllerValue(controller, kControlSlower);
@@ -579,7 +579,7 @@ float cDebugCameraManual::Zoom(cCameraView* view) {
 
 // Turns a switch on when its control is pressed, and off when it is pressed again.
 static void UpdateSwitch(int* state, int control) {
-    if (ReadControllerValue(lbl_80620418, control) != 0.0f) {
+    if (ReadControllerValue(gDebugMenuController, control) != 0.0f) {
         if (*state <= kSwitchTurningOn)
             *state = kSwitchTurningOn;
         else
@@ -622,14 +622,14 @@ void cDebugCameraManual::PlaceView(int, cCameraView* view, float, bool, bool) {
             mPosition.y = stadium->GetHeight(mPosition);
             batter->SetPosition(mPosition);
             float speed = 3.0f * (3.141593f / 180.0f);
-            speed *= 1.0f - ReadControllerValue(lbl_80620418, kControlSlower);
-            float turn = speed * ReadControllerValue(lbl_80620418, kControlTurnBatter);
+            speed *= 1.0f - ReadControllerValue(gDebugMenuController, kControlSlower);
+            float turn = speed * ReadControllerValue(gDebugMenuController, kControlTurnBatter);
             turn = batter->mNodes618[0]->GetHeading() - turn;
             batter->Unk80244858(turn);
         }
         float speed = 2.0f;
-        speed *= 1.0f - ReadControllerValue(lbl_80620418, kControlSlower);
-        float change = (4.0f * speed) * ReadControllerValue(lbl_80620418, kControlCircleDistance);
+        speed *= 1.0f - ReadControllerValue(gDebugMenuController, kControlSlower);
+        float change = (4.0f * speed) * ReadControllerValue(gDebugMenuController, kControlCircleDistance);
         mCircleDistance = change + mCircleDistance;
         mCircleDistance = CLAMP(mCircleDistance, 60.0f, 2400.0f);
         COORD3 axisZ;
@@ -745,7 +745,7 @@ void cCameraPole::DrawDebug(cCameraView*) {}
 // inside the ballpark's walls.
 void cCameraPole::FindPosition(int track, COORD3* position, cCameraView* view, bool snap) {
     if (gOrbitCamera) {
-        int controller = lbl_80620418;
+        int controller = gDebugMenuController;
         float angle = ReadControllerAngle(controller, kControlTurn);
         float speed = 12.0f * (3.141593f / 180.0f);
         speed *= 1.0f - ReadControllerValue(controller, kControlSlower);

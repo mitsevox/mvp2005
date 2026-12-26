@@ -37,7 +37,7 @@ void cFEPanelScreen::OnEnter()
 void cFEPanelScreen::StoreControllers()
 {
     if (mControllerSelect) {
-        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+        cGameSettings* settings = gGameStore->mGames[0]->mSettings;
         settings->SetController(TEAM_AWAY, mControllerSelect->FindController(TEAM_AWAY));
         settings->SetController(TEAM_HOME, mControllerSelect->FindController(TEAM_HOME));
         OnControllersStored();

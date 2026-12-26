@@ -27,9 +27,9 @@ cFECsVendors::cFECsVendors(const char* name, bool visible, bool enabled, int x, 
     : cFECsShop(0, name, visible, enabled, x, y, width, height, layer)
 {
     if (GetAccount() == kOwnerExpenseConcessionStands)
-        mShop = lbl_8061930C->GetOwnerFinances()->GetStands();
+        mShop = gDatabase->GetOwnerFinances()->GetStands();
     else
-        mShop = lbl_8061930C->GetOwnerFinances()->GetStores();
+        mShop = gDatabase->GetOwnerFinances()->GetStores();
 }
 
 // Nothing of its own to find.
@@ -98,7 +98,7 @@ void cFECsVendors::OnNavBar(int command, int pad)
 void cFECsVendors::AskToTrade(int isSale, int item)
 {
     unsigned short text[200];
-    DatabaseLocaleResources* resources = lbl_8061977C;
+    DatabaseLocaleResources* resources = gLocale;
     if (isSale) {
         unsigned short money[16];
         FormatMoney(money, mShop->GetResaleValue(item, 1), 0, 3);
@@ -142,7 +142,7 @@ void cFECsVendors::ShowInfo()
     char text[56];
     if (GetAccount() == kOwnerExpenseConcessionStands) {
         cConcessionStands* stands = (cConcessionStands*)mShop;
-        cConcessionPrices* goods = lbl_8061930C->GetOwnerFinances()->GetConcessionPrices();
+        cConcessionPrices* goods = gDatabase->GetOwnerFinances()->GetConcessionPrices();
         int sold[kNumConcessions];
         for (int i = 0; i < goods->GetCount(); ++i) {
             if (stands->GetStandStock(i, mGrid->GetRow()) > 0)
@@ -159,7 +159,7 @@ void cFECsVendors::ShowInfo()
         }
     } else {
         cSouvenirStores* stores = (cSouvenirStores*)mShop;
-        cSouvenirPrices* goods = lbl_8061930C->GetOwnerFinances()->GetSouvenirPrices();
+        cSouvenirPrices* goods = gDatabase->GetOwnerFinances()->GetSouvenirPrices();
         int sold[kNumSouvenirs];
         for (int i = 0; i < goods->GetCount(); ++i) {
             if (stores->GetStoreStock(i, mGrid->GetRow()) > 0)

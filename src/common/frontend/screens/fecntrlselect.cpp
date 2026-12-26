@@ -102,7 +102,7 @@ void cFECntrlSelect::Init() {
     if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS))
         SetUp(0);
     else
-        SetUp(lbl_806192E0->mGames[0]);
+        SetUp(gGameStore->mGames[0]);
 }
 
 // Without a game, the controller that opened the menu takes the home side, or the visitors' when
@@ -302,8 +302,8 @@ void cFECntrlSelect::Update() {
             label->SetX(mControllers[i].mLabelX);
             label->SetY(mControllers[i].mLabelY);
             SetSide(i, -1);
-            if (lbl_8061930C->GetControllerProfile(i) != -1)
-                lbl_8061930C->SetControllerProfile(i, -1);
+            if (gDatabase->GetControllerProfile(i) != -1)
+                gDatabase->SetControllerProfile(i, -1);
         }
     }
 }

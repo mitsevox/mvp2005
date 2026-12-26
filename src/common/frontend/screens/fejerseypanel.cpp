@@ -115,7 +115,7 @@ void cFEJerseyPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
         mAnim = screen->FindAnim("HOMEJERSEYANIM");
         mTeamID = cFESettings::FindTeam(cFESettings::GetDefaultHomeTeamKey());
         TextureSetSource uniform(mTeamID, 0);
-        lbl_806192E0->mGames[0]->mSettings->mUniforms[TEAM_HOME] = uniform;
+        gGameStore->mGames[0]->mSettings->mUniforms[TEAM_HOME] = uniform;
         cFESettings::Get()->mData.mUnk530 = 1;
     } else {
         mSide = TEAM_AWAY;
@@ -131,7 +131,7 @@ void cFEJerseyPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
         mAnim = screen->FindAnim("AWAYJERSEYANIM");
         mTeamID = cFESettings::FindTeam(cFESettings::GetDefaultAwayTeamKey());
         TextureSetSource uniform(mTeamID, 1);
-        lbl_806192E0->mGames[0]->mSettings->mUniforms[TEAM_AWAY] = uniform;
+        gGameStore->mGames[0]->mSettings->mUniforms[TEAM_AWAY] = uniform;
         cFESettings::Get()->mData.mUnk52C = 1;
     }
     if (mGroup->FindPath("MAINLOGO"))
@@ -194,7 +194,7 @@ void cFEJerseyPanel::CloseForward()
         uniform.SetVariantLetter(picture[3]);
     }
     cFESettings::Get()->mData.mUnk530 = index;
-    lbl_806192E0->mGames[0]->mSettings->mUniforms[mSide] = uniform;
+    gGameStore->mGames[0]->mSettings->mUniforms[mSide] = uniform;
     mGroup->SetVisible(false);
 }
 
@@ -248,7 +248,7 @@ void cFEJerseyPanel::Update()
 {
     cFEPanel::Update();
     const char* picture = GetPicture();
-    int profile = lbl_8061930C->GetSelectedStoredRow();
+    int profile = gDatabase->GetSelectedStoredRow();
     if (picture[3] == 'p' && !IsUniformUnlocked(profile, mTeamID))
         mSpin->SpinNext();
     UpdateLock();
@@ -259,7 +259,7 @@ void cFEJerseyPanel::Update()
 int cFEJerseyPanel::UpdateLock()
 {
     const char* picture = GetPicture();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int profile = manager->GetSelectedStoredRow();
     if (cOnDemandManager::Get()->GetFileState(picture) == 5) {
         mOldJersey->SetTexture(mJersey->GetTextureAt(mJersey->GetIndex()), false);
@@ -343,7 +343,7 @@ bool cFEJerseyPanel::OnUp(int pad)
         mSpin->OnPrevious(true);
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID))
+            && !IsUniformUnlocked(gDatabase->GetControllerProfile(mController), mTeamID))
             mSpin->SpinPrevious();
         ShowJerseyName();
     }
@@ -367,7 +367,7 @@ bool cFEJerseyPanel::OnDown(int pad)
         mSpin->OnNext(true);
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID))
+            && !IsUniformUnlocked(gDatabase->GetControllerProfile(mController), mTeamID))
             mSpin->SpinNext();
         ShowJerseyName();
     }
@@ -413,7 +413,7 @@ void cFEJerseyPanel::OnSpin(cFESpinGroup* spin, bool next)
     if (spin == mSpin && !mScreen->FindAnim("ENTER")->mPlaying) {
         const char* picture = GetPicture();
         if (picture[3] == 'p'
-            && !IsUniformUnlocked(lbl_8061930C->GetControllerProfile(mController), mTeamID)) {
+            && !IsUniformUnlocked(gDatabase->GetControllerProfile(mController), mTeamID)) {
             if (!next)
                 mSpin->SpinPrevious();
             else
@@ -463,7 +463,7 @@ void cFEJerseyPanel::OnNavBar(int command, int pad)
         FrontendAudio::Get()->Play(163);
         int count = 0;
         int uniforms[15];
-        int profile = lbl_8061930C->GetSelectedStoredRow();
+        int profile = gDatabase->GetSelectedStoredRow();
         for (int i = 0; i < mJerseyCount; ++i) {
             bool isAllowed = true;
             const char* picture = mJersey->GetTextureAt(i);
@@ -473,7 +473,7 @@ void cFEJerseyPanel::OnNavBar(int command, int pad)
                 if (letter >= 'g' && letter <= 'n') {
                     for (int j = 0; j < NUM_LOCKED_JERSEYS; ++j) {
                         if (lbl_805FC724[j] == mTeamID && lbl_805FC548[j] == variant
-                            && (profile == -1 || !lbl_8061930C->GetRowPrimaryFlag(profile, j)))
+                            && (profile == -1 || !gDatabase->GetRowPrimaryFlag(profile, j)))
                             isAllowed = false;
                     }
                 }

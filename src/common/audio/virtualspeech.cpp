@@ -57,7 +57,7 @@ void cSpeechDB::SayBuntPreCc1(SpeechRequest* request, PlayState* play)
 {
     request->mEvent = SPEECH_EVENT_bunt_pre_cc;
     float speed = play->mBatter->GetNormalized(PLAYERATTRIB_SPEED);
-    cInGameTeam* team = lbl_806192E0->mGames[0]->GetTeam(play->mBatter->mInt708);
+    cInGameTeam* team = gGameStore->mGames[0]->GetTeam(play->mBatter->mInt708);
     int hand = team->GetBattingHand(team->GetRosterIndex(play->mBatter->GetRosterID()));
     Speech_bunt_pre_cc(4, Unk80045F88(speed), Unk80045FEC(hand), 0, play->GetGameThirdMask(), play->GetRunnersMask());
 }
@@ -147,7 +147,7 @@ void cSpeechDB::SayBuntRunnerOut(SpeechRequest* request, PlayState* play)
 void cSpeechDB::SayBatterCurrentSeasonStat(SpeechRequest* request, PlayState* play)
 {
     cPlayer* pitcher = play->mPitcher;
-    cInGameTeam* team = lbl_806192E0->mGames[0]->GetTeam(pitcher->mInt708);
+    cInGameTeam* team = gGameStore->mGames[0]->GetTeam(pitcher->mInt708);
     int categories[NUM_RANKED_CATEGORIES];
     int count = 0;
     int rank = 0;
@@ -207,7 +207,7 @@ void cSpeechDB::SayBatterCurrentSeasonStat(SpeechRequest* request, PlayState* pl
 void cSpeechDB::SayBatterPreviousSeasonStat(SpeechRequest* request, PlayState* play)
 {
     cPlayer* pitcher = play->mPitcher;
-    cInGameTeam* team = lbl_806192E0->mGames[0]->GetTeam(pitcher->mInt708);
+    cInGameTeam* team = gGameStore->mGames[0]->GetTeam(pitcher->mInt708);
     int categories[NUM_RANKED_CATEGORIES];
     int count = 0;
     int rank = 0;

@@ -23,9 +23,9 @@ cFECsItemPrice::cFECsItemPrice(const char* name, bool visible, bool enabled, int
                                int width, int height, int layer)
     : cFECsPriceList(0, name, visible, enabled, x, y, width, height, layer) {
     if (GetAccount() == kOwnerRevenueSouvenirs) {
-        mPrices = lbl_8061930C->GetOwnerFinances()->GetSouvenirPrices();
+        mPrices = gDatabase->GetOwnerFinances()->GetSouvenirPrices();
     } else {
-        mPrices = lbl_8061930C->GetOwnerFinances()->GetConcessionPrices();
+        mPrices = gDatabase->GetOwnerFinances()->GetConcessionPrices();
         int teams[30] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
                           15, 16, 29, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28 };
         int pictures[30] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50,
@@ -77,11 +77,11 @@ void cFECsItemPrice::FillGrid()
     for (int i = 0; i < mPrices->GetCount(); i++) {
         if (GetAccount() == kOwnerRevenueSouvenirs) {
             char number[50];
-            sprintf(number, "%d", lbl_8061930C->GetOwnerFinances()->GetStores()->GetStock(i));
+            sprintf(number, "%d", gDatabase->GetOwnerFinances()->GetStores()->GetStock(i));
             mGrid->SetCellText(i, 2, number, FEELEMENT_TEXT_BUTTON);
         } else {
             char number[50];
-            sprintf(number, "%d", lbl_8061930C->GetOwnerFinances()->GetStands()->GetStock(i));
+            sprintf(number, "%d", gDatabase->GetOwnerFinances()->GetStands()->GetStock(i));
             mGrid->SetCellText(i, 2, number, FEELEMENT_TEXT_BUTTON);
         }
     }
@@ -113,9 +113,9 @@ void cFECsItemPrice::EnableRows()
     for (int i = 0; i < mPrices->GetCount(); i++) {
         bool isSold;
         if (GetAccount() == kOwnerRevenueSouvenirs)
-            isSold = lbl_8061930C->GetOwnerFinances()->GetStores()->GetStock(i) > 0;
+            isSold = gDatabase->GetOwnerFinances()->GetStores()->GetStock(i) > 0;
         else
-            isSold = lbl_8061930C->GetOwnerFinances()->GetStands()->GetStock(i) > 0;
+            isSold = gDatabase->GetOwnerFinances()->GetStands()->GetStock(i) > 0;
         mGrid->SetRowEnabled(i, isSold);
         hasGoods = hasGoods || isSold;
     }

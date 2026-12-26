@@ -123,7 +123,7 @@ void cFETradeConfirm::ShowClubs(unsigned int leftClub, unsigned int rightClub, i
     unsigned short text[100];
     unsigned short format[100];
     USTR_frombytes(format, (const unsigned char*)"%d");
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     bool usesBudget = cFESettings::Get()->IsFranchise()
                       && database->GetSavedGameOptions()->mUsesBudget == 1;
     if (cFESettings::Get()->IsDynasty()) {
@@ -283,7 +283,7 @@ void cFETradeConfirm::ShowPlayer(unsigned int player, int side, int row, unsigne
     char age[100];
     unsigned short format[100];
     unsigned short salaryText[50];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     FormatPlayerName(text, player, FENAME_INITIAL | FENAME_DROP_FIRST);
     group->Get("PLAYERNAME", true)->AsText()->SetText(text);
     int position = GetPlayerAttribute(0, PLAYERATTRIB_PRIMARY_POSITION, NO_TEAM_SIDE, player);
@@ -291,7 +291,7 @@ void cFETradeConfirm::ShowPlayer(unsigned int player, int side, int row, unsigne
     int birthday = GetPlayerAttribute(0, PLAYERATTRIB_BIRTHDAY, NO_TEAM_SIDE, player);
     int today;
     if (cFESettings::Get()->IsFranchise())
-        today = lbl_8061930C->GetCurrentDay();
+        today = gDatabase->GetCurrentDay();
     else
         today = GetDayNumber(kSeasonDate1);
     const float daysPerYear = 365.25f;
@@ -337,8 +337,8 @@ void cFETradeConfirm::ShowPlayer(unsigned int player, int side, int row, unsigne
 
     unsigned int logo = team;
     if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining()) {
-        unsigned int club = lbl_8061930C->GetOrganization(logo);
-        logo = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, club);
+        unsigned int club = gDatabase->GetOrganization(logo);
+        logo = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, club);
     }
     group->GetPath("FRAME/TEAMLOGO")->AsShapeList()->SelectTeam(logo, false);
     group->GetPath("FRAME/GRADIENT")->AsShapeList()->SelectTeam(logo, false);

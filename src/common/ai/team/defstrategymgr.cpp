@@ -11,14 +11,8 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
 #include "common/render/debugtext.h"
+#include "common/debug/battingpages.h"
 
-// The debug menu can force the defense's choices. Automatic leaves a choice alone.
-extern bool gForceDefensiveStrategy;
-extern unsigned int gForcedInfieldAlignment;
-extern unsigned int gForcedInfieldOverride;
-extern unsigned int gForcedInfieldJobs[4];
-extern unsigned int gForcedOutfieldAlignment;
-extern unsigned int gForcedOutfieldDepth;
 bool gShowDefensiveStrategy = false; // debug menu: the choices are shown when they are made
 
 // What the ways to line up are called, in the order of their enums (defensivealignments.h).

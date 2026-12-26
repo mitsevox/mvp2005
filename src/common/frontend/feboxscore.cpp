@@ -167,27 +167,27 @@ void cFEBoxScore::ShowBatters(int side)
     row++;
     team->GetName(text);
     names->SetCellText(row, 0, text, FEELEMENT_TEXT);
-    cells->SetCellText(row, BOXSCORE_COLUMN_TITLE, lbl_8061977C->GetText(0x3754), FEELEMENT_TEXT);
+    cells->SetCellText(row, BOXSCORE_COLUMN_TITLE, gLocale->GetText(0x3754), FEELEMENT_TEXT);
     if (!mIsSingleGame && !mIsAllStarGame) {
         if (mIsTournament)
-            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x39EB), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, gLocale->GetText(0x39EB), FEELEMENT_TEXT);
         else if (mRound > -1)
-            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x3A69), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, gLocale->GetText(0x3A69), FEELEMENT_TEXT);
         else
-            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x3755), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, gLocale->GetText(0x3755), FEELEMENT_TEXT);
     }
     row++;
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
     row++;
-    names->SetCellText(row, 0, lbl_8061977C->GetText(0xCF9), FEELEMENT_TEXT);
-    cells->SetCellText(row, 1, lbl_8061977C->GetText(0x1976), FEELEMENT_TEXT);
-    cells->SetCellText(row, 2, lbl_8061977C->GetText(0x199D), FEELEMENT_TEXT);
-    cells->SetCellText(row, 3, lbl_8061977C->GetText(0x1996), FEELEMENT_TEXT);
-    cells->SetCellText(row, 4, lbl_8061977C->GetText(0x1997), FEELEMENT_TEXT);
-    cells->SetCellText(row, 5, lbl_8061977C->GetText(0x199E), FEELEMENT_TEXT);
-    cells->SetCellText(row, 6, lbl_8061977C->GetText(0x200D), FEELEMENT_TEXT);
-    cells->SetCellText(row, 7, lbl_8061977C->GetText(0x200C), FEELEMENT_TEXT);
-    cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x196A), FEELEMENT_TEXT);
+    names->SetCellText(row, 0, gLocale->GetText(0xCF9), FEELEMENT_TEXT);
+    cells->SetCellText(row, 1, gLocale->GetText(0x1976), FEELEMENT_TEXT);
+    cells->SetCellText(row, 2, gLocale->GetText(0x199D), FEELEMENT_TEXT);
+    cells->SetCellText(row, 3, gLocale->GetText(0x1996), FEELEMENT_TEXT);
+    cells->SetCellText(row, 4, gLocale->GetText(0x1997), FEELEMENT_TEXT);
+    cells->SetCellText(row, 5, gLocale->GetText(0x199E), FEELEMENT_TEXT);
+    cells->SetCellText(row, 6, gLocale->GetText(0x200D), FEELEMENT_TEXT);
+    cells->SetCellText(row, 7, gLocale->GetText(0x200C), FEELEMENT_TEXT);
+    cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, gLocale->GetText(0x196A), FEELEMENT_TEXT);
     row++;
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
     row++;
@@ -241,7 +241,7 @@ void cFEBoxScore::ShowBatters(int side)
     }
 
     row++;
-    USTR_strcpy(name, lbl_8061977C->GetText(0x3756));
+    USTR_strcpy(name, gLocale->GetText(0x3756));
     AppendText(name, ":");
     names->SetCellText(row, 0, name, FEELEMENT_TEXT);
     for (column = sBattingColumns[0].mColumn; column <= sBattingColumns[5].mColumn; column++) {
@@ -260,7 +260,7 @@ void cFEBoxScore::ShowExtraBaseHits(int side)
     cFEGridGroup* names = mNames;
     cInGameTeam* team = mGame->GetTeam(side);
     int& row = mRow;
-    USTR_strcpy(line, lbl_8061977C->GetText(0xC83));
+    USTR_strcpy(line, gLocale->GetText(0xC83));
     AppendText(line, ":");
     names->SetCellText(row, 0, line, FEELEMENT_TEXT);
     row++;
@@ -272,7 +272,7 @@ void cFEBoxScore::ShowExtraBaseHits(int side)
     int count = team->mBattersUsedCount;
     for (int note = 0; note < 6; note++) {
         int players = 0;
-        USTR_strcpy(line, lbl_8061977C->GetText(notes[note].mTextId));
+        USTR_strcpy(line, gLocale->GetText(notes[note].mTextId));
         AppendText(line, ": ");
         for (int i = 0; i < count; i++) {
             int player = team->mBattersUsed[(unsigned char)i].mPlayerID;
@@ -326,11 +326,11 @@ void cFEBoxScore::ShowErrors(int side)
     cInGameTeam* team = mGame->GetTeam(side);
     int& row = mRow;
     int players = 0;
-    USTR_strcpy(line, lbl_8061977C->GetText(0xC84));
+    USTR_strcpy(line, gLocale->GetText(0xC84));
     AppendText(line, ":");
     names->SetCellText(row, 0, line, FEELEMENT_TEXT);
     row++;
-    USTR_strcpy(line, lbl_8061977C->GetText(0x1998));
+    USTR_strcpy(line, gLocale->GetText(0x1998));
     AppendText(line, ": ");
     int count = team->mRosterCount;
     for (int i = 0; i < count; i++) {
@@ -380,11 +380,11 @@ void cFEBoxScore::ShowWildPitches(int side)
     int& row = mRow;
     int players = 0;
     row++;
-    USTR_strcpy(line, lbl_8061977C->GetText(0xC82));
+    USTR_strcpy(line, gLocale->GetText(0xC82));
     AppendText(line, ":");
     names->SetCellText(row, 0, line, FEELEMENT_TEXT);
     row++;
-    USTR_strcpy(line, lbl_8061977C->GetText(0x1982));
+    USTR_strcpy(line, gLocale->GetText(0x1982));
     AppendText(line, ": ");
     int count = team->mPitchersUsedCount;
     for (int i = 0; i < count; i++) {
@@ -427,7 +427,7 @@ void cFEBoxScore::ShowSteals(int side)
     int& row = mRow;
     int isSingleGame = mIsSingleGame;
     int isAllStarGame = mIsAllStarGame;
-    USTR_strcpy(line, lbl_8061977C->GetText(0x3757));
+    USTR_strcpy(line, gLocale->GetText(0x3757));
     AppendText(line, ":");
     names->SetCellText(row, 0, line, FEELEMENT_TEXT);
     row++;
@@ -435,7 +435,7 @@ void cFEBoxScore::ShowSteals(int side)
     int count = team->mRosterCount;
     for (int note = 0; note < 2; note++) {
         int players = 0;
-        USTR_strcpy(line, lbl_8061977C->GetText(notes[note].mTextId));
+        USTR_strcpy(line, gLocale->GetText(notes[note].mTextId));
         AppendText(line, ": ");
         for (int i = 0; i < count; i++) {
             int stat = notes[note].mStat;
@@ -497,27 +497,27 @@ void cFEBoxScore::ShowPitchers(int side)
     row++;
     team->GetName(title);
     names->SetCellText(row, 0, title, FEELEMENT_TEXT);
-    cells->SetCellText(row, BOXSCORE_COLUMN_TITLE, lbl_8061977C->GetText(0x3754), FEELEMENT_TEXT);
+    cells->SetCellText(row, BOXSCORE_COLUMN_TITLE, gLocale->GetText(0x3754), FEELEMENT_TEXT);
     if (!isSingleGame) {
         if (isTournament)
-            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x39EB), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, gLocale->GetText(0x39EB), FEELEMENT_TEXT);
         else if (round > -1)
-            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x3A69), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, gLocale->GetText(0x3A69), FEELEMENT_TEXT);
         else
-            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x3755), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, gLocale->GetText(0x3755), FEELEMENT_TEXT);
     }
     row++;
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
     row++;
-    names->SetCellText(row, 0, lbl_8061977C->GetText(0xCF9), FEELEMENT_TEXT);
-    cells->SetCellText(row, 1, lbl_8061977C->GetText(0x197D), FEELEMENT_TEXT);
-    cells->SetCellText(row, 2, lbl_8061977C->GetText(0x1984), FEELEMENT_TEXT);
-    cells->SetCellText(row, 3, lbl_8061977C->GetText(0x1996), FEELEMENT_TEXT);
-    cells->SetCellText(row, 4, lbl_8061977C->GetText(0x19A3), FEELEMENT_TEXT);
-    cells->SetCellText(row, 5, lbl_8061977C->GetText(0x197A), FEELEMENT_TEXT);
-    cells->SetCellText(row, 6, lbl_8061977C->GetText(0x200C), FEELEMENT_TEXT);
-    cells->SetCellText(row, 7, lbl_8061977C->GetText(0x1849), FEELEMENT_TEXT);
-    cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x196D), FEELEMENT_TEXT);
+    names->SetCellText(row, 0, gLocale->GetText(0xCF9), FEELEMENT_TEXT);
+    cells->SetCellText(row, 1, gLocale->GetText(0x197D), FEELEMENT_TEXT);
+    cells->SetCellText(row, 2, gLocale->GetText(0x1984), FEELEMENT_TEXT);
+    cells->SetCellText(row, 3, gLocale->GetText(0x1996), FEELEMENT_TEXT);
+    cells->SetCellText(row, 4, gLocale->GetText(0x19A3), FEELEMENT_TEXT);
+    cells->SetCellText(row, 5, gLocale->GetText(0x197A), FEELEMENT_TEXT);
+    cells->SetCellText(row, 6, gLocale->GetText(0x200C), FEELEMENT_TEXT);
+    cells->SetCellText(row, 7, gLocale->GetText(0x1849), FEELEMENT_TEXT);
+    cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, gLocale->GetText(0x196D), FEELEMENT_TEXT);
     row++;
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
     row++;
@@ -636,7 +636,7 @@ void cFEBoxScore::ShowBattingNote(int side, int textId, int stat)
     int count = team->mRosterCount;
     int& row = mRow;
     int players = 0;
-    USTR_strcpy(line, lbl_8061977C->GetText(textId));
+    USTR_strcpy(line, gLocale->GetText(textId));
     AppendText(line, ": ");
     for (int i = 0; i < count; i++) {
         unsigned char index = i;

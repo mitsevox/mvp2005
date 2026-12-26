@@ -943,7 +943,7 @@ void cOnDemandManager::LoadPersonFaceByKey(cFEShape* shape, int table, unsigned 
     FindPlayerTeam(&teams, &team, key);
     if (table >= FEPERSON_MANAGER && table <= FEPERSON_TABLE_2) {
         int photo = 2;
-        if (table == FEPERSON_MANAGER && lbl_8061930C->ReadTable0IntByKey(14, key))
+        if (table == FEPERSON_MANAGER && gDatabase->ReadTable0IntByKey(14, key))
             photo = 1;
         switch (photo) {
         case 2: {

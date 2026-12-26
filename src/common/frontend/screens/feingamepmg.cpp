@@ -89,7 +89,7 @@ void cFEIngamePMG::Init() {
     SetPitchesLeftShown(!timed);
     mParts.mStatus->AsGroup()->GetPath("SCOREGRP/SCOREBAR")->SetVisible(true);
     mParts.mGoal->AsText()->SetVisible(true);
-    if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1)
+    if (gGameStore->mGames[0]->mSettings->mIsDemo == 1)
         Get("RANDOMIZE", false)->SetVisible(false);
 }
 
@@ -131,7 +131,7 @@ void cFEIngamePMG::Update() {
 void cFEIngamePMG::ShowRound() {
     unsigned short text[100];
     cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
-    USTR_sprintf(text, lbl_8061977C->GetText(9016), handler->mRound + 1);
+    USTR_sprintf(text, gLocale->GetText(9016), handler->mRound + 1);
     mParts.mStatus->AsGroup()->Get("ROUNDVAL", true)->AsText()->SetText(text);
 }
 
@@ -147,7 +147,7 @@ void cFEIngamePMG::ShowPitchPoints(int points, int large) {
         group = mSmallPoints;
         anim = FindAnim("SMALLSCOREKA");
     }
-    USTR_sprintf(text, lbl_8061977C->GetText(23081), points);
+    USTR_sprintf(text, gLocale->GetText(23081), points);
     group->GetType(FEELEMENT_TEXT, true)->AsText()->SetText(text);
     anim->mPlaying = false;
     anim->Start();
@@ -167,7 +167,7 @@ void cFEIngamePMG::ShowPenalty() {
 // The seconds fly up.
 void cFEIngamePMG::ShowBonusSeconds(int seconds) {
     unsigned short text[32];
-    USTR_sprintf(text, lbl_8061977C->GetText(23082), seconds);
+    USTR_sprintf(text, gLocale->GetText(23082), seconds);
     mBonus->GetType(FEELEMENT_TEXT, true)->AsText()->SetText(text);
     cFEScreenAnim* anim = FindAnim("CHECKPOINTKA");
     anim->mPlaying = false;

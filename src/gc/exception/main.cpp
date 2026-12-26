@@ -53,6 +53,8 @@
 #include "unk/platformruntime.h"
 #include "common/render/screeneffects.h"
 #include "common/debug/unk_80329908.h"
+#include "common/debug/battingpages.h"
+#include "common/debug/debugsettings.h"
 #include <dolphin/dvd.h>
 #include <dolphin/pad.h>
 #include <stdlib.h>
@@ -160,10 +162,6 @@ extern const char* lbl_8061B9A8;
 extern int lbl_8061B988;
 extern int lbl_8061B9AC;
 extern int gDisableCheckSwings;
-extern bool gDisplaySwingLines;
-extern bool gDisplayCheckSwingLines;
-extern bool gDisplayBatBallContactLines;
-extern bool gDisplayStadiumMarkers;
 extern unsigned int lbl_8061B9B0;
 extern char* lbl_8061B9B4;
 extern int lbl_8061B9A4;
@@ -191,8 +189,8 @@ void CreateGameSystems()
     ReadPadBackendWord();
     cDatabaseTableManager::Create();
     InitializeDatabaseLocaleResources();
-    lbl_8061930C->LoadRosters();
-    lbl_8061930C->LoadSchedule(kTeamLevelMajor);
+    gDatabase->LoadRosters();
+    gDatabase->LoadSchedule(kTeamLevelMajor);
     cGameSettingsStore::Create();
     cSeason::Create();
     gGameLoop = new ((cMemHeap*)0) cGameLoop;
@@ -306,7 +304,7 @@ void InitializeSystem(int argc, char** argv)
         }
     }
     cIniFile* ini = new ((cMemHeap*)0) cIniFile(iniPath, "mvporide.ini");
-    lbl_80621580 = ini;
+    gIniFile = ini;
     lbl_8061B988 = ini->GetInt("skip_fe", 0);
     ini->GetInt("override_head", 0);
     ini->GetInt("override_head_index", 0);
@@ -368,10 +366,10 @@ void InitializeNewGame()
 // Moves what a game has no use for out of the database into one block, and closes the database.
 void SaveMenuDatabase()
 {
-    lbl_8061B9B0 = lbl_8061930C->GetTransferSize(MENU_SECTIONS);
+    lbl_8061B9B0 = gDatabase->GetTransferSize(MENU_SECTIONS);
     lbl_8061B9B4 = new ((cMemHeap*)(GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x500)) char[lbl_8061B9B0];
     DatabaseBufferWriter writer;
-    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, writer);
+    gDatabase->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, writer);
     cDatabaseTableManager::Destroy();
 }
 
@@ -380,7 +378,7 @@ void RestoreMenuDatabase()
 {
     cDatabaseTableManager::Create();
     DatabaseBufferReader reader;
-    lbl_8061930C->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, reader);
+    gDatabase->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, reader);
     cSeason::Get()->ResetCalendar();
     delete[] lbl_8061B9B4;
     lbl_8061B9B4 = 0;
@@ -396,7 +394,7 @@ void EnterFrontendMode()
 // A game is about to be loaded, and needs the memory.
 void EnterGameMode()
 {
-    lbl_8061930C->CloseStaffTables();
+    gDatabase->CloseStaffTables();
     SaveMenuDatabase();
     cFEManager::Get()->SetInGame(1);
 }
@@ -417,7 +415,7 @@ void StartUp(int argc, char** argv)
     CreateGameSystems();
     gUnk80624270 = gGameLoop;
     gAnimationProvider = gAssetManager;
-    const cVolumeSettings* volumes = &lbl_8061930C->GetSavedGameOptions()->mVolumes;
+    const cVolumeSettings* volumes = &gDatabase->GetSavedGameOptions()->mVolumes;
     FrontendAudio* audio = FrontendAudio::Get();
     audio->SetGroupVolume(0, volumes->GetVolume(0) / 255.0f, true);
     audio->SetGroupVolume(3, volumes->GetVolume(3) / 255.0f, true);
@@ -436,7 +434,7 @@ void StartUp(int argc, char** argv)
     cFEPictureFader::Get();
     ReportDebugMessage("...done.\n");
     cFESettings::Get();
-    lbl_8061977C->LoadSource(1, 0);
+    gLocale->LoadSource(1, 0);
     ReleasePurgeArchiveBuffer();
     cFEManager::Get();
     gRenderManager->DrawLoadingProgress(2, 1.0f);
@@ -455,13 +453,13 @@ void RunFrontend()
     InitializeNewGame();
     ReportDebugMessage("  Referencing INI file for the first time.\n");
     ReportDebugMessage("  Run Frontend...\n");
-    if (lbl_80621580->GetInt("use_ini_seed", 0))
-        gRandomSeed = lbl_80621580->GetInt("random_seed_to_use", 0);
+    if (gIniFile->GetInt("use_ini_seed", 0))
+        gRandomSeed = gIniFile->GetInt("random_seed_to_use", 0);
     else
         gRandomSeed = GetRandomSeed();
     srand(gRandomSeed);
     ReportDebugMessage("  Enter normal frontend.\n");
-    lbl_8061930C->OpenStaffTables();
+    gDatabase->OpenStaffTables();
     if (gDebugEnabled)
         ReadHeadLooks();
 
@@ -487,7 +485,7 @@ void RunFrontend()
         gRenderManager->mLoadingBar = 0;
     }
 
-    lbl_806192E0->mGames[0]->SetRandomSeed(0);
+    gGameStore->mGames[0]->SetRandomSeed(0);
     UsePerAxisControllerDeadZone();
     gRenderManager->RestoreScreenClear();
 }
@@ -496,9 +494,9 @@ void RunFrontend()
 // The home run showdown is two scenes side by side, one for each half of the screen.
 void CreateScenes(cBackend* setup, cBackend* secondSetup)
 {
-    if (lbl_80621580->GetInt("force_pitchershowdown", 0))
+    if (gIniFile->GetInt("force_pitchershowdown", 0))
         setup->mSettings->mSceneType = kSceneTypeDuel;
-    else if (lbl_80621580->GetInt("force_battingpractice", 0))
+    else if (gIniFile->GetInt("force_battingpractice", 0))
         setup->mSettings->mSceneType = kSceneTypeBattingPractice;
     switch (setup->mSettings->mSceneType) {
     case kSceneTypeDuel: {
@@ -625,7 +623,7 @@ int StartGame()
     SetDebugMenuControls(27, 28);
     DELETE_AND_CLEAR(lbl_8061B998);
     DELETE_AND_CLEAR(lbl_8061B9A0);
-    cBackend* setup = lbl_806192E0->mGames[0];
+    cBackend* setup = gGameStore->mGames[0];
     setup->Unk8006A1F4();
     EnterGameMode();
     InitializeNewGame();
@@ -636,7 +634,7 @@ int StartGame()
     if (!gGameLoop->LoadGameAssets(setup))
         return 0;
     cSkillTunables::CacheProfiles();
-    CreateScenes(setup, lbl_806192E0->mGames[1]);
+    CreateScenes(setup, gGameStore->mGames[1]);
     if (gOrbitCamera)
         gFirstGameLoop->GetScene(0)->GetLayerCamera(1)->RequestNamedCamera(1, "HeadViewer");
     gGameLoop->mPaused = 0;
@@ -662,7 +660,7 @@ void EndGame()
     DELETE_AND_CLEAR(lbl_8061B99C);
     DELETE_AND_CLEAR(lbl_8061B998);
     gAssetManager->ReleaseJumbotronTexture();
-    gGameLoop->UnloadGameAssets(lbl_806192E0->mGames[0]);
+    gGameLoop->UnloadGameAssets(gGameStore->mGames[0]);
     renderManager->mDepthOfField.Release();
     gIsStadiumLightValid = 0;
     GetResourceMemoryPools()->SetPoolMode(0);

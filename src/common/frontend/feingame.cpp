@@ -482,7 +482,7 @@ void ShowThrowingHand(cPlayer* player, cFEGroup* group, const char* name) {
         textId = 6554;
         break;
     }
-    group->Get(name, true)->AsText()->SetText(lbl_8061977C->GetText(textId));
+    group->Get(name, true)->AsText()->SetText(gLocale->GetText(textId));
 }
 
 // Walks the pitcher gave up.
@@ -502,7 +502,7 @@ cTPScene* GetSceneAt(unsigned int slot) {
 
 // Asks the settings of the first game.
 eSceneType GetSceneType() {
-    return (eSceneType)lbl_806192E0->mGames[0]->mSettings->GetSceneType();
+    return (eSceneType)gGameStore->mGames[0]->mSettings->GetSceneType();
 }
 
 // In a showdown of batters each plays for the team at bat of their game, in one of pitchers for the

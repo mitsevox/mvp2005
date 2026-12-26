@@ -70,7 +70,7 @@ void cFELeaders::Init() {
     mLeagueList->Clear();
     if (cFESettings::Get()->IsTournament())
         Get("TITLE", true)->AsText()->SetTextId(631);
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     USTR_strcpy(mPlayoffsText, locale->GetText(14946));
     USTR_strcpy(mSeasonText, locale->GetText(8268));
     PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
@@ -166,20 +166,20 @@ void cFELeaders::ShowHeadings() {
         mGrid->SetCellText(i, 0, text, FEELEMENT_TEXT);
     }
     if (mMode == MODE_FRANCHISE) {
-        mGrid->SetCellText(0, 1, lbl_8061977C->GetText(6262), FEELEMENT_TEXT);
-        mGrid->SetCellText(0, 2, lbl_8061977C->GetText(3311), FEELEMENT_TEXT);
-        mGrid->SetCellText(0, 3, lbl_8061977C->GetText(6518), FEELEMENT_TEXT);
+        mGrid->SetCellText(0, 1, gLocale->GetText(6262), FEELEMENT_TEXT);
+        mGrid->SetCellText(0, 2, gLocale->GetText(3311), FEELEMENT_TEXT);
+        mGrid->SetCellText(0, 3, gLocale->GetText(6518), FEELEMENT_TEXT);
     } else {
-        mGrid->SetCellText(0, 1, lbl_8061977C->GetText(6262), FEELEMENT_TEXT);
-        mGrid->SetCellText(0, 2, lbl_8061977C->GetText(3320), FEELEMENT_TEXT);
-        mGrid->SetCellText(0, 3, lbl_8061977C->GetText(3311), FEELEMENT_TEXT);
-        mGrid->SetCellText(0, 4, lbl_8061977C->GetText(6518), FEELEMENT_TEXT);
+        mGrid->SetCellText(0, 1, gLocale->GetText(6262), FEELEMENT_TEXT);
+        mGrid->SetCellText(0, 2, gLocale->GetText(3320), FEELEMENT_TEXT);
+        mGrid->SetCellText(0, 3, gLocale->GetText(3311), FEELEMENT_TEXT);
+        mGrid->SetCellText(0, 4, gLocale->GetText(6518), FEELEMENT_TEXT);
     }
 }
 
 // Writes the name that the user gave to the organization of a team.
 void cFELeaders::GetOrganizationName(unsigned short* text, unsigned int team) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (unsigned int i = 0; i < database->CountLabelRows(); i++) {
         unsigned int organization = database->GetOrganization(team);
         if (database->GetLabelRowWord(i) == organization)
@@ -192,7 +192,7 @@ void cFELeaders::GetTeamAbbreviation(char* text, unsigned int team) {
     if (team == 0)
         strcpy(text, "---");
     else
-        lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, team, text);
+        gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, team, text);
 }
 
 // Lists the teams whose players are compared: the teams of the chosen league, or once the playoffs
@@ -268,7 +268,7 @@ void cFELeaders::FindLeaders(int stat, bool reversed) {
         teamCount = mTeamCount;
         teams = mTeams;
     }
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     {
         float values[3250];
         if (mStatKind == STATS_BATTING) {
@@ -521,7 +521,7 @@ void cFELeaders::ShowLeaders(int column, bool reversed) {
 
 // Writes the leaders with all their batting statistics.
 void cFELeaders::ShowBatting() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     bool isMinors = mLevel != kTeamLevelMajor;
     int columns = mFirstStatColumn;
     for (int i = 0; i < NUM_BATTING_LEADERS; i++) {
@@ -535,7 +535,7 @@ void cFELeaders::ShowBatting() {
     for (int i = 0; i < NUM_BATTING_LEADERS; i++) {
         if (!isMinors || sBattingInMinors[i])
             mGrid->SetCellText(0, shown++ + mFirstStatColumn,
-                               lbl_8061977C->GetText(sBattingTitles[i]), FEELEMENT_TEXT);
+                               gLocale->GetText(sBattingTitles[i]), FEELEMENT_TEXT);
     }
     for (int i = 0; i < mPlayerCount; i++) {
         char text[500];
@@ -623,7 +623,7 @@ void cFELeaders::ShowBatting() {
 
 // Writes the leaders with all their pitching statistics.
 void cFELeaders::ShowPitching() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     bool isMinors = mLevel != kTeamLevelMajor;
     int columns = mFirstStatColumn;
     for (int i = 0; i < NUM_PITCHING_LEADERS; i++) {
@@ -637,7 +637,7 @@ void cFELeaders::ShowPitching() {
     for (int i = 0; i < NUM_PITCHING_LEADERS; i++) {
         if (!isMinors || sPitchingInMinors[i])
             mGrid->SetCellText(0, shown++ + mFirstStatColumn,
-                               lbl_8061977C->GetText(sPitchingTitles[i]), FEELEMENT_TEXT);
+                               gLocale->GetText(sPitchingTitles[i]), FEELEMENT_TEXT);
     }
     for (int i = 0; i < mPlayerCount; i++) {
         char text[500];
@@ -841,7 +841,7 @@ bool cFELeaders::Unk258(cFEElement* element, int cell, int row, int column) {
 // International League any game of the level counts, one of the Pacific Coast League too; every
 // other league needs a game of one of its own teams.
 bool cFELeaders::HasGames(int listed) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (mMode == MODE_FRANCHISE) {
         if (listed == LISTED_SPRING_1 || listed == LISTED_SPRING_2)
             return true;

@@ -28,7 +28,7 @@ int IsManagerFired()
 // the same club again in the last of each three seasons.
 int GetJobOffer(int* team)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int ownTeam = database->ReadPayloadIntByKey(ORG_TEAM_MLB, database->GetLabelRowWord(0));
     int isFired = IsManagerFired();
     cTeamRanking ranking(GetLevelTeams(kTeamLevelMajor));
@@ -58,7 +58,7 @@ int GetOwnerOutcome()
 {
     const float kDebtLimit = -10000000.0f;
     float lastBalance = 0.0f;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int endYear = kFirstOwnerYear;
     int year = GetDayDate(database->GetCurrentDay()).year;
     if (cFESettings::Get()->IsDynasty() == 1)
@@ -68,7 +68,7 @@ int GetOwnerOutcome()
     if (year >= endYear - 1)
         return OWNER_LAST_SEASON;
     int interest = GetFanInterest(
-        lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, lbl_8061930C->GetLabelRowWord(0)));
+        gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, gDatabase->GetLabelRowWord(0)));
     if (interest == 0 || (interest == 1 && rand() % 4 == 0))
         return OWNER_LOST_FANS;
     if (year - 1 >= kFirstOwnerYear)

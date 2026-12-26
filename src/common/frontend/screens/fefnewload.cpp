@@ -113,9 +113,9 @@ bool cFEFNewLoad::OnPointer(cFEElement* element, int cell, int row, int column) 
 // and for loading. Before loading, SAVESYS is told what to load.
 void cFEFNewLoad::GetNextScreen(char* name) {
     char screen[16];
-    const unsigned short* fileName = lbl_8061977C->GetText(1552);
+    const unsigned short* fileName = gLocale->GetText(1552);
     if (cFESettings::Get()->IsOwner())
-        fileName = lbl_8061977C->GetText(1566);
+        fileName = gLocale->GetText(1566);
     strcpy(screen, mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName);
     if (!strcmp(screen, "NEWOWNER")) {
         strcpy(screen, "NEWFRANCHISE");

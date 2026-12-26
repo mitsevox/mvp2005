@@ -371,8 +371,8 @@ void cFEAwards::ShowWinner() {
         playerTeam->SetVisible(false);
         SetTeam(team);
         sprintf(text, "%d-%d",
-                (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1),
-                (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1));
+                (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1),
+                (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1));
         mRecord->SetText(text);
     } else if (isPlayer == 1) {
         mTeamInfo->SetVisible(false);
@@ -391,7 +391,7 @@ void cFEAwards::ShowWinner() {
             mPlayerInfoBar->Unk238();
         }
         mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
-        unsigned int team = lbl_8061930C->GetPlayerTeam(player);
+        unsigned int team = gDatabase->GetPlayerTeam(player);
         cFEShapeList* logo = playerTeam->Get("TEAMLOGO", true)->AsShapeList();
         cFETextList* name = playerTeam->Get("TEAMNAME", true)->AsTextList();
         cFETextList* shadow = playerTeam->Get("TEAMNAMESHD", true)->AsTextList();

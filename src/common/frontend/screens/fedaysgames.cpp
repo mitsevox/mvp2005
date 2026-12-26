@@ -82,7 +82,7 @@ void cFEDaysGames::OnPartOfYearOver() {
     screen->SetUnk130(1);
     cFEScreenName name;
     if (cSeason::Get()->IsPlayoffs()) {
-        if (IsWorldChampion(lbl_8061930C->GetLabelRowWord(0)))
+        if (IsWorldChampion(gDatabase->GetLabelRowWord(0)))
             name = "WINNER";
         else
             name = "PLAYOFFEND";
@@ -129,7 +129,7 @@ void cFEDaysGames::FindGames(int level) {
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     int day = GetDayNumber(date);
     mGameCount = calendar->ListGames(day, mGames, MAX_GAMES, cFESettings::Get()->mData.mUnk600);
-    unsigned int team = GetAffiliate(lbl_8061930C->GetLabelRowWord(0), level);
+    unsigned int team = GetAffiliate(gDatabase->GetLabelRowWord(0), level);
     mHasUserGame = 0;
     for (int i = 0; i < mGameCount; i++) {
         if (calendar->IsTeamInGame(level, mGames[i], team) == 1) {
@@ -202,12 +202,12 @@ void cFEDaysGames::RestoreNavBar(cFEMenuScreen* owner) {
 void cFEDaysGames::UpdateNavBar() {
     mNavBar->Attach(this);
     mNavBar->AddBack(COMMAND_BACK);
-    if (mGameCount > 0 && !lbl_8061930C->IsGamePlayed(mGames[mGameCount - 1], mLevel))
+    if (mGameCount > 0 && !gDatabase->IsGamePlayed(mGames[mGameCount - 1], mLevel))
         mNavBar->Add(0, 14310, COMMAND_ASK);
     else
         mNavBar->Remove(0);
     int row = mGameGrid->GetRow();
-    if (mGames[row] != -1 && lbl_8061930C->IsGamePlayed(mGames[row], mLevel))
+    if (mGames[row] != -1 && gDatabase->IsGamePlayed(mGames[row], mLevel))
         mNavBar->Add(3, 10199, COMMAND_SHOW_SCORE);
     else
         mNavBar->Remove(3);
@@ -260,11 +260,11 @@ void cFEDaysGames::FillGrid(int level) {
 void cFEDaysGames::ShowGame(cFEGroup* row, unsigned int game, int level) {
     ShowTeam(row->Get("AWAY", true)->AsGroup(), TEAM_AWAY, game, level);
     ShowTeam(row->Get("HOME", true)->AsGroup(), TEAM_HOME, game, level);
-    if (lbl_8061930C->IsGamePlayed(game, level)) {
+    if (gDatabase->IsGamePlayed(game, level)) {
         row->Get("TIME", true)->AsText()->SetTextId(3317);
     } else {
         unsigned short text[12];
-        HoursAndMinutes time = MinutesToHoursAndMinutes(lbl_8061930C->GetGameTime(game, level));
+        HoursAndMinutes time = MinutesToHoursAndMinutes(gDatabase->GetGameTime(game, level));
         FormatTime(&time, text);
         row->Get("TIME", true)->AsText()->SetText(text);
     }
@@ -278,24 +278,24 @@ void cFEDaysGames::ShowTeam(cFEGroup* group, int side, unsigned int game, int le
     unsigned short name[32];
     unsigned short figures[16];
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    int isPlayed = lbl_8061930C->IsGamePlayed(game, level);
+    int isPlayed = gDatabase->IsGamePlayed(game, level);
     int isAllStarGame = calendar->FindAllStarGame(level) == game;
-    unsigned int team = lbl_8061930C->GetGameTeam(game, side, level);
+    unsigned int team = gDatabase->GetGameTeam(game, side, level);
     cFEShapeList* logos = group->Get("LARGELOGOS", true)->AsShapeList();
     logos->SetFind(false);
     logos->SelectTeam(team, false);
     if (isPlayed) {
         group->Get("TEAM", true)->AsText()->SetTextId(GetTeamName2IdByKey(team));
         group->Get("METER", true)->SetVisible(false);
-        sprintf(text, "%d", lbl_8061930C->GetGameRuns(game, side, level));
+        sprintf(text, "%d", gDatabase->GetGameRuns(game, side, level));
         group->Get("SCORE", true)->AsTextButton()->SetText(text);
         group->Get("SCORE", true)->SetVisible(true);
         group->Get("SP", true)->SetVisible(false);
         return;
     }
-    int wins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
-    int losses = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, team, text);
+    int wins = (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
+    int losses = (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, team, text);
     if (isAllStarGame == 1) {
         group->Get("TEAM", true)->AsText()->SetText(text);
     } else {
@@ -327,14 +327,14 @@ void cFEDaysGames::ShowTeam(cFEGroup* group, int side, unsigned int game, int le
     if (areStartersKnown) {
         unsigned int pitcher = calendar->GetStartingPitcher(game, team, 0);
         if (!pitcher)
-            USTR_strcpy(name, lbl_8061977C->GetText(6731));
+            USTR_strcpy(name, gLocale->GetText(6731));
         else
             FormatPlayerName(name, pitcher, FENAME_INITIAL);
-        int won = pitcher ? lbl_8061930C->GetPitchingStat(PITCHING_WINS, pitcher, GetLevelStatSet(level, 1)) : 0;
-        int lost = pitcher ? lbl_8061930C->GetPitchingStat(PITCHING_LOSSES, pitcher, GetLevelStatSet(level, 1)) : 0;
+        int won = pitcher ? gDatabase->GetPitchingStat(PITCHING_WINS, pitcher, GetLevelStatSet(level, 1)) : 0;
+        int lost = pitcher ? gDatabase->GetPitchingStat(PITCHING_LOSSES, pitcher, GetLevelStatSet(level, 1)) : 0;
         sprintf(text, "(%d-%d)", won, lost);
         USTR_frombytes(figures, (const unsigned char*)text);
-        USTR_substitute2(line, lbl_8061977C->GetText(9012), name, figures);
+        USTR_substitute2(line, gLocale->GetText(9012), name, figures);
         group->Get("SP", true)->AsText()->SetText(line);
         group->Get("SP", true)->SetVisible(true);
         group->Get("SCORE", true)->SetVisible(false);
@@ -403,9 +403,9 @@ void cFEDaysGames::OnNavBar(int command, int pad) {
         mSimProg->PlayPastDay(GetDayNumber(cFESettings::Get()->mData.mDate), 1, 0, 0, -1);
         break;
     case COMMAND_FIND_USER_GAME: {
-        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+        unsigned int organization = gDatabase->GetLabelRowWord(0);
         int field = GetLevelTeamField(mLevel);
-        unsigned int team = lbl_8061930C->ReadPayloadIntByKey(field, organization);
+        unsigned int team = gDatabase->ReadPayloadIntByKey(field, organization);
         cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
         FrontendAudio::Get()->Play(163);
         int row = mGameGrid->GetRow();

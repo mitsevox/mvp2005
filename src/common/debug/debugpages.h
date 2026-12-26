@@ -749,9 +749,6 @@ extern int gTeleportPlayer;
 extern COORD2 gTeleportLocation;
 extern float gTeleportStep;
 
-// How much of its break each pitch keeps, from 0 to 1.
-extern float gPitchSpinScales[NUM_PITCHES];
-
 // The page of the situation, which is set up again when a play starts.
 extern cScenarioPage* gScenarioPage;
 

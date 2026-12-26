@@ -119,7 +119,7 @@ void cFEDifficultyPanel::Confirm()
         difficulty = 0;
         break;
     }
-    cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+    cGameSettings* settings = gGameStore->mGames[0]->mSettings;
     if (mIsHome)
         settings->SetDifficulty(TEAM_HOME, difficulty);
     else

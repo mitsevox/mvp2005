@@ -36,24 +36,24 @@ void cFEStartingPitcher::Init()
 void cFEStartingPitcher::OnEnter()
 {
     cFETwoTeamScreen::OnEnter();
-    cDatabaseTableManager* manager = lbl_8061930C;
-    unsigned int away = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_AWAY].GetTeamID();
-    unsigned int home = lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_HOME].GetTeamID();
+    cDatabaseTableManager* manager = gDatabase;
+    unsigned int away = gGameStore->mGames[0]->mGame.mState->mTeams[TEAM_AWAY].GetTeamID();
+    unsigned int home = gGameStore->mGames[0]->mGame.mState->mTeams[TEAM_HOME].GetTeamID();
     if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
-        int designatedHitterRule = lbl_806192E0->mGames[0]->mSettings->mDesignatedHitterRule;
+        int designatedHitterRule = gGameStore->mGames[0]->mSettings->mDesignatedHitterRule;
         int awayLineup = 0;
         int homeLineup = 0;
         manager->GetGameLineupTypes(away, home, designatedHitterRule, &awayLineup, &homeLineup);
         cTeamSetup homeSetup(home, homeLineup, REST_NOBODY, 0);
         cTeamSetup awaySetup(away, awayLineup, REST_NOBODY, 0);
-        lbl_806192E0->mGames[0]->mGame.mState->Setup(&homeSetup, &awaySetup, 0, 0, 0.0f);
+        gGameStore->mGames[0]->mGame.mState->Setup(&homeSetup, &awaySetup, 0, 0, 0.0f);
     }
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddBack(PANEL_COMMAND_BACK);
     navBar->AddAccept(PANEL_COMMAND_FORWARD);
     navBar->Add(3, 6703, PANEL_COMMAND_PLAYER_INFO);
-    if (cFESettings::Get()->IsFranchise() && !lbl_806192E0->mGames[0]->IsSeasonAllStarGame())
+    if (cFESettings::Get()->IsFranchise() && !gGameStore->mGames[0]->IsSeasonAllStarGame())
         navBar->Add(2, 19855, 0);
     mAwayPanels.GoToFirst();
     mHomePanels.GoToFirst();

@@ -81,7 +81,7 @@ cPlayerStatPumperSubMenu::~cPlayerStatPumperSubMenu() {
 // pitching.
 void cPlayerStatPumperSubMenu::ReadStats(int kind) {
     unsigned int player = mPlayerIDs[mPlayer];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (kind == STATKIND_CAREER_BATTING || kind == STATKIND_ALL) {
         mStats[STATKIND_CAREER_BATTING] = mStatItems[STATKIND_CAREER_BATTING].GetChoice();
         mValues[STATKIND_CAREER_BATTING] =
@@ -131,7 +131,7 @@ void cPlayerStatPumperSubMenu::ReadStats(int kind) {
 // Writes all the numbers on the page to the database.
 void cPlayerStatPumperSubMenu::WriteStats() {
     unsigned int player = mPlayerIDs[mPlayer];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     database->WriteAuxiliaryTailIntByKey(mStats[STATKIND_CAREER_BATTING], player,
                                          mValues[STATKIND_CAREER_BATTING]);
     database->WriteAuxiliaryGroupSubindexIntByKey(mStats[STATKIND_BATTING_SPLIT], player,
@@ -156,7 +156,7 @@ void cPlayerStatPumperSubMenu::WriteStats() {
 void cPlayerStatPumperSubMenu::ShowName() {
     char lastName[16];
     unsigned int player = mPlayerIDs[mPlayer];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     database->ReadAuxiliaryTextByKey(PLAYERTEXT_FIRSTNAME, player, mName);
     database->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, lastName);
     strcat(mName, " ");
@@ -207,7 +207,7 @@ void cPlayerStatPumperSubMenu::Enter() {
         return;
     }
     cPickListOf<int, 250> players;
-    mOrganization = lbl_8061930C->GetLabelRowWord(0);
+    mOrganization = gDatabase->GetLabelRowWord(0);
     ListAllRosters(&players, mOrganization);
     if (players.IsFilled() == 1) {
         players.First();

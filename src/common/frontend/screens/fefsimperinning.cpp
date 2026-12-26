@@ -46,7 +46,7 @@ void cFEFsimperinning::Init() {
     cFEMenuScreen::Init();
     cOnDemandManager::Get()->SetFileLimit(9);
     mOptions = Get("OPTIONS", false)->AsGroup();
-    mRatingBoost = lbl_806192E0->mGames[0]->mGame.mState->mRatingBoost[TEAM_HOME];
+    mRatingBoost = gGameStore->mGames[0]->mGame.mState->mRatingBoost[TEAM_HOME];
 }
 
 // Shows the two clubs of the user's game with their pitchers. A game that begins runs at once; one
@@ -63,16 +63,16 @@ void cFEFsimperinning::OnEnter() {
     mGame = cFESettings::Get()->mData.mUnk608;
     if (calendar->HasAllStarGame(cSeason::Get()->GetCurrentDay(), kTeamLevelMajor)
         && level == kTeamLevelMajor)
-        mTeam = GetAllStarTeam(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, mTeam));
-    if (mGame == kNoGame || lbl_8061930C->IsGamePlayed(mGame, level) == true
-        || lbl_806192E0->mGames[0]->IsGameOver() == true) {
+        mTeam = GetAllStarTeam(gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, mTeam));
+    if (mGame == kNoGame || gDatabase->IsGamePlayed(mGame, level) == true
+        || gGameStore->mGames[0]->IsGameOver() == true) {
         cFEScreenName name;
         name = "RESULTS";
         cFEManager::Get()->GoToScreen(name, this);
     }
     GetPath("PLAYERSBAR/LEFTPLAYER/FACE")->SetVisible(false);
     GetPath("PLAYERSBAR/RIGHTPLAYER/FACE")->SetVisible(false);
-    cInGameState* state = lbl_806192E0->mGames[0]->mGame.GetState();
+    cInGameState* state = gGameStore->mGames[0]->mGame.GetState();
     cInGameTeam* home = state->GetTeam(TEAM_HOME);
     cInGameTeam* away = state->GetTeam(TEAM_AWAY);
     unsigned int homeTeam = state->mTeams[TEAM_HOME].mRecord.mKey;
@@ -96,27 +96,27 @@ void cFEFsimperinning::OnEnter() {
     mHomePitcher = home->GetPlayerAtPosition(POSITION_PITCHER);
     mAwayPitcher = away->GetPlayerAtPosition(POSITION_PITCHER);
     if (cFESettings::Get()->GetStamp() == FE_STAMP_SIM_MODE_PER_HALF_INNING) {
-        ShowLineScore(lbl_806192E0->mGames[0], mIsGameOver,
+        ShowLineScore(gGameStore->mGames[0], mIsGameOver,
                       GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 0);
         mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, 0, 1);
         mHomePitcher = ShowCurrentPitcher(mRightPlayer, TEAM_HOME, 0, 1);
         SetMode(MODE_WATCH);
     } else if (cFESettings::Get()->GetStamp() == FE_STAMP_SIM_MODE_PER_HALF_INNING_INTERVENED) {
-        ShowLineScore(lbl_806192E0->mGames[0], mIsGameOver,
+        ShowLineScore(gGameStore->mGames[0], mIsGameOver,
                       GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 0);
         mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, 0, 1);
         mHomePitcher = ShowCurrentPitcher(mRightPlayer, TEAM_HOME, 0, 1);
         SetMode(MODE_INTERVENE);
     } else if (cFESettings::Get()->GetStamp() == FE_STAMP_SIM_RESUME_AFTER_INTERVENE) {
         cSeason::Get()->SetUpSimulator();
-        ShowLineScore(lbl_806192E0->mGames[0], mIsGameOver,
+        ShowLineScore(gGameStore->mGames[0], mIsGameOver,
                       GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 0);
         mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, 0, 1);
         mHomePitcher = ShowCurrentPitcher(mRightPlayer, TEAM_HOME, 0, 1);
         SetMode(MODE_INTERVENE);
     } else {
         cSeason::Get()->SetUpSimulator();
-        ShowLineScore(lbl_806192E0->mGames[0], mIsGameOver,
+        ShowLineScore(gGameStore->mGames[0], mIsGameOver,
                       GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 1);
         mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, 0, 1);
         mHomePitcher = ShowCurrentPitcher(mRightPlayer, TEAM_HOME, 0, 1);
@@ -138,7 +138,7 @@ void cFEFsimperinning::Update() {
         mTime += 1.0f / 60.0f;
         while (mTime >= sHalfInningTimes[mSpeed]) {
             isOver = cSeason::Get()->SimulateHalfInning();
-            ShowLineScore(lbl_806192E0->mGames[0], isOver,
+            ShowLineScore(gGameStore->mGames[0], isOver,
                           GetPath("BOXSCORE/BOXSCOREGRID")->AsGridGroup(), 0, 0);
             mAwayPitcher = ShowCurrentPitcher(mLeftPlayer, TEAM_AWAY, mAwayPitcher, 0);
             mHomePitcher = ShowCurrentPitcher(mRightPlayer, TEAM_HOME, mHomePitcher, 0);
@@ -176,12 +176,12 @@ void cFEFsimperinning::OnNavBar(int command, int pad) {
                                      ->GetType(FEELEMENT_TEXT_BUTTON, true)
                                      ->mName;
             if (!strcmp(option, "CONTINUE")) {
-                lbl_806192E0->mGames[0]->mConditions->mShortGame = true;
+                gGameStore->mGames[0]->mConditions->mShortGame = true;
                 SetMode(MODE_WATCH);
             } else if (!strcmp(option, "PERATBAT")) {
-                cDatabaseTableManager* database = lbl_8061930C;
+                cDatabaseTableManager* database = gDatabase;
                 unsigned int organization = database->GetLabelRowWord(0);
-                cBackend* game = lbl_806192E0->mGames[0];
+                cBackend* game = gGameStore->mGames[0];
                 unsigned int homeTeam = game->mGame.GetState()->GetTeam(TEAM_HOME)->GetTeamID();
                 if (game->IsSeasonAllStarGame() == true) {
                     unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);

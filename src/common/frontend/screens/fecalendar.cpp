@@ -100,7 +100,7 @@ void cFECalendarCell::Refresh() {
     unsigned short text[52];
     char number[4];
     int game = 0;
-    int level = lbl_8061930C->GetTeamLevel(GetTeam());
+    int level = gDatabase->GetTeamLevel(GetTeam());
     cFEGroup* contents = mGroup->Get("CONTENTS", true)->AsGroup();
     cFEText* day = mGroup->Get("DAY", true)->AsText();
     cFEShapeList* box = mGroup->Get("BOX", true)->AsShapeList();
@@ -109,9 +109,9 @@ void cFECalendarCell::Refresh() {
     doubleheader->SetVisible(false);
     contents->SetVisible(true);
 
-    bool played = mGame != kNoGame && lbl_8061930C->IsGamePlayed(mGame, level);
+    bool played = mGame != kNoGame && gDatabase->IsGamePlayed(mGame, level);
     bool hasSecond = mSecondGame != kNoGame;
-    bool secondPlayed = !hasSecond || lbl_8061930C->IsGamePlayed(mSecondGame, level);
+    bool secondPlayed = !hasSecond || gDatabase->IsGamePlayed(mSecondGame, level);
 
     int titleId = 0;
     sprintf(number, "%d", mDate.day);
@@ -147,9 +147,9 @@ void cFECalendarCell::Refresh() {
     if (mKind == CALENDAR_DAY_UNKNOWN) {
         if (played && secondPlayed)
             mKind = CALENDAR_DAY_PLAYED;
-        else if (lbl_8061930C->GetGameTeam(game, TEAM_AWAY, level) == GetTeam())
+        else if (gDatabase->GetGameTeam(game, TEAM_AWAY, level) == GetTeam())
             mKind = CALENDAR_DAY_AWAY;
-        else if (GetTeam() == lbl_8061930C->GetGameTeam(game, TEAM_HOME, level))
+        else if (GetTeam() == gDatabase->GetGameTeam(game, TEAM_HOME, level))
             mKind = CALENDAR_DAY_HOME;
         else
             mKind = CALENDAR_DAY_ALL_STAR;
@@ -163,8 +163,8 @@ void cFECalendarCell::Refresh() {
     if (hasSecond && TakesTurns() &&
         (GetDoubleheaderPhase() == DOUBLEHEADER_GAME_2_TITLE ||
          GetDoubleheaderPhase() == DOUBLEHEADER_GAME_1_TITLE)) {
-        const unsigned short* format = lbl_8061977C->GetText(4799);
-        USTR_sprintf(text, format, lbl_8061977C->GetText(titleId));
+        const unsigned short* format = gLocale->GetText(4799);
+        USTR_sprintf(text, format, gLocale->GetText(titleId));
         doubleheader->Get("TX1", true)->AsText()->SetText(text);
         doubleheader->SetVisible(true);
         contents->SetVisible(false);
@@ -181,7 +181,7 @@ void cFECalendarCell::Refresh() {
     case CALENDAR_DAY_PLAYED:
         if (cSeason::Get()->mCalendar->FindAllStarGame(level) == game) {
             mOpponent =
-                GetAllStarOpponent(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, GetTeam()));
+                GetAllStarOpponent(gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, GetTeam()));
             contents->Get("STAR", true)->SetVisible(true);
         } else {
             mOpponent = cSeason::Get()->mCalendar->GetOpponent(level, game, GetTeam());
@@ -189,18 +189,18 @@ void cFECalendarCell::Refresh() {
         ShowPlayedGame(game);
         break;
     case CALENDAR_DAY_HOME:
-        mOpponent = lbl_8061930C->GetGameTeam(game, TEAM_AWAY, level);
+        mOpponent = gDatabase->GetGameTeam(game, TEAM_AWAY, level);
         ShowHomeGame(game);
         break;
     case CALENDAR_DAY_AWAY:
-        mOpponent = lbl_8061930C->GetGameTeam(game, TEAM_HOME, level);
+        mOpponent = gDatabase->GetGameTeam(game, TEAM_HOME, level);
         ShowAwayGame(game);
         break;
     case CALENDAR_DAY_OFF:
         contents->SetVisible(false);
         break;
     case CALENDAR_DAY_ALL_STAR:
-        mOpponent = GetAllStarOpponent(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, GetTeam()));
+        mOpponent = GetAllStarOpponent(gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, GetTeam()));
         contents->Get("STAR", true)->SetVisible(true);
         ShowAllStarGame(game);
         break;
@@ -259,7 +259,7 @@ void cFECalendar::Init() {
     }
     mCells->SetSoundEnabled(false);
     mTeam = cFESettings::Get()->mData.GetUnk600Payload();
-    mPlayoffRound = GetPlayoffRound(lbl_8061930C->GetTeamLevel(mTeam));
+    mPlayoffRound = GetPlayoffRound(gDatabase->GetTeamLevel(mTeam));
     SetSimulated(false);
 }
 
@@ -291,9 +291,9 @@ void cFECalendar::Unk230(int league, int team) {
 // Fills the list of months: from that of the first game to that of the last one, whatever the
 // level. The first and the last days of the season can be left over from the month before.
 void cFECalendar::SetUpMonths() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int teamLevel = database->GetTeamLevel(mTeam);
-    mGameCount = lbl_8061930C->CountGames(teamLevel);
+    mGameCount = gDatabase->CountGames(teamLevel);
     cFETextList* months = mMonths->Get("MONTH", true)->AsTextList();
 
     char year[5];
@@ -476,7 +476,7 @@ void cFECalendar::FillMonth(int index) {
     int games[kMaxMonthGames];
     cFECalendarCell* cell = 0;
     int count = cSeason::Get()->mCalendar->ListMonthGames(mTeam, games, kMaxMonthGames, mMonth);
-    int level = lbl_8061930C->GetTeamLevel(mTeam);
+    int level = gDatabase->GetTeamLevel(mTeam);
     PackedCalendarDate date;
     date.year = mYear;
     date.month = mMonth + 1;
@@ -520,7 +520,7 @@ int cFECalendar::FillLastDays(int month, int day, int index) {
     cFECalendarCell* cell = 0;
     int days = GetDaysInMonth(month, mYear);
     int count = cSeason::Get()->mCalendar->ListMonthGames(mTeam, games, kMaxMonthGames, month);
-    int level = lbl_8061930C->GetTeamLevel(mTeam);
+    int level = gDatabase->GetTeamLevel(mTeam);
     int first = kNoGame;
     int second = kNoGame;
     PackedCalendarDate date;
@@ -544,7 +544,7 @@ bool cFECalendar::FindGames(const int* games, int count, int day, int* first, in
                             int level) {
     *first = kNoGame;
     *second = kNoGame;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     PackedCalendarDate date;
     for (int i = 0; i < count; ++i) {
         date = GetDayDate(database->GetGameDay(games[i], level));
@@ -610,7 +610,7 @@ void cFECalendar::Unk240() {
         return;
     bool changed = false;
     int index = mMonths->Get("MONTH", true)->AsTextList()->GetIndex();
-    int level = lbl_8061930C->GetTeamLevel(mTeam);
+    int level = gDatabase->GetTeamLevel(mTeam);
     int month = GetMonthAt(index);
     int round = GetPlayoffRound(level);
     if (month != mMonth) {
@@ -622,7 +622,7 @@ void cFECalendar::Unk240() {
     } else if (MustUpdate()) {
         SetSimulated(false);
         if (round == -1) {
-            int gameCount = lbl_8061930C->CountGames(level);
+            int gameCount = gDatabase->CountGames(level);
             if (gameCount > mGameCount) {
                 cFESettings::Get()->mStampFlags = FE_STAMP_FLAG_SET_TO_DEFAULTS;
                 SetUpMonths();
@@ -640,9 +640,9 @@ void cFECalendar::Unk240() {
             Unk270();
         } else {
             cFESettings::Get()->mStampFlags = 0;
-            int gameCount = lbl_8061930C->CountGames(level);
+            int gameCount = gDatabase->CountGames(level);
             PackedCalendarDate last =
-                GetDayDate(lbl_8061930C->GetGameDay(gameCount - 1, level));
+                GetDayDate(gDatabase->GetGameDay(gameCount - 1, level));
             int lastIndex = mMonths->Get("MONTH", true)->AsTextList()->GetCount() - 1;
             if (last.month - 1 > GetMonthAt(lastIndex))
                 SetUpMonths();

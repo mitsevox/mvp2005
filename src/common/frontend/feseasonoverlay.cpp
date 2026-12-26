@@ -104,7 +104,7 @@ int cFESeasonOverlay::CheckAfterGames(bool mayQuit)
     if (season->mState == SEASON_STOPPED) {
         switch (mStop) {
         case SEASON_STOP_RAINOUT: {
-            unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+            unsigned int organization = gDatabase->GetLabelRowWord(0);
             unsigned int home = season->mMovedGame.mHome;
             unsigned int away = season->mMovedGame.mAway;
             bool isUsers = IsAffiliate(organization, home) || IsAffiliate(organization, away);
@@ -178,14 +178,14 @@ void cFESeasonOverlay::ShowInjury()
     unsigned short name[100];
     unsigned short text[200];
     cSeason* season = cSeason::Get();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int player = season->GetPlayer();
     int injury = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);
     int days = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
     FormatPlayerName(name, player, FENAME_INITIAL);
     bool withDate = mMayQuit != 0;
     if (injury == INJURY_SUSPENDED) {
-        USTR_sprintf(text, lbl_8061977C->GetText(0x4647), name, days);
+        USTR_sprintf(text, gLocale->GetText(0x4647), name, days);
     } else {
         int day = season->GetCurrentDay();
         int daysLeft = cSeason::Get()->mCalendar->GetLastDay() - day;
@@ -196,11 +196,11 @@ void cFESeasonOverlay::ShowInjury()
             else
                 textId = 0x4D50;
         }
-        USTR_sprintf(text, lbl_8061977C->GetText(textId), name,
-                     lbl_8061977C->GetText(GetInjuryTextId(injury)), days);
+        USTR_sprintf(text, gLocale->GetText(textId), name,
+                     gLocale->GetText(GetInjuryTextId(injury)), days);
     }
-    GetPopup()->Set(this, OnInjuryAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(0x4557),
-                    lbl_8061977C->GetText(0x4558), 0, 0, withDate, false);
+    GetPopup()->Set(this, OnInjuryAnswer, 0, text, 2, -1, 1, gLocale->GetText(0x4557),
+                    gLocale->GetText(0x4558), 0, 0, withDate, false);
     GetPopup()->Open();
 }
 
@@ -215,9 +215,9 @@ void cFESeasonOverlay::OnInjuryAnswer(int choice, cFEMenuScreen* owner)
         overlay->ContinueDays(overlay->mStop);
         break;
     case 1:
-        name = lbl_8061930C->IsPitcher(cSeason::Get()->GetPlayer()) ? "FIXROSTERSPIT" : "FIXROSTERSBAT";
+        name = gDatabase->IsPitcher(cSeason::Get()->GetPlayer()) ? "FIXROSTERSPIT" : "FIXROSTERSBAT";
         cFESettings::Get()->mData.SetUnk600(
-            lbl_8061930C->GetTeamLevel(lbl_8061930C->GetPlayerTeam(cSeason::Get()->GetPlayer())));
+            gDatabase->GetTeamLevel(gDatabase->GetPlayerTeam(cSeason::Get()->GetPlayer())));
         cSeason::Get()->ClearStop();
         owner->SetUnk130(1);
         cFEManager::Get()->GoToScreen(name, owner);
@@ -232,16 +232,16 @@ void cFESeasonOverlay::ShowHealedPlayer()
     unsigned short name[100];
     unsigned short text[1000];
     cSeason* season = cSeason::Get();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int player = season->GetHealedPlayer();
     int injury = season->GetHealedInjury();
     unsigned int team = database->GetPlayerTeam(player);
     FormatPlayerName(name, player, FENAME_INITIAL);
     cFEPopup* popup = GetPopup();
     if (injury == INJURY_SUSPENDED)
-        USTR_sprintf(text, lbl_8061977C->GetText(0x4648), name);
+        USTR_sprintf(text, gLocale->GetText(0x4648), name);
     else
-        USTR_sprintf(text, lbl_8061977C->GetText(0x45C3), name);
+        USTR_sprintf(text, gLocale->GetText(0x45C3), name);
     bool isDisabled = false;
     for (int list = 0; list <= 1; list++) {
         if (database->IsDisabledPlayer(team, list, player)) {
@@ -254,11 +254,11 @@ void cFESeasonOverlay::ShowHealedPlayer()
         ContinueDays(mStop);
     } else {
         if (!mMayQuit)
-            popup->Set(this, OnHealedPlayerAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(0x4E26),
-                       lbl_8061977C->GetText(0x4E27), 0, 0, 0, false);
+            popup->Set(this, OnHealedPlayerAnswer, 0, text, 2, -1, 1, gLocale->GetText(0x4E26),
+                       gLocale->GetText(0x4E27), 0, 0, 0, false);
         else
-            popup->Set(this, OnHealedPlayerAnswer, 0, text, 3, -1, 1, lbl_8061977C->GetText(0x4E26),
-                       lbl_8061977C->GetText(0x4E27), lbl_8061977C->GetText(0x1A81), 0, 1, false);
+            popup->Set(this, OnHealedPlayerAnswer, 0, text, 3, -1, 1, gLocale->GetText(0x4E26),
+                       gLocale->GetText(0x4E27), gLocale->GetText(0x1A81), 0, 1, false);
         popup->Open();
     }
 }
@@ -276,10 +276,10 @@ void cFESeasonOverlay::OnHealedPlayerAnswer(int choice, cFEMenuScreen* owner)
         break;
     case 1:
         owner->SetUnk130(1);
-        name = lbl_8061930C->IsPitcher(cSeason::Get()->GetHealedPlayer()) ? "FIXROSTERSPIT"
+        name = gDatabase->IsPitcher(cSeason::Get()->GetHealedPlayer()) ? "FIXROSTERSPIT"
                                                                           : "FIXROSTERSBAT";
         cFESettings::Get()->mData.SetUnk600(
-            lbl_8061930C->GetTeamLevel(lbl_8061930C->GetPlayerTeam(cSeason::Get()->GetHealedPlayer())));
+            gDatabase->GetTeamLevel(gDatabase->GetPlayerTeam(cSeason::Get()->GetHealedPlayer())));
         cSeason::Get()->ClearStop();
         cFEManager::Get()->GoToScreen(name, owner);
         break;
@@ -302,9 +302,9 @@ void cFESeasonOverlay::ShowDisabledPlayer()
     cFEPopup* popup = GetPopup();
     int days = list == 0 ? 15 : 60;
     bool withDate = mMayQuit != 0;
-    USTR_sprintf(text, lbl_8061977C->GetText(0x45C5), name, days);
-    popup->Set(this, OnDisabledPlayerAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(0x4557),
-               lbl_8061977C->GetText(0x4558), 0, 0, withDate, false);
+    USTR_sprintf(text, gLocale->GetText(0x45C5), name, days);
+    popup->Set(this, OnDisabledPlayerAnswer, 0, text, 2, -1, 1, gLocale->GetText(0x4557),
+               gLocale->GetText(0x4558), 0, 0, withDate, false);
     popup->Open();
 }
 
@@ -320,7 +320,7 @@ void cFESeasonOverlay::OnDisabledPlayerAnswer(int choice, cFEMenuScreen* owner)
         break;
     case 1:
         owner->SetUnk130(1);
-        cFESettings::Get()->mData.SetUnk600(lbl_8061930C->GetTeamLevel(cSeason::Get()->GetListedTeam()));
+        cFESettings::Get()->mData.SetUnk600(gDatabase->GetTeamLevel(cSeason::Get()->GetListedTeam()));
         cSeason::Get()->ClearStop();
         name = "FIXROSTERSDL";
         cFEManager::Get()->GoToScreen(name, owner);
@@ -332,7 +332,7 @@ void cFESeasonOverlay::OnDisabledPlayerAnswer(int choice, cFEMenuScreen* owner)
 void cFESeasonOverlay::ShowMessage(const unsigned short* text)
 {
     bool withDate = mMayQuit != 0;
-    GetPopup()->Set(this, OnMessageSeen, 0, text, 1, -1, 1, lbl_8061977C->GetText(0x26DE), 0, 0, 0, withDate,
+    GetPopup()->Set(this, OnMessageSeen, 0, text, 1, -1, 1, gLocale->GetText(0x26DE), 0, 0, 0, withDate,
                     false);
     GetPopup()->Open();
 }
@@ -366,8 +366,8 @@ void cFESeasonOverlay::ShowTradeOffer()
 {
     cFETradeConfirm* screen = (cFETradeConfirm*)cFEManager::Get()->GetScreen("TRADECONFIRM");
     DatabaseLinkRow* trade = &cSeason::Get()->mTradeOffer;
-    unsigned int organization0 = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 0));
-    unsigned int organization1 = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 1));
+    unsigned int organization0 = gDatabase->GetOrganization(GetDatabaseLinkSectionKey(trade, 0));
+    unsigned int organization1 = gDatabase->GetOrganization(GetDatabaseLinkSectionKey(trade, 1));
     unsigned int count0 = CountDatabaseLinkSectionWords(trade, 0);
     unsigned int count1 = CountDatabaseLinkSectionWords(trade, 1);
     screen->Set(this, cFETradeConfirm::TRADE_BY_CPU, OnTradeOfferAnswer, organization0,
@@ -455,19 +455,19 @@ void cFESeasonOverlay::ShowRainout()
     unsigned short game[200];
     unsigned short newDate[100];
     cSeason* season = cSeason::Get();
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     unsigned int home = season->mMovedGame.mHome;
     unsigned int away = season->mMovedGame.mAway;
     int newGame = season->mMovedGame.mNewGame;
     int oldDay = season->mMovedGame.mDay;
-    int level = lbl_8061930C->GetTeamLevel(home);
+    int level = gDatabase->GetTeamLevel(home);
     USTR_substitute2(teams, locale->GetText(0x2339), locale->GetText(GetTeamName1IdByKey(away)),
                      locale->GetText(GetTeamName1IdByKey(home)));
     PackedCalendarDate day = GetDayDate(oldDay);
     FormatDate(&day, date, 2);
     USTR_substitute2(game, locale->GetText(0x4632), date, teams);
     if (newGame >= 0) {
-        PackedCalendarDate newDay = GetDayDate(lbl_8061930C->GetGameDay(newGame, level));
+        PackedCalendarDate newDay = GetDayDate(gDatabase->GetGameDay(newGame, level));
         FormatDate(&newDay, newDate, 2);
         USTR_substitute2(text, locale->GetText(0x4630), game, newDate);
     } else {
@@ -489,8 +489,8 @@ void cFESeasonOverlay::ShowLastDay()
 {
     unsigned short text[100];
     unsigned short date[100];
-    cDatabaseTableManager* database = lbl_8061930C;
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    cDatabaseTableManager* database = gDatabase;
+    DatabaseLocaleResources* locale = gLocale;
     int singleA = database->CountGames(kTeamLevelA) - 1;
     int doubleA = database->CountGames(kTeamLevelAA) - 1;
     int tripleA = database->CountGames(kTeamLevelAAA) - 1;
@@ -597,7 +597,7 @@ void cFESeasonOverlay::ShowTrade()
 {
     unsigned short text[1000];
     FormatTrade(text, &cSeason::Get()->mTradeOffer);
-    GetPopup()->Set(this, OnTradeSeen, 0, text, 1, -1, 1, lbl_8061977C->GetText(0x26DE), 0, 0, 0, 0, false);
+    GetPopup()->Set(this, OnTradeSeen, 0, text, 1, -1, 1, gLocale->GetText(0x26DE), 0, 0, 0, 0, false);
     GetPopup()->Open();
 }
 
@@ -614,7 +614,7 @@ void cFESeasonOverlay::OnRostersAnswer(int choice, cFEMenuScreen* owner)
 {
     cFESeasonOverlay* overlay = (cFESeasonOverlay*)owner;
     cSeason* season = cSeason::Get();
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     cFEScreenName name;
     switch (choice) {
     case 0:
@@ -627,7 +627,7 @@ void cFESeasonOverlay::OnRostersAnswer(int choice, cFEMenuScreen* owner)
     case 1:
         owner->SetUnk130(1);
         season->ClearStop();
-        cFESettings::Get()->mData.SetUnk600(lbl_8061930C->GetTeamLevel(overlay->mTeam));
+        cFESettings::Get()->mData.SetUnk600(gDatabase->GetTeamLevel(overlay->mTeam));
         name = GetRosterScreen(overlay->mProblem);
         cFEManager::Get()->GoToScreen(name, owner);
         break;
@@ -711,7 +711,7 @@ void cFESeasonOverlay::ShowOwnerNews()
 {
     unsigned short text[200];
     unsigned short money[12];
-    int alert = lbl_8061930C->GetOwnerFinances()->TakeAlert(1);
+    int alert = gDatabase->GetOwnerFinances()->TakeAlert(1);
     float amount = 0.0f;
     switch (alert) {
     case 0x594B:
@@ -723,16 +723,16 @@ void cFESeasonOverlay::ShowOwnerNews()
         amount = -10000000.0f;
         break;
     }
-    USTR_substitute(text, lbl_8061977C->GetText(alert), FormatMoney(money, amount, 0, 3));
+    USTR_substitute(text, gLocale->GetText(alert), FormatMoney(money, amount, 0, 3));
     if (!mMayQuit)
-        GetPopup()->Set(this, OnOwnerNewsSeen, 0, text, 2, -1, 1, lbl_8061977C->GetText(0x63C),
-                    lbl_8061977C->GetText(0x59F9), 0, 0, 0, false);
+        GetPopup()->Set(this, OnOwnerNewsSeen, 0, text, 2, -1, 1, gLocale->GetText(0x63C),
+                    gLocale->GetText(0x59F9), 0, 0, 0, false);
     else if (alert == 0x59FA)
-        GetPopup()->Set(this, OnOwnerNewsSeen, 0, text, 2, -1, 1, lbl_8061977C->GetText(0x63C),
-                    lbl_8061977C->GetText(0x59F9), 0, 0, 0, false);
+        GetPopup()->Set(this, OnOwnerNewsSeen, 0, text, 2, -1, 1, gLocale->GetText(0x63C),
+                    gLocale->GetText(0x59F9), 0, 0, 0, false);
     else
-        GetPopup()->Set(this, OnOwnerNewsAnswer, 0, text, 3, -1, 1, lbl_8061977C->GetText(0x1A81),
-                    lbl_8061977C->GetText(0x1A80), lbl_8061977C->GetText(0x59F9), 0, 0, false);
+        GetPopup()->Set(this, OnOwnerNewsAnswer, 0, text, 3, -1, 1, gLocale->GetText(0x1A81),
+                    gLocale->GetText(0x1A80), gLocale->GetText(0x59F9), 0, 0, false);
     GetPopup()->Open();
 }
 
@@ -753,7 +753,7 @@ void cFESeasonOverlay::OnOwnerNewsAnswer(int choice, cFEMenuScreen* owner)
         cFEManager::Get()->GoToScreen(name, owner);
         break;
     case 2:
-        lbl_8061930C->GetSavedGameOptions()->mHasOwnerNews = 0;
+        gDatabase->GetSavedGameOptions()->mHasOwnerNews = 0;
         cSeason::Get()->Resume(1);
         overlay->ContinueDays(overlay->mStop);
         break;
@@ -770,7 +770,7 @@ void cFESeasonOverlay::OnOwnerNewsSeen(int choice, cFEMenuScreen* owner)
         overlay->ContinueDays(overlay->mStop);
         break;
     case 1:
-        lbl_8061930C->GetSavedGameOptions()->mHasOwnerNews = 0;
+        gDatabase->GetSavedGameOptions()->mHasOwnerNews = 0;
         cSeason::Get()->Resume(1);
         overlay->ContinueDays(overlay->mStop);
         break;

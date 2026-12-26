@@ -58,8 +58,8 @@ void cFEPSTeamSelect::OnExit() {
 
 // Gives the club to both games.
 void cFEPSTeamSelect::OnExited() {
-    cBackend* game1 = lbl_806192E0->mGames[0];
-    cBackend* game2 = lbl_806192E0->mGames[1];
+    cBackend* game1 = gGameStore->mGames[0];
+    cBackend* game2 = gGameStore->mGames[1];
     unsigned int team = cFESettings::Get()->mData.mUnk54C;
     game1->mGame.GetState()->SetupLineup(team, 1);
     game2->mGame.GetState()->SetupLineup(team, 1);
@@ -194,7 +194,7 @@ void cFEPSTeamSelect::SelectLeague(int league) {
 // Fills the lineup of the club: the names, and how well each batter makes contact against
 // left-handed and against right-handed pitchers.
 void cFEPSTeamSelect::ShowTeam() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mTeamKey = mLogo->GetTeam();
     int row = mBatters->GetRow();
     Get("BATTINGORDER", true)->AsGroup()->Get("LINEUPTL", true)->AsTextList()->SetIndex(mLineup);
@@ -219,7 +219,7 @@ void cFEPSTeamSelect::ShowTeam() {
 // Shows the ratings of the batter that is selected.
 void cFEPSTeamSelect::ShowBatter() {
     unsigned int player =
-        lbl_8061930C->GetBatter(mTeamKey, mLineup, mBatters->GetRow() - mBatters->GetFirstRow());
+        gDatabase->GetBatter(mTeamKey, mLineup, mBatters->GetRow() - mBatters->GetFirstRow());
     cFEGroup* group = Get("INFOGROUP", true)->AsGroup();
     ShowBatterRatings(group, player, GetHands(mLineup), 1);
     unsigned short name[100];

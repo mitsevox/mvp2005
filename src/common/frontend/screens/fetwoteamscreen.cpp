@@ -45,7 +45,7 @@ void cFETwoTeamScreen::Init()
         mPlayerInfoBar->SetPanel(mHomePanels.GetCurrent(), cFEPlayerInfoBar::SIDE_RIGHT);
         mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, true, true, true, false);
     }
-    cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+    cGameSettings* settings = gGameStore->mGames[0]->mSettings;
     mOldAway = settings->GetController(TEAM_AWAY);
     mOldHome = settings->GetController(TEAM_HOME);
     mAwayPanels.SetController(mOldAway);
@@ -53,8 +53,8 @@ void cFETwoTeamScreen::Init()
 
     unsigned int home = 0;
     unsigned int away = 0;
-    cBackend* game = lbl_806192E0->mGames[0];
-    cBackend* otherGame = lbl_806192E0->mGames[1];
+    cBackend* game = gGameStore->mGames[0];
+    cBackend* otherGame = gGameStore->mGames[1];
     if (cFESettings::Get()->IsPlayNow() == 1 || cFESettings::Get()->IsExhibition() == 1
         || cFESettings::Get()->IsScenario() == 1 || cFESettings::Get()->IsManagerMode() == 1
         || cFESettings::Get()->IsFranchise() == 1) {
@@ -207,7 +207,7 @@ int cFETwoTeamScreen::HasPanel(int pad)
 bool cFETwoTeamScreen::HasSwitched()
 {
     if (mCanSwitchSides) {
-        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+        cGameSettings* settings = gGameStore->mGames[0]->mSettings;
         int home = settings->GetController(TEAM_HOME);
         int away = settings->GetController(TEAM_AWAY);
         if (home == -1 && mHomePanels.GetController() != -1
@@ -253,19 +253,19 @@ void cFETwoTeamScreen::OnNavBar(int command, int pad)
                 || isHomeAtLast && !hasSwitched && mAwayPanels.GetController() == -1 && isHome) {
                 if (mControllerSelect) {
                     if (!cFESettings::Get()->IsFranchise())
-                        lbl_806192E0->mGames[0]->Reset();
+                        gGameStore->mGames[0]->Reset();
                     if (cFESettings::Get()->IsScenario())
-                        lbl_806192E0->mGames[0]->mConditions->mShortGame = 1;
-                    if (!lbl_806192E0->mGames[0]->IsUnderWay()) {
+                        gGameStore->mGames[0]->mConditions->mShortGame = 1;
+                    if (!gGameStore->mGames[0]->IsUnderWay()) {
                         int away = mControllerSelect->FindController(TEAM_AWAY);
                         int home = mControllerSelect->FindController(TEAM_HOME);
                         bool isHomeComputer = home == -1 || home == 5;
                         bool isAwayComputer = away == -1 || away == 5;
                         if (isHomeComputer == isAwayComputer)
-                            lbl_806192E0->mGames[0]->mConditions->mShortGame = 1;
+                            gGameStore->mGames[0]->mConditions->mShortGame = 1;
                     }
-                    if (!lbl_806192E0->mGames[0]->mConditions->mShortGame
-                        && lbl_806192E0->mGames[0]->IsUnderWay() && HaveSidesChanged()) {
+                    if (!gGameStore->mGames[0]->mConditions->mShortGame
+                        && gGameStore->mGames[0]->IsUnderWay() && HaveSidesChanged()) {
                         AskToStart();
                         break;
                     }
@@ -528,9 +528,9 @@ void cFETwoTeamScreen::OnExtraClosed(int id, int isHome, bool confirmed)
 void cFETwoTeamScreen::ClearProfile(int side)
 {
     if (side == TEAM_AWAY)
-        lbl_8061930C->SetControllerProfile(mAwayPanels.GetController(), -1);
+        gDatabase->SetControllerProfile(mAwayPanels.GetController(), -1);
     else
-        lbl_8061930C->SetControllerProfile(mHomePanels.GetController(), -1);
+        gDatabase->SetControllerProfile(mHomePanels.GetController(), -1);
 }
 
 // Shows the name, or a text when there is no profile, and a mark when it was not saved.
@@ -542,25 +542,25 @@ void cFETwoTeamScreen::ShowProfile(int side, int usesTeam)
     if (side == TEAM_HOME) {
         name = GetPath("HOMETEAM/USERNAME")->AsText();
         mark = FindPath("HOMETEAM/PROFDIRTY");
-        profile = lbl_8061930C->GetControllerProfile(mHomePanels.GetController());
+        profile = gDatabase->GetControllerProfile(mHomePanels.GetController());
     } else {
         name = GetPath("AWAYTEAM/USERNAME")->AsText();
         mark = FindPath("AWAYTEAM/PROFDIRTY");
-        profile = lbl_8061930C->GetControllerProfile(mAwayPanels.GetController());
+        profile = gDatabase->GetControllerProfile(mAwayPanels.GetController());
     }
     if (profile != -1) {
         unsigned short text[12];
-        lbl_8061930C->CopyRowLabel(profile, text, 0);
+        gDatabase->CopyRowLabel(profile, text, 0);
         name->SetText(text);
         if (mark) {
-            if (lbl_8061930C->IsStoredRowDirty(profile)) {
+            if (gDatabase->IsStoredRowDirty(profile)) {
                 if (!mark->IsVisible())
                     mark->SetVisible(true);
             } else
                 mark->SetVisible(false);
         }
         if (usesTeam && !cFESettings::Get()->IsFranchise()) {
-            unsigned int team = lbl_8061930C->GetRowWord(profile, 0);
+            unsigned int team = gDatabase->GetRowWord(profile, 0);
             if (side == TEAM_HOME && mHomePanels.IsAtFirst()) {
                 mHomePanels.GetCurrent()->SetTeam(team);
                 mHomePanels.GetCurrent()->Open();
@@ -596,7 +596,7 @@ void cFETwoTeamScreen::OnStartAnswer(int choice, cFEMenuScreen* owner)
         screen->mAwayPanels.Confirm();
         screen->OnConfirm();
         screen->StoreControllers();
-        lbl_806192E0->mGames[0]->mConditions->mShortGame = 1;
+        gGameStore->mGames[0]->mConditions->mShortGame = 1;
         cFEScreenName name;
         name = sScreenAfter;
         cFEManager::Get()->GoToScreen(name.mText, screen);

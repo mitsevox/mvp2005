@@ -325,7 +325,7 @@ void cFETKeyboard::PressKey(cFETextButton* key) {
     } else if (strcmp("SPACE", name) == 0) {
         mCapitalFirst = false;
         mReplacesText = false;
-        Type(lbl_8061977C->GetText(3004));
+        Type(gLocale->GetText(3004));
     } else if (strcmp("SHIFT", name) == 0) {
         mCapitalFirst = false;
         mReplacesText = false;

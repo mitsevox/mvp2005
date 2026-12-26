@@ -33,7 +33,7 @@ void cFEFRosterOff::OnEnter() {
         sNextScreen = "CONTRACTS";
     if (cFESettings::Get()->mStamp == FE_STAMP_FREE_AGENTS)
         sNextScreen = "FREEAGENT";
-    ShowRosterRequirements(lbl_8061930C->GetLabelRowWord(0), Get("REQUIREMENTS", true)->AsGroup());
+    ShowRosterRequirements(gDatabase->GetLabelRowWord(0), Get("REQUIREMENTS", true)->AsGroup());
 }
 
 // Opens a screen. The command after the menu's own goes back to the contracts or the free agents.

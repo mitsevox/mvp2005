@@ -57,7 +57,7 @@ void cFEPlayoffTree::OnEnter() {
     int place = 0;
     mRound = GetPlayoffRound(level);
     if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         unsigned int team =
             tables->ReadPayloadIntByKey(GetLevelTeamField(level), tables->GetLabelRowWord(0));
         league = (eLeague)tables->ReadLookupIntByKey(TEAM_LEAGUE, team);
@@ -168,7 +168,7 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
     }
     int index = first;
     bool isSwapped = false;
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     for (int column = 0; column < grid->GetColumnCount(); column++) {
         for (int row = 0; row < grid->GetRowCount(); row++) {
             cFEGroup* cell = grid->GetCell(row, column);
@@ -176,7 +176,7 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
             unsigned int team2 = mSeries[index].GetAwayTeam();
             unsigned short name[12];
             if (round == PLAYOFF_ROUND_FINAL &&
-                lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, team1) == LEAGUE_NATIONAL) {
+                gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, team1) == LEAGUE_NATIONAL) {
                 unsigned int team = team1;
                 team1 = team2;
                 team2 = team;
@@ -187,9 +187,9 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
                     cell->Get("PLAY", true)->SetVisible(true);
                     cell->Get("NOPLAY", true)->SetVisible(false);
                 }
-                lbl_8061930C->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, team1, name);
+                gDatabase->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, team1, name);
                 cell->Get("NAME1", true)->AsTextButton()->SetText(name);
-                lbl_8061930C->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, team2, name);
+                gDatabase->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, team2, name);
                 cell->Get("NAME2", true)->AsTextButton()->SetText(name);
                 cell->Get("HUMANCPU1", true)
                     ->AsShapeList()
@@ -223,7 +223,7 @@ void cFEPlayoffTree::ShowSeries(int round, int place, int league) {
                 cell->Get("NOPLAY", true)->SetVisible(true);
                 cell->Get("PLAY", true)->SetVisible(false);
                 cell->Get("CROPPEDLOGO", true)->AsShapeList()->SelectTeam(team1, false);
-                lbl_8061930C->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, team1, name);
+                gDatabase->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, team1, name);
                 cell->Get("NAME", true)->AsTextButton()->SetText(name);
             }
             index++;
@@ -342,7 +342,7 @@ bool cFEPlayoffTree::OnRightReleased(int pad) {
 // the next round.
 void cFEPlayoffTree::OnRoundPlayed(int cancelled, int value) {
     cFEScreenName name;
-    if (IsWorldChampion(lbl_8061930C->GetLabelRowWord(0)))
+    if (IsWorldChampion(gDatabase->GetLabelRowWord(0)))
         name = "WINNER";
     else
         name = "ADVANCE";

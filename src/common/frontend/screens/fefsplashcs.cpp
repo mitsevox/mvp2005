@@ -33,11 +33,11 @@ void cFEFSplashCs::OnEnter() {
     navBar->Attach(this);
     navBar->Add(1, 6668);
     navBar->Add(0, 6669);
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-    int team = lbl_8061930C->ReadPayloadIntByKey(0, organization);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
+    int team = gDatabase->ReadPayloadIntByKey(0, organization);
     SaveStarPower(team);
     GetFanHappiness(team, 1);
-    lbl_8061930C->GetOwnerFinances()->StartSeason();
+    gDatabase->GetOwnerFinances()->StartSeason();
 }
 
 // Starts the animation of the title again once it is over.

@@ -31,8 +31,7 @@
 #include "common/audio/speechdb.h"
 #include "common/audio/speechparms.h"
 #include "common/audio/speechstate.h"
-
-extern int lbl_806204E4;
+#include "common/debug/debugsettings.h"
 
 // A spot on the mound, on the ground, in inches: 13 inches behind the one where the pitcher stands.
 static const COORD3 kMoundSpot = { 522.5f, 0.0f, 522.5f };
@@ -4017,7 +4016,7 @@ void BaseballSounds::UpdateRunners()
             --mState.mRunnerCount;
         }
     }
-    if (lbl_806204E4) {
+    if (gCanOpenDebugMenu) {
         int count = 0;
         if (first) {
             ++count;

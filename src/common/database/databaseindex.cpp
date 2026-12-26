@@ -45,17 +45,20 @@ inline int GetColumn(const char* name, int length)
     return gColumns->FindValues(type, column, name, length) ? column : -1;
 }
 
+// The games that are on.
+cGameSettingsStore* gGameStore = 0;
+
 // Makes the scorekeepers of the two games that can be on, and what both know about the park.
 void cGameSettingsStore::Create()
 {
-    if (!lbl_806192E0)
-        lbl_806192E0 = new ((cMemHeap*)0) cGameSettingsStore;
+    if (!gGameStore)
+        gGameStore = new ((cMemHeap*)0) cGameSettingsStore;
 }
 
 // Deletes the scorekeepers.
 void cGameSettingsStore::Destroy()
 {
-    DELETE_AND_CLEAR(lbl_806192E0);
+    DELETE_AND_CLEAR(gGameStore);
 }
 
 // The pitches are logged for the first game.

@@ -73,7 +73,7 @@ void cFECareerStats::OnEnter() {
     ListTeams();
     Refresh(FILL_BOTH, -1, -1);
     if (cFESettings::Get()->IsFranchise()) {
-        int team = GetAffiliate(lbl_8061930C->GetLabelRowWord(0), kTeamLevelMajor);
+        int team = GetAffiliate(gDatabase->GetLabelRowWord(0), kTeamLevelMajor);
         mTeams[kTeamLevelMajor].First();
         for (int i = 0; i < mTeams[kTeamLevelMajor].GetCount(); i++) {
             if (team == mTeams[kTeamLevelMajor].Get()) {
@@ -641,7 +641,7 @@ void cFECareerStats::GroupPlayers(int grouping, int level) {
             for (j = 0; j < mTeamPlayers[level][i].GetCount(); j++) {
                 int player = mTeamPlayers[level][i].Get();
                 int position =
-                    lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                    gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 mPositionPlayers[level][GetRowOfPosition(position)].Append(player);
                 mTeamPlayers[level][i].Step();
             }
@@ -652,7 +652,7 @@ void cFECareerStats::GroupPlayers(int grouping, int level) {
             for (i = 0; i < count; i++) {
                 int player = mFreeAgents[i];
                 int position =
-                    lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                    gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 int row = GetRowOfPosition(position);
                 mPositionPlayers[level][row].Append(player);
             }
@@ -674,7 +674,7 @@ void cFECareerStats::GroupPlayers(int grouping, int level) {
             unsigned int count = mTeamPlayers[level][i].GetCount();
             for (j = 0; j < count; j++) {
                 int player = mTeamPlayers[level][i][j];
-                lbl_8061930C->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, name);
+                gDatabase->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, name);
                 name[0] = toupper(name[0]);
                 int row = GetLetterRow(name[0]);
                 if (row != -1)
@@ -686,7 +686,7 @@ void cFECareerStats::GroupPlayers(int grouping, int level) {
             unsigned int count = mFreeAgents.GetCount();
             for (i = 0; i < count; i++) {
                 int player = mFreeAgents[i];
-                lbl_8061930C->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, name);
+                gDatabase->ReadAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, player, name);
                 name[0] = toupper(name[0]);
                 int row = GetLetterRow(name[0]);
                 if (row != -1)

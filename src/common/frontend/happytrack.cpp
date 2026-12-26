@@ -34,8 +34,8 @@ void cHappinessSubMenu::Enter() {
     mRoleWeight.SetValue(GetHappinessWeight(mPersonality.GetChoice(), HAPPINESS_ROLE));
     mContractWeight.SetValue(GetHappinessWeight(mPersonality.GetChoice(), HAPPINESS_CONTRACT));
     mWinning.SetValue(GetWinningStep(mShownStep - 1));
-    if (lbl_8061930C->CountLabelRows())
-        mChemistry.SetValue(GetTeamChemistry(lbl_8061930C->GetLabelRowWord(0)));
+    if (gDatabase->CountLabelRows())
+        mChemistry.SetValue(GetTeamChemistry(gDatabase->GetLabelRowWord(0)));
 }
 
 // Keeps the numbers on the page. EA's mistake: the share of games won goes to the step after the
@@ -81,7 +81,7 @@ void WriteTeamHappiness() {
         "Last,First,Star,Type,Overall,MAX,Indiv,MAX,Team,MAX,Role,MAX,Contract,MAX\n";
     StartTextFile("TeamHappiness.csv");
     AppendTextFile("TeamHappiness.csv", header, strlen(header));
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, database->GetLabelRowWord(0));
     int count = database->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i) {
@@ -95,7 +95,7 @@ void WriteTeamHappiness() {
         float role = 0.0f;
         float contract = 0.0f;
         float overall = GetPlayerHappiness(player, &own, &teamPart, &role, &contract);
-        int type = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
+        int type = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player);
         own *= 4.0f;
         teamPart *= 4.0f;
         role *= 4.0f;
@@ -180,8 +180,8 @@ void cHappinessSubMenu::HandleButton(int button) {
             SetHappinessWeight(mShownPersonality, HAPPINESS_CONTRACT, mContractWeight.GetValue());
         }
     }
-    if (lbl_8061930C->CountLabelRows())
-        mChemistry.SetValue(GetTeamChemistry(lbl_8061930C->GetLabelRowWord(0)));
+    if (gDatabase->CountLabelRows())
+        mChemistry.SetValue(GetTeamChemistry(gDatabase->GetLabelRowWord(0)));
     if (!gHappinessSamples) {
         mStart.CopyLabel("Start HappyTrack(tm) 2.0");
         mDump.CopyLabel("[------------------]");

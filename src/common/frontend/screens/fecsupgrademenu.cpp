@@ -23,7 +23,7 @@ cFECsUpgradeMenu::cFECsUpgradeMenu(const char* name, bool visible, bool enabled,
     mMenu = 0;
     mInfo = 0;
     mCollection = 0;
-    mCollection = lbl_8061930C->GetOwnerStadium();
+    mCollection = gDatabase->GetOwnerStadium();
 }
 
 // Makes room for nine pictures and finds the menu and the details next to it.
@@ -53,7 +53,7 @@ void cFECsUpgradeMenu::OnExit() {
 // Shows the given part of the stadium as it is now, and what its next level costs.
 void cFECsUpgradeMenu::ShowPart(int part) {
     cStadiumUpgrade* upgrade = mCollection->GetUpgrade(part);
-    float balance = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance();
+    float balance = gDatabase->GetOwnerFinances()->GetLedger()->GetBalance();
     int current = upgrade->GetLevel();
     ShowStadiumUpgrade(1, mInfo, upgrade, part, current, balance);
     cFEText* next = mInfo->Get("NEXT", true)->AsText();

@@ -174,4 +174,7 @@ private:
     unsigned int : 16;
 };
 
+// A switch of the debug menu: a fielder who would run to the ball goes sideways, facing the mound.
+extern bool gGoalDebugOptionOne;
+
 #endif

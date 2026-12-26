@@ -48,7 +48,7 @@ void cFEFFreeAgentSign::OnEnter() {
     else
         mRound = data.mFreeAgentRound;
     UpdateMenu();
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     ShowRosterRequirements(organization, Get("REQUIREMENTS", true)->AsGroup());
 }
 
@@ -101,7 +101,7 @@ void cFEFFreeAgentSign::OnNavBar(int command, int pad) {
 void cFEFFreeAgentSign::UpdateMenu() {
     if (mRound < cFreeAgentOffers::kLastRound) {
         unsigned short text[50];
-        USTR_sprintf(text, lbl_8061977C->GetText(16798), mRound, cFreeAgentOffers::kLastRound - 1);
+        USTR_sprintf(text, gLocale->GetText(16798), mRound, cFreeAgentOffers::kLastRound - 1);
         mStatus->SetText(text);
         mCell->SetRowEnabled(0, true);
         mCell->SetRowEnabled(2, true);
@@ -126,7 +126,7 @@ void cFEFFreeAgentSign::CheckRequirements() {
         popup->Set(this, cFEPopup::IgnoreAnswer, cFEPopup::MayAlwaysStay, 18304, 1, -1, 1, 9950, 0,
                    0, 0, 0, false);
         popup->Open();
-        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+        unsigned int organization = gDatabase->GetLabelRowWord(0);
         ShowRosterRequirements(organization, Get("REQUIREMENTS", true)->AsGroup());
     }
 }

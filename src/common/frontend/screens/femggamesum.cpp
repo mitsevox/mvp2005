@@ -22,7 +22,7 @@ cFEMGGameSum::cFEMGGameSum(const char* name, bool visible, bool enabled, int x, 
 // A demonstration goes on without showing anything.
 void cFEMGGameSum::OnEnter() {
     cFEMenuScreen::OnEnter();
-    if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == true) {
+    if (gGameStore->mGames[0]->mSettings->mIsDemo == true) {
         SetVisible(false);
         OnNavBar(0, cFESettings::Get()->mData.mController);
         return;

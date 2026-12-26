@@ -899,8 +899,8 @@ void cMenuTeam::Draw()
             teams.Step();
         }
     }
-    lbl_8061930C->ReadLookupTextByKey(3, Get(), city);
-    lbl_8061930C->ReadLookupTextByKey(1, Get(), name);
+    gDatabase->ReadLookupTextByKey(3, Get(), city);
+    gDatabase->ReadLookupTextByKey(1, Get(), name);
     sprintf(text, "<%3s %s>", city, name);
     float x = 0.78f - cRenderManager::Get()->MeasureTextWidthFraction((const unsigned char*)text);
     DrawLabel(x);
@@ -991,13 +991,17 @@ cOwningMenuPages::~cOwningMenuPages()
 cMenuPages::~cMenuPages()
 {
     if (this == gOpenMenuPage) {
-        lbl_80620414 = 0;
+        gIsDebugMenuUp = 0;
         gOpenMenuPage = 0;
     }
 }
 
 // The page that is open.
 cMenuPages* gOpenMenuPage = 0;
+// Whether the menu is up.
+int gIsDebugMenuUp = 0;
+// The controller that has the menu, -1 for any.
+int gDebugMenuController = 0;
 int gUnk8062041C = 0;
 int gUnk80620420 = 0;
 // The two controls that open the menu, either of them.
@@ -1009,11 +1013,11 @@ int gDebugMenuSecondControl = 28;
 eMenuButton ReadMenuButton()
 {
     for (int i = 0; i <= 3; ++i) {
-        if (lbl_80620418 == -1 || !lbl_80620414 || i == lbl_80620418) {
+        if (gDebugMenuController == -1 || !gIsDebugMenuUp || i == gDebugMenuController) {
             if (IsControllerControlActive(i, gDebugMenuFirstControl)
                 || IsControllerControlActive(i, gDebugMenuSecondControl)) {
-                if (!lbl_80620414)
-                    lbl_80620418 = i;
+                if (!gIsDebugMenuUp)
+                    gDebugMenuController = i;
                 return MENU_OPEN;
             }
             if (IsControllerControlActive(i, 33))
@@ -1069,7 +1073,7 @@ void cMenuPages::AddMenu(cMenuPages* menu)
 // Makes this the open page.
 void cMenuPages::Open()
 {
-    if (gOpenMenuPage && lbl_80620414)
+    if (gOpenMenuPage && gIsDebugMenuUp)
         gOpenMenuPage->Leave();
     gOpenMenuPage = this;
     Enter();
@@ -1203,7 +1207,7 @@ void cMenuPages::Update()
 // Brings the menu up and takes the controllers away from the game.
 void cMenuPages::Show()
 {
-    lbl_80620414 = 1;
+    gIsDebugMenuUp = 1;
     Enter();
     if (gControlSet)
         gClosedMenuControllers = gControlSet;
@@ -1213,7 +1217,7 @@ void cMenuPages::Show()
 // Takes the menu down and gives the controllers back.
 void cMenuPages::Hide()
 {
-    lbl_80620414 = 0;
+    gIsDebugMenuUp = 0;
     Leave();
     QueueControlSet(gClosedMenuControllers);
 }

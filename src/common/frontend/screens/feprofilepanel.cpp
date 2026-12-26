@@ -91,11 +91,11 @@ bool cFEProfilePanel::OnDownReleased(int pad)
 // The first row is for no profile.
 void cFEProfilePanel::FillList()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->GetStoredRowCount();
     mList->SetRowCount(count + 1, false);
     mList->Init();
-    mList->SetCellText(0, 0, lbl_8061977C->GetText(16309), FEELEMENT_TEXT_BUTTON);
+    mList->SetCellText(0, 0, gLocale->GetText(16309), FEELEMENT_TEXT_BUTTON);
     int profile = manager->GetControllerProfile(mController);
     for (unsigned int i = 0; i < count; ++i) {
         unsigned short text[10];
@@ -114,7 +114,7 @@ void cFEProfilePanel::FillList()
 void cFEProfilePanel::UpdateRows()
 {
     if (mController != -1) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         int i;
         for (i = 1; i < mList->GetRowCount(); ++i)
             mList->SetCellEnabled(i, 0, true);
@@ -156,10 +156,10 @@ void cFEProfilePanel::ShowUserName()
 void cFEProfilePanel::Store()
 {
     if (mList->GetRow() == 0) {
-        lbl_8061930C->SetControllerProfile(mController, -1);
+        gDatabase->SetControllerProfile(mController, -1);
     } else {
         int profile = mList->GetRow() - 1;
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         for (int i = 0; i < 4; ++i) {
             if (i != mController) {
                 int other = manager->GetControllerProfile(i);
@@ -169,7 +169,7 @@ void cFEProfilePanel::Store()
                 }
             }
         }
-        lbl_8061930C->SetControllerProfile(mController, profile);
+        gDatabase->SetControllerProfile(mController, profile);
     }
 }
 

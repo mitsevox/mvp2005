@@ -34,7 +34,7 @@ void cFERosterManage::Init() {
 void cFERosterManage::OnEnter() {
     cFEMenuScreen::OnEnter();
     cPlayerGenerator* generator = new ((cMemHeap*)0x100) cPlayerGenerator;
-    for (unsigned int players = lbl_8061930C->CountAuxiliaryTableRows(); players < cPlayerDraft::kMaxPlayers; players++)
+    for (unsigned int players = gDatabase->CountAuxiliaryTableRows(); players < cPlayerDraft::kMaxPlayers; players++)
         generator->Generate(0, 1);
     delete generator;
     mTeam = 0;
@@ -117,7 +117,7 @@ bool cFERosterManage::OnPointer(cFEElement* element, int cell, int row, int colu
 // original ones. The entry's own name is the name of the next screen.
 bool cFERosterManage::RunSelected() {
     const char* entry = mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
-    const unsigned short* fileName = lbl_8061977C->GetText(1551);
+    const unsigned short* fileName = gLocale->GetText(1551);
     if (!strcmp(entry, "SAVEROSTERS")) {
         cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_SAVE, SECTION_ROSTERS, 0,
                                             fileName);
@@ -145,7 +145,7 @@ void cFERosterManage::OnResetAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        lbl_8061930C->LoadRosters();
+        gDatabase->LoadRosters();
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
         popup->SkipSound();
         popup->Set(owner, OnResetClosed, MayNotLeave, 14178, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
@@ -185,9 +185,9 @@ void cFERosterManage::AskToFixRoster(unsigned int team, int problem) {
     unsigned short text[1000];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     FormatRosterProblem(team, problem, text);
-    AppendText(text, lbl_8061977C->GetText(17617));
-    popup->Set(this, OnAutoRosterAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-               lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    AppendText(text, gLocale->GetText(17617));
+    popup->Set(this, OnAutoRosterAnswer, 0, text, 2, -1, 1, gLocale->GetText(1001),
+               gLocale->GetText(1000), 0, 0, 0, 0);
     popup->Open();
 }
 
@@ -198,7 +198,7 @@ void cFERosterManage::OnAutoRosterAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        if (!lbl_8061930C->GetOrganization(screen->mTeam))
+        if (!gDatabase->GetOrganization(screen->mTeam))
             RebuildTeam(screen->mTeam);
         else
             FixRosters(screen->mTeam);

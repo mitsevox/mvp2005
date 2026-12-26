@@ -25,7 +25,7 @@ cFEMGResults::~cFEMGResults() {}
 // or down. For the batting game those are his power and contact against pitchers of one hand.
 void cFEMGResults::OnEnter() {
     cFEMenuScreen::OnEnter();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFEPlayerInfoBar* infoBar = (cFEPlayerInfoBar*)cFEManager::Get()->FindScreen("PLAYERINFOBAR");
     cSeason::Get()->RecordUserGame();
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");

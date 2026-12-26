@@ -61,7 +61,7 @@ cFEPopup* cFESmartOptions::GetPopup() {
 // Writes the title and its shadow, and fits the shape behind them.
 void cFESmartOptions::SetTitle(int textId) {
     cFEText* title = Get("TITLE", true)->AsText();
-    const unsigned short* text = lbl_8061977C->GetText(textId);
+    const unsigned short* text = gLocale->GetText(textId);
     title->SetText(text);
     Get("TITLETEXTDROP", true)->AsText()->SetText(text);
     PlaceTitle(title, Get("SH1", true)->AsShape());
@@ -97,7 +97,7 @@ void cFESmartOptions::StoreRows() {
 // Points the rows at the saved settings for as long as it takes.
 void cFESmartOptions::LoadSavedRows() {
     cGameSettings* settings = cFEOptionRow::sSettings;
-    cFEOptionRow::sSettings = lbl_8061930C->GetSavedGameOptions();
+    cFEOptionRow::sSettings = gDatabase->GetSavedGameOptions();
     LoadRows();
     cFEOptionRow::sSettings = settings;
 }
@@ -105,7 +105,7 @@ void cFESmartOptions::LoadSavedRows() {
 // Points the rows at the saved settings for as long as it takes.
 void cFESmartOptions::StoreSavedRows() {
     cGameSettings* settings = cFEOptionRow::sSettings;
-    cFEOptionRow::sSettings = lbl_8061930C->GetSavedGameOptions();
+    cFEOptionRow::sSettings = gDatabase->GetSavedGameOptions();
     StoreRows();
     cFEOptionRow::sSettings = settings;
 }
@@ -137,11 +137,11 @@ void cFESmartOptions::OnEnter() {
     cFEOptionRow::sGrid = GetGrid();
     RefreshRows();
     if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DO_NOT_RETRIEVE_FROM_DB)) {
-        cFEOptionRow::sSettings = lbl_806192E0->mGames[0]->mSettings;
+        cFEOptionRow::sSettings = gGameStore->mGames[0]->mSettings;
         LoadRows();
     } else {
         LoadSavedRows();
-        cFEOptionRow::sSettings = lbl_806192E0->mGames[0]->mSettings;
+        cFEOptionRow::sSettings = gGameStore->mGames[0]->mSettings;
     }
     GetNavBar()->Attach(this);
     GetNavBar()->Add(1, 6667);
@@ -328,7 +328,7 @@ void cFESmartOptions::SetPlayersOnly(bool playersOnly) {
         unplugged->SetWatching(playersOnly);
     mPlayersOnly = playersOnly;
     if (playersOnly) {
-        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+        cGameSettings* settings = gGameStore->mGames[0]->mSettings;
         mPads[1] = settings->mControllerSlots[0];
         mPads[0] = settings->mControllerSlots[1];
     } else {

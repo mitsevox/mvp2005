@@ -195,7 +195,7 @@ void cBEASTFETeamGoals::GetText(int goal, unsigned short* text, int level)
     unsigned short y[32];
     char number[32];
     const TeamGoalInfo& info = gTeamGoalInfo[goal];
-    const unsigned short* format = lbl_8061977C->GetText(info.mText);
+    const unsigned short* format = gLocale->GetText(info.mText);
     int levelText;
     switch (level) {
     case kTeamLevelAAA: levelText = 16312; break;
@@ -227,12 +227,12 @@ void cBEASTFETeamGoals::GetText(int goal, unsigned short* text, int level)
             }
             USTR_substitute2(text, format, x, y);
         } else if (info.mNamesLevel) {
-            USTR_substitute2(text, format, x, lbl_8061977C->GetText(levelText));
+            USTR_substitute2(text, format, x, gLocale->GetText(levelText));
         } else {
             USTR_substitute(text, format, x);
         }
     } else if (info.mNamesLevel) {
-        USTR_substitute(text, format, lbl_8061977C->GetText(levelText));
+        USTR_substitute(text, format, gLocale->GetText(levelText));
     } else {
         USTR_strcpy(text, format);
     }

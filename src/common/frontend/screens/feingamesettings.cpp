@@ -42,7 +42,7 @@ bool cFEIngameSettings::OnButton4(int pad) {
     if (cFESettings::Get()->mData.mController == pad) {
         Store();
         if (mPage == PAGE_GAMEPLAY) {
-            cBackend* game = lbl_806192E0->mGames[0];
+            cBackend* game = gGameStore->mGames[0];
             int fielding = GetChoices(mGrid, mFieldingRow)->GetIndex();
             int batting = GetChoices(mGrid, mBattingRow)->GetIndex();
             if ((mBattingDifficulty != batting || mFieldingDifficulty != fielding) &&
@@ -105,7 +105,7 @@ bool cFEIngameSettings::OnAccept(int pad) {
         case PAGE_GAMEPLAY: {
             int fielding = GetChoices(mGrid, mFieldingRow)->GetIndex();
             int batting = GetChoices(mGrid, mBattingRow)->GetIndex();
-            cBackend* game = lbl_806192E0->mGames[0];
+            cBackend* game = gGameStore->mGames[0];
             if ((mBattingDifficulty != batting || mFieldingDifficulty != fielding) &&
                 !game->mConditions->mShortGame) {
                 AskAboutPoints(0);
@@ -382,8 +382,8 @@ void cFEIngameSettings::ShowGameplay() {
         group->Get("TEAMSCORE", true)->AsGroup()->Get("TEAM2", true)->AsTextList()->GetText();
     text[0] = 0;
     AppendText(text, away);
-    AppendText(text, lbl_8061977C->GetText(3004));
-    AppendText(text, lbl_8061977C->GetText(3316));
+    AppendText(text, gLocale->GetText(3004));
+    AppendText(text, gLocale->GetText(3316));
     Get("GAMEPLAY", true)
         ->AsGridGroup()
         ->GetCell(0, 0)
@@ -392,8 +392,8 @@ void cFEIngameSettings::ShowGameplay() {
         ->SetText(text);
     text[0] = 0;
     AppendText(text, home);
-    AppendText(text, lbl_8061977C->GetText(3004));
-    AppendText(text, lbl_8061977C->GetText(3316));
+    AppendText(text, gLocale->GetText(3004));
+    AppendText(text, gLocale->GetText(3316));
     Get("GAMEPLAY", true)
         ->AsGridGroup()
         ->GetCell(1, 0)
@@ -620,7 +620,7 @@ void cFEIngameSettings::OnPointsAnswerToGame(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        lbl_806192E0->mGames[0]->mConditions->mShortGame = true;
+        gGameStore->mGames[0]->mConditions->mShortGame = true;
         screen->StoreAndResume(owner);
         break;
     }
@@ -634,7 +634,7 @@ void cFEIngameSettings::OnPointsAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        lbl_806192E0->mGames[0]->mConditions->mShortGame = true;
+        gGameStore->mGames[0]->mConditions->mShortGame = true;
         screen->StoreAndLeave();
         break;
     }

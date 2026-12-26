@@ -637,7 +637,7 @@ void cFEGridGroup::SetCellValue(int row, int column, int value, eFEElementType t
     }
     if (mKeepsTexts) {
         if (type == FEELEMENT_TEXT || type == FEELEMENT_TEXT_BUTTON) {
-            USTR_strcpy(GetKeptText(row, column), lbl_8061977C->GetText(value));
+            USTR_strcpy(GetKeptText(row, column), gLocale->GetText(value));
         } else {
             char text[100];
             sprintf(text, "%d", value);
@@ -735,7 +735,7 @@ void cFEGridGroup::SetNamedText(int row, int column, const char* text, const cha
 void cFEGridGroup::SetNamedNumber(int row, int column, int number, const char* name)
 {
     if (mKeepsTexts) {
-        USTR_strcpy(GetKeptText(row, column), lbl_8061977C->GetText(number));
+        USTR_strcpy(GetKeptText(row, column), gLocale->GetText(number));
     } else {
         cFEGroup* cell = GetCell(row, column);
         char text[100];

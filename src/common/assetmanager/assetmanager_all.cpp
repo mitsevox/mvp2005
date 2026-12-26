@@ -7,6 +7,7 @@
 #include "common/frontend/feitemlist.h"
 #include "common/frontend/feutil.h"
 #include "common/geomlib/geomlib.h"
+#include "common/debug/debugsettings.h"
 
 // The place of a foul pole that the ballpark does not have.
 const float kNoFoulPole = 999999.0f;
@@ -3635,9 +3636,7 @@ void cAssetTextureCache::SetModelTextureFromSet(EAGL::Model* model, cAssetTextur
 }
 
 extern bool gOverrideRightFielderUniform;
-extern int gTeamUniformForced;
 extern bool gOverrideHead;
-extern int gTeamUniformChanged;
 
 // Puts the hat, the jersey and its sleeves on the model.
 void cAssetTextureCache::SetJerseyTextures(EAGL::Model* model, cAssetTextureSet* set,
@@ -5521,7 +5520,7 @@ void cAssetSkeletonCache::LoadBoneProfiles()
 // Copies the bone profiles of the created players out of the database. Each scale there goes for both directions.
 void cAssetSkeletonCache::LoadCreatedPlayerProfiles()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (int player = 0; player < NUM_CREATED_PLAYERS; ++player) {
         int bank = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, GetCreatedPlayerKey(player));
         for (int bone = 0; bone < NUM_SCALED_BONES; ++bone) {

@@ -114,12 +114,12 @@ void cFEFTicker::SetTopic(int topic) {
         unsigned short team2[100];
         unsigned short name[100];
         unsigned short names[6][100];
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         int day = cFESettings::Get()->mData.GetDay();
         int numNews = 0;
         PackedCalendarDate date = GetDayDate(day);
         FormatDate(&date, position, FEDATE_NUMBERS);
-        USTR_sprintf(mText, lbl_8061977C->GetText(14474), position);
+        USTR_sprintf(mText, gLocale->GetText(14474), position);
         int length = USTR_strlen(mText);
         int numLeft = MAX_NEWS;
         int row;
@@ -142,7 +142,7 @@ void cFEFTicker::SetTopic(int topic) {
                                        (const unsigned char*)GetPositionName(
                                            database->ReadAuxiliaryIntByKey(
                                                PLAYERATTRIB_PRIMARY_POSITION, player)));
-                        USTR_sprintf(names[i], lbl_8061977C->GetText(14477), position, name);
+                        USTR_sprintf(names[i], gLocale->GetText(14477), position, name);
                     } else {
                         USTR_frombytes(names[i], (const unsigned char*)"");
                     }
@@ -155,12 +155,12 @@ void cFEFTicker::SetTopic(int topic) {
                                        (const unsigned char*)GetPositionName(
                                            database->ReadAuxiliaryIntByKey(
                                                PLAYERATTRIB_PRIMARY_POSITION, player)));
-                        USTR_sprintf(names[3 + i], lbl_8061977C->GetText(14477), position, name);
+                        USTR_sprintf(names[3 + i], gLocale->GetText(14477), position, name);
                     } else {
                         USTR_frombytes(names[3 + i], (const unsigned char*)"");
                     }
                 }
-                USTR_sprintf(line, lbl_8061977C->GetText(14476), team1, names[0], names[1],
+                USTR_sprintf(line, gLocale->GetText(14476), team1, names[0], names[1],
                              names[2], team2, names[3], names[4], names[5]);
                 USTR_strcpy(mText + length, line);
                 length += USTR_strlen(line);
@@ -184,7 +184,7 @@ void cFEFTicker::SetTopic(int topic) {
                                                       database->GetOrganization(team), team1);
                     USTR_frombytes(position, (const unsigned char*)GetPositionName(playerPosition));
                     FormatMoney(money, salary, 0, 3);
-                    USTR_sprintf(line, lbl_8061977C->GetText(14475), team1, position, name, years,
+                    USTR_sprintf(line, gLocale->GetText(14475), team1, position, name, years,
                                  money);
                     USTR_strcpy(mText + length, line);
                     length += USTR_strlen(line);
@@ -205,7 +205,7 @@ void cFEFTicker::SetTopic(int topic) {
                 database->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION,
                                                   database->GetOrganization(team), team1);
                 USTR_frombytes(position, (const unsigned char*)GetPositionName(playerPosition));
-                USTR_sprintf(line, lbl_8061977C->GetText(14478), team1, position, name);
+                USTR_sprintf(line, gLocale->GetText(14478), team1, position, name);
                 USTR_strcpy(mText + length, line);
                 length += USTR_strlen(line);
                 if (--numLeft <= 0)
@@ -222,12 +222,12 @@ void cFEFTicker::SetTopic(int topic) {
         unsigned short dateText[50];
         int games[MAX_GAMES];
         unsigned short text[2001];
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         int day = cFESettings::Get()->mData.GetDay();
         PackedCalendarDate date = GetDayDate(day);
         FormatDate(&date, dateText, FEDATE_NUMBERS);
         cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-        USTR_sprintf(text, lbl_8061977C->GetText(14473), dateText);
+        USTR_sprintf(text, gLocale->GetText(14473), dateText);
         int length = USTR_strlen(text);
         int level = cFESettings::Get()->mData.mUnk600;
         int numGames = calendar->ListGames(day, games, MAX_GAMES, level);
@@ -238,12 +238,12 @@ void cFEFTicker::SetTopic(int topic) {
             database->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, awayTeam, away);
             database->ReadLookupWideTextByKey(TEAMTEXT_ABBREVIATION, homeTeam, home);
             if (!database->IsGamePlayed(game, level)) {
-                USTR_sprintf(text + length, lbl_8061977C->GetText(14579), away, home);
+                USTR_sprintf(text + length, gLocale->GetText(14579), away, home);
                 length += USTR_strlen(text + length);
             } else {
                 int awayRuns = database->GetGameRuns(game, TEAM_AWAY, level);
                 int homeRuns = database->GetGameRuns(game, TEAM_HOME, level);
-                USTR_sprintf(text + length, lbl_8061977C->GetText(14580), away, awayRuns, home,
+                USTR_sprintf(text + length, gLocale->GetText(14580), away, awayRuns, home,
                              homeRuns);
                 length += USTR_strlen(text + length);
             }
@@ -251,7 +251,7 @@ void cFEFTicker::SetTopic(int topic) {
         if (numGames > 0)
             USTR_strcpy(mText, text);
         else
-            USTR_strcpy(mText, lbl_8061977C->GetText(9610));
+            USTR_strcpy(mText, gLocale->GetText(9610));
         break;
     }
     case TOPIC_TEST: {
@@ -266,7 +266,7 @@ void cFEFTicker::SetTopic(int topic) {
         USTR_decodehex(mText, (const unsigned char*)" ");
         break;
     }
-    const unsigned short* separator = lbl_8061977C->GetText(14581);
+    const unsigned short* separator = gLocale->GetText(14581);
     int separatorLength = USTR_strlen(separator);
     int textLength = USTR_strlen(mText);
     if (textLength >= separatorLength) {

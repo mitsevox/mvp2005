@@ -17,6 +17,7 @@
 #include "common/animation/animationevent.h"
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/interface/pitchmeter.h"
+#include "common/debug/debugsettings.h"
 #include <cmath>
 #include <math.h>
 #include <stdlib.h>
@@ -28,8 +29,6 @@
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
-// By pitch code: scales how fast the pitch spins.
-extern float gPitchSpinScales[16];
 // The unit vectors along x and z.
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
@@ -39,8 +38,6 @@ float GetPitchSpeedFactor(float speed, int difficulty, cTPScene* scene, int side
 
 // Stops the pitcher's update while set.
 extern bool gStadiumViewer;
-// Scales every pitch's speed.
-extern float gOverallPitchSpeedMod;
 
 // By side: how many pitches its pitcher has thrown, read when the pitch countdown starts again.
 int gPitchSelectionPitchCounts[2] = {0, 0};

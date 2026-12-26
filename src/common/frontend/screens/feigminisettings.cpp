@@ -41,7 +41,7 @@ cFEIGMiniSettings::cFEIGMiniSettings(const char* name, bool visible, bool enable
 bool cFEIGMiniSettings::OnButton4(int pad) {
     if (cFESettings::Get()->mData.mController == pad) {
         if (mPage == PAGE_GAMEPLAY && mSceneType == kSceneTypeHomeRunShowdown) {
-            cBackend* game = lbl_806192E0->mGames[0];
+            cBackend* game = gGameStore->mGames[0];
             int first = GetChoices(mGrid, mFirstRow)->GetIndex();
             int second = GetChoices(mGrid, mSecondRow)->GetIndex();
             if ((mFirstDifficulty != first || mSecondDifficulty != second) &&
@@ -106,7 +106,7 @@ bool cFEIGMiniSettings::OnAccept(int pad) {
             if (mSceneType == kSceneTypeHomeRunShowdown) {
                 int first = GetChoices(mGrid, mFirstRow)->GetIndex();
                 int second = GetChoices(mGrid, mSecondRow)->GetIndex();
-                cBackend* game = lbl_806192E0->mGames[0];
+                cBackend* game = gGameStore->mGames[0];
                 if ((mFirstDifficulty != first || mSecondDifficulty != second) &&
                     !game->mConditions->mShortGame) {
                     AskAboutScore(0);
@@ -626,7 +626,7 @@ void cFEIGMiniSettings::OnScoreAnswerToGame(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        lbl_806192E0->mGames[0]->mConditions->mShortGame = true;
+        gGameStore->mGames[0]->mConditions->mShortGame = true;
         screen->StoreAndResume(owner);
         break;
     }
@@ -640,7 +640,7 @@ void cFEIGMiniSettings::OnScoreAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        lbl_806192E0->mGames[0]->mConditions->mShortGame = true;
+        gGameStore->mGames[0]->mConditions->mShortGame = true;
         screen->StoreAndLeave();
         break;
     }

@@ -28,7 +28,7 @@ cFEFStaffContract::cFEFStaffContract(const char* name, bool visible, bool enable
 void cFEFStaffContract::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFEMoviePlayer::Get()->Pause(1, 1);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     mPayroll = Get("PAYROLL", true)->AsText();
     mBank = Get("BANK", true)->AsText();
     mSalaryList = Get("SALARY", true)->AsTextList();
@@ -42,7 +42,7 @@ void cFEFStaffContract::OnEnter() {
     mPosition = cFESettings::Get()->mData.mContractPosition;
     int field = GetStaffField(mPosition);
     bool canRelease =
-        lbl_8061930C->ReadPayloadReferenceByKey(field, tables->GetLabelRowWord(0)) == mStaff;
+        gDatabase->ReadPayloadReferenceByKey(field, tables->GetLabelRowWord(0)) == mStaff;
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     mNavBar->Attach(this);
     mNavBar->AddBack(0);
@@ -152,7 +152,7 @@ void cFEFStaffContract::GoBack() {
 // Makes the offer: hires the person, or gives one who already has the job a new contract. The
 // answer comes at once.
 void cFEFStaffContract::MakeOffer() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = tables->GetLabelRowWord(0);
     cStaffDemands* demands = cSeason::Get()->GetStaffDemands();
     float salary = mSalaryList->GetNumber();
@@ -170,15 +170,15 @@ void cFEFStaffContract::MakeOffer() {
             result = tables->ExtendStaffContract(mStaff, mPosition, &offer, &offer, &offer,
                                                  organization);
         if (result == HIRING_DONE) {
-            USTR_strcpy(text, lbl_8061977C->GetText(7258));
+            USTR_strcpy(text, gLocale->GetText(7258));
             mPopup->Set(this, OnSigned, cFEPopup::MayAlwaysStay, text, 1, -1, 1,
-                        lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                        gLocale->GetText(9950), 0, 0, 0, 0, false);
             mPopup->Open();
         }
     } else {
-        USTR_strcpy(text, lbl_8061977C->GetText(7259));
+        USTR_strcpy(text, gLocale->GetText(7259));
         mPopup->Set(this, cFEPopup::IgnoreAnswer, cFEPopup::MayAlwaysStay, text, 1, -1, 1,
-                    lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                    gLocale->GetText(9950), 0, 0, 0, 0, false);
         mPopup->Open();
     }
 }
@@ -188,9 +188,9 @@ void cFEFStaffContract::AskToRelease() {
     unsigned short text[256];
     unsigned short name[64];
     FormatPersonName(name, GetStaffKind(mPosition), mStaff, FENAME_INITIAL);
-    USTR_substitute(text, lbl_8061977C->GetText(6727), name);
+    USTR_substitute(text, gLocale->GetText(6727), name);
     mPopup->Set(this, OnReleaseAnswer, cFEPopup::MayAlwaysStay, text, 2, -1, 1,
-                lbl_8061977C->GetText(1001), lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+                gLocale->GetText(1001), gLocale->GetText(1000), 0, 0, 0, 0);
     mPopup->Open();
 }
 
@@ -201,7 +201,7 @@ void cFEFStaffContract::ShowDemands() {
     unsigned short text[100];
     unsigned short format[16];
     cStaffDemands* demands = cSeason::Get()->GetStaffDemands();
-    demands->Ask(lbl_8061930C->GetLabelRowWord(0), mStaff, mPosition, &salary, &years, 0);
+    demands->Ask(gDatabase->GetLabelRowWord(0), mStaff, mPosition, &salary, &years, 0);
     FormatMillions(text, salary);
     mAsking1->SetText(text);
     USTR_decodehex(format, (const unsigned char*)"%d Years");
@@ -215,10 +215,10 @@ void cFEFStaffContract::ShowDemands() {
 // Shows how much money the club has and its payroll.
 void cFEFStaffContract::ShowMoney() {
     unsigned short text[64];
-    float balance = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance();
+    float balance = gDatabase->GetOwnerFinances()->GetLedger()->GetBalance();
     FormatMoney(text, balance, 0, 3);
     mBank->SetText(text);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     float payroll = tables->GetPayroll(tables->GetLabelRowWord(0));
     FormatMoney(text, payroll, 0, 3);
     mPayroll->SetText(text);
@@ -245,7 +245,7 @@ void cFEFStaffContract::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1: {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         tables->ReleaseStaff(cFESettings::Get()->mData.mContractStaff, tables->GetLabelRowWord(0));
         cFEScreenName name;
         name = "STAFF_RELEASE";

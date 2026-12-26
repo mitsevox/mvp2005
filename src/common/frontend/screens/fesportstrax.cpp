@@ -73,7 +73,7 @@ void cFESportstrax::Init() {
     unsigned short text[50];
     USTR_frombytes(text, (const unsigned char*)"");
     AppendText(text, "\"");
-    AppendText(text, lbl_8061977C->GetText(sSongNames[sSong.mSong - 1]));
+    AppendText(text, gLocale->GetText(sSongNames[sSong.mSong - 1]));
     AppendText(text, "\"");
     mAll->Get("SONGNAME", true)->AsText()->SetText(text);
     mAll->Get("ALBUMNAME", true)->AsTextList()->SetIndex(sSong.mSong - 1);
@@ -81,7 +81,7 @@ void cFESportstrax::Init() {
         SetVisible(false);
     else
         Unk801431A4();
-    cGameSettings* settings = lbl_806192E0->mGames[0]->GetSettings();
+    cGameSettings* settings = gGameStore->mGames[0]->GetSettings();
     int x = settings->mSongBannerPosition[0];
     int y = settings->mSongBannerPosition[1];
     if (x >= 15 && x <= 625)
@@ -184,7 +184,7 @@ void cFESportstrax::Update() {
             unsigned short text[50];
             USTR_frombytes(text, (const unsigned char*)"");
             AppendText(text, "\"");
-            AppendText(text, lbl_8061977C->GetText(sSongNames[sSong.mSong - 1]));
+            AppendText(text, gLocale->GetText(sSongNames[sSong.mSong - 1]));
             AppendText(text, "\"");
             Get("SPORTSTRAXBOX", true)->AsGroup()->Get("SONGNAME", true)->AsText()->SetText(text);
             Get("SPORTSTRAXBOX", true)
@@ -196,7 +196,7 @@ void cFESportstrax::Update() {
                 Unk801431A4();
                 mSongChanged = 0;
             }
-            if (lbl_8061930C->GetSavedGameOptions()->GetVolume(VOLUME_GROUP_MUSIC) > 0.0f) {
+            if (gDatabase->GetSavedGameOptions()->GetVolume(VOLUME_GROUP_MUSIC) > 0.0f) {
                 cFEScreenAnim* show = FindAnim("SHOW");
                 if (isNew && !show->mPlaying) {
                     if (!IsVisible()) {
@@ -223,7 +223,7 @@ void cFESportstrax::OnExit() {
 
 // Keeps the place of the banner for the next menu.
 void cFESportstrax::OnExited() {
-    cGameSettings* settings = lbl_806192E0->mGames[0]->GetSettings();
+    cGameSettings* settings = gGameStore->mGames[0]->GetSettings();
     settings->SetSongBannerPosition(0, mAll->mX);
     settings->SetSongBannerPosition(1, mAll->mY);
     mUnk158 = 0;

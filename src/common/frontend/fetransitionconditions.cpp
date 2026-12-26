@@ -290,9 +290,9 @@ bool cFECheckList::Check(const cFEScreenName&)
         // The front end is showing the last day of a month, and the day's last game was played.
         if (((mChecks & (1 << 0)) && !cSeason::Get()->IsLastDayOfMonth(cFESettings::Get()->mData.GetDay()))
             || ((mChecks & (1 << 1))
-                && !lbl_8061930C->IsGamePlayed(lbl_8061930C->CountGames(kTeamLevelMajor) - 1, kTeamLevelMajor)))
+                && !gDatabase->IsGamePlayed(gDatabase->CountGames(kTeamLevelMajor) - 1, kTeamLevelMajor)))
             return false;
-        if ((mChecks & (1 << 2)) && !lbl_806192E0->mGames[0]->mSettings->mIsDemo)
+        if ((mChecks & (1 << 2)) && !gGameStore->mGames[0]->mSettings->mIsDemo)
             return false;
         if (mChecks & (1 << 3))
             return false;

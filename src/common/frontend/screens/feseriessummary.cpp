@@ -61,10 +61,10 @@ void cFESeriesSummary::OnEnter() {
     int game;
     unsigned int games[cPlayoffSeries::kMaxGames];
     int count = 0;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (int i = 0; i < length; i++) {
         game = series[place].GetGame(i);
-        if (game > -1 && lbl_8061930C->IsGamePlayed(game, level)) {
+        if (game > -1 && gDatabase->IsGamePlayed(game, level)) {
             if (database->GetGameTeam(game, TEAM_AWAY, level) !=
                 database->GetGameTeam(game, TEAM_HOME, level)) {
                 count++;
@@ -79,13 +79,13 @@ void cFESeriesSummary::OnEnter() {
     cFEGroup* away = Get("AWAY", true)->AsGroup();
     cFEGroup* home = Get("HOME", true)->AsGroup();
     bool isTournament = cFESettings::Get()->IsTournament();
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     unsigned short awayName[20];
     unsigned short homeName[20];
     if (!isTournament) {
-        lbl_8061930C->ReadLookupWideTextByKey(TEAMTEXT_NAME, awayTeam, awayName);
+        gDatabase->ReadLookupWideTextByKey(TEAMTEXT_NAME, awayTeam, awayName);
         away->Get("NAME", true)->AsText()->SetText(awayName);
-        lbl_8061930C->ReadLookupWideTextByKey(TEAMTEXT_NAME, homeTeam, homeName);
+        gDatabase->ReadLookupWideTextByKey(TEAMTEXT_NAME, homeTeam, homeName);
         home->Get("NAME", true)->AsText()->SetText(homeName);
         Get("AWAYSTRIPES", true)->AsShapeList()->SelectTeam(awayTeam, false);
         Get("HOMESTRIPES", true)->AsShapeList()->SelectTeam(homeTeam, false);
@@ -135,7 +135,7 @@ void cFESeriesSummary::OnEnter() {
         unsigned short title[12];
         sprintf(number, " %d", i + 1);
         USTR_frombytes(wideNumber, (const unsigned char*)number);
-        USTR_substitute2(title, lbl_8061977C->GetText(9012), lbl_8061977C->GetText(3036),
+        USTR_substitute2(title, gLocale->GetText(9012), gLocale->GetText(3036),
                          wideNumber);
         cell->Get("GAMENUM", true)->AsText()->SetText(title);
         if (!isTournament) {

@@ -45,7 +45,7 @@ void cFEScenarioOptions::OnEnter() {
     SetTitle(1351);
     ((cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR"))->Add(2, 1371, 0);
     SetPlayersOnly(true);
-    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+    cGameSettings* settings = gDatabase->GetSavedGameOptions();
     settings->mScenarioInning = 1;
     settings->mScenarioBottom = 0;
     settings->mScenarioOuts = 0;
@@ -55,7 +55,7 @@ void cFEScenarioOptions::OnEnter() {
     settings->SetScenarioRuns(TEAM_AWAY, 0);
     settings->SetScenarioPitcherStamina(TEAM_HOME, 100);
     settings->SetScenarioPitcherStamina(TEAM_AWAY, 100);
-    cInGameState* game = lbl_806192E0->mGames[0]->mGame.GetState();
+    cInGameState* game = gGameStore->mGames[0]->mGame.GetState();
     cInGameTeam* home = game->GetTeam(TEAM_HOME);
     cInGameTeam* away = game->GetTeam(TEAM_AWAY);
     mFirstPitcher = home->GetPlayerAtPosition(POSITION_PITCHER);
@@ -74,8 +74,8 @@ void cFEScenarioOptions::OnEnter() {
 
 // The situation is gone with the menu: the game itself has nine innings.
 void cFEScenarioOptions::OnExited() {
-    lbl_806192E0->mGames[0]->mSettings->mInningLimit = 9;
-    lbl_806192E0->mGames[0]->OnStartOfGame();
+    gGameStore->mGames[0]->mSettings->mInningLimit = 9;
+    gGameStore->mGames[0]->OnStartOfGame();
 }
 
 // How many batters come up from one spot in the batting order until another one does.
@@ -220,8 +220,8 @@ void cFEScenarioOptions::OnRowChanged(int row) {
     if (row != -1)
         GetRow(row)->SetIndex(index);
     StoreSavedRows();
-    cDatabaseTableManager* tables = lbl_8061930C;
-    cBackend* backend = lbl_806192E0->mGames[0];
+    cDatabaseTableManager* tables = gDatabase;
+    cBackend* backend = gGameStore->mGames[0];
     cGameSettings* settings = tables->GetSavedGameOptions();
     cInGameState* game = backend->mGame.GetState();
     int side = settings->mScenarioBottom == 0;
@@ -322,9 +322,9 @@ void cFEScenarioOptions::ShowWarning(int textId) {
 // Gives the situation to the game, or says that it cannot be.
 bool cFEScenarioOptions::OnAccept(int pad) {
     if (IsPadAllowed(pad) == true) {
-        cBackend* backend = lbl_806192E0->mGames[0];
+        cBackend* backend = gGameStore->mGames[0];
         cInGameState* game = backend->mGame.GetState();
-        cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+        cGameSettings* settings = gDatabase->GetSavedGameOptions();
         int side = settings->mScenarioBottom == 0;
         cInGameTeam* team = game->GetTeam(side);
         cInGameTeam* other = game->GetTeam(!side);
@@ -365,7 +365,7 @@ bool cFEScenarioOptions::OnAccept(int pad) {
 
 // The pitchers are those from before again.
 bool cFEScenarioOptions::OnBack(int pad) {
-    cInGameState* game = lbl_806192E0->mGames[0]->mGame.GetState();
+    cInGameState* game = gGameStore->mGames[0]->mGame.GetState();
     game->GetTeam(TEAM_AWAY)->SetPitcher(mSecondPitcher);
     game->GetTeam(TEAM_HOME)->SetPitcher(mFirstPitcher);
     return cFESmartOptions::OnBack(pad);
@@ -384,8 +384,8 @@ static inline int RandomBetween(int low, int high) {
 void cFEScenarioOptions::OnNavBar(int command, int pad) {
     if (IsPadAllowed(pad) && command == 0) {
         FrontendAudio::Get()->Play(157);
-        cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
-        cBackend* backend = lbl_806192E0->mGames[0];
+        cGameSettings* settings = gDatabase->GetSavedGameOptions();
+        cBackend* backend = gGameStore->mGames[0];
         int side;
         cInGameTeam* team;
         cInGameTeam* other;
@@ -435,8 +435,8 @@ void cFEScenarioOptions::OnNavBar(int command, int pad) {
 
 // A starter is the more tired the later it is; a reliever has just come in.
 void cFEScenarioOptions::PickStamina(cGameSettings* settings) {
-    cDatabaseTableManager* tables = lbl_8061930C;
-    cBackend* backend = lbl_806192E0->mGames[0];
+    cDatabaseTableManager* tables = gDatabase;
+    cBackend* backend = gGameStore->mGames[0];
     int inning = Min(settings->GetScenarioInning(), 10);
     if (tables->IsStarter(backend->mGame.GetState()->GetTeam(TEAM_HOME)->mRecord.mKey,
                           settings->GetScenarioPlayer(kScenarioFirstPitcher)))

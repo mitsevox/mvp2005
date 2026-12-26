@@ -66,7 +66,7 @@ void cFEStart::OnEnter() {
 // Forgets which profile was to be saved.
 void cFEStart::OnExit() {
     cFEMenuScreen::OnExit();
-    lbl_8061930C->SetStoredReplacementRow(-1);
+    gDatabase->SetStoredReplacementRow(-1);
 }
 
 // Takes the button and does nothing with it.
@@ -84,7 +84,7 @@ bool cFEStart::OnButton4(int pad) {
     case STATE_WAITING: {
         FrontendAudio::Get()->Play(157);
         StartLoading();
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         database->SetControllerProfile(pad, database->GetSelectedStoredRow());
         return true;
     }
@@ -178,7 +178,7 @@ void cFEStart::UpdateCard() {
             if (mState == STATE_LOADING || mState == STATE_LOADED)
                 ReadData();
             if (mState == STATE_LOADING) {
-                cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+                cGameSettings* settings = gDatabase->GetSavedGameOptions();
                 FrontendAudio::Get()->SetGroupVolume(
                     VOLUME_GROUP_COMMENTARY,
                     settings->mVolumes.GetVolume(VOLUME_GROUP_COMMENTARY) / 255.0f, true);
@@ -222,7 +222,7 @@ void cFEStart::EnterState(int state) {
         mDriver->SetUnk44(1);
         mSections = SECTIONS_SETTINGS;
         Prepare();
-        fileName = lbl_8061977C->GetText(1550);
+        fileName = gLocale->GetText(1550);
         mDriver->QueueTextRequest(ACTION_LOAD, mSections, fileName, "Save Game");
         break;
     case STATE_LOADED:
