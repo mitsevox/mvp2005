@@ -637,7 +637,7 @@ EntryRing* gSpeechEventHistory;
 void RecordSpeechEvent(int event)
 {
     if (gSpeechEventHistory) {
-        gSpeechEventHistory->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+        gSpeechEventHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
 }
 
@@ -1289,10 +1289,10 @@ void cSpeechDB::RecordPlay(int started)
         event = SPEECH_EVENT_AFTER_AUTO_PLAY;
     }
     if (gSaidLineHistory) {
-        gSaidLineHistory->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+        gSaidLineHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
     if (gSpeechEventHistory) {
-        gSpeechEventHistory->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+        gSpeechEventHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
 }
 
@@ -1326,7 +1326,7 @@ void cSpeechDB::OnEventSaid(int eventId)
         mLastEvent = event;
     }
     if (gSaidLineHistory) {
-        gSaidLineHistory->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), mLastEvent);
+        gSaidLineHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), mLastEvent);
     }
 
     if (!entry || !entry->mRequest.mIsVirtual) {

@@ -286,14 +286,14 @@ add_relocations:
 - source: .text:0x8025E34C
   type: ha
   target: lbl_805DB1B4
-# The practice pitch state sets lbl_8068BD78 in two switch cases that load its high half and jump to
+# The practice pitch state sets sFramesToNextPitch in two switch cases that load its high half and jump to
 # a shared store; dtk follows only the case that falls into the store.
 - source: .text:0x8019E8A4
   type: ha
-  target: lbl_8068BD78
+  target: sFramesToNextPitch
 - source: .text:0x8019E8B0
   type: ha
-  target: lbl_8068BD78
+  target: sFramesToNextPitch
 # Two scouting reports pick a coach by level. Each branch loads the high half of lbl_8061930C and the
 # branches meet at the load through it; dtk follows only the branch that falls into the load.
 - source: .text:0x8058B7E0
