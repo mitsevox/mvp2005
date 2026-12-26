@@ -79,9 +79,9 @@ void* FindRenderVariable(const char* name, bool& found);
 extern int lbl_8061E9FC;
 
 // Debug switches that choose the mowing pattern and the sky of the next ballpark: on or off, and which.
-extern int lbl_8061EAA0;
+extern bool lbl_8061EAA0;
 extern int lbl_8061EAA4;
-extern int lbl_8061EAA8;
+extern bool lbl_8061EAA8;
 extern int lbl_8061EAAC;
 
 void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes);

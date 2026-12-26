@@ -2124,7 +2124,7 @@ float cDatabaseTableManager::GetPlayerPayroll(unsigned int organization) const
 }
 
 // Puts another number in the place of what every organization pays.
-int gUsesForcedPayroll = 0;
+bool gUsesForcedPayroll = false;
 float gForcedPayroll = 150000000.0f;
 
 // Everything an organization pays. A debug setting can put another number in its place.

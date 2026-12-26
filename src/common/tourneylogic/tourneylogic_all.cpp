@@ -80,7 +80,7 @@ inline float Min(float a, float b)
 float GetRandomFraction();
 
 // The debug menu's "Injure Players Frequently": every play that can hurt a player does.
-extern int gInjureOften;
+extern bool gInjureOften;
 
 // The schedules in the game's files, which are read from a buffer: one for the majors, Triple-A, Double-A,
 // Single-A and spring training. The last function sorts a schedule by day and time.
@@ -9023,7 +9023,7 @@ static int GetPitcherRole(int isStarter, int starts, unsigned int team, int game
 // How happy the fans of the user's club are, from 0 to 1.
 float gFanHappiness = 0.0f;
 // While this is on, the fans are as happy as gForcedFanHappiness says.
-int gIsFanHappinessForced = 0;
+bool gIsFanHappinessForced = false;
 float gForcedFanHappiness = 0.5f;
 
 // The most that each part can add to the happiness of a player, by his personality. One who has not
@@ -22056,9 +22056,9 @@ const char* kEmailActionNames[] = {
 };
 
 // The debug menu's "Test Champion Mail": the mail about a title comes whether or not it has been won.
-int gTestChampionMail = 0;
+bool gTestChampionMail = false;
 // The debug menu's "Increase Spam": the fan mail sends a letter every day.
-int gIncreaseSpam = 0;
+bool gIncreaseSpam = false;
 
 // Builds one of each kind.
 DatabaseEmailInbox::DatabaseEmailInbox()
@@ -27798,7 +27798,7 @@ void cOwnerNews::SendSeasonNews()
 cOwnerAttendance::cOwnerAttendance() {}
 
 // The debug menu's "Override Attendance", and the part of the seats of each section that is filled while it is on.
-int gUsesForcedAttendance = 0;
+bool gUsesForcedAttendance = false;
 float gForcedAttendance[kNumSeatSections] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
 
 // Decides how many fans come to the game that is set up, section by section. The ticket price fills
@@ -27947,7 +27947,7 @@ inline float Round(const float& value)
 }
 
 // The debug menu's "Override OwnerRating", and the "Fake OwnerRating" that is used while it is on.
-int gUsesForcedOwnerRating = 0;
+bool gUsesForcedOwnerRating = false;
 int gForcedOwnerRating = 4;
 
 // Returns how much the fans care about a team, from 0 to 10. A club that owes more than 10 million

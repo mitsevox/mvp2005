@@ -330,6 +330,6 @@ private:
 extern const char* gStadiumPictureNames[];
 
 // Set in the build for the disc of a magazine.
-extern int gOdmTest;
+extern bool gOdmTest;
 
 #endif

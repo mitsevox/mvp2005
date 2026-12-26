@@ -1,11 +1,16 @@
 #include "common/frontend/screens/fefownerbox.h"
 
+#include "common/ai/general/stadium.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
 #include "common/database/season.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
+
+#include <string.h>
 
 // Starts with nothing looked up or chosen.
 cFEFOwnerBox::cFEFOwnerBox(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -26,10 +31,34 @@ void cFEFOwnerBox::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     navBar->Attach(this);
-    navBar->AddBack(0);
-    navBar->AddAccept(1);
+    navBar->AddBack(COMMAND_BACK);
+    navBar->AddAccept(COMMAND_ACCEPT);
     if (cSeason::Get()->IsSpringTraining())
         mMenu->SetCellEnabled(3, 0, false);
+}
+
+// Goes back, or on to the screen of the selected entry. The entry for a look at the ballpark first
+// gets a game ready in it, by day, for the controller that asked.
+void cFEFOwnerBox::OnNavBar(int command, int pad) {
+    cFEScreenName name;
+    switch (command) {
+    case COMMAND_BACK:
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    case COMMAND_ACCEPT: {
+        const char* screen = mMenu->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
+        if (strcmp(screen, "PREVIEW") == 0) {
+            cBackend* game = lbl_806192E0->mGames[0];
+            game->mConditions->SetStadium(STADIUM_VENUDAY);
+            game->OnStartOfGame();
+            cFESettings::Get()->mData.mController = pad;
+        }
+        name = screen;
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    }
 }
 
 // Moves down in the menu.

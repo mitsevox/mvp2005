@@ -210,7 +210,7 @@ void cFEFTeamGoals::ShowParts() {
 // play.
 void cFEFTeamGoals::ShowNextButton(const unsigned short* text) {
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
-    if (!cFESettings::Get()->mData.mUnk580)
+    if (!cFESettings::Get()->mData.mFantasyDraftMode)
         navBar->Add(2, text, 0);
     else
         navBar->Remove(2);
@@ -301,15 +301,15 @@ void cFEFTeamGoals::AskAboutJob() {
     char name[100];
     unsigned short teamName[100];
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    bool isWanted = GetManagerRating() > 7 || cFESettings::Get()->mData.mUnk0BC;
+    bool isWanted = GetManagerRating() > 7 || cFESettings::Get()->mData.mIsFired;
     lbl_8061930C->WritePayloadValueByKey(ORG_COMPLETEKEYGOALS, lbl_8061930C->GetLabelRowWord(0), 0);
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_NAME, cFESettings::Get()->mData.mUnk0B8, name);
+    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_NAME, cFESettings::Get()->mData.mOfferedTeam, name);
     USTR_decodehex(teamName, (const unsigned char*)name);
-    if (!isWanted && !cFESettings::Get()->mData.mUnk0BC) {
+    if (!isWanted && !cFESettings::Get()->mData.mIsFired) {
         USTR_substitute(text, lbl_8061977C->GetText(6904), teamName);
     } else {
         int organization = mOrganization;
-        if (lbl_8061930C->GetOrganization(cFESettings::Get()->mData.mUnk0B8) == organization)
+        if (lbl_8061930C->GetOrganization(cFESettings::Get()->mData.mOfferedTeam) == organization)
             USTR_substitute(text, lbl_8061977C->GetText(20023), teamName);
         else
             USTR_substitute(text, lbl_8061977C->GetText(6902), teamName);
@@ -335,7 +335,7 @@ void cFEFTeamGoals::ShowForNewSeason() {
     mShowsMonth = 0;
     mChangesBudget = 0;
     mAsksAboutJob = 1;
-    mTeam = cFESettings::FindTeam(cFESettings::Get()->mData.mUnk0B8);
+    mTeam = cFESettings::FindTeam(cFESettings::Get()->mData.mOfferedTeam);
     HideBars();
     mBar = Get("SEASONBAR", true)->AsGroup();
     mBar->SetVisible(true);
@@ -416,7 +416,7 @@ void cFEFTeamGoals::ShowForPlayoffsEnd() {
     mTeam = cFESettings::FindTeam(
         lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, lbl_8061930C->GetLabelRowWord(0)));
     cFESettings::Get()->mData.SetUnk600(GetTeamLeague(mTeam));
-    if (!cFESettings::Get()->mUnk674) {
+    if (!cFESettings::Get()->mGoesToOffseason) {
         cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
         goals.OnPlayoffsOver();
     }
@@ -565,7 +565,8 @@ bool cFEFTeamGoals::OnAccept(int pad) {
             AskAboutJob();
         } else {
             cFEScreenName name;
-            if (cFESettings::Get()->mData.mUnk580 || cFESettings::Get()->mData.mUnk588)
+            if (cFESettings::Get()->mData.mFantasyDraftMode ||
+                cFESettings::Get()->mData.mStaffDraftMode)
                 name = "FANTASYDRAFT";
             else if (cFESettings::Get()->IsOwner() && mFirstPage == PAGE_ORGANIZATION)
                 name = "OWNER_ADVANCE";
@@ -732,7 +733,7 @@ void cFEFTeamGoals::ShowLevelRatings() {
         LevelBar& bar = mLevels[level];
         cFEGroup* group = bar.mBar->Get("RATINGS", true)->AsGroup();
         unsigned int key = cFESettings::GetTeamKey(bar.mTeam);
-        if (!cFESettings::Get()->mData.mUnk580)
+        if (!cFESettings::Get()->mData.mFantasyDraftMode)
             ShowTeamRatings(group, ratings[level], key, 1);
         else
             ShowNoTeamRatings(group);
@@ -818,15 +819,15 @@ void cFEFTeamGoals::GetNextScreen(char* name) {
     const char* next;
     if (mCanBeFired) {
         int isFired = IsManagerFired();
-        cFESettings::Get()->mData.mUnk0BC = isFired;
+        cFESettings::Get()->mData.mIsFired = isFired;
     }
-    if (mCanBeFired && cFESettings::Get()->mData.mUnk0BC) {
-        cFESettings::Get()->mData.mUnk0BC = 1;
+    if (mCanBeFired && cFESettings::Get()->mData.mIsFired) {
+        cFESettings::Get()->mData.mIsFired = 1;
         next = "FIRED";
     } else if (mOffersJobs) {
         int team = 0;
         if (GetJobOffer(&team)) {
-            cFESettings::Get()->mData.mUnk0B8 = team;
+            cFESettings::Get()->mData.mOfferedTeam = team;
             next = "JOBOFFER";
         } else {
             next = "NOJOBOFFER";
@@ -874,7 +875,7 @@ void cFEFTeamGoals::OnJobAnswer(int choice, cFEMenuScreen* owner) {
     switch (choice) {
     case 0: {
         cFESettings* settings = cFESettings::Get();
-        unsigned int organization = lbl_8061930C->GetOrganization(settings->mData.mUnk0B8);
+        unsigned int organization = lbl_8061930C->GetOrganization(settings->mData.mOfferedTeam);
         if (screen->mOrganization != organization) {
             cSeason::Get()->SetUserOrganization(organization);
         } else {
@@ -887,7 +888,7 @@ void cFEFTeamGoals::OnJobAnswer(int choice, cFEMenuScreen* owner) {
         break;
     }
     case 1:
-        if (cFESettings::Get()->mData.mUnk0BC) {
+        if (cFESettings::Get()->mData.mIsFired) {
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
             popup->Set(screen, OnRefuseAnswer, MayNotLeave, 6903, 2, -1, 1, 9950, 9951, 0, 0, 0,
                        false);

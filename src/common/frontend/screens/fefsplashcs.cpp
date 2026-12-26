@@ -63,7 +63,7 @@ void cFEFSplashCs::Unk240() {}
 
 // Asks first whether to leave when a season is about to be given up, else goes on.
 bool cFEFSplashCs::OnBack(int pad) {
-    if (cFESettings::Get()->mData.mUnk588 || cFESettings::Get()->mData.mUnk580) {
+    if (cFESettings::Get()->mData.mStaffDraftMode || cFESettings::Get()->mData.mFantasyDraftMode) {
         mPopup->Set(this, OnLeaveAnswer, 0, 23722, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
         mPopup->Open();
     } else {

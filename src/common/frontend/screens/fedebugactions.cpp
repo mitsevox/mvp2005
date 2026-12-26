@@ -1,5 +1,5 @@
 // fedebugactions.cpp: what the lines of the front end's debug menu do. The file name is ours.
-#include "common/frontend/fedebugmenu.h"
+#include "common/frontend/screens/fedebugactions.h"
 
 #include "common/animation/animclientregistry.h"
 #include "common/audio/audio.h"
@@ -10,6 +10,7 @@
 #include "common/database/playerlists.h"
 #include "common/database/rosters.h"
 #include "common/database/season.h"
+#include "common/frontend/fedebugmenu.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreen.h"
 #include "realcore/realcodec/refpack.h"
@@ -18,12 +19,8 @@
 
 #include <stdio.h>
 
-// Where the date is shown while years are simulated: a line in each of the two menus with "Sim Year".
-extern cMenuAction* gSimDateLabel;
-extern cMenuAction* gOwnerSimDateLabel;
+// The text with the date that is shown while years are simulated.
 extern char gSimDateText[256];
-// How many years "Sim Year" plays.
-extern int gSimYearCount;
 
 // What a report about a simulated year covers.
 enum { REPORT_DAY = 1, REPORT_MONTH, REPORT_YEAR };
