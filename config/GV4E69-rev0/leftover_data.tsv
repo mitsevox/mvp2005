@@ -285,6 +285,11 @@ common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAE50	0x805EAED0	six for
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF28	0x805EAF6C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF6C	0x805EAF70	the text 0, the condition of the same assert
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EBA5C	0x805EBA60	the padding before the int-to-float double at 0x805EBA60, which our object needs only once the leftovers are in place
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB49C	0x805CB4CC	path string of geomsphere.h, from an inline the game never uses
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB4CC	0x805CB500	path string of geomspheremesh.h, from an inline the game never uses
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB500	0x805CB530	path string of geomskeleton.h, from an inline the game never uses
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB5D0	0x805CB5F0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB5F0	0x805CB670	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
 common/ai/ai_all.cpp	.rodata	leftover	0x805CB71C	0x805CB74C	path string of geomsphere.h, from an inline the general AI code never uses
 common/ai/ai_all.cpp	.rodata	leftover	0x805CB74C	0x805CB780	path string of geomspheremesh.h, from an inline the general AI code never uses
 common/ai/ai_all.cpp	.rodata	leftover	0x805CB780	0x805CB7B0	path string of geomskeleton.h, from an inline the general AI code never uses
