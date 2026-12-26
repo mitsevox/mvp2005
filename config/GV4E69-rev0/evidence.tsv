@@ -68418,7 +68418,6 @@ data	0x805A2C3C	0x805A2C40	lbl_805A2C3C	target	exact	exact	One word: it points t
 data	0x805A2C40	0x805A2C44	lbl_805A2C40	target	exact	exact	One word: it points to the start-up function of screens_all.cpp, 0x8052A1DC. Split from the words of the objects around it.
 data	0x805A2C44	0x805A2C48	lbl_805A2C44	target	exact	exact	One word: it points to the start-up function of tourneylogic_all.cpp, 0x805A2B84. Split from the word of the object before it.
 unit	0x805A2C2C	0x805A2C30	src/common/interface/interface_all.cpp	target	exact	exact	.ctordtor of common/interface/interface_all.cpp, one word: it points to the object's start-up wrapper, 0x80303A6C.
-data	0x805A2C3C	0x805A2C48	lbl_805A2C3C	target	exact	provisional	The words of the objects behind timelinesamples.cpp in the list.
 name	0x8061C66C	-	sFirstRecord	inferred	-	-	T3 (E6). Name ours. The head of the list of all cTextRecordNode objects: AppendToList stores the first one (0x801716F4).
 name	0x8061C670	-	sIsCardChecked	inferred	-	-	T3 (E6). Name ours. StartGame starts the look at the card only while it is 0 (0x801746E8) and sets it (0x80174718).
 name	0x8061C674	-	sCardLocale	inferred	-	-	T3 (E6). Name ours. The card library's texts: CreateCardInterface stores them (0x801748B8), GetRecordLocaleString reads them (0x80174838) and ReleaseCardInterface frees them (0x801748F0).
