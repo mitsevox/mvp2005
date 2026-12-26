@@ -263,7 +263,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         actions->mKind = 9;
         actions->Reset();
         ((cWaitGoal*)actions->mPayload)->SetLength(0.2f)->mUnk38 = kPaceJog;
-        SetDugoutExit(runner, actions->mNext);
+        SetDugoutExit(runner, actions->GetNext());
         runner->AppendActions(actions, 0);
         return;
     }
@@ -279,7 +279,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         goal->SetDirection(kHomeToFirst);
         goal->mUnk38 = kPaceJog;
 
-        action = actions->mNext;
+        action = actions->GetNext();
         action->mKind = 9;
         action->Reset();
         cWaitGoal* wait = ((cWaitGoal*)action->mPayload)->SetLength(0.2f);
@@ -293,7 +293,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         actions = runner->TakePooledActions(3);
         actions->mKind = 10;
         actions->Reset();
-        action = actions->mNext;
+        action = actions->GetNext();
     } else {
         actions = runner->TakePooledActions(2);
         action = actions;

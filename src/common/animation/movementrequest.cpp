@@ -62,7 +62,7 @@ void cMovementRequest::SetDirection(COORD3 direction)
 cPlayerAction* cMovementRequest::GetNextAction()
 {
     if (mAction != 0)
-        return mAction->mNext;
+        return mAction->GetNext();
     return 0;
 }
 

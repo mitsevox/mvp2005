@@ -480,7 +480,7 @@ void cBullpenPair::PrepareWalkToMound(cPlayerAction* walk) {
     move->SetUnk38(1);
     move->SetUnk34(1);
 
-    cStandGoal* stand = walk->mNext->StartStand();
+    cStandGoal* stand = walk->GetNext()->StartStand();
     stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
     stand->SetUnk38(1);

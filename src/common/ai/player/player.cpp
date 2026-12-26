@@ -3106,7 +3106,7 @@ cPlayerAction* cPlayer::TakePooledActions(int count)
         last = sFreeActions;
         last->mOwner = 0;
         last->mSkip = 0;
-        sFreeActions = last->mNext;
+        sFreeActions = last->GetNext();
     }
     if (sFreeActions)
         sFreeActions->mPrev = 0;
@@ -3179,8 +3179,8 @@ void cPlayer::SetActions(cPlayerAction* actions, int keep)
                     keepOldList = false;
                     break;
                 }
-                oldAction = oldAction->mNext;
-                newAction = newAction->mNext;
+                oldAction = oldAction->GetNext();
+                newAction = newAction->GetNext();
             }
         }
     }
@@ -3190,8 +3190,8 @@ void cPlayer::SetActions(cPlayerAction* actions, int keep)
         mActions = old;
     } else {
         if (matchedAny) {
-            cPlayerAction* newTail = matchedNew->mNext;
-            cPlayerAction* oldTail = matchedOld->mNext;
+            cPlayerAction* newTail = matchedNew->GetNext();
+            cPlayerAction* oldTail = matchedOld->GetNext();
             matchedOld->mNext = newTail;
             if (newTail)
                 newTail->mPrev = matchedOld;
@@ -3529,7 +3529,7 @@ bool cPlayer::TakeCatchWindow()
             return false;
         cMovementRequest* goal = mActions->GetGoal();
         if (mActions->mSkip == 1)
-            goal = mActions->mNext->GetGoal();
+            goal = mActions->GetNext()->GetGoal();
         if (mCatchGoal910) {
             cPlayerAction* action = goal->mAction;
             void* data = action->mKind == 6 ? action->mPayload : 0;
