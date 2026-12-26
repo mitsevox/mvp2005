@@ -245,8 +245,8 @@ public:
     virtual void SetPriority(int priority) = 0;
 };
 
-}
+extern ThreadInterface* gInterfaceThread;
 
-extern Realmc::ThreadInterface* gWorkerThread;
+}
 
 #endif
