@@ -195,8 +195,8 @@ void cFECsSetup::OnNavBar(int command, int pad) {
     case COMMAND_ACCEPT:
         MarkEntered();
         if (cFESettings::Get()->GetStamp() == FE_STAMP_TEAMGOALSMODE_TEAM_SELECT) {
-            cFESettings::Get()->mData.SetUnk588(0);
-            cFESettings::Get()->mData.SetUnk580(0);
+            cFESettings::Get()->mData.SetStaffDraftMode(0);
+            cFESettings::Get()->mData.SetFantasyDraftMode(0);
             name = "ADVANCE";
         } else if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
             name = "BACK";

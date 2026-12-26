@@ -31,7 +31,7 @@ extern int lbl_806217BC;
 
 // Whether samples of how the clubs do are kept, for the programmers.
 static inline bool HasDiagnosticSamples() {
-    return lbl_806215DC != 0;
+    return gHappinessSamples != 0;
 }
 
 // Starts with nothing to play.
@@ -210,7 +210,7 @@ void cFENotifiedSimProg::Resume() {
     case SIM_TARGET_REGULAR_SEASON:
     case SIM_TARGET_PLAYOFF_ROUND:
     case SIM_TARGET_OFFSEASON:
-    case SIM_TARGET_UNK9:
+    case SIM_TARGET_ROSTERS:
     case SIM_TARGET_SPRING_TRAINING:
         break;
     }

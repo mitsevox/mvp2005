@@ -135,8 +135,8 @@ private:
 };
 
 // The menus go on by themselves every four seconds, and questions answer themselves, for testing.
-// The screen at 0x80441E98, which is not written yet, sets it.
-extern int gFEAutoAdvance;
+// Leave of the programmers' menu (fedebugmenu.cpp) sets it.
+extern bool gFEAutoAdvance;
 
 // Whether a list that is filled with the teams looks for the textures of its pictures: 0 for yes, 1
 // for no, and 2, which every new layout sets, to leave it as it is.

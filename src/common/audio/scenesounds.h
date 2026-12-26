@@ -699,7 +699,6 @@ private:
     int mUnk7F4;                   // 0x7F4
 };
 
-// The pitcher's spot, in feet.
-static const COORD3 kMoundPositionInFeet = Scale(kMoundPosition, 1.0f / 12.0f);
+#include "common/ai/general/moundinfeet.h"
 
 #endif

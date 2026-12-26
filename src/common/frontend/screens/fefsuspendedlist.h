@@ -11,7 +11,7 @@ class cFENavBar;
 class cFEShape;
 class cFEText;
 
-// The franchise's suspended players, with a card for the selected one. In progress.
+// The franchise's suspended players, with a card for the selected one.
 class cFEFSuspendedList : public cFEMenuScreen {
 public:
     cFEFSuspendedList(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -33,8 +33,11 @@ public:
     void UpdateNavBar();
 
 private:
+    // What the buttons of the navigation bar do.
+    enum eCommand { COMMAND_BACK, COMMAND_OPEN_INFO, COMMAND_CLOSE_INFO };
+
     int mTeam;
-    int mUnk138[25];
+    int mPlayers[25]; // 0x138 the rows of mCell; 0 first when nobody is suspended
     cFEGridGroup* mCell;
     cFENavBar* mNavBar;
     cFEPlayerInfoBar* mPlayerInfoBar;

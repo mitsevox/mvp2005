@@ -47,12 +47,12 @@ int fn_805421B8(cAudioNames* names, const char* name);
 cSeason* cSeason::sSeason = 0;
 
 // The programmers' menu can put other numbers in the place of how strong a club is, how much its fans
-// care about a game and how good its next starter is.
-int gUsesForcedStrength = 0;
+// care about a game and how well it draws as the visitors (GetStarterRating).
+bool gUsesForcedStrength = false;
 float gForcedStrength = 0.0f;
-int gUsesForcedFanInterest = 0;
+bool gUsesForcedFanInterest = false;
 int gForcedFanInterest = 5;
-int gUsesForcedStarterRating = 0;
+bool gUsesForcedStarterRating = false;
 float gForcedStarterRating = 0.5f;
 
 // Nothing is made before the season is played.
@@ -471,7 +471,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
         && (flags & (START_DRAFT_LISTED | START_DRAFT_RANDOM | START_DRAFT_USERS_FIRST));
     int hasStaffDraft = staffDraftMode ? 1 : 0;
     if (hasStaffDraft == 1) {
-        int order = cFESettings::Get()->mData.mUnk58C;
+        int order = cFESettings::Get()->mData.mStaffDraftOrder;
         mOffseason->StartStaffDraft(order, staffDraftMode);
         database->RemoveAllStaff();
         if (order == DRAFT_ORDER_USERS_FIRST)
@@ -535,7 +535,7 @@ void cSeason::StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode)
         mState = SEASON_STOPPED;
     }
     if (staffDraftMode) {
-        int order = cFESettings::Get()->mData.mUnk58C;
+        int order = cFESettings::Get()->mData.mStaffDraftOrder;
         mOffseason->StartStaffDraft(order, staffDraftMode);
         if (order == DRAFT_ORDER_USERS_FIRST)
             mIsStaffDraftPending = 1;
@@ -2043,8 +2043,8 @@ void cSeason::ResetCalendar()
     mCalendar->SetSchedules(lbl_8061930C);
 }
 
-// How good the pitcher is that a club starts next, up to 1, weighed against the rest of its
-// rotation. A setting of the programmers' menu forces it.
+// How well a club draws, up to 1: the star power of the hitters in its lineup and that of its next
+// starter count half each. A setting of the programmers' menu forces it.
 float cSeason::GetStarterRating(unsigned int team)
 {
     if (!gUsesForcedStarterRating) {
@@ -2069,8 +2069,7 @@ float cSeason::GetStarterRating(unsigned int team)
     return gForcedStarterRating;
 }
 
-// Tells the game how good the visitors are, by their starting pitcher. In the minors they are all
-// alike.
+// Tells the game how well the visitors draw. In the minors they are all alike.
 void cSeason::SetVisitorStrength()
 {
     cBackend* game = lbl_806192E0->mGames[0];

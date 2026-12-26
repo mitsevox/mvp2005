@@ -220,7 +220,6 @@ private:
 class cBatterPitcher : public cTunables {
 public:
     cBatterPitcher();
-    virtual ~cBatterPitcher() {}
     virtual void Register();
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0x71B43039; }
@@ -243,7 +242,6 @@ public:
 class BPPitchTypes : public cTunables {
 public:
     BPPitchTypes();
-    virtual ~BPPitchTypes() {}
     virtual void Register();
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0x7A17F3A4; }
@@ -257,7 +255,6 @@ public:
 class cBEASTBatterInterface : public cTunables {
 public:
     cBEASTBatterInterface();
-    virtual ~cBEASTBatterInterface() {}
     virtual void Register();
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return sTypeId; }
@@ -271,7 +268,6 @@ public:
 class cBEASTPitcherInterface : public cTunables {
 public:
     cBEASTPitcherInterface();
-    virtual ~cBEASTPitcherInterface() {}
     virtual void Register();
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return sTypeId; }
