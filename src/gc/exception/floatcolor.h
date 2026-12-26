@@ -59,7 +59,7 @@ class cFloatColor {
 public:
     cFloatColor();
     cFloatColor(float red, float green, float blue, float alpha, float maximum);
-    cFloatColor(const COORD4& color, float maximum);
+    cFloatColor(COORD4 color, float maximum);
     cFloatColor(int red, int green, int blue, int alpha);
 
     COORD4 GetColor() const { return mColor; }
