@@ -132,6 +132,14 @@ public:
     int mTargetPoints; // 0x38 for what the ball has hit
 };
 
+// A pitch the pitcher of the minigame can have, and how good it is.
+struct cMiniGamePitch {
+    int mType;
+    int mControl;
+    int mMovement;
+    int mVelocity;
+};
+
 class cFEEventHandlerBMG2 : public cFEEventHandler, public cBattingScores {
 public:
     enum { NUM_ROUND_PITCHES = 10, UNUSED_PITCH_POINTS = 1500 };
@@ -204,6 +212,16 @@ public:
     int mShowPitcher;          // 0x0FC the round starts with a look at how good the pitcher is
     float mShownEffectiveness; // 0x100 the meter fills up to it
     int mShowPitcherEnd;       // 0x104 the frame at which it goes away, 0 while the meter fills
+
+    // What the pitcher can have, by difficulty.
+    static const cMiniGamePitch sRookiePitches[];
+    static const cMiniGamePitch sProPitches[];
+    static const cMiniGamePitch sAllStarPitches[];
+    static const cMiniGamePitch sMVPPitches[];
+    static int sNumRookiePitches;
+    static int sNumProPitches;
+    static int sNumAllStarPitches;
+    static int sNumMVPPitches;
 };
 
 #endif

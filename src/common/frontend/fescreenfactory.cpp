@@ -110,6 +110,7 @@
 #include "common/frontend/screens/fefstaffcontract.h"
 #include "common/frontend/screens/fefsuspendedlist.h"
 #include "common/frontend/screens/fefteambudget.h"
+#include "common/frontend/beastfeteamgoals.h"
 #include "common/frontend/screens/fefteamgoals.h"
 #include "common/frontend/screens/fefteammanage.h"
 #include "common/frontend/screens/feftermination.h"
@@ -200,8 +201,8 @@
 #include "common/frontend/screens/feseriessummary.h"
 #include "common/frontend/screens/fesetpricing.h"
 #include "common/frontend/screens/fesimprogress.h"
-#include "common/frontend/screens/fesportstrax.h"
 #include "common/frontend/screens/festadium.h"
+#include "common/frontend/screens/fesportstrax.h"
 #include "common/frontend/screens/festaffinfobar.h"
 #include "common/frontend/screens/festaffing.h"
 #include "common/frontend/screens/festandings.h"
@@ -267,19 +268,6 @@ static int sFirstInit = 1;
 
 // The heap of the front end's layouts, 0 while there is none.
 cMemHeap* gMenuHeap = 0;
-
-// The names of the pictures of the ballparks, by the numbers of the ballparks' files.
-const char* gStadiumPictureNames[NUM_STADIUM_ASSETS] = {
-    "tex", "ari", "stl", "det", "cws", "col", "cros", "la", "ana", "bos",
-    "forb", "cin", "giff", "cle", "kc", "mil", "hou", "oak", "bal", "sf",
-    "sd", "cit", "pit", "polo", "fla", "sea", "nym", "shib", "tor", "sprt",
-    "atl", "chc", "nyy", "1a01", "ven", "1a02", "1a03", "mi14", "mi24", "fenw",
-    "rfk", "texn", "arin", "stln", "detn", "cwsn", "coln", "lan", "anan", "bosn",
-    "cinn", "clen", "kcn", "miln", "houn", "oakn", "baln", "sfn", "sdn", "citn",
-    "pitn", "flan", "sean", "nymn", "torn", "tigr", "atln", "chcn", "nyyn", "astr",
-    "min", "olym", "tb", "vete", "qual", "clev", "metr", "hira", "aaa1", "aaa2",
-    "aaa3", "aa01", "aa02", "aa03", "rfkn", "venn", "cine",
-};
 
 // Nothing is loaded.
 cFEScreenFactory::cFEScreenFactory()

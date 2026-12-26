@@ -4,7 +4,7 @@
 #define COMMON_DATABASE_INGAMEDATA_INGAMETEAM_H
 
 #include "common/database/playerposition.h"
-#include "common/ai/player/player.h"
+#include "common/ai/player/attributemodifier.h"
 #include "common/clamp.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databasedescriptorops.h"

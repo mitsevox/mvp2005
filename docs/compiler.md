@@ -256,6 +256,12 @@ Two build rules came with it (`GameObject` in `configure.py`):
   between geomlib.h's path and `EAGL::GCBuffer::mbegin` in all 32 objects is what `cAnimClientBase`'s
   constructor passes to `SetName` (`tp.h` reads `animactor.h`). A string of ours that the original
   lacks means an inline that belongs in another header.
+- **Where a constant table stands (2026-12-25).** ProDG writes a `static const` table of a file at the end
+  of the object's `.rodata`, after the constants of all functions, in the order in which the file has the
+  tables; those of an unnamed namespace come after them. A `const` member of a class, an `extern const`
+  table and a `static const` table in a function stand where the file defines them, used or not. So a table
+  between the texts of two functions was one of those (`cFEUnlockables`, `cFEStadium`), and tables at the end
+  in another order than the `.cpp` files came from headers (`common/frontend/fenames.h`).
 - **Texts such an inline shares with the code (2026-12-23).** ProDG writes a text once in an object,
   where it first has it. "0" stands behind the path of EAGL's `FnPoseBlender.h`, the condition of an
   assert, in every game object that reads that header. Code further on that uses "0" reads that

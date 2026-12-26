@@ -24,6 +24,7 @@
 #include "common/database/playoffs.h"
 #include "common/database/rosters.h"
 #include "common/database/season.h"
+#include "common/database/teamgoals.h"
 #include "common/frontend/beastfeteamgoals.h"
 #include "common/frontend/feingame.h"
 #include "common/deleteandclear.h"
