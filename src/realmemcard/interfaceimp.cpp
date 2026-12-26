@@ -1,9 +1,11 @@
 #include "interfaceimp.h"
 #include "locale.h"
 
-extern char* (*lbl_806EEA68)(int);
-
 namespace Realmc {
+
+InterfaceImp* gInterface = 0;
+static int sUnk806EEA64 = 0; // Nothing reads it.
+static char* (*sGetLocaleString)(int) = 0; // The game's function that gives a text of the library.
 
 // Reads one decimal component of a localized version string.
 int GetVersionNumber(const short*& version) {
@@ -20,8 +22,8 @@ int GetVersionNumber(const short*& version) {
 
 // Reads the three components of each installed version string.
 void InterfaceImp::CheckVersion() {
-    const short* version = reinterpret_cast<const short*>(lbl_806EEA68(1));
-    const short* otherVersion = reinterpret_cast<const short*>(lbl_806EEA68(2));
+    const short* version = reinterpret_cast<const short*>(sGetLocaleString(1));
+    const short* otherVersion = reinterpret_cast<const short*>(sGetLocaleString(2));
 
     GetVersionNumber(version);
     GetVersionNumber(version);
@@ -36,7 +38,7 @@ InterfaceImp::InterfaceImp(const SystemInterface& system) : mSystem(system), mRe
     mSystem.mAllocator->AddRef();
     mSystem.mMutex->AddRef();
     mSystem.mThread->AddRef();
-    lbl_806EEA68 = mSystem.mGetLocaleString;
+    sGetLocaleString = mSystem.mGetLocaleString;
     Locale::SetLocaleGetStrCallback(mSystem.mGetLocaleString);
     mpMutex = mSystem.mMutex->CreateInstance();
 }
@@ -59,8 +61,8 @@ int InterfaceImp::Release() {
     ClearTask();
     mRefCount--;
     if (mRefCount == 0) {
-        if (this == lbl_806EEA60) {
-            lbl_806EEA60 = 0;
+        if (this == gInterface) {
+            gInterface = 0;
         }
         delete this;
     }

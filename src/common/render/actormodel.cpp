@@ -18,7 +18,7 @@ void cActorModel::Update()
             part->UpdatePose();
         }
         if (part->GetId() == kPartHead)
-            part->DrawHead(gHeadNode);
+            part->DrawHead(cSkeletonNodes::sHead);
         else
             part->Draw();
     }

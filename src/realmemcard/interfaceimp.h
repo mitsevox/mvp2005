@@ -116,8 +116,8 @@ protected:
     MutexInterface* mpMutex; // Guards the request queue.
 };
 
-}
+extern InterfaceImp* gInterface; // The one card interface that every caller shares.
 
-extern Realmc::InterfaceImp* lbl_806EEA60; // The one card interface that every caller shares.
+}
 
 #endif

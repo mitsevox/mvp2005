@@ -4,29 +4,28 @@
 #include <dolphin/os.h>
 #include <dolphin/os/OSAlloc.h>
 
-extern int lbl_806EEA08;
-
-extern int lbl_806EEA0C;
+static int sArenaReserve = 0x2000; // The bytes that MEM_getarenasize holds back.
+static int sHeapInstalled = 0;
 
 // Reports the arena space left after alignment and the arena reserve.
 int MEM_getarenasize() {
     int size;
-    if (lbl_806EEA0C) {
+    if (sHeapInstalled) {
         size = 0;
     } else {
         char* low = (char*)OSGetArenaLo();
         char* high = (char*)OSGetArenaHi();
         low = (char*)OSRoundUp32B(low);
         high = (char*)OSRoundDown32B(high);
-        size = high - low - lbl_806EEA08;
+        size = high - low - sArenaReserve;
     }
     return size;
 }
 
 // Installs the OS allocation heap over the remaining arena the first time it is used.
 void MEM_initosheap() {
-    if (!lbl_806EEA0C) {
-        lbl_806EEA0C = 1;
+    if (!sHeapInstalled) {
+        sHeapInstalled = 1;
         void* low = OSGetArenaLo();
         void* high = OSGetArenaHi();
         low = OSInitAlloc(low, high, 1);

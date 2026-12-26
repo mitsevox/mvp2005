@@ -728,7 +728,7 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
             break;
         case kBodyWaist: {
             COORD3 hips;
-            if (player->mNodeAB8->GetNode(gHipsNode, &hips, 0, 0, flags))
+            if (player->mNodeAB8->GetNode(cSkeletonNodes::sHips, &hips, 0, 0, flags))
                 place->y = hips.y;
             else
                 place->y = player->mFloat350;
@@ -736,7 +736,7 @@ int cCameraView::FindObject(int track, int object, int bodyPart, unsigned int ma
         }
         case kBodyHead: {
             COORD3 head;
-            if (player->mNodeAB8->GetNode(gHeadNode, &head, 0, 0, flags))
+            if (player->mNodeAB8->GetNode(cSkeletonNodes::sHead, &head, 0, 0, flags))
                 *place = head;
             else
                 place->y = player->mFloat350 + 24.0f;

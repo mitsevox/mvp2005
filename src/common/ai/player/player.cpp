@@ -1004,7 +1004,7 @@ void cPlayer::UpdateRepeatedCatch(cPlayer* player)
             player->mRepeatedCatch.mFramesLeft -= 1.0f;
             mInt938 = 1;
             COORD3 hand;
-            player->mNodeAB8->GetNode(gLHandNode, &hand, 0, 0);
+            player->mNodeAB8->GetNode(cSkeletonNodes::sLHand, &hand, 0, 0);
             if (hand.y < 0.0f)
                 hand.y = 0.0f;
             TryCatch(&hand, player->mRepeatedCatch.mKind, player->mRepeatedCatch.mDifficulty,
@@ -1480,12 +1480,12 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
         MATRIX4_mult(&scale, &place.m, &place.m);
         float* pose = mNodeAB8->GetPose();
         mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
-        const signed char* nodes[8] = { &gLHandNode, &gRHandNode, &gLFootNode,
-                                        &gRFootNode, &gLowerSpineNode, &gRConstraintNode,
-                                        &gLConstraintNode, &gNeckNode };
+        const signed char* nodes[8] = { &cSkeletonNodes::sLHand, &cSkeletonNodes::sRHand, &cSkeletonNodes::sLFoot,
+                                        &cSkeletonNodes::sRFoot, &cSkeletonNodes::sLowerSpine, &cSkeletonNodes::sRConstraint,
+                                        &cSkeletonNodes::sLConstraint, &cSkeletonNodes::sNeck };
         // The ball goes by the other constraint once it is in the player's hand.
         if (rightConstraint && mHeldBall && this == mHeldBall->mBareHandPlayer)
-            nodes[5] = &gLConstraintNode;
+            nodes[5] = &cSkeletonNodes::sLConstraint;
         for (int i = 0; i < 8; i++) {
             int node = *nodes[i];
             if (points[i] && !mInt97C[i]) {
@@ -3247,7 +3247,7 @@ cPlayerAction* cPlayer::GetFirstAction()
 COORD3 cPlayer::GetHipsAtTime(const float time)
 {
     COORD3 position = gNoCoords;
-    int node = gHipsNode;
+    int node = cSkeletonNodes::sHips;
     GetNodesAtTime(time, 1, &node, &position);
     return position;
 }
@@ -3269,7 +3269,7 @@ int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rot
     cAnimationNode* node = mNodes618[0];
     if (node->mKindId != 0x53CFCF84 && node->mKindId != 0x294A8535)
         return 0;
-    return node->GetNodeAtTime(gLConstraintNode, 0, position, rotation, time, rate);
+    return node->GetNodeAtTime(cSkeletonNodes::sLConstraint, 0, position, rotation, time, rate);
 }
 
 // Copies the player's position when its current animation is of batter kind.

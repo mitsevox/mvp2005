@@ -5,30 +5,32 @@
 
 int WildCardCompare(char* pattern, char* name);
 
+static int sUnk806EEA54 = 0; // Nothing reads it.
+
 namespace Realmc {
 
 // Tells the caller whether a usable card is in the slot.
 void GCInterface::UpdateTaskCardExists() {
-    switch (mpDriver->CardExists(gTaskCardExists.mCard)) {
+    switch (mpDriver->CardExists(mTaskCardExists.mCard)) {
     case CardReady:
-        gTaskCardExists.mResult = kTaskSuccess;
+        mTaskCardExists.mResult = kTaskSuccess;
         break;
     case CardNotPresent:
-        gTaskCardExists.mResult = kTaskMissingCard;
+        mTaskCardExists.mResult = kTaskMissingCard;
         break;
     case CardWrongDevice:
-        gTaskCardExists.mResult = kTaskWrongDevice;
+        mTaskCardExists.mResult = kTaskWrongDevice;
         break;
     default:
-        gTaskCardExists.mResult = kTaskFailure;
+        mTaskCardExists.mResult = kTaskFailure;
         break;
     }
-    if (gTaskCardExists.mWantsReply) {
-        gReply.SetTaskID(kReplyCardExists);
-        gReply.mTaskResult = TaskResult(gTaskCardExists.mResult);
-        gReply.mData.mCardInfo.mCard = gTaskCardExists.mCard;
+    if (mTaskCardExists.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyCardExists);
+        mTaskMsg.mTaskResult = TaskResult(mTaskCardExists.mResult);
+        mTaskMsg.mData.mCardInfo.mCard = mTaskCardExists.mCard;
     }
-    gTaskCardExists.mTaskManager->EndTask(&gTaskCardExists);
+    mTaskCardExists.mTaskManager->EndTask(&mTaskCardExists);
 }
 
 // Supplies the available blocks and directory entries to the caller.
@@ -36,62 +38,62 @@ void GCInterface::UpdateTaskGetCardInfo() {
     int freeBlocks = 0;
     int freeFiles = 0;
     TaskResult result = kTaskFailure;
-    if (mpDriver->GetFreeCardSpace(gTaskGetCardInfo.mCard, &freeBlocks, &freeFiles) == CardReady) {
+    if (mpDriver->GetFreeCardSpace(mTaskGetCardInfo.mCard, &freeBlocks, &freeFiles) == CardReady) {
         result = kTaskSuccess;
     }
-    if (gTaskGetCardInfo.mWantsReply) {
-        gReply.SetTaskID(kReplyGetCardInfo);
-        gReply.mTaskResult = result;
-        gReply.mData.mCardInfo.mFreeBlocks = freeBlocks;
-        gReply.mData.mCardInfo.mFreeFiles = freeFiles;
+    if (mTaskGetCardInfo.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyGetCardInfo);
+        mTaskMsg.mTaskResult = result;
+        mTaskMsg.mData.mCardInfo.mFreeBlocks = freeBlocks;
+        mTaskMsg.mData.mCardInfo.mFreeFiles = freeFiles;
     }
-    gTaskGetCardInfo.mTaskManager->EndTask(&gTaskGetCardInfo);
+    mTaskGetCardInfo.mTaskManager->EndTask(&mTaskGetCardInfo);
 }
 
 // Mounts the selected card and distinguishes incompatible or damaged media.
 void GCInterface::UpdateTaskMount() {
-    gTaskMount.mResult = kTaskFailure;
-    switch (mpDriver->Mount(gTaskMount.mCard)) {
+    mTaskMount.mResult = kTaskFailure;
+    switch (mpDriver->Mount(mTaskMount.mCard)) {
     case CardReady:
-        gTaskMount.mResult = kTaskSuccess;
+        mTaskMount.mResult = kTaskSuccess;
         break;
     case CardNotPresent:
-        gTaskMount.mResult = kTaskMissingCard;
+        mTaskMount.mResult = kTaskMissingCard;
         break;
     case CardBroken:
     case CardEncoding:
-        gTaskMount.mResult = kTaskCardEncoding;
+        mTaskMount.mResult = kTaskCardEncoding;
         break;
     case CardUnknownError:
-        gTaskMount.mResult = kTaskCardIOError;
+        mTaskMount.mResult = kTaskCardIOError;
         break;
     case CardWrongDevice:
-        gTaskMount.mResult = kTaskWrongDevice;
+        mTaskMount.mResult = kTaskWrongDevice;
         break;
     default:
-        gTaskMount.mResult = kTaskFailure;
+        mTaskMount.mResult = kTaskFailure;
         break;
     }
-    gTaskMount.mTaskManager->EndTask(&gTaskMount);
-    if (gTaskMount.mWantsReply) {
-        gReply.SetTaskID(kReplyMount);
-        gReply.mTaskResult = TaskResult(gTaskMount.mResult);
+    mTaskMount.mTaskManager->EndTask(&mTaskMount);
+    if (mTaskMount.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyMount);
+        mTaskMsg.mTaskResult = TaskResult(mTaskMount.mResult);
     }
 }
 
 // Releases the mounted card and distinguishes removal from other failures.
 void GCInterface::UpdateTaskUnmount() {
     TaskResult result = kTaskFailure;
-    CardResult cardResult = mpDriver->Unmount(gTaskUnmount.mCard);
+    CardResult cardResult = mpDriver->Unmount(mTaskUnmount.mCard);
     if (cardResult == CardReady) {
         result = kTaskSuccess;
     } else if (cardResult == CardNotPresent) {
         result = kTaskMissingCard;
     }
-    gTaskUnmount.mTaskManager->EndTask(&gTaskUnmount);
-    if (gTaskUnmount.mWantsReply) {
-        gReply.SetTaskID(kReplyUnmount);
-        gReply.mTaskResult = result;
+    mTaskUnmount.mTaskManager->EndTask(&mTaskUnmount);
+    if (mTaskUnmount.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyUnmount);
+        mTaskMsg.mTaskResult = result;
     }
 }
 
@@ -99,7 +101,7 @@ void GCInterface::UpdateTaskUnmount() {
 void GCInterface::UpdateTaskOpen() {
     OpenFileDescriptor* openedFile = 0;
     TaskResult result = kTaskFailure;
-    switch (mpDriver->OpenFile(gTaskOpen.mCard, gTaskOpen.mFileInfo, gTaskOpen.mMode, &openedFile)) {
+    switch (mpDriver->OpenFile(mTaskOpen.mCard, mTaskOpen.mFileInfo, mTaskOpen.mMode, &openedFile)) {
     case CardReady:
         result = kTaskSuccess;
         break;
@@ -123,26 +125,26 @@ void GCInterface::UpdateTaskOpen() {
     case CardLimit:
         break;
     }
-    gTaskOpen.mTaskManager->EndTask(&gTaskOpen);
-    if (gTaskOpen.mWantsReply) {
-        gReply.SetTaskID(kReplyOpen);
-        gReply.mTaskResult = result;
-        gReply.mData.mOpenFileName = gTaskOpen.mFileInfo->mName;
-        gReply.mData.mOpenFile = openedFile;
+    mTaskOpen.mTaskManager->EndTask(&mTaskOpen);
+    if (mTaskOpen.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyOpen);
+        mTaskMsg.mTaskResult = result;
+        mTaskMsg.mData.mOpenFileName = mTaskOpen.mFileInfo->mName;
+        mTaskMsg.mData.mOpenFile = openedFile;
     }
 }
 
 // Releases the request's open file and reports whether the close succeeded.
 void GCInterface::UpdateTaskClose() {
-    CardResult cardResult = mpDriver->CloseFile(gTaskCloseFile.mFile);
-    gTaskCloseFile.mTaskManager->EndTask(&gTaskCloseFile);
-    if (gTaskCloseFile.mWantsReply) {
+    CardResult cardResult = mpDriver->CloseFile(mTaskClose.mFile);
+    mTaskClose.mTaskManager->EndTask(&mTaskClose);
+    if (mTaskClose.mWantsReply) {
         TaskResult result = kTaskFailure;
         if (cardResult == CardReady) {
             result = kTaskSuccess;
         }
-        gReply.SetTaskID(kReplyClose);
-        gReply.mTaskResult = result;
+        mTaskMsg.SetTaskID(kReplyClose);
+        mTaskMsg.mTaskResult = result;
     }
 }
 
@@ -179,38 +181,38 @@ static inline TaskResult TransferResult(CardResult cardResult) {
 void GCInterface::UpdateTaskRead() {
     int transferred = 0;
     const TaskResult result = TransferResult(mpDriver->ReadFile(
-        gTaskRead.mFile, gTaskRead.mBuffer, gTaskRead.mByteCount, &transferred));
+        mTaskRead.mFile, mTaskRead.mBuffer, mTaskRead.mByteCount, &transferred));
     if (result != kTaskSuccess) {
         gReadFailed = true;
     }
-    if (gTaskRead.mWantsReply) {
-        gReply.SetTaskID(kReplyRead);
-        gReply.mTaskResult = result;
-        gReply.mData.mBytesRead = transferred;
+    if (mTaskRead.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyRead);
+        mTaskMsg.mTaskResult = result;
+        mTaskMsg.mData.mBytesRead = transferred;
     }
-    gTaskRead.mTaskManager->EndTask(&gTaskRead);
+    mTaskRead.mTaskManager->EndTask(&mTaskRead);
 }
 
 // Runs the queued write and reports how many bytes the driver accepted.
 void GCInterface::UpdateTaskWrite() {
     int transferred = 0;
     const TaskResult result = TransferResult(mpDriver->WriteFile(
-        gTaskWrite.mFile, gTaskWrite.mBuffer, gTaskWrite.mByteCount, &transferred));
+        mTaskWrite.mFile, mTaskWrite.mBuffer, mTaskWrite.mByteCount, &transferred));
     if (result != kTaskSuccess) {
         gWriteFailed = true;
     }
-    if (gTaskWrite.mWantsReply) {
-        gReply.SetTaskID(kReplyWrite);
-        gReply.mTaskResult = result;
-        gReply.mData.mBytesWritten = transferred;
+    if (mTaskWrite.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyWrite);
+        mTaskMsg.mTaskResult = result;
+        mTaskMsg.mData.mBytesWritten = transferred;
     }
-    gTaskWrite.mTaskManager->EndTask(&gTaskWrite);
+    mTaskWrite.mTaskManager->EndTask(&mTaskWrite);
 }
 
 // Changes the current position of an open card file.
 void GCInterface::UpdateTaskSeek() {
     TaskResult result = kTaskFailure;
-    CardResult cardResult = mpDriver->Seek(gTaskSeek.mFile, gTaskSeek.mOffset, gTaskSeek.mFrom);
+    CardResult cardResult = mpDriver->Seek(mTaskSeek.mFile, mTaskSeek.mOffset, mTaskSeek.mFrom);
     switch (cardResult) {
     case CardReady:
         result = kTaskSuccess;
@@ -219,23 +221,23 @@ void GCInterface::UpdateTaskSeek() {
         result = kTaskFileLimit;
         break;
     }
-    if (gTaskSeek.mWantsReply) {
-        gReply.SetTaskID(kReplySeek);
-        gReply.mTaskResult = result;
+    if (mTaskSeek.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplySeek);
+        mTaskMsg.mTaskResult = result;
     }
-    gTaskSeek.mTaskManager->EndTask(&gTaskSeek);
+    mTaskSeek.mTaskManager->EndTask(&mTaskSeek);
 }
 
 // Flushes any staged writes before the current request completes.
 void GCInterface::UpdateTaskFlush() {
     TaskResult result = kTaskFailure;
-    if (mpDriver->FlushWriteBuffer(gTaskFlush.mFile) == CardReady) {
+    if (mpDriver->FlushWriteBuffer(mTaskFlush.mFile) == CardReady) {
         result = kTaskSuccess;
     }
-    gTaskFlush.mTaskManager->EndTask(&gTaskFlush);
-    if (gTaskFlush.mWantsReply) {
-        gReply.SetTaskID(kReplyFlush);
-        gReply.mTaskResult = result;
+    mTaskFlush.mTaskManager->EndTask(&mTaskFlush);
+    if (mTaskFlush.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyFlush);
+        mTaskMsg.mTaskResult = result;
     }
 }
 
@@ -243,9 +245,9 @@ void GCInterface::UpdateTaskFlush() {
 void GCInterface::UpdateTaskDelete() {
     FileInfo file;
     memset(&file, 0, sizeof(file));
-    file.mName = gTaskDeleteFile.mFileName;
+    file.mName = mTaskDelete.mFileName;
     TaskResult result;
-    switch (mpDriver->DeleteFile(gTaskDeleteFile.mCard, &file)) {
+    switch (mpDriver->DeleteFile(mTaskDelete.mCard, &file)) {
     case CardReady:
         result = kTaskSuccess;
         break;
@@ -266,17 +268,17 @@ void GCInterface::UpdateTaskDelete() {
         result = kTaskFailure;
         break;
     }
-    gTaskDeleteFile.mTaskManager->EndTask(&gTaskDeleteFile);
-    if (gTaskDeleteFile.mWantsReply) {
-        gReply.SetTaskID(kReplyDelete);
-        gReply.mTaskResult = result;
+    mTaskDelete.mTaskManager->EndTask(&mTaskDelete);
+    if (mTaskDelete.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplyDelete);
+        mTaskMsg.mTaskResult = result;
     }
 }
 
 // Changes the attributes of the named file and reports access errors.
 void GCInterface::UpdateTaskSetAttribute() {
     TaskResult result;
-    switch (mpDriver->SetAttributes(gTaskSetAttribute.mCard, gTaskSetAttribute.mFileName, gTaskSetAttribute.mAttribute)) {
+    switch (mpDriver->SetAttributes(mTaskSetAttribute.mCard, mTaskSetAttribute.mFileName, mTaskSetAttribute.mAttribute)) {
     case CardReady:
         result = kTaskSuccess;
         break;
@@ -293,49 +295,49 @@ void GCInterface::UpdateTaskSetAttribute() {
         result = kTaskFailure;
         break;
     }
-    if (gTaskSetAttribute.mWantsReply) {
-        gReply.SetTaskID(kReplySetAttribute);
-        gReply.mTaskResult = result;
+    if (mTaskSetAttribute.mWantsReply) {
+        mTaskMsg.SetTaskID(kReplySetAttribute);
+        mTaskMsg.mTaskResult = result;
     }
-    gTaskSetAttribute.mTaskManager->EndTask(&gTaskSetAttribute);
+    mTaskSetAttribute.mTaskManager->EndTask(&mTaskSetAttribute);
 }
 
 // Advances the directory search by one matching file per task update.
 void GCInterface::UpdateTaskFindFile() {
-    switch (gTaskFind.mState) {
+    switch (mTaskFind.mState) {
     case kStateStart:
-        gTaskFind.SetState(kStateFindFirst);
+        mTaskFind.SetState(kStateFindFirst);
         // Start the first search during the same update.
     case kStateFindFirst: {
-        const GCMessage* reply = Find(gTaskFind.mCard, gTaskFind.mFileName, true);
+        const GCMessage* reply = Find(mTaskFind.mCard, mTaskFind.mFileName, true);
         if (reply->mTaskResult == kTaskNoFile) {
-            gTaskFind.SetState(kStateFinish);
+            mTaskFind.SetState(kStateFinish);
         } else {
-            ++gTaskFind.mFoundCount;
-            if (gTaskFind.mWantsReply) {
-                gReply = *reply;
+            ++mTaskFind.mFoundCount;
+            if (mTaskFind.mWantsReply) {
+                mTaskMsg = *reply;
             }
-            gTaskFind.SetState(kStateFindNext);
+            mTaskFind.SetState(kStateFindNext);
         }
         break;
     }
     case kStateFindNext: {
-        const GCMessage* reply = Find(gTaskFind.mCard, gTaskFind.mFileName, false);
+        const GCMessage* reply = Find(mTaskFind.mCard, mTaskFind.mFileName, false);
         if (reply->mTaskResult == kTaskNoFile) {
-            gTaskFind.SetState(kStateFinish);
+            mTaskFind.SetState(kStateFinish);
         } else {
-            ++gTaskFind.mFoundCount;
-            if (gTaskFind.mWantsReply) {
-                gReply = *reply;
+            ++mTaskFind.mFoundCount;
+            if (mTaskFind.mWantsReply) {
+                mTaskMsg = *reply;
             }
         }
         break;
     }
     case kStateFinish:
-        gTaskFind.mTaskManager->EndTask(&gTaskFind);
-        if (gTaskFind.mWantsReply) {
-            gReply.SetTaskID(kReplyFindComplete);
-            gReply.mTaskResult = kTaskSuccess;
+        mTaskFind.mTaskManager->EndTask(&mTaskFind);
+        if (mTaskFind.mWantsReply) {
+            mTaskMsg.SetTaskID(kReplyFindComplete);
+            mTaskMsg.mTaskResult = kTaskSuccess;
         }
         break;
     }
@@ -343,10 +345,10 @@ void GCInterface::UpdateTaskFindFile() {
 
 // Looks through the card's directory for the next file whose name fits the wildcard filter.
 GCMessage* GCInterface::Find(const CardID& card, const char* filename, bool first) {
-    gFindReply.mMessage.Clear();
-    memset(gFindReply.mFileName, 0, sizeof(gFindReply.mFileName));
-    gFindReply.mMessage.SetTaskID(kReplyFileFound);
-    gFindReply.mMessage.mTaskResult = kTaskNoFile;
+    mFindResult.mMessage.Clear();
+    memset(mFindResult.mFileName, 0, sizeof(mFindResult.mFileName));
+    mFindResult.mMessage.SetTaskID(kReplyFileFound);
+    mFindResult.mMessage.mTaskResult = kTaskNoFile;
 
     static FindInfoStruct info;
     CardResult cardResult;
@@ -361,18 +363,18 @@ GCMessage* GCInterface::Find(const CardID& card, const char* filename, bool firs
     while (cardResult == CardReady && !found) {
         if (WildCardCompare((char*)filename, (char*)info.mFileName) == 0) {
             found = true;
-            gFindReply.mMessage.mTaskResult = kTaskSuccess;
-            gFindReply.mMessage.mData.mFoundLength = info.mLength;
-            gFindReply.mMessage.mData.mFoundTime = info.mTime;
-            memcpy(gFindReply.mMessage.mData.mFoundCompany, info.mCompany, sizeof(info.mCompany));
-            memcpy(gFindReply.mMessage.mData.mFoundGameName, info.mGameName, sizeof(info.mGameName));
-            gFindReply.mMessage.mData.mFoundFileName = info.mFileName;
-            strcpy(gFindReply.mFileName, info.mFileName);
+            mFindResult.mMessage.mTaskResult = kTaskSuccess;
+            mFindResult.mMessage.mData.mFoundLength = info.mLength;
+            mFindResult.mMessage.mData.mFoundTime = info.mTime;
+            memcpy(mFindResult.mMessage.mData.mFoundCompany, info.mCompany, sizeof(info.mCompany));
+            memcpy(mFindResult.mMessage.mData.mFoundGameName, info.mGameName, sizeof(info.mGameName));
+            mFindResult.mMessage.mData.mFoundFileName = info.mFileName;
+            strcpy(mFindResult.mFileName, info.mFileName);
         } else {
             cardResult = mpDriver->FindNext();
         }
     }
-    return &gFindReply.mMessage;
+    return &mFindResult.mMessage;
 }
 
 }

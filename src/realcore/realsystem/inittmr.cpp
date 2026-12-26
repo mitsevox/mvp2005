@@ -6,24 +6,24 @@
 #include "realsystem.h"
 #include "timerthread.h"
 
-extern unsigned char lbl_806EEAB0;
-extern unsigned char lbl_806EEAB1;
+static unsigned char sAlarmInitialized = 0;
+static unsigned char sTimerInitialized = 0;
 // The alarm that drives the timer.
-OSAlarm lbl_806B82E0;
+static OSAlarm sAlarm;
 
 static void AlarmHandler(OSAlarm*, OSContext*);
 
 // Initializes the SDK alarm service once, even if several subsystems use it.
 void InitAlarm() {
-    if (lbl_806EEAB0 == 0) {
+    if (sAlarmInitialized == 0) {
         OSInitAlarm();
-        ++lbl_806EEAB0;
+        ++sAlarmInitialized;
     }
 }
 
 // Starts the regular timer worker at the requested frequency, defaulting to 100 Hz.
 int TIMER_init(int frequency) {
-    if (lbl_806EEAB1 != 0) {
+    if (sTimerInitialized != 0) {
         return TIMERhz;
     }
     if (frequency == 0) {
@@ -33,17 +33,17 @@ int TIMER_init(int frequency) {
     OSTime start = OSGetTime();
     OSTime period = (int)((float)OS_TIMER_CLOCK * (1.0f / frequency));
     ttInit();
-    OSSetPeriodicAlarm(&lbl_806B82E0, start, period, AlarmHandler);
-    lbl_806EEAB1 = 1;
+    OSSetPeriodicAlarm(&sAlarm, start, period, AlarmHandler);
+    sTimerInitialized = 1;
     REAL_addexit(TIMER_restore);
     return TIMERhz;
 }
 
 // Cancels the regular alarm and releases its timer worker reference.
 void TIMER_restore() {
-    if (lbl_806EEAB1 != 0) {
-        lbl_806EEAB1 = 0;
-        OSCancelAlarm(&lbl_806B82E0);
+    if (sTimerInitialized != 0) {
+        sTimerInitialized = 0;
+        OSCancelAlarm(&sAlarm);
         ttKill();
     }
 }

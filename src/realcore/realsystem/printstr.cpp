@@ -24,7 +24,7 @@ PRINTCHANNEL gPrintChannels[64] = {
     {"capture", 0, 1},
 };
 
-extern int PRINTinitialized;
+int PRINTinitialized = 0;
 
 // Updates the selected device flag without changing the other flag bits.
 void PRINT_setdeviceflag(int device, int enabled) {

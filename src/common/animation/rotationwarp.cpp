@@ -142,7 +142,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
             }
         }
         float time = cAnimation::kEnd;
-        int limb = gHipsNode;
+        int limb = cSkeletonNodes::sHips;
         if (mTarget && mTarget != lbl_806242B4) {
             int index = events->FindEventType(mTarget);
             if (index >= 0) {
@@ -190,7 +190,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
                 }
             }
         }
-        animation->GetNodePosition(player, gHipsNode, enter, &hips, &angle, 0);
+        animation->GetNodePosition(player, cSkeletonNodes::sHips, enter, &hips, &angle, 0);
         reach.x -= hips.x;
         reach.y = 0.0f;
         reach.z -= hips.z;

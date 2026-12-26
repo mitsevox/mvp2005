@@ -10,8 +10,8 @@ int FILESYS_getopts(FILESYSOPTS* opts) {
     if (size > (int)sizeof(FILESYSOPTS)) {
         MEM_clear(opts, size);
     }
-    gFileSysOpts.FileSysThreadStack = lbl_806EEAAC;
-    gFileSysOpts.FileSysThreadStackSize = lbl_806EEAA8;
+    gFileSysOpts.FileSysThreadStack = ReadFileThreadStack;
+    gFileSysOpts.FileSysThreadStackSize = ReadFileThreadStackSize;
     MEM_copy(opts, &gFileSysOpts, size);
     return 1;
 }
@@ -22,12 +22,12 @@ int FILESYS_setopts(const FILESYSOPTS* opts) {
         MEM_clear(&gFileSysOpts, sizeof(FILESYSOPTS));
     }
     MEM_copy(&gFileSysOpts, opts, opts->size);
-    lbl_806EEAA8 = gFileSysOpts.FileSysThreadStackSize;
-    lbl_806EEAAC = gFileSysOpts.FileSysThreadStack;
+    ReadFileThreadStackSize = gFileSysOpts.FileSysThreadStackSize;
+    ReadFileThreadStack = gFileSysOpts.FileSysThreadStack;
     return 1;
 }
 
 }
 
 // The options in force before the game installs its own callbacks.
-FILESYSOPTS gFileSysOpts = {sizeof(FILESYSOPTS), 0, 0, lbl_806EEAAC, lbl_806EEAA8};
+FILESYSOPTS gFileSysOpts = {sizeof(FILESYSOPTS), 0, 0, ReadFileThreadStack, ReadFileThreadStackSize};

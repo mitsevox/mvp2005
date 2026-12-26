@@ -5,103 +5,104 @@
 #include <stdio.h>
 #include <string.h>
 
-char* kAnyFile = "*";
+static int sUnk806EEA18 = 0; // Nothing reads it.
+char* Realmc::FILENAME_ALL_FILES = "*";
 bool gReadFailed = false;
 bool gWriteFailed = false;
 bool gUserFlagOff = false;
 Realmc::GCDriver* Realmc::GCInterface::mpDriver = 0;
-Realmc::UserMessage gUserMessage = Realmc::kUserMessageNone;
-Realmc::ThreadInterface* gWorkerThread = 0;
-Realmc::MutexInterface* gWorkerMutex = 0;
-bool gStopWorker = false;
-Realmc::GCMessage* gReadyReply = 0;
+Realmc::UserMessage Realmc::GCInterface::mUserMsg = Realmc::kUserMessageNone;
+Realmc::ThreadInterface* Realmc::gInterfaceThread = 0;
+Realmc::MutexInterface* Realmc::gInterfaceMutex = 0;
+bool Realmc::GCInterface::mExitThread = false;
+Realmc::GCMessage* Realmc::GCInterface::mpNewTaskMsg = 0;
 
 char Realmc::GCInterface::mUnk806EE950[0x60];
-Realmc::CardID gNoCard; // Nothing reads it.
+Realmc::CardID Realmc::gDefaultCardID;
 Realmc::BlockCalculatorImp Realmc::GCInterface::mBlockCalculator;
-Realmc::MessageWait gMessageWait;
+Realmc::MessageWait Realmc::GCInterface::mMsgTimer;
 Realmc::TaskManager Realmc::GCInterface::mTaskManager;
-Realmc::FindReply gFindReply;
+Realmc::FindReply Realmc::GCInterface::mFindResult;
 
 // The requests share the task manager.
-Realmc::TaskTrcStartGame gTaskTrcStartGame(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcCardExists gTaskTrcCardExists(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcGetCardInfo gTaskTrcGetCardInfo(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcSaveFile gTaskTrcSaveFile(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcLoadFile gTaskTrcLoadFile(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcDeleteFile gTaskTrcDeleteFile(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcListFiles gTaskTrcListFiles(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskCardExists gTaskCardExists(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskGetCardInfo gTaskGetCardInfo(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskMount gTaskMount(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskUnmount gTaskUnmount(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskOpen gTaskOpen(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskFileHandle gTaskCloseFile(&Realmc::GCInterface::mTaskManager, Realmc::kTaskCloseFile);
-Realmc::TaskTransfer gTaskRead(&Realmc::GCInterface::mTaskManager, Realmc::kTaskRead);
-Realmc::TaskTransfer gTaskWrite(&Realmc::GCInterface::mTaskManager, Realmc::kTaskWrite);
-Realmc::TaskSeek gTaskSeek(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskFileHandle gTaskFlush(&Realmc::GCInterface::mTaskManager, Realmc::kTaskFlush);
-Realmc::TaskDeleteFile gTaskDeleteFile(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskSetAttribute gTaskSetAttribute(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskFind gTaskFind(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcMountCard gTaskTrcMountCard(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcMountCardOperation gTaskTrcMountCardOperation(&Realmc::GCInterface::mTaskManager);
-Realmc::TaskTrcCheckSpace gTaskTrcCheckSpace(&Realmc::GCInterface::mTaskManager);
-Realmc::GCMessage gReply;
+Realmc::TaskTrcStartGame Realmc::GCInterface::mTaskTrcStartGame(&mTaskManager);
+Realmc::TaskTrcCardExists Realmc::GCInterface::mTaskTrcCardExists(&mTaskManager);
+Realmc::TaskTrcGetCardInfo Realmc::GCInterface::mTaskTrcGetCardInfo(&mTaskManager);
+Realmc::TaskTrcSaveFile Realmc::GCInterface::mTaskTrcSaveFile(&mTaskManager);
+Realmc::TaskTrcLoadFile Realmc::GCInterface::mTaskTrcLoadFile(&mTaskManager);
+Realmc::TaskTrcDeleteFile Realmc::GCInterface::mTaskTrcDeleteFile(&mTaskManager);
+Realmc::TaskTrcListFiles Realmc::GCInterface::mTaskTrcListFiles(&mTaskManager);
+Realmc::TaskCardExists Realmc::GCInterface::mTaskCardExists(&mTaskManager);
+Realmc::TaskGetCardInfo Realmc::GCInterface::mTaskGetCardInfo(&mTaskManager);
+Realmc::TaskMount Realmc::GCInterface::mTaskMount(&mTaskManager);
+Realmc::TaskUnmount Realmc::GCInterface::mTaskUnmount(&mTaskManager);
+Realmc::TaskOpen Realmc::GCInterface::mTaskOpen(&mTaskManager);
+Realmc::TaskFileHandle Realmc::GCInterface::mTaskClose(&mTaskManager, Realmc::kTaskCloseFile);
+Realmc::TaskTransfer Realmc::GCInterface::mTaskRead(&mTaskManager, Realmc::kTaskRead);
+Realmc::TaskTransfer Realmc::GCInterface::mTaskWrite(&mTaskManager, Realmc::kTaskWrite);
+Realmc::TaskSeek Realmc::GCInterface::mTaskSeek(&mTaskManager);
+Realmc::TaskFileHandle Realmc::GCInterface::mTaskFlush(&mTaskManager, Realmc::kTaskFlush);
+Realmc::TaskDeleteFile Realmc::GCInterface::mTaskDelete(&mTaskManager);
+Realmc::TaskSetAttribute Realmc::GCInterface::mTaskSetAttribute(&mTaskManager);
+Realmc::TaskFind Realmc::GCInterface::mTaskFind(&mTaskManager);
+Realmc::TaskTrcMountCard Realmc::GCInterface::mTaskTrcMountCard(&mTaskManager);
+Realmc::TaskTrcMountCardOperation Realmc::GCInterface::mTaskTrcMountCardOperation(&mTaskManager);
+Realmc::TaskTrcCheckSpace Realmc::GCInterface::mTaskTrcCheckSpace(&mTaskManager);
+Realmc::GCMessage Realmc::GCInterface::mTaskMsg;
 
 namespace Realmc {
 
 // Installs the game services and shares one card interface among its callers.
 BaseInterface* Interface::CreateInstance(const SystemInterface& system) {
     SetMemAllocator(system.mAllocator);
-    if (!lbl_806EEA60) {
-        lbl_806EEA60 = new GCInterface(system);
+    if (!gInterface) {
+        gInterface = new GCInterface(system);
     } else {
-        lbl_806EEA60->AddRef();
+        gInterface->AddRef();
     }
-    return lbl_806EEA60;
+    return gInterface;
 }
 
 // Clears the shared card state, then starts the worker thread that serves the requests.
 GCInterface::GCInterface(const SystemInterface& system) : InterfaceImp(system) {
     memset(mUnk806EE950, 0, sizeof(mUnk806EE950));
-    gMessageWait.mSeconds = 3;
+    mMsgTimer.mSeconds = 3;
     mpDriver = 0;
-    gUserMessage = kUserMessageNone;
-    gStopWorker = false;
+    mUserMsg = kUserMessageNone;
+    mExitThread = false;
     gReadFailed = false;
     gWriteFailed = false;
-    gReply.Init();
-    memset(&gFindReply, 0, sizeof(gFindReply));
-    gFindReply.mMessage.Init();
+    mTaskMsg.Init();
+    memset(&mFindResult, 0, sizeof(mFindResult));
+    mFindResult.mMessage.Init();
 
     mpDriver = new GCDriver(mSystem);
-    gWorkerMutex = mpMutex->CreateInstance();
-    gWorkerThread = mSystem.mThread->Create();
-    gWorkerThread->SetStackSize(0x4000);
-    gWorkerThread->Begin(RunTasks);
-    gWorkerThread->SetPriority(-2);
+    gInterfaceMutex = mpMutex->CreateInstance();
+    gInterfaceThread = mSystem.mThread->Create();
+    gInterfaceThread->SetStackSize(0x4000);
+    gInterfaceThread->Begin(TaskThread);
+    gInterfaceThread->SetPriority(-2);
     mBlockCalculator.Init(mpDriver, mpDriver->GetSectorSize(CardID()));
 }
 
 // Tells the worker thread to finish, waits for it and frees the card driver.
 GCInterface::~GCInterface() {
-    gWorkerMutex->Lock();
-    gStopWorker = true;
-    gWorkerMutex->Unlock();
-    gWorkerThread->WaitForEnd(0);
-    gWorkerThread->Release();
-    gWorkerMutex->Release();
+    gInterfaceMutex->Lock();
+    mExitThread = true;
+    gInterfaceMutex->Unlock();
+    gInterfaceThread->WaitForEnd(0);
+    gInterfaceThread->Release();
+    gInterfaceMutex->Release();
     delete mpDriver;
 }
 
 // The worker thread: advances the current request until it has a reply for the game.
-int GCInterface::RunTasks(void*) {
-    while (!gStopWorker) {
-        if (!gReadyReply && mTaskManager.mCurrentTask) {
-            gWorkerMutex->Lock();
-            gReply.Clear();
-            gReadyReply = 0;
+int GCInterface::TaskThread(void*) {
+    while (!mExitThread) {
+        if (!mpNewTaskMsg && mTaskManager.mCurrentTask) {
+            gInterfaceMutex->Lock();
+            mTaskMsg.Clear();
+            mpNewTaskMsg = 0;
             switch (mTaskManager.mCurrentTask->mTaskID) {
             case kTaskTrcStartGame:
                 UpdateTaskTrcStartGame();
@@ -173,46 +174,46 @@ int GCInterface::RunTasks(void*) {
                 UpdateTaskFindFile();
                 break;
             }
-            if (gReply.mTaskID) {
-                gReadyReply = &gReply;
+            if (mTaskMsg.mTaskID) {
+                mpNewTaskMsg = &mTaskMsg;
             }
-            gWorkerMutex->Unlock();
+            gInterfaceMutex->Unlock();
         }
-        gWorkerThread->Yield(5);
+        gInterfaceThread->Yield(5);
     }
     return 0;
 }
 
 // Hands the game the worker's reply, if there is one, and adds the time passed to a prompt's wait.
 GCMessage* GCInterface::GetMessage(int elapsed) {
-    if (gMessageWait.mWaiting) {
-        gMessageWait.mElapsed += elapsed;
+    if (mMsgTimer.mWaiting) {
+        mMsgTimer.mElapsed += elapsed;
     }
     GCMessage* reply = 0;
     static GCMessage message;
     message.Clear();
-    if (gReadyReply) {
-        gWorkerMutex->Lock();
-        message = *gReadyReply;
-        gReadyReply = 0;
+    if (mpNewTaskMsg) {
+        gInterfaceMutex->Lock();
+        message = *mpNewTaskMsg;
+        mpNewTaskMsg = 0;
         reply = &message;
-        gWorkerMutex->Unlock();
+        gInterfaceMutex->Unlock();
     }
     return reply;
 }
 
 // Passes a card-menu response to the worker under the shared card lock.
 void GCInterface::SendMessage(UserMessage message, int argument) {
-    gWorkerMutex->Lock();
-    gUserMessage = message;
+    gInterfaceMutex->Lock();
+    mUserMsg = message;
     if (message != kUserMessageCancelWait) {
         if (message == kUserMessageSetFlag) {
             gUserFlagOff = argument == 0;
         }
     } else {
-        gMessageWait.mWaiting = false;
+        mMsgTimer.mWaiting = false;
     }
-    gWorkerMutex->Unlock();
+    gInterfaceMutex->Unlock();
 }
 
 // Resolves a button response against the choices offered by the current request.
@@ -257,7 +258,7 @@ CardResult GCInterface::CheckCard(const CardID&) {
 // Clears the active task and drops any pending reply to the card menu.
 void GCInterface::ClearTask() {
     mTaskManager.mCurrentTask = 0;
-    gReply.Clear();
+    mTaskMsg.Clear();
 }
 
 }

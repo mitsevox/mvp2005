@@ -956,8 +956,40 @@ public:
     static GCDriver* mpDriver;
     static char mUnk806EE950[0x60]; // Cleared by the constructor. Nothing else touches it.
 
+    // One request of each kind, reused every time the game asks for it.
+    static TaskTrcStartGame mTaskTrcStartGame;
+    static TaskTrcCardExists mTaskTrcCardExists;
+    static TaskTrcGetCardInfo mTaskTrcGetCardInfo;
+    static TaskTrcSaveFile mTaskTrcSaveFile;
+    static TaskTrcLoadFile mTaskTrcLoadFile;
+    static TaskTrcDeleteFile mTaskTrcDeleteFile;
+    static TaskTrcListFiles mTaskTrcListFiles;
+    static TaskCardExists mTaskCardExists;
+    static TaskGetCardInfo mTaskGetCardInfo;
+    static TaskMount mTaskMount;
+    static TaskUnmount mTaskUnmount;
+    static TaskOpen mTaskOpen;
+    static TaskFileHandle mTaskClose;
+    static TaskTransfer mTaskRead;
+    static TaskTransfer mTaskWrite;
+    static TaskSeek mTaskSeek;
+    static TaskFileHandle mTaskFlush;
+    static TaskDeleteFile mTaskDelete;
+    static TaskSetAttribute mTaskSetAttribute;
+    static TaskFind mTaskFind;
+    static TaskTrcMountCard mTaskTrcMountCard;
+    static TaskTrcMountCardOperation mTaskTrcMountCardOperation;
+    static TaskTrcCheckSpace mTaskTrcCheckSpace;
+
+    static MessageWait mMsgTimer;
+    static FindReply mFindResult;
+    static GCMessage mTaskMsg;
+    static UserMessage mUserMsg;
+    static bool mExitThread;
+    static GCMessage* mpNewTaskMsg; // The reply that the game has not fetched yet.
+
 private:
-    static int RunTasks(void*);
+    static int TaskThread(void*);
     static void UpdateTaskTrcStartGame();
     static void UpdateTaskTrcCardExists();
     static void UpdateTaskTrcGetCardInfo();
@@ -984,43 +1016,14 @@ private:
     static GCMessage* Find(const CardID& card, const char* filename, bool first);
 };
 
+extern char* FILENAME_ALL_FILES; // The name that stands for every file on the card.
+extern MutexInterface* gInterfaceMutex;
+extern CardID gDefaultCardID; // Nothing reads it.
+
 }
 
-// One request of each kind, reused every time the game asks for it.
-extern Realmc::TaskTrcStartGame gTaskTrcStartGame;
-extern Realmc::TaskTrcCardExists gTaskTrcCardExists;
-extern Realmc::TaskTrcGetCardInfo gTaskTrcGetCardInfo;
-extern Realmc::TaskTrcSaveFile gTaskTrcSaveFile;
-extern Realmc::TaskTrcLoadFile gTaskTrcLoadFile;
-extern Realmc::TaskTrcDeleteFile gTaskTrcDeleteFile;
-extern Realmc::TaskTrcListFiles gTaskTrcListFiles;
-extern Realmc::TaskCardExists gTaskCardExists;
-extern Realmc::TaskGetCardInfo gTaskGetCardInfo;
-extern Realmc::TaskMount gTaskMount;
-extern Realmc::TaskUnmount gTaskUnmount;
-extern Realmc::TaskOpen gTaskOpen;
-extern Realmc::TaskFileHandle gTaskCloseFile;
-extern Realmc::TaskTransfer gTaskRead;
-extern Realmc::TaskTransfer gTaskWrite;
-extern Realmc::TaskSeek gTaskSeek;
-extern Realmc::TaskFileHandle gTaskFlush;
-extern Realmc::TaskDeleteFile gTaskDeleteFile;
-extern Realmc::TaskSetAttribute gTaskSetAttribute;
-extern Realmc::TaskFind gTaskFind;
-extern Realmc::TaskTrcMountCard gTaskTrcMountCard;
-extern Realmc::TaskTrcMountCardOperation gTaskTrcMountCardOperation;
-extern Realmc::TaskTrcCheckSpace gTaskTrcCheckSpace;
-
-extern Realmc::MessageWait gMessageWait;
-extern Realmc::FindReply gFindReply;
-extern Realmc::GCMessage gReply;
-extern char* kAnyFile; // The name that stands for every file on the card.
 extern bool gReadFailed; // Set by a transfer, for the save or load request that waits for it.
 extern bool gWriteFailed;
 extern bool gUserFlagOff; // Set when the game sends kUserMessageSetFlag with 0. Nothing reads it.
-extern Realmc::UserMessage gUserMessage;
-extern Realmc::MutexInterface* gWorkerMutex;
-extern bool gStopWorker;
-extern Realmc::GCMessage* gReadyReply; // The reply that the game has not fetched yet.
 
 #endif

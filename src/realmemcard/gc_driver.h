@@ -193,7 +193,7 @@ public:
     CardResult DeleteFile(const CardID& card, const FileInfo* file);
     CardResult RenameFile(const CardID& card, const FileInfo* file, const char* name);
     CardResult FormatCard(const CardID& card);
-    int IsCardPresent();
+    bool IsCardPresent();
     bool IsOurFile(const char* company, const char* game);
     CardResult SetAttributes(CardID card, char* filename, FileAttribute attributes);
     CardResult FindFileNumber(char* filename, int* number);
@@ -210,6 +210,10 @@ public:
     CardResult FindFirst(const CardID& card, FindInfoStruct* info);
     CardResult FindNext();
     CardResult VerifyHeaderChecksum(GcFileDescriptor* file);
+
+    static int MEMCARD_SECTOR_SIZE; // The size of a sector, also while no card is in the slot.
+    static bool mMounted;           // Whether the card library has the card open.
+    static bool mIsCardPresent;
 
 private:
     GcFileDescriptor* GetFreeDescriptor();
@@ -241,11 +245,8 @@ public:
     virtual void SetPriority(int priority) = 0;
 };
 
-}
+extern ThreadInterface* gInterfaceThread;
 
-extern Realmc::ThreadInterface* gWorkerThread;
-extern int lbl_806EEA80;
-extern int lbl_806EEA84;
-extern int lbl_806EEA88;
+}
 
 #endif

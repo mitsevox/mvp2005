@@ -116,7 +116,7 @@ bool cCardRecordSession::SupportsCardSlot(int slot)
 unsigned int cCardRecordSession::CalculateBlocks(const cEncodedRecord& record)
 {
     Realmc::BlockCalculator* calculator = mInterface->GetBlockCalculator();
-    mFile.mName = kAnyFile;
+    mFile.mName = Realmc::FILENAME_ALL_FILES;
     mFile.mSize = record.GetSegment(cEncodedRecord::SEGMENT_HEADER)->mLength + record.GetSegment(cEncodedRecord::SEGMENT_DATA)->mLength;
     mIcon.mPayload = (signed char*)record.GetSegment(cEncodedRecord::SEGMENT_ICON)->mBytes + PICTURE_HEADER_SIZE;
     mBanner.mPayload = (signed char*)record.GetSegment(cEncodedRecord::SEGMENT_BANNER)->mBytes + PICTURE_HEADER_SIZE;
@@ -200,7 +200,7 @@ void cCardRecordSession::AddFileSize(const unsigned short* name, int bytes, bool
     calculator->Clear();
     mIcon.mPayload = (signed char*)mRecord->GetSegment(cEncodedRecord::SEGMENT_ICON)->mBytes + PICTURE_HEADER_SIZE;
     mBanner.mPayload = (signed char*)mRecord->GetSegment(cEncodedRecord::SEGMENT_BANNER)->mBytes + PICTURE_HEADER_SIZE;
-    mFile.mName = kAnyFile;
+    mFile.mName = Realmc::FILENAME_ALL_FILES;
     mFile.mSize = bytes;
     calculator->SetFileInfo(mCard, mFile);
     mTotalBlocks += calculator->GetResult();
@@ -215,7 +215,7 @@ void cCardRecordSession::StartGame()
     MEM_clear(&info, sizeof(info));
     info.mCard = mCard;
     info.mGameTitle = mGameTitle;
-    info.mName = kAnyFile;
+    info.mName = Realmc::FILENAME_ALL_FILES;
     info.mBlocksNeeded = mTotalBlocks;
     info.mFilesNeeded = mFileCount;
     info.mSearchSlots = false;
@@ -331,7 +331,7 @@ void cCardRecordSession::UpdateCardInfo()
 // Starts a search for every save on the card.
 void cCardRecordSession::ListFiles()
 {
-    mFile.mName = kAnyFile;
+    mFile.mName = Realmc::FILENAME_ALL_FILES;
     mInterface->TrcListFiles(mCard, mFile);
     TIMER_elapsedticks();
     mFoundCount = 0;

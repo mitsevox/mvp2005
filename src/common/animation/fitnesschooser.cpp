@@ -142,7 +142,7 @@ void cFitnessAnimList::GetCatch(int index, cChooseContext* context, cAnimAsset**
             unsigned char spread = (unsigned char)(catchBall->GetCatchSpread() * 0.5f);
             signed char direction = (signed char)(catchBall->GetDirection() * 0.5f);
             int overShoulder = catchBall->IsOverShoulder();
-            animation->GetNodePosition(context, gLConstraintNode, frame, &position, 0, 0);
+            animation->GetNodePosition(context, cSkeletonNodes::sLConstraint, frame, &position, 0, 0);
             float fraction = frame / animation->GetFrameCount();
             float seconds = frame / info->GetDataRate();
             float enterTime = 0.0f;
@@ -227,7 +227,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
             cTagRunner* tag = (cTagRunner*)events->GetEvent(tagIndex);
             frame = events->GetEventTime(tagIndex);
             duration = events->GetEventDuration(tagIndex);
-            animation->GetNodePosition(context, gHipsNode, 0.0f, &hips, &hipsAngle, 0);
+            animation->GetNodePosition(context, cSkeletonNodes::sHips, 0.0f, &hips, &hipsAngle, 0);
             hips.y = 0.0f;
             for (int j = 0; j < GetMomentCount(); j++, i++) {
                 mEntries[i].mAsset = asset;
@@ -235,7 +235,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
                 mEntries[i].mTag.mDirection = tag->GetTagDirection() >> 1;
                 mEntries[i].mTag.mSpread = tag->GetTagSpread() >> 1;
                 float momentFrame = frame + duration * ((float)j / (GetMomentCount() - 1));
-                animation->GetNodePosition(context, gRConstraintNode, momentFrame, &position, 0, 0);
+                animation->GetNodePosition(context, cSkeletonNodes::sRConstraint, momentFrame, &position, 0, 0);
                 position.y *= gTagHeightScale;
                 SubtractFrom(position, hips);
                 MATRIX4_multyrot(&identity, -hipsAngle * 0.15915494f, &rotation);
@@ -326,9 +326,8 @@ struct cNodePrediction {
 const int kPredictionCount = 1;
 static cNodePrediction gNodePredictions[kPredictionCount];
 
-// Set while a caller only asks which animation would be chosen, and the name hash it gets.
-extern int lbl_806EF9D0;
-extern unsigned int lbl_806EF9D4;
+int cFitnessChooser::sIsAsking;
+unsigned int cFitnessChooser::sAskedAnimation;
 
 // The settings start off, and no prediction is kept.
 cFitnessChooser::cFitnessChooser() : cChooser(sName) {
@@ -370,7 +369,7 @@ int cFitnessChooser::Choose(cChoice* choice, cChooseContext* context, int a, int
 // Fills choice with the catch or tag that fits best. While a caller only asks, choice is left alone
 // and the animation's name is kept for it.
 void cFitnessChooser::Fit(cChooseContext* context, cChoice* choice) {
-    if (lbl_806EF9D0) {
+    if (sIsAsking) {
         cChoice asked;
         switch (mAnimations.mLogicType) {
         case cFitnessAnimList::kCatch:
@@ -381,7 +380,7 @@ void cFitnessChooser::Fit(cChooseContext* context, cChoice* choice) {
             break;
         }
         if (asked.mAssetCount)
-            lbl_806EF9D4 = asked.mAssets[0]->GetAsset()->GetAnimation()->GetAnimName();
+            sAskedAnimation = asked.mAssets[0]->GetAsset()->GetAnimation()->GetAnimName();
     } else {
         switch (mAnimations.mLogicType) {
         case cFitnessAnimList::kCatch:
@@ -397,8 +396,8 @@ void cFitnessChooser::Fit(cChooseContext* context, cChoice* choice) {
 // Starts and ends asking which animation would be chosen.
 void SetAnimationQuery(int asking) {
     if (asking)
-        lbl_806EF9D4 = 0;
-    lbl_806EF9D0 = asking;
+        cFitnessChooser::sAskedAnimation = 0;
+    cFitnessChooser::sIsAsking = asking;
 }
 
 // The ground heading of a direction, in radians.
@@ -448,7 +447,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
     reach = gCatchPathReach * gCatchPathReach;
     inAirOnly = mCatchInAirOnly;
     mFitnessTestMultiplier = CLAMP(mFitnessTestMultiplier, 1.0f, 5.0f);
-    if (lbl_806EF9D0)
+    if (sIsAsking)
         mFitnessTestMultiplier = 2.0f;
     reach *= mFitnessTestMultiplier * mFitnessTestMultiplier;
 
@@ -507,7 +506,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
 
         if (!ball)
             continue;
-        if (lbl_806EF9D0) {
+        if (sIsAsking) {
             ballStart = ball->GetPositionAfter(startTime + 0.5f);
             ballEnd = ball->GetPositionAfter(endTime + 0.5f);
         } else {
@@ -640,7 +639,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
                 ballEnd = bestGlove;
             else
                 ballEnd.y = bestGlove.y;
-            if (!lbl_806EF9D0)
+            if (!sIsAsking)
                 ball->BendToCatch(ballEnd, 0, 0.0f, bestTime, -1.0f);
         }
     }
@@ -896,12 +895,12 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
     EAGL::Transform placement;
     cFitnessTag tag;
     int nodes[cPackedPose::NODE_COUNT];
-    nodes[0] = gHipsNode;
-    nodes[1] = gUpperSpineNode;
-    nodes[2] = gLFootNode;
-    nodes[3] = gRFootNode;
-    nodes[4] = gLHandNode;
-    nodes[5] = gRHandNode;
+    nodes[0] = cSkeletonNodes::sHips;
+    nodes[1] = cSkeletonNodes::sUpperSpine;
+    nodes[2] = cSkeletonNodes::sLFoot;
+    nodes[3] = cSkeletonNodes::sRFoot;
+    nodes[4] = cSkeletonNodes::sLHand;
+    nodes[5] = cSkeletonNodes::sRHand;
     for (int i = 0; i < cPackedPose::NODE_COUNT; i++) {
         now[i] = gZeroCoord3;
         later[i] = gZeroCoord3;

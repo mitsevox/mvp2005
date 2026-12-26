@@ -26,7 +26,6 @@ extern const COORD3 gNoCoords;
 extern unsigned int lbl_806242B0;   // the events of an animation's start, its end and its exit
 extern unsigned int lbl_806242B4;
 extern unsigned int lbl_806242B8;
-extern unsigned int lbl_806EF9D4;   // the animation picked while SetAnimationQuery is on
 extern bool gBobbleHitBallActive;
 extern bool gDropHitBallActive;
 // 1 when the ball is to be fielded by the wall, else 0. RumbleForPlay, which looks only at 0, is to
@@ -1091,7 +1090,7 @@ void cUserPickupBallGoal::RumbleForPlay(cPlayer*, cAnimationNode*)
 {
     if (gWallPlay == 0) {
         SetAnimationQuery(1);
-        if (lbl_806EF9D4) {
+        if (cFitnessChooser::sAskedAnimation) {
             gWallPlay = 2;
             StartControllerRumble(GetMovementRequestScene(this)->GetControllerSlot(4), RUMBLE_GAME, 8,
                         gWallPlayRumble);

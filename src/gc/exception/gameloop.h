@@ -39,6 +39,8 @@ public:
     void RunFrame();
     void Unk80149F6C();
 
+    static char* sMainHeapMemory; // What CreateMainHeap makes the game objects' heap in.
+
     // Returns the buffer for assembling the next packed timeline sample.
     TimelineChunk* GetSampleScratch() const { return mSampleScratch; }
     // The buffer for one object's pose, recorded by itself.

@@ -67,7 +67,7 @@ extern "C" void SHAPE_cloneat(SHAPE* dest, SHAPE* shape) {
 // Allocate a new copy of the complete shape and its attached records.
 extern "C" SHAPE* SHAPE_clone(SHAPE* shape) {
     int size = SHAPE_clonesize(shape);
-    SHAPE* dest = (SHAPE*)SHAPE_memalloc(SHAPE_longname(shape), size, 0, 16, 0x400);
+    SHAPE* dest = (SHAPE*)SHAPE_memallocalign(SHAPE_longname(shape), size, 0, 16, 0x400);
     SHAPE_cloneat(dest, shape);
     return dest;
 }

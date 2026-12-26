@@ -1331,32 +1331,32 @@ static bool FindShapeName(int kind, const char* name, int* number, int* material
     switch (kind) {
     case GEOM_NAME_BONE:
         if (strcasecmp(name, "Head") == 0)
-            *number = gHeadNode;
+            *number = cSkeletonNodes::sHead;
         else if (strcasecmp(name, "UpperSpine") == 0)
-            *number = gUpperSpineNode;
+            *number = cSkeletonNodes::sUpperSpine;
         else if (strcasecmp(name, "LowerSpine") == 0)
-            *number = gLowerSpineNode;
+            *number = cSkeletonNodes::sLowerSpine;
         else if (strcasecmp(name, "RFoot") == 0)
-            *number = gRFootNode;
+            *number = cSkeletonNodes::sRFoot;
         else if (strcasecmp(name, "RShin") == 0)
-            *number = gRShinNode;
+            *number = cSkeletonNodes::sRShin;
         else if (strcasecmp(name, "RLeg") == 0)
-            *number = gRLegNode;
+            *number = cSkeletonNodes::sRLeg;
         else if (strcasecmp(name, "LFoot") == 0)
-            *number = gLFootNode;
+            *number = cSkeletonNodes::sLFoot;
         else if (strcasecmp(name, "LShin") == 0)
-            *number = gLShinNode;
+            *number = cSkeletonNodes::sLShin;
         else if (strcasecmp(name, "LLeg") == 0)
-            *number = gLLegNode;
+            *number = cSkeletonNodes::sLLeg;
         // The twist bones have numbers of their own, but their shapes go on the forearms.
         else if (strcasecmp(name, "RForearmTwist") == 0)
-            *number = gRForearmNode;
+            *number = cSkeletonNodes::sRForearm;
         else if (strcasecmp(name, "LForearmTwist") == 0)
-            *number = gLForearmNode;
+            *number = cSkeletonNodes::sLForearm;
         else if (strcasecmp(name, "RArm") == 0)
-            *number = gRArmNode;
+            *number = cSkeletonNodes::sRArm;
         else if (strcasecmp(name, "LArm") == 0)
-            *number = gLArmNode;
+            *number = cSkeletonNodes::sLArm;
         // EA's mistake: a name that isn't above leaves *number as it was, and GeomLib has not set it.
         found = *number >= 0;
         if (found)
@@ -5294,6 +5294,55 @@ cAssetSkeletonCache::~cAssetSkeletonCache()
     mSkeleton = 0;
 }
 
+signed char cSkeletonNodes::sHips;
+signed char cSkeletonNodes::sBat;
+signed char cSkeletonNodes::sLConstraint;
+signed char cSkeletonNodes::sRConstraint;
+signed char cSkeletonNodes::sLEye;
+signed char cSkeletonNodes::sREye;
+signed char cSkeletonNodes::sHat;
+signed char cSkeletonNodes::sHead;
+signed char cSkeletonNodes::sNeck;
+signed char cSkeletonNodes::sTrajectory;
+signed char cSkeletonNodes::sLFoot;
+signed char cSkeletonNodes::sRFoot;
+signed char cSkeletonNodes::sLHand;
+signed char cSkeletonNodes::sRHand;
+signed char cSkeletonNodes::sRShin;
+signed char cSkeletonNodes::sRLeg;
+signed char cSkeletonNodes::sLShin;
+signed char cSkeletonNodes::sLLeg;
+signed char cSkeletonNodes::sUpperSpine;
+signed char cSkeletonNodes::sLowerSpine;
+signed char cSkeletonNodes::sRForearm;
+signed char cSkeletonNodes::sLForearm;
+signed char cSkeletonNodes::sRArm;
+signed char cSkeletonNodes::sLArm;
+signed char cSkeletonNodes::sMiddleSpine;
+signed char cSkeletonNodes::sRCollerBone;
+signed char cSkeletonNodes::sRArmTwist;
+signed char cSkeletonNodes::sRForearmTwist;
+signed char cSkeletonNodes::sLCollerBone;
+signed char cSkeletonNodes::sLArmTwist;
+signed char cSkeletonNodes::sLForearmTwist;
+signed char cSkeletonNodes::sJaw;
+signed char cSkeletonNodes::sRThumb;
+signed char cSkeletonNodes::sLThumb;
+signed char cSkeletonNodes::sRThumbB;
+signed char cSkeletonNodes::sLThumbB;
+signed char cSkeletonNodes::sRIndex;
+signed char cSkeletonNodes::sLIndex;
+signed char cSkeletonNodes::sRIndexB;
+signed char cSkeletonNodes::sLIndexB;
+signed char cSkeletonNodes::sRMiddle;
+signed char cSkeletonNodes::sLMiddle;
+signed char cSkeletonNodes::sRMiddleB;
+signed char cSkeletonNodes::sLMiddleB;
+signed char cSkeletonNodes::sRRing;
+signed char cSkeletonNodes::sLRing;
+signed char cSkeletonNodes::sRRingB;
+signed char cSkeletonNodes::sLRingB;
+
 // Whether the numbers of the bones are known.
 int gNodesFound = 0;
 
@@ -5303,96 +5352,96 @@ int gScaledNodes[NUM_SCALED_BONES];
 void cAssetSkeletonCache::FindBones(const EAGL::DynamicLoader& loader)
 {
     if (!gNodesFound) {
-        gHipsNode = FindDummyBoneIndex("Hips", loader);
-        gBatNode = FindDummyBoneIndex("Bat", loader);
-        gLConstraintNode = FindDummyBoneIndex("LConstraint", loader);
-        gRConstraintNode = FindDummyBoneIndex("RConstraint", loader);
-        gLEyeNode = FindDummyBoneIndex("LEye", loader);
-        gREyeNode = FindDummyBoneIndex("REye", loader);
-        gHatNode = FindDummyBoneIndex("Hat", loader);
-        gHeadNode = FindDummyBoneIndex("Head", loader);
-        gNeckNode = FindDummyBoneIndex("Neck", loader);
-        gTrajectoryNode = FindDummyBoneIndex("Trajectory", loader);
-        gLFootNode = FindDummyBoneIndex("LFoot", loader);
-        gRFootNode = FindDummyBoneIndex("RFoot", loader);
-        gLHandNode = FindDummyBoneIndex("LHand", loader);
-        gRHandNode = FindDummyBoneIndex("RHand", loader);
-        gRShinNode = FindDummyBoneIndex("RShin", loader);
-        gRLegNode = FindDummyBoneIndex("RLeg", loader);
-        gLShinNode = FindDummyBoneIndex("LShin", loader);
-        gLLegNode = FindDummyBoneIndex("LLeg", loader);
-        gUpperSpineNode = FindDummyBoneIndex("UpperSpine", loader);
-        gLowerSpineNode = FindDummyBoneIndex("LowerSpine", loader);
-        gRForearmNode = FindDummyBoneIndex("RForearm", loader);
-        gLForearmNode = FindDummyBoneIndex("LForearm", loader);
-        gRArmNode = FindDummyBoneIndex("RArm", loader);
-        gLArmNode = FindDummyBoneIndex("LArm", loader);
-        gMiddleSpineNode = FindDummyBoneIndex("MiddleSpine", loader);
-        gRCollerBoneNode = FindDummyBoneIndex("RCollerBone", loader);
-        gRArmTwistNode = FindDummyBoneIndex("RArmTwist", loader);
-        gRForearmTwistNode = FindDummyBoneIndex("RForearmTwist", loader);
-        gLCollerBoneNode = FindDummyBoneIndex("LCollerBone", loader);
-        gLArmTwistNode = FindDummyBoneIndex("LArmTwist", loader);
-        gLForearmTwistNode = FindDummyBoneIndex("LForearmTwist", loader);
-        gJawNode = FindDummyBoneIndex("Jaw", loader);
-        gRThumbNode = FindDummyBoneIndex("RThumb", loader);
-        gLThumbNode = FindDummyBoneIndex("LThumb", loader);
-        gRThumbBNode = FindDummyBoneIndex("RThumbB", loader);
-        gLThumbBNode = FindDummyBoneIndex("LThumbB", loader);
-        gRIndexNode = FindDummyBoneIndex("RIndex", loader);
-        gLIndexNode = FindDummyBoneIndex("LIndex", loader);
-        gRIndexBNode = FindDummyBoneIndex("RIndexB", loader);
-        gLIndexBNode = FindDummyBoneIndex("LIndexB", loader);
-        gRMiddleNode = FindDummyBoneIndex("RMiddle", loader);
-        gLMiddleNode = FindDummyBoneIndex("LMiddle", loader);
-        gRMiddleBNode = FindDummyBoneIndex("RMiddleB", loader);
-        gLMiddleBNode = FindDummyBoneIndex("LMiddleB", loader);
-        gRRingNode = FindDummyBoneIndex("RRing", loader);
-        gLRingNode = FindDummyBoneIndex("LRing", loader);
-        gRRingBNode = FindDummyBoneIndex("RRingB", loader);
-        gLRingBNode = FindDummyBoneIndex("LRingB", loader);
+        cSkeletonNodes::sHips = FindDummyBoneIndex("Hips", loader);
+        cSkeletonNodes::sBat = FindDummyBoneIndex("Bat", loader);
+        cSkeletonNodes::sLConstraint = FindDummyBoneIndex("LConstraint", loader);
+        cSkeletonNodes::sRConstraint = FindDummyBoneIndex("RConstraint", loader);
+        cSkeletonNodes::sLEye = FindDummyBoneIndex("LEye", loader);
+        cSkeletonNodes::sREye = FindDummyBoneIndex("REye", loader);
+        cSkeletonNodes::sHat = FindDummyBoneIndex("Hat", loader);
+        cSkeletonNodes::sHead = FindDummyBoneIndex("Head", loader);
+        cSkeletonNodes::sNeck = FindDummyBoneIndex("Neck", loader);
+        cSkeletonNodes::sTrajectory = FindDummyBoneIndex("Trajectory", loader);
+        cSkeletonNodes::sLFoot = FindDummyBoneIndex("LFoot", loader);
+        cSkeletonNodes::sRFoot = FindDummyBoneIndex("RFoot", loader);
+        cSkeletonNodes::sLHand = FindDummyBoneIndex("LHand", loader);
+        cSkeletonNodes::sRHand = FindDummyBoneIndex("RHand", loader);
+        cSkeletonNodes::sRShin = FindDummyBoneIndex("RShin", loader);
+        cSkeletonNodes::sRLeg = FindDummyBoneIndex("RLeg", loader);
+        cSkeletonNodes::sLShin = FindDummyBoneIndex("LShin", loader);
+        cSkeletonNodes::sLLeg = FindDummyBoneIndex("LLeg", loader);
+        cSkeletonNodes::sUpperSpine = FindDummyBoneIndex("UpperSpine", loader);
+        cSkeletonNodes::sLowerSpine = FindDummyBoneIndex("LowerSpine", loader);
+        cSkeletonNodes::sRForearm = FindDummyBoneIndex("RForearm", loader);
+        cSkeletonNodes::sLForearm = FindDummyBoneIndex("LForearm", loader);
+        cSkeletonNodes::sRArm = FindDummyBoneIndex("RArm", loader);
+        cSkeletonNodes::sLArm = FindDummyBoneIndex("LArm", loader);
+        cSkeletonNodes::sMiddleSpine = FindDummyBoneIndex("MiddleSpine", loader);
+        cSkeletonNodes::sRCollerBone = FindDummyBoneIndex("RCollerBone", loader);
+        cSkeletonNodes::sRArmTwist = FindDummyBoneIndex("RArmTwist", loader);
+        cSkeletonNodes::sRForearmTwist = FindDummyBoneIndex("RForearmTwist", loader);
+        cSkeletonNodes::sLCollerBone = FindDummyBoneIndex("LCollerBone", loader);
+        cSkeletonNodes::sLArmTwist = FindDummyBoneIndex("LArmTwist", loader);
+        cSkeletonNodes::sLForearmTwist = FindDummyBoneIndex("LForearmTwist", loader);
+        cSkeletonNodes::sJaw = FindDummyBoneIndex("Jaw", loader);
+        cSkeletonNodes::sRThumb = FindDummyBoneIndex("RThumb", loader);
+        cSkeletonNodes::sLThumb = FindDummyBoneIndex("LThumb", loader);
+        cSkeletonNodes::sRThumbB = FindDummyBoneIndex("RThumbB", loader);
+        cSkeletonNodes::sLThumbB = FindDummyBoneIndex("LThumbB", loader);
+        cSkeletonNodes::sRIndex = FindDummyBoneIndex("RIndex", loader);
+        cSkeletonNodes::sLIndex = FindDummyBoneIndex("LIndex", loader);
+        cSkeletonNodes::sRIndexB = FindDummyBoneIndex("RIndexB", loader);
+        cSkeletonNodes::sLIndexB = FindDummyBoneIndex("LIndexB", loader);
+        cSkeletonNodes::sRMiddle = FindDummyBoneIndex("RMiddle", loader);
+        cSkeletonNodes::sLMiddle = FindDummyBoneIndex("LMiddle", loader);
+        cSkeletonNodes::sRMiddleB = FindDummyBoneIndex("RMiddleB", loader);
+        cSkeletonNodes::sLMiddleB = FindDummyBoneIndex("LMiddleB", loader);
+        cSkeletonNodes::sRRing = FindDummyBoneIndex("RRing", loader);
+        cSkeletonNodes::sLRing = FindDummyBoneIndex("LRing", loader);
+        cSkeletonNodes::sRRingB = FindDummyBoneIndex("RRingB", loader);
+        cSkeletonNodes::sLRingB = FindDummyBoneIndex("LRingB", loader);
 
-        gScaledNodes[SCALED_HIPS] = gHipsNode;
-        gScaledNodes[SCALED_LOWER_SPINE] = gLowerSpineNode;
-        gScaledNodes[SCALED_MIDDLE_SPINE] = gMiddleSpineNode;
-        gScaledNodes[SCALED_UPPER_SPINE] = gUpperSpineNode;
-        gScaledNodes[SCALED_R_COLLER_BONE] = gRCollerBoneNode;
-        gScaledNodes[SCALED_R_ARM] = gRArmNode;
-        gScaledNodes[SCALED_R_ARM_TWIST] = gRArmTwistNode;
-        gScaledNodes[SCALED_R_FOREARM] = gRForearmNode;
-        gScaledNodes[SCALED_R_FOREARM_TWIST] = gRForearmTwistNode;
-        gScaledNodes[SCALED_L_COLLER_BONE] = gLCollerBoneNode;
-        gScaledNodes[SCALED_L_ARM] = gLArmNode;
-        gScaledNodes[SCALED_L_ARM_TWIST] = gLArmTwistNode;
-        gScaledNodes[SCALED_L_FOREARM] = gLForearmNode;
-        gScaledNodes[SCALED_L_FOREARM_TWIST] = gLForearmTwistNode;
-        gScaledNodes[SCALED_R_LEG] = gRLegNode;
-        gScaledNodes[SCALED_R_SHIN] = gRShinNode;
-        gScaledNodes[SCALED_L_LEG] = gLLegNode;
-        gScaledNodes[SCALED_L_SHIN] = gLShinNode;
-        gScaledNodes[SCALED_NECK] = gNeckNode;
-        gScaledNodes[SCALED_HEAD] = gHeadNode;
-        gScaledNodes[SCALED_JAW] = gJawNode;
-        gScaledNodes[SCALED_L_FOOT] = gLFootNode;
-        gScaledNodes[SCALED_R_FOOT] = gRFootNode;
-        gScaledNodes[SCALED_R_THUMB] = gRThumbNode;
-        gScaledNodes[SCALED_L_THUMB] = gLThumbNode;
-        gScaledNodes[SCALED_R_THUMB_B] = gRThumbBNode;
-        gScaledNodes[SCALED_L_THUMB_B] = gLThumbBNode;
-        gScaledNodes[SCALED_R_INDEX] = gRIndexNode;
-        gScaledNodes[SCALED_L_INDEX] = gLIndexNode;
-        gScaledNodes[SCALED_R_INDEX_B] = gRIndexBNode;
-        gScaledNodes[SCALED_L_INDEX_B] = gLIndexBNode;
-        gScaledNodes[SCALED_R_MIDDLE] = gRMiddleNode;
-        gScaledNodes[SCALED_L_MIDDLE] = gLMiddleNode;
-        gScaledNodes[SCALED_R_MIDDLE_B] = gRMiddleBNode;
-        gScaledNodes[SCALED_L_MIDDLE_B] = gLMiddleBNode;
-        gScaledNodes[SCALED_R_RING] = gRRingNode;
-        gScaledNodes[SCALED_L_RING] = gLRingNode;
-        gScaledNodes[SCALED_R_RING_B] = gRRingBNode;
-        gScaledNodes[SCALED_L_RING_B] = gLRingBNode;
-        gScaledNodes[SCALED_R_HAND] = gRHandNode;
-        gScaledNodes[SCALED_L_HAND] = gLHandNode;
+        gScaledNodes[SCALED_HIPS] = cSkeletonNodes::sHips;
+        gScaledNodes[SCALED_LOWER_SPINE] = cSkeletonNodes::sLowerSpine;
+        gScaledNodes[SCALED_MIDDLE_SPINE] = cSkeletonNodes::sMiddleSpine;
+        gScaledNodes[SCALED_UPPER_SPINE] = cSkeletonNodes::sUpperSpine;
+        gScaledNodes[SCALED_R_COLLER_BONE] = cSkeletonNodes::sRCollerBone;
+        gScaledNodes[SCALED_R_ARM] = cSkeletonNodes::sRArm;
+        gScaledNodes[SCALED_R_ARM_TWIST] = cSkeletonNodes::sRArmTwist;
+        gScaledNodes[SCALED_R_FOREARM] = cSkeletonNodes::sRForearm;
+        gScaledNodes[SCALED_R_FOREARM_TWIST] = cSkeletonNodes::sRForearmTwist;
+        gScaledNodes[SCALED_L_COLLER_BONE] = cSkeletonNodes::sLCollerBone;
+        gScaledNodes[SCALED_L_ARM] = cSkeletonNodes::sLArm;
+        gScaledNodes[SCALED_L_ARM_TWIST] = cSkeletonNodes::sLArmTwist;
+        gScaledNodes[SCALED_L_FOREARM] = cSkeletonNodes::sLForearm;
+        gScaledNodes[SCALED_L_FOREARM_TWIST] = cSkeletonNodes::sLForearmTwist;
+        gScaledNodes[SCALED_R_LEG] = cSkeletonNodes::sRLeg;
+        gScaledNodes[SCALED_R_SHIN] = cSkeletonNodes::sRShin;
+        gScaledNodes[SCALED_L_LEG] = cSkeletonNodes::sLLeg;
+        gScaledNodes[SCALED_L_SHIN] = cSkeletonNodes::sLShin;
+        gScaledNodes[SCALED_NECK] = cSkeletonNodes::sNeck;
+        gScaledNodes[SCALED_HEAD] = cSkeletonNodes::sHead;
+        gScaledNodes[SCALED_JAW] = cSkeletonNodes::sJaw;
+        gScaledNodes[SCALED_L_FOOT] = cSkeletonNodes::sLFoot;
+        gScaledNodes[SCALED_R_FOOT] = cSkeletonNodes::sRFoot;
+        gScaledNodes[SCALED_R_THUMB] = cSkeletonNodes::sRThumb;
+        gScaledNodes[SCALED_L_THUMB] = cSkeletonNodes::sLThumb;
+        gScaledNodes[SCALED_R_THUMB_B] = cSkeletonNodes::sRThumbB;
+        gScaledNodes[SCALED_L_THUMB_B] = cSkeletonNodes::sLThumbB;
+        gScaledNodes[SCALED_R_INDEX] = cSkeletonNodes::sRIndex;
+        gScaledNodes[SCALED_L_INDEX] = cSkeletonNodes::sLIndex;
+        gScaledNodes[SCALED_R_INDEX_B] = cSkeletonNodes::sRIndexB;
+        gScaledNodes[SCALED_L_INDEX_B] = cSkeletonNodes::sLIndexB;
+        gScaledNodes[SCALED_R_MIDDLE] = cSkeletonNodes::sRMiddle;
+        gScaledNodes[SCALED_L_MIDDLE] = cSkeletonNodes::sLMiddle;
+        gScaledNodes[SCALED_R_MIDDLE_B] = cSkeletonNodes::sRMiddleB;
+        gScaledNodes[SCALED_L_MIDDLE_B] = cSkeletonNodes::sLMiddleB;
+        gScaledNodes[SCALED_R_RING] = cSkeletonNodes::sRRing;
+        gScaledNodes[SCALED_L_RING] = cSkeletonNodes::sLRing;
+        gScaledNodes[SCALED_R_RING_B] = cSkeletonNodes::sRRingB;
+        gScaledNodes[SCALED_L_RING_B] = cSkeletonNodes::sLRingB;
+        gScaledNodes[SCALED_R_HAND] = cSkeletonNodes::sRHand;
+        gScaledNodes[SCALED_L_HAND] = cSkeletonNodes::sLHand;
         gNodesFound = 1;
     }
 }

@@ -6,15 +6,13 @@
 
 extern "C" void* MEM_allocsize(int size);
 
-extern int lbl_806EEB08;
-
-extern int lbl_806EEB0C;
-
-extern int lbl_806EEB10;
-
-extern int* lbl_806EEB14;
-
-extern int* lbl_806EEB18;
+static int sWindowSize = 0x4000; // How far back a match may lie.
+static int sHashSize = 7331;
+static int sQuick = 0;
+// The tables of the match search. Zero allocates them for each call.
+static int* sHeads = 0;
+static int* sPrevious = 0;
+static int sUnk806EEB1C = 0; // Nothing reads it.
 
 // Bounds a potential back-reference by the available input length.
 extern "C" unsigned int RefPackMatchLength(const unsigned char* left, const unsigned char* right,
@@ -29,7 +27,7 @@ extern "C" unsigned int RefPackMatchLength(const unsigned char* left, const unsi
 // Mixes the three bytes at a position into a hash.
 #define HASH(bytes)                                                                      \
     (((((unsigned int)(bytes)[0] << 16) | (unsigned char)~(bytes)[2]) ^                   \
-      ((unsigned int)((bytes)[1] ^ 0xAA) << 8)) % (unsigned int)lbl_806EEB0C)
+      ((unsigned int)((bytes)[1] ^ 0xAA) << 8)) % (unsigned int)sHashSize)
 
 // Packs the data after its header and returns the packed size. A null destination only counts.
 // Earlier positions with the same hash are chained through a window of recent positions.
@@ -49,23 +47,23 @@ extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
     if (!output) {
         write = 0;
     }
-    if (lbl_806EEB14) {
-        heads = lbl_806EEB14;
+    if (sHeads) {
+        heads = sHeads;
     } else {
-        heads = (int*)MEM_allocsize(lbl_806EEB0C * sizeof(int));
+        heads = (int*)MEM_allocsize(sHashSize * sizeof(int));
     }
     if (!heads) {
         return 0;
     }
-    if (lbl_806EEB18) {
-        previous = lbl_806EEB18;
+    if (sPrevious) {
+        previous = sPrevious;
     } else {
-        previous = (int*)MEM_allocsize(lbl_806EEB08 * sizeof(int));
+        previous = (int*)MEM_allocsize(sWindowSize * sizeof(int));
     }
     if (!previous) {
         return 0;
     }
-    memset(heads, -1, lbl_806EEB0C * sizeof(int));
+    memset(heads, -1, sHashSize * sizeof(int));
 
     length -= 4;
     while (length >= 0) {
@@ -75,7 +73,7 @@ extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
         unsigned int maxLength = length < 1028 ? length : 1028;
         hash = HASH(current);
         position = heads[hash];
-        int oldest = current - input - (lbl_806EEB08 - 1);
+        int oldest = current - input - (sWindowSize - 1);
         if (oldest < 0) {
             oldest = 0;
         }
@@ -103,11 +101,11 @@ extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
                     }
                 }
             }
-            position = previous[position & (lbl_806EEB08 - 1)];
+            position = previous[position & (sWindowSize - 1)];
         }
         if (bestCost >= bestLength || length < 4) {
             position = current - input;
-            previous[position & (lbl_806EEB08 - 1)] = heads[hash];
+            previous[position & (sWindowSize - 1)] = heads[hash];
             heads[hash] = position;
             literals++;
             current++;
@@ -163,14 +161,14 @@ extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
             }
             if (quick) {
                 position = current - input;
-                previous[position & (lbl_806EEB08 - 1)] = heads[hash];
+                previous[position & (sWindowSize - 1)] = heads[hash];
                 heads[hash] = position;
                 current += bestLength;
             } else {
                 for (int i = 0; i < (int)bestLength; i++) {
                     hash = HASH(current);
                     position = current - input;
-                    previous[position & (lbl_806EEB08 - 1)] = heads[hash];
+                    previous[position & (sWindowSize - 1)] = heads[hash];
                     heads[hash] = position;
                     current++;
                 }
@@ -205,10 +203,10 @@ extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
         }
         output += literals;
     }
-    if (!lbl_806EEB14) {
+    if (!sHeads) {
         MEM_free(heads);
     }
-    if (!lbl_806EEB18) {
+    if (!sPrevious) {
         MEM_free(previous);
     }
     return (char*)output - packed;
@@ -216,8 +214,8 @@ extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
 
 // Adds the short or extended size header. A null destination counts bytes without writing.
 extern "C" int RefPackEncode(const unsigned char* input, int length, char* packed) {
-    int windowSize = lbl_806EEB08;
-    int quick = lbl_806EEB10;
+    int windowSize = sWindowSize;
+    int quick = sQuick;
     int headerSize;
     unsigned int lengthBits = length;
     if (length > 0xFFFFFF) {

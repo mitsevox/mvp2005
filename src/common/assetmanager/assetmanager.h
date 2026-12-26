@@ -1189,19 +1189,19 @@ public:
     }
     // The numbers of the bones, by which the animation library finds them in an animation. What the three
     // fixed numbers stand for is not known yet.
-    virtual int GetHatNodeIndex() { return gHatNode; }
-    virtual int GetHeadNodeIndex() { return gHeadNode; }
-    virtual int GetNeckNodeIndex() { return gNeckNode; }
-    virtual int GetLeftEyeNodeIndex() { return gLEyeNode; }
-    virtual int GetRightEyeNodeIndex() { return gREyeNode; }
-    virtual int GetHipsNodeIndex() { return gHipsNode; }
-    virtual int GetTrajectoryNodeIndex() { return gTrajectoryNode; }
+    virtual int GetHatNodeIndex() { return cSkeletonNodes::sHat; }
+    virtual int GetHeadNodeIndex() { return cSkeletonNodes::sHead; }
+    virtual int GetNeckNodeIndex() { return cSkeletonNodes::sNeck; }
+    virtual int GetLeftEyeNodeIndex() { return cSkeletonNodes::sLEye; }
+    virtual int GetRightEyeNodeIndex() { return cSkeletonNodes::sREye; }
+    virtual int GetHipsNodeIndex() { return cSkeletonNodes::sHips; }
+    virtual int GetTrajectoryNodeIndex() { return cSkeletonNodes::sTrajectory; }
     virtual int GetChooserRecordIndex() { return gNoNode; } // No bone.
-    virtual int GetFirstFaceNodeIndex() { return gHatNode; } // The Hat bone too.
+    virtual int GetFirstFaceNodeIndex() { return cSkeletonNodes::sHat; } // The Hat bone too.
     virtual int GetFaceNodeCount() { return 15; }
-    virtual int GetRightThumbNodeIndex() { return gRThumbNode; }
+    virtual int GetRightThumbNodeIndex() { return cSkeletonNodes::sRThumb; }
     virtual int GetRightFingerNodeCount() { return 8; }
-    virtual int GetLeftThumbNodeIndex() { return gLThumbNode; }
+    virtual int GetLeftThumbNodeIndex() { return cSkeletonNodes::sLThumb; }
     virtual int GetLeftFingerNodeCount() { return 8; }
     virtual ~cAssetManager();
 

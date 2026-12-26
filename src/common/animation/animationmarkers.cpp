@@ -123,19 +123,19 @@ int cTouchBase::GetTransformLimb()
     switch (mLimb) {
     default:
     case 0:
-        limb = gRFootNode;
+        limb = cSkeletonNodes::sRFoot;
         break;
     case 1:
-        limb = gLFootNode;
+        limb = cSkeletonNodes::sLFoot;
         break;
     case 2:
-        limb = gRHandNode;
+        limb = cSkeletonNodes::sRHand;
         break;
     case 3:
-        limb = gLHandNode;
+        limb = cSkeletonNodes::sLHand;
         break;
     case 4:
-        limb = gHipsNode;
+        limb = cSkeletonNodes::sHips;
         break;
     }
     return limb;

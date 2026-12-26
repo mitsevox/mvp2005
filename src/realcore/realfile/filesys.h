@@ -70,8 +70,8 @@ struct FILESYSOPTS {
 };
 
 extern FILESYSOPTS gFileSysOpts;
-extern unsigned char* lbl_806EEAAC;
-extern unsigned int lbl_806EEAA8;
+extern unsigned char* ReadFileThreadStack;
+extern unsigned int ReadFileThreadStackSize;
 
 extern "C" {
 int FILESYS_overhead(int handles, int queueSize, int operations);

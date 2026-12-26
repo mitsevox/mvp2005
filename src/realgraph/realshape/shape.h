@@ -174,7 +174,10 @@ extern "C" unsigned int SHAPE_readpixel(const SHAPE* shape, int x, int y, int mi
 extern "C" void SHAPE_writepixel(SHAPE* shape, int x, int y, int mip, unsigned int pixel);
 extern "C" int SHAPE_getpixeloffset(const SHAPE* shape, int x, int y, int mipmap);
 extern "C" void* SHAPE_getpixeladr(SHAPE* shape, int x, int y, int mipmap);
-extern "C" void* (*SHAPE_memalloc)(const char* name, int size, int flags, int alignment, int memtype);
+// Where the shape library gets its memory.
+extern void* (*SHAPE_memalloc)(const char* name, int size, int memtype);
+extern void* (*SHAPE_memallocalign)(const char* name, int size, int alignment, int offset, int memtype);
+extern int (*SHAPE_memfree)(void* pointer);
 
 int SHAPE_size(int type, int width, int height, unsigned int mipmaps, bool swizzled);
 extern "C" int SHAPE_size(SHAPE* shape);

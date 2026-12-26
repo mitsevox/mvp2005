@@ -4,10 +4,6 @@
 
 #include <string.h>
 
-extern const unsigned short lbl_806EEA58[2];
-
-extern const unsigned short lbl_806EEA5C[2];
-
 namespace Realmc {
 
 enum {
@@ -16,59 +12,59 @@ enum {
 
 // Starts the game's card work: gets a card ready, then checks that the game's saves fit on it.
 void GCInterface::UpdateTaskTrcStartGame() {
-    if (!gMessageWait.IsDone()) {
+    if (!mMsgTimer.IsDone()) {
         return;
     }
-    switch (gTaskTrcStartGame.mState) {
+    switch (mTaskTrcStartGame.mState) {
     case kStateStart:
         CARDSetFastMode(TRUE);
-        gTaskTrcStartGame.mMounted = false;
-        gTaskTrcStartGame.SetState(kStateMount);
+        mTaskTrcStartGame.mMounted = false;
+        mTaskTrcStartGame.SetState(kStateMount);
         // Start the mount during the same update.
     case kStateMount:
-        switch (gTaskTrcStartGame.mStep) {
+        switch (mTaskTrcStartGame.mStep) {
         case kStateStart:
-            if (gTaskTrcStartGame.mMounted) {
-                mpDriver->Unmount(gTaskTrcStartGame.mCard);
-                gTaskTrcStartGame.mMounted = false;
+            if (mTaskTrcStartGame.mMounted) {
+                mpDriver->Unmount(mTaskTrcStartGame.mCard);
+                mTaskTrcStartGame.mMounted = false;
             }
-            gTaskTrcStartGame.mStep = kStateMountCardDone;
-            gTaskTrcMountCard.Setup(gTaskTrcStartGame.mCard, gTaskTrcStartGame.mTaskID);
-            gTaskTrcMountCard.mTaskManager->StartTask(&gTaskTrcMountCard);
+            mTaskTrcStartGame.mStep = kStateMountCardDone;
+            mTaskTrcMountCard.Setup(mTaskTrcStartGame.mCard, mTaskTrcStartGame.mTaskID);
+            mTaskTrcMountCard.mTaskManager->StartTask(&mTaskTrcMountCard);
             break;
         case kStateMountCardDone:
-            gTaskTrcStartGame.mStartResult = gTaskTrcMountCard.mResult;
-            if (gTaskTrcStartGame.mStartResult == kTaskSuccess ||
-                gTaskTrcStartGame.mStartResult == kTaskCardRemoved) {
-                gTaskTrcStartGame.mMounted = true;
-                gTaskTrcStartGame.mCard = gTaskTrcMountCard.mCard;
-                gTaskTrcStartGame.SetState(kStateCheckSpace);
+            mTaskTrcStartGame.mStartResult = mTaskTrcMountCard.mResult;
+            if (mTaskTrcStartGame.mStartResult == kTaskSuccess ||
+                mTaskTrcStartGame.mStartResult == kTaskCardRemoved) {
+                mTaskTrcStartGame.mMounted = true;
+                mTaskTrcStartGame.mCard = mTaskTrcMountCard.mCard;
+                mTaskTrcStartGame.SetState(kStateCheckSpace);
             } else {
-                gTaskTrcStartGame.mMounted = false;
-                gTaskTrcStartGame.SetState(kStateFinish);
+                mTaskTrcStartGame.mMounted = false;
+                mTaskTrcStartGame.SetState(kStateFinish);
             }
             break;
         }
         break;
     case kStateCheckSpace:
-        switch (gTaskTrcStartGame.mStep) {
+        switch (mTaskTrcStartGame.mStep) {
         case kStateStart:
-            gTaskTrcStartGame.mStep = kStateCheckSpaceDone;
-            gTaskTrcCheckSpace.Start(true, gTaskTrcStartGame.mCard, gTaskTrcStartGame.mStartGameInfo,
-                                     gTaskTrcStartGame.mTaskID);
+            mTaskTrcStartGame.mStep = kStateCheckSpaceDone;
+            mTaskTrcCheckSpace.Start(true, mTaskTrcStartGame.mCard, mTaskTrcStartGame.mStartGameInfo,
+                                     mTaskTrcStartGame.mTaskID);
             break;
         case kStateCheckSpaceDone:
-            gTaskTrcStartGame.mStartResult = gTaskTrcCheckSpace.mResult;
-            gTaskTrcStartGame.SetState(kStateFinish);
-            switch (gTaskTrcCheckSpace.mOption) {
+            mTaskTrcStartGame.mStartResult = mTaskTrcCheckSpace.mResult;
+            mTaskTrcStartGame.SetState(kStateFinish);
+            switch (mTaskTrcCheckSpace.mOption) {
             case kOptionRetry:
-                gTaskTrcStartGame.SetState(kStateMount);
+                mTaskTrcStartGame.SetState(kStateMount);
                 break;
             case kOptionNone:
             case kOptionContinue:
             case kOptionManageCard:
-                if (gTaskTrcCheckSpace.mResult == kTaskCardRemoved) {
-                    gTaskTrcStartGame.SetState(kStateMount);
+                if (mTaskTrcCheckSpace.mResult == kTaskCardRemoved) {
+                    mTaskTrcStartGame.SetState(kStateMount);
                 }
                 break;
             }
@@ -76,90 +72,90 @@ void GCInterface::UpdateTaskTrcStartGame() {
         }
         break;
     case kStateFinish:
-        if (gTaskTrcStartGame.mMounted) {
-            mpDriver->Unmount(gTaskTrcStartGame.mCard);
-            gTaskTrcStartGame.mMounted = false;
+        if (mTaskTrcStartGame.mMounted) {
+            mpDriver->Unmount(mTaskTrcStartGame.mCard);
+            mTaskTrcStartGame.mMounted = false;
         }
-        gTaskTrcStartGame.mTaskManager->EndTask(&gTaskTrcStartGame);
-        gReply.SetTaskID(kReplyTrcStartGame);
-        gReply.mTaskResult = gTaskTrcStartGame.mStartResult;
+        mTaskTrcStartGame.mTaskManager->EndTask(&mTaskTrcStartGame);
+        mTaskMsg.SetTaskID(kReplyTrcStartGame);
+        mTaskMsg.mTaskResult = mTaskTrcStartGame.mStartResult;
         break;
     }
 }
 
 // Tells the game whether a card is ready, after the dialogs that help the player to put one in.
 void GCInterface::UpdateTaskTrcCardExists() {
-    switch (gTaskTrcCardExists.mState) {
+    switch (mTaskTrcCardExists.mState) {
     case kStateStart:
-        gTaskTrcCardExists.mMounted = false;
-        gTaskTrcCardExists.SetState(kStateMount);
+        mTaskTrcCardExists.mMounted = false;
+        mTaskTrcCardExists.SetState(kStateMount);
         // Start the mount during the same update.
     case kStateMount:
-        gTaskTrcCardExists.SetState(kStateMountCardDone);
-        gTaskTrcMountCard.Setup(gTaskTrcCardExists.mCard, gTaskTrcCardExists.mTaskID);
-        gTaskTrcMountCard.mTaskManager->StartTask(&gTaskTrcMountCard);
+        mTaskTrcCardExists.SetState(kStateMountCardDone);
+        mTaskTrcMountCard.Setup(mTaskTrcCardExists.mCard, mTaskTrcCardExists.mTaskID);
+        mTaskTrcMountCard.mTaskManager->StartTask(&mTaskTrcMountCard);
         break;
     case kStateMountCardDone:
-        if (gTaskTrcMountCard.mResult != kTaskSuccess && gTaskTrcMountCard.mResult != kTaskCardRemoved) {
-            gTaskTrcCardExists.mMounted = false;
+        if (mTaskTrcMountCard.mResult != kTaskSuccess && mTaskTrcMountCard.mResult != kTaskCardRemoved) {
+            mTaskTrcCardExists.mMounted = false;
         } else {
-            gTaskTrcCardExists.mMounted = true;
+            mTaskTrcCardExists.mMounted = true;
         }
-        gTaskTrcCardExists.mResult = gTaskTrcMountCard.mResult;
-        gTaskTrcCardExists.SetState(kStateReply);
+        mTaskTrcCardExists.mResult = mTaskTrcMountCard.mResult;
+        mTaskTrcCardExists.SetState(kStateReply);
         // Reply during the same update.
     case kStateReply:
-        if (gTaskTrcCardExists.mMounted) {
-            mpDriver->Unmount(gTaskTrcCardExists.mCard);
-            gTaskTrcCardExists.mMounted = false;
+        if (mTaskTrcCardExists.mMounted) {
+            mpDriver->Unmount(mTaskTrcCardExists.mCard);
+            mTaskTrcCardExists.mMounted = false;
         }
-        gReply.SetTaskID(kReplyTrcCardExists);
-        gReply.mTaskResult = gTaskTrcCardExists.mResult;
-        gReply.mData.mCardInfo.mCard = gTaskTrcCardExists.mCard;
-        gTaskTrcCardExists.mTaskManager->EndTask(&gTaskTrcCardExists);
+        mTaskMsg.SetTaskID(kReplyTrcCardExists);
+        mTaskMsg.mTaskResult = mTaskTrcCardExists.mResult;
+        mTaskMsg.mData.mCardInfo.mCard = mTaskTrcCardExists.mCard;
+        mTaskTrcCardExists.mTaskManager->EndTask(&mTaskTrcCardExists);
         break;
     }
 }
 
 // Reads the free space of a card for the game, after the dialogs that get one ready.
 void GCInterface::UpdateTaskTrcGetCardInfo() {
-    switch (gTaskTrcGetCardInfo.mState) {
+    switch (mTaskTrcGetCardInfo.mState) {
     case kStateStart:
-        gTaskTrcGetCardInfo.mMounted = false;
-        gTaskTrcGetCardInfo.SetState(kStateMount);
+        mTaskTrcGetCardInfo.mMounted = false;
+        mTaskTrcGetCardInfo.SetState(kStateMount);
         // Start the mount during the same update.
     case kStateMount:
-        gTaskTrcGetCardInfo.SetState(kStateMountCardDone);
-        gTaskTrcMountCard.Setup(gTaskTrcGetCardInfo.mCard, gTaskTrcGetCardInfo.mTaskID);
-        gTaskTrcMountCard.mTaskManager->StartTask(&gTaskTrcMountCard);
+        mTaskTrcGetCardInfo.SetState(kStateMountCardDone);
+        mTaskTrcMountCard.Setup(mTaskTrcGetCardInfo.mCard, mTaskTrcGetCardInfo.mTaskID);
+        mTaskTrcMountCard.mTaskManager->StartTask(&mTaskTrcMountCard);
         break;
     case kStateMountCardDone:
-        if (gTaskTrcMountCard.mResult != kTaskSuccess && gTaskTrcMountCard.mResult != kTaskCardRemoved) {
-            gTaskTrcGetCardInfo.mMounted = false;
-            gTaskTrcGetCardInfo.mResult = gTaskTrcMountCard.mResult;
-            gTaskTrcGetCardInfo.SetState(kStateReply);
+        if (mTaskTrcMountCard.mResult != kTaskSuccess && mTaskTrcMountCard.mResult != kTaskCardRemoved) {
+            mTaskTrcGetCardInfo.mMounted = false;
+            mTaskTrcGetCardInfo.mResult = mTaskTrcMountCard.mResult;
+            mTaskTrcGetCardInfo.SetState(kStateReply);
             break;
         }
-        gTaskTrcGetCardInfo.mMounted = true;
-        gTaskTrcGetCardInfo.mResult = gTaskTrcMountCard.mResult;
-        gTaskTrcGetCardInfo.SetState(kStateGetCardInfo);
+        mTaskTrcGetCardInfo.mMounted = true;
+        mTaskTrcGetCardInfo.mResult = mTaskTrcMountCard.mResult;
+        mTaskTrcGetCardInfo.SetState(kStateGetCardInfo);
         // Read the free space during the same update.
     case kStateGetCardInfo:
-        if (mpDriver->GetFreeCardSpace(gTaskTrcGetCardInfo.mCard, &gTaskTrcGetCardInfo.mCardInfo.mFreeBlocks,
-                                       &gTaskTrcGetCardInfo.mCardInfo.mFreeFiles) == CardReady) {
-            gTaskTrcGetCardInfo.mResult = kTaskSuccess;
+        if (mpDriver->GetFreeCardSpace(mTaskTrcGetCardInfo.mCard, &mTaskTrcGetCardInfo.mCardInfo.mFreeBlocks,
+                                       &mTaskTrcGetCardInfo.mCardInfo.mFreeFiles) == CardReady) {
+            mTaskTrcGetCardInfo.mResult = kTaskSuccess;
         }
-        gTaskTrcGetCardInfo.SetState(kStateReply);
+        mTaskTrcGetCardInfo.SetState(kStateReply);
         // Reply during the same update.
     case kStateReply:
-        if (gTaskTrcGetCardInfo.mMounted) {
-            mpDriver->Unmount(gTaskTrcGetCardInfo.mCard);
-            gTaskTrcGetCardInfo.mMounted = false;
+        if (mTaskTrcGetCardInfo.mMounted) {
+            mpDriver->Unmount(mTaskTrcGetCardInfo.mCard);
+            mTaskTrcGetCardInfo.mMounted = false;
         }
-        gReply.SetTaskID(kReplyTrcGetCardInfo);
-        gReply.mTaskResult = gTaskTrcGetCardInfo.mResult;
-        gReply.mData.mCardInfo = gTaskTrcGetCardInfo.mCardInfo;
-        gTaskTrcGetCardInfo.mTaskManager->EndTask(&gTaskTrcGetCardInfo);
+        mTaskMsg.SetTaskID(kReplyTrcGetCardInfo);
+        mTaskMsg.mTaskResult = mTaskTrcGetCardInfo.mResult;
+        mTaskMsg.mData.mCardInfo = mTaskTrcGetCardInfo.mCardInfo;
+        mTaskTrcGetCardInfo.mTaskManager->EndTask(&mTaskTrcGetCardInfo);
         break;
     }
 }
@@ -167,184 +163,184 @@ void GCInterface::UpdateTaskTrcGetCardInfo() {
 // Loads a save for the game. The worker does the dialogs and opens the file, and the game reads and
 // checks the data when it is told to. A save that cannot be used can be deleted on the way out.
 void GCInterface::UpdateTaskTrcLoadFile() {
-    if (!gMessageWait.IsDone()) {
+    if (!mMsgTimer.IsDone()) {
         return;
     }
-    switch (gTaskTrcLoadFile.mState) {
+    switch (mTaskTrcLoadFile.mState) {
     case kStateStart:
-        gTaskTrcLoadFile.mMounted = false;
-        gTaskTrcLoadFile.SetState(kStateMount);
+        mTaskTrcLoadFile.mMounted = false;
+        mTaskTrcLoadFile.SetState(kStateMount);
         // Start the mount during the same update.
     case kStateMount:
-        switch (gTaskTrcLoadFile.mStep) {
+        switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
-            gTaskTrcLoadFile.mResult = kTaskPending;
-            if (gTaskTrcLoadFile.mMounted) {
-                mpDriver->Unmount(gTaskTrcLoadFile.mCard);
-                gTaskTrcLoadFile.mMounted = false;
+            mTaskTrcLoadFile.mResult = kTaskPending;
+            if (mTaskTrcLoadFile.mMounted) {
+                mpDriver->Unmount(mTaskTrcLoadFile.mCard);
+                mTaskTrcLoadFile.mMounted = false;
             }
-            gTaskTrcLoadFile.mStep = kStateMountCardDone;
-            gTaskTrcMountCard.Setup(gTaskTrcLoadFile.mCard, kTaskTrcLoadFile);
-            gTaskTrcMountCard.mTaskManager->StartTask(&gTaskTrcMountCard);
+            mTaskTrcLoadFile.mStep = kStateMountCardDone;
+            mTaskTrcMountCard.Setup(mTaskTrcLoadFile.mCard, kTaskTrcLoadFile);
+            mTaskTrcMountCard.mTaskManager->StartTask(&mTaskTrcMountCard);
             break;
         case kStateMountCardDone:
-            if (gTaskTrcMountCard.mResult == kTaskSuccess || gTaskTrcMountCard.mResult == kTaskCardRemoved) {
-                gTaskTrcLoadFile.mMounted = true;
-                gTaskTrcLoadFile.SetState(kStateLoadNotice);
+            if (mTaskTrcMountCard.mResult == kTaskSuccess || mTaskTrcMountCard.mResult == kTaskCardRemoved) {
+                mTaskTrcLoadFile.mMounted = true;
+                mTaskTrcLoadFile.SetState(kStateLoadNotice);
             } else {
-                gTaskTrcLoadFile.mMounted = false;
-                gTaskTrcLoadFile.mResult = gTaskTrcMountCard.mResult;
-                gTaskTrcLoadFile.SetState(kStateFinish);
+                mTaskTrcLoadFile.mMounted = false;
+                mTaskTrcLoadFile.mResult = mTaskTrcMountCard.mResult;
+                mTaskTrcLoadFile.SetState(kStateFinish);
             }
             break;
         }
         break;
     case kStateLoadNotice:
-        if (CheckCard(gTaskTrcLoadFile.mCard) == CardNotPresent) {
-            gTaskTrcLoadFile.SetState(kStateCardRemoved);
+        if (CheckCard(mTaskTrcLoadFile.mCard) == CardNotPresent) {
+            mTaskTrcLoadFile.SetState(kStateCardRemoved);
             break;
         }
-        switch (gTaskTrcLoadFile.mStep) {
+        switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
-            gReply.LC_SetMessage(kTextLoadNotice, kOptionOK, gTaskTrcLoadFile.mTaskID,
-                                 gTaskTrcLoadFile.mCard.mChannel);
-            gUserMessage = kUserMessageNone;
-            gTaskTrcLoadFile.mStep = kStateNoticeAnswer;
+            mTaskMsg.LC_SetMessage(kTextLoadNotice, kOptionOK, mTaskTrcLoadFile.mTaskID,
+                                   mTaskTrcLoadFile.mCard.mChannel);
+            mUserMsg = kUserMessageNone;
+            mTaskTrcLoadFile.mStep = kStateNoticeAnswer;
             break;
         case kStateNoticeAnswer:
-            if (gUserMessage != kUserMessageNone) {
-                gTaskTrcLoadFile.SetState(kStateOpenFile);
+            if (mUserMsg != kUserMessageNone) {
+                mTaskTrcLoadFile.SetState(kStateOpenFile);
             }
             break;
         }
         break;
     case kStateOpenFile: {
         OpenFileDescriptor* file = 0;
-        gTaskTrcLoadFile.mFileOpen = false;
-        switch (mpDriver->OpenFile(gTaskTrcLoadFile.mCard, &gTaskTrcLoadFile.mFileInfo, FileOpenDefault,
+        mTaskTrcLoadFile.mFileOpen = false;
+        switch (mpDriver->OpenFile(mTaskTrcLoadFile.mCard, &mTaskTrcLoadFile.mFileInfo, FileOpenDefault,
                                    &file)) {
         case CardReady:
-            gReply.SetTaskID(kReplyOpen);
-            gReply.mTaskResult = kTaskSuccess; // The branch for a good file sets it again.
-            gTaskTrcLoadFile.mOpenFile = file;
-            gTaskTrcLoadFile.mFileOpen = true;
+            mTaskMsg.SetTaskID(kReplyOpen);
+            mTaskMsg.mTaskResult = kTaskSuccess; // The branch for a good file sets it again.
+            mTaskTrcLoadFile.mOpenFile = file;
+            mTaskTrcLoadFile.mFileOpen = true;
             // Meant for a size that cannot be read. GetFileSize has no such value: it returns the stored size.
             if (mpDriver->GetFileSize(file) == 0xFFFFFFFF) {
-                gTaskTrcLoadFile.mResult = kTaskFileDamaged;
-                gTaskTrcLoadFile.SetState(kStateLoadFailed);
+                mTaskTrcLoadFile.mResult = kTaskFileDamaged;
+                mTaskTrcLoadFile.SetState(kStateLoadFailed);
             } else {
-                gReply.mTaskResult = kTaskSuccess;
-                gReply.mData.mOpenFile = gTaskTrcLoadFile.mOpenFile;
-                gReply.mData.mOpenFileName = gTaskTrcLoadFile.mFileInfo.mName;
-                gTaskTrcLoadFile.SetState(kStateReadFile);
+                mTaskMsg.mTaskResult = kTaskSuccess;
+                mTaskMsg.mData.mOpenFile = mTaskTrcLoadFile.mOpenFile;
+                mTaskMsg.mData.mOpenFileName = mTaskTrcLoadFile.mFileInfo.mName;
+                mTaskTrcLoadFile.SetState(kStateReadFile);
             }
             break;
         case CardBroken:
-            gTaskTrcLoadFile.mResult = kTaskFileDamaged;
-            gTaskTrcLoadFile.SetState(kStateLoadFailed);
+            mTaskTrcLoadFile.mResult = kTaskFileDamaged;
+            mTaskTrcLoadFile.SetState(kStateLoadFailed);
             break;
         default:
-            gTaskTrcLoadFile.mResult = kTaskFailure;
-            gTaskTrcLoadFile.SetState(kStateLoadFailed);
+            mTaskTrcLoadFile.mResult = kTaskFailure;
+            mTaskTrcLoadFile.SetState(kStateLoadFailed);
             break;
         }
         break;
     }
     case kStateReadFile:
-        switch (gTaskTrcLoadFile.mStep) {
+        switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
-            gReply.LC_SetMessage(kTextLoading, kOptionNone, gTaskTrcLoadFile.mTaskID,
-                                 gTaskTrcLoadFile.mCard.mChannel);
-            gMessageWait.Start();
-            gTaskTrcLoadFile.mStep = kStateLoading;
+            mTaskMsg.LC_SetMessage(kTextLoading, kOptionNone, mTaskTrcLoadFile.mTaskID,
+                                   mTaskTrcLoadFile.mCard.mChannel);
+            mMsgTimer.Start();
+            mTaskTrcLoadFile.mStep = kStateLoading;
             break;
         case kStateLoading:
-            gReply.mTaskResult = kTaskSuccess;
-            gReply.SetTaskID(kReplyReadFile);
+            mTaskMsg.mTaskResult = kTaskSuccess;
+            mTaskMsg.SetTaskID(kReplyReadFile);
             gReadFailed = false;
-            gUserMessage = kUserMessageNone;
-            gTaskTrcLoadFile.mStep = kStateReadFile;
+            mUserMsg = kUserMessageNone;
+            mTaskTrcLoadFile.mStep = kStateReadFile;
             break;
         case kStateReadFile:
             if (gReadFailed) {
-                gTaskTrcLoadFile.mResult = kTaskReadError;
-                gTaskTrcLoadFile.SetState(kStateLoadFailed);
-            } else if (gUserMessage == kUserMessageReadDone) {
-                gTaskTrcLoadFile.SetState(kStateVerifyFile);
+                mTaskTrcLoadFile.mResult = kTaskReadError;
+                mTaskTrcLoadFile.SetState(kStateLoadFailed);
+            } else if (mUserMsg == kUserMessageReadDone) {
+                mTaskTrcLoadFile.SetState(kStateVerifyFile);
             }
             break;
         }
         break;
     case kStateVerifyFile:
-        switch (gTaskTrcLoadFile.mStep) {
+        switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
-            gReply.mTaskResult = kTaskSuccess;
-            gReply.SetTaskID(kReplyVerifyFile);
-            gUserMessage = kUserMessageNone;
-            gTaskTrcLoadFile.mStep = kStateVerifyFileDone;
+            mTaskMsg.mTaskResult = kTaskSuccess;
+            mTaskMsg.SetTaskID(kReplyVerifyFile);
+            mUserMsg = kUserMessageNone;
+            mTaskTrcLoadFile.mStep = kStateVerifyFileDone;
             break;
         case kStateVerifyFileDone:
-            if (gUserMessage == kUserMessageFileGood) {
-                gTaskTrcLoadFile.mResult = kTaskSuccess;
-                gTaskTrcLoadFile.SetState(kStateFinish);
-            } else if (gUserMessage == kUserMessageFileDamaged) {
-                gTaskTrcLoadFile.mResult = kTaskFileDamaged;
-                gTaskTrcLoadFile.SetState(kStateLoadFailed);
+            if (mUserMsg == kUserMessageFileGood) {
+                mTaskTrcLoadFile.mResult = kTaskSuccess;
+                mTaskTrcLoadFile.SetState(kStateFinish);
+            } else if (mUserMsg == kUserMessageFileDamaged) {
+                mTaskTrcLoadFile.mResult = kTaskFileDamaged;
+                mTaskTrcLoadFile.SetState(kStateLoadFailed);
             }
             break;
         }
         break;
     case kStateLoadFailed:
-        switch (gTaskTrcLoadFile.mStep) {
+        switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
-            if (CheckCard(gTaskTrcLoadFile.mCard) == CardNotPresent) {
-                gTaskTrcLoadFile.SetState(kStateCardRemoved);
+            if (CheckCard(mTaskTrcLoadFile.mCard) == CardNotPresent) {
+                mTaskTrcLoadFile.SetState(kStateCardRemoved);
                 break;
             }
-            if (gTaskTrcLoadFile.mFileOpen) {
-                mpDriver->CloseFile(gTaskTrcLoadFile.mOpenFile);
-                gTaskTrcLoadFile.mFileOpen = false;
+            if (mTaskTrcLoadFile.mFileOpen) {
+                mpDriver->CloseFile(mTaskTrcLoadFile.mOpenFile);
+                mTaskTrcLoadFile.mFileOpen = false;
             }
-            if (gTaskTrcLoadFile.mResult == kTaskFileDamaged) {
-                gReply.LC_SetMessage(kTextFileDamaged, kOptionRetry | kOptionContinue | kOptionDelete,
-                                     gTaskTrcLoadFile.mTaskID, gTaskTrcLoadFile.mFileInfo.mGameTitle,
-                                     gTaskTrcLoadFile.mFileInfo.mNameText, gTaskTrcLoadFile.mCard.mChannel);
-                gUserMessage = kUserMessageNone;
+            if (mTaskTrcLoadFile.mResult == kTaskFileDamaged) {
+                mTaskMsg.LC_SetMessage(kTextFileDamaged, kOptionRetry | kOptionContinue | kOptionDelete,
+                                       mTaskTrcLoadFile.mTaskID, mTaskTrcLoadFile.mFileInfo.mGameTitle,
+                                       mTaskTrcLoadFile.mFileInfo.mNameText, mTaskTrcLoadFile.mCard.mChannel);
+                mUserMsg = kUserMessageNone;
             } else {
-                gReply.LC_SetMessage(kTextLoadFailed, kOptionRetry | kOptionContinue,
-                                     gTaskTrcLoadFile.mTaskID, gTaskTrcLoadFile.mCard.mChannel);
-                gUserMessage = kUserMessageNone;
+                mTaskMsg.LC_SetMessage(kTextLoadFailed, kOptionRetry | kOptionContinue,
+                                       mTaskTrcLoadFile.mTaskID, mTaskTrcLoadFile.mCard.mChannel);
+                mUserMsg = kUserMessageNone;
             }
-            gTaskTrcLoadFile.mStep = kStateLoadFailedAnswer;
+            mTaskTrcLoadFile.mStep = kStateLoadFailedAnswer;
             break;
         case kStateLoadFailedAnswer:
-            if (CheckCard(gTaskTrcLoadFile.mCard) == CardNotPresent) {
-                gTaskTrcLoadFile.SetState(kStateCardRemoved);
+            if (CheckCard(mTaskTrcLoadFile.mCard) == CardNotPresent) {
+                mTaskTrcLoadFile.SetState(kStateCardRemoved);
                 break;
             }
-            if (gUserMessage != kUserMessageNone) {
+            if (mUserMsg != kUserMessageNone) {
                 MessageOption option;
-                if (gTaskTrcLoadFile.mResult == kTaskFileDamaged) {
-                    option = ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue | kOptionDelete,
-                                                 gTaskTrcLoadFile.mTaskID);
+                if (mTaskTrcLoadFile.mResult == kTaskFileDamaged) {
+                    option = ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue | kOptionDelete,
+                                                 mTaskTrcLoadFile.mTaskID);
                 } else {
-                    option = ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue,
-                                                 gTaskTrcLoadFile.mTaskID);
+                    option = ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue,
+                                                 mTaskTrcLoadFile.mTaskID);
                 }
                 switch (option) {
                 case kOptionRetry:
-                    gTaskTrcLoadFile.SetState(kStateMount);
+                    mTaskTrcLoadFile.SetState(kStateMount);
                     break;
                 case kOptionDelete:
-                    if (CheckCard(gTaskTrcLoadFile.mCard) == CardReady) {
-                        gTaskTrcLoadFile.SetState(kStateAskDelete);
+                    if (CheckCard(mTaskTrcLoadFile.mCard) == CardReady) {
+                        mTaskTrcLoadFile.SetState(kStateAskDelete);
                     } else {
-                        gTaskTrcLoadFile.SetState(kStateCardRemoved);
+                        mTaskTrcLoadFile.SetState(kStateCardRemoved);
                     }
                     break;
                 case kOptionContinue:
-                    gTaskTrcLoadFile.mResult = kTaskCancelled;
-                    gTaskTrcLoadFile.SetState(kStateFinish);
+                    mTaskTrcLoadFile.mResult = kTaskCancelled;
+                    mTaskTrcLoadFile.SetState(kStateFinish);
                     break;
                 }
             }
@@ -352,30 +348,30 @@ void GCInterface::UpdateTaskTrcLoadFile() {
         }
         break;
     case kStateAskDelete:
-        if (CheckCard(gTaskTrcLoadFile.mCard) == CardNotPresent) {
-            gTaskTrcLoadFile.SetState(kStateCardRemoved);
+        if (CheckCard(mTaskTrcLoadFile.mCard) == CardNotPresent) {
+            mTaskTrcLoadFile.SetState(kStateCardRemoved);
             break;
         }
-        switch (gTaskTrcLoadFile.mStep) {
+        switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
-            gReply.LC_SetMessage(kTextAskDelete, kOptionRetry | kOptionContinue | kOptionDelete,
-                                 kTaskTrcDeleteFile);
-            gUserMessage = kUserMessageNone;
-            gTaskTrcLoadFile.mStep = kStateDeleteAnswer;
+            mTaskMsg.LC_SetMessage(kTextAskDelete, kOptionRetry | kOptionContinue | kOptionDelete,
+                                   kTaskTrcDeleteFile);
+            mUserMsg = kUserMessageNone;
+            mTaskTrcLoadFile.mStep = kStateDeleteAnswer;
             break;
         case kStateDeleteAnswer:
-            if (gUserMessage != kUserMessageNone) {
-                switch (ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue | kOptionDelete,
-                                            gTaskTrcLoadFile.mTaskID)) {
+            if (mUserMsg != kUserMessageNone) {
+                switch (ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue | kOptionDelete,
+                                            mTaskTrcLoadFile.mTaskID)) {
                 case kOptionRetry:
-                    gTaskTrcLoadFile.SetState(kStateMount);
+                    mTaskTrcLoadFile.SetState(kStateMount);
                     break;
                 case kOptionDelete:
-                    gTaskTrcLoadFile.SetState(kStateDeleteFile);
+                    mTaskTrcLoadFile.SetState(kStateDeleteFile);
                     break;
                 case kOptionContinue:
-                    gTaskTrcLoadFile.mResult = kTaskCancelled;
-                    gTaskTrcLoadFile.SetState(kStateFinish);
+                    mTaskTrcLoadFile.mResult = kTaskCancelled;
+                    mTaskTrcLoadFile.SetState(kStateFinish);
                     break;
                 }
             }
@@ -383,89 +379,89 @@ void GCInterface::UpdateTaskTrcLoadFile() {
         }
         break;
     case kStateDeleteFile:
-        gReply.LC_SetMessage(kTextDeleting, kOptionNone, gTaskTrcLoadFile.mTaskID,
-                             gTaskTrcLoadFile.mCard.mChannel);
-        gMessageWait.Start();
-        gTaskTrcLoadFile.mDeleteResult =
-            mpDriver->DeleteFile(gTaskTrcLoadFile.mCard, &gTaskTrcLoadFile.mFileInfo);
-        switch (gTaskTrcLoadFile.mDeleteResult) {
+        mTaskMsg.LC_SetMessage(kTextDeleting, kOptionNone, mTaskTrcLoadFile.mTaskID,
+                               mTaskTrcLoadFile.mCard.mChannel);
+        mMsgTimer.Start();
+        mTaskTrcLoadFile.mDeleteResult =
+            mpDriver->DeleteFile(mTaskTrcLoadFile.mCard, &mTaskTrcLoadFile.mFileInfo);
+        switch (mTaskTrcLoadFile.mDeleteResult) {
         case CardReady:
-            gTaskTrcLoadFile.mResult = kTaskDeleted;
-            gTaskTrcLoadFile.SetState(kStateFinish);
+            mTaskTrcLoadFile.mResult = kTaskDeleted;
+            mTaskTrcLoadFile.SetState(kStateFinish);
             break;
         case CardIOError:
-            gTaskTrcLoadFile.mResult = kTaskCardIOError;
-            gTaskTrcLoadFile.SetState(kStateDeleteFailed);
+            mTaskTrcLoadFile.mResult = kTaskCardIOError;
+            mTaskTrcLoadFile.SetState(kStateDeleteFailed);
             break;
         default:
-            gTaskTrcLoadFile.mResult = kTaskFailure;
-            gTaskTrcLoadFile.SetState(kStateDeleteFailed);
+            mTaskTrcLoadFile.mResult = kTaskFailure;
+            mTaskTrcLoadFile.SetState(kStateDeleteFailed);
             break;
         }
         break;
     case kStateDeleteFailed:
-        switch (gTaskTrcLoadFile.mStep) {
+        switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
-            if (gTaskTrcLoadFile.mResult == kTaskCardIOError) {
-                gReply.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, gTaskTrcLoadFile.mTaskID,
-                                     gTaskTrcLoadFile.mCard.mChannel);
+            if (mTaskTrcLoadFile.mResult == kTaskCardIOError) {
+                mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, mTaskTrcLoadFile.mTaskID,
+                                       mTaskTrcLoadFile.mCard.mChannel);
             } else {
-                gReply.LC_SetMessage(kTextDeleteFailed, kOptionRetry | kOptionContinue, kTaskTrcDeleteFile,
-                                     gTaskTrcLoadFile.mCard.mChannel);
+                mTaskMsg.LC_SetMessage(kTextDeleteFailed, kOptionRetry | kOptionContinue, kTaskTrcDeleteFile,
+                                       mTaskTrcLoadFile.mCard.mChannel);
             }
-            gUserMessage = kUserMessageNone;
-            gTaskTrcLoadFile.mStep = kStateDeleteFailedAnswer;
+            mUserMsg = kUserMessageNone;
+            mTaskTrcLoadFile.mStep = kStateDeleteFailedAnswer;
             break;
         case kStateDeleteFailedAnswer:
-            if (CheckCard(gTaskTrcLoadFile.mCard) == CardNotPresent) {
-                gTaskTrcLoadFile.SetState(kStateCardRemoved);
+            if (CheckCard(mTaskTrcLoadFile.mCard) == CardNotPresent) {
+                mTaskTrcLoadFile.SetState(kStateCardRemoved);
                 break;
             }
-            if (gUserMessage != kUserMessageNone) {
-                if (ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue,
-                                        gTaskTrcLoadFile.mTaskID) == kOptionContinue) {
-                    gTaskTrcLoadFile.mResult = kTaskFailure;
-                    gTaskTrcLoadFile.SetState(kStateFinish);
+            if (mUserMsg != kUserMessageNone) {
+                if (ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue,
+                                        mTaskTrcLoadFile.mTaskID) == kOptionContinue) {
+                    mTaskTrcLoadFile.mResult = kTaskFailure;
+                    mTaskTrcLoadFile.SetState(kStateFinish);
                 } else {
-                    gTaskTrcLoadFile.SetState(kStateMount);
+                    mTaskTrcLoadFile.SetState(kStateMount);
                 }
             }
             break;
         }
         break;
     case kStateCardRemoved:
-        gReply.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, gTaskTrcLoadFile.mTaskID,
-                             gTaskTrcLoadFile.mCard.mChannel);
-        gTaskTrcLoadFile.SetState(kStateNoCardAnswer);
-        gUserMessage = kUserMessageNone;
+        mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, mTaskTrcLoadFile.mTaskID,
+                               mTaskTrcLoadFile.mCard.mChannel);
+        mTaskTrcLoadFile.SetState(kStateNoCardAnswer);
+        mUserMsg = kUserMessageNone;
         break;
     case kStateNoCardAnswer:
-        if (gUserMessage != kUserMessageNone) {
-            if (ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue, gTaskTrcLoadFile.mTaskID) ==
+        if (mUserMsg != kUserMessageNone) {
+            if (ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue, mTaskTrcLoadFile.mTaskID) ==
                 kOptionRetry) {
-                gTaskTrcLoadFile.mResult = kTaskNoCard;
-                gTaskTrcLoadFile.SetState(kStateFinish);
+                mTaskTrcLoadFile.mResult = kTaskNoCard;
+                mTaskTrcLoadFile.SetState(kStateFinish);
             } else {
-                gTaskTrcLoadFile.mResult = kTaskCancelled;
-                gTaskTrcLoadFile.SetState(kStateFinish);
+                mTaskTrcLoadFile.mResult = kTaskCancelled;
+                mTaskTrcLoadFile.SetState(kStateFinish);
             }
         }
         break;
     case kStateFinish:
-        if (gTaskTrcLoadFile.mFileOpen) {
-            gTaskTrcLoadFile.mFileOpen = false;
-            if (mpDriver->CloseFile(gTaskTrcLoadFile.mOpenFile) != CardReady) {
+        if (mTaskTrcLoadFile.mFileOpen) {
+            mTaskTrcLoadFile.mFileOpen = false;
+            if (mpDriver->CloseFile(mTaskTrcLoadFile.mOpenFile) != CardReady) {
                 // The dialog never shows: the request ends below, and the next one starts afresh.
-                gTaskTrcLoadFile.SetState(kStateLoadFailed);
+                mTaskTrcLoadFile.SetState(kStateLoadFailed);
             }
         }
-        if (gTaskTrcLoadFile.mMounted) {
-            mpDriver->Unmount(gTaskTrcLoadFile.mCard);
-            gTaskTrcLoadFile.mMounted = false;
+        if (mTaskTrcLoadFile.mMounted) {
+            mpDriver->Unmount(mTaskTrcLoadFile.mCard);
+            mTaskTrcLoadFile.mMounted = false;
         }
-        gReply.SetTaskID(kReplyTrcLoadFile);
-        gReply.mTaskResult = gTaskTrcLoadFile.mResult;
-        gTaskTrcLoadFile.mTaskManager->EndTask(&gTaskTrcLoadFile);
+        mTaskMsg.SetTaskID(kReplyTrcLoadFile);
+        mTaskMsg.mTaskResult = mTaskTrcLoadFile.mResult;
+        mTaskTrcLoadFile.mTaskManager->EndTask(&mTaskTrcLoadFile);
         break;
     }
 }
@@ -474,96 +470,96 @@ void GCInterface::UpdateTaskTrcLoadFile() {
 // the file, and the game writes the data when it is told to. With a backup, the new save takes the old
 // one's name only when it is complete.
 void GCInterface::UpdateTaskTrcSaveFile() {
-    if (!gMessageWait.IsDone()) {
+    if (!mMsgTimer.IsDone()) {
         return;
     }
-    switch (gTaskTrcSaveFile.mState) {
+    switch (mTaskTrcSaveFile.mState) {
     case kStateStart:
-        gTaskTrcSaveFile.mMounted = false;
-        gTaskTrcSaveFile.SetState(kStateMount);
+        mTaskTrcSaveFile.mMounted = false;
+        mTaskTrcSaveFile.SetState(kStateMount);
         // Start the mount during the same update.
     case kStateMount:
-        switch (gTaskTrcSaveFile.mStep) {
+        switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
-            gTaskTrcSaveFile.mResult = kTaskPending;
-            if (gTaskTrcSaveFile.mMounted) {
-                mpDriver->Unmount(gTaskTrcSaveFile.mCard);
-                gTaskTrcSaveFile.mMounted = false;
+            mTaskTrcSaveFile.mResult = kTaskPending;
+            if (mTaskTrcSaveFile.mMounted) {
+                mpDriver->Unmount(mTaskTrcSaveFile.mCard);
+                mTaskTrcSaveFile.mMounted = false;
             }
-            gTaskTrcSaveFile.mStep = kStateMountCardDone;
-            gTaskTrcMountCard.Setup(gTaskTrcSaveFile.mCard, gTaskTrcSaveFile.mTaskID);
-            gTaskTrcMountCard.mTaskManager->StartTask(&gTaskTrcMountCard);
+            mTaskTrcSaveFile.mStep = kStateMountCardDone;
+            mTaskTrcMountCard.Setup(mTaskTrcSaveFile.mCard, mTaskTrcSaveFile.mTaskID);
+            mTaskTrcMountCard.mTaskManager->StartTask(&mTaskTrcMountCard);
             break;
         case kStateMountCardDone:
-            if (gTaskTrcMountCard.mResult == kTaskSuccess || gTaskTrcMountCard.mResult == kTaskCardRemoved) {
-                gTaskTrcSaveFile.mMounted = true;
-                gTaskTrcSaveFile.SetState(kStateCheckSpace);
+            if (mTaskTrcMountCard.mResult == kTaskSuccess || mTaskTrcMountCard.mResult == kTaskCardRemoved) {
+                mTaskTrcSaveFile.mMounted = true;
+                mTaskTrcSaveFile.SetState(kStateCheckSpace);
             } else {
-                gTaskTrcSaveFile.mMounted = false;
-                gTaskTrcSaveFile.mResult = gTaskTrcMountCard.mResult;
-                gTaskTrcSaveFile.SetState(kStateFinish);
+                mTaskTrcSaveFile.mMounted = false;
+                mTaskTrcSaveFile.mResult = mTaskTrcMountCard.mResult;
+                mTaskTrcSaveFile.SetState(kStateFinish);
             }
             break;
         }
         break;
     case kStateCheckSpace:
-        switch (gTaskTrcSaveFile.mStep) {
+        switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
-            gTaskTrcSaveFile.mStep = kStateCheckSpaceDone;
-            gTaskTrcCheckSpace.Start(false, gTaskTrcSaveFile.mCard, gTaskTrcSaveFile.mFileInfo,
-                                     gTaskTrcSaveFile.mTaskID);
+            mTaskTrcSaveFile.mStep = kStateCheckSpaceDone;
+            mTaskTrcCheckSpace.Start(false, mTaskTrcSaveFile.mCard, mTaskTrcSaveFile.mFileInfo,
+                                     mTaskTrcSaveFile.mTaskID);
             break;
         case kStateCheckSpaceDone:
-            gTaskTrcSaveFile.mResult = gTaskTrcCheckSpace.mResult;
-            switch (gTaskTrcCheckSpace.mOption) {
+            mTaskTrcSaveFile.mResult = mTaskTrcCheckSpace.mResult;
+            switch (mTaskTrcCheckSpace.mOption) {
             case kOptionRetry:
-                gTaskTrcSaveFile.mResult = kTaskNoCard;
-                gTaskTrcSaveFile.SetState(kStateFinish);
+                mTaskTrcSaveFile.mResult = kTaskNoCard;
+                mTaskTrcSaveFile.SetState(kStateFinish);
                 break;
             case kOptionContinue:
-                gTaskTrcSaveFile.mResult = kTaskCancelled;
-                gTaskTrcSaveFile.SetState(kStateFinish);
+                mTaskTrcSaveFile.mResult = kTaskCancelled;
+                mTaskTrcSaveFile.SetState(kStateFinish);
                 break;
             case kOptionNone:
-                if (gTaskTrcSaveFile.mResult == kTaskCardRemoved) {
-                    gTaskTrcSaveFile.SetState(kStateCardRemoved);
-                } else if (gTaskTrcCheckSpace.mFileExists) {
-                    gTaskTrcSaveFile.SetState(kStateAskOverwrite);
+                if (mTaskTrcSaveFile.mResult == kTaskCardRemoved) {
+                    mTaskTrcSaveFile.SetState(kStateCardRemoved);
+                } else if (mTaskTrcCheckSpace.mFileExists) {
+                    mTaskTrcSaveFile.SetState(kStateAskOverwrite);
                 } else {
-                    gTaskTrcSaveFile.SetState(kStateSaveNotice);
+                    mTaskTrcSaveFile.SetState(kStateSaveNotice);
                 }
                 break;
             default:
-                gTaskTrcSaveFile.mResult = kTaskFailure;
-                gTaskTrcSaveFile.SetState(kStateFinish);
+                mTaskTrcSaveFile.mResult = kTaskFailure;
+                mTaskTrcSaveFile.SetState(kStateFinish);
                 break;
             }
             break;
         }
         break;
     case kStateAskOverwrite:
-        if (CheckCard(gTaskTrcSaveFile.mCard) == CardNotPresent) {
-            gTaskTrcSaveFile.SetState(kStateCardRemoved);
+        if (CheckCard(mTaskTrcSaveFile.mCard) == CardNotPresent) {
+            mTaskTrcSaveFile.SetState(kStateCardRemoved);
             break;
         }
-        switch (gTaskTrcSaveFile.mStep) {
+        switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
-            gReply.LC_SetMessage(kTextAskOverwrite, kOptionYes | kOptionNo, gTaskTrcSaveFile.mTaskID,
-                                 gTaskTrcSaveFile.mFileInfo.mGameTitle, gTaskTrcSaveFile.mFileInfo.mTypeText,
-                                 gTaskTrcSaveFile.mFileInfo.mNameText, gTaskTrcSaveFile.mCard.mChannel);
-            gUserMessage = kUserMessageNone;
-            gTaskTrcSaveFile.mStep = kStateOverwriteAnswer;
+            mTaskMsg.LC_SetMessage(kTextAskOverwrite, kOptionYes | kOptionNo, mTaskTrcSaveFile.mTaskID,
+                                   mTaskTrcSaveFile.mFileInfo.mGameTitle, mTaskTrcSaveFile.mFileInfo.mTypeText,
+                                   mTaskTrcSaveFile.mFileInfo.mNameText, mTaskTrcSaveFile.mCard.mChannel);
+            mUserMsg = kUserMessageNone;
+            mTaskTrcSaveFile.mStep = kStateOverwriteAnswer;
             break;
         case kStateOverwriteAnswer:
-            if (gUserMessage != kUserMessageNone) {
-                switch (ConvertUmsgToOption(gUserMessage, kOptionYes | kOptionNo, gTaskTrcSaveFile.mTaskID)) {
+            if (mUserMsg != kUserMessageNone) {
+                switch (ConvertUmsgToOption(mUserMsg, kOptionYes | kOptionNo, mTaskTrcSaveFile.mTaskID)) {
                 // The two answers arrive swapped (see LC_SetOptions), so this is the player's Yes.
                 case kOptionNo:
-                    gTaskTrcSaveFile.SetState(kStateSaveNotice);
+                    mTaskTrcSaveFile.SetState(kStateSaveNotice);
                     break;
                 case kOptionYes:
-                    gTaskTrcSaveFile.mResult = kTaskCancelled;
-                    gTaskTrcSaveFile.SetState(kStateFinish);
+                    mTaskTrcSaveFile.mResult = kTaskCancelled;
+                    mTaskTrcSaveFile.SetState(kStateFinish);
                     break;
                 }
             }
@@ -571,244 +567,244 @@ void GCInterface::UpdateTaskTrcSaveFile() {
         }
         break;
     case kStateSaveNotice:
-        if (CheckCard(gTaskTrcSaveFile.mCard) == CardNotPresent) {
-            gTaskTrcSaveFile.SetState(kStateCardRemoved);
+        if (CheckCard(mTaskTrcSaveFile.mCard) == CardNotPresent) {
+            mTaskTrcSaveFile.SetState(kStateCardRemoved);
             break;
         }
-        switch (gTaskTrcSaveFile.mStep) {
+        switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
-            gReply.LC_SetMessage(kTextSaveNotice, kOptionOK, gTaskTrcSaveFile.mTaskID,
-                                 gTaskTrcSaveFile.mCard.mChannel);
-            gUserMessage = kUserMessageNone;
-            gTaskTrcSaveFile.mStep = kStateNoticeAnswer;
+            mTaskMsg.LC_SetMessage(kTextSaveNotice, kOptionOK, mTaskTrcSaveFile.mTaskID,
+                                   mTaskTrcSaveFile.mCard.mChannel);
+            mUserMsg = kUserMessageNone;
+            mTaskTrcSaveFile.mStep = kStateNoticeAnswer;
             break;
         case kStateNoticeAnswer:
-            if (gUserMessage != kUserMessageNone) {
-                gTaskTrcSaveFile.SetState(kStateOpenFile);
+            if (mUserMsg != kUserMessageNone) {
+                mTaskTrcSaveFile.SetState(kStateOpenFile);
             }
             break;
         }
         break;
     case kStateOpenFile:
-        switch (gTaskTrcSaveFile.mStep) {
+        switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
-            gReply.LC_SetMessage(kTextSaving, kOptionNone, gTaskTrcSaveFile.mTaskID,
-                                 gTaskTrcSaveFile.mCard.mChannel);
-            gTaskTrcSaveFile.mStep = kStateOpenFile;
-            gMessageWait.Start();
+            mTaskMsg.LC_SetMessage(kTextSaving, kOptionNone, mTaskTrcSaveFile.mTaskID,
+                                   mTaskTrcSaveFile.mCard.mChannel);
+            mTaskTrcSaveFile.mStep = kStateOpenFile;
+            mMsgTimer.Start();
             break;
         case kStateOpenFile:
-            if (gTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
-                gTaskTrcSaveFile.mFileInfo.mName = gTaskTrcStartGame.mStartGameInfo.mBackupName;
+            if (mTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
+                mTaskTrcSaveFile.mFileInfo.mName = mTaskTrcStartGame.mStartGameInfo.mBackupName;
             }
-            gTaskTrcSaveFile.mOpenResult =
-                mpDriver->OpenFile(gTaskTrcSaveFile.mCard, &gTaskTrcSaveFile.mFileInfo, FileOpenCreate,
-                                   &gTaskTrcSaveFile.mSaveFile);
-            if (gTaskTrcSaveFile.mOpenResult == CardReady) {
-                gTaskTrcSaveFile.mFileOpen = true;
-                gTaskTrcSaveFile.mResult = kTaskSuccess;
-                gReply.SetTaskID(kReplyOpen);
-                gReply.mTaskResult = kTaskSuccess;
-                gReply.mData.mOpenFile = gTaskTrcSaveFile.mSaveFile;
-                gReply.mData.mOpenFileName = gTaskTrcSaveFile.mFileInfo.mName;
-                gTaskTrcSaveFile.SetState(kStateWriteFile);
+            mTaskTrcSaveFile.mOpenResult =
+                mpDriver->OpenFile(mTaskTrcSaveFile.mCard, &mTaskTrcSaveFile.mFileInfo, FileOpenCreate,
+                                   &mTaskTrcSaveFile.mSaveFile);
+            if (mTaskTrcSaveFile.mOpenResult == CardReady) {
+                mTaskTrcSaveFile.mFileOpen = true;
+                mTaskTrcSaveFile.mResult = kTaskSuccess;
+                mTaskMsg.SetTaskID(kReplyOpen);
+                mTaskMsg.mTaskResult = kTaskSuccess;
+                mTaskMsg.mData.mOpenFile = mTaskTrcSaveFile.mSaveFile;
+                mTaskMsg.mData.mOpenFileName = mTaskTrcSaveFile.mFileInfo.mName;
+                mTaskTrcSaveFile.SetState(kStateWriteFile);
             } else {
-                if (gTaskTrcSaveFile.mOpenResult == CardIOError) {
-                    gTaskTrcSaveFile.mResult = kTaskCardIOError;
+                if (mTaskTrcSaveFile.mOpenResult == CardIOError) {
+                    mTaskTrcSaveFile.mResult = kTaskCardIOError;
                 } else {
-                    gTaskTrcSaveFile.mResult = kTaskFailure;
+                    mTaskTrcSaveFile.mResult = kTaskFailure;
                 }
-                if (gTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
-                    gTaskTrcSaveFile.mFileInfo.mName = gTaskTrcStartGame.mStartGameInfo.mBackupName;
-                    mpDriver->DeleteFile(gTaskTrcSaveFile.mCard, &gTaskTrcSaveFile.mFileInfo);
+                if (mTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
+                    mTaskTrcSaveFile.mFileInfo.mName = mTaskTrcStartGame.mStartGameInfo.mBackupName;
+                    mpDriver->DeleteFile(mTaskTrcSaveFile.mCard, &mTaskTrcSaveFile.mFileInfo);
                 }
-                gTaskTrcSaveFile.SetState(kStateFinish);
+                mTaskTrcSaveFile.SetState(kStateFinish);
             }
             break;
         }
         break;
     case kStateWriteFile:
-        switch (gTaskTrcSaveFile.mStep) {
+        switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
-            gReply.mTaskResult = kTaskSuccess;
-            gReply.SetTaskID(kReplyWriteFile);
+            mTaskMsg.mTaskResult = kTaskSuccess;
+            mTaskMsg.SetTaskID(kReplyWriteFile);
             gWriteFailed = false;
-            gUserMessage = kUserMessageNone;
-            gTaskTrcSaveFile.mStep = kStateWriteFileDone;
+            mUserMsg = kUserMessageNone;
+            mTaskTrcSaveFile.mStep = kStateWriteFileDone;
             break;
         case kStateWriteFileDone:
             if (gWriteFailed) {
-                gTaskTrcSaveFile.mResult = kTaskFailure;
-            } else if (gUserMessage == kUserMessageWriteDone) {
-                gTaskTrcSaveFile.mResult = kTaskSuccess;
+                mTaskTrcSaveFile.mResult = kTaskFailure;
+            } else if (mUserMsg == kUserMessageWriteDone) {
+                mTaskTrcSaveFile.mResult = kTaskSuccess;
             } else {
                 break;
             }
-            gTaskTrcSaveFile.SetState(kStateFinish);
+            mTaskTrcSaveFile.SetState(kStateFinish);
             break;
         }
         break;
     case kStateSaveFailed:
-        switch (gTaskTrcSaveFile.mStep) {
+        switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
-            if (CheckCard(gTaskTrcSaveFile.mCard) == CardNotPresent) {
-                gTaskTrcSaveFile.SetState(kStateCardRemoved);
+            if (CheckCard(mTaskTrcSaveFile.mCard) == CardNotPresent) {
+                mTaskTrcSaveFile.SetState(kStateCardRemoved);
                 break;
             }
-            if (gTaskTrcSaveFile.mOpenResult == CardIOError) {
-                gTaskTrcSaveFile.mResult = kTaskCardIOError;
-                gReply.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, gTaskTrcSaveFile.mTaskID,
-                                     gTaskTrcSaveFile.mCard.mChannel);
+            if (mTaskTrcSaveFile.mOpenResult == CardIOError) {
+                mTaskTrcSaveFile.mResult = kTaskCardIOError;
+                mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, mTaskTrcSaveFile.mTaskID,
+                                       mTaskTrcSaveFile.mCard.mChannel);
             } else {
-                gReply.LC_SetMessage(kTextSaveFailed, kOptionRetry | kOptionContinue,
-                                     gTaskTrcSaveFile.mTaskID, gTaskTrcSaveFile.mCard.mChannel);
+                mTaskMsg.LC_SetMessage(kTextSaveFailed, kOptionRetry | kOptionContinue,
+                                       mTaskTrcSaveFile.mTaskID, mTaskTrcSaveFile.mCard.mChannel);
             }
-            gUserMessage = kUserMessageNone;
-            gTaskTrcSaveFile.mStep = kStateSaveFailedAnswer;
+            mUserMsg = kUserMessageNone;
+            mTaskTrcSaveFile.mStep = kStateSaveFailedAnswer;
             break;
         case kStateSaveFailedAnswer:
-            if (CheckCard(gTaskTrcSaveFile.mCard) == CardNotPresent) {
-                gTaskTrcSaveFile.SetState(kStateCardRemoved);
+            if (CheckCard(mTaskTrcSaveFile.mCard) == CardNotPresent) {
+                mTaskTrcSaveFile.SetState(kStateCardRemoved);
                 break;
             }
-            if (gUserMessage != kUserMessageNone) {
-                gTaskTrcSaveFile.mOption = ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue,
-                                                               gTaskTrcSaveFile.mTaskID);
-                if (gTaskTrcSaveFile.mOption == kOptionContinue) {
-                    gTaskTrcSaveFile.mResult = kTaskCancelled;
-                    gTaskTrcSaveFile.SetState(kStateReply);
+            if (mUserMsg != kUserMessageNone) {
+                mTaskTrcSaveFile.mOption = ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue,
+                                                               mTaskTrcSaveFile.mTaskID);
+                if (mTaskTrcSaveFile.mOption == kOptionContinue) {
+                    mTaskTrcSaveFile.mResult = kTaskCancelled;
+                    mTaskTrcSaveFile.SetState(kStateReply);
                 } else {
-                    gTaskTrcSaveFile.SetState(kStateMount);
+                    mTaskTrcSaveFile.SetState(kStateMount);
                 }
             }
             break;
         }
         break;
     case kStateCardRemoved:
-        gReply.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, gTaskTrcSaveFile.mTaskID,
-                             gTaskTrcSaveFile.mCard.mChannel);
-        gTaskTrcSaveFile.SetState(kStateNoCardAnswer);
-        gUserMessage = kUserMessageNone;
+        mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, mTaskTrcSaveFile.mTaskID,
+                               mTaskTrcSaveFile.mCard.mChannel);
+        mTaskTrcSaveFile.SetState(kStateNoCardAnswer);
+        mUserMsg = kUserMessageNone;
         break;
     case kStateNoCardAnswer:
-        if (gUserMessage != kUserMessageNone) {
-            if (ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue, gTaskTrcSaveFile.mTaskID) ==
+        if (mUserMsg != kUserMessageNone) {
+            if (ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue, mTaskTrcSaveFile.mTaskID) ==
                 kOptionRetry) {
-                gTaskTrcSaveFile.mResult = kTaskNoCard;
-                gTaskTrcSaveFile.SetState(kStateFinish);
+                mTaskTrcSaveFile.mResult = kTaskNoCard;
+                mTaskTrcSaveFile.SetState(kStateFinish);
             } else {
-                gTaskTrcSaveFile.mResult = kTaskCancelled;
-                gTaskTrcSaveFile.SetState(kStateFinish);
+                mTaskTrcSaveFile.mResult = kTaskCancelled;
+                mTaskTrcSaveFile.SetState(kStateFinish);
             }
         }
         break;
     case kStateFinish:
-        if (gTaskTrcSaveFile.mFileOpen) {
-            mpDriver->CloseFile(gTaskTrcSaveFile.mSaveFile);
-            gTaskTrcSaveFile.mFileOpen = false;
+        if (mTaskTrcSaveFile.mFileOpen) {
+            mpDriver->CloseFile(mTaskTrcSaveFile.mSaveFile);
+            mTaskTrcSaveFile.mFileOpen = false;
         }
-        switch (gTaskTrcSaveFile.mResult) {
+        switch (mTaskTrcSaveFile.mResult) {
         case kTaskSuccess:
-            if (gTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
-                gTaskTrcSaveFile.mFileInfo.mName = gTaskTrcSaveFile.mSavedFileName;
-                mpDriver->DeleteFile(gTaskTrcSaveFile.mCard, &gTaskTrcSaveFile.mFileInfo);
-                gTaskTrcSaveFile.mFileInfo.mName = gTaskTrcStartGame.mStartGameInfo.mBackupName;
-                mpDriver->RenameFile(gTaskTrcSaveFile.mCard, &gTaskTrcSaveFile.mFileInfo,
-                                     gTaskTrcSaveFile.mSavedFileName);
+            if (mTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
+                mTaskTrcSaveFile.mFileInfo.mName = mTaskTrcSaveFile.mSavedFileName;
+                mpDriver->DeleteFile(mTaskTrcSaveFile.mCard, &mTaskTrcSaveFile.mFileInfo);
+                mTaskTrcSaveFile.mFileInfo.mName = mTaskTrcStartGame.mStartGameInfo.mBackupName;
+                mpDriver->RenameFile(mTaskTrcSaveFile.mCard, &mTaskTrcSaveFile.mFileInfo,
+                                     mTaskTrcSaveFile.mSavedFileName);
             }
-            gTaskTrcSaveFile.SetState(kStateReply);
+            mTaskTrcSaveFile.SetState(kStateReply);
             break;
         case kTaskCancelled:
         case kTaskNoCard:
-            gTaskTrcSaveFile.SetState(kStateReply);
+            mTaskTrcSaveFile.SetState(kStateReply);
             break;
         case kTaskFailure:
         case kTaskInsufficientSpace:
         case kTaskCardIOError:
         default:
-            gTaskTrcSaveFile.SetState(kStateSaveFailed);
+            mTaskTrcSaveFile.SetState(kStateSaveFailed);
             break;
         }
         break;
     case kStateReply:
-        if (gTaskTrcSaveFile.mMounted) {
-            mpDriver->Unmount(gTaskTrcSaveFile.mCard);
-            gTaskTrcSaveFile.mMounted = false;
+        if (mTaskTrcSaveFile.mMounted) {
+            mpDriver->Unmount(mTaskTrcSaveFile.mCard);
+            mTaskTrcSaveFile.mMounted = false;
         }
-        gReply.SetTaskID(kReplyTrcSaveFile);
-        gReply.mTaskResult = gTaskTrcSaveFile.mResult;
-        gTaskTrcSaveFile.mTaskManager->EndTask(&gTaskTrcSaveFile);
+        mTaskMsg.SetTaskID(kReplyTrcSaveFile);
+        mTaskMsg.mTaskResult = mTaskTrcSaveFile.mResult;
+        mTaskTrcSaveFile.mTaskManager->EndTask(&mTaskTrcSaveFile);
         break;
     }
 }
 
 // Deletes a save for the game, after the player has confirmed it.
 void GCInterface::UpdateTaskTrcDeleteFile() {
-    if (!gMessageWait.IsDone()) {
+    if (!mMsgTimer.IsDone()) {
         return;
     }
-    switch (gTaskTrcDeleteFile.mState) {
+    switch (mTaskTrcDeleteFile.mState) {
     case kStateStart:
-        gTaskTrcDeleteFile.mMounted = false;
-        gTaskTrcDeleteFile.SetState(kStateMount);
+        mTaskTrcDeleteFile.mMounted = false;
+        mTaskTrcDeleteFile.SetState(kStateMount);
         // Start the mount during the same update.
     case kStateMount:
-        switch (gTaskTrcDeleteFile.mStep) {
+        switch (mTaskTrcDeleteFile.mStep) {
         case kStateStart:
-            gTaskTrcDeleteFile.mResult = kTaskPending;
-            if (gTaskTrcDeleteFile.mMounted) {
-                mpDriver->Unmount(gTaskTrcDeleteFile.mCard);
-                gTaskTrcDeleteFile.mMounted = false;
+            mTaskTrcDeleteFile.mResult = kTaskPending;
+            if (mTaskTrcDeleteFile.mMounted) {
+                mpDriver->Unmount(mTaskTrcDeleteFile.mCard);
+                mTaskTrcDeleteFile.mMounted = false;
             }
-            gTaskTrcDeleteFile.mStep = kStateMountCardDone;
-            gTaskTrcMountCard.Setup(gTaskTrcDeleteFile.mCard, kTaskTrcSaveFile);
-            gTaskTrcMountCard.mTaskManager->StartTask(&gTaskTrcMountCard);
+            mTaskTrcDeleteFile.mStep = kStateMountCardDone;
+            mTaskTrcMountCard.Setup(mTaskTrcDeleteFile.mCard, kTaskTrcSaveFile);
+            mTaskTrcMountCard.mTaskManager->StartTask(&mTaskTrcMountCard);
             break;
         case kStateMountCardDone:
-            switch (gTaskTrcMountCard.mResult) {
+            switch (mTaskTrcMountCard.mResult) {
             case kTaskSuccess:
-                gTaskTrcDeleteFile.mMounted = true;
-                gTaskTrcDeleteFile.SetState(kStateAskDelete);
+                mTaskTrcDeleteFile.mMounted = true;
+                mTaskTrcDeleteFile.SetState(kStateAskDelete);
                 break;
             case kTaskCardRemoved:
-                gTaskTrcDeleteFile.mMounted = true;
-                gTaskTrcDeleteFile.SetState(kStateCardRemoved);
+                mTaskTrcDeleteFile.mMounted = true;
+                mTaskTrcDeleteFile.SetState(kStateCardRemoved);
                 break;
             default:
-                gTaskTrcDeleteFile.mMounted = false;
-                gTaskTrcDeleteFile.mResult = gTaskTrcMountCard.mResult;
-                gTaskTrcDeleteFile.SetState(kStateReply);
+                mTaskTrcDeleteFile.mMounted = false;
+                mTaskTrcDeleteFile.mResult = mTaskTrcMountCard.mResult;
+                mTaskTrcDeleteFile.SetState(kStateReply);
                 break;
             }
             break;
         }
         break;
     case kStateAskDelete:
-        if (CheckCard(gTaskTrcDeleteFile.mCard) == CardNotPresent) {
-            gTaskTrcDeleteFile.SetState(kStateCardRemoved);
+        if (CheckCard(mTaskTrcDeleteFile.mCard) == CardNotPresent) {
+            mTaskTrcDeleteFile.SetState(kStateCardRemoved);
             break;
         }
-        switch (gTaskTrcDeleteFile.mStep) {
+        switch (mTaskTrcDeleteFile.mStep) {
         case kStateStart:
-            gReply.LC_SetMessage(kTextAskDelete, kOptionRetry | kOptionContinue | kOptionDelete,
-                                 gTaskTrcDeleteFile.mTaskID);
-            gUserMessage = kUserMessageNone;
-            gTaskTrcDeleteFile.mStep = kStateDeleteAnswer;
+            mTaskMsg.LC_SetMessage(kTextAskDelete, kOptionRetry | kOptionContinue | kOptionDelete,
+                                   mTaskTrcDeleteFile.mTaskID);
+            mUserMsg = kUserMessageNone;
+            mTaskTrcDeleteFile.mStep = kStateDeleteAnswer;
             break;
         case kStateDeleteAnswer:
-            if (gUserMessage != kUserMessageNone) {
-                gTaskTrcDeleteFile.mOption = ConvertUmsgToOption(
-                    gUserMessage, kOptionRetry | kOptionContinue | kOptionDelete, gTaskTrcDeleteFile.mTaskID);
-                switch (gTaskTrcDeleteFile.mOption) {
+            if (mUserMsg != kUserMessageNone) {
+                mTaskTrcDeleteFile.mOption = ConvertUmsgToOption(
+                    mUserMsg, kOptionRetry | kOptionContinue | kOptionDelete, mTaskTrcDeleteFile.mTaskID);
+                switch (mTaskTrcDeleteFile.mOption) {
                 case kOptionRetry:
-                    gTaskTrcDeleteFile.SetState(kStateMount);
+                    mTaskTrcDeleteFile.SetState(kStateMount);
                     break;
                 case kOptionDelete:
-                    gTaskTrcDeleteFile.SetState(kStateDeleteFile);
+                    mTaskTrcDeleteFile.SetState(kStateDeleteFile);
                     break;
                 case kOptionContinue:
-                    gTaskTrcDeleteFile.mResult = kTaskCancelled;
-                    gTaskTrcDeleteFile.SetState(kStateFinish);
+                    mTaskTrcDeleteFile.mResult = kTaskCancelled;
+                    mTaskTrcDeleteFile.SetState(kStateFinish);
                     break;
                 }
             }
@@ -816,31 +812,31 @@ void GCInterface::UpdateTaskTrcDeleteFile() {
         }
         break;
     case kStateDeleteFile:
-        gReply.LC_SetMessage(kTextDeleting, kOptionNone, gTaskTrcDeleteFile.mTaskID,
-                             gTaskTrcDeleteFile.mCard.mChannel);
-        gMessageWait.Start();
-        gTaskTrcDeleteFile.mDeleteResult =
-            mpDriver->DeleteFile(gTaskTrcDeleteFile.mCard, &gTaskTrcDeleteFile.mFileInfo);
-        switch (gTaskTrcDeleteFile.mDeleteResult) {
+        mTaskMsg.LC_SetMessage(kTextDeleting, kOptionNone, mTaskTrcDeleteFile.mTaskID,
+                               mTaskTrcDeleteFile.mCard.mChannel);
+        mMsgTimer.Start();
+        mTaskTrcDeleteFile.mDeleteResult =
+            mpDriver->DeleteFile(mTaskTrcDeleteFile.mCard, &mTaskTrcDeleteFile.mFileInfo);
+        switch (mTaskTrcDeleteFile.mDeleteResult) {
         case CardNotPresent:
         case CardNoFile:
-            gTaskTrcDeleteFile.mResult = kTaskTransferNoFile;
+            mTaskTrcDeleteFile.mResult = kTaskTransferNoFile;
             break;
         case CardReady:
-            gTaskTrcDeleteFile.mResult = kTaskSuccess;
+            mTaskTrcDeleteFile.mResult = kTaskSuccess;
             break;
         case CardIOError:
-            gTaskTrcDeleteFile.mResult = kTaskCardIOError;
+            mTaskTrcDeleteFile.mResult = kTaskCardIOError;
             break;
         default:
-            gTaskTrcDeleteFile.mResult = kTaskFailure;
+            mTaskTrcDeleteFile.mResult = kTaskFailure;
             break;
         }
-        gTaskTrcDeleteFile.SetState(kStateFinish);
+        mTaskTrcDeleteFile.SetState(kStateFinish);
         break;
     case kStateFinish:
-        gTaskTrcDeleteFile.SetState(kStateReply);
-        switch (gTaskTrcDeleteFile.mResult) {
+        mTaskTrcDeleteFile.SetState(kStateReply);
+        switch (mTaskTrcDeleteFile.mResult) {
         case kTaskSuccess:
         case kTaskCancelled:
         case kTaskNoCard:
@@ -849,71 +845,71 @@ void GCInterface::UpdateTaskTrcDeleteFile() {
         case kTaskTransferNoFile:
         case kTaskCardIOError:
         default:
-            gTaskTrcDeleteFile.SetState(kStateDeleteFailed);
+            mTaskTrcDeleteFile.SetState(kStateDeleteFailed);
             break;
         }
         break;
     case kStateDeleteFailed:
-        switch (gTaskTrcDeleteFile.mStep) {
+        switch (mTaskTrcDeleteFile.mStep) {
         case kStateStart:
-            if (CheckCard(gTaskTrcDeleteFile.mCard) == CardNotPresent) {
-                gTaskTrcDeleteFile.SetState(kStateCardRemoved);
+            if (CheckCard(mTaskTrcDeleteFile.mCard) == CardNotPresent) {
+                mTaskTrcDeleteFile.SetState(kStateCardRemoved);
                 break;
             }
-            if (gTaskTrcDeleteFile.mResult == kTaskCardIOError) {
-                gReply.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
-                                     gTaskTrcDeleteFile.mCard.mChannel);
+            if (mTaskTrcDeleteFile.mResult == kTaskCardIOError) {
+                mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
+                                       mTaskTrcDeleteFile.mCard.mChannel);
             } else {
-                gReply.LC_SetMessage(kTextDeleteFailed, kOptionRetry | kOptionContinue,
-                                     gTaskTrcDeleteFile.mTaskID, gTaskTrcDeleteFile.mCard.mChannel);
+                mTaskMsg.LC_SetMessage(kTextDeleteFailed, kOptionRetry | kOptionContinue,
+                                       mTaskTrcDeleteFile.mTaskID, mTaskTrcDeleteFile.mCard.mChannel);
             }
-            gUserMessage = kUserMessageNone;
-            gTaskTrcDeleteFile.mStep = kStateDeleteFailedAnswer;
+            mUserMsg = kUserMessageNone;
+            mTaskTrcDeleteFile.mStep = kStateDeleteFailedAnswer;
             break;
         case kStateDeleteFailedAnswer:
-            if (CheckCard(gTaskTrcDeleteFile.mCard) == CardNotPresent) {
-                gTaskTrcDeleteFile.SetState(kStateCardRemoved);
+            if (CheckCard(mTaskTrcDeleteFile.mCard) == CardNotPresent) {
+                mTaskTrcDeleteFile.SetState(kStateCardRemoved);
                 break;
             }
-            if (gUserMessage != kUserMessageNone) {
-                gTaskTrcDeleteFile.mOption = ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue,
-                                                                 gTaskTrcDeleteFile.mTaskID);
-                if (gTaskTrcDeleteFile.mOption == kOptionContinue) {
-                    gTaskTrcDeleteFile.mResult = kTaskCancelled;
-                    gTaskTrcDeleteFile.SetState(kStateReply);
+            if (mUserMsg != kUserMessageNone) {
+                mTaskTrcDeleteFile.mOption = ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue,
+                                                                 mTaskTrcDeleteFile.mTaskID);
+                if (mTaskTrcDeleteFile.mOption == kOptionContinue) {
+                    mTaskTrcDeleteFile.mResult = kTaskCancelled;
+                    mTaskTrcDeleteFile.SetState(kStateReply);
                 } else {
-                    gTaskTrcDeleteFile.SetState(kStateMount);
+                    mTaskTrcDeleteFile.SetState(kStateMount);
                 }
             }
             break;
         }
         break;
     case kStateCardRemoved:
-        gReply.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, gTaskTrcDeleteFile.mTaskID,
-                             gTaskTrcDeleteFile.mCard.mChannel);
-        gTaskTrcDeleteFile.SetState(kStateNoCardAnswer);
-        gUserMessage = kUserMessageNone;
+        mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, mTaskTrcDeleteFile.mTaskID,
+                               mTaskTrcDeleteFile.mCard.mChannel);
+        mTaskTrcDeleteFile.SetState(kStateNoCardAnswer);
+        mUserMsg = kUserMessageNone;
         break;
     case kStateNoCardAnswer:
-        if (gUserMessage != kUserMessageNone) {
-            if (ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue,
-                                    gTaskTrcDeleteFile.mTaskID) == kOptionRetry) {
-                gTaskTrcDeleteFile.mResult = kTaskNoCard;
-                gTaskTrcDeleteFile.SetState(kStateFinish);
+        if (mUserMsg != kUserMessageNone) {
+            if (ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue,
+                                    mTaskTrcDeleteFile.mTaskID) == kOptionRetry) {
+                mTaskTrcDeleteFile.mResult = kTaskNoCard;
+                mTaskTrcDeleteFile.SetState(kStateFinish);
             } else {
-                gTaskTrcDeleteFile.mResult = kTaskCancelled;
-                gTaskTrcDeleteFile.SetState(kStateFinish);
+                mTaskTrcDeleteFile.mResult = kTaskCancelled;
+                mTaskTrcDeleteFile.SetState(kStateFinish);
             }
         }
         break;
     case kStateReply:
-        if (gTaskTrcDeleteFile.mMounted) {
-            mpDriver->Unmount(gTaskTrcDeleteFile.mCard);
-            gTaskTrcDeleteFile.mMounted = false;
+        if (mTaskTrcDeleteFile.mMounted) {
+            mpDriver->Unmount(mTaskTrcDeleteFile.mCard);
+            mTaskTrcDeleteFile.mMounted = false;
         }
-        gReply.SetTaskID(kReplyTrcDeleteFile);
-        gReply.mTaskResult = gTaskTrcDeleteFile.mResult;
-        gTaskTrcDeleteFile.mTaskManager->EndTask(&gTaskTrcDeleteFile);
+        mTaskMsg.SetTaskID(kReplyTrcDeleteFile);
+        mTaskMsg.mTaskResult = mTaskTrcDeleteFile.mResult;
+        mTaskTrcDeleteFile.mTaskManager->EndTask(&mTaskTrcDeleteFile);
         break;
     }
 }
@@ -921,70 +917,70 @@ void GCInterface::UpdateTaskTrcDeleteFile() {
 // Goes through the card's directory for the game, one file for each update, and reports the saves
 // that belong to this game.
 void GCInterface::UpdateTaskTrcListFiles() {
-    if (!gMessageWait.IsDone()) {
+    if (!mMsgTimer.IsDone()) {
         return;
     }
-    switch (gTaskTrcListFiles.mState) {
+    switch (mTaskTrcListFiles.mState) {
     case kStateStart:
-        gTaskTrcListFiles.mMounted = false;
-        gTaskTrcListFiles.mResult = kTaskPending;
-        gTaskTrcListFiles.SetState(kStateMount);
+        mTaskTrcListFiles.mMounted = false;
+        mTaskTrcListFiles.mResult = kTaskPending;
+        mTaskTrcListFiles.SetState(kStateMount);
         // Start the mount during the same update.
     case kStateMount:
-        switch (gTaskTrcListFiles.mStep) {
+        switch (mTaskTrcListFiles.mStep) {
         case kStateStart:
-            gTaskTrcListFiles.mStep = kStateMountCardDone;
-            gTaskTrcMountCard.Setup(gTaskTrcListFiles.mCard, kTaskTrcListFiles);
-            gTaskTrcMountCard.mTaskManager->StartTask(&gTaskTrcMountCard);
+            mTaskTrcListFiles.mStep = kStateMountCardDone;
+            mTaskTrcMountCard.Setup(mTaskTrcListFiles.mCard, kTaskTrcListFiles);
+            mTaskTrcMountCard.mTaskManager->StartTask(&mTaskTrcMountCard);
             break;
         case kStateMountCardDone:
-            if (gTaskTrcMountCard.mResult == kTaskSuccess) {
-                gTaskTrcListFiles.mMounted = true;
-                gTaskTrcListFiles.mResult = gTaskTrcMountCard.mResult;
-                gTaskTrcListFiles.SetState(kStateListFiles);
+            if (mTaskTrcMountCard.mResult == kTaskSuccess) {
+                mTaskTrcListFiles.mMounted = true;
+                mTaskTrcListFiles.mResult = mTaskTrcMountCard.mResult;
+                mTaskTrcListFiles.SetState(kStateListFiles);
             } else {
-                gTaskTrcListFiles.mResult = gTaskTrcMountCard.mResult;
-                gTaskTrcListFiles.SetState(kStateFinish);
+                mTaskTrcListFiles.mResult = mTaskTrcMountCard.mResult;
+                mTaskTrcListFiles.SetState(kStateFinish);
             }
             break;
         }
         break;
     case kStateListFiles:
-        switch (gTaskTrcListFiles.mStep) {
+        switch (mTaskTrcListFiles.mStep) {
         case kStateStart: {
-            const GCMessage* reply = Find(gTaskTrcListFiles.mCard, gTaskTrcListFiles.mFileInfo.mName, true);
+            const GCMessage* reply = Find(mTaskTrcListFiles.mCard, mTaskTrcListFiles.mFileInfo.mName, true);
             if (reply->mTaskResult == kTaskNoFile) {
-                gTaskTrcListFiles.mResult = kTaskNoFile;
-                gTaskTrcListFiles.SetState(kStateFinish);
+                mTaskTrcListFiles.mResult = kTaskNoFile;
+                mTaskTrcListFiles.SetState(kStateFinish);
             } else {
                 if (mpDriver->IsOurFile((const char*)reply->mData.mFoundCompany,
                                         (const char*)reply->mData.mFoundGameName)) {
-                    gReply = *reply;
+                    mTaskMsg = *reply;
                 }
-                gTaskTrcListFiles.mStep = kStateFindNext;
+                mTaskTrcListFiles.mStep = kStateFindNext;
             }
             break;
         }
         case kStateFindNext: {
-            const GCMessage* reply = Find(gTaskTrcListFiles.mCard, gTaskTrcListFiles.mFileInfo.mName, false);
+            const GCMessage* reply = Find(mTaskTrcListFiles.mCard, mTaskTrcListFiles.mFileInfo.mName, false);
             if (reply->mTaskResult == kTaskNoFile) {
-                gTaskTrcListFiles.SetState(kStateFinish);
+                mTaskTrcListFiles.SetState(kStateFinish);
             } else if (mpDriver->IsOurFile((const char*)reply->mData.mFoundCompany,
                                            (const char*)reply->mData.mFoundGameName)) {
-                gReply = *reply;
+                mTaskMsg = *reply;
             }
             break;
         }
         }
         break;
     case kStateFinish:
-        if (gTaskTrcListFiles.mMounted) {
-            mpDriver->Unmount(gTaskTrcListFiles.mCard);
-            gTaskTrcListFiles.mMounted = false;
+        if (mTaskTrcListFiles.mMounted) {
+            mpDriver->Unmount(mTaskTrcListFiles.mCard);
+            mTaskTrcListFiles.mMounted = false;
         }
-        gReply.SetTaskID(kReplyTrcListFiles);
-        gReply.mTaskResult = gTaskTrcListFiles.mResult;
-        gTaskTrcListFiles.mTaskManager->EndTask(&gTaskTrcListFiles);
+        mTaskMsg.SetTaskID(kReplyTrcListFiles);
+        mTaskMsg.mTaskResult = mTaskTrcListFiles.mResult;
+        mTaskTrcListFiles.mTaskManager->EndTask(&mTaskTrcListFiles);
         break;
     }
 }
@@ -992,175 +988,175 @@ void GCInterface::UpdateTaskTrcListFiles() {
 // Gets a card ready for another request. It has the card mounted, offers to format a damaged one, and
 // tells the other request how it went.
 void GCInterface::UpdateTaskTrcMountCard() {
-    switch (gTaskTrcMountCard.mState) {
+    switch (mTaskTrcMountCard.mState) {
     case kStateStart:
-        gTaskTrcMountCard.SetState(kStateMount);
+        mTaskTrcMountCard.SetState(kStateMount);
         break;
     case kStateMount:
-        if (gTaskTrcMountCard.mMounted) {
-            mpDriver->Unmount(gTaskTrcMountCard.mCard);
-            gTaskTrcMountCard.mMounted = false;
+        if (mTaskTrcMountCard.mMounted) {
+            mpDriver->Unmount(mTaskTrcMountCard.mCard);
+            mTaskTrcMountCard.mMounted = false;
         }
-        gTaskTrcMountCard.SetState(kStateMountDone);
-        gTaskTrcMountCardOperation.Setup(gTaskTrcMountCard.mCard, gTaskTrcMountCard.mAskingTask);
-        gTaskTrcMountCardOperation.mTaskManager->StartTask(&gTaskTrcMountCardOperation);
+        mTaskTrcMountCard.SetState(kStateMountDone);
+        mTaskTrcMountCardOperation.Setup(mTaskTrcMountCard.mCard, mTaskTrcMountCard.mAskingTask);
+        mTaskTrcMountCardOperation.mTaskManager->StartTask(&mTaskTrcMountCardOperation);
         break;
     case kStateMountDone:
-        gTaskTrcMountCard.mMounted = gTaskTrcMountCardOperation.mMounted;
-        gTaskTrcMountCard.mCardReady = gTaskTrcMountCardOperation.mCardReady;
-        gTaskTrcMountCard.mOption = gTaskTrcMountCardOperation.mOption;
-        gTaskTrcMountCard.mCard = gTaskTrcMountCardOperation.mCard;
-        if (CheckCard(gTaskTrcMountCard.mCard) == CardNotPresent) {
-            gTaskTrcMountCard.mCardRemoved = true;
+        mTaskTrcMountCard.mMounted = mTaskTrcMountCardOperation.mMounted;
+        mTaskTrcMountCard.mCardReady = mTaskTrcMountCardOperation.mCardReady;
+        mTaskTrcMountCard.mOption = mTaskTrcMountCardOperation.mOption;
+        mTaskTrcMountCard.mCard = mTaskTrcMountCardOperation.mCard;
+        if (CheckCard(mTaskTrcMountCard.mCard) == CardNotPresent) {
+            mTaskTrcMountCard.mCardRemoved = true;
         }
-        switch (gTaskTrcMountCard.mOption) {
+        switch (mTaskTrcMountCard.mOption) {
         case kOptionRetry:
-            gTaskTrcMountCard.mResult = kTaskNoCard;
-            gTaskTrcMountCard.SetState(kStateFinish);
+            mTaskTrcMountCard.mResult = kTaskNoCard;
+            mTaskTrcMountCard.SetState(kStateFinish);
             break;
         case kOptionFormatDamaged:
-            gReply.LC_SetMessage(kTextAskFormat, kOptionRetry | kOptionContinue | kOptionFormat,
-                                 gTaskTrcMountCard.mAskingTask);
-            gTaskTrcMountCard.SetState(kStateFormatAnswer);
-            gUserMessage = kUserMessageNone;
+            mTaskMsg.LC_SetMessage(kTextAskFormat, kOptionRetry | kOptionContinue | kOptionFormat,
+                                   mTaskTrcMountCard.mAskingTask);
+            mTaskTrcMountCard.SetState(kStateFormatAnswer);
+            mUserMsg = kUserMessageNone;
             break;
         case kOptionContinue:
-            gTaskTrcMountCard.SetState(kStateFinish);
+            mTaskTrcMountCard.SetState(kStateFinish);
             break;
         default:
-            gTaskTrcMountCard.SetState(kStateOption);
+            mTaskTrcMountCard.SetState(kStateOption);
             break;
         }
         break;
     case kStateFormatAnswer:
-        if (gUserMessage == kUserMessageNone) {
-            if (CheckCard(gTaskTrcMountCard.mCard) == CardNotPresent) {
-                gTaskTrcMountCard.mResult = kTaskCardRemoved;
-                gTaskTrcMountCard.SetState(kStateNoCard);
+        if (mUserMsg == kUserMessageNone) {
+            if (CheckCard(mTaskTrcMountCard.mCard) == CardNotPresent) {
+                mTaskTrcMountCard.mResult = kTaskCardRemoved;
+                mTaskTrcMountCard.SetState(kStateNoCard);
             }
         } else {
-            gTaskTrcMountCard.mOption = ConvertUmsgToOption(
-                gUserMessage, kOptionRetry | kOptionContinue | kOptionFormat, gTaskTrcMountCard.mAskingTask);
-            if (gTaskTrcMountCard.mOption == kOptionFormat) {
-                gReply.LC_SetMessage(kTextFormatting, kOptionNone, gTaskTrcMountCard.mAskingTask,
-                                     gTaskTrcMountCard.mCard.mChannel);
-                gMessageWait.Start();
-                gTaskTrcMountCard.mFormatResult = mpDriver->FormatCard(gTaskTrcMountCard.mCard);
-                gTaskTrcMountCard.SetState(kStateFormatDone);
-            } else if (gTaskTrcMountCard.mOption == kOptionRetry) {
-                gTaskTrcMountCard.SetState(kStateMount);
+            mTaskTrcMountCard.mOption = ConvertUmsgToOption(
+                mUserMsg, kOptionRetry | kOptionContinue | kOptionFormat, mTaskTrcMountCard.mAskingTask);
+            if (mTaskTrcMountCard.mOption == kOptionFormat) {
+                mTaskMsg.LC_SetMessage(kTextFormatting, kOptionNone, mTaskTrcMountCard.mAskingTask,
+                                       mTaskTrcMountCard.mCard.mChannel);
+                mMsgTimer.Start();
+                mTaskTrcMountCard.mFormatResult = mpDriver->FormatCard(mTaskTrcMountCard.mCard);
+                mTaskTrcMountCard.SetState(kStateFormatDone);
+            } else if (mTaskTrcMountCard.mOption == kOptionRetry) {
+                mTaskTrcMountCard.SetState(kStateMount);
             } else {
-                gTaskTrcMountCard.SetState(kStateFinish);
+                mTaskTrcMountCard.SetState(kStateFinish);
             }
         }
         break;
     case kStateFormatDone:
-        if (gMessageWait.IsDone()) {
-            gMessageWait.mWaiting = false; // IsDone has already cleared it.
-            switch (gTaskTrcMountCard.mFormatResult) {
+        if (mMsgTimer.IsDone()) {
+            mMsgTimer.mWaiting = false; // IsDone has already cleared it.
+            switch (mTaskTrcMountCard.mFormatResult) {
             case CardReady:
-                gTaskTrcMountCard.mOption = kOptionNone;
-                gTaskTrcMountCard.mCardReady = true;
-                gTaskTrcMountCard.SetState(kStateFinish);
+                mTaskTrcMountCard.mOption = kOptionNone;
+                mTaskTrcMountCard.mCardReady = true;
+                mTaskTrcMountCard.SetState(kStateFinish);
                 break;
             case CardNotPresent:
-                gTaskTrcMountCard.SetState(kStateCardRemoved);
+                mTaskTrcMountCard.SetState(kStateCardRemoved);
                 break;
             case CardIOError:
             default:
-                gReply.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue,
-                                     gTaskTrcMountCard.mAskingTask, gTaskTrcMountCard.mCard.mChannel);
-                gTaskTrcMountCard.SetState(kStateFormatFailedAnswer);
-                gUserMessage = kUserMessageNone;
+                mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue,
+                                       mTaskTrcMountCard.mAskingTask, mTaskTrcMountCard.mCard.mChannel);
+                mTaskTrcMountCard.SetState(kStateFormatFailedAnswer);
+                mUserMsg = kUserMessageNone;
                 break;
             }
         }
         break;
     case kStateFormatFailedAnswer:
-        if (gUserMessage == kUserMessageNone) {
-            if (CheckCard(gTaskTrcMountCard.mCard) == CardNotPresent) {
-                gTaskTrcMountCard.SetState(kStateMount);
+        if (mUserMsg == kUserMessageNone) {
+            if (CheckCard(mTaskTrcMountCard.mCard) == CardNotPresent) {
+                mTaskTrcMountCard.SetState(kStateMount);
             }
         } else {
-            gTaskTrcMountCard.mOption = ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue,
-                                                            gTaskTrcMountCard.mAskingTask);
-            gTaskTrcMountCard.SetState(kStateOption);
+            mTaskTrcMountCard.mOption = ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue,
+                                                            mTaskTrcMountCard.mAskingTask);
+            mTaskTrcMountCard.SetState(kStateOption);
         }
         break;
     case kStateOption:
-        if (gTaskTrcMountCard.mOption == kOptionRetry) {
-            gTaskTrcMountCard.SetState(kStateMount);
+        if (mTaskTrcMountCard.mOption == kOptionRetry) {
+            mTaskTrcMountCard.SetState(kStateMount);
         } else {
-            gTaskTrcMountCard.SetState(kStateFinish);
+            mTaskTrcMountCard.SetState(kStateFinish);
         }
         break;
     case kStateCardRemoved:
-        gTaskTrcMountCard.mResult = kTaskFailure;
-        gReply.LC_SetMessage(kTextCardRemoved, kOptionOK, gTaskTrcMountCard.mTaskID,
-                             gTaskTrcMountCard.mCard.mChannel);
-        gTaskTrcMountCard.SetState(kStateCardRemovedAnswer);
-        gUserMessage = kUserMessageNone;
+        mTaskTrcMountCard.mResult = kTaskFailure;
+        mTaskMsg.LC_SetMessage(kTextCardRemoved, kOptionOK, mTaskTrcMountCard.mTaskID,
+                               mTaskTrcMountCard.mCard.mChannel);
+        mTaskTrcMountCard.SetState(kStateCardRemovedAnswer);
+        mUserMsg = kUserMessageNone;
         break;
     case kStateCardRemovedAnswer:
-        if (gUserMessage != kUserMessageNone) {
-            gTaskTrcMountCard.SetState(kStateMount);
+        if (mUserMsg != kUserMessageNone) {
+            mTaskTrcMountCard.SetState(kStateMount);
         }
         break;
     case kStateNoCard:
-        gReply.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, gTaskTrcMountCard.mAskingTask,
-                             gTaskTrcMountCard.mCard.mChannel);
-        gTaskTrcMountCard.SetState(kStateNoCardAnswer);
-        gUserMessage = kUserMessageNone;
+        mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, mTaskTrcMountCard.mAskingTask,
+                               mTaskTrcMountCard.mCard.mChannel);
+        mTaskTrcMountCard.SetState(kStateNoCardAnswer);
+        mUserMsg = kUserMessageNone;
         break;
     case kStateNoCardAnswer:
-        if (gUserMessage != kUserMessageNone) {
-            gTaskTrcMountCard.mOption = ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionContinue,
-                                                            gTaskTrcMountCard.mAskingTask);
-            if (gTaskTrcMountCard.mOption == kOptionRetry) {
-                gTaskTrcMountCard.mResult = kTaskNoCard;
-                gTaskTrcMountCard.SetState(kStateFinish);
+        if (mUserMsg != kUserMessageNone) {
+            mTaskTrcMountCard.mOption = ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionContinue,
+                                                            mTaskTrcMountCard.mAskingTask);
+            if (mTaskTrcMountCard.mOption == kOptionRetry) {
+                mTaskTrcMountCard.mResult = kTaskNoCard;
+                mTaskTrcMountCard.SetState(kStateFinish);
             } else {
-                gTaskTrcMountCard.SetState(kStateFinish);
+                mTaskTrcMountCard.SetState(kStateFinish);
             }
         }
         break;
     case kStateFinish:
-        if (gTaskTrcMountCard.mMounted && !gTaskTrcMountCard.mCardReady) {
-            mpDriver->Unmount(gTaskTrcMountCard.mCard);
-            gTaskTrcMountCard.mMounted = false;
+        if (mTaskTrcMountCard.mMounted && !mTaskTrcMountCard.mCardReady) {
+            mpDriver->Unmount(mTaskTrcMountCard.mCard);
+            mTaskTrcMountCard.mMounted = false;
         }
         // The result is worked out here from the last answer. What the states above stored is not used.
-        switch (gTaskTrcMountCard.mOption) {
+        switch (mTaskTrcMountCard.mOption) {
         case kOptionNone:
-            if (gTaskTrcMountCard.mCardRemoved) {
-                gTaskTrcMountCard.mResult = kTaskCardRemoved;
+            if (mTaskTrcMountCard.mCardRemoved) {
+                mTaskTrcMountCard.mResult = kTaskCardRemoved;
             } else {
-                gTaskTrcMountCard.mResult = kTaskSuccess;
+                mTaskTrcMountCard.mResult = kTaskSuccess;
             }
             break;
         case kOptionContinue:
-            gTaskTrcMountCard.mResult = kTaskCancelled;
+            mTaskTrcMountCard.mResult = kTaskCancelled;
             break;
         case kOptionRetry:
-            gTaskTrcMountCard.mResult = kTaskNoCard;
+            mTaskTrcMountCard.mResult = kTaskNoCard;
             break;
         default:
-            if (!gTaskTrcMountCardOperation.mFoundCard) {
-                if (gTaskTrcMountCardOperation.mWrongDevice) {
-                    gTaskTrcMountCard.mResult = kTaskWrongDevice;
+            if (!mTaskTrcMountCardOperation.mFoundCard) {
+                if (mTaskTrcMountCardOperation.mWrongDevice) {
+                    mTaskTrcMountCard.mResult = kTaskWrongDevice;
                 } else {
-                    gTaskTrcMountCard.mResult = kTaskMissingCard;
+                    mTaskTrcMountCard.mResult = kTaskMissingCard;
                 }
-            } else if (gTaskTrcMountCardOperation.mCardError) {
-                gTaskTrcMountCard.mResult = kTaskCardIOError;
-            } else if (!gTaskTrcMountCard.mCardReady) {
-                gTaskTrcMountCard.mResult = kTaskCardEncoding;
+            } else if (mTaskTrcMountCardOperation.mCardError) {
+                mTaskTrcMountCard.mResult = kTaskCardIOError;
+            } else if (!mTaskTrcMountCard.mCardReady) {
+                mTaskTrcMountCard.mResult = kTaskCardEncoding;
             } else {
-                gTaskTrcMountCard.mResult = kTaskFailure;
+                mTaskTrcMountCard.mResult = kTaskFailure;
             }
             break;
         }
-        gTaskTrcMountCard.mTaskManager->EndTask(&gTaskTrcMountCard);
+        mTaskTrcMountCard.mTaskManager->EndTask(&mTaskTrcMountCard);
         break;
     }
 }
@@ -1168,139 +1164,139 @@ void GCInterface::UpdateTaskTrcMountCard() {
 // Looks for a card and mounts it. When there is none, or it cannot be used, a dialog says why and the
 // player's answer goes back to the request above.
 void GCInterface::UpdateTaskTrcMountCardOperation() {
-    switch (gTaskTrcMountCardOperation.mState) {
+    switch (mTaskTrcMountCardOperation.mState) {
     case kStateStart: {
-        unsigned int firstSlot = gTaskTrcMountCardOperation.mCard.mChannel;
+        unsigned int firstSlot = mTaskTrcMountCardOperation.mCard.mChannel;
         unsigned int lastSlot = firstSlot;
-        if (gTaskTrcMountCardOperation.mAskingTask == kTaskTrcStartGame &&
-            gTaskTrcStartGame.mStartGameInfo.mSearchSlots) {
+        if (mTaskTrcMountCardOperation.mAskingTask == kTaskTrcStartGame &&
+            mTaskTrcStartGame.mStartGameInfo.mSearchSlots) {
             firstSlot = 0;
             lastSlot = 1;
         }
-        for (int i = 0; i < kCardTries && !gTaskTrcMountCardOperation.mFoundCard; ++i) {
+        for (int i = 0; i < kCardTries && !mTaskTrcMountCardOperation.mFoundCard; ++i) {
             CardID card;
             for (card.mChannel = firstSlot;
-                 card.mChannel <= lastSlot && !gTaskTrcMountCardOperation.mFoundCard; ++card.mChannel) {
+                 card.mChannel <= lastSlot && !mTaskTrcMountCardOperation.mFoundCard; ++card.mChannel) {
                 switch (mpDriver->CardExists(card)) {
                 case CardReady:
-                    gTaskTrcMountCardOperation.mFoundCard = true;
-                    gTaskTrcMountCardOperation.mCard.mChannel = card.mChannel;
+                    mTaskTrcMountCardOperation.mFoundCard = true;
+                    mTaskTrcMountCardOperation.mCard.mChannel = card.mChannel;
                     break;
                 case CardWrongDevice:
-                    gTaskTrcMountCardOperation.mWrongDevice = true;
-                    gTaskTrcMountCardOperation.mCard.mChannel = card.mChannel;
+                    mTaskTrcMountCardOperation.mWrongDevice = true;
+                    mTaskTrcMountCardOperation.mCard.mChannel = card.mChannel;
                     break;
                 }
             }
         }
-        if (gTaskTrcMountCardOperation.mWrongDevice) {
-            gTaskTrcMountCardOperation.mMountResult = CardWrongDevice;
-            gReply.LC_SetMessage(kTextWrongDevice, kOptionRetry | kOptionContinue,
-                                 gTaskTrcMountCardOperation.mAskingTask,
-                                 gTaskTrcMountCardOperation.mCard.mChannel);
-            gTaskTrcMountCardOperation.SetState(kStateFindCardAnswer);
-            gUserMessage = kUserMessageNone;
-        } else if (gTaskTrcMountCardOperation.mFoundCard) {
-            gTaskTrcMountCardOperation.SetState(kStateMount);
+        if (mTaskTrcMountCardOperation.mWrongDevice) {
+            mTaskTrcMountCardOperation.mMountResult = CardWrongDevice;
+            mTaskMsg.LC_SetMessage(kTextWrongDevice, kOptionRetry | kOptionContinue,
+                                   mTaskTrcMountCardOperation.mAskingTask,
+                                   mTaskTrcMountCardOperation.mCard.mChannel);
+            mTaskTrcMountCardOperation.SetState(kStateFindCardAnswer);
+            mUserMsg = kUserMessageNone;
+        } else if (mTaskTrcMountCardOperation.mFoundCard) {
+            mTaskTrcMountCardOperation.SetState(kStateMount);
         } else {
-            gTaskTrcMountCardOperation.mMountResult = CardNotPresent;
-            gReply.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue,
-                                 gTaskTrcMountCardOperation.mAskingTask,
-                                 gTaskTrcMountCardOperation.mCard.mChannel);
-            gTaskTrcMountCardOperation.SetState(kStateFindCardAnswer);
-            gUserMessage = kUserMessageNone;
+            mTaskTrcMountCardOperation.mMountResult = CardNotPresent;
+            mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue,
+                                   mTaskTrcMountCardOperation.mAskingTask,
+                                   mTaskTrcMountCardOperation.mCard.mChannel);
+            mTaskTrcMountCardOperation.SetState(kStateFindCardAnswer);
+            mUserMsg = kUserMessageNone;
         }
         break;
     }
     case kStateFindCardAnswer:
-        if (gUserMessage == kUserMessageNone) {
-            if (gTaskTrcMountCardOperation.mMountResult == CardWrongDevice &&
-                mpDriver->CardExists(gTaskTrcMountCardOperation.mCard) == CardNotPresent) {
-                gTaskTrcMountCardOperation.mOption = kOptionRetry;
-                gTaskTrcMountCardOperation.SetState(kStateFinish);
+        if (mUserMsg == kUserMessageNone) {
+            if (mTaskTrcMountCardOperation.mMountResult == CardWrongDevice &&
+                mpDriver->CardExists(mTaskTrcMountCardOperation.mCard) == CardNotPresent) {
+                mTaskTrcMountCardOperation.mOption = kOptionRetry;
+                mTaskTrcMountCardOperation.SetState(kStateFinish);
             }
         } else {
-            gTaskTrcMountCardOperation.mOption = ConvertUmsgToOption(
-                gUserMessage, kOptionRetry | kOptionContinue, gTaskTrcMountCardOperation.mAskingTask);
-            gTaskTrcMountCardOperation.SetState(kStateFinish);
+            mTaskTrcMountCardOperation.mOption = ConvertUmsgToOption(
+                mUserMsg, kOptionRetry | kOptionContinue, mTaskTrcMountCardOperation.mAskingTask);
+            mTaskTrcMountCardOperation.SetState(kStateFinish);
         }
         break;
     case kStateMount:
-        gTaskTrcMountCardOperation.mMountResult = mpDriver->Mount(gTaskTrcMountCardOperation.mCard);
-        gUserMessage = kUserMessageNone;
-        switch (gTaskTrcMountCardOperation.mMountResult) {
+        mTaskTrcMountCardOperation.mMountResult = mpDriver->Mount(mTaskTrcMountCardOperation.mCard);
+        mUserMsg = kUserMessageNone;
+        switch (mTaskTrcMountCardOperation.mMountResult) {
         case CardIOError:
         case CardUnknownError:
-            gTaskTrcMountCardOperation.mCardError = true;
-            gReply.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
-                                 gTaskTrcMountCardOperation.mCard.mChannel);
-            gTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
+            mTaskTrcMountCardOperation.mCardError = true;
+            mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
+                                   mTaskTrcMountCardOperation.mCard.mChannel);
+            mTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
             break;
         case CardWrongDevice:
-            gTaskTrcMountCardOperation.mWrongDevice = true;
-            gReply.LC_SetMessage(kTextWrongDevice, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
-                                 gTaskTrcMountCardOperation.mCard.mChannel);
-            gTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
+            mTaskTrcMountCardOperation.mWrongDevice = true;
+            mTaskMsg.LC_SetMessage(kTextWrongDevice, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
+                                   mTaskTrcMountCardOperation.mCard.mChannel);
+            mTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
             break;
         case CardBroken:
         case CardEncoding:
-            gTaskTrcMountCardOperation.mMounted = true;
-            gReply.LC_SetMessage(kTextDamagedCard, kOptionRetry | kOptionFormatDamaged | kOptionContinue,
-                                 kTaskTrcSaveFile, gTaskTrcMountCardOperation.mCard.mChannel);
-            gTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
+            mTaskTrcMountCardOperation.mMounted = true;
+            mTaskMsg.LC_SetMessage(kTextDamagedCard, kOptionRetry | kOptionFormatDamaged | kOptionContinue,
+                                   kTaskTrcSaveFile, mTaskTrcMountCardOperation.mCard.mChannel);
+            mTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
             break;
         case CardNotPresent:
-            gTaskTrcMountCardOperation.mFoundCard = false;
-            gTaskTrcMountCardOperation.SetState(kStateStart);
+            mTaskTrcMountCardOperation.mFoundCard = false;
+            mTaskTrcMountCardOperation.SetState(kStateStart);
             break;
         default:
-            gTaskTrcMountCardOperation.mMounted = true;
-            gTaskTrcMountCardOperation.mOption = kOptionNone;
-            gTaskTrcMountCardOperation.mCardReady = true;
-            gTaskTrcMountCardOperation.SetState(kStateFinish);
+            mTaskTrcMountCardOperation.mMounted = true;
+            mTaskTrcMountCardOperation.mOption = kOptionNone;
+            mTaskTrcMountCardOperation.mCardReady = true;
+            mTaskTrcMountCardOperation.SetState(kStateFinish);
             break;
         }
         break;
     case kStateMountFailedAnswer:
-        if (gUserMessage == kUserMessageNone) {
-            if (mpDriver->CardExists(gTaskTrcMountCardOperation.mCard) == CardNotPresent) {
-                if (gTaskTrcMountCardOperation.mMounted) {
+        if (mUserMsg == kUserMessageNone) {
+            if (mpDriver->CardExists(mTaskTrcMountCardOperation.mCard) == CardNotPresent) {
+                if (mTaskTrcMountCardOperation.mMounted) {
                     // EA's bug: this is the start request's card, not this request's own. A card in the
                     // other slot stays mounted.
-                    mpDriver->Unmount(gTaskTrcStartGame.mCard);
-                    gTaskTrcMountCardOperation.mMounted = false;
+                    mpDriver->Unmount(mTaskTrcStartGame.mCard);
+                    mTaskTrcMountCardOperation.mMounted = false;
                 }
-                gTaskTrcMountCardOperation.SetState(kStateStart);
+                mTaskTrcMountCardOperation.SetState(kStateStart);
             }
             break;
         }
-        switch (gTaskTrcMountCardOperation.mMountResult) {
+        switch (mTaskTrcMountCardOperation.mMountResult) {
         case CardWrongDevice:
         case CardIOError:
         case CardUnknownError:
-            gTaskTrcMountCardOperation.mOption = ConvertUmsgToOption(
-                gUserMessage, kOptionRetry | kOptionContinue, gTaskTrcMountCardOperation.mAskingTask);
+            mTaskTrcMountCardOperation.mOption = ConvertUmsgToOption(
+                mUserMsg, kOptionRetry | kOptionContinue, mTaskTrcMountCardOperation.mAskingTask);
             break;
         case CardBroken:
         case CardEncoding:
-            gTaskTrcMountCardOperation.mOption =
-                ConvertUmsgToOption(gUserMessage, kOptionRetry | kOptionFormatDamaged | kOptionContinue,
-                                    gTaskTrcMountCardOperation.mAskingTask);
+            mTaskTrcMountCardOperation.mOption =
+                ConvertUmsgToOption(mUserMsg, kOptionRetry | kOptionFormatDamaged | kOptionContinue,
+                                    mTaskTrcMountCardOperation.mAskingTask);
             break;
         }
-        if (gTaskTrcMountCardOperation.mOption == kOptionRetry) {
-            if (gTaskTrcMountCardOperation.mMounted) {
+        if (mTaskTrcMountCardOperation.mOption == kOptionRetry) {
+            if (mTaskTrcMountCardOperation.mMounted) {
                 // The start request's card again, with the same effect.
-                mpDriver->Unmount(gTaskTrcStartGame.mCard);
-                gTaskTrcMountCardOperation.mMounted = false;
+                mpDriver->Unmount(mTaskTrcStartGame.mCard);
+                mTaskTrcMountCardOperation.mMounted = false;
             }
-            gTaskTrcMountCardOperation.SetState(kStateStart);
+            mTaskTrcMountCardOperation.SetState(kStateStart);
         } else {
-            gTaskTrcMountCardOperation.SetState(kStateFinish);
+            mTaskTrcMountCardOperation.SetState(kStateFinish);
         }
         // A retry ends the operation too. The request above sees the answer and passes it on as kTaskNoCard.
     case kStateFinish:
-        gTaskTrcMountCardOperation.mTaskManager->EndTask(&gTaskTrcMountCardOperation);
+        mTaskTrcMountCardOperation.mTaskManager->EndTask(&mTaskTrcMountCardOperation);
         break;
     }
 }
@@ -1309,187 +1305,187 @@ void GCInterface::UpdateTaskTrcMountCardOperation() {
 // player when the new ones do not fit. With a backup, the old save stays until the new one is written,
 // so the card needs room for both.
 void GCInterface::UpdateTaskTrcCheckSpace() {
-    switch (gTaskTrcCheckSpace.mState) {
+    switch (mTaskTrcCheckSpace.mState) {
     case kStateStart:
-        gTaskTrcCheckSpace.mOption = kOptionNone;
-        if (gTaskTrcCheckSpace.mAskingTask == kTaskTrcStartGame) {
-            gTaskTrcCheckSpace.mBlocksNeeded = gTaskTrcStartGame.mStartGameInfo.mBlocksNeeded;
-            gTaskTrcCheckSpace.mFilesNeeded = gTaskTrcStartGame.mStartGameInfo.mFilesNeeded;
+        mTaskTrcCheckSpace.mOption = kOptionNone;
+        if (mTaskTrcCheckSpace.mAskingTask == kTaskTrcStartGame) {
+            mTaskTrcCheckSpace.mBlocksNeeded = mTaskTrcStartGame.mStartGameInfo.mBlocksNeeded;
+            mTaskTrcCheckSpace.mFilesNeeded = mTaskTrcStartGame.mStartGameInfo.mFilesNeeded;
         } else {
-            gTaskTrcCheckSpace.mBlocksNeeded =
-                mpDriver->GetFileBlocks(gTaskTrcCheckSpace.mCard, &gTaskTrcCheckSpace.mFileInfo, 0);
-            gTaskTrcCheckSpace.mFilesNeeded = 1;
+            mTaskTrcCheckSpace.mBlocksNeeded =
+                mpDriver->GetFileBlocks(mTaskTrcCheckSpace.mCard, &mTaskTrcCheckSpace.mFileInfo, 0);
+            mTaskTrcCheckSpace.mFilesNeeded = 1;
         }
-        gTaskTrcCheckSpace.mBlocksMissing = gTaskTrcCheckSpace.mBlocksNeeded;
-        gTaskTrcCheckSpace.mFilesMissing = gTaskTrcCheckSpace.mFilesNeeded;
-        if (gTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
-            gTaskTrcCheckSpace.mBackupBlocks = gTaskTrcStartGame.mStartGameInfo.mBackupBlocks;
-            gTaskTrcCheckSpace.mBackupFiles = 1;
-            gTaskTrcCheckSpace.SetState(kStateDeleteOldBackup);
+        mTaskTrcCheckSpace.mBlocksMissing = mTaskTrcCheckSpace.mBlocksNeeded;
+        mTaskTrcCheckSpace.mFilesMissing = mTaskTrcCheckSpace.mFilesNeeded;
+        if (mTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
+            mTaskTrcCheckSpace.mBackupBlocks = mTaskTrcStartGame.mStartGameInfo.mBackupBlocks;
+            mTaskTrcCheckSpace.mBackupFiles = 1;
+            mTaskTrcCheckSpace.SetState(kStateDeleteOldBackup);
         } else {
-            gTaskTrcCheckSpace.SetState(kStateGetFreeSpace);
+            mTaskTrcCheckSpace.SetState(kStateGetFreeSpace);
         }
         break;
     case kStateDeleteOldBackup: {
-        char* name = gTaskTrcCheckSpace.mFileInfo.mName;
-        gTaskTrcCheckSpace.mFileInfo.mName = gTaskTrcStartGame.mStartGameInfo.mBackupName;
-        mpDriver->DeleteFile(gTaskTrcCheckSpace.mCard, &gTaskTrcCheckSpace.mFileInfo);
-        gTaskTrcCheckSpace.mFileInfo.mName = name;
-        gTaskTrcCheckSpace.SetState(kStateGetFreeSpace);
+        char* name = mTaskTrcCheckSpace.mFileInfo.mName;
+        mTaskTrcCheckSpace.mFileInfo.mName = mTaskTrcStartGame.mStartGameInfo.mBackupName;
+        mpDriver->DeleteFile(mTaskTrcCheckSpace.mCard, &mTaskTrcCheckSpace.mFileInfo);
+        mTaskTrcCheckSpace.mFileInfo.mName = name;
+        mTaskTrcCheckSpace.SetState(kStateGetFreeSpace);
         // Read the free space during the same update.
     }
     case kStateGetFreeSpace:
-        if (mpDriver->GetFreeCardSpace(gTaskTrcCheckSpace.mCard, &gTaskTrcCheckSpace.mFreeBlocks,
-                                       &gTaskTrcCheckSpace.mFreeFiles) != CardReady) {
-            gTaskTrcCheckSpace.mOption = kOptionRetry;
-            gTaskTrcCheckSpace.SetState(kStateFinish);
+        if (mpDriver->GetFreeCardSpace(mTaskTrcCheckSpace.mCard, &mTaskTrcCheckSpace.mFreeBlocks,
+                                       &mTaskTrcCheckSpace.mFreeFiles) != CardReady) {
+            mTaskTrcCheckSpace.mOption = kOptionRetry;
+            mTaskTrcCheckSpace.SetState(kStateFinish);
             break;
         }
-        gTaskTrcCheckSpace.SetState(kStateFindFirst);
+        mTaskTrcCheckSpace.SetState(kStateFindFirst);
         // Start the search during the same update.
     case kStateFindFirst:
-        gTaskTrcCheckSpace.mOption = kOptionYes; // Never tested: an answer or the check below replaces it.
-        gTaskTrcCheckSpace.mFoundFile =
-            Find(gTaskTrcCheckSpace.mCard, gTaskTrcCheckSpace.mFileInfo.mName, true);
-        if (gTaskTrcCheckSpace.mFoundFile->mTaskResult == kTaskNoFile) {
-            gTaskTrcCheckSpace.SetState(kStateCheckSpace);
-        } else if (mpDriver->IsOurFile((const char*)gTaskTrcCheckSpace.mFoundFile->mData.mFoundCompany,
-                                       (const char*)gTaskTrcCheckSpace.mFoundFile->mData.mFoundGameName)) {
-            gTaskTrcCheckSpace.SetState(kStateFoundOurFile);
+        mTaskTrcCheckSpace.mOption = kOptionYes; // Never tested: an answer or the check below replaces it.
+        mTaskTrcCheckSpace.mFoundFile =
+            Find(mTaskTrcCheckSpace.mCard, mTaskTrcCheckSpace.mFileInfo.mName, true);
+        if (mTaskTrcCheckSpace.mFoundFile->mTaskResult == kTaskNoFile) {
+            mTaskTrcCheckSpace.SetState(kStateCheckSpace);
+        } else if (mpDriver->IsOurFile((const char*)mTaskTrcCheckSpace.mFoundFile->mData.mFoundCompany,
+                                       (const char*)mTaskTrcCheckSpace.mFoundFile->mData.mFoundGameName)) {
+            mTaskTrcCheckSpace.SetState(kStateFoundOurFile);
         } else {
-            gTaskTrcCheckSpace.SetState(kStateFindNext);
+            mTaskTrcCheckSpace.SetState(kStateFindNext);
         }
         break;
     case kStateFoundOurFile:
-        if (strcmp(gTaskTrcCheckSpace.mFoundFile->mData.mFoundFileName, gTaskTrcCheckSpace.mFileInfo.mName) ==
+        if (strcmp(mTaskTrcCheckSpace.mFoundFile->mData.mFoundFileName, mTaskTrcCheckSpace.mFileInfo.mName) ==
             0) {
-            gTaskTrcCheckSpace.mFileExists = true;
+            mTaskTrcCheckSpace.mFileExists = true;
         }
         // At the start of the game the filter fits every file, so the game says which saves to count. A
         // save request looks for one name only.
-        if (gTaskTrcCheckSpace.mWantsReply) {
-            gReply.mTaskID = kReplyOurFile;
-            gReply.mData = gTaskTrcCheckSpace.mFoundFile->mData;
-            gUserMessage = kUserMessageNone;
-            gTaskTrcCheckSpace.SetState(kStateFoundFileAnswer);
-        } else if (gTaskTrcCheckSpace.mFileExists) {
-            gTaskTrcCheckSpace.SetState(kStateCountOurFile);
+        if (mTaskTrcCheckSpace.mWantsReply) {
+            mTaskMsg.mTaskID = kReplyOurFile;
+            mTaskMsg.mData = mTaskTrcCheckSpace.mFoundFile->mData;
+            mUserMsg = kUserMessageNone;
+            mTaskTrcCheckSpace.SetState(kStateFoundFileAnswer);
+        } else if (mTaskTrcCheckSpace.mFileExists) {
+            mTaskTrcCheckSpace.SetState(kStateCountOurFile);
         }
         break;
     case kStateFoundFileAnswer:
         // The question is whether the save will be replaced. The room of one that will be can be used.
-        if (gUserMessage != kUserMessageNone) {
-            gTaskTrcCheckSpace.mOption =
-                ConvertUmsgToOption(gUserMessage, kOptionYes | kOptionNo, gTaskTrcCheckSpace.mAskingTask);
-            if (gTaskTrcCheckSpace.mOption == kOptionYes) {
-                gTaskTrcCheckSpace.SetState(kStateCountOurFile);
+        if (mUserMsg != kUserMessageNone) {
+            mTaskTrcCheckSpace.mOption =
+                ConvertUmsgToOption(mUserMsg, kOptionYes | kOptionNo, mTaskTrcCheckSpace.mAskingTask);
+            if (mTaskTrcCheckSpace.mOption == kOptionYes) {
+                mTaskTrcCheckSpace.SetState(kStateCountOurFile);
             } else {
-                gTaskTrcCheckSpace.SetState(kStateFindNext);
+                mTaskTrcCheckSpace.SetState(kStateFindNext);
             }
         }
         break;
     case kStateCountOurFile: {
-        unsigned int sectorSize = mpDriver->GetSectorSize(gTaskTrcCheckSpace.mCard);
-        gTaskTrcCheckSpace.mOurBlocks +=
-            (gTaskTrcCheckSpace.mFoundFile->mData.mFoundLength + sectorSize - 1) / sectorSize;
-        ++gTaskTrcCheckSpace.mOurFiles;
-        gTaskTrcCheckSpace.SetState(kStateFindNext);
+        unsigned int sectorSize = mpDriver->GetSectorSize(mTaskTrcCheckSpace.mCard);
+        mTaskTrcCheckSpace.mOurBlocks +=
+            (mTaskTrcCheckSpace.mFoundFile->mData.mFoundLength + sectorSize - 1) / sectorSize;
+        ++mTaskTrcCheckSpace.mOurFiles;
+        mTaskTrcCheckSpace.SetState(kStateFindNext);
         break;
     }
     case kStateFindNext:
-        gTaskTrcCheckSpace.mFoundFile =
-            Find(gTaskTrcCheckSpace.mCard, gTaskTrcCheckSpace.mFileInfo.mName, false);
-        if (gTaskTrcCheckSpace.mFoundFile->mTaskResult == kTaskNoFile) {
-            gTaskTrcCheckSpace.SetState(kStateCheckSpace);
-        } else if (mpDriver->IsOurFile((const char*)gTaskTrcCheckSpace.mFoundFile->mData.mFoundCompany,
-                                       (const char*)gTaskTrcCheckSpace.mFoundFile->mData.mFoundGameName)) {
-            gTaskTrcCheckSpace.SetState(kStateFoundOurFile);
+        mTaskTrcCheckSpace.mFoundFile =
+            Find(mTaskTrcCheckSpace.mCard, mTaskTrcCheckSpace.mFileInfo.mName, false);
+        if (mTaskTrcCheckSpace.mFoundFile->mTaskResult == kTaskNoFile) {
+            mTaskTrcCheckSpace.SetState(kStateCheckSpace);
+        } else if (mpDriver->IsOurFile((const char*)mTaskTrcCheckSpace.mFoundFile->mData.mFoundCompany,
+                                       (const char*)mTaskTrcCheckSpace.mFoundFile->mData.mFoundGameName)) {
+            mTaskTrcCheckSpace.SetState(kStateFoundOurFile);
         } else {
-            gTaskTrcCheckSpace.SetState(kStateFindNext);
+            mTaskTrcCheckSpace.SetState(kStateFindNext);
         }
         break;
     case kStateCheckSpace: {
-        gTaskTrcCheckSpace.mOption = kOptionNone;
-        if (gTaskTrcCheckSpace.mOurBlocks >= gTaskTrcCheckSpace.mBlocksMissing) {
-            gTaskTrcCheckSpace.mBlocksMissing = 0;
+        mTaskTrcCheckSpace.mOption = kOptionNone;
+        if (mTaskTrcCheckSpace.mOurBlocks >= mTaskTrcCheckSpace.mBlocksMissing) {
+            mTaskTrcCheckSpace.mBlocksMissing = 0;
         } else {
-            gTaskTrcCheckSpace.mBlocksMissing -= gTaskTrcCheckSpace.mOurBlocks;
+            mTaskTrcCheckSpace.mBlocksMissing -= mTaskTrcCheckSpace.mOurBlocks;
         }
-        if (gTaskTrcCheckSpace.mOurFiles >= gTaskTrcCheckSpace.mFilesMissing) {
-            gTaskTrcCheckSpace.mFilesMissing = 0;
+        if (mTaskTrcCheckSpace.mOurFiles >= mTaskTrcCheckSpace.mFilesMissing) {
+            mTaskTrcCheckSpace.mFilesMissing = 0;
         } else {
-            gTaskTrcCheckSpace.mFilesMissing -= gTaskTrcCheckSpace.mOurFiles;
+            mTaskTrcCheckSpace.mFilesMissing -= mTaskTrcCheckSpace.mOurFiles;
         }
-        if (CheckCard(gTaskTrcCheckSpace.mCard) == CardNotPresent) {
+        if (CheckCard(mTaskTrcCheckSpace.mCard) == CardNotPresent) {
             // The check below still runs, and what it finds replaces this result.
-            gTaskTrcCheckSpace.mResult = kTaskCardRemoved;
-            gTaskTrcCheckSpace.SetState(kStateFinish);
+            mTaskTrcCheckSpace.mResult = kTaskCardRemoved;
+            mTaskTrcCheckSpace.SetState(kStateFinish);
         }
         bool noSpace = false;
-        if (gTaskTrcCheckSpace.mFreeBlocks < gTaskTrcCheckSpace.mBlocksMissing ||
-            gTaskTrcCheckSpace.mFreeFiles < gTaskTrcCheckSpace.mFilesMissing) {
+        if (mTaskTrcCheckSpace.mFreeBlocks < mTaskTrcCheckSpace.mBlocksMissing ||
+            mTaskTrcCheckSpace.mFreeFiles < mTaskTrcCheckSpace.mFilesMissing) {
             noSpace = true;
-        } else if (gTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
-            gTaskTrcCheckSpace.mFreeBlocks -= gTaskTrcCheckSpace.mBlocksMissing;
-            gTaskTrcCheckSpace.mFreeFiles -= gTaskTrcCheckSpace.mFilesMissing;
-            if (gTaskTrcCheckSpace.mFreeBlocks < gTaskTrcCheckSpace.mBackupBlocks ||
-                gTaskTrcCheckSpace.mFreeFiles < gTaskTrcCheckSpace.mBackupFiles) {
+        } else if (mTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
+            mTaskTrcCheckSpace.mFreeBlocks -= mTaskTrcCheckSpace.mBlocksMissing;
+            mTaskTrcCheckSpace.mFreeFiles -= mTaskTrcCheckSpace.mFilesMissing;
+            if (mTaskTrcCheckSpace.mFreeBlocks < mTaskTrcCheckSpace.mBackupBlocks ||
+                mTaskTrcCheckSpace.mFreeFiles < mTaskTrcCheckSpace.mBackupFiles) {
                 noSpace = true;
             }
         }
         if (noSpace) {
-            if (gTaskTrcCheckSpace.mFileInfo.mGameAddsSizes) {
-                gReply.LC_SetMessage(kTextNoSpaceNoSizes, kOptionRetry | kOptionContinue | kOptionManageCard,
-                                     gTaskTrcCheckSpace.mCard.mChannel,
-                                     gTaskTrcCheckSpace.mFileInfo.mGameTitle, gTaskTrcCheckSpace.mAskingTask);
-            } else if (gTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
-                gReply.LC_SetMessage(
+            if (mTaskTrcCheckSpace.mFileInfo.mGameAddsSizes) {
+                mTaskMsg.LC_SetMessage(kTextNoSpaceNoSizes, kOptionRetry | kOptionContinue | kOptionManageCard,
+                                       mTaskTrcCheckSpace.mCard.mChannel,
+                                       mTaskTrcCheckSpace.mFileInfo.mGameTitle, mTaskTrcCheckSpace.mAskingTask);
+            } else if (mTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
+                mTaskMsg.LC_SetMessage(
                     kTextNoSpaceWithBackup, kOptionRetry | kOptionContinue | kOptionManageCard,
-                    gTaskTrcCheckSpace.mCard.mChannel, gTaskTrcCheckSpace.mFileInfo.mGameTitle,
-                    gTaskTrcCheckSpace.mFilesNeeded, gTaskTrcCheckSpace.mBlocksNeeded,
-                    gTaskTrcCheckSpace.mFileInfo.mTypeText, gTaskTrcCheckSpace.mBackupFiles,
-                    gTaskTrcCheckSpace.mBackupBlocks, gTaskTrcCheckSpace.mAskingTask);
+                    mTaskTrcCheckSpace.mCard.mChannel, mTaskTrcCheckSpace.mFileInfo.mGameTitle,
+                    mTaskTrcCheckSpace.mFilesNeeded, mTaskTrcCheckSpace.mBlocksNeeded,
+                    mTaskTrcCheckSpace.mFileInfo.mTypeText, mTaskTrcCheckSpace.mBackupFiles,
+                    mTaskTrcCheckSpace.mBackupBlocks, mTaskTrcCheckSpace.mAskingTask);
             } else {
-                gReply.LC_SetMessage(kTextNoSpace, kOptionRetry | kOptionContinue | kOptionManageCard,
-                                     gTaskTrcCheckSpace.mCard.mChannel,
-                                     gTaskTrcCheckSpace.mFileInfo.mGameTitle, gTaskTrcCheckSpace.mFilesNeeded,
-                                     gTaskTrcCheckSpace.mBlocksNeeded, gTaskTrcCheckSpace.mAskingTask);
+                mTaskMsg.LC_SetMessage(kTextNoSpace, kOptionRetry | kOptionContinue | kOptionManageCard,
+                                       mTaskTrcCheckSpace.mCard.mChannel,
+                                       mTaskTrcCheckSpace.mFileInfo.mGameTitle, mTaskTrcCheckSpace.mFilesNeeded,
+                                       mTaskTrcCheckSpace.mBlocksNeeded, mTaskTrcCheckSpace.mAskingTask);
             }
-            gUserMessage = kUserMessageNone;
-            gTaskTrcCheckSpace.SetState(kStateNoSpaceAnswer);
+            mUserMsg = kUserMessageNone;
+            mTaskTrcCheckSpace.SetState(kStateNoSpaceAnswer);
         } else {
-            gTaskTrcCheckSpace.mResult = kTaskSuccess;
-            gTaskTrcCheckSpace.SetState(kStateFinish);
+            mTaskTrcCheckSpace.mResult = kTaskSuccess;
+            mTaskTrcCheckSpace.SetState(kStateFinish);
         }
         break;
     }
     case kStateNoSpaceAnswer:
-        if (gUserMessage == kUserMessageNone) {
-            if (CheckCard(gTaskTrcCheckSpace.mCard) == CardNotPresent) {
-                gTaskTrcCheckSpace.mResult = kTaskCardRemoved;
-                gTaskTrcCheckSpace.SetState(kStateFinish);
+        if (mUserMsg == kUserMessageNone) {
+            if (CheckCard(mTaskTrcCheckSpace.mCard) == CardNotPresent) {
+                mTaskTrcCheckSpace.mResult = kTaskCardRemoved;
+                mTaskTrcCheckSpace.SetState(kStateFinish);
             }
             break;
         }
-        gTaskTrcCheckSpace.mOption = ConvertUmsgToOption(
-            gUserMessage, kOptionRetry | kOptionContinue | kOptionManageCard, gTaskTrcCheckSpace.mAskingTask);
-        gTaskTrcCheckSpace.SetState(kStateFinish);
+        mTaskTrcCheckSpace.mOption = ConvertUmsgToOption(
+            mUserMsg, kOptionRetry | kOptionContinue | kOptionManageCard, mTaskTrcCheckSpace.mAskingTask);
+        mTaskTrcCheckSpace.SetState(kStateFinish);
         // End the check during the same update.
     case kStateFinish:
-        switch (gTaskTrcCheckSpace.mOption) {
+        switch (mTaskTrcCheckSpace.mOption) {
         case kOptionNone:
             break;
         case kOptionContinue:
-            gTaskTrcCheckSpace.mResult = kTaskInsufficientSpace;
+            mTaskTrcCheckSpace.mResult = kTaskInsufficientSpace;
             break;
         case kOptionManageCard:
-            gTaskTrcCheckSpace.mResult = kTaskManageCard;
+            mTaskTrcCheckSpace.mResult = kTaskManageCard;
             break;
         default:
-            gTaskTrcCheckSpace.mResult = kTaskFailure;
+            mTaskTrcCheckSpace.mResult = kTaskFailure;
             break;
         }
-        gTaskTrcCheckSpace.mTaskManager->EndTask(&gTaskTrcCheckSpace);
+        mTaskTrcCheckSpace.mTaskManager->EndTask(&mTaskTrcCheckSpace);
         break;
     }
 }
@@ -1497,9 +1493,9 @@ void GCInterface::UpdateTaskTrcCheckSpace() {
 // A card prompt uses the slot's single-letter label in its localized message.
 const unsigned short* GCMessage::GetSlotLetter(int channel) {
     if (channel == 1) {
-        return lbl_806EEA5C;
+        return sSlotLetterB;
     }
-    return lbl_806EEA58;
+    return sSlotLetterA;
 }
 
 // Resolves the offered buttons and formats the card prompt and button text.

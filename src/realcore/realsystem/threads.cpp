@@ -1,7 +1,7 @@
 #include "realcore/realsystem/realsystem.h"
 
 void InitAlarm();
-extern THREAD* g_thMain;
+THREAD* g_thMain;
 
 // Translate RealSystem's signed priorities to the SDK's inverted scale.
 static OSPriority ThreadRealPriority2GCPriority(int priority) {

@@ -202,9 +202,15 @@ tells which file some of these ranges are from. There is no code to write for th
 | `.rodata` 0x80605FE0..0x806060C0 | the words RIGHT, TOP, CENTER, LEFT, BOTTOM and pointers to them | `avsubtitle.cpp`, the same 0xE0 bytes |
 | `.rodata` 0x8060EAF8..0x8060EB24 | the text "fopen error:  **too many open streams**" | `fopen.obj`; our `fopen.c` does not print it |
 | `.sdata2` 0x806EFC48..0x806EFC50 | the version text "6.1.0.5" | one of the video decoder's |
+| `.rodata` 0x8060DC0C..0x8060DF50 | texts about the pools of audio memory | `aramalloc.cpp`, `aramalloc_debug.cpp` and `bmem.cpp` of FIFA Soccer 2005's map, the same 0x178, 0x1C0 and 0xC bytes |
 
 By their texts, `.rodata` 0x80609A58..0x80609B60 (the map of the sound memory's heap) and
 0x80609C00..0x80609CA0 (the map of the main memory's) are printing functions of SND.
+
+The libraries' small variables (`.sdata` and `.sbss`) are defined in their files too (2026-12-26). Only two
+ranges of zeros in `.sdata` have no owner, 0x806EE9F8..0x806EEA00 and 0x806EEAF8..0x806EEB08. Eight files of realcore
+start their `.sdata` on an 8-byte edge that nothing in them asks for; the reason is not known, and
+`SmallDataEdgeObject` in `configure.py` sets the edge.
 
 ## The gameplay objects (2026-12-01)
 
@@ -384,7 +390,9 @@ Left in dtk's auto units:
   not placed. The common block itself is split between its objects (2026-12-25): the linker collects
   the static members of classes that are defined without a value there, each with the first object
   that mentions it (docs/compiler.md). A plain global without a value goes to its own object's `.bss`.
-- `.sdata`, `.sbss` and `.sdata2`: the game code is built with `-G0` and has no small-data (`sda21`) reads.
+- `.sdata`, `.sbss` and `.sdata2`: the game code is built with `-G0` and has no variables of its own there. Its
+  128 bytes at the end of `.sbss` (0x806EF98C..0x806EFA0C) are the short end of the common block, variables of up to
+  8 bytes, and are split between the objects like the rest of it (2026-12-26).
 
 ## The libraries' data (2026-12-25)
 

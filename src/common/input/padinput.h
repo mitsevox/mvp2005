@@ -224,6 +224,8 @@ public:
     int mSampleFrame;
     int mUnk1554;
     cPadRecord mRecord;
+
+    static unsigned int sBackendWord; // Nothing sets it.
 };
 
 #endif

@@ -11,7 +11,7 @@
 FileDeviceState gFileDevice;
 OSMutex FileMutex;
 
-extern unsigned short lbl_806EEA90;
+static unsigned short sGeneration = 0; // The number in the latest operation token.
 
 static FILEOPERATION_def* reserveop();
 static HANDLE_def* reservehandle();
@@ -689,10 +689,10 @@ static FILEOPERATION_def* reserveop() {
         if (!gFileDevice.operations[slot].token.fields.command) {
             gFileDevice.operations[slot].token.fields.command = 1;
             gFileDevice.operations[slot].token.fields.slot = slot;
-            if (++lbl_806EEA90 == 0) {
-                lbl_806EEA90 = 1;
+            if (++sGeneration == 0) {
+                sGeneration = 1;
             }
-            gFileDevice.operations[slot].token.fields.generation = lbl_806EEA90;
+            gFileDevice.operations[slot].token.fields.generation = sGeneration;
             break;
         }
     }

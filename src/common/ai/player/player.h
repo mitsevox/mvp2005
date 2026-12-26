@@ -1470,11 +1470,11 @@ public:
     // context.
     virtual cPlayer* GetPlayer() { return this; }
     // Returns the index assigned to the Hips animation node.
-    virtual int GetHipsNodeIndex() { return gHipsNode; }
+    virtual int GetHipsNodeIndex() { return cSkeletonNodes::sHips; }
     // Returns the index assigned to the Trajectory animation node.
-    virtual int GetTrajectoryNodeIndex() { return gTrajectoryNode; }
+    virtual int GetTrajectoryNodeIndex() { return cSkeletonNodes::sTrajectory; }
     // Returns the index assigned to the LConstraint animation node.
-    virtual int GetLeftConstraintNodeIndex() { return gLConstraintNode; }
+    virtual int GetLeftConstraintNodeIndex() { return cSkeletonNodes::sLConstraint; }
     // The chooser gets back the value it gave.
     virtual int Unk80256B90(int value) { return value; }
     // The chooser gets back the value it gave.

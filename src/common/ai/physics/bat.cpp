@@ -409,7 +409,7 @@ void cBatActor::UpdateAttachedPose()
     if (mPlayer) {
         EAGL::Transform hand;
         COORD3 position;
-        mPlayer->mNodeAB8->GetNodeTransform(gLConstraintNode, &hand, 3);
+        mPlayer->mNodeAB8->GetNodeTransform(cSkeletonNodes::sLConstraint, &hand, 3);
         cQuat rotation;
         ExtractBatPose(&hand.m, &rotation, &position);
         SetPosition(position);
@@ -709,7 +709,7 @@ void cBatActor::Draw()
     if (!gDrawPlayers || !mDrawnPlayer)
         return;
     EAGL::Transform hand;
-    mDrawnPlayer->mNodeAB8->GetNodeTransform(gLConstraintNode, &hand, 1);
+    mDrawnPlayer->mNodeAB8->GetNodeTransform(cSkeletonNodes::sLConstraint, &hand, 1);
     mDrawnTransform = hand;
     SetUpModels();
     Light();

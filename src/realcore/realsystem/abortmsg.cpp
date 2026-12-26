@@ -6,8 +6,8 @@
 #include "printstr.h"
 #include "systemvars.h"
 
-extern const char* REALabortfilename;
-extern int REALabortlinenum;
+const char* REALabortfilename = 0;
+int REALabortlinenum = 0;
 
 // Sends a formatted abort diagnostic through the installed RealCore handler.
 void REAL_abortmessage(const char* format, ...) {
