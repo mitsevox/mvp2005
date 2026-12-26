@@ -245,7 +245,7 @@ public:
     void OnFielderHurt(cPlayer* fielder, int kind);
     bool IsLivePlayControl196Active();
     bool IsFieldingControl197Active();
-    bool Unk801E914C();
+    bool IsCutoffPressed();
     bool IsFieldingControl199Active();
     bool IsFieldingControl189Active(int, COORD3*, float*);
     bool IsFieldingControl190Active();
@@ -318,10 +318,11 @@ private:
     float mFielderTimeLeft;        // 0x7B8 seconds until the selected fielder has the ball
 };
 
-// Whether a point is to the left of a line from home plate, looking out from there.
-static inline bool IsLeftOf(COORD3 line, COORD3 point)
+// Which side of a line from home plate a point is on, by the sign. Points to the left, looking out
+// from there, are below zero.
+static inline float GetSide(COORD3 line, COORD3 point)
 {
-    return line.x * point.z - line.z * point.x < 0.0f;
+    return line.x * point.z - line.z * point.x;
 }
 
 // An angle in degrees, brought into -180 to 180.

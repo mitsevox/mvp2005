@@ -372,6 +372,7 @@ public:
     float GetSecondCatchHeight() { return sSecondCatchFeet * 12.0f; }
     float GetReturnExtraHeight() { return sReturnExtraFeet * 12.0f; }
     float GetRelayMinimumDistance() { return sRelayMinimumFeet * 12.0f; }
+    float GetBackupDistance() { return sBackupFeet * 12.0f; }
 
     static float sReturnExtraFeet;
     static float sThrowTargetFeet;
@@ -408,7 +409,7 @@ public:
     static float sInfieldFeet;       // the same for the spot worked out for the ball
     static float sShallowFeet;
     static float sShallowTime;
-    static float sUnkD5E8;
+    static float sBackupFeet;
     static float sRelayMinimumFeet;
     static float sUnkD5F0;
     static float sRelayFeet;
@@ -673,7 +674,7 @@ public:
 
     // Sets +0x74; Reset goes through it.
     void SetFloat74(float v) { mFloat74 = v; }
-    void SetFloat90(float v) { mFloat90 = v; }
+    void SetCutoffTime(float v) { mCutoffTime = v; }
     float GetThrowAccuracy() const { return mThrowAccuracy; }
     float GetFielding() const { return mFielding; }
     int GetUnk94() const { return mInt94; }
@@ -707,13 +708,13 @@ public:
     float mRange;           // 0x6C
     int mInt70;             // 0x70 unknown use: 0 after Reset
     float mFloat74;         // 0x74 unknown use: 0 after Reset
-    int mInt78;             // 0x78 unknown use: 0 after Reset
-    int mInt7C;             // 0x7C unknown use: 0 after Reset
+    int mCanCutOff;         // 0x78 1 while the player can cut off the throw that is in the air
+    int mCutoffOpen;        // 0x7C 1 while the user can still ask for it, until its last second
     float mFloat80;         // 0x80 unknown use: 0 after Reset
     int mInt84;             // 0x84 unknown use: -1 after Reset
     int mInt88;             // 0x88 unknown use: 0 after Reset
     float mFloat8C;         // 0x8C unknown use: 0 after Reset
-    float mFloat90;         // 0x90 unknown use: 0 when the cutoff throw is over
+    float mCutoffTime;      // 0x90 seconds left to ask for it, 0 when it is over
     int mInt94;             // 0x94 unknown use: -1 after Reset
     int mInt98;             // 0x98 unknown use
     int mInt9C;             // 0x9C unknown use: -1 after Reset
