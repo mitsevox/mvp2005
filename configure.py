@@ -1056,7 +1056,7 @@ config.libs = [
             VtablesObject(Matching, "common/render/render_all.cpp"),
             VtablesObject(Matching, "common/replay/timelinesamples.cpp"),
             VtablesObject(Matching, "common/debug/debug_all.cpp"),
-            VtablesObject(NonMatching, "common/frontend/screens/screens_all.cpp"),
+            VtablesObject(Matching, "common/frontend/screens/screens_all.cpp"),
             VtablesObject(Matching, "common/tourneylogic/tourneylogic_all.cpp"),
             VtablesObject(NonMatching, "gamelib/corelib/Unk80377048.cpp"),
             VtablesObject(Matching, "gamelib/animlib/Unk8037B3AC.cpp"),
