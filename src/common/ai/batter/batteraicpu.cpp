@@ -332,8 +332,7 @@ float cBatterAICPU::GetZoneScore(const COORD2& point)
     return score;
 }
 
-// Something more, from 0 to 1, that would help the CPU batter's timing. It never gives any, and
-// nothing uses the local it still has.
+// Something more, from 0 to 1, that would help the CPU batter's timing. It never gives any.
 float cBatterAICPU::GetTimingBonus()
 {
     COORD3 unused;

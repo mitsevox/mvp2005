@@ -1229,18 +1229,14 @@ float cBatterAI::DrawHitAngle(float quality) {
     return DrawBadlyHitAngle(quality);
 }
 
-// Whether the pitch clearly asks for a swing up or down.
-static inline bool PitchAsksUpOrDown(const cBatterAI* batter) {
-    return abs(batter->mSwing.mDesiredUpDown) > 0.35f;
-}
-
 // Uses the pitch-derived angle outside the middle band and draws a direction within it.
 float cBatterAI::DrawLaunchAngleAdjustment() {
     const float positiveStart = 55.0f;
     const float positiveEnd = 100.0f;
     const float negativeStart = 5.0f;
     const float negativeEnd = 50.0f;
-    if (PitchAsksUpOrDown(this)) {
+    bool upOrDown = abs(mSwing.mDesiredUpDown) > 0.35f;
+    if (upOrDown) {
         if (mSwing.mDesiredUpDown >= 0.0f)
             return Interpolate(positiveStart, mSwing.mDesiredUpDown, positiveEnd);
         else

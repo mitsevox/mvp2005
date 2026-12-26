@@ -833,12 +833,12 @@ bool cPitcherAICPU::ShouldWalkBatter()
     return inning < 5 || inning > 6;
 }
 
-// Whether the game calls for an intentional walk. In the last inning that takes a tie, nobody out
-// and a runner on third, or on second with first open. Past the fifth, with at most three runs
-// between the teams and first open, there are three more reasons: a hitter at 0.98 or above in both
-// power and contact, with the bases empty or a margin of 0 or -1; and with any other margin and a
-// runner on, a hitter above 0.94 in both, or an easier one on deck. The last needs one or two out,
-// where the pitcher on deck counts too, or both second and third taken.
+// Whether the game calls for an intentional walk. In the last inning that takes the home team at
+// bat, a tie, nobody out and a runner on third, or on second with first open. Past the fifth, with
+// at most three runs between the teams and first open, there are three more reasons: a hitter at
+// 0.98 or above in both power and contact, with the bases empty or a margin of 0 or -1; and with
+// any other margin and a runner on, a hitter above 0.94 in both, or an easier one on deck. The last
+// needs one or two out, where the pitcher on deck counts too, or both second and third taken.
 bool cPitcherAICPU::IsWalkSituation()
 {
     cTPScene* scene = mScene;
@@ -866,8 +866,8 @@ bool cPitcherAICPU::IsWalkSituation()
         return false;
     if (strikes == 2)
         return false;
-    if (inningsLeft <= 0 && mScene->mBackend->mGame.mState->mState.mBattingSide == 0 && tied && outs == 0
-        && (third || (first && third) || (second && !first == true)))
+    if (inningsLeft <= 0 && mScene->mBackend->mGame.mState->mState.mBattingSide == TEAM_HOME && tied
+        && outs == 0 && (third || (first && third) || (second && !first == true)))
         return true;
 
     bool easierOnDeck = false;
