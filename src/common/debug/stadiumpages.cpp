@@ -5,6 +5,7 @@
 
 #include "common/ai/general/stadium.h"
 #include "common/ai/scenes/sceneprivate.h"
+#include "common/inifile.h"
 #include "common/render/particles.h"
 #include "common/render/rain.h"
 
@@ -34,10 +35,11 @@ bool gDraw3DCrowdStatistics = false;
 bool gOverride3DCrowdFrame = false;
 int g3DOverrideFrame = 0;
 bool gEnableStadiumMemoryQuota = false;
-// Whether particles are made, and whether they are drawn.
+// The two switches of the particles, which are drawn only with both on: the detail of the scene that
+// is drawn, and the menu's.
 int gShowParticles = 1;
 bool gDrawParticles = true;
-// What the page of the pictures sets.
+// What the page of the ballpark that the user has put together sets. Nothing reads gShowClipBox.
 bool gShowClipBox = false;
 bool gCycleGeometry = false;
 // The kind of rain.
@@ -53,7 +55,7 @@ void ChangeRainPattern()
 // The brightest light that the page can set.
 static const COORD3 kBrightestIrradiance = {255.0f, 255.0f, 255.0f};
 
-// Lays out the page.
+// Lays out the page. The options file can turn its two settings for the ballpark's memory on.
 cStadiumRenderPage::cStadiumRenderPage(cMenuPages* parent)
     : cMenuPages(parent),
       mIrradianceAdjustmentRGB("Irradiance Adjustment (RGB)", 0, 0, gZeroCoord3, gZeroCoord3,
@@ -72,6 +74,10 @@ cStadiumRenderPage::cStadiumRenderPage(cMenuPages* parent)
       mEnableStadiumMemoryQuota("Enable Stadium Memory Quota", false),
       mTestParticleSystem("Test Particle System", TestParticleSystem)
 {
+    if (lbl_80621580->GetInt("display_stadium_mem_usage", 0))
+        gDisplayMemoryUsage = true;
+    if (lbl_80621580->GetInt("enable_stadium_mem_quota", 0))
+        gEnableStadiumMemoryQuota = true;
     AddItem(&mIrradianceAdjustmentRGB);
     AddItem(&mDisplayStadiumMarkers);
     AddItem(&mDisplayMemoryUsage);

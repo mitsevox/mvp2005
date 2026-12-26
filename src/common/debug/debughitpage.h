@@ -93,6 +93,8 @@ public:
 
 // Prints the settings that would play the last hit and pitch again.
 void DumpCurrentValues();
+// Takes such settings from the options file.
+void ReadDebugSettings();
 
 // How the hit that the batter is made to make changes from one hit to the next, and the hit itself.
 extern int gDebugHitVariance;

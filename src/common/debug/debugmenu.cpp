@@ -989,12 +989,12 @@ cMenuPages::~cMenuPages()
 cMenuPages* gOpenMenuPage = 0;
 int gUnk8062041C = 0;
 int gUnk80620420 = 0;
-// The two controls that open the menu when they are held together.
+// The two controls that open the menu, either of them.
 int gDebugMenuFirstControl = 27;
 int gDebugMenuSecondControl = 28;
 
-// Reads the controllers: while the menu is up only the one that brought it up counts. The menu is
-// opened with two controls that are held together.
+// Reads the controllers: while the menu is up only the one that brought it up counts. Either of
+// two controls opens the menu.
 eMenuButton ReadMenuButton()
 {
     for (int i = 0; i <= 3; ++i) {

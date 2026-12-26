@@ -187,18 +187,13 @@ common/debug/debug_all.cpp	.rodata	leftover	0x805EBCFC	0x805EBD40	path string of
 common/debug/debug_all.cpp	.rodata	leftover	0x805EBD40	0x805EBD44	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
 common/debug/debug_all.cpp	.rodata	leftover	0x805EC844	0x805EC848	a float 0 of a function the linker dropped, before the constants of cAnimationClientList
 common/debug/debug_all.cpp	.rodata	leftover	0x805EC8B0	0x805EC978	texts INFOMODE of fefrightbar.h and cFEState of festate.h, eleven texts of a dropped function that answers commands from outside the game (setposition, setfov, playscript and others), and the floats 1, 0.0833333, 57.2958, 12 and 0.0174533
-common/debug/debug_all.cpp	.rodata	leftover	0x805ED6D8	0x805ED8B4	the names of 26 settings, set_debug_hit to debug_pitch_increment, of a function the linker dropped
 common/debug/debug_all.cpp	.rodata	leftover	0x805ED8C8	0x805ED8CC	a zero word of a function the linker dropped, before the constants of cMenuCoord2
 common/debug/debug_all.cpp	.rodata	leftover	0x805ED90C	0x805ED910	a zero word of a function the linker dropped, between the constants of cMenuCoord2 and cMenuCoord3
+common/debug/debug_all.cpp	.rodata	leftover	0x805EDA74	0x805EDA78	the padding before the double at 0x805EDA78, which our object needs only once the leftovers are in place
 common/debug/debug_all.cpp	.rodata	leftover	0x805EDDE8	0x805EDE14	texts Batter Interface and Pitcher Interface and a zero word, of functions the linker dropped
-common/debug/debug_all.cpp	.rodata	leftover	0x805EE10C	0x805EE128	string AudioEnableFieldZoneLines of a function the linker dropped
-common/debug/debug_all.cpp	.rodata	leftover	0x805EF1B8	0x805EF1C8	string auto_game_log of a function the linker dropped
-common/debug/debug_all.cpp	.rodata	leftover	0x805EFE88	0x805EFF38	the names of ten settings, KillDebugText to show_def_strategy, of a function the linker dropped
+common/debug/debug_all.cpp	.rodata	filler	0x805EED40	0x805EED40	our object pads 4 bytes before the int-to-float double at 0x805EED40; with the leftovers in place it needs none
 common/debug/debug_all.cpp	.rodata	leftover	0x805F01A4	0x805F0220	the names of three settings, cpu_v_cpu_fastforward_inning first, and the ints -1, 0, 1, 2, -1, 10, 11 and 12, of a function the linker dropped
 common/debug/debug_all.cpp	.rodata	filler	0x805F0220	0x805F0220	our object pads 4 bytes before the int-to-float double at 0x805F0220; with the leftovers in place it needs none
-common/debug/debug_all.cpp	.rodata	leftover	0x805F2D24	0x805F2D38	string sort_script_menu of a function the linker dropped
-common/debug/debug_all.cpp	.rodata	leftover	0x805F2EB4	0x805F2EEC	the names of two settings, display_stadium_mem_usage and enable_stadium_mem_quota, of a function the linker dropped
-common/debug/debug_all.cpp	.rodata	leftover	0x805F2EF4	0x805F2EF8	the padding before the double at 0x805F2EF8, which our object needs only once the leftovers are in place
 common/debug/debug_all.cpp	.rodata	leftover	0x805F2FC0	0x805F3010	texts UnknownTime and UnknownDate and the format of a line with the inning, the outs and the score, of a function the linker dropped
 common/debug/debug_all.cpp	.rodata	leftover	0x805F3044	0x805F3068	nine floats, 0.5, 3, 0.333333, 0.25, 3, 0, -1, 1 and 3, of functions the linker dropped, between the constants of CubicHermiteSegment and VectorHermiteCurve
 common/debug/debug_all.cpp	.rodata	filler	0x805F3070	0x805F3070	our object pads 4 bytes before the int-to-float double at 0x805F3070; with the leftovers in place it needs none

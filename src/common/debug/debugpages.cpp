@@ -250,7 +250,7 @@ const char* kAwayAttributeNames[NUM_ATTRS] = {
     "AWAY_STEALAGGRESS", "AWAY_BASERUNNING", "AWAY_PITCHCONTROL", "AWAY_PITCHERSTAMINA",
 };
 // Whether the game loop writes the date and the time of the build on the screen. Nothing sets it.
-bool gDisplayBuildDate = false;
+int gShowBuildDate = 0;
 // Whether all of the timing is shown.
 bool gDisplayFullPerfInfo = true;
 // The page of the situation.
@@ -763,7 +763,7 @@ cDebugAudioPage::cDebugAudioPage(cMenuPages* parent)
     AddItem(&mPBPStreamGreedy);
     AddItem(&mPAStreamGreedy);
     AddItem(&mReduceStreamBufferSize);
-    gEnableFieldZoneLines = false;
+    gEnableFieldZoneLines = lbl_80621580->GetInt("AudioEnableFieldZoneLines", 0);
 }
 
 // Takes a button and hands the values on to the game.
@@ -1399,7 +1399,7 @@ bool gUseHittableRegionLock = false;
 bool gLockHittableRegionsToStrikeZone = false;
 int gHittableRegions[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-// Lays out the page.
+// Lays out the page. The options file can have each game's record written out.
 cPitchingPage::cPitchingPage(cMenuPages* parent)
     : cMenuPages(parent),
       mPitchType("Pitch Type", gPitchNames, kPitchTypes, NUM_PITCHES, kPitchTypes[0]),
@@ -1462,6 +1462,8 @@ cPitchingPage::cPitchingPage(cMenuPages* parent)
     mRegions[8] = &mRegionLowerRight;
     for (int i = 0; i < 9; i++)
         AddItem(mRegions[i]);
+    if (lbl_80621580->GetInt("auto_game_log", 0))
+        gDumpGameLogs = true;
 }
 
 // Takes a button and hands the values on to the game. Changing the speed or the target has them
@@ -1530,6 +1532,7 @@ const char* kErrorDirectionNames[NUM_ERROR_DIRECTIONS] = {
 static const int kErrorDirections[NUM_ERROR_DIRECTIONS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
 // The player that is put somewhere else, and the step of the place's lines.
 int gTeleportPlayer = 0;
+float gTeleportStep = 1.0f;
 
 // Puts the chosen player at the chosen place on the ground.
 void PerformTeleport()
@@ -1704,7 +1707,6 @@ void cFieldingPage::HandleButton(int button)
     cMenuPages::HandleButton(button);
 }
 
-float gTeleportStep = 1.0f;
 // What the speed of each pitch is multiplied by.
 float gOverallPitchSpeedMod = 1.0f;
 // How good the pitcher's stuff is.
@@ -2100,7 +2102,7 @@ void cPlayerRenderPage::HandleButton(int button)
 bool gDynamicVsync = false;
 int gDynamicVsyncCutoff = 49;
 
-// Lays out the page.
+// Lays out the page. The options file can hide or show some things from the start.
 cRenderPage::cRenderPage(cMenuPages* parent)
     : cMenuPages(parent),
       mDrawDebugText("Draw Debug Text", true),
@@ -2151,8 +2153,29 @@ cRenderPage::cRenderPage(cMenuPages* parent)
       mDynamicVsync("Dynamic Vsync", &gDynamicVsync, false),
       mDynamicVsyncCutoff("Dynamic Vsync cutoff", &gDynamicVsyncCutoff, 49, 1, 0, 100)
 {
-    if (lbl_80621580)
+    if (lbl_80621580) {
+        if (lbl_80621580->GetInt("KillDebugText", 0))
+            gDrawDebugText = false;
+        if (lbl_80621580->GetInt("KillMeters", 0))
+            gPBMetersVisible = false;
+        if (lbl_80621580->GetInt("KillFPSCounter", 0))
+            gDrawFPSCounter = false;
+        if (lbl_80621580->GetInt("hide_debug_lines", 0))
+            gHideLines = true;
+        if (lbl_80621580->GetInt("hide_all_2d_objects", 0))
+            gHideFlatPictures = true;
+        if (lbl_80621580->GetInt("hide_variable_strike_zone", 0))
+            gDrawVariableStrikeZone = false;
+        if (lbl_80621580->GetInt("HidePlayer", 0))
+            gDrawPlayers = false;
+        if (lbl_80621580->GetInt("HideStadium", 0))
+            gDrawStadium = false;
+        if (lbl_80621580->GetInt("show_xbox_safe_zone", 0))
+            gDrawXboxSafeZone = true;
         gShowDefensiveStrategy = mDrawDefensiveAlignment.GetValue();
+        if (lbl_80621580->GetInt("show_def_strategy", 0))
+            gShowDefensiveStrategy = true;
+    }
     AddItem(&mShowGPUTimer);
     AddItem(&mDrawFlashes);
     AddItem(&mFlashIntensity);
@@ -2315,6 +2338,8 @@ static const int kFastForwardSteps[3] = {kFastForwardToEndOfGame, kFastForwardTo
 int gFastForward = 0;
 int gFastForwardInning = -1;
 int gFastForwardMaxInning = -1;
+float gFastForwardTime = -1.0f;
+int gFastForwardGranularity = 0;
 
 // Plays the computer's teams against each other as fast as the game can.
 void FastForward()
@@ -2368,8 +2393,6 @@ void DumpPlayerIDs()
     }
 }
 
-float gFastForwardTime = -1.0f;
-int gFastForwardGranularity = 0;
 // What the offense is made to do, -1 for its own choice.
 int gForcedOffensiveStrategy = -1;
 // Whether a play that is started again comes out different.
@@ -2560,7 +2583,7 @@ static ScriptDispatchArguments GetScriptEvents()
 
 // The script that the page starts.
 int gScriptToPlay = SCRIPT_PAN;
-// The scripts, in the order of ScriptId. The page sorts both tables by name.
+// The scripts, in the order of ScriptId. The page sorts them by name when the options file asks for it.
 const char* kScriptTypeNames[SCRIPT_COUNT] = {
     "Pan", "Away Pen 1 Pitcher", "Away Pen 2 Pitchers", "Home Pen 1 Pitcher", "Home Pen 2 Pitchers",
     "HR Fireworks", "EOG Fireworks", "EOG WS Fireworks", "EOG Dugout Upset Int 1",
@@ -2679,7 +2702,7 @@ int kScriptTypes[SCRIPT_COUNT] = {
     SCRIPT_AR_OUTFIELDER_BRIEF_SPOT, SCRIPT_AR_DEBUG_FREEZE_AT_EVENT, SCRIPT_AR_STEAL_HOME,
     SCRIPT_AR_STEAL_THIRD, SCRIPT_AR_STEAL_SECOND, SCRIPT_DEBUG_HEAD_VIEWER,
 };
-// The event that the page looks for in the recording. It sorts both tables by name.
+// The event that the page looks for in the recording. The page sorts the events by name.
 int gEventToSearchFor = 0;
 enum { NUM_GAME_EVENTS = VIRTUALEVENT_MAX + 1 };
 int kGameEvents[NUM_GAME_EVENTS] = {
@@ -2906,7 +2929,7 @@ int gCameraSelection = 0;
 int kScriptEvents[3] = {0, 1, 2};
 const char* kScriptEventNames[3] = {"<First event>", "<Second event>", "<Third event>"};
 
-// Lays out the page.
+// Lays out the page, with the events sorted by name.
 cScriptMenuPage::cScriptMenuPage(cMenuPages* parent)
     : cMenuPages(parent),
       mPlayAutoReplaySequence("Play Auto-replay Sequence", PlayAutoReplay),
@@ -2960,6 +2983,8 @@ cScriptMenuPage::cScriptMenuPage(cMenuPages* parent)
     AddItem(&mOverRideCameraSelection);
     AddItem(&mCameraSelection);
     AddItem(&mScriptDemoLoopOn);
+    if (lbl_80621580->GetInt("sort_script_menu", 0))
+        SortNamedKeys(kScriptTypes, kScriptTypeNames, SCRIPT_COUNT);
     SortNamedKeys(kGameEvents, kGameEventNames, NUM_GAME_EVENTS);
 }
 
