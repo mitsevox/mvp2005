@@ -12,7 +12,7 @@ static void __init_cpp(void);
 void _ExitProcess(void);
 
 /* Turns the float unit on and sets up the paired registers, the float registers and the caches. SN's
- * start-up code (libsn/crt0.s) calls it first. */
+ * start-up code (libsn/crt0.s) calls it before it clears .bss. */
 /* clang-format off */
 __declspec(section ".init") asm void __init_hardware(void)
 {

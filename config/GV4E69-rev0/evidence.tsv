@@ -69582,13 +69582,13 @@ data	0x80626520	0x80626540	gXaPredictors	target	exact	exact	Our definition has t
 name	0x80626540	-	gXaNibbleTable	inferred	-	-	T3 (E6). 0x803B8190..0x803B81AC pick 16 floats by the low nibble of the header and one of them by each nibble of the samples.
 data	0x80626540	0x80626940	gXaNibbleTable	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
 name	0x80626940	-	gLowBitMasks	inferred	-	-	T3 (E6). The nine masks of the lowest 0 to 8 bits. 0x803B8534..0x803B853C indexes them by the bit count.
-data	0x80626940	0x80626964	gLowBitMasks	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
+data	0x80626940	0x80626964	gLowBitMasks	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
 name	0x80626964	-	gReflectionCoefficients	inferred	-	-	T3 (E6). Sixty-four floats from -0.996776 to 0.996776 that the header of a MicroTalk frame picks by a 6-bit index.
-data	0x80626964	0x80626A64	gReflectionCoefficients	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
+data	0x80626964	0x80626A64	gReflectionCoefficients	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
 name	0x80626A64	-	gExcitationCodes	inferred	-	-	T3 (E6). Two tables of 256 bytes, one for each state of the decoder: the next eight bits pick the command.
-data	0x80626A64	0x80626C64	gExcitationCodes	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
+data	0x80626A64	0x80626C64	gExcitationCodes	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
 name	0x80626C64	-	gExcitationCommands	inferred	-	-	T3 (E6). Twenty-nine records of 12 bytes that a byte of gExcitationCodes picks.
-data	0x80626C64	0x80626DC0	gExcitationCommands	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
+data	0x80626C64	0x80626DC0	gExcitationCommands	target	exact	exact	Our definition has this size, and the relinked DOL is identical.
 type	0x80626C64	-	ExcitationCommand (12 bytes)	inferred	-	-	T3 (E6). Two ints and a float: the next state, the number of bits used and the pulse. The type name is ours.
 name	0x80627B04	-	_Q24EAGL12TARExtension.DEFAULT_BASE_VERBOSITY	related	-	-	T1 (E1+E6). Retail InstanceCrowd.o .debug 0xD97F declares the const int of TARExtension. It stands in .data like those of the other extensions; the word is 4.
 data	0x80627B04	0x80627B08	_Q24EAGL12TARExtension.DEFAULT_BASE_VERBOSITY	target	exact	exact	One word, 4. The zero bytes behind it fill to the texture at a multiple of 32.
@@ -71971,7 +71971,7 @@ name	0x80003300	-	ClearQuantizers	inferred	-	-	T4 (E6). guess: name ours, for wh
 name	0x80003328	-	ZeroDouble	inferred	-	-	T4 (E6). guess: name ours, for what it is in src/libsn/crt0.s: Zeros for the float registers: a double, and from the second word on a pair of floats.
 name	0x8000332C	-	ZeroPair	inferred	-	-	T4 (E6). guess: name ours, for what it is in src/libsn/crt0.s: zeros for the paired registers.
 name	0x80003334	-	ClearFloatRegisters	inferred	-	-	T4 (E6). guess: name ours, for what it is in src/libsn/crt0.s: Sets all float registers to zero, both halves where the processor has paired registers on.
-name	0x80003464	-	__init_vm	related	-	-	T2 (E2+E6). The SN maps of UEFA Champions League 2004-2005 and FIFA Soccer 2005 (refnames uefa- and fifa05-lib-objects) give the last word of crt0.o two names, __init_vm and __premain. A bare blr. The start-up code calls it twice before the constructors: the first call, without arguments, is written as __init_vm, the second, with main's arguments, as __premain. Which call has which name is a guess.
+name	0x80003464	-	__init_vm	related	-	-	T2 (E2+E6). The SN maps of UEFA Champions League 2004-2005 and FIFA Soccer 2005 (refnames uefa- and fifa05-lib-objects) give the last word of crt0.o two names, __init_vm and __premain. A bare blr. The start-up code calls it twice before the constructors: the first call, without arguments, is written as __init_vm, the second, with main's arguments, as __premain. The maps do not say which call uses which name.
 name	0x80003468	-	__init_hardware	related	-	-	T2 (E2+E6). The SN maps of UEFA Champions League 2004-2005 and FIFA Soccer 2005 (refnames uefa- and fifa05-lib-objects) name it in __ppc_eabi_init.o, 0x24 bytes at this very address. Turns the float unit on and sets up the paired registers, the float registers and the caches.
 name	0x80403E80	-	CopyMemory	inferred	-	-	T4 (E6). guess: name ours, for what it is in src/libsn/ppcdown.s: Copies r5 bytes from r4 to r3, by words if everything is aligned. Returns 1. If the copy touches memory that is not there, DSIentry sends the processor to the end of this routine, and it returns 0.
 name	0x804042D4	-	CommandLoop	inferred	-	-	T4 (E6). guess: name ours, for what it is in src/libsn/ppcdown.s: Waits for a command and runs it. While the game is stopped the next one follows; otherwise the game goes on.
