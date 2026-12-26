@@ -22,7 +22,7 @@
 #include <string.h>
 
 // Whether the menus begin with this screen again after a game (gc/exception/main.cpp).
-extern int gReturnsToStart;
+int gReturnsToStart = 1;
 // How many demonstrations have been started.
 extern int gDemoCount;
 
@@ -118,7 +118,7 @@ void cFEStart::Update() {
 void cFEStart::UpdateState() {
     switch (mState) {
     case STATE_LEGAL:
-        if (cFETitle::sLegalStart + 300 <= TIMER_getticks()) {
+        if (gLegalStart + 300 <= TIMER_getticks()) {
             SetVisible(true);
             Get("LEGALGRP", true)->SetVisible(false);
             mUnk1F0 = 0;

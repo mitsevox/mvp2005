@@ -22,6 +22,10 @@ static const int sTuningLabels[] = {
     18274
 };
 
+cFEGridGroup* cFEOptionRow::sGrid = 0;
+cGameSettings* cFEOptionRow::sSettings = 0;
+cFEOptionRows* cFEOptionRows::sRows = 0;
+
 // Every option of the game's settings has its own member; the tuning numbers are a table.
 int GetOption(eFEOption option, const cGameSettings* settings) {
     int side = 0;

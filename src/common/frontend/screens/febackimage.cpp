@@ -14,7 +14,7 @@
 enum { WAIT_FRAMES = 360 };
 
 // The picture that was shown last.
-extern char gBackImageName[];
+char gBackImageName[16] = "";
 
 // Starts with nothing looked up or chosen.
 cFEBackImage::cFEBackImage(const char* name, bool visible, bool enabled, int x, int y, int width,
