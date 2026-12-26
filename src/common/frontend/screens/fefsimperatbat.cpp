@@ -2471,9 +2471,9 @@ void cFEFsimperatbat::ReadManagerModeOptions() {
     mGame->SetOuts(gIniFile->GetInt("managermode_outs", 0));
     mGame->SetBalls(gIniFile->GetInt("managermode_balls", 0));
     mGame->SetStrikes(gIniFile->GetInt("managermode_strikes", 0));
-    static const char* const kRunnerOptions[NUM_BASES] = {
+    static const char* const kRunnerOptions[] = {
         "managermode_runneronfirst", "managermode_runneronsecond", "managermode_runneronthird"};
-    for (int base = 0; base < NUM_BASES; base++) {
+    for (int base = BASE_FIRST; base <= BASE_THIRD; base++) {
         int rosterIndex = gIniFile->GetInt(kRunnerOptions[base], NO_ROSTER_INDEX);
         if (rosterIndex != NO_ROSTER_INDEX)
             mState->SetBaseRunner((FieldBase)base, rosterIndex, 0, 0);
