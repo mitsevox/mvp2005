@@ -174,10 +174,10 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   than one file. An edge is exact only where both neighbouring functions are placed, or at a
   static-init end.
 
-- **SN's debug stub**, 0x80403E80..0x80406DCC: `libsn/ppcdown.c`, `fileserver.c`, `proview.c` and
-  `tealeaf.c`, the objects emoose/re4 links before FSasync.c (owner's OK to fetch it, 2026-12-02).
+- **SN's debug stub**, 0x80403E80..0x80406DCC: `libsn/ppcdown.s`, `fileserver.s`, `proview.s` and
+  `tealeaf.s`, the objects emoose/re4 links before FSasync.c (owner's OK to fetch it, 2026-12-02).
   Their sizes equal re4's, and re4's function sizes land on the functions MVP already names. SN
-  wrote them in assembly, so they stay asm.
+  wrote them in assembly, and so are our files, which are linked since 2026-12-26.
 
 ## The libraries' data (2026-12-25)
 
@@ -188,9 +188,19 @@ at 9ca26bc1) lists each file of a later build of the same libraries with its dat
 `.bss` has the same size here file by file. That is also how two files without any code were found,
 `snd/sdata.c` and `snd/smixvec.c`.
 
-Not placed, as no code reads them: `.rodata` 0x80608B28..0x80608F70 between two files of the video
-decoder, 0x80609A58..0x80609B60 and 0x80609C00..0x80609CA0 in SND, and the constants of the EAGL, realgraph
-and speech files after 0x80609E00 that no linked file claims yet.
+Not placed: the constants of the EAGL, realgraph and speech files after 0x80609E00 that no linked file
+claims yet, and what is left of files whose functions the linker dropped. The SN map of UEFA Champions
+League 2004-2005 lists the libraries' objects with the sizes of their data, dropped ones included, and that
+tells which file some of these ranges are from. There is no code to write for them:
+
+| Range | What it holds | Object in the UEFA map |
+| --- | --- | --- |
+| `.rodata` 0x80605FE0..0x806060C0 | the words RIGHT, TOP, CENTER, LEFT, BOTTOM and pointers to them | `avsubtitle.cpp`, the same 0xE0 bytes |
+| `.rodata` 0x8060EAF8..0x8060EB24 | the text "fopen error:  **too many open streams**" | `fopen.obj`; our `fopen.c` does not print it |
+| `.sdata2` 0x806EFC48..0x806EFC50 | the version text "6.1.0.5" | one of the video decoder's |
+
+By their texts, `.rodata` 0x80609A58..0x80609B60 (the map of the sound memory's heap) and
+0x80609C00..0x80609CA0 (the map of the main memory's) are printing functions of SND.
 
 ## The gameplay objects (2026-12-01)
 
@@ -377,7 +387,8 @@ The `.data` from 0x80624208 to the end of the C library's at 0x8062F908 has owne
 
 - **`vp6/`.** `postproc.c` picks the tables of the deblocking and loop filters and hands them on, but its
   code stands before all of these files. The tables stand between those of `vputil.c`, `dering.c` and
-  `criticalpath.c`, in the places of `deblock.c` and `loopfilter.c`.
+  `criticalpath.c`, in the places of `deblock.c` and `loopfilter.c`. The names of the decoder's variables, and
+  the file of each, are in the SN map of UEFA Champions League 2004-2005 (its statics are not named there).
 - **`snd/`.** Two pieces belong to files without code: the version text (0x806262B4) and a table that
   nothing reads (0x806263F4). Their names, `Unk806262B4.c` and `Unk806263F4.c`, are ours.
 - **`fontstdf.cpp`** is the standard font alone, a file that the SN maps name. The build takes its bytes, and
@@ -386,7 +397,6 @@ The `.data` from 0x80624208 to the end of the C library's at 0x8062F908 has owne
 Left in dtk's auto units:
 
 - Zero words that fill to the next object, 4 to 0x18 bytes each.
-- 0x50 zero bytes at 0x8062F50C, between newlib's `impure_data` and `JIS_state_table`. Nothing reads them.
 - 12 bytes at 0x8062F908. The first word is the `p` of libgcc's `__do_global_dtors`, which steps through the
   destructor list. The linker removed the function and kept its word.
 

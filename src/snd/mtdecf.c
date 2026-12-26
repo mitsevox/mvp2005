@@ -223,52 +223,64 @@ void filter(UTALKSTATE_CODA *state, int start, int blocks) {
     float *out = &state->samples[start];
     reftolpc(state->reflection, lpc);
     for (int i = 0; i < blocks; ++i) {
-        out[0] = state->filterHistory[11] = out[0] + lpc[0] * state->filterHistory[0] + lpc[1] * state->filterHistory[1]
-            + lpc[2] * state->filterHistory[2] + lpc[3] * state->filterHistory[3] + lpc[4] * state->filterHistory[4] + lpc[5] * state->filterHistory[5]
+        out[0] = state->filterHistory[11] = out[0]
+            + lpc[0] * state->filterHistory[0] + lpc[1] * state->filterHistory[1] + lpc[2] * state->filterHistory[2]
+            + lpc[3] * state->filterHistory[3] + lpc[4] * state->filterHistory[4] + lpc[5] * state->filterHistory[5]
             + lpc[6] * state->filterHistory[6] + lpc[7] * state->filterHistory[7] + lpc[8] * state->filterHistory[8]
             + lpc[9] * state->filterHistory[9] + lpc[10] * state->filterHistory[10] + lpc[11] * state->filterHistory[11];
-        out[1] = state->filterHistory[10] = out[1] + lpc[0] * state->filterHistory[11] + lpc[1] * state->filterHistory[0]
-            + lpc[2] * state->filterHistory[1] + lpc[3] * state->filterHistory[2] + lpc[4] * state->filterHistory[3] + lpc[5] * state->filterHistory[4]
+        out[1] = state->filterHistory[10] = out[1]
+            + lpc[0] * state->filterHistory[11] + lpc[1] * state->filterHistory[0] + lpc[2] * state->filterHistory[1]
+            + lpc[3] * state->filterHistory[2] + lpc[4] * state->filterHistory[3] + lpc[5] * state->filterHistory[4]
             + lpc[6] * state->filterHistory[5] + lpc[7] * state->filterHistory[6] + lpc[8] * state->filterHistory[7]
             + lpc[9] * state->filterHistory[8] + lpc[10] * state->filterHistory[9] + lpc[11] * state->filterHistory[10];
-        out[2] = state->filterHistory[9] = out[2] + lpc[0] * state->filterHistory[10] + lpc[1] * state->filterHistory[11]
-            + lpc[2] * state->filterHistory[0] + lpc[3] * state->filterHistory[1] + lpc[4] * state->filterHistory[2] + lpc[5] * state->filterHistory[3]
+        out[2] = state->filterHistory[9] = out[2]
+            + lpc[0] * state->filterHistory[10] + lpc[1] * state->filterHistory[11] + lpc[2] * state->filterHistory[0]
+            + lpc[3] * state->filterHistory[1] + lpc[4] * state->filterHistory[2] + lpc[5] * state->filterHistory[3]
             + lpc[6] * state->filterHistory[4] + lpc[7] * state->filterHistory[5] + lpc[8] * state->filterHistory[6]
             + lpc[9] * state->filterHistory[7] + lpc[10] * state->filterHistory[8] + lpc[11] * state->filterHistory[9];
-        out[3] = state->filterHistory[8] = out[3] + lpc[0] * state->filterHistory[9] + lpc[1] * state->filterHistory[10]
-            + lpc[2] * state->filterHistory[11] + lpc[3] * state->filterHistory[0] + lpc[4] * state->filterHistory[1] + lpc[5] * state->filterHistory[2]
+        out[3] = state->filterHistory[8] = out[3]
+            + lpc[0] * state->filterHistory[9] + lpc[1] * state->filterHistory[10] + lpc[2] * state->filterHistory[11]
+            + lpc[3] * state->filterHistory[0] + lpc[4] * state->filterHistory[1] + lpc[5] * state->filterHistory[2]
             + lpc[6] * state->filterHistory[3] + lpc[7] * state->filterHistory[4] + lpc[8] * state->filterHistory[5]
             + lpc[9] * state->filterHistory[6] + lpc[10] * state->filterHistory[7] + lpc[11] * state->filterHistory[8];
-        out[4] = state->filterHistory[7] = out[4] + lpc[0] * state->filterHistory[8] + lpc[1] * state->filterHistory[9]
-            + lpc[2] * state->filterHistory[10] + lpc[3] * state->filterHistory[11] + lpc[4] * state->filterHistory[0] + lpc[5] * state->filterHistory[1]
+        out[4] = state->filterHistory[7] = out[4]
+            + lpc[0] * state->filterHistory[8] + lpc[1] * state->filterHistory[9] + lpc[2] * state->filterHistory[10]
+            + lpc[3] * state->filterHistory[11] + lpc[4] * state->filterHistory[0] + lpc[5] * state->filterHistory[1]
             + lpc[6] * state->filterHistory[2] + lpc[7] * state->filterHistory[3] + lpc[8] * state->filterHistory[4]
             + lpc[9] * state->filterHistory[5] + lpc[10] * state->filterHistory[6] + lpc[11] * state->filterHistory[7];
-        out[5] = state->filterHistory[6] = out[5] + lpc[0] * state->filterHistory[7] + lpc[1] * state->filterHistory[8]
-            + lpc[2] * state->filterHistory[9] + lpc[3] * state->filterHistory[10] + lpc[4] * state->filterHistory[11] + lpc[5] * state->filterHistory[0]
+        out[5] = state->filterHistory[6] = out[5]
+            + lpc[0] * state->filterHistory[7] + lpc[1] * state->filterHistory[8] + lpc[2] * state->filterHistory[9]
+            + lpc[3] * state->filterHistory[10] + lpc[4] * state->filterHistory[11] + lpc[5] * state->filterHistory[0]
             + lpc[6] * state->filterHistory[1] + lpc[7] * state->filterHistory[2] + lpc[8] * state->filterHistory[3]
             + lpc[9] * state->filterHistory[4] + lpc[10] * state->filterHistory[5] + lpc[11] * state->filterHistory[6];
-        out[6] = state->filterHistory[5] = out[6] + lpc[0] * state->filterHistory[6] + lpc[1] * state->filterHistory[7]
-            + lpc[2] * state->filterHistory[8] + lpc[3] * state->filterHistory[9] + lpc[4] * state->filterHistory[10] + lpc[5] * state->filterHistory[11]
+        out[6] = state->filterHistory[5] = out[6]
+            + lpc[0] * state->filterHistory[6] + lpc[1] * state->filterHistory[7] + lpc[2] * state->filterHistory[8]
+            + lpc[3] * state->filterHistory[9] + lpc[4] * state->filterHistory[10] + lpc[5] * state->filterHistory[11]
             + lpc[6] * state->filterHistory[0] + lpc[7] * state->filterHistory[1] + lpc[8] * state->filterHistory[2]
             + lpc[9] * state->filterHistory[3] + lpc[10] * state->filterHistory[4] + lpc[11] * state->filterHistory[5];
-        out[7] = state->filterHistory[4] = out[7] + lpc[0] * state->filterHistory[5] + lpc[1] * state->filterHistory[6]
-            + lpc[2] * state->filterHistory[7] + lpc[3] * state->filterHistory[8] + lpc[4] * state->filterHistory[9] + lpc[5] * state->filterHistory[10]
+        out[7] = state->filterHistory[4] = out[7]
+            + lpc[0] * state->filterHistory[5] + lpc[1] * state->filterHistory[6] + lpc[2] * state->filterHistory[7]
+            + lpc[3] * state->filterHistory[8] + lpc[4] * state->filterHistory[9] + lpc[5] * state->filterHistory[10]
             + lpc[6] * state->filterHistory[11] + lpc[7] * state->filterHistory[0] + lpc[8] * state->filterHistory[1]
             + lpc[9] * state->filterHistory[2] + lpc[10] * state->filterHistory[3] + lpc[11] * state->filterHistory[4];
-        out[8] = state->filterHistory[3] = out[8] + lpc[0] * state->filterHistory[4] + lpc[1] * state->filterHistory[5]
-            + lpc[2] * state->filterHistory[6] + lpc[3] * state->filterHistory[7] + lpc[4] * state->filterHistory[8] + lpc[5] * state->filterHistory[9]
+        out[8] = state->filterHistory[3] = out[8]
+            + lpc[0] * state->filterHistory[4] + lpc[1] * state->filterHistory[5] + lpc[2] * state->filterHistory[6]
+            + lpc[3] * state->filterHistory[7] + lpc[4] * state->filterHistory[8] + lpc[5] * state->filterHistory[9]
             + lpc[6] * state->filterHistory[10] + lpc[7] * state->filterHistory[11] + lpc[8] * state->filterHistory[0]
             + lpc[9] * state->filterHistory[1] + lpc[10] * state->filterHistory[2] + lpc[11] * state->filterHistory[3];
-        out[9] = state->filterHistory[2] = out[9] + lpc[0] * state->filterHistory[3] + lpc[1] * state->filterHistory[4]
-            + lpc[2] * state->filterHistory[5] + lpc[3] * state->filterHistory[6] + lpc[4] * state->filterHistory[7] + lpc[5] * state->filterHistory[8]
+        out[9] = state->filterHistory[2] = out[9]
+            + lpc[0] * state->filterHistory[3] + lpc[1] * state->filterHistory[4] + lpc[2] * state->filterHistory[5]
+            + lpc[3] * state->filterHistory[6] + lpc[4] * state->filterHistory[7] + lpc[5] * state->filterHistory[8]
             + lpc[6] * state->filterHistory[9] + lpc[7] * state->filterHistory[10] + lpc[8] * state->filterHistory[11]
             + lpc[9] * state->filterHistory[0] + lpc[10] * state->filterHistory[1] + lpc[11] * state->filterHistory[2];
-        out[10] = state->filterHistory[1] = out[10] + lpc[0] * state->filterHistory[2] + lpc[1] * state->filterHistory[3]
-            + lpc[2] * state->filterHistory[4] + lpc[3] * state->filterHistory[5] + lpc[4] * state->filterHistory[6] + lpc[5] * state->filterHistory[7]
+        out[10] = state->filterHistory[1] = out[10]
+            + lpc[0] * state->filterHistory[2] + lpc[1] * state->filterHistory[3] + lpc[2] * state->filterHistory[4]
+            + lpc[3] * state->filterHistory[5] + lpc[4] * state->filterHistory[6] + lpc[5] * state->filterHistory[7]
             + lpc[6] * state->filterHistory[8] + lpc[7] * state->filterHistory[9] + lpc[8] * state->filterHistory[10]
             + lpc[9] * state->filterHistory[11] + lpc[10] * state->filterHistory[0] + lpc[11] * state->filterHistory[1];
-        out[11] = state->filterHistory[0] = out[11] + lpc[0] * state->filterHistory[1] + lpc[1] * state->filterHistory[2]
-            + lpc[2] * state->filterHistory[3] + lpc[3] * state->filterHistory[4] + lpc[4] * state->filterHistory[5] + lpc[5] * state->filterHistory[6]
+        out[11] = state->filterHistory[0] = out[11]
+            + lpc[0] * state->filterHistory[1] + lpc[1] * state->filterHistory[2] + lpc[2] * state->filterHistory[3]
+            + lpc[3] * state->filterHistory[4] + lpc[4] * state->filterHistory[5] + lpc[5] * state->filterHistory[6]
             + lpc[6] * state->filterHistory[7] + lpc[7] * state->filterHistory[8] + lpc[8] * state->filterHistory[9]
             + lpc[9] * state->filterHistory[10] + lpc[10] * state->filterHistory[11] + lpc[11] * state->filterHistory[0];
         out += 12;

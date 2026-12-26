@@ -61,8 +61,8 @@ Nothing has been copied yet.
   the whole `.init` section, with its texts at 0x8062EEE0 in `.data` (`libsn/crt0.s`, a name of ours).
 - The C library is newlib-style (see the table), GCC-built with small data.
 - Public source: [emoose/re4](https://github.com/emoose/re4) (Resident Evil 4 GC, finished and byte
-  exact) is built with ProDG 3.9.3 and reconstructs parts of libsn (exception handlers, crt0) and
-  keeps some SN units as asm. Whether its libsn is version 62 is not checked. Nothing downloaded.
+  exact) is built with ProDG 3.9.3 and has libsn version 60. Its hand-written parts (start-up code,
+  debugger stub) are the same instructions as version 62's here.
 
 ## EA middleware
 
@@ -81,7 +81,7 @@ SN's runtime (thread "Libc, libgcc and SN runtime", 2026-09-29) comes from the s
 compiled with the ProDG rule (`docs/compiler.md`). Measured before importing, with every
 ProDG-built runtime unit of emoose/re4 compiled by our ngccc 3.9.3 (v1.76) and searched for with
 relocations masked: libgcc, most of newlib's libc and the libm (fdlibm) units MVP links match as
-they are; SN's debug stub (`ppcdown`, `fileserver`) and `sndvd` match only in part (MVP has libsn
+they are, and so do the instructions of SN's debug stub; `sndvd` matches only in part (MVP has libsn
 62, re4 60). Landed so far: libgcc's 64-bit shift, divide and remainder helpers and `_exit`
 (`src/libgcc/`, 0x80413940..0x80414E54 and the four `__clz_tab` copies in `.sdata2`
 0x806F0880..0x806F0C80), `__pure_virtual` (0x804144B8; `inhibit_libc` leaves only its call to
@@ -95,15 +95,17 @@ plain `L_eh` section. `__default_terminate` calls `abort` (0x8040FBC8, named fro
 
 SN's libsn itself (`src/libsn/`): `FSasync` (the debugger host file server's asynchronous reads
 over EXI channel 2, 0x80406DCC..0x80407604, 13 functions, with its `.data` and `.bss`) matches
-as re4 has it, names from RE4's own symbol file. The functions it calls in `proview` are named in
-`linked_names.tsv`. `proview`, `tealeaf`, `ppcdown`, `fileserver` and the startup code were
-hand-written assembly in SN's library (re4 keeps them as whole-function `asm()` bodies), so they
-stay as asm here, which is their original form. `dummy` (SN's stdio system-call stubs,
+as re4 has it, names from RE4's own symbol file. `crt0` (the start-up code), `ppcdown` (the debugger's
+stub), `fileserver` (files of the debugger's computer), `proview` (the link to SN's debug station) and
+`tealeaf` (helpers for CodeWarrior's code) were hand-written assembly in SN's library (re4 keeps them as
+whole-function `asm()` bodies). They are assembly files here too (`src/libsn/*.s`, 2026-12-26), with
+labels, names and comments of ours where re4 has none, and all of `.init` and the stub links from them.
+`dummy` (SN's stdio system-call stubs,
 0x8043EDC4..0x8043EFA4) matches re4's 7 functions plus an `open()` MVP's libsn adds, decompiled here
 (with `O_CREAT` it creates and closes the host file first; a failed create is ignored). Its `.data`
 is only `first` (1) at 0x80649290: the zero word after it is padding before the next `.data`, so
 re4's invented padding variable and 8-byte alignment are left out. The host-file stubs it calls
-(`PCinit` to `PClseek`, 8 bytes each at 0x804061F0 in `proview`) are named in re4's order; in MVP
+(`PCinit` to `PClseek`, 8 bytes each at 0x804061F0 in `fileserver`) are named in re4's order; in MVP
 each is a branch to an error report.
 
 `sndvd` (0x80407604..0x80407C64) is the debugger's DVD emulation. A data breakpoint on the disc
@@ -154,7 +156,9 @@ Then `fopen`, one file in MVP (0x80407E10..0x804081A4, `.bss` 0x806C3280..0x806C
 `_sn_sinit` and `_cleanup_r` from re4, plus SN's `__sfp`, `_fopen_r` and a real `fopen`, which
 re4 does not link (it has an error stub `fopen`). Those three are decompiled from MVP after
 newlib 1.8.2's `findfp.c` and `fopen.c`: SN's `__sfp` searches the static pool with no malloc'd
-overflow and gives each slot a preset buffer from a table (`_sn_iobuf`, zeroed in MVP).
+overflow and gives each slot a preset buffer from a table (`_sn_IO_buf_ptr` points to it; zeroed in
+MVP). The table and the pointer are a file of their own, `sn_buf.c`: the SN map of UEFA Champions League
+2004-2005 names it.
 Then the reent system-call wrappers and `errno`: `_lseek_r`, `_read_r` and `_write_r` from re4 have
 the same shape, so each is told apart by the stub it calls (SN's `write`, `close`, `fstat`, `lseek`,
 `read` stubs sit in re4's order at 0x8043EE70) and by newlib's file order; `_open_r`, which re4
@@ -182,37 +186,26 @@ Two are SN's own and were decompiled from MVP:
 `fseek` (0x80408238) is newlib's BSD `fseek` without its `FREEUB` steps, because SN's ungetc buffer
 is static (as in its `refill.c`). With it, all of SN's libc that MVP links is C.
 
-The math library (`src/libm/`) is newlib 1.8.2's fdlibm, each file compiled as C++ through a
-one-line wrapper with re4's flags (`configure.py` `cflags_libm`). 28 units, 0x8040FF1C..0x80413878
-with gaps: `log`, `sqrt`, `cos`, `fabs`, `floor`, the float functions (`acosf`, `asinf`, `atan2f`,
-`sqrtf`, `atanf`, `cosf`, `fabsf`, `floorf`, `sinf`, `tanf`), the kernels and pi/2 reductions, and
-`scalbn`/`copysign` in both widths. Their literal pools (`.sdata`) and tables (`.sdata2`:
-`two_over_pi`, `npio2_hw`, `PIo2` and others) were placed with `tools/research/datacheck.py`, all
-TRUSTED. GCC gives the `.sdata` literal pools no symbols; `tools/comparable_data.py` lets objdiff
-compare them all the same, and `main.dol: OK` proves the bytes.
+The math library (`src/libm/`) is newlib 1.8.2's fdlibm, each file compiled as C through a one-line
+wrapper with re4's flags (`configure.py` `cflags_libm`). 34 units, code at 0x8040FF1C..0x80413878:
+`exp`, `log`, `sqrt`, `ceil`, `cos`, `fabs`, `floor`, `sin`, the float functions (`acosf`, `asinf`,
+`atan2f`, `logf`, `sqrtf`, `atanf`, `ceilf`, `cosf`, `fabsf`, `floorf`, `sinf`, `tanf`), the kernels and
+pi/2 reductions, and `scalbn`/`copysign` in both widths. The literal pools (`.sdata`) were first
+placed with `tools/research/datacheck.py`, all TRUSTED. GCC gives them no symbols;
+`tools/comparable_data.py` lets objdiff compare them all the same, and `main.dol: OK` proves the bytes.
 
-Five more have no re4 source and were written from the public fdlibm files in re4's form: `exp`
-(`e_exp`), `ceil` (`s_ceil`), `sin` (`s_sin`), `logf` (`ef_log`) and `ceilf` (`sf_ceil`). These are
-compiled as C (`src/libm/*.c` wrappers), not C++. The code is the same either way, but the data
-is not. A C build keeps each file's unreferenced static constants in `.sdata2`, and g++ drops them.
-MVP's `.sdata2` 0x806EFD88..0x806F0098 is exactly those leftovers, in link order:
-- `e_exp`, `e_log`, `e_sqrt`, then `s_atan` (whose code was stripped), `s_ceil` and `s_floor`.
-- The float files, ending with `sf_atan`'s `one`/`huge`, then `sf_ceil`, `sf_cos` and `sf_floor`.
+Eleven have no re4 source and were written from the public fdlibm files in re4's form: `e_exp`, `s_ceil`,
+`s_sin`, `ef_log`, `sf_ceil`, and six files whose functions the linker dropped: `e_acos`, `e_atan2`,
+`s_atan`, `s_tan`, `ef_exp` and `k_tan`. Of those six only the constants are in the game.
 
-So SN's libm keeps what a C build keeps, and the re4 units' C++ wrappers leave their share of that
-block in asm. Moving them to C does not fully work, though (checked 2026-09-29):
-- 22 of the 28 compile to the same code as C.
-- The 6 with tables do not: `sf_atan`, `e_rem_pio2`, `kf_tan`, `ef_rem_pio2`, `k_rem_pio2` and
-  `kf_rem_pio2`. As C their tables move from `.sdata2` to `.rodata`, and the code changes with them.
-
-So the build SN used is not simply "C with re4's flags". That is left open, and the wrappers stay
-C++ for now.
-
-Placement of the five:
-- `exp`'s `.sdata2` is anchored by datacheck (TRUSTED).
-- `logf`'s 0x2C bytes occur only at 0x806F0000.
-- `ceil`'s `huge` (1e300, 0x806EFF20) and `ceilf`'s (1e30, 0x806F0088) have identical copies
-  next to them. They are placed by that link order.
+The constants show how SN built the library (2026-12-26):
+- A C build keeps a file's static constants in `.sdata2` when nothing reads them, and g++ drops them. The
+  game has all of them, 0x806EFCE8..0x806F0880, file after file in link order.
+- In C, the compiler puts a constant table written `T[] = {...}` in `.rodata` and one written
+  `T[13] = {...}` in `.sdata2`; in C++ both go to `.sdata2`. The game has the tables in `.sdata2`, so SN's
+  copies of `sf_atan`, `e_rem_pio2`, `kf_tan`, `ef_rem_pio2`, `k_rem_pio2` and `kf_rem_pio2` have the
+  sizes written out, where re4's do not. Ours have them too. Without them the code changes as well.
+- Every constant of the range is ours and right. Only the four bytes of padding at 0x806F0094 have no file.
 
 A 16-bit data table at 0x80646230 happens to hold 0x806F0000. That entry is blocked as a
 relocation in `config.yml`.
