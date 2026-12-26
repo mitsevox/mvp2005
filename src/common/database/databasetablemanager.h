@@ -852,8 +852,8 @@ public:
     unsigned int GetGameTeam(unsigned int game, int side, int level) const;
     unsigned short GetGameDay(unsigned int game, int level) const;
     unsigned int GetGameTime(unsigned int game, int level) const;
-    unsigned int GetGameMark(unsigned int game, int level) const;
-    unsigned int GetGameInnings(unsigned int game, int level) const;
+    unsigned int GetGameSeasonHalf(unsigned int game, int level) const;
+    unsigned int GetGameLastInning(unsigned int game, int level) const;
     int IsGamePlayed(unsigned int game, int level) const;
     unsigned int CountLinkRows() const;
     void ClearLinkRows();

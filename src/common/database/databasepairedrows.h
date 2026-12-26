@@ -74,7 +74,8 @@ struct DatabasePairedRowValue {
     };
 };
 
-// The row pairs two values with a packed four-byte header.
+// A game of the schedule: a packed header with its day, time, half of the season and last inning, and the
+// two teams.
 struct DatabasePairedRow {
     DatabasePairedRow() { Clear(); }
     DatabasePairedRow& operator=(const DatabasePairedRow& other);
@@ -82,9 +83,9 @@ struct DatabasePairedRow {
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     void TransferText(char*& cursor, DatabaseBufferTransfer& transfer);
 
-    void SetSortKey(int key);
-    void SetHeaderValue(int value);
-    void SetHeaderFlag(int flag);
+    void SetDay(int day);
+    void SetTime(int time);
+    void SetSeasonHalf(int half);
     // There is room for 31. A 32 would be stored as 0, but the one caller stops at 31.
     void SetLastInning(int inning)
     {
@@ -93,16 +94,17 @@ struct DatabasePairedRow {
             last = inning;
         else
             last = 32;
-        mHeaderBits.mCode = last;
+        mHeaderBits.mLastInning = last;
     }
 
-    int GetDay() const { return mHeaderFields.mSortKey; }
-    void MoveDay(int days) { SetSortKey(GetDay() + days); }
+    int GetDay() const { return mHeaderFields.mDay; }
+    void MoveDay(int days) { SetDay(GetDay() + days); }
     // The time in minutes since midnight, never before nine o'clock.
     int GetTime() const { return ((mPackedHeader >> 6) & 0x3FF) + 540; }
-    int GetMark() const { return (mPackedHeader >> 5) & 1; }
+    // 0 for the first half of the season, 1 for the second.
+    int GetSeasonHalf() const { return (mPackedHeader >> 5) & 1; }
     // The last inning, counted from 0. A game that was not played has 0.
-    int GetInnings() const { return mPackedHeader & 0x1F; }
+    int GetLastInning() const { return mPackedHeader & 0x1F; }
     bool IsPlayed() const { return (mPackedHeader & 0x1F) != 0; }
 
     // In a game of the season, one team and what it did: home first.
@@ -110,14 +112,15 @@ struct DatabasePairedRow {
     DatabasePairedRowValue& GetSide(int side) { return mValues[side]; }
 
     struct HeaderFields {
-        unsigned short mSortKey;
+        unsigned short mDay;
         unsigned short mPackedHeaderTail;
     };
     struct HeaderBits {
-        unsigned int mSortKey : 16;
-        unsigned int mEncodedValue : 10;
-        unsigned int mFlag : 1;
-        unsigned int mCode : 5;
+        unsigned int mDay : 16;
+        // In minutes after nine o'clock.
+        unsigned int mTime : 10;
+        unsigned int mSeasonHalf : 1;
+        unsigned int mLastInning : 5;
     };
     union {
         HeaderFields mHeaderFields;
@@ -129,9 +132,9 @@ struct DatabasePairedRow {
 
 // The day and time of a schedule's next game. Once all are played it is the last game, and the
 // schedule is over.
-struct DatabasePairedRowBoundary {
-    DatabasePairedRowBoundary() {}
-    DatabasePairedRowBoundary(int day, int time, int isOver) : mDay(day), mTime(time), mIsOver(isOver) {}
+struct DatabaseGameDate {
+    DatabaseGameDate() {}
+    DatabaseGameDate(int day, int time, int isOver) : mDay(day), mTime(time), mIsOver(isOver) {}
 
     int mDay;
     int mTime;
@@ -145,13 +148,13 @@ public:
     ~DatabasePairedRowArray();
     void Clear();
     int GetLastIndex() const;
-    void RebaseSortKeys(int key);
-    unsigned int FindCodeBoundary() const;
-    // The first row with the sort key, or -1.
-    int FindSortKey(int key) const;
-    DatabasePairedRowBoundary GetCodeBoundary() const;
-    unsigned int Append(unsigned int firstTag, unsigned int secondTag, int sortKey, int value, int flag);
-    void MarkRow(unsigned int index);
+    void SetFirstDay(int day);
+    unsigned int FindNextGame() const;
+    // The first game of a day, or -1.
+    int FindFirstGame(int day) const;
+    DatabaseGameDate GetNextGameDate() const;
+    unsigned int Append(unsigned int homeTeam, unsigned int awayTeam, int day, int time, int half);
+    void MarkPlayed(unsigned int game);
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     void TransferText(char*& cursor, DatabaseBufferTransfer& transfer);
     // Read one of the schedules in the game's files. The first one of a kind is number 0.
@@ -181,13 +184,13 @@ public:
     void SetDate(unsigned int game, int day, int time)
     {
         if (game < mCount) {
-            mRows[game].SetSortKey(day);
-            mRows[game].SetHeaderValue(time);
+            mRows[game].SetDay(day);
+            mRows[game].SetTime(time);
         }
     }
     int GetTime(unsigned int game) const { return mRows[game].GetTime(); }
-    int GetMark(unsigned int game) const { return mRows[game].GetMark(); }
-    int GetInnings(unsigned int game) const { return mRows[game].GetInnings(); }
+    int GetSeasonHalf(unsigned int game) const { return mRows[game].GetSeasonHalf(); }
+    int GetLastInning(unsigned int game) const { return mRows[game].GetLastInning(); }
     int GetRuns(unsigned int game, int side) const { return mRows[game].GetSide(side).GetRuns(); }
     int GetHits(unsigned int game, int side) const { return mRows[game].GetSide(side).GetHits(); }
     int GetErrors(unsigned int game, int side) const { return mRows[game].GetSide(side).GetErrors(); }

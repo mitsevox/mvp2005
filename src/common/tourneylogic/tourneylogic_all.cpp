@@ -92,9 +92,9 @@ void ReleaseScheduleBuffer();
 
 void SetSwingRatings(unsigned int player);
 void ScaleDatabaseParts(int* first, int* second, int* third, int total);
-void SkipDatabaseTextField(const char** text);
+void SkipDatabaseTextField(char** text);
 static int ReadRosterRole(const char* text);
-void SkipDatabaseTextRow(const char** text);
+void SkipDatabaseTextRow(char** text);
 
 extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
@@ -4843,10 +4843,7 @@ void cAudioNames::LoadFromText(const char* path)
             unsigned int i = 0;
             unsigned int count = GetTokenLength(cursor, '\n');
             for (; i < count; ++i) {
-                int letter = cursor[i];
-                if (isupper(letter))
-                    letter += 'a' - 'A';
-                name[i] = letter;
+                name[i] = tolower(cursor[i]);
                 if (name[i] == '\n' || name[i] == '\r')
                     name[i] = 0;
             }
@@ -4869,12 +4866,8 @@ int cAudioNames::Find(const char* name)
 {
     char lower[128];
     unsigned int length = strlen(name);
-    for (unsigned int i = 0; i < length; ++i) {
-        int letter = name[i];
-        if (isupper(letter))
-            letter += 'a' - 'A';
-        lower[i] = letter;
-    }
+    for (unsigned int i = 0; i < length; ++i)
+        lower[i] = tolower(name[i]);
     lower[length] = 0;
     unsigned int key = HashString(lower, 0);
     int first = 0;
@@ -14840,7 +14833,7 @@ void cSeasonSchedule::SchedulePlayoffs()
 // Makes the spring training of the year after the schedule of the majors.
 void cSeasonSchedule::ScheduleSpringTraining()
 {
-    DatabasePairedRowBoundary next = mSchedules[kTeamLevelMajor]->GetCodeBoundary();
+    DatabaseGameDate next = mSchedules[kTeamLevelMajor]->GetNextGameDate();
     MakeSpringTraining(GetDayDate(next.mDay).year + 1);
 }
 
@@ -14860,7 +14853,7 @@ void cSeasonSchedule::MakeSpringTraining(int year)
     DatabasePairedRowArray* majors = mSchedules[kTeamLevelMajor];
     int firstDay = GetFirstSpringDay(year);
     majors->LoadSpringSchedule(number % 2);
-    majors->RebaseSortKeys(firstDay);
+    majors->SetFirstDay(firstDay);
     ReleaseScheduleBuffer();
 }
 
@@ -14876,14 +14869,14 @@ void cSeasonSchedule::MakeRegularSeason(int year)
     int firstMinorDay = firstDay + 4;
     mSchedules[kTeamLevelMajor]->LoadMajorSchedule(number % 6);
     SetAllStarTeams(mSchedules[kTeamLevelMajor], (unsigned short)year);
-    mSchedules[kTeamLevelMajor]->RebaseSortKeys(firstDay);
+    mSchedules[kTeamLevelMajor]->SetFirstDay(firstDay);
     int tripleANumber = number % 4;
     mSchedules[kTeamLevelAAA]->LoadTripleASchedule(tripleANumber);
-    mSchedules[kTeamLevelAAA]->RebaseSortKeys(firstMinorDay);
+    mSchedules[kTeamLevelAAA]->SetFirstDay(firstMinorDay);
     mSchedules[kTeamLevelAA]->LoadDoubleASchedule(number % 4);
-    mSchedules[kTeamLevelAA]->RebaseSortKeys(firstMinorDay);
+    mSchedules[kTeamLevelAA]->SetFirstDay(firstMinorDay);
     mSchedules[kTeamLevelA]->LoadSingleASchedule(number % 2);
-    mSchedules[kTeamLevelA]->RebaseSortKeys(firstMinorDay);
+    mSchedules[kTeamLevelA]->SetFirstDay(firstMinorDay);
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
         mSchedules[level]->Sort();
     ReleaseScheduleBuffer();
@@ -16329,9 +16322,10 @@ void cSeasonSchedule::AddPlayoffSeries(int level, int length, unsigned int highe
         away[2] = away[3] = away[4] = higher;
         break;
     }
-    bool isMarked = isTieBreaker == 1;
+    // A tie-breaker counts for the second half of the season, the games of the playoffs for the first.
+    bool isSecondHalf = isTieBreaker == 1;
     for (unsigned int i = 0; i < games; ++i)
-        mSchedules[level]->Append(home[i], away[i], 0, 0, isMarked);
+        mSchedules[level]->Append(home[i], away[i], 0, 0, isSecondHalf);
     int isSeries = isTieBreaker != 1;
     mManager->ChooseNextStarter(higher, isSeries);
     mManager->ChooseNextStarter(lower, isSeries);
@@ -16505,13 +16499,13 @@ int cSeasonCalendar::DidWin(unsigned int game, unsigned int team) const
 // The first game of a day.
 int cSeasonCalendar::FindFirstGame(int day, int level) const
 {
-    return mSchedules[level]->FindSortKey(day);
+    return mSchedules[level]->FindFirstGame(day);
 }
 
 // The last game of a day.
 int cSeasonCalendar::FindLastGame(int day, int level) const
 {
-    unsigned int game = mSchedules[level]->FindSortKey(day);
+    unsigned int game = mSchedules[level]->FindFirstGame(day);
     unsigned int last = 0;
     unsigned int count = mSchedules[level]->GetCount();
     for (; game < count; ++game) {
@@ -16565,7 +16559,7 @@ int cSeasonCalendar::IsLastDayOfMonth(int day, int level) const
 // Whether the all-star game is on a day.
 int cSeasonCalendar::HasAllStarGame(int day, int level) const
 {
-    int game = mSchedules[level]->FindSortKey(day);
+    int game = mSchedules[level]->FindFirstGame(day);
     while (game != kNoGame && game < mSchedules[level]->GetCount()
            && mSchedules[level]->GetDay(game) == day) {
         if (IsAllStarGame(game, level) == 1)
@@ -16635,7 +16629,7 @@ int cSeasonCalendar::ListGames(int day, int* games, int unused, int level) const
 {
     int found = 0;
     unsigned int count = mSchedules[level]->GetCount();
-    for (unsigned int i = mSchedules[level]->FindSortKey(day); i < count; ++i) {
+    for (unsigned int i = mSchedules[level]->FindFirstGame(day); i < count; ++i) {
         if (mSchedules[level]->GetDay(i) == day) {
             unsigned int away = mSchedules[level]->GetTeam(i, TEAM_AWAY);
             unsigned int home = mSchedules[level]->GetTeam(i, TEAM_HOME);
@@ -16834,7 +16828,7 @@ int cSeasonCalendar::FindGame(int day, unsigned int team) const
     int found = kNoGame;
     int level = gDatabase->GetTeamLevel(team);
     unsigned int count = mSchedules[level]->GetCount();
-    for (unsigned int i = mSchedules[level]->FindSortKey(day);
+    for (unsigned int i = mSchedules[level]->FindFirstGame(day);
          i < count && mSchedules[level]->GetDay(i) == day; ++i) {
         unsigned int home = mSchedules[level]->GetTeam(i, TEAM_HOME);
         unsigned int away = mSchedules[level]->GetTeam(i, TEAM_AWAY);
@@ -16853,7 +16847,7 @@ int cSeasonCalendar::CountGamesLeft(unsigned int team) const
 {
     int level = gDatabase->GetTeamLevel(team);
     unsigned int count = mSchedules[level]->GetCount();
-    unsigned int i = mSchedules[level]->FindCodeBoundary();
+    unsigned int i = mSchedules[level]->FindNextGame();
     int left = 0;
     for (; i < count; ++i) {
         unsigned int home = mSchedules[level]->GetTeam(i, TEAM_HOME);
@@ -20783,9 +20777,9 @@ void cSplitSeasonStandings::FillHalf(cDivisionStandings* standings, cPickList<in
         standing.mTeam = team;
         standing.mGames = games;
         standing.mWins = mManager->ReadLookupPairIntByKey(
-            half == 0 ? TEAM_RECORD_ROW_WINS : TEAM_RECORD_ROW_MARKED_WINS, team, 1);
+            half == 0 ? TEAM_RECORD_ROW_WINS : TEAM_RECORD_ROW_SECOND_HALF_WINS, team, 1);
         standing.mLosses = mManager->ReadLookupPairIntByKey(
-            half == 0 ? TEAM_RECORD_ROW_LOSSES : TEAM_RECORD_ROW_MARKED_LOSSES, team, 1);
+            half == 0 ? TEAM_RECORD_ROW_LOSSES : TEAM_RECORD_ROW_SECOND_HALF_LOSSES, team, 1);
         standing.mRuns = runs;
         standing.mRunsAllowed = runsAllowed;
         standing.mPlayoffPlace = PLAYOFFS_NOT_IN;
@@ -20819,7 +20813,7 @@ void cSplitSeasonStandings::SettleHalf(int league, int half, cDivisionStanding& 
     int secondTeam = second.mTeam;
     int firstPlayed = 0;
     int secondPlayed = 0;
-    bool isMarked = false;
+    bool hasSecondHalfGame = false;
     unsigned int count = mManager->CountGames(level);
     for (unsigned int game = 0;
          game < count && first.mPlayoffPlace == PLAYOFFS_NOT_IN && second.mPlayoffPlace == PLAYOFFS_NOT_IN; ++game) {
@@ -20846,11 +20840,11 @@ void cSplitSeasonStandings::SettleHalf(int league, int half, cDivisionStanding& 
                 }
             }
         }
-        if (mManager->GetGameMark(game, level) == 1
+        if (mManager->GetGameSeasonHalf(game, level) == 1
             && ((firstTeam == home && secondTeam == away) || (firstTeam == away && secondTeam == home)))
-            isMarked = true;
+            hasSecondHalfGame = true;
     }
-    if (half == 0 && !isMarked) {
+    if (half == 0 && !hasSecondHalfGame) {
         first.mPlayoffPlace = PLAYOFFS_DIVISION_WINNER;
         first.mRace = RACE_CLINCHED;
     }
@@ -28190,35 +28184,35 @@ void DatabasePairedRowValue::TransferText(char*& cursor, int side, DatabaseBuffe
                 mScore.mRuns, mScore.mHits, mScore.mErrors);
         text += strlen(text);
     } else {
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mTag = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
+        SkipDatabaseTextField(&text);
         mScore.mFirstInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mSecondInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mThirdInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mFourthInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mFifthInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mSixthInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mSeventhInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mEighthInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mNinthInning = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
+        SkipDatabaseTextField(&text);
         mScore.mRuns = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mHits = atoi(text);
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mScore.mErrors = atoi(text);
-        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextRow(&text);
     }
     cursor = text;
 }
@@ -28236,25 +28230,26 @@ void DatabasePairedRow::Clear()
     MEM_fill(this, 0, sizeof(*this));
 }
 
-// Clamps the sort key to the range held by the packed row.
-void DatabasePairedRow::SetSortKey(int key)
+// Puts the game on a day.
+void DatabasePairedRow::SetDay(int day)
 {
-    mHeaderFields.mSortKey = key > 0xFFFF ? 0xFFFF : (key < 0 ? 0 : key);
+    mHeaderFields.mDay = day > 0xFFFF ? 0xFFFF : (day < 0 ? 0 : day);
 }
 
-// Encodes the header value in its biased, bounded ten-bit field.
-void DatabasePairedRow::SetHeaderValue(int value)
+// Sets when the game starts, in minutes since midnight. It is stored as the minutes after nine o'clock, up
+// to one minute before midnight. 0 stands for nine o'clock.
+void DatabasePairedRow::SetTime(int time)
 {
-    if (value == 0)
-        value = 0x21C;
-    value -= 0x21C;
-    mHeaderBits.mEncodedValue = CLAMP(value, 0, 0x383);
+    if (time == 0)
+        time = 540;
+    time -= 540;
+    mHeaderBits.mTime = CLAMP(time, 0, 899);
 }
 
-// Sets the isolated header flag from the incoming flag value.
-void DatabasePairedRow::SetHeaderFlag(int flag)
+// Sets which half of the season the game counts for.
+void DatabasePairedRow::SetSeasonHalf(int half)
 {
-    mHeaderBits.mFlag = flag % 2;
+    mHeaderBits.mSeasonHalf = half % 2;
 }
 
 // Transfers the header and then both sides.
@@ -28275,37 +28270,37 @@ void DatabasePairedRow::TransferText(char*& cursor, DatabaseBufferTransfer& tran
     if (transfer.GetMode() == 1) {
         sprintf(text, "\r\n");
         text += strlen(text);
-        PackedCalendarDate date = GetDayDate(mHeaderFields.mSortKey);
-        sprintf(text, kGameDateFormat, mHeaderFields.mSortKey, date.month, date.day, date.year);
+        PackedCalendarDate date = GetDayDate(mHeaderFields.mDay);
+        sprintf(text, kGameDateFormat, mHeaderFields.mDay, date.month, date.day, date.year);
         text += strlen(text);
-        HoursAndMinutes time = MinutesToHoursAndMinutes(mHeaderBits.mEncodedValue);
-        sprintf(text, kGameTimeFormat, mHeaderBits.mEncodedValue, time.hours, time.minutes);
+        HoursAndMinutes time = MinutesToHoursAndMinutes(mHeaderBits.mTime);
+        sprintf(text, kGameTimeFormat, mHeaderBits.mTime, time.hours, time.minutes);
         text += strlen(text);
-        sprintf(text, kSeasonHalfFormat, mHeaderBits.mFlag);
+        sprintf(text, kSeasonHalfFormat, mHeaderBits.mSeasonHalf);
         text += strlen(text);
-        sprintf(text, kLastInningFormat, mHeaderBits.mCode);
+        sprintf(text, kLastInningFormat, mHeaderBits.mLastInning);
         text += strlen(text);
     } else {
-        SkipDatabaseTextRow((const char**)&text);
-        SkipDatabaseTextField((const char**)&text);
-        mHeaderFields.mSortKey = atoi(text);
-        SkipDatabaseTextRow((const char**)&text);
-        SkipDatabaseTextField((const char**)&text);
-        mHeaderBits.mEncodedValue = atoi(text);
-        SkipDatabaseTextRow((const char**)&text);
-        SkipDatabaseTextField((const char**)&text);
-        mHeaderBits.mFlag = atoi(text);
-        SkipDatabaseTextRow((const char**)&text);
-        SkipDatabaseTextField((const char**)&text);
-        mHeaderBits.mCode = atoi(text);
-        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextRow(&text);
+        SkipDatabaseTextField(&text);
+        mHeaderFields.mDay = atoi(text);
+        SkipDatabaseTextRow(&text);
+        SkipDatabaseTextField(&text);
+        mHeaderBits.mTime = atoi(text);
+        SkipDatabaseTextRow(&text);
+        SkipDatabaseTextField(&text);
+        mHeaderBits.mSeasonHalf = atoi(text);
+        SkipDatabaseTextRow(&text);
+        SkipDatabaseTextField(&text);
+        mHeaderBits.mLastInning = atoi(text);
+        SkipDatabaseTextRow(&text);
     }
     cursor = text;
     DatabasePairedRowValue* away = &mValues[TEAM_AWAY];
     DatabasePairedRowValue* home = &mValues[TEAM_HOME];
     away->TransferText(cursor, TEAM_AWAY, transfer);
     home->TransferText(cursor, TEAM_HOME, transfer);
-    if (transfer.GetMode() == 0 && mHeaderBits.mCode != 0 && away->mScore.mRuns == home->mScore.mRuns)
+    if (transfer.GetMode() == 0 && mHeaderBits.mLastInning != 0 && away->mScore.mRuns == home->mScore.mRuns)
         home->mScore.mRuns = away->mScore.mRuns + 1;
 }
 
@@ -28415,12 +28410,12 @@ int DatabasePairedRowArray::GetLastIndex() const
     return index;
 }
 
-// Shifts active sort keys by the change in the first row's key.
-void DatabasePairedRowArray::RebaseSortKeys(int key)
+// Moves the whole schedule so that its first game is on the given day.
+void DatabasePairedRowArray::SetFirstDay(int day)
 {
-    const int first = mRows[0].mHeaderFields.mSortKey;
-    if (first != key) {
-        const int delta = key - first;
+    const int first = mRows[0].mHeaderFields.mDay;
+    if (first != day) {
+        const int delta = day - first;
         for (unsigned int index = 0; index < mCount; ++index) {
             mRows[index].MoveDay(delta);
         }
@@ -28428,7 +28423,7 @@ void DatabasePairedRowArray::RebaseSortKeys(int key)
 }
 
 // The first game that has not been played yet, found by halving the schedule.
-unsigned int DatabasePairedRowArray::FindCodeBoundary() const
+unsigned int DatabasePairedRowArray::FindNextGame() const
 {
     unsigned int low = 0;
     unsigned int high = mCount;
@@ -28443,11 +28438,11 @@ unsigned int DatabasePairedRowArray::FindCodeBoundary() const
 }
 
 // The day and time of the next game, or of the last one once all games are played.
-DatabasePairedRowBoundary DatabasePairedRowArray::GetCodeBoundary() const
+DatabaseGameDate DatabasePairedRowArray::GetNextGameDate() const
 {
-    DatabasePairedRowBoundary next(-1, -1, 1);
+    DatabaseGameDate next(-1, -1, 1);
     unsigned int count = mCount;
-    unsigned int game = FindCodeBoundary();
+    unsigned int game = FindNextGame();
     if (game < count) {
         next.mIsOver = 0;
         next.mDay = GetDay(game);
@@ -28465,23 +28460,23 @@ DatabasePairedRowBoundary DatabasePairedRowArray::GetCodeBoundary() const
     return next;
 }
 
-// Adds a paired element to the next reserved slot.
-unsigned int DatabasePairedRowArray::Append(unsigned int firstTag, unsigned int secondTag,
-                                            int sortKey, int value, int flag)
+// Adds a game at the end of the schedule and returns its number.
+unsigned int DatabasePairedRowArray::Append(unsigned int homeTeam, unsigned int awayTeam, int day, int time,
+                                            int half)
 {
-    mRows[mCount].mValues[0].mTag = firstTag;
-    mRows[mCount].mValues[1].mTag = secondTag;
-    mRows[mCount].SetSortKey(sortKey);
-    mRows[mCount].SetHeaderValue(value);
-    mRows[mCount].SetHeaderFlag(flag);
+    mRows[mCount].mValues[TEAM_HOME].mTag = homeTeam;
+    mRows[mCount].mValues[TEAM_AWAY].mTag = awayTeam;
+    mRows[mCount].SetDay(day);
+    mRows[mCount].SetTime(time);
+    mRows[mCount].SetSeasonHalf(half);
     return mCount++;
 }
 
 // Counts a game as played over nine innings. The home team wins a tie.
-void DatabasePairedRowArray::MarkRow(unsigned int index)
+void DatabasePairedRowArray::MarkPlayed(unsigned int game)
 {
-    DatabasePairedRow* row = &mRows[index];
-    row->mHeaderBits.mCode = 8;
+    DatabasePairedRow* row = &mRows[game];
+    row->mHeaderBits.mLastInning = 8;
     DatabasePairedRowValue* away = &row->mValues[TEAM_AWAY];
     DatabasePairedRowValue* home = &row->mValues[TEAM_HOME];
     if (home->mScore.mRuns == away->mScore.mRuns)
@@ -28494,9 +28489,7 @@ void DatabasePairedRowArray::RecordGame(int game, cBackend* backend)
 {
     DatabasePairedRow* row = &GetRow(game);
     int inning = backend->mGame.GetState()->GetInning();
-    int first = inning - 8;
-    if (first < 0)
-        first = 0;
+    int first = MAX(inning - 8, 0);
     row->SetLastInning(MIN(inning, 31));
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         cInGameTeam* team = backend->GetTeam(side);
@@ -28530,14 +28523,12 @@ void DatabasePairedRowArray::Sort()
     mCount = count;
     for (i = 0; i < mCount; i++)
         mRows[i] = rows[records[i].mIndex];
-    if (rows)
-        delete[] rows;
-    if (records)
-        delete[] records;
+    delete[] rows;
+    delete[] records;
 }
 
 // The first game of a day, found by halving the schedule, or -1.
-int DatabasePairedRowArray::FindSortKey(int key) const
+int DatabasePairedRowArray::FindFirstGame(int day) const
 {
     unsigned int low = 0;
     unsigned int high = mCount;
@@ -28545,7 +28536,7 @@ int DatabasePairedRowArray::FindSortKey(int key) const
         return -1;
     int first = GetDay(0);
     int last = GetDay(high - 1);
-    if (key > last || key < first)
+    if (day > last || day < first)
         return -1;
     unsigned int middle;
     int found;
@@ -28554,27 +28545,27 @@ int DatabasePairedRowArray::FindSortKey(int key) const
         if (half <= 0) {
             int highDay = GetDay(high);
             int lowDay = GetDay(low);
-            if (highDay == key)
+            if (highDay == day)
                 return high;
-            if (lowDay == key)
+            if (lowDay == day)
                 return low;
             return -1;
         }
         middle = half + low;
         found = GetDay(middle);
-        if (found > key)
+        if (found > day)
             high = middle;
-        else if (found < key)
+        else if (found < day)
             low = middle;
         else
             break;
     } while (high != low);
-    if (key == found) {
+    if (day == found) {
         int row;
         if (middle > low) {
             row = 0;
             for (int i = middle; i >= 0; --i) {
-                if (GetDay(i) != key) {
+                if (GetDay(i) != day) {
                     row = i + 1;
                     break;
                 }
@@ -28604,9 +28595,9 @@ void DatabasePairedRowArray::TransferText(char*& cursor, DatabaseBufferTransfer&
         sprintf(text, kNumGamesFormat, mCount);
         text += strlen(text);
     } else {
-        SkipDatabaseTextField((const char**)&text);
+        SkipDatabaseTextField(&text);
         mCount = atoi(text);
-        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextRow(&text);
     }
     cursor = text;
     for (unsigned int i = 0; i < mCapacity; i++)
@@ -28617,10 +28608,10 @@ void DatabasePairedRowArray::TransferText(char*& cursor, DatabaseBufferTransfer&
         text += strlen(text);
     } else {
         text = cursor;
-        SkipDatabaseTextRow((const char**)&text);
-        SkipDatabaseTextRow((const char**)&text);
-        SkipDatabaseTextRow((const char**)&text);
-        SkipDatabaseTextRow((const char**)&text);
+        SkipDatabaseTextRow(&text);
+        SkipDatabaseTextRow(&text);
+        SkipDatabaseTextRow(&text);
+        SkipDatabaseTextRow(&text);
     }
     cursor = text;
 }
@@ -33121,10 +33112,10 @@ void DatabasePayloadStore::DropLostPlayers(unsigned int organization)
         for (int position = 0; position < NUM_LINEUP_POSITIONS; ++position) {
             for (int rank = 0; rank < NUM_DEPTH_PLACES; ++rank) {
                 if (GetPlayer(row, position, rank) != 0) {
-                    int isOnTeam = 0;
+                    bool isOnTeam = false;
                     for (int i = 0; i < kTeamLevelCount; ++i) {
                         if (manager->IsOnTeam(GetPlayer(row, position, rank), teams[i]))
-                            isOnTeam = 1;
+                            isOnTeam = true;
                     }
                     if (!isOnTeam)
                         SetPlayer(row, position, rank, 0);
@@ -33612,7 +33603,7 @@ int DatabaseIndexedRow::GetRosterProblem() const
 // passed.
 void DatabaseIndexedRow::RemoveFromRoster(unsigned int playerID)
 {
-    unsigned int index = FindDatabaseIndexedRowByteIndex(this, playerID);
+    unsigned int index = FindRosterPlace(playerID);
     mRoster.mPlayers.Remove(index);
     cPickListBase<unsigned char>* lists[5] = {
         &mRoster.mRotation, &mRoster.mLongRelief, &mRoster.mMiddleRelief, &mRoster.mSetup, &mRoster.mCloser,
@@ -33691,10 +33682,9 @@ int DatabaseIndexedRow::GetDisabledDaysLeft(unsigned int list, unsigned int play
         return 0;
     int length = list == DISABLED_LIST_15_DAYS ? 15 : 60;
     int left = length - (day - start);
-    int days = 0;
-    if (left > 0)
-        days = left;
-    return days;
+    if (left <= 0)
+        return 0;
+    return left;
 }
 
 // Empties a team's roster: the lineups, the rotation, the bullpen, the players and the trade block.
@@ -33772,13 +33762,13 @@ extern "C" void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, un
     }
 }
 
-// Reuses the first empty slot, extending the active range when necessary.
-extern "C" void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
+// Puts a player at the first free place in the rotation. When all five are taken, nothing changes.
+void DatabaseIndexedRow::AddStarter(unsigned int playerID)
 {
-    unsigned char index = IndexedRowFindBackingWord(row, word);
+    unsigned char index = IndexedRowFindBackingWord(this, playerID);
     for (unsigned int position = 0; position < NUM_ROTATION_PLACES; ++position) {
-        if (row->mRoster.mRotation[position] == NO_ROSTER_INDEX) {
-            row->mRoster.mRotation.Set(position, index);
+        if (mRoster.mRotation[position] == NO_ROSTER_INDEX) {
+            mRoster.mRotation.Set(position, index);
             return;
         }
     }
@@ -33801,22 +33791,22 @@ extern "C" void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row)
     rotation.mPosition = (rotation.mPosition + 1) % rotation.mCount;
 }
 
-// Returns the byte-sized backing index or the empty-slot marker.
-extern "C" unsigned char FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word)
+// Finds a player's place on the roster.
+unsigned char DatabaseIndexedRow::FindRosterPlace(unsigned int playerID) const
 {
-    for (unsigned char index = 0; index < (unsigned char)row->mRoster.mPlayers.GetCount(); ++index) {
-        if (row->mRoster.mPlayers[index] == word)
+    for (unsigned char index = 0; index < (unsigned char)mRoster.mPlayers.GetCount(); ++index) {
+        if (mRoster.mPlayers[index] == playerID)
             return index;
     }
     return NO_ROSTER_INDEX;
 }
 
-// Finds the first position whose index selects the requested backing word.
-extern "C" int FindDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
+// Finds a player's place in the rotation.
+int DatabaseIndexedRow::FindRotationPlace(unsigned int playerID)
 {
-    unsigned char index = FindDatabaseIndexedRowByteIndex(row, word);
+    unsigned char index = FindRosterPlace(playerID);
     if (index != NO_ROSTER_INDEX)
-        return row->mRoster.mRotation.Find(index);
+        return mRoster.mRotation.Find(index);
     return -1;
 }
 
@@ -34696,18 +34686,18 @@ float DatabaseTable4Index::ReadSalary(unsigned int row)
 }
 
 // Skips the field and its following spaces when the separator is found.
-void SkipDatabaseTextField(const char** text)
+void SkipDatabaseTextField(char** text)
 {
-    FindTokenSeparator(text, 64, ' ');
+    FindTokenSeparator((const char**)text, 64, ' ');
     while (**text == ' ')
         ++*text;
 }
 
 // Leaves the cursor past the current row and its optional newline.
-void SkipDatabaseTextRow(const char** text)
+void SkipDatabaseTextRow(char** text)
 {
     unsigned int span = 64;
-    SkipTextLine(text, &span);
+    SkipTextLine((const char**)text, &span);
     if (**text == '\n')
         ++*text;
 }
@@ -35110,12 +35100,8 @@ float DatabaseQuantizedValues::Get(unsigned int bone) const
 // Every body goes back to its own size.
 void DatabaseQuantizedValueBank::Clear()
 {
-    DatabaseQuantizedValues* value = mValues;
-    DatabaseQuantizedValues* last = &mValues[24];
-    do {
-        value->Clear();
-        ++value;
-    } while (value <= last);
+    for (unsigned int i = 0; i < NUM_COLUMNS; ++i)
+        mValues[i].Clear();
 }
 
 // Rounds a value relative to its origin to the nearest tenth-step index.
@@ -35131,7 +35117,8 @@ float DatabaseQuantizedValues::Expand(int index, float origin) const
     return origin + index * 0.1f;
 }
 
-// Transfers the packed words in their original order.
+// Transfers the sizes. The 28 bytes are the packed words of the scales, without the pointer to the
+// class's table that follows them.
 void DatabaseQuantizedValues::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
     transfer.TransferBytes(cursor, this, 28);
@@ -35140,12 +35127,8 @@ void DatabaseQuantizedValues::Transfer(char*& cursor, DatabaseBufferTransfer& tr
 // Transfers each packed value in bank order through the same cursor.
 void DatabaseQuantizedValueBank::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
-    DatabaseQuantizedValues* value = mValues;
-    DatabaseQuantizedValues* last = &mValues[24];
-    do {
-        value->Transfer(cursor, transfer);
-        ++value;
-    } while (value <= last);
+    for (unsigned int i = 0; i < NUM_COLUMNS; ++i)
+        mValues[i].Transfer(cursor, transfer);
 }
 
 // Enters the columns of all tables by their names, 293 of them.

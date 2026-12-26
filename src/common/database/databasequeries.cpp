@@ -1234,7 +1234,7 @@ void cDatabaseTableManager::GetTeamStrengths(unsigned int teamID, float* hitting
         float overall = GetPlayerOverall(player, 0);
         float weight;
         if (IsPitcher(player)) {
-            unsigned int place = FindDatabaseIndexedRowSequenceWord(rows->GetRow(teamID), player);
+            unsigned int place = rows->GetRow(teamID)->FindRotationPlace(player);
             if (place != -1)
                 weight = place < NUM_TOP_STARTERS ? 4.0f : 3.0f;
             else
@@ -3707,7 +3707,7 @@ int cDatabaseTableManager::FindStarter(unsigned int teamID, unsigned int playerI
 // Puts a pitcher at the first free place in the rotation.
 void cDatabaseTableManager::AddStarter(unsigned int teamID, unsigned int playerID)
 {
-    AppendDatabaseIndexedRowSequenceWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID);
+    mKeyLookupTable.mIndexedRows->GetRow(teamID)->AddStarter(playerID);
 }
 
 // Puts a pitcher at a place in the rotation, or nobody for 0.
@@ -3731,7 +3731,7 @@ void cDatabaseTableManager::SetNextStarter(unsigned int teamID, unsigned int pla
 // Whether a pitcher is in the rotation.
 bool cDatabaseTableManager::IsStarter(unsigned int teamID, unsigned int playerID) const
 {
-    return FindDatabaseIndexedRowSequenceWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID) != -1;
+    return mKeyLookupTable.mIndexedRows->GetRow(teamID)->FindRotationPlace(playerID) != -1;
 }
 
 // Chooses which of the first three pitchers of a team's rotation starts a playoff series.
@@ -4150,13 +4150,13 @@ unsigned int cDatabaseTableManager::AddGame(int level, unsigned int homeTeam, un
 // Marks a game as one whose result has been taken in.
 void cDatabaseTableManager::MarkGamePlayed(int level, unsigned int game)
 {
-    mPairedRows[level]->MarkRow(game);
+    mPairedRows[level]->MarkPlayed(game);
 }
 
 // Whether all games of a level have been played.
 int cDatabaseTableManager::IsScheduleOver(int level) const
 {
-    return mPairedRows[level]->GetCodeBoundary().mIsOver;
+    return mPairedRows[level]->GetNextGameDate().mIsOver;
 }
 
 // The day of the next game that is played at any level.
@@ -4179,9 +4179,9 @@ int cDatabaseTableManager::GetCurrentTime() const
 // it is the first of their next games, or once every level is done, the last of their last games.
 void cDatabaseTableManager::GetCurrentDayAndTime(int* day, int* time) const
 {
-    DatabasePairedRowBoundary next(-1, -1, 1);
+    DatabaseGameDate next(-1, -1, 1);
     for (DatabaseTeamLevel level = kTeamLevelMajor; level < kTeamLevelCount; ++level) {
-        DatabasePairedRowBoundary game = mPairedRows[level]->GetCodeBoundary();
+        DatabaseGameDate game = mPairedRows[level]->GetNextGameDate();
         int isLater = game.mDay > next.mDay;
         if (game.mDay == next.mDay)
             isLater = game.mTime > next.mTime;
@@ -4207,7 +4207,7 @@ unsigned int cDatabaseTableManager::CountGames(int level) const
 // The first game of a level that has not been played.
 unsigned int cDatabaseTableManager::GetNextGame(int level) const
 {
-    return mPairedRows[level]->FindCodeBoundary();
+    return mPairedRows[level]->FindNextGame();
 }
 
 // The last game of a level, or -1 when it has none.
@@ -4234,16 +4234,16 @@ unsigned int cDatabaseTableManager::GetGameTime(unsigned int game, int level) co
     return mPairedRows[level]->GetTime(game);
 }
 
-// Whether a game was marked when it was put on the schedule.
-unsigned int cDatabaseTableManager::GetGameMark(unsigned int game, int level) const
+// The half of the season that a game counts for, 0 or 1.
+unsigned int cDatabaseTableManager::GetGameSeasonHalf(unsigned int game, int level) const
 {
-    return mPairedRows[level]->GetMark(game);
+    return mPairedRows[level]->GetSeasonHalf(game);
 }
 
-// How many innings a game took, or 0 when it has not been played.
-unsigned int cDatabaseTableManager::GetGameInnings(unsigned int game, int level) const
+// The last inning of a game, counted from 0. It is 0 when the game has not been played.
+unsigned int cDatabaseTableManager::GetGameLastInning(unsigned int game, int level) const
 {
-    return mPairedRows[level]->GetInnings(game);
+    return mPairedRows[level]->GetLastInning(game);
 }
 
 // The runs a team scored in an inning of a game of the season.

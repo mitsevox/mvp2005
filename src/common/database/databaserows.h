@@ -731,10 +731,6 @@ struct DatabaseIndexedWordPair {
     unsigned int mSecond;
 };
 
-struct DatabaseIndexedRow;
-// The place of a player on a team's roster, or NO_ROSTER_INDEX.
-extern "C" unsigned char FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word);
-
 // The four lineups of a team: with the designated hitter or without, for the hand of the pitcher
 // they face.
 enum {
@@ -861,12 +857,16 @@ struct DatabaseIndexedRow {
         return mSections[lineup].mIndexes[position];
     }
     // The roster place of a player, or NO_ROSTER_INDEX.
-    unsigned char FindPlayer(unsigned int playerID) const { return FindDatabaseIndexedRowByteIndex(this, playerID); }
+    unsigned char FindRosterPlace(unsigned int playerID) const;
+    unsigned char FindPlayer(unsigned int playerID) const { return FindRosterPlace(playerID); }
+    // The place of a pitcher in the rotation, or -1.
+    int FindRotationPlace(unsigned int playerID);
+    void AddStarter(unsigned int playerID);
     // How many of the four lineups a player of the team is in.
     int CountLineups(unsigned int playerID) const
     {
         int count = 0;
-        int place = FindDatabaseIndexedRowByteIndex(this, playerID);
+        int place = FindRosterPlace(playerID);
         for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
             for (int position = 0; position < NUM_LINEUP_POSITIONS; ++position) {
                 if (mSections[lineup].mIndexes[position] == place)
@@ -1072,9 +1072,7 @@ unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, u
 unsigned int ReadDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int position);
 void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word);
 void SetDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word, unsigned int position);
-void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word);
 void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row);
-int FindDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word);
 void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs);
 void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs);
 void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);
