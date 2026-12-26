@@ -1,38 +1,52 @@
 # MVP Baseball 2005
 
+[![Validate](https://github.com/mitsevox/mvp2005/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/mitsevox/mvp2005/actions/workflows/validate.yml)
+[![Exact functions](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmitsevox.github.io%2Fdecomp-data%2Fdata%2Fmvp2005%2FGV4E69-rev0%2Flatest.json&query=%24.summary.functions.exact&label=exact%20functions)](https://mitsevox.github.io/games/mvp2005/)
+
 A matching decompilation of **MVP Baseball 2005** (GameCube, EA, 2005): C++ source that compiles back to a byte-identical copy of the retail `main.dol`. The aim is EA's code as EA wrote it. A PC port and mods will start from that code later.
 
 This repository contains no game assets, no game code binaries and no official SDK files. You need your own copy of the game to build it.
 
-The build reproduces the retail `main.dol` exactly. Discovery is done
-([`docs/discovery.md`](docs/discovery.md)); the imported libraries are in, and game code has just
-started, one small geometry library (geomlib, the collision shapes) at a time. Here a game function
-counts as exact only once it is also named and commented, in the same commit
-([`docs/fidelity.md`](docs/fidelity.md)).
+## Status
 
-**Configured units** (`configure.py`, the source files that build from C): 226.
-- 225 are marked matching and are linked in place of the assembly:
-  - 209 library units (Nintendo SDK 96, C library 65, libm 33, libgcc 12, SN libsn 3), taken from
-    public GameCube decomps (`CREDITS.md`);
-  - 16 EA SND audio units, adapted from the NFS Most Wanted decomp.
-- 1 game unit is configured but not linked yet: the geometry library, which EA built as one unit
-  (`geomlib_all.cpp`, [`docs/filemap.md`](docs/filemap.md)). Three of its files are in C:
-  `geomgroup.cpp` (10 of 10 functions exact), `geomray.cpp` (6 of 6) and `geomcone.cpp` (5 of 8;
-  the other three are in [`docs/tried/`](docs/tried/)). It links once every file matches.
+The build reproduces the retail `main.dol` byte for byte. Nearly every function in the game now has
+C++ source that compiles to the original's exact bytes. What is left is the last near misses, and
+linking the files they sit in.
 
-**Verified numbers**, from CI's objdiff report on PR #59's head `226488a` (2026-09-30):
+The [progress page](https://mitsevox.github.io/games/mvp2005/) has the live numbers, updated on every
+merge. This is its measurement of `fb3b5e5` (2026-12-26):
 
-| | Exact | Total | |
+| | Done | Total | |
 |---|---:|---:|---:|
-| Functions | 1,127 | 24,150 | 4.67% |
-| Code (bytes) | 253,740 | 5,896,192 | 4.30% |
-| Units complete | 226 | 305 | |
+| Exact functions | 24,002 | 24,152 | 99.4% |
+| Exact code (bytes) | 5,817,004 | 5,896,832 | 98.6% |
+| Exact data (bytes) | 1,278,049 | 1,308,953 | 97.6% |
+| Code linked from source (bytes) | 2,521,472 | 5,896,832 | 42.8% |
 
-Of the exact functions, 17 are game code (geomgroup's 10, geomcone's 7), 2 EA's EAGL graphics
-library (viewport), 1,011 the SDK, C library and SN runtime, and 97 EA SND. Everything else, nearly all of the game, is still assembly. (objdiff
-counts 24,150 functions; dtk's split found 24,158.)
+By area, at the same commit:
 
-Live numbers: the [progress page](https://mitsevox.github.io/games/mvp2005/).
+| Area | Exact functions | Total | Code linked from source |
+|---|---:|---:|---:|
+| Game code | 20,785 | 20,892 | 36.6% |
+| EA's libraries | 2,101 | 2,142 | 73.6% |
+| Nintendo SDK, C library and SN runtime | 1,116 | 1,116 | 100% |
+
+(Two 8-byte pieces that belong to no file make up the rest of the total.)
+
+- **Exact** means that the function compiles to the original's bytes. A game function must also be
+  named and commented in the same commit ([docs/fidelity.md](docs/fidelity.md)).
+- **Linked** means that the finished `main.dol` uses our compiled file. A file links only when all of
+  it matches; until then the build uses the original's code for that file. EA compiled whole folders
+  of game code as one object, so one near miss can hold back thousands of exact functions. That is why
+  linked is far below exact.
+- **Near misses** stay unmatched until a form turns up that EA could plausibly have written. Code
+  written only to force the bytes is not accepted. The attempts are logged in
+  [docs/tried/](docs/tried/).
+- **Names** are EA's own where the binary or a related EA build proves them, and ours otherwise. The
+  address-style names still in the code are listed in [docs/placeholders.tsv](docs/placeholders.tsv).
+- **Leftover data.** Some linked files need bytes that code EA's linker removed left behind. The build
+  copies those from your original, and each one is listed in
+  [leftover_data.tsv](config/GV4E69-rev0/leftover_data.tsv).
 
 ## Targets
 
@@ -60,18 +74,21 @@ Pinned tool versions are in `configure.py`; the build structure is [dtk-template
 
 ## Contributing
 
-The project owner is **[mitsevox](https://github.com/mitsevox)**, the sole merge authority. See [CONTRIBUTING.md](CONTRIBUTING.md) for the tiers, the task loop and the review checklist; agents start with [AGENTS.md](AGENTS.md), whose Project section holds this repository's facts; [docs/fidelity.md](docs/fidelity.md) is the style guide. Open work is tracked in the issues.
+The project owner is **[mitsevox](https://github.com/mitsevox)**, who decides what merges. The one standing exception is in [AGENTS.md](AGENTS.md) (Project, Merges). See [CONTRIBUTING.md](CONTRIBUTING.md) for the tiers, the task loop and the review checklist; agents start with [AGENTS.md](AGENTS.md), whose Project section holds this repository's facts; [docs/fidelity.md](docs/fidelity.md) is the style guide.
 
 ## Layout
 
 | Directory | Purpose |
 | --- | --- |
-| `src/`, `include/` | Game code under `src/common/` and `src/realcore/`; the imported SDK, C library, SN runtime and EA SND under `src/dolphin/`, `src/libc/`, `src/libm/`, `src/libgcc/`, `src/libsn/` and `src/snd/` |
-| `config/<id>/` | One target's toolkit inputs, `build.sha1`, `filemap.tsv` and `evidence.tsv`, the evidence behind every game name and source form |
+| `src/common/`, `src/gamelib/`, `src/gc/` | The game: AI and player code (`ai/`), animation, audio and commentary, cameras, the season and franchise code (`database/`, `tourneylogic/`), menus (`frontend/`), rendering, scripted scenes, the shared support code (`src/gamelib/`) and the GameCube-specific parts (`src/gc/`). A file ending in `_all.cpp` builds its folder as one object, as EA did |
+| `src/eagl/`, `src/rendermethods/`, `src/realcore/`, `src/realgraph/`, `src/realmemcard/`, `src/snd/`, `src/csis/`, `src/spch/`, `src/rcmp/`, `src/vp6/` | EA's libraries: graphics and animation, system, memory card, sound, speech and movie playback |
+| `src/dolphin/`, `src/libc/`, `src/libm/`, `src/libgcc/`, `src/libsn/` | The Nintendo SDK, the C and math libraries, and the GCC and SN runtimes |
+| `include/` | Headers shared between units |
+| `config/<id>/` | One target's toolkit inputs, `build.sha1`, `filemap.tsv` and `evidence.tsv`, the evidence behind the game's names and source forms |
 | `orig/<id>/` | Where the original goes locally; ignored by Git |
 | `build/` | Generated; ignored |
 | `tools/`, `tests/` | The kit tools, dtk-template's tools and the project's own: research (`tools/research/`), matching (`tools/match/`) and the cloud setup (`tools/cloud/`) |
-| `docs/` | [compiler.md](docs/compiler.md) (SN ProDG / GCC 2.95 and the flags), [sdk.md](docs/sdk.md), [names.md](docs/names.md), [reference-builds/](docs/reference-builds/README.md), [filemap.md](docs/filemap.md), and the process docs in `docs/process/` |
+| `docs/` | [compiler.md](docs/compiler.md) (SN ProDG / GCC 2.95 and the flags), [sdk.md](docs/sdk.md), [names.md](docs/names.md), [reference-builds/](docs/reference-builds/README.md), [filemap.md](docs/filemap.md), [disc-inspection.md](docs/disc-inspection.md) and the log of failed attempts in [tried/](docs/tried/) |
 
 ## Credits and licenses
 
