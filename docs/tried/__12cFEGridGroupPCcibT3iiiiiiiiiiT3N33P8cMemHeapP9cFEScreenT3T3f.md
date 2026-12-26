@@ -9,5 +9,7 @@ GV4E69-rev0, `src/common/frontend/fegridgroup.cpp`. ProDG 3.9.3, `-Os -G0 -ffloa
 - Tried, still 16 words: `mMeterWidth` and `mScreen` in the member list or in the body, in every
   order; each of the other members, alone or in groups, moved from the list to the body (over 30
   ways); an inline setter for the type; an `if` that is always true or false.
+- By script, random changes, several at once, for some minutes: none better
+  than those below.
 - Setting `mType` and then `mScreen` in the body leaves 6 words. An empty loop before the type
   leaves 2, but nobody would write one, so it is not used.

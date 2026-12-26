@@ -282,8 +282,18 @@ bool cFECheckList::IsSet() const
     return true;
 }
 
-// Every chosen check must hold. This is not a demo that plays its movie, so ISDEMOMOVIE never
-// holds, and ISDEMOGAME is not looked at.
+// The two questions about demos have fixed answers in the retail game.
+static inline bool IsDemoMovie()
+{
+    return false;
+}
+
+static inline bool IsDemoGame()
+{
+    return true;
+}
+
+// Every chosen check must hold. ISDEMOMOVIE never does, and ISDEMOGAME always does.
 bool cFECheckList::Check(const cFEScreenName&)
 {
     if (IsSet()) {
@@ -294,7 +304,9 @@ bool cFECheckList::Check(const cFEScreenName&)
             return false;
         if ((mChecks & (1 << 2)) && !gGameStore->mGames[0]->mSettings->mIsDemo)
             return false;
-        if (mChecks & (1 << 3))
+        if ((mChecks & (1 << 3)) && !IsDemoMovie())
+            return false;
+        if ((mChecks & (1 << 4)) && !IsDemoGame())
             return false;
         if (mChecks & (1 << 5))
             return !cSeason::Get()->IsSpringTraining();

@@ -73,6 +73,7 @@ bool cFEIGMiniSettings::OnBack(int pad) {
             popup->SetPad(cFEPopup::PAD_OWNER);
             popup->Set(this, OnLeaveAnswer, 0, 13156, 2, -1, 1, 1001, 1000, 0, 0, 0, false);
             popup->Open();
+            return true;
         }
     }
     return true;
@@ -183,7 +184,7 @@ void cFEIGMiniSettings::OnEnter() {
         }
         GetPage(PAGE_CONTROLLER)->SetSkipsDisabled(false);
     } else if (mPage == PAGE_AUDIO && mSceneType == kSceneTypeBattingMinigame) {
-        mGrid->GetCell(3, 0)->SetEnabled(false);
+        GetLine(mGrid, 3)->SetEnabled(false);
     }
 }
 
@@ -382,16 +383,16 @@ void cFEIGMiniSettings::StoreVisual() {
         break;
     case kSceneTypePitchingMinigame: {
         int view =
-            mGrid->GetCell(0, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
+            GetLine(mGrid, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
         int value =
-            mGrid->GetCell(1, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
+            GetLine(mGrid, 1)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
         mSettings->mUnk124 = view;
         mSettings->mUnk50 = value;
         break;
     }
     case kSceneTypeBattingMinigame:
         mSettings->mShowPitchTrail =
-            mGrid->GetCell(0, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
+            GetLine(mGrid, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
         break;
     case kSceneTypeDuel: {
         int view = GetChoices(mGrid, 0)->GetIndex();
@@ -426,13 +427,13 @@ void cFEIGMiniSettings::StoreRumble() {
 // Stores how loud everything is: the lists go from 0 to 5.
 void cFEIGMiniSettings::StoreVolumes() {
     FrontendAudio* audio = FrontendAudio::Get();
-    float music = mGrid->GetCell(0, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float music = GetLine(mGrid, 0)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_MUSIC, music / 5.0f, true);
-    float sounds = mGrid->GetCell(1, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float sounds = GetLine(mGrid, 1)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_SOUNDS, sounds / 5.0f, true);
-    float frontend = mGrid->GetCell(2, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float frontend = GetLine(mGrid, 2)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_FRONTEND, frontend / 5.0f, true);
-    float crowd = mGrid->GetCell(3, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float crowd = GetLine(mGrid, 3)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_CROWD, crowd / 5.0f, true);
 }
 
@@ -469,13 +470,13 @@ void cFEIGMiniSettings::ShowVisual() {
     case kSceneTypePitchingMinigame: {
         int view = mSettings->mUnk124;
         int value = mSettings->mUnk50;
-        mGrid->GetCell(0, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(view);
-        mGrid->GetCell(1, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(value);
+        GetLine(mGrid, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(view);
+        GetLine(mGrid, 1)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(value);
         break;
     }
     case kSceneTypeBattingMinigame: {
         int value = mSettings->mShowPitchTrail;
-        mGrid->GetCell(0, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(value);
+        GetLine(mGrid, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(value);
         break;
     }
     case kSceneTypeDuel: {
@@ -520,16 +521,16 @@ void cFEIGMiniSettings::ShowRumble() {
 void cFEIGMiniSettings::ShowVolumes() {
     cBackend* backend = GetSceneAt(0)->mBackend;
     int music = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_MUSIC) * 5.0f);
-    mGrid->GetCell(0, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(music + 0.5f));
+    GetLine(mGrid, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(music + 0.5f));
     mMusicVolume = music;
     int sounds = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_SOUNDS) * 5.0f);
-    mGrid->GetCell(1, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(sounds + 0.5f));
+    GetLine(mGrid, 1)->Get("TL1", true)->AsTextList()->SetIndex((int)(sounds + 0.5f));
     mSoundVolume = sounds;
     int frontend = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_FRONTEND) * 5.0f);
-    mGrid->GetCell(2, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(frontend + 0.5f));
+    GetLine(mGrid, 2)->Get("TL1", true)->AsTextList()->SetIndex((int)(frontend + 0.5f));
     mFrontendVolume = frontend;
     int crowd = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_CROWD) * 5.0f);
-    mGrid->GetCell(3, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(crowd + 0.5f));
+    GetLine(mGrid, 3)->Get("TL1", true)->AsTextList()->SetIndex((int)(crowd + 0.5f));
     mCrowdVolume = crowd;
 }
 

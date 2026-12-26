@@ -5,6 +5,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/camera/presentationcamera.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
@@ -73,6 +74,7 @@ bool cFEIngameSettings::OnBack(int pad) {
             popup->SetPad(cFEPopup::PAD_OWNER);
             popup->Set(this, OnLeaveAnswer, 0, 13156, 2, -1, 1, 1001, 1000, 0, 0, 0, false);
             popup->Open();
+            return true;
         }
     }
     return true;
@@ -323,7 +325,7 @@ void cFEIngameSettings::StoreVisual() {
     backend->mSettings->mUnk50 = GetChoices(mGrid, 4)->GetIndex();
     backend->mSettings->mShowPitchTrail = GetChoices(mGrid, 5)->GetIndex();
     backend->mSettings->mUnk130 = GetChoices(mGrid, 6)->GetIndex();
-    if (mGrid->GetCell(7, 0)->mEnabled)
+    if (GetLine(mGrid, 7)->mEnabled)
         backend->mSettings->mLandingSpotShown = GetChoices(mGrid, 7)->GetIndex();
     backend->mSettings->mUnk12C = GetChoices(mGrid, 8)->GetIndex();
     backend->mSettings->mUnk134 = GetChoices(mGrid, 9)->GetIndex();
@@ -354,15 +356,15 @@ void cFEIngameSettings::StoreRumble() {
 // Stores how loud everything is: the lists go from 0 to 5.
 void cFEIngameSettings::StoreVolumes() {
     FrontendAudio* audio = FrontendAudio::Get();
-    float speech = mGrid->GetCell(0, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float speech = GetLine(mGrid, 0)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_COMMENTARY, speech / 5.0f, true);
-    float music = mGrid->GetCell(1, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float music = GetLine(mGrid, 1)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_MUSIC, music / 5.0f, true);
-    float sounds = mGrid->GetCell(2, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float sounds = GetLine(mGrid, 2)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_SOUNDS, sounds / 5.0f, true);
-    float frontend = mGrid->GetCell(3, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float frontend = GetLine(mGrid, 3)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_FRONTEND, frontend / 5.0f, true);
-    float crowd = mGrid->GetCell(4, 0)->Get("TL1", true)->AsTextList()->GetIndex();
+    float crowd = GetLine(mGrid, 4)->Get("TL1", true)->AsTextList()->GetIndex();
     audio->SetGroupVolume(VOLUME_GROUP_CROWD, crowd / 5.0f, true);
 }
 
@@ -384,9 +386,7 @@ void cFEIngameSettings::ShowGameplay() {
     AppendText(text, away);
     AppendText(text, gLocale->GetText(3004));
     AppendText(text, gLocale->GetText(3316));
-    Get("GAMEPLAY", true)
-        ->AsGridGroup()
-        ->GetCell(0, 0)
+    GetLine(Get("GAMEPLAY", true)->AsGridGroup(), 0)
         ->Get("DIFFICULTY", true)
         ->AsTextButton()
         ->SetText(text);
@@ -394,9 +394,7 @@ void cFEIngameSettings::ShowGameplay() {
     AppendText(text, home);
     AppendText(text, gLocale->GetText(3004));
     AppendText(text, gLocale->GetText(3316));
-    Get("GAMEPLAY", true)
-        ->AsGridGroup()
-        ->GetCell(1, 0)
+    GetLine(Get("GAMEPLAY", true)->AsGridGroup(), 1)
         ->Get("DIFFICULTY", true)
         ->AsTextButton()
         ->SetText(text);
@@ -434,34 +432,34 @@ void cFEIngameSettings::ShowGameplay() {
 // one line stays off while the fielding is automatic.
 void cFEIngameSettings::ShowVisual() {
     cBackend* backend = GetSceneAt(0)->mBackend;
-    SetChoice(mGrid, 0, backend->mSettings->mUnk124);
-    SetChoice(mGrid, 1, backend->mSettings->mUnk128);
-    SetChoice(mGrid, 2, backend->mSettings->mUnk30);
-    SetChoice(mGrid, 3, backend->mSettings->mUnk34);
-    SetChoice(mGrid, 4, backend->mSettings->mUnk50);
-    SetChoice(mGrid, 5, backend->mSettings->mShowPitchTrail);
-    SetChoice(mGrid, 6, backend->mSettings->mUnk130);
-    SetChoice(mGrid, 7, backend->mSettings->mLandingSpotShown);
-    SetChoice(mGrid, 8, backend->mSettings->mUnk12C);
-    SetChoice(mGrid, 9, backend->mSettings->mUnk134);
-    SetChoice(mGrid, 10, backend->mSettings->mUnk138);
-    SetChoice(mGrid, 11, backend->mSettings->mReplaySetting);
-    SetChoice(mGrid, 12, backend->mSettings->mUnk140);
-    SetChoice(mGrid, 13, backend->mSettings->mBatterCard);
-    SetChoice(mGrid, 14, backend->mSettings->mUnk144);
+    SetChoice(mGrid, 0, backend->GetSettings()->GetUnk124());
+    SetChoice(mGrid, 1, backend->GetSettings()->GetUnk128());
+    SetChoice(mGrid, 2, backend->GetSettings()->GetUnk30());
+    SetChoice(mGrid, 3, backend->GetSettings()->GetUnk34());
+    SetChoice(mGrid, 4, backend->GetSettings()->GetUnk50());
+    SetChoice(mGrid, 5, backend->GetSettings()->GetPitchTrailSetting());
+    SetChoice(mGrid, 6, backend->GetSettings()->GetUnk130());
+    SetChoice(mGrid, 7, backend->GetSettings()->GetLandingSpotSetting());
+    SetChoice(mGrid, 8, backend->GetSettings()->GetUnk12C());
+    SetChoice(mGrid, 9, backend->GetSettings()->GetUnk134());
+    SetChoice(mGrid, 10, backend->GetSettings()->GetUnk138());
+    SetChoice(mGrid, 11, backend->GetSettings()->GetReplaySetting());
+    SetChoice(mGrid, 12, backend->GetSettings()->GetUnk140());
+    SetChoice(mGrid, 13, backend->GetSettings()->GetBatterCard());
+    SetChoice(mGrid, 14, backend->GetSettings()->GetUnk144());
     int stadium = backend->mConditions->mStadium;
-    SetChoice(mGrid, 15, backend->mSettings->mUnk150);
+    SetChoice(mGrid, 15, backend->GetSettings()->GetUnk150());
     if (stadium == STADIUM_POLODAY || stadium == STADIUM_GRIFDAY || stadium == STADIUM_SHIBDAY ||
         stadium == STADIUM_FENCDAY || stadium == STADIUM_SPOTDAY || stadium == STADIUM_CROSDAY ||
         stadium == STADIUM_FORBDAY)
-        mGrid->GetCell(15, 0)->SetEnabled(true);
+        GetLine(mGrid, 15)->SetEnabled(true);
     else
-        mGrid->GetCell(15, 0)->SetEnabled(false);
+        GetLine(mGrid, 15)->SetEnabled(false);
     if (backend->mSettings->mMode == FIELDING_MODE_AUTOMATIC) {
-        mGrid->GetCell(6, 0)->SetEnabled(false);
+        GetLine(mGrid, 6)->SetEnabled(false);
         SetChoice(mGrid, 6, 0);
     } else {
-        mGrid->GetCell(6, 0)->SetEnabled(true);
+        GetLine(mGrid, 6)->SetEnabled(true);
     }
 }
 
@@ -501,19 +499,19 @@ void cFEIngameSettings::ShowVolumes() {
     mGrid->Init();
     cBackend* backend = GetSceneAt(0)->mBackend;
     int speech = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_COMMENTARY) * 5.0f);
-    mGrid->GetCell(0, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(speech + 0.5f));
+    GetLine(mGrid, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(speech + 0.5f));
     mSpeechVolume = speech;
     int music = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_MUSIC) * 5.0f);
-    mGrid->GetCell(1, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(music + 0.5f));
+    GetLine(mGrid, 1)->Get("TL1", true)->AsTextList()->SetIndex((int)(music + 0.5f));
     mMusicVolume = music;
     int sounds = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_SOUNDS) * 5.0f);
-    mGrid->GetCell(2, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(sounds + 0.5f));
+    GetLine(mGrid, 2)->Get("TL1", true)->AsTextList()->SetIndex((int)(sounds + 0.5f));
     mSoundVolume = sounds;
     int frontend = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_FRONTEND) * 5.0f);
-    mGrid->GetCell(3, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(frontend + 0.5f));
+    GetLine(mGrid, 3)->Get("TL1", true)->AsTextList()->SetIndex((int)(frontend + 0.5f));
     mFrontendVolume = frontend;
     int crowd = (int)(backend->mSettings->GetVolume(VOLUME_GROUP_CROWD) * 5.0f);
-    mGrid->GetCell(4, 0)->Get("TL1", true)->AsTextList()->SetIndex((int)(crowd + 0.5f));
+    GetLine(mGrid, 4)->Get("TL1", true)->AsTextList()->SetIndex((int)(crowd + 0.5f));
     mCrowdVolume = crowd;
 }
 

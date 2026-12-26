@@ -1745,67 +1745,67 @@ int ShowPitchingStaff(cFEGroup* group, unsigned int key, int fillTable, int row)
     cFEGroup* pitcherGroup = group->Get("PITCHER", true)->AsGroup();
     cFEGroup* infoGroup = pitcherGroup->Get("INFOGROUP", true)->AsGroup();
     cFEGridGroup* grid = pitcherGroup->Get("PITCHGRID", false)->AsGridGroup();
-    cBackend* game = gGameStore->mGames[0];
+    cBackend* game = gGameStore->GetGame(0);
     cInGameState* state = game->mGame.GetState();
     cGameSettings* settings = game->mSettings;
+    cInGameTeam* away = game->GetTeam(TEAM_AWAY);
     cInGameTeam* team;
-    if (state->GetTeam(TEAM_AWAY)->mRecord.mKey == key && settings->GetController(TEAM_AWAY) != -1)
-        team = state->GetTeam(TEAM_AWAY);
+    if (state->GetAwayTeamID() == key && settings->GetController(TEAM_AWAY) != -1)
+        team = away;
     else
-        team = state->GetTeam(TEAM_HOME);
+        team = game->GetTeam(TEAM_HOME);
 
-    int starters = team->mStaff.mStarters.GetCount();
-    int longRelievers = team->mStaff.mLongRelievers.GetCount();
-    int middleRelievers = team->mStaff.mMiddleRelievers.GetCount();
-    int setupMen = team->mStaff.mSetupMen.GetCount();
-    int closers = team->mStaff.mClosers.GetCount();
+    const int starters = team->mStaff.mStarters.GetCount();
+    const int longRelievers = team->mStaff.mLongRelievers.GetCount();
+    const int middleRelievers = team->mStaff.mMiddleRelievers.GetCount();
+    const int setupMen = team->mStaff.mSetupMen.GetCount();
+    const int closers = team->mStaff.mClosers.GetCount();
     int count = starters + longRelievers + middleRelievers + setupMen + closers;
+    int player;
     if (fillTable) {
         int tableRow = 0;
-        int i;
         grid->SetRowCount(count + 1, false);
         grid->Init();
-        for (i = 0; i < starters; i++) {
+        for (int i = 0; i < starters; i++) {
             index = team->GetStarter(i);
-            int player = team->GetPlayerID(index);
+            player = team->GetPlayerID(index);
             tableRow++;
             ShowPitchingStaffRow(grid, tableRow, player, team->IsAvailable(index));
             if (i == 0)
                 ShowPitcherRatings(infoGroup, player, true, 0);
         }
-        for (i = 0; i < longRelievers; i++) {
+        for (int i = 0; i < longRelievers; i++) {
             index = team->GetLongReliever(i);
-            int player = team->GetPlayerID(index);
+            player = team->GetPlayerID(index);
             tableRow++;
             ShowPitchingStaffRow(grid, tableRow, player, team->IsAvailable(index));
         }
-        for (i = 0; i < middleRelievers; i++) {
+        for (int i = 0; i < middleRelievers; i++) {
             index = team->GetMiddleReliever(i);
-            int player = team->GetPlayerID(index);
+            player = team->GetPlayerID(index);
             tableRow++;
             ShowPitchingStaffRow(grid, tableRow, player, team->IsAvailable(index));
         }
-        for (i = 0; i < setupMen; i++) {
+        for (int i = 0; i < setupMen; i++) {
             index = team->GetSetupMan(i);
-            int player = team->GetPlayerID(index);
+            player = team->GetPlayerID(index);
             tableRow++;
             ShowPitchingStaffRow(grid, tableRow, player, team->IsAvailable(index));
         }
-        for (i = 0; i < closers; i++) {
+        for (int i = 0; i < closers; i++) {
             index = team->GetCloser(i);
-            int player = team->GetPlayerID(index);
+            player = team->GetPlayerID(index);
             tableRow++;
             ShowPitchingStaffRow(grid, tableRow, player, team->IsAvailable(index));
         }
     }
 
     int available = 0;
-    int i;
-    for (i = 1; i < grid->GetRowCount(); i++) {
+    for (int i = 1; i < grid->GetRowCount(); i++) {
         if (grid->IsCellEnabled(i, 0))
             available++;
     }
-    for (i = 0; i < grid->GetRowCount(); i++) {
+    for (int i = 0; i < grid->GetRowCount(); i++) {
         if (grid->IsCellEnabled(row, 0))
             break;
         if (available == 0) {
@@ -1833,7 +1833,7 @@ int ShowPitchingStaff(cFEGroup* group, unsigned int key, int fillTable, int row)
     else if (row < count)
         index = team->GetCloser(row - starters - longRelievers - middleRelievers - setupMen);
 
-    int player = team->GetPlayerID(index);
+    player = team->GetPlayerID(index);
     ShowPitcherRatings(infoGroup, player, true, 0);
     FormatPlayerName(name, player, FENAME_INITIAL);
     pitcherGroup->Get("PLAYERNAME", true)->AsText()->SetText(name);

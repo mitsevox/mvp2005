@@ -23,9 +23,9 @@ cFEText::cFEText(const char* name, int depth, bool visible, bool enabled, int x,
     : cFEElement(name, FEELEMENT_TEXT, depth, visible, enabled, x, y, width, height, flag8, flag9,
                  0, 1.0f),
       mText(0), mTextId(-1), mFont(font), mColor(color), mOffsetX(offsetX), mOffsetY(offsetY),
-      mAlignment(alignment), mEditable(editable), mWraps(wraps), mUnkBit3(false), mUnk6C(15)
+      mAlignment(alignment), mEditable(editable), mWraps(wraps), mUpperCase(upperCase),
+      mUnkBit3(false), mUnk6C(15)
 {
-    mUpperCase = upperCase;
     mCut = false;
     mHasDrawnLine = false;
     mBreaksWords = false;
@@ -33,7 +33,7 @@ cFEText::cFEText(const char* name, int depth, bool visible, bool enabled, int x,
     mCutKind = FETEXT_CUT_OFF;
     mUnk88 = 0;
     mLineSpacing = lineSpacing;
-    if (mEditable) {
+    if (GetEditable()) {
         mText = new ((cMemHeap*)((unsigned int)cFEManager::Get()->GetScreenHeap() | 0x100))
             unsigned short[399];
         mCapacity = 399;
