@@ -123,6 +123,14 @@ public:
     static void Constructor(void* data, EAGL::DynamicLoader* loader, const char* name);
     static void Destructor(void* data);
     int GetAnimIndex(const char* name);
+    // The animation with a name, or 0 when the bank has none.
+    AnimMemoryMap* GetAnim(const char* name)
+    {
+        int index = GetAnimIndex(name);
+        if (index == -1)
+            return 0;
+        return mAnims[index];
+    }
 
 private:
     friend class FnDefaultAnimBank;
@@ -156,13 +164,7 @@ public:
     virtual int GetNumAnims() { return mBank->mNumAnims; }
     virtual AnimMemoryMap* GetAnim(int index) { return mBank->mAnims[index]; }
     virtual char* GetAnimName(int index) { return mBank->mAnimNames[index]; }
-    virtual AnimMemoryMap* GetAnim(const char* name)
-    {
-        int index = mBank->GetAnimIndex(name);
-        if (index == -1)
-            return 0;
-        return mBank->mAnims[index];
-    }
+    virtual AnimMemoryMap* GetAnim(const char* name) { return mBank->GetAnim(name); }
     virtual int GetAnimIndex(const char* name) { return mBank->GetAnimIndex(name); }
     virtual int Unk8035EE7C() { return mBank->mUnk08; }
 

@@ -2053,7 +2053,7 @@ void cJumbotronPicture::Release()
         delete mPictures[i];
         SetPicture(i, 0);
     }
-    DELETE_AND_CLEAR(mTitleTexture);
+    SetTitleTexture(0);
 }
 
 // Shows the groups of a model that belong to the choices made for the ballpark. Most groups are shown from
