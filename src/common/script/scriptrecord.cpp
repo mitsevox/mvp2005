@@ -214,7 +214,7 @@ cScript::~cScript()
 }
 
 // A script record has no extra action for this tuning hook.
-void cScript::Slot8()
+void cScript::Slot8(unsigned int nameHash)
 {
 }
 

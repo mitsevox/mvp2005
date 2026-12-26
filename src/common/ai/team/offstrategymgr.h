@@ -17,7 +17,7 @@ public:
     virtual unsigned int GetTypeId() { return 0xE608C67F; }
     virtual cTunables* Create();
     // This record has a distinct implementation in the inherited tuning slot.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     static cStealTunables* Get();
 
@@ -80,7 +80,7 @@ public:
     virtual unsigned int GetTypeId() { return 0xEA9F4BCE; }
     virtual cTunables* Create();
     // This record has a distinct implementation in the inherited tuning slot.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     static cHitNRunTunables* Get();
 

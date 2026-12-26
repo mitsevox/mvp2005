@@ -1252,8 +1252,8 @@ void cDatabaseTableManager::GetTeamStrengths(unsigned int teamID, float* hitting
                 weight = place < NUM_TOP_STARTERS ? 4.0f : 3.0f;
             else
                 weight = 1.0f;
-            if (rows->CountRelievers(teamID, RELIEF_CLOSER)
-                && rows->GetReliever(teamID, RELIEF_CLOSER, 0) == player)
+            if (rows->CountClosers(teamID)
+                && rows->GetCloser(teamID, 0) == player)
                 weight = 3.0f;
             pitchingTotal += overall * weight;
         } else {
@@ -3696,7 +3696,7 @@ unsigned char cDatabaseTableManager::GetNextStarterIndex(unsigned int teamID) co
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mRotation.mValues[rows->mRows[index].mRotation.mPosition];
+    return rows->mRows[index].mRoster.mRotation.mValues[rows->mRows[index].mRoster.mRotation.mPosition];
 }
 
 // The place in the rotation of the next starter.
@@ -3704,7 +3704,7 @@ unsigned int cDatabaseTableManager::GetRotationPlace(unsigned int teamID) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mRotation.mPosition;
+    return rows->mRows[index].mRoster.mRotation.mPosition;
 }
 
 // Finds a pitcher's place in the rotation.
@@ -3766,7 +3766,7 @@ void cDatabaseTableManager::AddLongReliever(unsigned int teamID, unsigned int pl
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].AddReliever(RELIEF_LONG, playerID);
+    rows->mRows[index].AddLongReliever(playerID);
 }
 
 // Takes a pitcher out of a team's long relievers. The ones behind move up.
@@ -3782,13 +3782,13 @@ void cDatabaseTableManager::SetLongReliever(unsigned int teamID, unsigned int pl
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetReliever(RELIEF_LONG, place, playerID);
+    rows->mRows[index].SetLongReliever(place, playerID);
 }
 
 // The long reliever at a place on a team.
 unsigned int cDatabaseTableManager::GetLongReliever(unsigned int teamID, unsigned int place) const
 {
-    return mKeyLookupTable.mIndexedRows->GetReliever(teamID, RELIEF_LONG, place);
+    return mKeyLookupTable.mIndexedRows->GetLongReliever(teamID, place);
 }
 
 // How many long relievers a team has.
@@ -3796,7 +3796,7 @@ int cDatabaseTableManager::CountLongRelievers(unsigned int teamID) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mLists[RELIEF_LONG].GetCount();
+    return rows->mRows[index].mRoster.mLongRelief.GetCount();
 }
 
 // Whether a pitcher is a long reliever.
@@ -3821,7 +3821,7 @@ void cDatabaseTableManager::AddMiddleReliever(unsigned int teamID, unsigned int 
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].AddReliever(RELIEF_MIDDLE, playerID);
+    rows->mRows[index].AddMiddleReliever(playerID);
 }
 
 // Puts a pitcher at a place among a team's middle relievers.
@@ -3829,7 +3829,7 @@ void cDatabaseTableManager::SetMiddleReliever(unsigned int teamID, unsigned int 
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetReliever(RELIEF_MIDDLE, place, playerID);
+    rows->mRows[index].SetMiddleReliever(place, playerID);
 }
 
 // Takes a pitcher out of a team's middle relievers. The ones behind move up.
@@ -3843,7 +3843,7 @@ void cDatabaseTableManager::RemoveMiddleReliever(unsigned int teamID, unsigned i
 // The middle reliever at a place on a team.
 unsigned int cDatabaseTableManager::GetMiddleReliever(unsigned int teamID, unsigned int place) const
 {
-    return mKeyLookupTable.mIndexedRows->GetReliever(teamID, RELIEF_MIDDLE, place);
+    return mKeyLookupTable.mIndexedRows->GetMiddleReliever(teamID, place);
 }
 
 // How many middle relievers a team has.
@@ -3851,7 +3851,7 @@ int cDatabaseTableManager::CountMiddleRelievers(unsigned int teamID) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mLists[RELIEF_MIDDLE].GetCount();
+    return rows->mRows[index].mRoster.mMiddleRelief.GetCount();
 }
 
 // Whether a pitcher is a middle reliever.
@@ -3876,7 +3876,7 @@ void cDatabaseTableManager::AddSetupMan(unsigned int teamID, unsigned int player
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].AddReliever(RELIEF_SETUP, playerID);
+    rows->mRows[index].AddSetupMan(playerID);
 }
 
 // Puts a pitcher at a place among a team's setup men.
@@ -3884,7 +3884,7 @@ void cDatabaseTableManager::SetSetupMan(unsigned int teamID, unsigned int place,
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetReliever(RELIEF_SETUP, place, playerID);
+    rows->mRows[index].SetSetupMan(place, playerID);
 }
 
 // Takes a pitcher out of a team's setup men. The ones behind move up.
@@ -3898,7 +3898,7 @@ void cDatabaseTableManager::RemoveSetupMan(unsigned int teamID, unsigned int pla
 // The setup man at a place on a team.
 unsigned int cDatabaseTableManager::GetSetupMan(unsigned int teamID, unsigned int place) const
 {
-    return mKeyLookupTable.mIndexedRows->GetReliever(teamID, RELIEF_SETUP, place);
+    return mKeyLookupTable.mIndexedRows->GetSetupMan(teamID, place);
 }
 
 // How many setup men a team has.
@@ -3906,7 +3906,7 @@ int cDatabaseTableManager::CountSetupMen(unsigned int teamID) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mLists[RELIEF_SETUP].GetCount();
+    return rows->mRows[index].mRoster.mSetup.GetCount();
 }
 
 // Whether a pitcher is a setup man.
@@ -3931,7 +3931,7 @@ void cDatabaseTableManager::AddCloser(unsigned int teamID, unsigned int playerID
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].AddReliever(RELIEF_CLOSER, playerID);
+    rows->mRows[index].AddCloser(playerID);
 }
 
 // Puts a pitcher at a place among a team's closers.
@@ -3939,7 +3939,7 @@ void cDatabaseTableManager::SetCloser(unsigned int teamID, unsigned int place, u
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetReliever(RELIEF_CLOSER, place, playerID);
+    rows->mRows[index].SetCloser(place, playerID);
 }
 
 // Takes a pitcher out of a team's closers. The ones behind move up.
@@ -3953,7 +3953,7 @@ void cDatabaseTableManager::RemoveCloser(unsigned int teamID, unsigned int playe
 // The closer at a place on a team.
 unsigned int cDatabaseTableManager::GetCloser(unsigned int teamID, unsigned int place) const
 {
-    return mKeyLookupTable.mIndexedRows->GetReliever(teamID, RELIEF_CLOSER, place);
+    return mKeyLookupTable.mIndexedRows->GetCloser(teamID, place);
 }
 
 // How many closers a team has.
@@ -3961,7 +3961,7 @@ int cDatabaseTableManager::CountClosers(unsigned int teamID) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mLists[RELIEF_CLOSER].GetCount();
+    return rows->mRows[index].mRoster.mCloser.GetCount();
 }
 
 // Whether a pitcher is a closer.
@@ -3986,7 +3986,7 @@ unsigned char cDatabaseTableManager::CountTeamPlayers(unsigned int teamID) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    return static_cast<unsigned char>(rows->mRows[index].mPlayers.GetCount());
+    return static_cast<unsigned char>(rows->mRows[index].mRoster.mPlayers.GetCount());
 }
 
 // Whether a player is on the roster of a team.
@@ -4022,7 +4022,7 @@ void cDatabaseTableManager::AddTeamPlayer(unsigned int teamID, unsigned int play
 {
     DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].mPlayers.Append(playerID);
+    rows->mRows[index].mRoster.mPlayers.Append(playerID);
 }
 
 // What is wrong with a team's roster, if anything.

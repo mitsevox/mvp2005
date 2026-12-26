@@ -30,7 +30,7 @@ void cScriptIdleGoal::Register()
 }
 
 // Translates the shared idle tuning choices into this command's movement settings.
-void cScriptIdleGoal::Slot8()
+void cScriptIdleGoal::Slot8(unsigned int nameHash)
 {
     ResolveIdleGoalSettings(mUrgency, mIntensity, mAccuracy);
 }

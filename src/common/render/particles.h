@@ -67,7 +67,7 @@ public:
     virtual unsigned int GetTypeId() { return 0xD99143B6; }
     virtual cTunables* Create();
     // Keeps the emitter from sending out more particles than there is room for.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     static cParticleEmitter* Find(unsigned int nameHash);
 
@@ -143,7 +143,7 @@ public:
     virtual cTunables* Create();
     virtual void CopyOwnedDataTo(cTunables* destination);
     // Makes the colours and the textures ready.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     static cFxSystem* Find(unsigned int nameHash);
 

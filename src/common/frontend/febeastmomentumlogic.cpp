@@ -91,7 +91,7 @@ void cFEBEASTMomentumLogic::Register()
 }
 
 // Nothing has to be done with the values once they are read.
-void cFEBEASTMomentumLogic::Slot8()
+void cFEBEASTMomentumLogic::Slot8(unsigned int nameHash)
 {
 }
 

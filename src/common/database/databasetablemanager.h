@@ -404,7 +404,7 @@ enum { NUM_TEAMS = 124 };
 class cTeamRivals {
 public:
     cTeamRivals(cDatabaseTableManager* database);
-    virtual ~cTeamRivals();
+    virtual ~cTeamRivals() {}
 
     unsigned int GetRival(unsigned int team, unsigned int rival) const;
     unsigned int GetRivalAt(int index, unsigned int rival) const;
