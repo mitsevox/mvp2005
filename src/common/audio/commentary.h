@@ -335,7 +335,7 @@ class BatterIntros
 {
 public:
     BatterIntros();
-    virtual ~BatterIntros();
+    virtual ~BatterIntros() {}
 
     void Reset();
     void MarkSaid();

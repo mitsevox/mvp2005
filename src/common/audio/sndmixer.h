@@ -17,7 +17,7 @@ public:
     virtual const char* GetName() { return ClassName(); }
     virtual unsigned int GetTypeId() { return 0x9A0B3B52; }
     virtual cTunables* Create();
-    virtual void Slot8(); // Applies the volumes.
+    virtual void Slot8(unsigned int nameHash); // Applies the volumes.
 
     static const char* ClassName() { return "cSndMixer"; }
     static cSndMixer* Find(unsigned int nameHash);

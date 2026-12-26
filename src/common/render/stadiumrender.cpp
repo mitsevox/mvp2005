@@ -44,7 +44,7 @@ cTunables* cBeastStadiumRender::Create()
 }
 
 // The three numbers of the colour stand together in the text, so they are read apart from the rest.
-void cBeastStadiumRender::Slot8()
+void cBeastStadiumRender::Slot8(unsigned int nameHash)
 {
     mFog.mRed = mFogRGB[0];
     mFog.mGreen = mFogRGB[1];

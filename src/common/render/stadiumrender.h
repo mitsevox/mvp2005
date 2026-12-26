@@ -16,7 +16,7 @@ public:
     virtual unsigned int GetTypeId() { return 0x10B3208E; }
     virtual cTunables* Create();
     // Takes over the fog's colour.
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     // The ballpark's record.
     static cBeastStadiumRender* Get();

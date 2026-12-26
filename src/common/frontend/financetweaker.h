@@ -16,7 +16,7 @@ public:
     virtual const char* GetName() { return ClassName(); }
     virtual unsigned int GetTypeId() { return 0x6DB1A80F; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 
     static const char* ClassName() { return "cFinanceTweaker"; }
 

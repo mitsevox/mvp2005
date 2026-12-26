@@ -26,7 +26,7 @@ void cBlendDepthOfField::Register()
 }
 
 // Keeps the configured endpoints and blend curve between uses.
-void cBlendDepthOfField::Slot8()
+void cBlendDepthOfField::Slot8(unsigned int nameHash)
 {
 }
 

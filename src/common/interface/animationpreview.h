@@ -16,6 +16,8 @@ public:
     // Does what the state asks for.
     virtual void ClientSlot5();
     virtual void Update();
+    // Takes the page off the screen.
+    virtual void Stop();
 
     // The one preview, made when something first asks for it.
     static cAnimationPreview* Get();
@@ -31,8 +33,6 @@ private:
         STATE_SEEKING   // moves the clock to a moment of the animation
     };
 
-    // Takes the page off the screen.
-    void Stop();
     // One frame in each of the states.
     void UpdateWaiting();
     void UpdateStarting();
