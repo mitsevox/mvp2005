@@ -3,13 +3,16 @@
 #ifndef FEPLAYERSPANEL_H
 #define FEPLAYERSPANEL_H
 
+#include "common/database/picklist.h"
 #include "common/frontend/fepanel.h"
 
 class cFEShapeList;
 class cFETextList;
 
-// A list of the club's best players for the minigame, by the home runs or the strikeouts of a
-// level. The row over the list switches between two kinds of numbers. In progress.
+// A list of a club's players, the best first, for the home run and pitcher showdowns, the duel and
+// the minigames of spring training: pitchers by their strikeouts of the year, everyone else by
+// their home runs. In the batting game of a franchise the row over the list switches between the
+// points earned against right-handed and against left-handed pitchers.
 class cFEPlayersPanel : public cFEPanel {
 public:
     cFEPlayersPanel(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -35,14 +38,16 @@ public:
 private:
     void ShowPlayer();
     void FillList();
+    void ShowPoints(cPickList<int>* players);
+    void ListPlayers(cPickList<int>* players);
 
     cFEGridGroup* mList;
     cFEShapeList* mTeamLogo;
     cFETextList* mLeague;
-    int mUnk160;
+    unsigned int mPlayer; // the one that shows
     int mRow; // the selected one, kept while the panel is closed
     int mSide; // 1 for the home side
-    int mUnk16C;
+    int mIsAgainstRight; // the points of the batting game are those against right-handers
     cFEGroup* mInfo;
 };
 
