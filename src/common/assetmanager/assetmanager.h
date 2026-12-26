@@ -889,7 +889,15 @@ private:
     friend class cStadiumAssets;
     enum { kPictureCount = 1 };
 
-    void SetPicture(int index, EAGL::TAR* picture) { mPictures[index] = picture; }
+    // The old title goes when another takes its place.
+    void SetTitleTexture(EAGL::TAR* const& texture)
+    {
+        if (mTitleTexture != texture) {
+            delete mTitleTexture;
+            mTitleTexture = texture;
+        }
+    }
+    void SetPicture(int index, EAGL::TAR* const& picture) { mPictures[index] = picture; }
 
     int mIsShown;
     float mUnk04; // Set to -1 and not used since.
@@ -1209,27 +1217,37 @@ class cAssetManager : public cAnimationProvider {
 
 public:
     cAssetManager();
-    virtual float QueryAnimationDuration(unsigned int hash);
-    virtual const char* QueryAnimationName(unsigned int hash);
+    // What the animation library asks the game for.
+    virtual float QueryAnimationDuration(unsigned int hash) { return GetAnimationDuration(hash); }
+    // The game does not keep the names of the animations.
+    virtual const char* QueryAnimationName(unsigned int hash) { return ""; }
     virtual void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
-                                          EAGLAnim::FnAnim* auxiliary);
+                                          EAGLAnim::FnAnim* auxiliary)
+    {
+        ReleaseAnimationInstances(hash, animation, auxiliary);
+    }
     virtual bool AcquireAnimationResource(unsigned int hash, float* duration,
                                           EAGLAnim::FnAnim** animation,
-                                          EAGLAnim::FnAnim** auxiliary);
-    virtual int GetHatNodeIndex();
-    virtual int GetHeadNodeIndex();
-    virtual int GetNeckNodeIndex();
-    virtual int Unk802CB768();
-    virtual int GetLeftEyeNodeIndex();
-    virtual int GetRightEyeNodeIndex();
-    virtual int GetHipsNodeIndex();
-    virtual int GetTrajectoryNodeIndex();
-    virtual int GetChooserRecordIndex();
-    virtual int GetLeftThumbNodeIndex();
-    virtual int GetRightThumbNodeIndex();
-    virtual int Unk802CB778();
-    virtual int Unk802CB7A8();
-    virtual int Unk802CB790();
+                                          EAGLAnim::FnAnim** auxiliary)
+    {
+        return AcquireAnimationInstances(hash, duration, animation, auxiliary);
+    }
+    // The numbers of the bones, by which the animation library finds them in an animation. What the three
+    // fixed numbers stand for is not known yet.
+    virtual int GetHatNodeIndex() { return gHatNode; }
+    virtual int GetHeadNodeIndex() { return gHeadNode; }
+    virtual int GetNeckNodeIndex() { return gNeckNode; }
+    virtual int GetLeftEyeNodeIndex() { return gLEyeNode; }
+    virtual int GetRightEyeNodeIndex() { return gREyeNode; }
+    virtual int GetHipsNodeIndex() { return gHipsNode; }
+    virtual int GetTrajectoryNodeIndex() { return gTrajectoryNode; }
+    virtual int GetChooserRecordIndex() { return gNoNode; }
+    virtual int Unk802CB768() { return gHatNode; } // The Hat bone too.
+    virtual int Unk802CB778() { return 15; }
+    virtual int GetRightThumbNodeIndex() { return gRThumbNode; }
+    virtual int Unk802CB790() { return 8; }
+    virtual int GetLeftThumbNodeIndex() { return gLThumbNode; }
+    virtual int Unk802CB7A8() { return 8; }
     virtual ~cAssetManager();
 
     void LoadPreloadAssets();

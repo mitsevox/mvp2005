@@ -344,12 +344,14 @@ void* LoadResource(const char* path, int memoryClass, int archive, int* length)
     return result;
 }
 
-// Reads an archive entry into caller storage, falling back to a file read without an image.
+// Reads an archive entry into caller storage, falling back to a file read without an image. Returns how many
+// bytes it read, of a packed entry the size before it is unpacked.
 int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
 {
     void* image = 0;
     int mode = RESOURCE_READ_NOTHING;
     int offset;
+    int result = 0;
     int size = 0;
     ResolveResourceArchive(archive, &image, &mode);
     switch (mode) {
@@ -379,7 +381,8 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
         size = ReadResourceFileIntoBuffer(path, out, limit);
         break;
     }
-    return size;
+    result = size;
+    return result;
 }
 
 // An archive entry can borrow its storage from a mounted image.
@@ -5554,113 +5557,3 @@ cAssetSkeletonCache::BoneProfile* cAssetSkeletonCache::GetBoneProfile(int index)
 
 // The number that stands for no bone.
 signed char gNoNode = -2;
-
-// Supplies the animation length through the asset manager interface.
-float cAssetManager::QueryAnimationDuration(unsigned int hash)
-{
-    return GetAnimationDuration(hash);
-}
-
-// Would tell an animation's name. The game does not keep the names.
-const char* cAssetManager::QueryAnimationName(unsigned int)
-{
-    return "";
-}
-
-// Releases both playback instances and the reference to their animation bank.
-void cAssetManager::ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
-                                             EAGLAnim::FnAnim* auxiliary)
-{
-    ReleaseAnimationInstances(hash, animation, auxiliary);
-}
-
-// Supplies the playback instances and their duration.
-bool cAssetManager::AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
-                                             EAGLAnim::FnAnim** auxiliary)
-{
-    return AcquireAnimationInstances(hash, duration, animation, auxiliary);
-}
-
-// Returns the cached index of the Hat node.
-int cAssetManager::GetHatNodeIndex()
-{
-    return gHatNode;
-}
-
-// Returns the cached index of the Head node.
-int cAssetManager::GetHeadNodeIndex()
-{
-    return gHeadNode;
-}
-
-// Returns the cached index of the Neck node.
-int cAssetManager::GetNeckNodeIndex()
-{
-    return gNeckNode;
-}
-
-// Returns the cached index of the left eye node.
-int cAssetManager::GetLeftEyeNodeIndex()
-{
-    return gLEyeNode;
-}
-
-// Returns the cached index of the right eye node.
-int cAssetManager::GetRightEyeNodeIndex()
-{
-    return gREyeNode;
-}
-
-// Returns the cached index of the Hips node.
-int cAssetManager::GetHipsNodeIndex()
-{
-    return gHipsNode;
-}
-
-// Returns the cached index of the Trajectory node.
-int cAssetManager::GetTrajectoryNodeIndex()
-{
-    return gTrajectoryNode;
-}
-
-// Reads the signed index at the start of the chooser record.
-int cAssetManager::GetChooserRecordIndex()
-{
-    return gNoNode;
-}
-
-// A second interface slot queries the same Hat node index.
-int cAssetManager::Unk802CB768()
-{
-    return gHatNode;
-}
-
-// Supplies the fixed value for this interface slot.
-int cAssetManager::Unk802CB778()
-{
-    return 15;
-}
-
-// Returns the cached index of the right thumb node.
-int cAssetManager::GetRightThumbNodeIndex()
-{
-    return gRThumbNode;
-}
-
-// Supplies the fixed value for this interface slot.
-int cAssetManager::Unk802CB790()
-{
-    return 8;
-}
-
-// Returns the cached index of the left thumb node.
-int cAssetManager::GetLeftThumbNodeIndex()
-{
-    return gLThumbNode;
-}
-
-// Supplies the fixed value for this interface slot.
-int cAssetManager::Unk802CB7A8()
-{
-    return 8;
-}
