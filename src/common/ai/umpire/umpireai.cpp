@@ -657,7 +657,7 @@ void cUmpireAI::RollBlownCall(int stealing, int isStrike) {
     int pitchCatch = manager->mFielderAI->GetPitchCatch();
     if (!stealing && !isStrike
         && (pitchCatch == PITCH_CATCH_HELD || pitchCatch == PITCH_CATCH_HARMLESS)) {
-        int offer = manager->mUnk3A4->mOffer.GetKind();
+        int offer = manager->mUnk3A4->GetOfferKind();
         if (offer == OFFER_CHECKED_TOO_LATE || offer == OFFER_CHECKED) {
             int setting = mScene->mBackend->mSettings->mUnk140;
             bool lateCount = false;
@@ -1151,7 +1151,7 @@ int cUmpireAI::PutOut(cPlayer* runner, cPlayer* fielder, int kind, int force) {
                 cBatterAI* batterAI = mManager->mUnk3A4;
                 if (kind == OUT_STRIKEOUT) {
                     if (mScene->mMode == 0) {
-                        switch (batterAI->mOffer.GetKind()) {
+                        switch (batterAI->GetOfferKind()) {
                         case OFFER_SWING:
                             if (mScene->GetCurrentBatter()->Get(33) != 14)
                                 batterAI->mFinishReason = 3;

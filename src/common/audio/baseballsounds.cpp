@@ -549,7 +549,7 @@ void PlayState::CountBounces(cPlayer* fielder, float time)
 // Remembers how the batter took the pitch.
 void BaseballSounds::SaveSwing()
 {
-    mState.mOfferKind = mScenes[0]->mUnk700->mUnk3A4->mOffer.GetKind();
+    mState.mOfferKind = mScenes[0]->mUnk700->mUnk3A4->GetOfferKind();
 }
 
 // Judges the hit: what kind it is, where it comes down and who can get to it. The crowd and the
