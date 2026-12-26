@@ -480,7 +480,7 @@ void cBullpenPair::PrepareWalkToMound(cPlayerAction* walk) {
     move->SetUnk38(1);
     move->SetUnk34(1);
 
-    cStandGoal* stand = walk->mNext->StartStand();
+    cStandGoal* stand = walk->GetNext()->StartStand();
     stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
     stand->SetUnk38(1);
@@ -529,7 +529,7 @@ void cBullpenPair::QueuePitch() {
 void cBullpenPair::PlanReturnCatch(COORD3* point, float* time) {
     cPlayerAction* followThrough = mPitcher->TakePooledActions(2);
     followThrough->StartAnimation(0x225A007B);
-    cPlayerAction* action = followThrough->mNext;
+    cPlayerAction* action = followThrough->GetNext();
     cCatchGoal* goal = action->StartCatch();
     goal->SetTimeLeft(0.0f);
     goal->SetUnk38(3);
@@ -579,12 +579,12 @@ void cBullpenPair::QueueReturnThrow() {
     float timeLeft = catchTime - mScene->mUnk700->mBullpenAI->GetTime();
     wait->SetLength(timeLeft - flightTime - releaseTime);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cThrowGoal* goal = action->StartThrow();
     goal->SetDirection(Scale(mPitchDirection, -1.0f));
     goal->SelectAnimation(16);
 
-    cStandGoal* stand = action->mNext->StartStand();
+    cStandGoal* stand = action->GetNext()->StartStand();
     stand->SetPose(kPoseCatcherStand);
     stand->SetDirection(Scale(mPitchDirection, -1.0f));
     stand->SetUnk38(1);
@@ -628,7 +628,7 @@ void cBullpenPair::PrepareReturnCatch() {
     goal->SetUnk40(9);
     goal->SelectAnimation8();
 
-    cStandGoal* stand = first->mNext->StartStand();
+    cStandGoal* stand = first->GetNext()->StartStand();
     stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
     stand->SetUnk38(1);

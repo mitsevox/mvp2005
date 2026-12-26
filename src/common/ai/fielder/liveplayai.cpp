@@ -3634,7 +3634,7 @@ int cLivePlayAI::CheckSlideIntoThrower(cPlayer* fielder)
             if (!(IsAnimationCode32(fielder, 0) || turning) || distance > near)
                 return 0;
             int move = 0;
-            for (cPlayerAction* action = runner->mActions; action; action = action->mNext) {
+            for (cPlayerAction* action = runner->mActions; action; action = action->GetNext()) {
                 if (action->mKind == 10) {
                     move = movement->mInt5B4;
                     break;
@@ -3822,7 +3822,7 @@ bool IsCatchDue(cPlayer* player)
 {
     cPlayerAction* action = player->mActions;
     while (action != 0 && action->mSkip != 0)
-        action = action->mNext;
+        action = action->GetNext();
     if (action != 0) {
         cCatchGoal* goal = action->mKind == 6 ? (cCatchGoal*)action->mPayload : 0;
         if (goal != 0) {

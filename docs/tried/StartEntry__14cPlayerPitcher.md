@@ -17,3 +17,7 @@ r11 here.
 | a copy of the roster state | 35 / 9 | 31.8% |
 | the inning capped by `Min(inning, 0)`, read twice, for the counter | 9 / 9 | 77.8% |
 | SetEntryInning by reference | 12 / 9 | 66.7% |
+| removed checks, macros in a `do while`, conditions and helpers around the two stores, about 5,000 forms | 9 / 9 | 77.8% |
+| a third value worked out from both fields after the stores and never used | 9 / 9 | identical |
+
+The last form is not used: nothing in the binary shows that the function works such a value out.

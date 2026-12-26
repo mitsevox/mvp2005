@@ -301,7 +301,7 @@ void cUmpire::MoveTo(COORD3 facing, COORD3 destination, int pace) {
             first->SetUnk34(2);
             first->SetUnk40(5);
         }
-        action = action->mNext;
+        action = action->GetNext();
         action->StartStand()->SetPose(kUmpirePoseStand);
         InstallOwnedAction(first);
     }
@@ -658,7 +658,7 @@ cPlayerAction* CreateUmpireSignal(cPlayer* umpire, int signal, COORD3 facing) {
     cUmpireSignalGoal* goal = first->StartUmpireSignal();
     goal->SetSignal(signal);
     goal->SetDirection(direction);
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     action->StartStand()->SetPose(kUmpirePoseStand);
     action->SetUnk38(2);
     action->SetUnk34(2);

@@ -1001,6 +1001,9 @@ public:
     int IsSliding(int* mode);
     int IsFinished(cPlayer* player, cChooseTarget* target);
 
+    // The action queued behind this one.
+    cPlayerAction* GetNext() { return mNext; }
+
     // Prepare the action for a kind of goal and return the goal.
     void Start(int kind) {
         mKind = kind;

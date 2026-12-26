@@ -354,7 +354,7 @@ float cGoalMovement::GetEndHeading(cPlayer* player, cChooseTarget* target) {
         float heading;
         GetStart(player, target, &position, &heading, 0, 0, 0, 0);
         COORD3 way = Subtract(GetMovementDestination(), position);
-        cPlayerAction* next = mAction->mNext;
+        cPlayerAction* next = mAction->GetNext();
         if (next && next->GetGoal()->mHasDestination) {
             COORD3 nextWay = Subtract(next->GetGoal()->GetDestination(), GetMovementDestination());
             float nextHeading = GetHeading(nextWay);
@@ -1619,7 +1619,7 @@ int cGoalMovement::TurnAtEnd(cPlayer* player) {
     unsigned int kind = node->mKindId;
     unsigned int next = node->mUnk83C;
     if (mGoal->mAction->mKind == 4 && (mMode == kModeJog || mMode == kModeRun)) {
-        cPlayerAction* nextAction = mAction->mNext;
+        cPlayerAction* nextAction = mAction->GetNext();
         if (nextAction && nextAction->mKind == 2) {
             mHasDirection = 0;
             RaiseUnk0C(5);
@@ -2417,8 +2417,8 @@ bool cGoalMovement::HasSameMovement(cGoalMovement* other, cPlayer* player, cChoo
             return false;
         return true;
     }
-    cPlayerAction* next = mAction->mNext;
-    cPlayerAction* otherNext = other->mAction->mNext;
+    cPlayerAction* next = mAction->GetNext();
+    cPlayerAction* otherNext = other->mAction->GetNext();
     if (!next && !otherNext)
         return true;
     if (next && otherNext && next->HasSameGoal(otherNext, player, target))

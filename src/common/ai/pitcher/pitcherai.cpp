@@ -978,12 +978,12 @@ cPlayerAction* cPitcherAIState::CreateWindupActions()
     cPlayerAction* first = mScene->GetLineupPlayer(4, 0)->TakePooledActions(3);
     first->Start(1);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     action->StartMovement4()->SetDestination(kMoundPosition)->SetDirection(direction);
     action->SetUnk38(1);
     action->SetUnk34(1);
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(kPoseMound);
     goal->SetDirection(direction);
     return first;

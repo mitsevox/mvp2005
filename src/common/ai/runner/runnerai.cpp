@@ -133,7 +133,7 @@ void cRunnerAI::SetDugoutExit(cPlayer* runner, cPlayerAction* action) {
     if (HasRunnerTrackingBase() && runner->mScene->mMode != 3)
         goal->EnableFlag26();
     action->SetUnk38(1);
-    action = action->mNext;
+    action = action->GetNext();
     action->Start(3);
 }
 
@@ -201,14 +201,14 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         goal->SetDirection(kFirstToSecond);
         goal->SetRunningMode(move);
 
-        action = action->mNext;
+        action = action->GetNext();
         action->mKind = 9;
         action->Reset();
         cWaitGoal* wait = ((cWaitGoal*)action->mPayload)->SetLength(0.2f);
         wait->mUnk38 = kPaceJog;
         wait->SetDirection(kFirstToSecond);
 
-        action = action->mNext;
+        action = action->GetNext();
         if (movement.mFlag04_2)
             SetDugoutExit(runner, action);
         InstallOwnedAction(actions);
@@ -263,7 +263,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         actions->mKind = 9;
         actions->Reset();
         ((cWaitGoal*)actions->mPayload)->SetLength(0.2f)->mUnk38 = kPaceJog;
-        SetDugoutExit(runner, actions->mNext);
+        SetDugoutExit(runner, actions->GetNext());
         runner->AppendActions(actions, 0);
         return;
     }
@@ -279,13 +279,13 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         goal->SetDirection(kHomeToFirst);
         goal->mUnk38 = kPaceJog;
 
-        action = actions->mNext;
+        action = actions->GetNext();
         action->mKind = 9;
         action->Reset();
         cWaitGoal* wait = ((cWaitGoal*)action->mPayload)->SetLength(0.2f);
         wait->SetDirection(kHomeToFirst);
         wait->mUnk38 = kPaceJog;
-        action = action->mNext;
+        action = action->GetNext();
     } else if (pastSecond) {
         RunPastSecondForOut(runner, reason);
         return;
@@ -293,7 +293,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         actions = runner->TakePooledActions(3);
         actions->mKind = 10;
         actions->Reset();
-        action = actions->mNext;
+        action = actions->GetNext();
     } else {
         actions = runner->TakePooledActions(2);
         action = actions;
