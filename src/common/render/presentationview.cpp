@@ -21,8 +21,6 @@ float GetRenderAspect();
 
 // The viewport of a view that names none.
 cViewport gDefaultViewport;
-// Where the picture is seen from, for the render methods.
-extern COORD4 camera_position;
 
 // A flat view is given its lens at once: positions are pixels.
 cPresentationView::cPresentationView(cTPScene* scene, const char* viewport, int kind,
@@ -384,9 +382,9 @@ void cPresentationView::UseCamera()
         mCameraView->CopyViewTransform(&transform);
         mViewPort->SetViewMatrix(transform.m);
         COORD3 position = mCameraView->GetPosition();
-        camera_position.x = position.x;
-        camera_position.y = position.y;
-        camera_position.z = position.z;
+        cRenderManager::camera_position.x = position.x;
+        cRenderManager::camera_position.y = position.y;
+        cRenderManager::camera_position.z = position.z;
     }
 }
 

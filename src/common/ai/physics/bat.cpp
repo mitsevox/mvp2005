@@ -9,7 +9,7 @@
 #include "eagl/transform.h"
 #include "gamelib/corelib/geometry.h"
 #include "gc/exception/floatcolor.h"
-#include "common/render/native_render_model.h"
+#include "common/render/beastlight.h"
 #include "gc/exception/gameglobals.h"
 
 extern const COORD3 gUnitX;

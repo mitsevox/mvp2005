@@ -16,6 +16,7 @@
 #include <stdlib.h>
 
 cRenderClientPool* gRenderClientPool = 0;
+MATRIX4 cRenderClientPool::smFlip;
 
 // While something is drawn that belongs to one side of the screen, how far it moves to stay there, as a
 // part of the screen's width.
@@ -175,6 +176,27 @@ cRenderClientPool::cRenderClientPool(int maxPrimary, int maxAlternate, int textL
     SetUp();
 }
 
+// Creates the shared pool with the capacities requested by the startup mode.
+extern "C" void EnsureRenderClientPool(int alternate)
+{
+    if (!gRenderClientPool) {
+        if (alternate) {
+            gRenderClientPool = new ((cMemHeap*)0x100) cRenderClientPool(270, 0, 4096, 300);
+        } else {
+            gRenderClientPool = new ((cMemHeap*)0x100) cRenderClientPool(130, 30, 2048, 165);
+        }
+    }
+}
+
+// Runs the concrete pool destructor and drops the shared reference.
+extern "C" void ReleaseRenderClientPool()
+{
+    if (gRenderClientPool) {
+        delete gRenderClientPool;
+        gRenderClientPool = 0;
+    }
+}
+
 // Frees the lists and the vertices.
 cRenderClientPool::~cRenderClientPool()
 {
@@ -230,6 +252,12 @@ void cRenderClientPool::SetUp()
         }
     }
     ResetQueues();
+}
+
+// A subsequent reset preserves the primary queues while this flag is set.
+void cRenderClientPool::SetKeepPrimary(int keep)
+{
+    mKeepPrimary = keep;
 }
 
 // Turns a point round the middle. An angle below zero counts as zero and one above a whole turn as a whole
@@ -417,6 +445,39 @@ void cRenderClientPool::AddText(const unsigned short* text, int font, unsigned i
             record->mOrder = gSubmissionOrder++;
         }
     }
+}
+
+// Restarts the submission sequence and clears the appropriate queues for this reset.
+void cRenderClientPool::ResetQueues()
+{
+    if (mKeepPrimary)
+        ClearAlternateQueue();
+    else
+        ClearPrimaryQueues();
+    gSubmissionOrder = 0;
+    mKeepPrimary = 0;
+}
+
+// Discards all pending render submissions.
+void cRenderClientPool::ClearQueues()
+{
+    ClearPrimaryQueues();
+    ClearAlternateQueue();
+}
+
+// Clears the primary draw and text queues and rewinds each text buffer.
+void cRenderClientPool::ClearPrimaryQueues()
+{
+    for (int i = 0; i < GROUPS; ++i)
+        mTextLengths[i] = 0;
+    mPrimaryCount = 0;
+    mTextCount = 0;
+}
+
+// Discards submissions from the alternate draw queue.
+void cRenderClientPool::ClearAlternateQueue()
+{
+    mAlternateCount = 0;
 }
 
 // The last one takes the place of each one that is removed. The numbering starts over and the primary
@@ -613,64 +674,4 @@ void cRenderClientPool::DrawBatch(EAGL::TAR* texture)
     mDrawArray.SetVar("Texture", texture, sizeof(EAGL::TAR), -1);
     mDrawArray.Unlock();
     mDrawArray.Draw(mBatchCount * VERTICES);
-}
-
-// Creates the shared pool with the capacities requested by the startup mode.
-extern "C" void EnsureRenderClientPool(int alternate)
-{
-    if (!gRenderClientPool) {
-        if (alternate) {
-            gRenderClientPool = new ((cMemHeap*)0x100) cRenderClientPool(270, 0, 4096, 300);
-        } else {
-            gRenderClientPool = new ((cMemHeap*)0x100) cRenderClientPool(130, 30, 2048, 165);
-        }
-    }
-}
-
-// Runs the concrete pool destructor and drops the shared reference.
-extern "C" void ReleaseRenderClientPool()
-{
-    if (gRenderClientPool) {
-        delete gRenderClientPool;
-        gRenderClientPool = 0;
-    }
-}
-
-// A subsequent reset preserves the primary queues while this flag is set.
-void cRenderClientPool::SetKeepPrimary(int keep)
-{
-    mKeepPrimary = keep;
-}
-
-// Restarts the submission sequence and clears the appropriate queues for this reset.
-void cRenderClientPool::ResetQueues()
-{
-    if (mKeepPrimary)
-        ClearAlternateQueue();
-    else
-        ClearPrimaryQueues();
-    gSubmissionOrder = 0;
-    mKeepPrimary = 0;
-}
-
-// Discards all pending render submissions.
-void cRenderClientPool::ClearQueues()
-{
-    ClearPrimaryQueues();
-    ClearAlternateQueue();
-}
-
-// Clears the primary draw and text queues and rewinds each text buffer.
-void cRenderClientPool::ClearPrimaryQueues()
-{
-    for (int i = 0; i < GROUPS; ++i)
-        mTextLengths[i] = 0;
-    mPrimaryCount = 0;
-    mTextCount = 0;
-}
-
-// Discards submissions from the alternate draw queue.
-void cRenderClientPool::ClearAlternateQueue()
-{
-    mAlternateCount = 0;
 }

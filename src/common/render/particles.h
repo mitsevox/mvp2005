@@ -57,7 +57,8 @@ struct cParticleRange {
 class cParticleEmitter : public cTunables {
 public:
     enum {
-        MAX_MESHES = 6
+        MAX_MESHES = 6,
+        NUM_RANDOMS = 1024
     };
 
     cParticleEmitter();
@@ -97,6 +98,9 @@ public:
     float mDuration;             // 0x94 in seconds; less than 0 for an emitter that does not stop
     COORD3 mDirection;           // 0x98
     int mFirstRandom;            // 0xA4 where the emitter starts in the list of random numbers
+
+    // Numbers from -1 to 1. Each emitter starts at a place of its own in the list.
+    static float sRandoms[NUM_RANDOMS];
 };
 
 // The two or three colours that a particle goes through.

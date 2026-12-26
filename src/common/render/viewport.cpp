@@ -1,7 +1,7 @@
-// viewport.cpp: cViewport, the tuning record of a part of the screen. See native_render_model.h.
+// viewport.cpp: cViewport, the tuning record of a part of the screen. See viewport.h.
 // Built inside render_all.cpp; the file name is ours.
 #include "common/clamp.h"
-#include "common/render/native_render_model.h"
+#include "common/render/viewport.h"
 
 const char* gViewportTypeName = "cViewport";
 const char* gFullScreenViewportName = "defaultview";

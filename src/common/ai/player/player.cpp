@@ -55,7 +55,7 @@
 #include "eagl/tevstage.h"
 #include "eagl/viewport.h"
 #include "common/animation/animclientregistry.h"
-#include "common/render/native_render_model.h"
+#include "common/render/beastlight.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/geomlib/geom.h"
 #include "common/geomlib/constraintgroup.h"

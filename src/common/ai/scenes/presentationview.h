@@ -8,13 +8,13 @@
 
 #include "eagl/viewport.h"
 #include "common/animation/animclientregistry.h"
+#include "common/render/viewport.h"
 
 class cAnimClient;
 class cCameraView;
 class cPresentationCamera;
 class cTPScene;
 class cScriptPlayback;
-class cViewport;
 
 // What the renderer asks of a layer.
 class cPresentationViewBase {
@@ -33,6 +33,19 @@ public:
     // viewport names the part of the screen the layer draws to. Without a scene the layer is flat,
     // as the menus are.
     cPresentationView(cTPScene* scene, const char* viewport, int kind, EAGL::ViewPort* viewPort);
+
+    // The layer's time in seconds. A layer that is not a replay follows the layer it is linked to.
+    const float GetTime()
+    {
+        return mReplay || !mTimeSource ? mTime : mTimeSource->GetTime();
+    }
+
+    // How far the layer's clock moves each frame, in seconds.
+    const float GetRate()
+    {
+        return mReplay || !mTimeSource ? mRate : mTimeSource->GetRate();
+    }
+
     // Has flat pictures drawn with positions in pixels, between these two depths.
     virtual void SetScreenSpace(float nearPlane, float farPlane)
     {
@@ -77,18 +90,6 @@ public:
     float GetFarPlane();
     // Adds an object to the ones that the layer draws while it draws only those.
     void AddClient(cAnimClient* client);
-
-    // The layer's time in seconds. A layer that is not a replay follows the layer it is linked to.
-    const float GetTime()
-    {
-        return mReplay || !mTimeSource ? mTime : mTimeSource->GetTime();
-    }
-
-    // How far the layer's clock moves each frame, in seconds.
-    const float GetRate()
-    {
-        return mReplay || !mTimeSource ? mRate : mTimeSource->GetRate();
-    }
 
     // Switches the layer between the live game and a replay.
     void SetReplay(int replay)

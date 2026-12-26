@@ -156,15 +156,17 @@ EAGL::TAR SphereMap;
 // The colour of the players' shadows.
 COORD4 gShadowColour = gZeroCoord4;
 
-// What the models' draw code reads: matrices, colours, and where the camera is and looks.
+// What the models' draw code reads: the colour that a model's colours are multiplied by, and the matrix
+// that lays a texture over a model.
 extern COORD4 GlobalDiffuse;
-extern COORD4 camera_position;
-extern COORD4 eye_vector;
-extern COORD4 eye_vector1;
-extern COORD4 eye_vector2;
-extern COORD4 eye_vector3;
-
 extern EAGL::Transform TextureProjectionMatrix;
+
+COORD4 cRenderManager::camera_position;
+COORD4 cRenderManager::eye_vector1;
+COORD4 cRenderManager::eye_vector2;
+COORD4 cRenderManager::eye_vector3;
+COORD4 cRenderManager::JumbotronTextureScaleFactors;
+COORD4 cRenderManager::eye_vector;
 
 // The fonts' EAGL driver.
 namespace EAGL {
@@ -174,23 +176,6 @@ extern FONTDRIVEREXT EAGLdriverext;
 
 void AllocateResourceTagStore();
 void DrawTextureAtPixel(EAGL::TAR* texture, int x, int y, int width, int height, unsigned int colour);
-
-// For the screen, not for one of the textures.
-inline void cRenderManager::BeginPicture()
-{
-    BeginPicture(cPresentationView::kScreenView);
-}
-
-inline void cRenderManager::EndPicture()
-{
-    EndPicture(cPresentationView::kScreenView);
-}
-
-// Draws it in the font that is always loaded.
-inline void cRenderManager::DrawText(float x, float y, const char* text, unsigned int colour)
-{
-    DrawColouredText(x, y, text, colour, cAssetManager::kReservedFont);
-}
 
 // Starts with nothing to draw into.
 RenderTargetBuffers::RenderTargetBuffers()
@@ -403,15 +388,15 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, "TextureAndProjectiveShadowState") == 0)
         value = &TextureAndProjectiveShadowState;
     if (strcmp(name, "camera_position") == 0)
-        value = &camera_position;
+        value = &cRenderManager::camera_position;
     if (strcmp(name, "field_detail_control") == 0)
         value = &field_detail_control;
     if (strcmp(name, "eye_vector1") == 0)
-        value = &eye_vector1;
+        value = &cRenderManager::eye_vector1;
     if (strcmp(name, "eye_vector2") == 0)
-        value = &eye_vector2;
+        value = &cRenderManager::eye_vector2;
     if (strcmp(name, "eye_vector3") == 0)
-        value = &eye_vector3;
+        value = &cRenderManager::eye_vector3;
     if (strcmp(name, "GlobalDiffuse") == 0)
         value = &GlobalDiffuse;
     if (strcmp(name, "SphereMap") == 0)
@@ -454,13 +439,13 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, gScreenBufferTextureName) == 0 || strcmp(name, "JumbotronTAR") == 0)
         value = gAssetManager->GetJumbotronTexture();
     if (strcmp(name, "JumbotronTextureScaleFactors") == 0)
-        value = &JumbotronTextureScaleFactors;
+        value = &cRenderManager::JumbotronTextureScaleFactors;
     if (strcmp(name, "eye_vector") == 0)
-        value = &eye_vector;
+        value = &cRenderManager::eye_vector;
     if (strcmp(name, "FlagLightBlock") == 0)
         value = &FlagLightBlock;
     if (strcmp(name, "eye_position") == 0)
-        value = &camera_position;
+        value = &cRenderManager::camera_position;
     int event;
     if (gEventNames.GetEventIndex(name, &event))
         value = (void*)event;
@@ -788,7 +773,7 @@ void cRenderManager::ReleaseTextureTarget()
 // Also reads three settings of mvp.ini, which this game never finds: all three are off.
 void cRenderManager::LoadReservedFont()
 {
-    gAssetManager->LoadFont(cAssetManager::kReservedFont);
+    gAssetManager->LoadFont(kReservedFont);
     mDisableFog = gIniFile->GetInt("disable_fog", 0);
     gMirroringOff = gIniFile->GetInt("MirrorTest", 0);
     if (gIniFile->IsOn("show_xbox_safe_zone"))
@@ -1460,7 +1445,7 @@ void cRenderManager::ShowMessage(const unsigned short* message, int drawLines)
         DrawMovingLines();
     const float x = 0.5f;
     const float y = 0.5f;
-    DrawText(x, y, message, 1, cAssetManager::kReservedFont);
+    DrawText(x, y, message, 1, kReservedFont);
     view->mViewPort->EndView();
     EndPicture(cPresentationView::kScreenView);
 }

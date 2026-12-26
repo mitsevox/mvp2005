@@ -10,6 +10,7 @@
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/assetmanager/framecount.h"
+#include "common/assetmanager/reservedfont.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/assetmanager/skeletonnodes.h"
 #include "common/render/stadiumanims.h"
@@ -1334,8 +1335,6 @@ public:
     void ShowStadiumGroups() { mStadium.ShowTaggedGroups(); }
     cBallparkGeometry* GetBallparkGeometry() const { return mStadium.GetBallparkGeometry(); }
     cShadowMap* GetStadiumShadowMap() const { return mStadium.GetShadowMap(); }
-    // The font that is always in memory and not in a file.
-    enum { kReservedFont = 22 };
     FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }

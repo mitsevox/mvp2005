@@ -424,27 +424,3 @@ void cBeastIrradBlock::Slot8(unsigned int nameHash)
     if (gAssetManager)
         gAssetManager->SetActorLighting(0);
 }
-
-// The name of the class.
-inline const char* cBeastLight::GetName()
-{
-    return gBeastLightTypeName;
-}
-
-// The hash of the name.
-inline unsigned int cBeastLight::GetTypeId()
-{
-    return 0xABA1DAEF;
-}
-
-// The name of the class.
-inline const char* cBeastIrradBlock::GetName()
-{
-    return gBeastIrradBlockTypeName;
-}
-
-// The hash of the name.
-inline unsigned int cBeastIrradBlock::GetTypeId()
-{
-    return 0xC22CAFD4;
-}

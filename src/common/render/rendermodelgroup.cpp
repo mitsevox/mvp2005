@@ -1,10 +1,8 @@
 // rendermodelgroup.cpp: finds the parts of a model by their names, to draw them or leave them out. Built
 // inside render_all.cpp; the file name is ours.
-#include "native_render_model.h"
 #include "native_render_resources.h"
 
-// For each slot the next one with the same name. All the models share this one table.
-extern int gNextGroupSlot[RenderModelGroupSlots::kSlotCount];
+int RenderModelGroupSlots::sNextSlots[RenderModelGroupSlots::kSlotCount];
 
 // Starts with an empty table and no shared-name chains.
 RenderModelGroupSlots::RenderModelGroupSlots()
@@ -29,7 +27,7 @@ void RenderModelGroupSlots::Reset()
     for (int i = 0; i < kSlotCount; ++i) {
         mSlots[i] = 0;
         if (mUsesChains)
-            gNextGroupSlot[i] = kEndOfChain;
+            sNextSlots[i] = kEndOfChain;
     }
     mCount = 0;
 }
@@ -73,8 +71,8 @@ void RenderModelGroupSlots::Bind(EAGL::Model* model, const char* const* names, i
             if (mSlots[slot]) {
                 int last = slot;
                 if (mUsesChains) {
-                    while (gNextGroupSlot[last] != kEndOfChain)
-                        last = gNextGroupSlot[last];
+                    while (sNextSlots[last] != kEndOfChain)
+                        last = sNextSlots[last];
                 }
                 slot = mCount++;
                 if (mCount >= kSlotCount)
@@ -82,11 +80,11 @@ void RenderModelGroupSlots::Bind(EAGL::Model* model, const char* const* names, i
                 if (slot == kNoSlot)
                     continue;
                 if (mUsesChains)
-                    gNextGroupSlot[last] = slot;
+                    sNextSlots[last] = slot;
             }
             mSlots[slot] = model->GetGroup(i);
             if (mUsesChains)
-                gNextGroupSlot[slot] = kEndOfChain;
+                sNextSlots[slot] = kEndOfChain;
         }
     }
 }
@@ -98,7 +96,7 @@ void RenderModelGroupSlots::Enable(int index)
         while (index != kEndOfChain) {
             if (mSlots[index])
                 mSlots[index]->mIsVisible = 1;
-            index = gNextGroupSlot[index];
+            index = sNextSlots[index];
         }
     } else if (mSlots[index]) {
         mSlots[index]->mIsVisible = 1;
@@ -112,7 +110,7 @@ void RenderModelGroupSlots::Disable(int index)
         while (index != kEndOfChain) {
             if (mSlots[index])
                 mSlots[index]->mIsVisible = 0;
-            index = gNextGroupSlot[index];
+            index = sNextSlots[index];
         }
     } else if (mSlots[index]) {
         mSlots[index]->mIsVisible = 0;

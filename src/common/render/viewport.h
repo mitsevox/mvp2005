@@ -1,18 +1,11 @@
-#ifndef NATIVE_RENDER_MODEL_H
-#define NATIVE_RENDER_MODEL_H
+// viewport.h: cViewport, the tuning record of a part of the screen (viewport.cpp). Names are ours
+// unless noted.
+#ifndef VIEWPORT_H
+#define VIEWPORT_H
 
-#include "common/animation/animactor.h"
 #include "gamelib/tunables.h"
-#include "gc/exception/floatcolor.h"
-#include "realcore/realmath.h"
-#include "common/render/beastlight.h"
-#include "common/render/renderclientpool.h"
 
-namespace EAGL {
-class TAR;
-}
-
-// The names of the two viewport records the code asks for itself.
+// The name of the class, and the name of the record that fills the whole screen.
 extern const char* gViewportTypeName;
 extern const char* gFullScreenViewportName;
 

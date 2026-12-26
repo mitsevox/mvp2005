@@ -26,7 +26,7 @@
 #include "gamelib/corelib/libnodelinks.h"
 #include "realcore/realmem.h"
 #include "common/render/debugtext.h"
-#include "common/render/native_render_model.h"
+#include "common/render/viewport.h"
 #include "common/debug/debugsettings.h"
 
 #include <cmath>

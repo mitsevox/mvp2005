@@ -79,7 +79,7 @@ void cDebugText::Update()
         renderManager->DisableDepthWrites();
         for (int i = 0; i < mCount; ++i)
             renderManager->DrawText(mLines[i].mX, mLines[i].mY, mLines[i].mText, mLines[i].mWhite,
-                                    cAssetManager::kReservedFont);
+                                    kReservedFont);
         renderManager->EnableDepthWrites();
     }
 }
@@ -95,7 +95,7 @@ void DrawDebugText(float x, float y, const char* format, ...)
         va_end(args);
         cRenderManager* renderManager = gRenderManager;
         renderManager->DisableDepthWrites();
-        renderManager->DrawText(x, y, text, 1, cAssetManager::kReservedFont);
+        renderManager->DrawText(x, y, text, 1, kReservedFont);
         renderManager->EnableDepthWrites();
     }
 }

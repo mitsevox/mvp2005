@@ -33,6 +33,9 @@ enum { kAnimUpdateKindCount = 17 };
 int gAnimUpdateKinds[kAnimUpdateKindCount] = {
     17, 10, 12, 11, 13, 14, 6, 2, 3, 4, 5, 15, 16, 8, 1, 19, 18,
 };
+int cAnimClientRegistry::sHeads[3][kAnimKindCount];
+AnimClientRegistration cAnimClientRegistry::sEntries[kAnimRegistrationCount];
+cSceneBase* cAnimClientRegistry::sOwners[3];
 // How many entries are in use.
 int gAnimOwnerCount = 1;
 // Where to start looking for a free entry.
@@ -68,9 +71,10 @@ cAnimClient::~cAnimClient()
 int StepAnimClient(int slot, int kind, int* index, cAnimClient** client)
 {
     if (*index <= 0) {
-        *index = gAnimClientHeads[slot][kind];
-    } else if (gAnimRegistrations[*index].client && gAnimRegistrations[*index].next > 0) {
-        *index = gAnimRegistrations[*index].next;
+        *index = cAnimClientRegistry::sHeads[slot][kind];
+    } else if (cAnimClientRegistry::sEntries[*index].client
+               && cAnimClientRegistry::sEntries[*index].next > 0) {
+        *index = cAnimClientRegistry::sEntries[*index].next;
     } else {
         *client = 0;
         return 0;
@@ -79,7 +83,7 @@ int StepAnimClient(int slot, int kind, int* index, cAnimClient** client)
         *client = 0;
         return 0;
     }
-    *client = gAnimRegistrations[*index].client;
+    *client = cAnimClientRegistry::sEntries[*index].client;
     return 1;
 }
 
@@ -89,8 +93,8 @@ extern "C" void RegisterAnimOwner(cSceneBase* scene)
     if (scene && GetRegisteredAnimOwnerIndex(scene) < 0) {
         int slot = 1;
         do {
-            if (gAnimOwners[slot] == 0) {
-                gAnimOwners[slot] = scene;
+            if (cAnimClientRegistry::sOwners[slot] == 0) {
+                cAnimClientRegistry::sOwners[slot] = scene;
                 ++gAnimOwnerCount;
                 scene->InitializeRegistration(17, scene);
                 return;
@@ -107,9 +111,9 @@ extern "C" void UnregisterAnimOwner(cSceneBase* scene)
         scene->Unregister();
         if (slot >= 0) {
             for (int kind = 0; kind < kAnimKindCount; ++kind) {
-                gAnimClientHeads[slot][kind] = 0;
+                cAnimClientRegistry::sHeads[slot][kind] = 0;
             }
-            gAnimOwners[slot] = 0;
+            cAnimClientRegistry::sOwners[slot] = 0;
             --gAnimOwnerCount;
         }
     }
@@ -123,7 +127,7 @@ extern "C" cSceneBase* GetRegisteredAnimOwner(int index)
     }
     int count = 0;
     for (int slot = 1; slot <= 2; ++slot) {
-        cSceneBase* scene = gAnimOwners[slot];
+        cSceneBase* scene = cAnimClientRegistry::sOwners[slot];
         if (scene) {
             ++count;
         }
@@ -142,7 +146,7 @@ extern "C" int GetRegisteredAnimOwnerIndex(cSceneBase* scene)
     }
     int count = 0;
     for (int slot = 1; slot <= 2; ++slot) {
-        cSceneBase* entry = gAnimOwners[slot];
+        cSceneBase* entry = cAnimClientRegistry::sOwners[slot];
         if (entry) {
             ++count;
         }
@@ -160,7 +164,7 @@ extern "C" int FindAnimOwnerSlot(void* owner)
         return 0;
     }
     for (int slot = 0; slot < 3; ++slot) {
-        if (gAnimOwners[slot] == owner) {
+        if (cAnimClientRegistry::sOwners[slot] == owner) {
             return slot;
         }
     }
@@ -179,11 +183,11 @@ void cAnimClient::RegisterKind(int kind)
         if (!StepAnimClient(slot, kind, &index, &client)) {
             index = FindFreeRegistration();
             if (last <= 0)
-                gAnimClientHeads[slot][kind] = index;
+                cAnimClientRegistry::sHeads[slot][kind] = index;
             else
-                gAnimRegistrations[last].next = index;
-            gAnimRegistrations[index].client = this;
-            gAnimRegistrations[index].next = 0;
+                cAnimClientRegistry::sEntries[last].next = index;
+            cAnimClientRegistry::sEntries[index].client = this;
+            cAnimClientRegistry::sEntries[index].next = 0;
             break;
         }
         last = index;
@@ -203,13 +207,13 @@ void cAnimClient::Unregister()
         while (1) {
             if (StepAnimClient(slot, kind, &index, &client)) {
                 if (client == this) {
-                    int next = gAnimRegistrations[index].next;
+                    int next = cAnimClientRegistry::sEntries[index].next;
                     if (previous > 0)
-                        gAnimRegistrations[previous].next = next;
+                        cAnimClientRegistry::sEntries[previous].next = next;
                     else
-                        gAnimClientHeads[slot][kind] = next;
-                    gAnimRegistrations[index].client = 0;
-                    gAnimRegistrations[index].next = 0;
+                        cAnimClientRegistry::sHeads[slot][kind] = next;
+                    cAnimClientRegistry::sEntries[index].client = 0;
+                    cAnimClientRegistry::sEntries[index].next = 0;
                     break;
                 }
                 previous = index;
@@ -232,11 +236,11 @@ void UpdateAnimClients(const int* kinds, int count, int owner)
     cSceneBase* scene = GetRegisteredAnimOwner(owner);
     if (scene)
         gIsSecondHalfFrame = scene->mFrameCount & 1;
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kAnimUpdateKindCount; ++i) {
         int index = heads[gAnimUpdateKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -270,11 +274,11 @@ void RecordAnimOwner(int owner)
         TimelineChunk* first = samples->BeginSample();
         TimelineChunk* chunk = first;
         TimelineChunk* end = first;
-        int* heads = gAnimClientHeads[slot];
+        int* heads = cAnimClientRegistry::sHeads[slot];
         for (int i = 0; i < gDrawnAnimKindCount; ++i) {
             int index = heads[gDrawnAnimKinds[i]];
             while (index > 0) {
-                AnimClientRegistration* entry = &gAnimRegistrations[index];
+                AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
                 int next = 0;
                 cAnimClient* client = entry->client;
                 if (client) {
@@ -312,11 +316,11 @@ void PoseAnimClients()
         layer = scene->GetLayer(cSceneBase::kJumboLayer);
         if (layer && layer->mVisible) {
             if (layer->GetTime() == time) {
-                int* heads = gAnimClientHeads[owner];
+                int* heads = cAnimClientRegistry::sHeads[owner];
                 for (int i = 0; i < gDrawnAnimKindCount; ++i) {
                     int index = heads[gDrawnAnimKinds[i]];
                     while (index > 0) {
-                        AnimClientRegistration* entry = &gAnimRegistrations[index];
+                        AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
                         int next = 0;
                         cAnimClient* client = entry->client;
                         if (client) {
@@ -333,11 +337,11 @@ void PoseAnimClients()
         layer = scene->GetLayer(cSceneBase::kInsetLayer);
         if (layer && layer->mVisible) {
             if (layer->GetTime() == time) {
-                int* heads = gAnimClientHeads[owner];
+                int* heads = cAnimClientRegistry::sHeads[owner];
                 for (int i = 0; i < gDrawnAnimKindCount; ++i) {
                     int index = heads[gDrawnAnimKinds[i]];
                     while (index > 0) {
-                        AnimClientRegistration* entry = &gAnimRegistrations[index];
+                        AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
                         int next = 0;
                         cAnimClient* client = entry->client;
                         if (client) {
@@ -394,11 +398,11 @@ void PoseAnimOwner(int owner, int track, int useNewest)
         fraction = CLAMP(fraction, 0.0f, kHighest);
         int count;
         TimelinePosePair* poses = scene->mSamples.GetPoses(frame, &count, fraction);
-        int* heads = gAnimClientHeads[slot];
+        int* heads = cAnimClientRegistry::sHeads[slot];
         for (int i = 0; i < gDrawnAnimKindCount; ++i) {
             int index = heads[gDrawnAnimKinds[i]];
             while (index > 0) {
-                AnimClientRegistration* entry = &gAnimRegistrations[index];
+                AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
                 int next = 0;
                 cAnimClient* client = entry->client;
                 if (client) {
@@ -495,11 +499,11 @@ void PrepareAnimModels()
                 scene->mDrawnTrack = 1;
             }
         }
-        int* heads = gAnimClientHeads[slot];
+        int* heads = cAnimClientRegistry::sHeads[slot];
         for (int i = 0; i < gDrawnAnimKindCount; ++i) {
             int index = heads[gDrawnAnimKinds[i]];
             while (index > 0) {
-                AnimClientRegistration* entry = &gAnimRegistrations[index];
+                AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
                 int next = 0;
                 cAnimClient* client = entry->client;
                 if (client) {
@@ -517,11 +521,11 @@ void PrepareAnimModels()
 void RefreshAnimClients()
 {
     for (int slot = 0; slot < 3; ++slot) {
-        int* heads = gAnimClientHeads[slot];
+        int* heads = cAnimClientRegistry::sHeads[slot];
         for (int i = 0; i < kAnimUpdateKindCount; ++i) {
             int index = heads[gAnimUpdateKinds[i]];
             while (index > 0) {
-                AnimClientRegistration* entry = &gAnimRegistrations[index];
+                AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
                 int next = 0;
                 cAnimClient* client = entry->client;
                 if (client) {
@@ -552,12 +556,12 @@ void DrawAnimOwner(cTPScene* scene)
 int cAnimClient::FindFreeRegistration()
 {
     for (int index = gFreeAnimRegistration; index < kAnimRegistrationCount; ++index) {
-        if (gAnimRegistrations[index].client == 0) {
+        if (cAnimClientRegistry::sEntries[index].client == 0) {
             return index;
         }
     }
     for (int index = 0; index < kAnimRegistrationCount; ++index) {
-        if (gAnimRegistrations[index].client == 0) {
+        if (cAnimClientRegistry::sEntries[index].client == 0) {
             return index;
         }
     }

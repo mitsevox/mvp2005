@@ -194,9 +194,19 @@ public:
         int mCanOverlap;        // 0xC left alone for now
     };
 
-    // The players in the scene, from the nearest to home plate to the farthest.
+    // The players in the scene, from the nearest to home plate to the farthest, for others to read.
+    class cEntryList {
+    public:
+        cEntryList(const cEntry* entries) : mEntries(entries) {}
+        cPlayer* GetPlayer(int i) const { return mEntries[i].mPlayer; }
+        float GetDistance(int i) const { return mEntries[i].mDistance; }
+
+    private:
+        const cEntry* mEntries;
+    };
+
     int GetCount() const { return mCount; }
-    const cEntry& GetEntry(int i) const { return mEntries[i]; }
+    cEntryList GetEntries() const { return cEntryList(mEntries); }
 
 private:
     enum { kMaxPlayers = 60 };
