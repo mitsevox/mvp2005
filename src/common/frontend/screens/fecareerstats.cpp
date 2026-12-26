@@ -20,10 +20,13 @@
 
 // What was selected when the screen was left for the page of one player; -1 when it starts at the
 // top.
-extern int gCareerGrouping;
-extern int gCareerGroup;
-extern int gCareerPlayer;
-extern int gCareerLeague;
+int gCareerGrouping = -1;
+int gCareerGroup = -1;
+int gCareerPlayer = -1;
+int gCareerLeague = -1;
+
+// The names of the difficulties, which nothing reads.
+static const char* sDifficultyNames[] = {"ROOKIE", "PRO", "ALLSTAR", "MVP"};
 
 // Makes the lists, all of them empty.
 cFECareerStats::cFECareerStats(const char* name, bool visible, bool enabled, int x, int y,
