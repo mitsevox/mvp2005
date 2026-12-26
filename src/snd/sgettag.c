@@ -3,18 +3,18 @@
 
 // Skips padding and advances over a sound tag. The end marker stays at the cursor.
 int SNDI_gettag(SNDTAGINFO *info) {
-    while (*info->cursor == 0xFC) {
+    while (*info->cursor == SNDTAG_PAD) {
         ++info->cursor;
     }
     info->tag = *info->cursor;
-    if (info->tag == 0xFF) {
+    if (info->tag == SNDTAG_END) {
         return 0;
     }
     ++info->cursor;
-    if (info->tag == 0xFD) {
+    if (info->tag == SNDTAG_MARK) {
         return 1;
     }
-    if (info->tag == 0xFE) {
+    if (info->tag == SNDTAG_NEXTSOUND) {
         return 1;
     }
     info->size = *info->cursor;

@@ -14,6 +14,7 @@
 #include "gc/exception/gameloop.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/mutex.h"
+#include "common/animation/animationsettings.h"
 #include "common/animation/animclientregistry.h"
 #include "common/audio/audio.h"
 #include "common/render/native_render_api.h"
@@ -54,7 +55,6 @@ void ReleaseRenderClientPool();
 }
 
 extern int lbl_8061B934;
-extern int gRunSpeedsMeasured[2];
 
 // The loop starts with no scenes. The first one made is also the one the rest of the game asks for.
 cGameLoop::cGameLoop()

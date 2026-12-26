@@ -515,7 +515,7 @@ public:
     cPickList<int>* GetDraftPlayers();
     cPickList<int>* GetDraftTurns();
     cPickList<int>* GetStaffDraftTurns();
-    int IsOffseason() const;
+    bool IsOffseason() const;
     void PassOnFreeAgents();
     int GetOffseasonStage() const;
     int IsFantasyDraft() const;
@@ -524,13 +524,13 @@ public:
     static void RankTeams(unsigned int teams, int byPayroll);
 
     // Whether a part of the year has just ended.
-    int IsRegularSeasonOver();
-    int ArePlayoffsOver();
+    bool IsRegularSeasonOver();
+    bool ArePlayoffsOver();
     // Books what the year brought the clubs: the first part when the regular season is over, the
     // second once the playoffs have begun.
     void CountAwards(int isEndOfYear);
-    int IsSpringTrainingOver();
-    int IsScheduleOver();
+    bool IsSpringTrainingOver();
+    bool IsScheduleOver();
 
     // Go from one part of the year to the next.
     void Start(int kind, int flags, int fantasyDraftMode, int staffDraftMode, int numGames);
@@ -569,6 +569,8 @@ public:
     int GetCurrentDay() const;
     // The day that is played now.
     int GetDay() const { return mDay; }
+    int GetState() const { return mState; }
+    int GetStop() const { return mStop; }
     int IsLastDayOfMonth(int day) const { return mCalendar->IsLastDayOfMonth(day, 0); }
     bool IsSpringTraining() const;
     bool IsRegularSeason() const;

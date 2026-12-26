@@ -671,6 +671,7 @@ public:
     int IsDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID) const;
     void MergeTreeAttachmentKind1(int key, int attachmentKey, int relatedKey, const DatabaseTreeAttachmentPayload& payload);
     void MergeTreeAttachmentKind2(int key, int attachmentKey, int relatedKey, const DatabaseTreeAttachmentPayload& payload);
+    DatabaseNodeTreeOwner* GetNodeTree() const { return mNodeTreeOwner; }
 
     unsigned int FindAuxiliaryKeyBySecondValue(int value) const;
     unsigned int FindAuxiliaryKeyByFirstValue(int value) const;

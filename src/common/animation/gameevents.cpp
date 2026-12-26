@@ -3,6 +3,60 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/player/player.h"
 
+// The names of the replays, in the order of ReplayReason (scriptmanager.h) from REPLAY_FULL_HIT on.
+// Nothing reads this table.
+const char* gReplayNames[] = {
+    "FULL_PLAY",
+    "PARTIAL_PLAY",
+    "HIT_ISOLATION",
+    "RBI",
+    "MISEXECUTED_SWING",
+    "CHECK_SWING_CONTACT",
+    "BUNTING_PLAY",
+    "HOMERUN_BALL",
+    "HOMERUN_BATTER",
+    "GROUND_RULE_DOUBLE",
+    "CLOSE_SAFE_AT_FIRST",
+    "CLOSE_OUT_AT_FIRST",
+    "CLOSE_SAFE_AT_SECOND",
+    "CLOSE_OUT_AT_SECOND",
+    "STEAL_SECOND",
+    "CAUGHT_STEALING_SECOND",
+    "CLOSE_SAFE_AT_THIRD",
+    "CLOSE_OUT_AT_THIRD",
+    "STEAL_THIRD",
+    "CAUGHT_STEALING_THIRD",
+    "CLOSE_SAFE_AT_HOME",
+    "CLOSE_OUT_AT_HOME",
+    "STEAL_HOME",
+    "CAUGHT_STEALING_HOME",
+    "SPECTACULAR_CATCH",
+    "STRIKEOUT",
+    "STRIKEOUT_BATTER",
+    "STRIKEOUT_PITCHER",
+    "STRIKEOUT_LOOKING_HIGH_LOW",
+    "STRIKEOUT_LOOKING_CORNER",
+    "WALK_HIGH_LOW",
+    "WALK_CORNER",
+    "PITCHER_CATCHES_COMEBACKER",
+    "PITCHER_MISSES_COMEBACKER",
+    "PITCHER_HIT_BY_COMEBACKER",
+    "PITCHER_GETS_BATTER_OUT",
+    "INFIELDER_FIELDS_BALL",
+    "INFIELDER_FIELDS_BALL_AND_THROWS",
+    "CUTOFF_MAN_FOR_OUT",
+    "CUTOFF_MAN_NO_OUT",
+    "FIELDER_CATCHES",
+    "DOUBLEPLAY_KILLED_BY_SLIDE",
+    "1ST_OF_2_PART_FULL_PLAY",
+    "2ND_OF_2_PART_FULL_PLAY",
+    "STANDARD_DOUBLE_PLAY",
+    "HOME_PLATE_COLLISION",
+    "HIT_BY_PITCH",
+    "WILD_PITCH",
+    "SACRIFICE_FLY"
+};
+
 // The base the runner is after.
 void cStealThrowEvent::SetBase(int base)
 {

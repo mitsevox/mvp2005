@@ -89,6 +89,8 @@ void ListTradeBlock(cPickList<int>* players, unsigned int team);
 int IsRegularHitter(int player, int statLevel);
 int IsRegularPitcher(int player, int statLevel);
 int IsPitcher(unsigned int player);
+// The type of IsPitcher.
+typedef int (*PlayerTest)(unsigned int player);
 
 // Take players out of a list.
 void RemoveInjuredPlayers(cPickList<int>* players, cPickList<int>* removed);

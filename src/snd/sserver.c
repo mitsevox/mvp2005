@@ -21,6 +21,77 @@ CListDStack Snd::gVariableTimerList;
 unsigned int lbl_8069CAD4;
 float Snd::gVariableTimerPeriod;
 
+// Runs a hundred times a second: serves the clients, then moves every playing voice's pitch and volume along
+// their curves. Stops a voice whose last volume step has ended.
+void SNDSYSI_100hzserver() {
+    int i;
+
+    ++sndgs.audiotick;
+    iSNDserve();
+    for (i = 0; i < sndgs.numserverclients100hz; ++i) {
+        sndgs.serverclient100hz[i]();
+    }
+    for (i = 0; i < sndgs.voicestotal; ++i) {
+        CHANPUB *voice = &sndgs.chan[i];
+        if (voice->status != 1) {
+            continue;
+        }
+        if (voice->handle >= 0 && voice->ppitchlfo) {
+            if (++voice->curpitchlfoentry >= voice->pitchlfolength) {
+                voice->curpitchlfoentry = 0;
+            }
+            voice->detunepitch = 0;
+            iSNDcalcpitch(i);
+            SNDPLATFORM_setpitch(i);
+        }
+        int volumeChanged = 0;
+        if (voice->pvollfo) {
+            volumeChanged = 1;
+            if (++voice->curvollfoentry >= voice->vollfolength) {
+                voice->curvollfoentry = 0;
+            }
+        }
+        if (voice->fadePer100Hz != 0.0f) {
+            volumeChanged = 1;
+            voice->programmedVol += voice->fadePer100Hz;
+            if (voice->fadePer100Hz < 0.0f) {
+                if (voice->programmedVol <= voice->fadeTargetVol) {
+                    voice->programmedVol = voice->fadeTargetVol;
+                    voice->fadePer100Hz = 0.0f;
+                }
+            } else if (voice->programmedVol >= voice->fadeTargetVol) {
+                voice->programmedVol = voice->fadeTargetVol;
+                voice->fadePer100Hz = 0.0f;
+            }
+            if (voice->programmedVol < 0.0f) {
+                SNDstop(voice->handle);
+                continue;
+            }
+        }
+        --voice->envduration;
+        if (voice->envpertick) {
+            voice->envvol += voice->envpertick;
+            volumeChanged = 1;
+        }
+        if (voice->envduration == 0) {
+            if (++voice->curenvelope >= voice->numenvelopes) {
+                SNDstop(voice->handle);
+                continue;
+            }
+            ENVELOPE *step = &voice->paenvelope[voice->curenvelope];
+            voice->envduration = step->duration;
+            if (voice->envduration < 0) {
+                voice->envduration = 0x7FFFFFFF;
+            }
+            voice->envpertick = ((step->targetvol << 16) - voice->envvol) / voice->envduration;
+        }
+        if (volumeChanged) {
+            iSNDcalcvol(i);
+            Snd::Hal::SetVol(i);
+        }
+    }
+}
+
 // Runs variable-rate timer clients once per tick, allowing each to unlink itself.
 void SNDSYSI_variabletimerservice() {
     unsigned int tick = lbl_8069CAD4;
