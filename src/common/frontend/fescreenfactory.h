@@ -7,6 +7,7 @@
 #define FESCREENFACTORY_H
 
 #include "common/frontend/feelement.h"
+#include "realcore/realmem.h"
 
 class cFELayout;
 class cMemHeap;
@@ -32,6 +33,11 @@ public:
 
     // "FE Memory", what the open screens are built in.
     cMemHeap* GetHeap() const { return (cMemHeap*)mHeap; }
+
+    // What the open screens take of it, what everything before them took, and what is left.
+    int GetScreenMemory() const { return mFreeBefore - MEM_totalunused(mHeap); }
+    int GetOtherMemory() const { return mHeapSize - mFreeBefore; }
+    int GetFreeMemory() const { return MEM_totalunused(mHeap); }
 
 private:
     void LoadLayouts(int gameState);

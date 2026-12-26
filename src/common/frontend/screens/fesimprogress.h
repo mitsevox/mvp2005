@@ -20,7 +20,7 @@ public:
 
     void PlayOffseason();
     void PlayRegularSeason();
-    void Unk8049A7E4();
+    void FixOtherRosters();
     void PlaySpringTraining();
     // Tells how the club and its affiliates did in the playoffs before it plays on.
     void ShowPlayoffResults();

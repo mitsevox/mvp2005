@@ -112,7 +112,7 @@ static const char* sArchivePaths[] = {
 static int sUnk8061ABD4 = 0;
 
 // Set in the build for the disc of a magazine.
-int gOdmTest = 0;
+bool gOdmTest = false;
 
 // The one manager and the one fader.
 cOnDemandManager* cOnDemandManager::sManager = 0;

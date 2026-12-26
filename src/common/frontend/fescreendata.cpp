@@ -19,7 +19,7 @@ void cFEScreenData::SetToDefaults()
     ResetUnk000();
     ResetUnk010();
     ResetUnk014();
-    ResetUnk020();
+    ResetTicker();
     mContractPlayer = 0;
     mUnk038 = 0;
     mEmail.Clear();
@@ -38,8 +38,8 @@ void cFEScreenData::SetToDefaults()
     mUnk084 = 1;
     mUnk088 = 0;
     ClearDatabaseLinkRow(&mLinkRow);
-    mUnk0B8 = 0;
-    mUnk0BC = 0;
+    mOfferedTeam = 0;
+    mIsFired = 0;
     mPickList.Clear();
     mUnk4C0 = 0;
     mUnk4C4 = 6;
@@ -86,10 +86,10 @@ void cFEScreenData::SetToDefaults()
     mUnk574 = 10;
     mUnk578 = 0;
     mUnk57C = 5;
-    mUnk580 = 0;
-    mUnk584 = 0;
-    mUnk588 = 0;
-    mUnk58C = 0;
+    mFantasyDraftMode = 0;
+    mFantasyDraftOrder = 0;
+    mStaffDraftMode = 0;
+    mStaffDraftOrder = 0;
     mUnk590 = 0;
     mUnk594 = 0;
     SetUnk59C(0, 0);
@@ -245,11 +245,11 @@ void cFEScreenData::GetUnk084(int* a, int* b)
     *b = mUnk088;
 }
 
-// Clears a pair of values, which has no function to set it here.
-void cFEScreenData::ResetUnk020()
+// The line of FTICKER starts from the beginning again.
+void cFEScreenData::ResetTicker()
 {
-    mUnk020 = 0;
-    mUnk024 = 0;
+    mTickerX = 0;
+    mTickerTopic = 0;
 }
 
 // Keeps a copy, so the screen that built the row can go away.

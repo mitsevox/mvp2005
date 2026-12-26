@@ -19,6 +19,11 @@
 
 #include <stdio.h>
 
+// Starts with two empty lists.
+cFEFFarmTeam::cFEFFarmTeam(const char* name, bool visible, bool enabled, int x, int y, int width,
+                           int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
+
 // Has nothing of its own to find in the layout.
 void cFEFFarmTeam::Init() {
     cFEMenuScreen::Init();
