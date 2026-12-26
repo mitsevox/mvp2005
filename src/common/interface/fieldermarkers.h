@@ -69,7 +69,7 @@ private:
     void DrawLandingSpot();
     void ShowRelayMan();
     void UpdateCutoffThrow();
-    // Take the button of the throw to the cutoff man off the screen, and put it there.
+    // Take the button that cuts off a throw off the screen, and put it there.
     void HideCutoffThrow();
     void ShowCutoffThrow();
     void HideThrowMeter();
@@ -81,7 +81,7 @@ private:
     int mMeterShown;       // 0x2C the throw meter is on the screen
     int mThrower;          // 0x30 the position of the fielder whose throw it times, or -1
     int mUnk34;            // 0x34 -1 with no marks, and not read here
-    int mCutoffThrower;    // 0x38 the position of who can throw to the cutoff man, or -1
+    int mCutoffFielder;    // 0x38 the position of who can cut off the throw, or -1
     cFielders mFielders;   // 0x3C
     int mPicturesLoaded;   // 0x64
 };
