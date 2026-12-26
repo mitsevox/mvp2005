@@ -1,6 +1,8 @@
 #ifndef COMMENTARY_H
 #define COMMENTARY_H
 
+#include "common/audio/audio.h"
+#include "common/audio/entryring.h"
 #include "common/audio/soundbank.h"
 
 class PlayState;
@@ -9,20 +11,6 @@ class cPlayerRatings;
 class cSpeechDB;
 class cTPScene;
 struct PlayOut;
-
-// The sets of recordings that are streamed from the disc. EA's names, from gStreamInfo.
-enum
-{
-    STREAM_PBP_SPEECH,
-    STREAM_PA_SPEECH,
-    STREAM_CHANTS,
-    STREAM_BROADCAST_MUSIC,
-    STREAM_RALLY,
-    STREAM_HOMERUN_SFX,
-    STREAM_PLAYER_CHATTER,
-    STREAM_STADIUM_SPEC_SFX,
-    NUM_STREAMS
-};
 
 // The situations of a game that the announcers may talk about. BaseballSounds names one to
 // Commentary::Say when it happens. The names are ours, from what makes each one happen, or from what is said
@@ -495,7 +483,6 @@ public:
     void RecapIntentionalWalk(int entry, PlayState* play);
     void SayFinalOut(int entry, PlayState* play, int runners, int how);
     void SayTwoOutHit(int entry, PlayState* play);
-    void SaySingle(PlayState* play, cPlayerRatings& hitter);
     void OnSingle(int entry, PlayState* play);
     bool IsClose(int entry, PlayState* play);
     bool IsTense(int entry, PlayState* play);

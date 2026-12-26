@@ -1,12 +1,30 @@
 #include "common/frontend/screens/fejukebox.h"
 
+#include "common/audio/audio.h"
+#include "common/database/databaselocale.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/gamesettings.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
 #include "common/frontend/fespingroup.h"
-#include "common/audio/audio.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
+#include "realcore/realstd/ustr.h"
+
+#include <stdio.h>
 
 // The songs of the menus.
 #define NUM_SONGS 9
+
+// The texts that name a song.
+struct SongTexts {
+    int mTitle;
+    int mArtist;
+    int mAlbum;
+};
+extern const SongTexts kSongTexts[NUM_SONGS];
 
 // Reads from the player of the menu music which songs are played.
 cFEJukebox::cFEJukebox(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -24,6 +42,79 @@ void cFEJukebox::Init() {
     cFEMenuScreen::Init();
     mCell = Get("CELL", true)->AsGridGroup();
     mCell->SetHighlightsRow(true);
+}
+
+// Lists the songs as artist and title, each with its choice of on or off, as the saved options have
+// them. The screen has a button to accept the changes and one to go back.
+void cFEJukebox::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    mSongsBefore = mSongsOn = lbl_8061930C->GetSavedGameOptions()->mSongs;
+    mChanged = false;
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack(COMMAND_BACK);
+    navBar->Add(0, 6666, COMMAND_ACCEPT);
+
+    mCell->SetRowCount(NUM_SONGS, false);
+    mCell->Init();
+    mCell->SetColumn(1);
+    for (unsigned int song = 0; song < NUM_SONGS; song++) {
+        char number[32];
+        unsigned short text[256];
+        sprintf(number, "%d", song + 1);
+        mCell->SetCellText(song, 0, number, FEELEMENT_TEXT);
+        USTR_frombytes(text, (const unsigned char*)"");
+        AppendText(text, lbl_8061977C->GetText(kSongTexts[song].mArtist));
+        AppendText(text, " - \"");
+        AppendText(text, lbl_8061977C->GetText(kSongTexts[song].mTitle));
+        AppendText(text, "\"");
+        mCell->SetCellText(song, 1, text, FEELEMENT_TEXT_BUTTON);
+        ShowSong(song);
+    }
+    mCell->SetHighlighted(true);
+}
+
+// Leaves, after a question if a song was turned on or off, or keeps the changes in the saved
+// options and leaves.
+void cFEJukebox::OnNavBar(int command, int pad) {
+    switch (command) {
+    case COMMAND_BACK: {
+        cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
+        if (mChanged) {
+            popup->Set(this, OnDiscardAnswer, MayNotLeave, 13156, 2, -1, 1, 1001, 1000, 0, 0,
+                       0, false);
+            popup->Open();
+        } else {
+            OnDiscardAnswer(1, this);
+        }
+        break;
+    }
+    case COMMAND_ACCEPT: {
+        lbl_8061930C->GetSavedGameOptions()->mSongs = mSongsOn;
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    }
+}
+
+// Shows the album of the song that the list has moved to.
+void cFEJukebox::OnGridMove(cFEGridGroup* grid) {
+    if (grid == mCell) {
+        int row = grid->GetRow();
+        if (row >= 0) {
+            unsigned short text[256];
+            USTR_frombytes(text, (const unsigned char*)"");
+            AppendText(text, lbl_8061977C->GetText(14233));
+            AppendText(text, " ");
+            AppendText(text, lbl_8061977C->GetText(kSongTexts[row].mAlbum));
+            Find("ALBUM", true)->AsText()->SetText(text);
+            Find("ALBUM", true)->AsText()->SetVisible(true);
+        } else {
+            Find("ALBUM", true)->AsText()->SetVisible(false);
+        }
+    }
 }
 
 // Moves up; the song that is left stops turning.
@@ -109,7 +200,7 @@ bool cFEJukebox::OnRightReleased(int pad) {
 
 // Turns the nine songs on and off again as they were when the screen opened.
 void cFEJukebox::RestoreSongs() {
-    for (unsigned int song = 0; song < 9; song++)
+    for (unsigned int song = 0; song < NUM_SONGS; song++)
         SongPlayer::Get()->SetSongOn(song, IsSongOn(mSongsBefore, song));
 }
 
@@ -124,8 +215,9 @@ void cFEJukebox::OnDiscardAnswer(int choice, cFEMenuScreen* owner) {
     }
 }
 
-// Always false.
-bool cFEJukebox::Unk804E2108(int choice, int screen) {
+// The question whether to discard the changes has to be answered: the button to go back does not
+// close it.
+bool cFEJukebox::MayNotLeave() {
     return false;
 }
 

@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The menu of the user's profile and rewards. In progress.
+// The menu of the user's profile and rewards.
 class cFEMyMvp : public cFEMenuScreen {
 public:
     cFEMyMvp(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -23,6 +23,8 @@ public:
     virtual void Unk290();
 
 private:
+    enum eCommand { COMMAND_PROFILES, COMMAND_ACCEPT, COMMAND_BACK };
+
     cFEGridGroup* mMenu;
 };
 

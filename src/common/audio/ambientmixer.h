@@ -157,7 +157,7 @@ private:
         int mAction;
         void (cAmbientAudioMixer::*mFunction)(int entry);
     };
-    static const ActionInfo sActions[NUM_AMBIENT_ACTIONS];
+    static ActionInfo sActions[NUM_AMBIENT_ACTIONS];
 
     void ClearFielderCalls();
     void CallFielders();
