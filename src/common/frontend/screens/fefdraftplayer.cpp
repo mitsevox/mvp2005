@@ -762,7 +762,8 @@ void cFEFDraftPlayer::ShowSelectedPlayer() {
             bool isOffseason = false;
             if (cSeason::Get()->IsOffseason())
                 isOffseason = true;
-            playerInfo->ShowPlayer(mTeamPlayers[row], !isOffseason, 2, 0, 0, 0, !mIsFranchise);
+            playerInfo->ShowPlayer(mTeamPlayers[row], !isOffseason, ALL_STAT_SPLITS, 0, 0, 0,
+                                   !mIsFranchise);
         }
     } else {
         unsigned int player;
@@ -774,8 +775,8 @@ void cFEFDraftPlayer::ShowSelectedPlayer() {
             player = mTeamPlayers[row];
         }
         bool isOffseason = isFantasy || cSeason::Get()->IsOffseason();
-        playerInfo->ShowPlayer(player, !isOffseason, 2, isFranchise && !isFantasy, isUnsigned, 0,
-                               !mIsFranchise);
+        playerInfo->ShowPlayer(player, !isOffseason, ALL_STAT_SPLITS, isFranchise && !isFantasy,
+                               isUnsigned, 0, !mIsFranchise);
     }
 }
 

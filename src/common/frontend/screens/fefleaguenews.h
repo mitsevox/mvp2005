@@ -5,15 +5,35 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEFTopBar;
 class cFEGridGroup;
 class cFEShapeList;
 class cFEText;
 class cFETextList;
 class cFEVScroll;
 
-// The franchise's league news: reports, all-star voting, award races and transactions. In progress.
+// The franchise's league news: the trades, signings and releases, the injuries and the suspensions
+// of a team or a league, the all-star voting and the races for the Cy Young and MVP awards.
 class cFEFLeagueNews : public cFEMenuScreen {
 public:
+    // A trade, a signing or a release in the list of moves.
+    struct cTransaction {
+        enum { TRADE, SIGNING, RELEASE };
+
+        int mKind;
+        int mRow; // of the database's list of such moves
+        int mDay;
+        // The team that signed or released the player, or the one whose moves are listed.
+        unsigned int mTeam;
+    };
+
+    // The most moves that are listed.
+    enum { kMaxTransactions = 90 };
+
+    // How many players are listed at a position of the all-star voting, and in the race for an
+    // award.
+    enum { kAllStarCandidates = 5, kRaceCandidates = 10 };
+
     cFEFLeagueNews(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer);
 
@@ -41,23 +61,23 @@ public:
     virtual void GetNextScreen(char* name);
 
     void SetTopic(int topic);
-    void SetAwardRaces(bool all);
+    void FillLeagues(bool withMinors);
 
-    void Unk80466F94();
-    void Unk804673EC();
-    void Unk80468490();
-    void Unk80468628();
-    void Unk80469274();
-    void Unk80469C8C();
-    // Lists the votes for the all-star teams.
-    void ShowAllStarVoting();
-    void Unk8046B390(int race);
-    void ShowLeague();
-    void Unk8046BBC0(int value);
-    int Unk8046C5C0();
+    void ShowTeamTransactions();
+    void ShowTransactions();
+    void ListTransactions(const cTransaction* transactions, int count, unsigned int team);
+    void ShowTeamInjuries();
+    void ShowTeamSuspensions();
+    void ShowInjuries();
+    void ShowSuspensions();
+    void ShowAllStars();
+    void ShowAwardRace(int topic);
+    void ShowLevel();
+    void LightUserRows(int unk);
+    bool CanScroll();
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    cFEFTopBar* mTopBar;
     cFEGroup* mPage;
     cFEGroup* mReports;
     cFEGroup* mAllStarVoting;
@@ -66,28 +86,29 @@ private:
     cFEGroup* mActivePage;
     cFEShapeList* mTeamLogos;
     cFETextList* mTeamList;
+    cFESpinGroup* mLevelSpin; // the level of play of the teams in mTeamList
+    cFETextList* mLevelList;
+    // The league of LEAGUE_NEWS_TRANSACTIONS to LEAGUE_NEWS_MVP; for LEAGUE_NEWS_ALL_STARS only
+    // once the teams are picked.
     cFESpinGroup* mLeagueSpin;
-    cFETextList* mLeagueNameList;
-    cFESpinGroup* mRaceSpin;
-    cFETextList* mRaceList;
     cFETextList* mLeagueList;
+    cFETextList* mVoteLeagueList; // the league of the all-star voting
     cFEVScroll* mActiveScroll;
     cFEGridGroup* mMvpRaceGrid;
     cFEGridGroup* mAwardsGrid;
     cFEGridGroup* mTransactionsGrid;
     cFEGridGroup* mActiveGrid;
     cFEGroup* mAllStarTitles;
-    cFEText* mStatement;
-    cFEElement* mVoteColumn1;
-    cFEElement* mVoteColumn2;
-    cFEElement* mVoteColumn3;
-    cFEElement* mVoteColumn4;
-    cFEElement* mVoteColumn5;
-    char mPad19C[0x6c]; // Not read yet.
-    int mTopic;
-    bool mShowVotes;
-    int mUnk210;
-    char mPad214[0x8]; // Not read yet.
+    cFEText* mStatement; // stands in the place of an empty table
+    cFEElement* mAwardRowLights[5];
+    char mPad19C[0x14]; // Nothing reads or writes it. Perhaps the lights of five more rows.
+    cFEElement* mTransactionRowLights[13];
+    int mUserRows[9];    // a bit for each row that is about the user's club: 288 rows, unchecked
+    int mTopic;          // eLeagueNewsTopic
+    bool mShowsAllStars; // the all-star teams of this season are picked
+    int mStatSet;        // of the players' statistics that the awards go by
+    int mUserTeam;       // the major league club of the user's organization
+    int mUserLeague;
 };
 
 #endif

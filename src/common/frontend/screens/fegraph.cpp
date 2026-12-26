@@ -1,5 +1,6 @@
 #include "common/frontend/screens/fegraph.h"
 
+#include "common/clamp.h"
 #include "common/frontend/ferect.h"
 #include "common/frontend/fescreen.h"
 #include "common/frontend/fetext.h"
@@ -278,5 +279,97 @@ void cFEBarGraph::DrawBarNames()
         sprintf(name, "B%d", i);
         if (labels->Find(name, true) && !visible)
             labels->Get(name, true)->AsText()->SetVisible(false);
+    }
+}
+
+// Shows a bar for each number, "S0B0" for the first of the first series, and hides the other bars
+// of the layout. The bars of one number in every series stand side by side in the middle of the
+// place they share, with their label. A number outside the range gets a bar of its edge. Without
+// anything to show, the "NODATA" part of the layout takes the graph's place.
+void cFEBarGraph::Draw() {
+    float placeWidth = 0.0f;
+    float margin = 0.0f;
+    int barCount = GetMaxPointCount();
+    if (barCount && mSeriesCount && mHasData) {
+        char name[6];
+        cFEGroup* group;
+        cFEElement* element;
+        mGroup->Get("DATA", true)->AsGroup()->SetVisible(true);
+        mGroup->Get("NODATA", true)->AsGroup()->SetVisible(false);
+        int barWidth = (int)((mArea.mRight - mArea.mLeft) * mFilled / (barCount * mSeriesCount));
+        placeWidth = (mArea.mRight - mArea.mLeft) / barCount;
+        margin = (placeWidth - barWidth * mSeriesCount) * 0.5f;
+        for (int series = 0; series < mSeriesCount; series++) {
+            for (int bar = 0; bar < mSeries[series].mCount; bar++) {
+                float value = CLAMP(mSeries[series].mPoints[bar].mY, mRange.mBottom, mRange.mTop);
+                int height =
+                    (int)(value / (mRange.mTop - mRange.mBottom) * (mArea.mTop - mArea.mBottom));
+                sprintf(name, "S%dB%d", series, bar);
+                group = mGroup->Get(name, true)->AsGroup();
+                group->SetX((int)(margin + mArea.mLeft + series * barWidth + bar * placeWidth));
+                group->SetY((int)(mArea.mTop - height - GetZeroHeight()));
+                group->SetWidth(barWidth);
+                group->SetHeight(height);
+                for (element = group->mFirstChild; element; element = element->mNextSibling) {
+                    element->SetX(
+                        (int)(margin + mArea.mLeft + series * barWidth + bar * placeWidth));
+                    element->SetY((int)(mArea.mTop - height - GetZeroHeight()));
+                    element->SetWidth(barWidth);
+                    element->SetHeight(height);
+                    element->SetVisible(true);
+                }
+                group->SetVisible(true);
+            }
+            for (int bar = mSeries[series].mCount; bar < cGraphSeries::MAX_POINTS; bar++) {
+                sprintf(name, "S%dB%d", series, bar);
+                if (mGroup->Find(name, true)) {
+                    group = mGroup->Get(name, true)->AsGroup();
+                    group->SetVisible(false);
+                } else {
+                    break;
+                }
+            }
+        }
+        for (int series = mSeriesCount; series < MAX_SERIES; series++) {
+            for (int bar = 0; bar < cGraphSeries::MAX_POINTS; bar++) {
+                sprintf(name, "S%dB%d", series, bar);
+                if (mGroup->Find(name, true)) {
+                    group = mGroup->Get(name, true)->AsGroup();
+                    group->SetVisible(false);
+                } else {
+                    break;
+                }
+            }
+            if (mGroup->Find("LEGEND", true)) {
+                sprintf(name, "S%d", series);
+                if (!mGroup->Get("LEGEND", true)->AsGroup()->Find(name, true))
+                    break;
+                mGroup->Get("LEGEND", true)
+                    ->AsGroup()
+                    ->Get(name, true)
+                    ->AsGroup()
+                    ->SetVisible(false);
+            }
+        }
+        for (int bar = 0; bar < barCount; bar++) {
+            sprintf(name, "B%d", bar);
+            if (!mGroup->Get("BARLABELS", true)->AsGroup()->Find(name, true))
+                break;
+            element = mGroup->Get("BARLABELS", true)->AsGroup()->Get(name, true);
+            element->SetX((int)(margin + mArea.mLeft + bar * placeWidth));
+            element->SetWidth(barWidth * mSeriesCount);
+            element->SetVisible(true);
+        }
+        for (int bar = barCount; bar < cGraphSeries::MAX_POINTS; bar++) {
+            sprintf(name, "B%d", bar);
+            if (mGroup->Get("BARLABELS", true)->AsGroup()->Find(name, true))
+                mGroup->Get("BARLABELS", true)->AsGroup()->Get(name, true)->SetVisible(false);
+        }
+        DrawAxes();
+        DrawLegend();
+        DrawBarNames();
+    } else {
+        mGroup->Get("DATA", true)->AsGroup()->SetVisible(false);
+        mGroup->Get("NODATA", true)->AsGroup()->SetVisible(true);
     }
 }

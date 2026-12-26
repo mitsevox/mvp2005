@@ -3,6 +3,7 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/playerlists.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -261,7 +262,7 @@ void cFETradeBlock::ShowSelectedPlayer() {
         if (!player)
             mPlayerCard->Hide();
         else
-            mPlayerCard->ShowPlayer(player, true, 2, true, false, 0, false);
+            mPlayerCard->ShowPlayer(player, true, ALL_STAT_SPLITS, true, false, 0, false);
         if (mTeam->GetColumn() != 1)
             mTeam->SetColumn(1);
     } else {
@@ -275,7 +276,7 @@ void cFETradeBlock::ShowSelectedPlayer() {
         if (!player)
             mPlayerCard->Hide();
         else
-            mPlayerCard->ShowPlayer(player, true, 2, true, false, 0, false);
+            mPlayerCard->ShowPlayer(player, true, ALL_STAT_SPLITS, true, false, 0, false);
         if (mBlock->GetColumn() != 1)
             mBlock->SetColumn(1);
     }

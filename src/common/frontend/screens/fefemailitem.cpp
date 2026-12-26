@@ -274,14 +274,14 @@ void cFEFEmailItem::PrepareScreen(const DatabaseCompactRow& email) {
     }
     case kEmailInjuryNews: {
         unsigned int team = gDatabase->GetPlayerTeam(reader.GetPlayer());
-        int topic = LEAGUE_NEWS_INJURIES;
+        int topic = LEAGUE_NEWS_TEAM_INJURIES;
         if (reader.mEmail.GetInjury() == INJURY_SUSPENDED)
             topic = LEAGUE_NEWS_SUSPENSIONS;
         data->SetUnk07C(topic, team);
         break;
     }
     case kEmailTradeNews:
-        data->SetUnk07C(LEAGUE_NEWS_TRADES, GetTeamKey(reader.mEmail.GetCodeX()));
+        data->SetUnk07C(LEAGUE_NEWS_TEAM_TRANSACTIONS, GetTeamKey(reader.mEmail.GetCodeX()));
         break;
     case kEmailLeaderNews: {
         int column = LEADERS_HOME_RUNS;
