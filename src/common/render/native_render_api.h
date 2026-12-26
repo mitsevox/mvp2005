@@ -321,20 +321,20 @@ public:
     void DrawStamp(EAGL::TAR* image, const COORD4* area, unsigned char layer, const cFloatColor& color,
                    float x, float y, float width, float height, float angle, bool flag8, bool flag9)
     {
-        mClientPool->AddTexture(image, area, x, y, width, height, angle, layer, color, 0, 0,
+        mClientPool->AddTexture(image, area, x, y, width, height, layer, color, 0, angle, 0,
                                 flag8, flag9, 0);
     }
     void DrawStamp(EAGL::TAR* image, const COORD4* area, unsigned char layer, unsigned int color,
                    float x, float y, float width, float height, float angle, bool flag8, bool flag9)
     {
-        mClientPool->AddTexture(image, area, x, y, width, height, angle, layer, color, 0, 0,
+        mClientPool->AddTexture(image, area, x, y, width, height, layer, color, 0, angle, 0,
                                 flag8, flag9, 0);
     }
     // Have the scene drawn in place of a picture, in its turn among them.
     void DrawScene(cTPScene* scene, const COORD4* area, unsigned char layer, const cFloatColor& color,
                    float x, float y, float width, float height, float angle)
     {
-        mClientPool->AddTexture(0, area, x, y, width, height, angle, layer, color, 0, scene, false,
+        mClientPool->AddTexture(0, area, x, y, width, height, layer, color, 0, angle, scene, false,
                                 false, 0);
     }
     void DrawStamp(EAGL::TAR* image, const COORD2* corners, const COORD2* textureCorners,
@@ -346,14 +346,14 @@ public:
     void DrawStamp(EAGL::TAR* image, const COORD4* area, COORD2 position, COORD2 size,
                    unsigned int color, float angle, unsigned char layer, int list)
     {
-        mClientPool->AddTexture(image, area, position.x, position.y, size.x, size.y, angle, layer,
-                                color, list, 0, false, false, 0);
+        mClientPool->AddTexture(image, area, position.x, position.y, size.x, size.y, layer,
+                                color, list, angle, 0, false, false, 0);
     }
     // The same, made as large as the target before it is turned if scaleFirst is set.
     void DrawStamp(EAGL::TAR* image, const COORD4* area, float x, float y, float width, float height,
                    const cFloatColor& color, float angle, int scaleFirst)
     {
-        mClientPool->AddTexture(image, area, x, y, width, height, angle, 0, color, 0, 0, false,
+        mClientPool->AddTexture(image, area, x, y, width, height, 0, color, 0, angle, 0, false,
                                 false, scaleFirst);
     }
     // Draw a line of text of the menus, at a position in fractions of the screen.

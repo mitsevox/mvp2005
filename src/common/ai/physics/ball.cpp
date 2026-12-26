@@ -507,7 +507,7 @@ float cBallActor::DrawPath(int isTrail)
                     glow *= 0.1f;
                     if (first > count)
                         break;
-                    cFloatColor color((COORD4)GlobalDiffuse, 1.0f);
+                    cFloatColor color(GlobalDiffuse, 1.0f);
                     color.SetRed(color.GetRed() + glow);
                     color.SetGreen(color.GetGreen() + glow);
                     color.SetBlue(color.GetBlue() + glow);
