@@ -159,7 +159,7 @@ cFloatColor::cFloatColor(float red, float green, float blue, float alpha, float 
 }
 
 // The same from a four-part vector, without the clamp.
-cFloatColor::cFloatColor(const COORD4& color, float maximum)
+cFloatColor::cFloatColor(COORD4 color, float maximum)
 {
     mColor = color / maximum;
 }
