@@ -335,7 +335,7 @@ void cFEIngameSettings::StoreVisual() {
     int film = GetChoices(mGrid, 15)->GetIndex();
     backend->mSettings->mUnk150 = film;
     if (!film)
-        lbl_8061E978->GetFilmGrain()->ClearQueue();
+        gAssetManager->GetFilmGrain()->ClearQueue();
 }
 
 // Stores which controllers shake.

@@ -25,13 +25,11 @@
 #include "common/render/scenerenderer.h"
 #include <string.h>
 
-extern ResourceTagStore* lbl_8061EA68;
 extern bool gDrawStadium;
 extern bool gDraw3DCrowd;
 extern int gHide2DCrowd;
 extern bool gEnableStadiumMemoryQuota;
 void UpdateResourcePollerTime(ResourcePoller* poller);
-extern ResourcePoller* lbl_8061EAE4;
 
 // Asset keys in stadium selection order, including the separately indexed night variants.
 const char* gStadiumAssetNames[NUM_STADIUM_ASSETS] = {
@@ -460,9 +458,9 @@ void cStadium::DrawCamAligned(const EAGL::Transform& facing)
 {
     cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_CAM_ALIGNED);
     ResourceModelVisibility* visibility = 0;
-    if (lbl_8061EA68->mIsOwnerBallpark) {
-        visibility = &lbl_8061E978->GetStadiumVisibility()->mCamAligned;
-        lbl_8061EA68->ShowTaggedGroups(lbl_8061E978->GetCamAlignedModel(), visibility, 1, 0);
+    if (gResourceTags->mIsOwnerBallpark) {
+        visibility = &gAssetManager->GetStadiumVisibility()->mCamAligned;
+        gResourceTags->ShowTaggedGroups(gAssetManager->GetCamAlignedModel(), visibility, 1, 0);
     }
     if (part) {
         for (int i = 0; i < mCamAlignedCount; ++i) {
@@ -535,9 +533,9 @@ static inline void DrawSeats(cActorModelPart* seats, cCrowdRender* crowd)
 // in the corner of the screen gets only the field.
 void cStadium::Update()
 {
-    if (lbl_8061EAE4)
-        UpdateResourcePollerTime(lbl_8061EAE4);
-    ResourceTagStore* store = lbl_8061EA68;
+    if (gResourcePoller)
+        UpdateResourcePollerTime(gResourcePoller);
+    ResourceTagStore* store = gResourceTags;
     cTPScene* scene = GetScene();
     cCameraView* camera = scene->mDrawnLayer->mCameraView;
     int wallHeight = GetResourceTagValue(store, "WallHeight");
@@ -598,7 +596,7 @@ void cStadium::Update()
             cActorModelPart* seats = mModel.FindPart(STADIUM_PART_CROWD);
             if (seats && gDrawSeats && drawSeats && !gHide2DCrowd)
                 DrawSeats(seats, crowd);
-            ResourceTagStore* tags = lbl_8061EA68;
+            ResourceTagStore* tags = gResourceTags;
             int seatLevel = GetResourceTagValue(tags, "Seat");
             scene->IsLivePlayShown();
             if (tags->mIsOwnerBallpark) {
@@ -659,7 +657,7 @@ void cStadium::Update()
         gRenderManager->DisableDepthWrites();
         colourAdd->Draw();
         gRenderManager->EnableDepthWrites();
-        cFilmGrain* grain = lbl_8061E978->GetFilmGrain();
+        cFilmGrain* grain = gAssetManager->GetFilmGrain();
         if (grain->IsOn() && game->mBackend->GetSettings()->mUnk150 == 1)
             grain->Draw();
     }
@@ -878,7 +876,7 @@ void cStadium::CullSections()
         cCrowdRender* crowd = scene->mCrowd;
         CullSections(crowd, stadiumGroups, true);
         CullSections(crowd, seatGroups, false);
-        if (lbl_8061EA68 && lbl_8061EA68->mIsOwnerBallpark) {
+        if (gResourceTags && gResourceTags->mIsOwnerBallpark) {
             CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION0),
                       scene->mCrowd570);
             CullSeats((cActorRenderClient*)mModel.FindPart(STADIUM_PART_CROWD_SECTION1),
@@ -902,10 +900,10 @@ void cStadium::DrawMemoryQuota()
     float x = 0.28f;
     float y = 0.4f;
     const float line = 0.04f;
-    const StadiumFileSizes& sizes = lbl_8061E978->GetStadiumFileSizes();
+    const StadiumFileSizes& sizes = gAssetManager->GetStadiumFileSizes();
     int geometry = sizes.mModels + sizes.mAnimatedModels;
     int textures = sizes.mTextureMemory;
-    if (lbl_8061EA68->mIsOwnerBallpark)
+    if (gResourceTags->mIsOwnerBallpark)
         geometry -= 150 * 1024;
     if (geometry > 1000 * 1024) {
         if (gGameLoop->GetScene(0) != GetScene())
@@ -1410,7 +1408,7 @@ void cStadiumScoreboard::WearDirt(int inning)
 // Shows what the owner chose for the ballpark: the colours, and the name on the sign.
 void cStadiumScoreboard::ShowOwnerChoices()
 {
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     cTextureAnims* anims = GetScene()->mTextureAnims;
     anims->SetFrame(saWALL_COLOUR, store->mWallColour, 0);
     if (store->mFarWallColour == 4)
@@ -1444,7 +1442,7 @@ void cStadiumScoreboard::RefreshInningDisplay()
 // along which three neighbours at a time are lit.
 void cStadiumScoreboard::ClientSlot5()
 {
-    ResourceTagStore* store = lbl_8061EA68;
+    ResourceTagStore* store = gResourceTags;
     int stadium = GetScene()->mBackend->mConditions->mStadium;
     if (store->mHasNewChoices) {
         ShowOwnerChoices();
@@ -1568,7 +1566,7 @@ void cStadiumScoreboard::ClientSlot5()
 // Turns one of the marks that the game turns by itself. The angles are in degrees.
 void cStadium::SetUserAlignedAngles(const char* name, const COORD3& angles)
 {
-    ResourceModelVisibility* visibility = &lbl_8061E978->GetStadiumVisibility()->mUserAligned;
+    ResourceModelVisibility* visibility = &gAssetManager->GetStadiumVisibility()->mUserAligned;
     if (visibility) {
         ResourceModelVisibility::Entry* entries = visibility->mEntries;
         if (entries) {
@@ -1592,7 +1590,7 @@ void cStadium::DrawUserAligned(const EAGL::Transform& facing)
     static COORD3 second;
     static COORD3 still;
     cActorRenderClient* part = (cActorRenderClient*)mModel.FindPart(STADIUM_PART_USER_ALIGNED);
-    ResourceModelVisibility* visibility = &lbl_8061E978->GetStadiumVisibility()->mUserAligned;
+    ResourceModelVisibility* visibility = &gAssetManager->GetStadiumVisibility()->mUserAligned;
     first.x = 0.0f;
     first.y += 10.01f;
     first.z = 0.0f;

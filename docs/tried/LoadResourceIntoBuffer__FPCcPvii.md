@@ -18,6 +18,9 @@ branch one instruction nearer.
 | `image` and `mode` in a struct | 78 | 64.9% |
 | `offset` and `size` in a struct | 76 | 52.6% |
 | `volatile int size` | 75 | 53.0% |
+| `size` cleared by an inline that takes a pointer or a reference to it | 76 | 65.8% |
+| `image` and `mode` cleared by an inline, alone or with the call of `ResolveResourceArchive` in it | 75 | 79.5% |
+| `size` set from a `bool` that is false | 75 | 80.8% |
 | `size` used or returned through a reference | 76 to 82 | 35.4%, 65.8% |
 
 The second and third don't do what the target does. Without a case for mode 0 the tests of the mode come in another

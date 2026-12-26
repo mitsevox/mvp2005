@@ -83,7 +83,7 @@ cRunnerInsets::~cRunnerInsets()
 // Finds the pictures drawn over the insets.
 void cRunnerInsets::LoadPictures()
 {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     for (int i = 0; i < NUM_PICTURES; ++i) {
         sPictures[i] = assets->FindShape(sInsetPictureNames[i], 0);
         sPictureAreas[i] = assets->GetShapeCoordinates(sInsetPictureNames[i]);

@@ -442,8 +442,8 @@ void cFEEventHandlerPMG::OnScreenClosed() {
 // Colors the picture of the pitch.
 void cFEEventHandlerPMG::SetPitchColors(int unused, int unused2, const cFloatColor* outer,
                                         const cFloatColor* inner) {
-    lbl_8061E978->SetShapePalette("BPP3", 1, 255, outer);
-    lbl_8061E978->SetShapePalette("BPP2", 1, 255, inner);
+    gAssetManager->SetShapePalette("BPP3", 1, 255, outer);
+    gAssetManager->SetShapePalette("BPP2", 1, 255, inner);
 }
 
 // Shows or hides the pitches to pick from.
