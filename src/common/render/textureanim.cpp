@@ -4,7 +4,7 @@
 
 #include "common/ai/general/stadium.h"
 #include "common/ai/scenes/scene.h"
-#include "common/assetmanager/assetmanager_io.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/delimitedtext.h"
 
 #include <math.h>
