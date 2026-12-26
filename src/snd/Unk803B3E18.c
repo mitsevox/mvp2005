@@ -3,9 +3,8 @@
 #include "snd/satospkr.h"
 
 // The angle of each source channel in 1/256 of a circle, by speaker arrangement (Snd::FoldDownTarget) and
-// number of channels. The last block is for a sound with an angle of its own, which is added to these.
-// The places of missing channels hold 1.
-const signed char lbl_80609910[Snd::FOLDDOWNTARGET_MAX + 1][6][6] = {
+// number of channels. The places of missing channels hold 1.
+const unsigned char lbl_80609910[Snd::FOLDDOWNTARGET_MAX][6][6] = {
     {
         {0, 1, 1, 1, 1, 1},
         {0, 0, 1, 1, 1, 1},
@@ -16,37 +15,48 @@ const signed char lbl_80609910[Snd::FOLDDOWNTARGET_MAX + 1][6][6] = {
     },
     {
         {0, 1, 1, 1, 1, 1},
-        {-64, 64, 1, 1, 1, 1},
+        {192, 64, 1, 1, 1, 1},
         {1, 1, 1, 1, 1, 1},
-        {-64, 64, -64, 64, 1, 1},
+        {192, 64, 192, 64, 1, 1},
         {1, 1, 1, 1, 1, 1},
-        {-64, 0, 64, -64, 64, 0},
+        {192, 0, 64, 192, 64, 0},
     },
     {
         {0, 1, 1, 1, 1, 1},
-        {-32, 32, 1, 1, 1, 1},
+        {224, 32, 1, 1, 1, 1},
         {1, 1, 1, 1, 1, 1},
-        {-32, 32, -96, 96, 1, 1},
+        {224, 32, 160, 96, 1, 1},
         {1, 1, 1, 1, 1, 1},
-        {-32, 0, 32, -96, 96, 0},
+        {224, 0, 32, 160, 96, 0},
     },
     {
         {0, 1, 1, 1, 1, 1},
-        {-32, 32, 1, 1, 1, 1},
+        {224, 32, 1, 1, 1, 1},
         {1, 1, 1, 1, 1, 1},
-        {-32, 32, -96, 96, 1, 1},
+        {224, 32, 160, 96, 1, 1},
         {1, 1, 1, 1, 1, 1},
-        {-32, 0, 32, -96, 96, 0},
-    },
-    {
-        {0, 1, 1, 1, 1, 1},
-        {-32, 32, 1, 1, 1, 1},
-        {1, 1, 1, 1, 1, 1},
-        {-32, 32, -96, 96, 1, 1},
-        {1, 1, 1, 1, 1, 1},
-        {-32, 0, 32, -96, 96, 0},
+        {224, 0, 32, 160, 96, 0},
     },
 };
+
+// The same angles for a sound that was turned as a whole: that angle is added to these.
+const unsigned char lbl_806099A0[6][6] = {
+    {0, 1, 1, 1, 1, 1},
+    {224, 32, 1, 1, 1, 1},
+    {1, 1, 1, 1, 1, 1},
+    {224, 32, 160, 96, 1, 1},
+    {1, 1, 1, 1, 1, 1},
+    {224, 0, 32, 160, 96, 0},
+};
+
+// Gives each voice of a sound the usual angle of its channel.
+void Snd::Util::SetDefaultAzimuths(CHANPUB *pVoice) {
+    const unsigned char *azimuths = lbl_80609910[gFoldDownTarget][pVoice->numchan - 1];
+    for (int i = 0; i < pVoice->numchan; ++i) {
+        CHANPUB *channel = &sndgs.chan[pVoice->voices[i]];
+        channel->azimuth = azimuths[i] << 8;
+    }
+}
 
 // Restore the sound system when REAL invokes its registered shutdown callback.
 void SNDREAL_exithandler()

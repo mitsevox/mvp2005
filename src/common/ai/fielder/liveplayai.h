@@ -6,6 +6,7 @@
 #include "common/ai/fielder/liveplayenum.h"
 #include "common/ai/fielder/liveplaydata.h"
 #include "common/ai/fielder/liveplaytasks.h"
+#include "common/animation/movementgoal.h"
 
 class cCameraView;
 class cFielderAI;

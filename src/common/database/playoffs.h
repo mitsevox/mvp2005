@@ -1,5 +1,5 @@
-// playoffs.h: the series of the playoffs, which are read back from the season's schedule. The path and
-// the names are ours.
+// playoffs.h: the series of the playoffs, which are read back from the season's schedule. The path
+// and the names are ours.
 #ifndef COMMON_DATABASE_PLAYOFFS_H
 #define COMMON_DATABASE_PLAYOFFS_H
 
@@ -38,6 +38,8 @@ public:
     int IsOver() const;
     void CountWins(int* home, int* away) const;
     void AddGame(int game);
+    // The place of one of its games in the schedule, or -1.
+    int GetGame(int index) const { return mGames[index]; }
 
     eLeague mLeague;       // 0x0
     int mRound;            // 0x4 an ePlayoffRound

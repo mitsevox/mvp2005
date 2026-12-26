@@ -275,6 +275,7 @@ void AXRegisterAuxBCallback(void (*callback)(void*, void*), void* context);
 // AXCL
 void AXSetMode(u32 mode);
 u32 AXGetMode(void);
+void AXSetCompressor(u32 i);
 
 // AXOut
 extern AXPROFILE __AXLocalProfile;

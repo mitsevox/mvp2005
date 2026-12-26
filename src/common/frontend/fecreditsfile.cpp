@@ -8,8 +8,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern const char lbl_805C2E58[];
-
 // The first word of a line says what the line is.
 enum eCreditsTag {
     CREDITS_TAG_CATEGORY,
@@ -25,6 +23,7 @@ static const char* sCreditsTags[CREDITS_TAG_COUNT] = {
     "CATEGORY", "HEADING", "PERSON", "SONG", "LINE", "END",
 };
 
+static const char sLineSeparators[] = "\n";
 static const char* sFieldSeparators = "\t\r";
 
 // Copies the next line that is not a comment. False when there is none.
@@ -32,7 +31,7 @@ int ReadCreditsLine(const char*& cursor, char* output, unsigned int)
 {
     unsigned int copied = 0;
     do {
-        CopyTextToSeparator(cursor, 256, output, 256, lbl_805C2E58, 1, &copied);
+        CopyTextToSeparator(cursor, 256, output, 256, sLineSeparators, 1, &copied);
         if (!copied)
             return 0;
         cursor += copied + 1;

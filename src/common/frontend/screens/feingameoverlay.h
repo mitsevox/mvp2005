@@ -229,6 +229,8 @@ public:
     int mLastPitchesBatter;                     // 0x268 the roster id of the batter that the
                                                 //       pitches were shown for
     int mLastNamedBatter;                       // 0x26C the same for the batter's name
+
+    static const int sMessageTexts[NUM_FE_MESSAGES];
 };
 
 #endif

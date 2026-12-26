@@ -11,6 +11,7 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
+#include "common/frontend/screens/fesettingslists.h"
 #include "gc/exception/gameloop.h"
 #include "common/audio/audio.h"
 #include "common/audio/volumes.h"

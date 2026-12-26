@@ -63,6 +63,14 @@ public:
     virtual void Done();
 
 private:
+    // The two signs of every key that is not a letter, without the shift key and with it.
+    struct cKeyPair {
+        char mPlain;
+        char mShifted;
+    };
+    enum { NUM_KEY_PAIRS = 21 };
+    static const cKeyPair sKeyPairs[NUM_KEY_PAIRS];
+
     void Finish();
     void Backspace();
     void Clear();

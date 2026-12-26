@@ -9,9 +9,16 @@
 class cFEGridGroup;
 class cFENavBar;
 
-// The career of one player, season by season. In progress.
+// The career of one player, season by season, with the total at the end.
 class cFEIndCareerStats : public cFEMenuScreen {
 public:
+    // The commands of the buttons.
+    enum eCommand {
+        COMMAND_BACK,
+        COMMAND_SORT_COLUMN, // no button has it
+        COMMAND_SHOW_INFO    // opens and closes the player information bar
+    };
+
     cFEIndCareerStats(const char* name, bool visible, bool enabled, int x, int y, int width,
                       int height, int layer);
     virtual ~cFEIndCareerStats() {}
@@ -29,13 +36,17 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
-    void Unk8050A8DC();
+    void SortByColumn(int column);
     void Leave();
-    void Unk8050A970();
+    void SortBySelected();
     void TogglePlayerInfo();
+    // Fills the table.
+    void UpdateList(int unused);
+    // The player information bar was closed: nothing to do.
+    static void OnPlayerInfoClosed() {}
 
 private:
     cFEGridGroup* mCell;
@@ -43,7 +54,7 @@ private:
     cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
     char mPad148[0x8]; // Not read yet.
-    int mUnk150;
+    int mPlayer;
     int mUnk154;
     int mUnk158;
 };

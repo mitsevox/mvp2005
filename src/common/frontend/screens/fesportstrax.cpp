@@ -18,10 +18,6 @@
 
 #include <string.h>
 
-// The names of the songs, as text ids.
-static const int sSongNames[] = {14181, 14184, 14187, 14190, 14193, 14196, 14199,
-                                 14202, 14205, 14208, 14211, 14214, 14217};
-
 // The first banner of the program has nothing yet to go on from.
 int cFESportstrax::sIsFirst = 1;
 cFESportstrax* cFESportstrax::sInstance = 0;
