@@ -21,7 +21,9 @@
 #include <stdio.h>
 
 // The texts for what became of an offer.
-extern const int sOfferStatusTexts[OFFER_ACCEPTED + 1];
+namespace {
+const int sOfferStatusTexts[OFFER_ACCEPTED + 1] = {18300, 18301, 18302};
+}  // namespace
 
 // Starts with nothing looked up or chosen.
 cFEFOfferStatus::cFEFOfferStatus(const char* name, bool visible, bool enabled, int x, int y,

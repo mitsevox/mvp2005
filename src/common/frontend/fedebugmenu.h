@@ -96,4 +96,28 @@ private:
 // The one menu of the front end.
 extern cFEDebugMenu* lbl_8061B9A0;
 
+// What the lines of the menu do.
+void DumpMemory();
+void DumpFrontendMemory();
+void DumpBeastMemory();
+void DumpAptMemory();
+void AddMvpPoints();
+void RunPlayerProgression();
+void DumpRosters();
+void VerifyDatabase();
+void SimYears();
+void DumpUncompressedRosters();
+void DumpDatabase();
+void ReloadLayouts();
+void PlayNextSong();
+void SimulateBack();
+void ReleaseAllPlayers();
+
+// Where the date is shown while years are simulated: a line in each of the two menus with
+// "Sim Year".
+extern cMenuAction* gSimDateLabel;
+extern cMenuAction* gOwnerSimDateLabel;
+// How many years "Sim Year" plays.
+extern int gSimYearCount;
+
 #endif

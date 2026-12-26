@@ -33,6 +33,12 @@ cFEBackImage::cFEBackImage(const char* name, bool visible, bool enabled, int x, 
     mState = STATE_FADING_IN;
 }
 
+// Names the picture to fade to.
+void cFEBackImage::SetPicture(const char* name) {
+    strcpy(mPictureName, name);
+    mHasNewPicture = true;
+}
+
 // Finds the pictures and the animations of the layout and fades to the picture that another screen
 // named, or to the one for the kind of game that is on.
 void cFEBackImage::OnEnter() {
@@ -99,12 +105,6 @@ void cFEBackImage::OnEnter() {
 void cFEBackImage::ShowPicture(float fadeSpeed) {
     strcpy(gBackImageName, mPictureName);
     cFEPictureFader::Get()->ShowBackground(mShape1, mShape2, mPictureName, fadeSpeed, true);
-}
-
-// Names the picture to fade to.
-void cFEBackImage::SetPicture(const char* name) {
-    strcpy(mPictureName, name);
-    mHasNewPicture = true;
 }
 
 // While the picture is off its time stands still.

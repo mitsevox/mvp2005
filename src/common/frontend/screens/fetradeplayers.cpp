@@ -551,11 +551,6 @@ bool cFETradePlayers::Unk258(cFEElement* element, int cell, int row, int column)
 // Nothing has to be done once the bar with the player's details is closed.
 void cFETradePlayers::OnPlayerInfoClosed() {}
 
-// Takes the button and does nothing with it.
-bool cFETradePlayers::OnLeftReleased(int pad) {
-    return true;
-}
-
 // Shows the whole trade and asks whether to make it, or says why the rules do not allow it. The
 // message comes only when both sides offer someone. Takes no part while the details are open.
 bool cFETradePlayers::OnButton2(int pad) {
@@ -642,6 +637,11 @@ bool cFETradePlayers::OnLeft(int pad) {
         mSelectedSide = SIDE_OPPONENT;
     SelectSide(mSelectedSide);
     OnPreviousReleased(pad);
+    return true;
+}
+
+// Takes the button and does nothing with it.
+bool cFETradePlayers::OnLeftReleased(int pad) {
     return true;
 }
 
@@ -802,12 +802,6 @@ void cFETradePlayers::MakeOffer() {
 // Nothing has to be done once the message is closed.
 void cFETradePlayers::OnRefusalClosed(int choice, cFEMenuScreen* owner) {}
 
-// The answer to the question whether to make the trade.
-void cFETradePlayers::OnTradeAnswer(int choice, cFEMenuScreen* owner) {
-    if (choice == 1)
-        ((cFETradePlayers*)owner)->MakeOffer();
-}
-
 // The trade is made: both sides start over with their new players.
 void cFETradePlayers::OnTradeDone(int choice, cFEMenuScreen* owner) {
     cFETradePlayers* screen = (cFETradePlayers*)owner;
@@ -822,6 +816,12 @@ void cFETradePlayers::MarkPicks(cTradeSide* side) {
     for (int i = 0; i < side->mPlayerCount; ++i)
         side->mRosterGrid->SetCellSelected(i, 1, IsPicked(side, side->mPlayers[i]));
     side->mRosterGrid->SetHighlighted(true);
+}
+
+// The answer to the question whether to make the trade.
+void cFETradePlayers::OnTradeAnswer(int choice, cFEMenuScreen* owner) {
+    if (choice == 1)
+        ((cFETradePlayers*)owner)->MakeOffer();
 }
 
 // The answer to the question whether to leave the offer of another club. Yes goes back.

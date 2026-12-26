@@ -7,7 +7,6 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/femainmenu.h"
-#include "common/frontend/screens/screens_all.h"
 
 #include <string.h>
 
@@ -59,24 +58,6 @@ void cFEGameModes::OnManagerAnswer(int choice, cFEMenuScreen* owner) {
     }
 }
 
-// The next screen is the one the selected row is named after. The build for the disc of a magazine
-// goes back instead.
-void cFEGameModes::GetNextScreen(char* name) {
-    if (gOdmTest) {
-        strncpy(name, "BACK", 16);
-    } else {
-        strncpy(name,
-                Get("MENU", true)
-                    ->AsGridGroup()
-                    ->GetSelectedCell()
-                    ->GetType(FEELEMENT_BUTTON, true)
-                    ->mName,
-                16);
-        if (!strcmp(name, "MVPONLINE"))
-            strncpy(name, "MVPONLINE_R", 16);
-    }
-}
-
 // Moves up in the menu.
 bool cFEGameModes::OnUp(int pad) {
     Get("MENU", true)->AsGridGroup()->OnUp();
@@ -99,6 +80,24 @@ bool cFEGameModes::OnDown(int pad) {
 bool cFEGameModes::OnDownReleased(int pad) {
     Get("MENU", true)->AsGridGroup()->OnDownReleased();
     return true;
+}
+
+// The next screen is the one the selected row is named after. The build for the disc of a magazine
+// goes back instead.
+void cFEGameModes::GetNextScreen(char* name) {
+    if (gOdmTest) {
+        strncpy(name, "BACK", 16);
+    } else {
+        strncpy(name,
+                Get("MENU", true)
+                    ->AsGridGroup()
+                    ->GetSelectedCell()
+                    ->GetType(FEELEMENT_BUTTON, true)
+                    ->mName,
+                16);
+        if (!strcmp(name, "MVPONLINE"))
+            strncpy(name, "MVPONLINE_R", 16);
+    }
 }
 
 // The pointer opens the screen it is on. The row MANAGER asks first.

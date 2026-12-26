@@ -20,9 +20,6 @@
 
 #include <stdio.h>
 
-// The screens that a trade can be asked on: CALENDAR, TRADEPLAYERS and FMGRDECISION.
-static const char* sScreensBelow[] = {"CALENDAR", "TRADEPLAYERS", "FMGRDECISION"};
-
 // Starts with no trade. Any controller may answer.
 cFETradeConfirm::cFETradeConfirm(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
@@ -350,6 +347,9 @@ void cFETradeConfirm::Open() {
         ShowScreensBelow(false);
     cFEOverlay::Open();
 }
+
+// The screens that a trade can be asked on: CALENDAR, TRADEPLAYERS and FMGRDECISION.
+static const char* sScreensBelow[] = {"CALENDAR", "TRADEPLAYERS", "FMGRDECISION"};
 
 // Shows or hides the screens that this one can lie over.
 void cFETradeConfirm::ShowScreensBelow(bool visible) {

@@ -17,9 +17,9 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
-#include "common/frontend/screens/screens_all.h"
 #include "common/inifile.h"
 #include "common/input/controllers.h"
+#include "realcore/realmath/random.h"
 
 #include <string.h>
 
@@ -89,6 +89,11 @@ void cFEMainMenu::OnExit() {
         cOnDemandManager::Get()->CancelLoads();
 }
 
+// A random number from 0 up to, but not including, the given one.
+unsigned int RangedRandInt(unsigned int upperBound) {
+    return random() % upperBound;
+}
+
 // One of the stadiums, by its place in the list.
 unsigned int cFEMainMenu::PickRandomStadium() {
     return RangedRandInt(NUM_STADIUM_ASSETS);
@@ -147,7 +152,8 @@ void cFEMainMenu::Update() {
             if (!mPopup->IsEnabled()
                 && (!gDatabase->GetStoredRowCount() || gDatabase->IsStoredRowDirty(0))) {
                 if (!mHasAsked) {
-                    if (gIniFile)
+                    if (gIniFile && !gIniFile->GetInt("fe_movie_off", 0)
+                        && !gIniFile->GetInt("skip_fe", 0))
                         AskForProfile();
                     mHasAsked = 1;
                 }

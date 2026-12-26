@@ -44,37 +44,6 @@ void cFEFEmail::Init() {
     data->SetDeletesEmail(false);
 }
 
-// Shows today's date and the messages. Back from reading one, the folder it was in is shown again
-// and the message is selected; in the folder of the new messages, where it no longer is, that is
-// the one before it.
-void cFEFEmail::OnEnter() {
-    unsigned short text[32];
-    cFEMenuScreen::OnEnter();
-    mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
-    mNavBar->Attach(this);
-    mNavBar->AddBack(COMMAND_BACK);
-    mNavBar->Add(3, 15, COMMAND_OPTIONS);
-    PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
-    FormatDate(&date, text, FEDATE_WEEKDAY);
-    Get("DATE", true)->AsText()->SetText(text);
-    if (cFESettings::Get()->mStamp == FE_STAMP_EMAIL) {
-        DatabaseCompactRow email;
-        int row;
-        int place;
-        cFESettings::Get()->mData.GetEmail(&email, &row, &mFolder, &place);
-        if (mPlace < 0) {
-            mPlace = place;
-            if (mFolder == FEEMAILFOLDER_NEW)
-                mPlace--;
-        }
-    } else {
-        int level = cFESettings::Get()->mData.mUnk600;
-        cFESettings::Get()->mData.mUnk038 = level;
-    }
-    ShowFolder();
-    ShowFolderTitles();
-}
-
 // The titles are lit only while the screen has the controller, and so are the messages when there
 // are any.
 void cFEFEmail::SetEnabled(bool enabled) {
@@ -155,6 +124,16 @@ void cFEFEmail::AskWhatToDelete() {
     popup->Open();
 }
 
+// Asks whether to delete the selected message, or every message of the folder.
+void cFEFEmail::AskDelete(cFEMenuScreen* owner, int all) {
+    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+    if (all)
+        popup->Set(owner, OnDeleteAllAnswer, 0, 7432, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    else
+        popup->Set(owner, OnDeleteAnswer, 0, 7486, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    popup->Open();
+}
+
 // The answer to AskWhatToDelete: the user has to confirm it.
 void cFEFEmail::OnWhatToDeleteAnswer(int choice, cFEMenuScreen* owner) {
     switch (choice) {
@@ -167,16 +146,6 @@ void cFEFEmail::OnWhatToDeleteAnswer(int choice, cFEMenuScreen* owner) {
     case 2:
         break;
     }
-}
-
-// Asks whether to delete the selected message, or every message of the folder.
-void cFEFEmail::AskDelete(cFEMenuScreen* owner, int all) {
-    cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-    if (all)
-        popup->Set(owner, OnDeleteAllAnswer, 0, 7432, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
-    else
-        popup->Set(owner, OnDeleteAnswer, 0, 7486, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
-    popup->Open();
 }
 
 // The answer to the question whether to delete the selected message.
@@ -342,6 +311,23 @@ void cFEFEmail::ShowFolder() {
     }
 }
 
+// Shows the names of the four folders, each with the number of its messages behind it.
+void cFEFEmail::ShowFolderTitles() {
+    unsigned short title[128];
+    unsigned short format[16];
+    unsigned short number[16];
+    for (int i = 0; i < 4; i++) {
+        int count = CountEmails(i);
+        USTR_strcpy(title, gLocale->GetText(GetFolderTitleId(i)));
+        if (count) {
+            USTR_frombytes(format, (const unsigned char*)"(%d)");
+            USTR_sprintf(number, format, count);
+            AppendText(title, number);
+        }
+        mTitles->SetCellText(0, i, title, FEELEMENT_TEXT_BUTTON);
+    }
+}
+
 // Gives the text id of a folder's name.
 int cFEFEmail::GetFolderTitleId(int folder) {
     int textId = 0;
@@ -362,21 +348,35 @@ int cFEFEmail::GetFolderTitleId(int folder) {
     return textId;
 }
 
-// Shows the names of the four folders, each with the number of its messages behind it.
-void cFEFEmail::ShowFolderTitles() {
-    unsigned short title[128];
-    unsigned short format[16];
-    unsigned short number[16];
-    for (int i = 0; i < 4; i++) {
-        int count = CountEmails(i);
-        USTR_strcpy(title, gLocale->GetText(GetFolderTitleId(i)));
-        if (count) {
-            USTR_frombytes(format, (const unsigned char*)"(%d)");
-            USTR_sprintf(number, format, count);
-            AppendText(title, number);
+// Shows today's date and the messages. Back from reading one, the folder it was in is shown again
+// and the message is selected; in the folder of the new messages, where it no longer is, that is
+// the one before it.
+void cFEFEmail::OnEnter() {
+    unsigned short text[32];
+    cFEMenuScreen::OnEnter();
+    mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    mNavBar->Attach(this);
+    mNavBar->AddBack(COMMAND_BACK);
+    mNavBar->Add(3, 15, COMMAND_OPTIONS);
+    PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
+    FormatDate(&date, text, FEDATE_WEEKDAY);
+    Get("DATE", true)->AsText()->SetText(text);
+    if (cFESettings::Get()->mStamp == FE_STAMP_EMAIL) {
+        DatabaseCompactRow email;
+        int row;
+        int place;
+        cFESettings::Get()->mData.GetEmail(&email, &row, &mFolder, &place);
+        if (mPlace < 0) {
+            mPlace = place;
+            if (mFolder == FEEMAILFOLDER_NEW)
+                mPlace--;
         }
-        mTitles->SetCellText(0, i, title, FEELEMENT_TEXT_BUTTON);
+    } else {
+        int level = cFESettings::Get()->mData.mUnk600;
+        cFESettings::Get()->mData.mUnk038 = level;
     }
+    ShowFolder();
+    ShowFolderTitles();
 }
 
 // Hands a message of the list to EMAILITEM, with its place, so that it is selected again later.

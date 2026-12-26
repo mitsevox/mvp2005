@@ -82,18 +82,6 @@ void cFEFTicker::OnExited() {
     cFESettings::Get()->mData.mTickerX = mTextX;
 }
 
-// Changes between the two topics that take turns.
-void cFEFTicker::Unk230(int value, int value2) {
-    switch (mTopic) {
-    case TOPIC_TRANSACTIONS:
-        SetTopic(TOPIC_GAMES);
-        break;
-    case TOPIC_GAMES:
-        SetTopic(TOPIC_TRANSACTIONS);
-        break;
-    }
-}
-
 // Collects the news of one topic for the line: the trades, signings and releases of the day, at
 // most five of each, or its games. Without any transactions the games come at once. Any other
 // topic but the test leaves the line empty. A day without games has a text of its own, and the
@@ -278,4 +266,16 @@ void cFEFTicker::SetTopic(int topic) {
     cAssetManager* assets = gAssetManager;
     FONT_getrect16(assets->GetFont(mScrollText->GetFont()), mText, &unused, &unused,
                    &mTextWidth, &unused);
+}
+
+// Changes between the two topics that take turns.
+void cFEFTicker::Unk230(int value, int value2) {
+    switch (mTopic) {
+    case TOPIC_TRANSACTIONS:
+        SetTopic(TOPIC_GAMES);
+        break;
+    case TOPIC_GAMES:
+        SetTopic(TOPIC_TRANSACTIONS);
+        break;
+    }
 }

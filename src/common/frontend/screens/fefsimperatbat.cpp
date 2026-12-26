@@ -23,6 +23,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
+#include "common/inifile.h"
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
@@ -171,7 +172,7 @@ void cFEFsimperatbat::OnEnter() {
     FrontendAudio::Get()->StartCrowd(mGame->mConditions->mAttendance);
     FrontendAudio::Get()->SetCrowdIntensity(mCrowdIntensity);
     if (cFESettings::Get()->GetStamp() == FE_STAMP_SIM_MODE_PER_AT_BAT)
-        Unk80498584();
+        ReadManagerModeOptions();
     ((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"))->Attach(this);
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
@@ -265,6 +266,9 @@ void cFEFsimperatbat::OnExit() {
 // if the game is over.
 void cFEFsimperatbat::Update() {
     cFEMenuScreen::Update();
+    if (gIniFile->GetInt("managermode_active", 0)
+        && gIniFile->GetInt("managermode_reloadplay", 0))
+        ReadManagerModeOptions();
     if (mIsGameOver == true && mMode != MODE_GAME_OVER && IsStill() == true)
         SetMode(MODE_GAME_OVER);
     FrontendAudio::Get()->Update();
@@ -2453,9 +2457,38 @@ int cFEFsimperatbat::GetSelectedPitcher() {
 // Nothing is left of what it did.
 void cFEFsimperatbat::Unk80498580() {}
 
-// Only the room for a text is left of what it did.
-void cFEFsimperatbat::Unk80498584() {
-    char text[160];
+// Puts a club's batters in the order of a list of roster indexes.
+inline void ReadBattingOrder(cInGameTeam* team, char* list) {
+    int spot = 0;
+    for (char* rosterIndex = strtok(list, " "); rosterIndex; rosterIndex = strtok(0, " "))
+        team->mLineup.mOrderItems[spot++] = atoi(rosterIndex);
+}
+
+// Puts the game in a situation from the options file: the score, the inning, the count, the runners
+// and who bats when. The shipping game finds no option, so nothing is ever changed.
+void cFEFsimperatbat::ReadManagerModeOptions() {
+    if (!gIniFile->GetInt("managermode_active", 0))
+        return;
+    mTeams[TEAM_HOME]->SetInningRuns(0, gIniFile->GetInt("managermode_home_score", 0));
+    mTeams[TEAM_AWAY]->SetInningRuns(0, gIniFile->GetInt("managermode_away_score", 0));
+    mGame->SetInning(gIniFile->GetInt("managermode_inning", 0));
+    mGame->SetBattingSide(gIniFile->GetInt("managermode_half_inning", 0) ? TEAM_HOME : TEAM_AWAY);
+    mGame->SetOuts(gIniFile->GetInt("managermode_outs", 0));
+    mGame->SetBalls(gIniFile->GetInt("managermode_balls", 0));
+    mGame->SetStrikes(gIniFile->GetInt("managermode_strikes", 0));
+    static const char* const kRunnerOptions[NUM_BASES] = {
+        "managermode_runneronfirst", "managermode_runneronsecond", "managermode_runneronthird"};
+    for (int base = 0; base < NUM_BASES; base++) {
+        int rosterIndex = gIniFile->GetInt(kRunnerOptions[base], NO_ROSTER_INDEX);
+        if (rosterIndex != NO_ROSTER_INDEX)
+            mState->SetBaseRunner((FieldBase)base, rosterIndex, 0, 0);
+    }
+    char homeOrder[80];
+    char awayOrder[80];
+    gIniFile->GetString("managermode_home_battingorder", homeOrder);
+    gIniFile->GetString("managermode_away_battingorder", awayOrder);
+    ReadBattingOrder(mTeams[TEAM_HOME], homeOrder);
+    ReadBattingOrder(mTeams[TEAM_AWAY], awayOrder);
 }
 
 // The answer to whether to leave the game: the second one leaves.

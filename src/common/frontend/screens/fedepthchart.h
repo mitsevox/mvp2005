@@ -72,6 +72,10 @@ public:
     int GetPositionOfRow(int row);
 
 private:
+    static const int sPlacesAbove[NUM_PLACES];
+    static const int sPlacesBelow[NUM_PLACES];
+    static const int sPlaceTitles[NUM_PLACES];
+
     unsigned int mTeam;            // 0x134
     int mPositionMeterWidth;       // 0x138 the meter of a rating when it is full, beside a position
     int mPlayerMeterWidth;         // 0x13C and in the list of players

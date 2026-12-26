@@ -30,7 +30,7 @@ static const char** sStatNames[NUM_STATKINDS] = {
     gBatCareerColumns, gSplitBatStatColumns, gBatStatColumns, gFieldStatColumns,
     gPitchCareerColumns, gSplitPitchStatColumns, gPitchStatColumns
 };
-extern const int lbl_805FC52C[NUM_STATKINDS];
+static const int sStatCounts[NUM_STATKINDS] = {7, 12, 4, 3, 9, 11, 14};
 
 // The most that a statistic can be set to.
 enum { kMaxStat = 10000 };
@@ -52,7 +52,7 @@ cPlayerStatPumperSubMenu::cPlayerStatPumperSubMenu(cMenuPages* parent)
     AddItem(&mUsesRightItem);
     for (int kind = 0; kind < NUM_STATKINDS; ++kind) {
         mStatItems[kind].ReplaceLabel(sStatKindNames[kind]);
-        mStatItems[kind].SetNames(sStatNames[kind], lbl_805FC52C[kind]);
+        mStatItems[kind].SetNames(sStatNames[kind], sStatCounts[kind]);
         mValueItems[kind].ReplaceLabel("value");
         mValueItems[kind].SetLowest(0);
         mValueItems[kind].SetHighest(kMaxStat);

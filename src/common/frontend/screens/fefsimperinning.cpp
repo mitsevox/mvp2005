@@ -20,7 +20,8 @@
 
 #include <string.h>
 
-const float cFEFsimperinning::sHalfInningTimes[NUM_SPEEDS] = { 1.0f, 0.5f, 0.25f };
+// The seconds from one half-inning to the next, by speed.
+static const float sHalfInningTimes[] = {1.0f, 0.5f, 0.25f};
 
 // The groups are found once the layout is read.
 cFEFsimperinning::cFEFsimperinning(const char* name, bool visible, bool enabled, int x, int y,
