@@ -53,8 +53,8 @@ private:
     RingEntry* mpEntries;
 };
 
-// The lines that were said lately, by their numbers.
-extern EntryRing* lbl_80687600;
-extern EntryRing* lbl_80687604;
+// The lines that the database let through, and those that the commentators noted themselves, by their numbers.
+extern EntryRing* gSaidLineHistory;
+extern EntryRing* gSpeechEventHistory;
 
 #endif

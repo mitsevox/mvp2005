@@ -6,7 +6,7 @@ int SFILTER_hpfFIR8(void *state, int count, void *input, void *output, int) {
     HPFSTATE *hpf = (HPFSTATE *)state;
     int samples;
     if (hpf->link.next != 0) {
-        samples = hpf->link.next->filter(hpf->link.next, count, output, input, hpf->link.channels);
+        samples = hpf->link.next->filter(hpf->link.next, count, output, input, hpf->link.channel);
         if (samples <= 0) {
             return samples;
         }
@@ -33,5 +33,5 @@ int SFILTER_createHPFFIR8(HPFSTATE *state) {
 // Recomputes the high-pass coefficients for the cutoff and input sample rate.
 void SFILTER_modifyHPFFIR8(HPFSTATE *state, int *params) {
     state->fir.cutoff = (float)(params[0] >> 7) / (float)(params[1] >> 8);
-    calcFIRCoeffs(&state->fir, 3);
+    calcFIRCoeffs(&state->fir, FIR_HIGHPASS);
 }
