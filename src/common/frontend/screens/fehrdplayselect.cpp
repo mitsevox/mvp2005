@@ -21,6 +21,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// The names of the difficulties, which nothing reads.
+static const char* sDifficultyNames[] = {"ROOKIE", "PRO", "ALLSTAR", "MVP"};
+
 // Gives each side its four panels.
 cFEHrdPlaySelect::cFEHrdPlaySelect(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)

@@ -23,6 +23,7 @@
 #include "common/frontend/screens/feftopbar.h"
 #include "realcore/realstd/ustr.h"
 
+namespace {
 // A column of the table.
 struct cStatColumn {
     int mTitle;
@@ -31,10 +32,87 @@ struct cStatColumn {
 };
 
 // The columns of each kind of statistics. The first is the number of the player's shirt.
-extern const cStatColumn sBattingStatColumns[];
-extern const cStatColumn sPitchingStatColumns[];
-extern const cStatColumn sFieldingStatColumns[];
-extern const cStatColumn sBaserunningStatColumns[];
+const cStatColumn sBattingStatColumns[] = {
+    {15213, false, 1},
+    {6518, false, 1},
+    {6542, true, 1},
+    {6557, true, 1},
+    {6532, true, 1},
+    {6506, true, 1},
+    {6507, true, 1},
+    {6558, true, 1},
+    {6550, true, 1},
+    {6533, true, 0},
+    {6534, true, 0},
+    {6535, true, 0},
+    {6521, true, 0},
+    {6522, true, 0},
+    {6528, true, 0},
+    {6559, true, 0},
+    {6560, true, 0},
+    {6561, true, 0},
+    {6536, true, 0},
+    {6540, true, 0},
+    {6541, true, 0},
+    {6537, true, 0}
+};
+const cStatColumn sPitchingStatColumns[] = {
+    {15213, false, 1},
+    {6518, false, 1},
+    {14412, true, 1},
+    {6525, true, 1},
+    {6509, false, 1},
+    {6500, true, 1},
+    {6501, true, 1},
+    {6502, true, 1},
+    {6519, true, 1},
+    {6526, true, 0},
+    {6539, true, 0},
+    {6523, true, 0},
+    {6524, true, 0},
+    {6550, true, 0},
+    {6563, true, 0},
+    {6521, true, 1},
+    {6565, true, 1},
+    {6522, true, 1},
+    {6564, true, 1},
+    {6528, true, 0},
+    {6529, true, 0},
+    {6559, true, 0},
+    {6560, true, 0},
+    {6531, true, 0},
+    {6532, true, 0},
+    {6566, true, 0},
+    {6533, true, 0},
+    {6534, true, 0},
+    {6507, true, 0},
+    {6535, true, 0},
+    {6557, true, 0},
+    {6520, false, 0},
+    {6536, true, 0},
+    {6540, false, 0},
+    {6541, false, 0},
+    {6537, false, 0},
+    {6538, false, 0}
+};
+const cStatColumn sFieldingStatColumns[] = {
+    {15213, false, 1},
+    {6518, false, 1},
+    {6542, true, 1},
+    {6543, true, 1},
+    {6544, true, 1},
+    {6545, true, 1},
+    {6552, true, 1},
+    {6510, true, 1}
+};
+const cStatColumn sBaserunningStatColumns[] = {
+    {15213, false, 1},
+    {6518, false, 1},
+    {6508, true, 1},
+    {6547, true, 0},
+    {6549, true, 0}
+};
+}  // namespace
 
 // Starts with nothing looked up or chosen.
 cFEPlayerStats::cFEPlayerStats(const char* name, bool visible, bool enabled, int x, int y,
@@ -152,18 +230,6 @@ void cFEPlayerStats::OnEnter() {
     ShowSelectedPlayer();
 }
 
-// Has nothing of its own to put away.
-void cFEPlayerStats::OnExit() {
-    cFEMenuScreen::OnExit();
-}
-
-// Says which statistics of the player are shown and for which time.
-void cFEPlayerStats::UpdateTitle() {
-    unsigned short text[100];
-    FormatTitle(text, mKind, mStatsPage);
-    Get("STATSSTATE", true)->AsText()->SetText(text);
-}
-
 // Names the buttons. While the player information bar is up it can only be closed. The next page is
 // for the batters and the pitchers of the majors, and an empty list has nothing to sort or open.
 void cFEPlayerStats::UpdateNavBar() {
@@ -184,6 +250,11 @@ void cFEPlayerStats::UpdateNavBar() {
         mNavBar->Remove(3);
         mNavBar->Remove(0);
     }
+}
+
+// Has nothing of its own to put away.
+void cFEPlayerStats::OnExit() {
+    cFEMenuScreen::OnExit();
 }
 
 // Gives the teams of the chosen league to the choice of the team; once its playoffs are on, only
@@ -220,6 +291,13 @@ void cFEPlayerStats::OnLeagueChanged() {
         mCell->SetSelection(mCell->GetFirstRow(), mCell->GetFirstColumn());
     OnTeamChanged();
     UpdateTitle();
+}
+
+// Says which statistics of the player are shown and for which time.
+void cFEPlayerStats::UpdateTitle() {
+    unsigned short text[100];
+    FormatTitle(text, mKind, mStatsPage);
+    Get("STATSSTATE", true)->AsText()->SetText(text);
 }
 
 // Lists the two clubs of every series of the first round.
@@ -307,6 +385,21 @@ bool cFEPlayerStats::OnRightReleased(int pad) {
     if (!mPlayerInfoBar->mVisible)
         Get("CELL", true)->AsGridGroup()->OnRightReleased();
     return true;
+}
+
+// The list moved while the player information bar is up: the bar goes on to the player who is
+// selected now, or closes when the row has none.
+void cFEPlayerStats::Unk240() {
+    if (mCell->GetRowCount() > 0) {
+        unsigned int shown = mPlayerInfoBar->GetPlayer2();
+        unsigned int player = mPlayers[mCell->GetRow()];
+        if (shown != 0 && shown != player) {
+            if (player == 0)
+                TogglePlayerInfo();
+            else
+                mPlayerInfoBar->SetPlayer2(player);
+        }
+    }
 }
 
 // Moves up in the list of players.
@@ -399,26 +492,6 @@ void cFEPlayerStats::OnSpin(cFESpinGroup* spin, bool next) {
     }
 }
 
-// Another player was selected: shows the panel.
-void cFEPlayerStats::OnGridMove(cFEGridGroup* grid) {
-    ShowSelectedPlayer();
-}
-
-// The list moved while the player information bar is up: the bar goes on to the player who is
-// selected now, or closes when the row has none.
-void cFEPlayerStats::Unk240() {
-    if (mCell->GetRowCount() > 0) {
-        unsigned int shown = mPlayerInfoBar->GetPlayer2();
-        unsigned int player = mPlayers[mCell->GetRow()];
-        if (shown != 0 && shown != player) {
-            if (player == 0)
-                TogglePlayerInfo();
-            else
-                mPlayerInfoBar->SetPlayer2(player);
-        }
-    }
-}
-
 // Sorts the players by a column, and those that are equal there by the first column. The same
 // column again turns the order around.
 void cFEPlayerStats::SortByColumn(int column) {
@@ -484,6 +557,11 @@ bool cFEPlayerStats::OnPointer(cFEElement* element, int cell, int row, int colum
     return false;
 }
 
+// Another player was selected: shows the panel.
+void cFEPlayerStats::OnGridMove(cFEGridGroup* grid) {
+    ShowSelectedPlayer();
+}
+
 // Goes on from a page that there is not to the next one that there is.
 void cFEPlayerStats::SkipMissingPages() {
     if (mStatsPage >= NUM_PAGES) {
@@ -519,6 +597,12 @@ void cFEPlayerStats::GoBack() {
     cFEManager::Get()->GoToScreen(name.mText, this);
 }
 
+// Sorts the players by the selected column.
+void cFEPlayerStats::SortBySelected() {
+    SortByColumn(Get("CELL", true)->AsGridGroup()->GetColumn());
+    FrontendAudio::Get()->Play(163);
+}
+
 // Opens the player information bar with the selected player, or closes it. The team can not be
 // changed while it is up.
 void cFEPlayerStats::TogglePlayerInfo() {
@@ -541,12 +625,6 @@ void cFEPlayerStats::TogglePlayerInfo() {
         mPlayerInfoBar->ShowArrows(1, mCell->GetRowCount() > 1);
         UpdateNavBar();
     }
-}
-
-// Sorts the players by the selected column.
-void cFEPlayerStats::SortBySelected() {
-    SortByColumn(Get("CELL", true)->AsGridGroup()->GetColumn());
-    FrontendAudio::Get()->Play(163);
 }
 
 // Shows the next set of statistics.

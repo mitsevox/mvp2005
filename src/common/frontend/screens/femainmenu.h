@@ -54,6 +54,8 @@ private:
     int mHasAsked; // whether to make a profile
 };
 
+// A random number from 0 up to, but not including, the given one.
+unsigned int RangedRandInt(unsigned int upperBound);
 // The key of any player of any team.
 unsigned int PickRandomPlayer();
 

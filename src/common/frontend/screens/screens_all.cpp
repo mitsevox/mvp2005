@@ -1,15 +1,28 @@
 // screens_all.cpp: an object that is almost all menu screens. It includes each screen's source file in
-// turn; the functions not placed in a file of their own yet stand here. The file name is ours: EA's is
-// not in the binary (docs/filemap.md "The remaining game objects").
-#include "common/frontend/screens/screens_all.h"
+// turn. The file name is ours: EA's is not in the binary (docs/filemap.md "The remaining game
+// objects").
+#include "common/main/tp.h"
+#include "common/frontend/screens/fefrightbar.h"
+#include "common/frontend/festate.h"
+#include "common/frontend/felayout.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/render/stadiumrender.h"
+#include "gamelib/animlib/animgraph.h"
+#include "common/frontend/febeastmomentumlogic.h"
+#include "common/frontend/beastfeteamgoals.h"
+#include "common/script/scriptrequest.h"
+#include "common/frontend/screens/feswitcher.h"
 
 #include "common/ai/general/basedirections.h"
 #include "common/debug/debughitpage.h"
+#include "common/script/scriptrecord.h"
+#include "common/debug/debugpages.h"
 #include "common/testhash.h"
 #include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/zeropoints.h"
 
-#include "common/frontend/screens/fedebugactions.cpp"
 #include "common/frontend/fedebugmenu.cpp"
 #include "common/frontend/emailsubmenu.cpp"
 #include "common/frontend/happytrack.cpp"
@@ -59,9 +72,9 @@ static int sUnreadFlags[] = {0, 0, 0, 0, 1, 0, 0, 0, 0};
 #include "common/frontend/screens/fefresults.cpp"
 #include "common/frontend/screens/fefretirement.cpp"
 #include "common/frontend/screens/fefrightbar.cpp"
+#include "common/frontend/screens/fenewfranchiseoptions.cpp"
 #include "common/frontend/screens/fefsimperatbat.cpp"
 #include "common/frontend/screens/fefsimperinning.cpp"
-#include "common/frontend/screens/fenewfranchiseoptions.cpp"
 #include "common/frontend/screens/fesimprogress.cpp"
 #include "common/frontend/screens/fefsplash.cpp"
 #include "common/frontend/screens/fefsplashb.cpp"
@@ -177,11 +190,3 @@ static int sUnreadFlags[] = {0, 0, 0, 0, 1, 0, 0, 0, 0};
 #include "common/frontend/screens/fetuningoptions.cpp"
 #include "common/frontend/screens/febackimage.cpp"
 #include "common/frontend/screens/febackground.cpp"
-
-#include "realcore/realmath/random.h"
-
-// Draws an index below the caller's nonzero bound.
-unsigned int RangedRandInt(unsigned int upperBound)
-{
-    return random() % upperBound;
-}
