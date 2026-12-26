@@ -1,6 +1,6 @@
 // registerrecords.cpp: the one instance of each animation, chooser and warp record class the tuning
 // system needs before it can load records of that class from the game's data. Its code follows
-// exitevents.cpp's (0x802A9C60..0x802AA7A4); the file and its name are ours (evidence.tsv).
+// gameevents.cpp's (0x802A9C60..0x802AA7A4); the file and its name are ours (evidence.tsv).
 #include "gamelib/animlib/animinfo.h"
 #include "gamelib/animlib/animgraph.h"
 #include "common/animation/matrixchooser.h"
