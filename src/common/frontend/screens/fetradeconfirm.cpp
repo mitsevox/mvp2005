@@ -21,7 +21,7 @@
 #include <stdio.h>
 
 // The screens that a trade can be asked on: CALENDAR, TRADEPLAYERS and FMGRDECISION.
-extern const char* lbl_80622650[3];
+static const char* sScreensBelow[] = {"CALENDAR", "TRADEPLAYERS", "FMGRDECISION"};
 
 // Starts with no trade. Any controller may answer.
 cFETradeConfirm::cFETradeConfirm(const char* name, bool visible, bool enabled, int x, int y,
@@ -354,7 +354,7 @@ void cFETradeConfirm::Open() {
 // Shows or hides the screens that this one can lie over.
 void cFETradeConfirm::ShowScreensBelow(bool visible) {
     for (unsigned int i = 0; i < 3; ++i) {
-        cFEScreen* screen = cFEManager::Get()->FindScreen(lbl_80622650[i]);
+        cFEScreen* screen = cFEManager::Get()->FindScreen(sScreensBelow[i]);
         if (screen)
             screen->SetVisible(visible);
     }

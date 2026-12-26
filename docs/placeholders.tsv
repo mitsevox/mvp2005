@@ -52,7 +52,6 @@ declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	SceneSounds::Slot4	src/common/audio/scenesounds.h
-declared	SetUnk8062164C	src/common/frontend/screens/fedaysgames.cpp
 declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	Unk8065D448::Slot3	src/gc/exception/main.cpp

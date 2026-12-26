@@ -7,14 +7,29 @@
 #include "common/database/teamrecords.h"
 #include "common/frontend/fesettings.h"
 
-// The texts for the three rounds of the playoffs of each league, the last round first.
-extern const int lbl_80621970[10];
-extern const int lbl_80621998[10][2];
-extern const int lbl_806219E8[10];
+// The texts for the rounds of the playoffs of each league, the first round first. The second has one
+// for each half of the league.
+static int sFirstRoundTexts[10] = {
+    14262, 14262, 17977, 17980, 17983, 17986, 17989, 23682, 23685, 23688
+};
+static int sSecondRoundTexts[10][2] = {
+    {14264, 14265}, {14264, 14265}, {17976, 17976}, {17978, 17979}, {17981, 17982}, {17984, 17985},
+    {17987, 17988}, {23680, 23681}, {23683, 23684}, {23686, 23687}
+};
+static int sLastRoundTexts[10] = {
+    14260, 14260, -1, -1, -1, -1, -1, 23730, 23731, 23732
+};
 // The same for the screen CHAMPIONS.
-extern const int lbl_80621A10[10];
-extern const int lbl_80621A38[10][2];
-extern const int lbl_80621A88[10];
+static int sFirstRoundChampionTexts[10] = {
+    18116, 18116, 18122, 18125, 18128, 18131, 18134, 23689, 23690, 23691
+};
+static int sSecondRoundChampionTexts[10][2] = {
+    {18119, 18119}, {18120, 18120}, {18121, 18121}, {18123, 18124}, {18126, 18127}, {18130, 18129},
+    {18133, 18132}, {18126, 18127}, {18126, 18127}, {18133, 18132}
+};
+static int sLastRoundChampionTexts[10] = {
+    18117, 18118, -1, -1, -1, -1, -1, 23733, 23734, 23735
+};
 
 // Starts on no club.
 cOrganizationWalk::cOrganizationWalk() {
@@ -70,13 +85,13 @@ int GetPlayoffRoundText(int round, int league, int half) {
     if (league > 9)
         league = 0;
     if (round == 0) {
-        return lbl_806219E8[league];
+        return sLastRoundTexts[league];
     } else if (round == 1) {
         if (half > 1)
             half = 1;
-        return lbl_80621998[league][half];
+        return sSecondRoundTexts[league][half];
     } else if (round == 2) {
-        return lbl_80621970[league];
+        return sFirstRoundTexts[league];
     }
     return 14262;
 }
@@ -86,13 +101,13 @@ int GetChampionsRoundText(int round, int league, int half) {
     if (league > 9)
         league = 0;
     if (round == 0) {
-        return lbl_80621A88[league];
+        return sLastRoundChampionTexts[league];
     } else if (round == 1) {
         if (half > 1)
             half = 1;
-        return lbl_80621A38[league][half];
+        return sSecondRoundChampionTexts[league][half];
     } else if (round == 2) {
-        return lbl_80621A10[league];
+        return sFirstRoundChampionTexts[league];
     }
     return 14262;
 }

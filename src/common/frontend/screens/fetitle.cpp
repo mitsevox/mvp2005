@@ -16,6 +16,8 @@
 // down when the console started (gc/platformmemory.cpp).
 extern int gProgressiveMode;
 
+int gLegalStart;
+
 // Has shown and asked nothing yet.
 cFETitle::cFETitle(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer)
@@ -153,7 +155,7 @@ void cFETitle::NextStep() {
         EAGL::RenderContextExtension::SetScreenClearOptimization(false);
         SetVisible(true);
         mLegalFrame = cFEManager::sFrameCount;
-        sLegalStart = TIMER_getticks();
+        gLegalStart = TIMER_getticks();
         Get("LEGAL", true)->SetVisible(true);
         break;
     }

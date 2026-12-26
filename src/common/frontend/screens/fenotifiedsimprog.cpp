@@ -3,6 +3,7 @@
 #include "common/database/databasecolumns.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
+#include "common/database/happiness.h"
 #include "common/database/season.h"
 #include "common/database/teamrecords.h"
 #include "common/frontend/fegridgroup.h"
@@ -24,10 +25,10 @@
 #include <string.h>
 
 // The days that the meters of the four levels show.
-extern int lbl_806217B0;
-extern int lbl_806217B4;
-extern int lbl_806217B8;
-extern int lbl_806217BC;
+static int sMajorDay = 0;
+static int sTripleADay = 0;
+static int sDoubleADay = 0;
+static int sSingleADay = 0;
 
 // Whether samples of how the clubs do are kept, for the programmers.
 static inline bool HasDiagnosticSamples() {
@@ -72,10 +73,10 @@ void cFENotifiedSimProg::Init() {
     ShowTitle(0);
     SetEnabled(false);
     SetVisible(false);
-    lbl_806217B0 = 0;
-    lbl_806217B4 = 0;
-    lbl_806217B8 = 0;
-    lbl_806217BC = 0;
+    sMajorDay = 0;
+    sTripleADay = 0;
+    sDoubleADay = 0;
+    sSingleADay = 0;
 }
 
 // Has the manager's record, or the league the club trains in, fit the part of the year.
@@ -410,10 +411,10 @@ void cFENotifiedSimProg::ShowProgress() {
         team = walk.GetNext();
     }
     int day = cSeason::Get()->GetCurrentDay();
-    ShowChemistry(0, day, 0, &lbl_806217B0);
-    ShowChemistry(1, day, 1, &lbl_806217B4);
-    ShowChemistry(2, day, 2, &lbl_806217B8);
-    ShowChemistry(3, day, 3, &lbl_806217BC);
+    ShowChemistry(0, day, 0, &sMajorDay);
+    ShowChemistry(1, day, 1, &sTripleADay);
+    ShowChemistry(2, day, 2, &sDoubleADay);
+    ShowChemistry(3, day, 3, &sSingleADay);
     PackedCalendarDate date = GetDayDate(day);
     FormatDate(&date, text, 2);
     mCurrentDate->SetText(text);

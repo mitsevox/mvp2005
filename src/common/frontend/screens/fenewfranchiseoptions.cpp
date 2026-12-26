@@ -13,6 +13,9 @@ static eFEOption sNewFranchiseOptions[] = {
     OPTION_17, OPTION_18, OPTION_1E, OPTION_1F, OPTION_RATING_BOOST, OPTION_28
 };
 
+// Ten numbers in order, which nothing reads.
+static int sUnreadNumbers[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+
 // Lets the player leave without a question.
 cFENewFranchiseOptions::cFENewFranchiseOptions(const char* name, bool visible, bool enabled, int x,
                                                int y, int width, int height, int layer)
