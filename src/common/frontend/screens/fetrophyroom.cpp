@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "common/database/awards.h"
+#include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/leagues.h"
 #include "common/database/databaselocale.h"
