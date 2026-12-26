@@ -1,6 +1,6 @@
-// debugsettings.h: the state of the programmers' menu, and what its pages set for the rest of the game
-// (debugpages.cpp). The hits are in debughit.h, the batter and the defense in battingpages.h. The file name
-// is ours.
+// debugsettings.h: the state of the programmers' menu (debugmenu.cpp), and what its pages set for the rest
+// of the game (debugpages.cpp, and stadiumpages.cpp for the ballpark, the crowd and the particles). The hits
+// are in debughit.h, the batter and the defense in battingpages.h. The file name is ours.
 #ifndef DEBUGSETTINGS_H
 #define DEBUGSETTINGS_H
 
@@ -12,7 +12,8 @@ extern int gCanOpenDebugMenu;
 // The controller that has the menu, -1 for any.
 extern int gDebugMenuController;
 
-// Whether the debug text of the AI's states is shown.
+// Whether figures for the programmers are on the screen: the AI's states during a play, and from the game
+// loop the free memory, the time played and the frame rates.
 extern bool gDisplayFullPerfInfo;
 // Whether the game loop writes the build's date and the time played on the screen. Nothing sets it.
 extern int gShowBuildDate;
