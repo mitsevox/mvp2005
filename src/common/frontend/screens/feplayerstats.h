@@ -6,14 +6,36 @@
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
+class cFEBatPitchStats;
 class cFEGridGroup;
 class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
-// The statistics of the players of a team or a league. In progress.
+// The statistics of the players of a team, sorted by any column. A page shows them against
+// left-handers, against right-handers or against all, for one of two years.
 class cFEPlayerStats : public cFEMenuScreen {
 public:
+    // The commands of the buttons.
+    enum eCommand {
+        COMMAND_BACK,
+        COMMAND_SORT,          // sorts by the selected column
+        COMMAND_SHOW_PLAYER,   // opens and closes the player information bar
+        COMMAND_NEXT_PAGE
+    };
+
+    // Which statistics: the stamp says it.
+    enum eKind { KIND_BATTING, KIND_PITCHING, KIND_FIELDING, KIND_BASERUNNING };
+    // The time that a page is for. Once the playoffs are on, they and the regular season take the
+    // place of this year and last year.
+    enum eYear { YEAR_THIS, YEAR_LAST, YEAR_PLAYOFFS, YEAR_REGULAR_SEASON };
+    enum {
+        PAGES_PER_YEAR = 3,
+        NUM_PAGES = 6,
+        MAX_ROWS = 29,          // with the row of the headings
+        MAX_PLAYOFF_TEAMS = 24  // of one level
+    };
+
     cFEPlayerStats(const char* name, bool visible, bool enabled, int x, int y, int width,
                    int height, int layer);
     virtual ~cFEPlayerStats() {}
@@ -41,13 +63,13 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual void Unk240();
-    virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
+    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
 
     void SortBySelected();
     void ShowNextStats();
-    static int GetStatsPeriod(int page);
-    static int Unk8050544C(int kind, int row);
+    static int GetSplit(int page);
+    static int GetStatSet(int level, int year);
 
     // Gives the teams of the chosen league to the choice of the team.
     void OnLeagueChanged();
@@ -61,30 +83,40 @@ public:
     void SortByColumn(int column);
     // Shows the selected player in the panel.
     void ShowSelectedPlayer();
-    void Unk80504D88();
+    void SkipMissingPages();
     void GoBack();
-    void Unk80504F14();
-    static int Unk80505400(int kind, int row);
-    static void Unk80505288(unsigned short* text, int unk, int page);
+    void TogglePlayerInfo();
+    static bool IsThisYear(int level, int year);
+    static int GetYear(int page);
+    static unsigned short* FormatTitle(unsigned short* text, int kind, int page);
+    static unsigned short* FormatYear(unsigned short* text, int year);
+    static unsigned short* FormatSplit(unsigned short* text, int kind, int split);
 
 private:
+    void UpdateNavBar();
+    // Lists the teams that a level's playoffs started with and returns how many there are.
+    int ListPlayoffTeams(unsigned int* teams, int level);
+    bool IsTeamListed(const unsigned int* teams, int count, unsigned int team);
+    static int FindTeam(const unsigned int* teams, int count, unsigned int team);
+
     cFEGridGroup* mCell;
     cFESpinGroup* mTeamSpin;
     cFEShapeList* mTeamLogos;
     cFETextList* mTeamNames;
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
-    char mPad14C[0x4]; // Not read yet.
-    cFEScreen* mBatPitchStats;
+    cFEScreen* mTeamPlayerInfo;  // looked up, but nothing uses it
+    cFEBatPitchStats* mBatPitchStats;
     cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
-    char mPad15C[0x8]; // Not read yet.
-    int mUnk164;
-    char mPad168[0x74]; // Not read yet.
-    int mUnk1DC;
-    int mUnk1E0;
-    int mUnk1E4;
-    int mStatsPage;
+    bool mHasTwoYears;           // 0x15C the majors of a franchise
+    bool mIsFranchise;           // 0x160
+    int mKind;                   // 0x164 an eKind
+    int mPlayers[MAX_ROWS];      // 0x168 the player of each row
+    int mStatLevel;              // 0x1DC the level that the statistics are read for
+    int mSortedColumn;           // 0x1E0
+    int mIsUsualOrder;           // 0x1E4 the order that the column has first, not the reverse
+    int mStatsPage;              // 0x1E8
 };
 
 #endif

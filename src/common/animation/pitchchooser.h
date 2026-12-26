@@ -14,14 +14,14 @@ public:
     cPitchChooser();
     virtual ~cPitchChooser();
     virtual void Register();
-    virtual const char* GetName() { return sName; }
-    virtual unsigned int GetTypeId() { return 0x19A55653; }
     virtual cTunables* Create();
     virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) { return 0; }
     // Chooses again with 1 as the first number.
     virtual int ChooserSlot14(cChoice* choice, cChooseContext* context) {
         return Choose(choice, context, 1, 0, 0, 0);
     }
+    virtual const char* GetName() { return sName; }
+    virtual unsigned int GetTypeId() { return 0x19A55653; }
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
     // "cPitchChooser".

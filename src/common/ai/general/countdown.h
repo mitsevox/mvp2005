@@ -8,11 +8,13 @@
 // (+0x424, +0x42C, and one in each 0x18-byte runner record).
 class cCountdown {
 public:
-    // Zeroes both members (pooled at 0x8035DA48).
-    cCountdown();
+    cCountdown() { Clear(); }
 
-    // Whether the countdown is running (pooled at 0x8035DA58).
-    int IsActive();
+    // One frame down while it runs.
+    void Update() {
+        if (IsActive() == 1 && mCount > 0)
+            mCount--;
+    }
 
     // Stops it.
     void Clear() {
@@ -31,11 +33,8 @@ public:
         return !mActive || mCount <= 0;
     }
 
-    // One frame down while it runs.
-    void Update() {
-        if (IsActive() == 1 && mCount > 0)
-            mCount--;
-    }
+    // Whether the countdown is running.
+    int IsActive() { return mActive; }
 
     int mActive;  // 0x0 1 while running
     int mCount;   // 0x4 frames left

@@ -53,6 +53,7 @@
 #include "common/frontend/feoverlay.cpp"
 #include "common/frontend/fepanel.cpp"
 #include "common/frontend/fescreen.cpp"
+#include "common/frontend/fehelplayout.cpp"
 #include "common/frontend/screens/fehrdoptions.cpp"
 #include "common/frontend/screens/fepsdoptions.cpp"
 #include "common/frontend/screens/fedueloptions.cpp"
@@ -130,4 +131,3 @@
 #include "common/frontend/screens/festadium.cpp"
 #include "common/frontend/financetweaker.cpp"
 #include "common/frontend/screens/fesportstrax.cpp"
-#include "common/frontend/fehelplayout.cpp"

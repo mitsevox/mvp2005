@@ -12,13 +12,8 @@
 #include "common/database/databaselocale.h"
 #include "common/frontend/feutil.h"
 
-// The two signs of every key that is not a letter, without the shift key and with it.
-struct cKeyPair {
-    char mPlain;
-    char mShifted;
-};
-enum { NUM_KEY_PAIRS = 21 };
-static const cKeyPair sKeyPairs[NUM_KEY_PAIRS] = {
+// The signs of the keys, as a keyboard has them.
+const cFETKeyboard::cKeyPair cFETKeyboard::sKeyPairs[NUM_KEY_PAIRS] = {
     {'`', '~'}, {'1', '!'}, {'2', '@'}, {'3', '#'},   {'4', '$'}, {'5', '%'}, {'6', '^'},
     {'7', '&'}, {'8', '*'}, {'9', '('}, {'0', ')'},   {'-', '_'}, {'=', '+'}, {'[', '{'},
     {']', '}'}, {'|', '|'}, {';', ':'}, {'\'', '\"'}, {',', '<'}, {'.', '>'}, {'/', '?'},

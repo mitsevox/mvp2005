@@ -1633,7 +1633,7 @@ void BaseballSounds::StartPlay()
         mAmbience->SetInning(mBackend->mGame.mState->mState.mInning + 1, mBackend->mSettings->mInningLimit);
         mAmbience->StartPlay();
         Say(SITUATION_START_OF_PLAY, mScenes[0]->GetLastFrameTime());
-        mScenes[0]->GetLayerPlayback(cTPScene::kMainLayer)->mQueue.SetRecordReasons(1);
+        mScenes[0]->GetLayerPlayback(cTPScene::kMainLayer)->mQueue.StartRecordingReasons();
         mScenes[0]->GetLayerPlayback(cTPScene::kMainLayer)->mQueue.ClearRecordedReasons();
     }
 }
@@ -1728,7 +1728,7 @@ void BaseballSounds::SettlePlay()
         AddCue(CUE_PLAY_SETTLED, 30, 0);
     } else if (++mUnk118 <= 1) {
         mPlayFrame = mScenes[0]->mFrameCount + 2;
-        mScenes[0]->GetLayerPlayback(cTPScene::kMainLayer)->mQueue.SetRecordReasons(0);
+        mScenes[0]->GetLayerPlayback(cTPScene::kMainLayer)->mQueue.StopRecordingReasons();
         Say(SITUATION_END_OF_PLAY, mScenes[0]->GetLastFrameTime());
     }
     if (mState.mOutsOnPlay == 2) {

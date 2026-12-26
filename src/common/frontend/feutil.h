@@ -4,6 +4,7 @@
 #define FEUTIL_H
 
 #include "common/calendar.h"
+#include "common/frontend/fenames.h"
 
 class cBackend;
 class cFEElement;

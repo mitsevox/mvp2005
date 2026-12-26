@@ -24,7 +24,7 @@ void SFILTER_timestretchrestore(void *filter) {
 int SFILTER_timestretch(void *filter, int count, void *input, void *output, int) {
     TIMESTRETCHSTATE *state = (TIMESTRETCHSTATE *)filter;
     if (!state->inputFrames) {
-        return state->link.next->filter(state->link.next, 200, output, input, state->link.channels);
+        return state->link.next->filter(state->link.next, 200, output, input, state->link.channel);
     }
     int needed = stretchframesneeded(state, count);
     if (state->packetHandle >= 0 && needed > SNDPKTPLAY_framesoutstanding(state->packetHandle)) {
@@ -38,7 +38,7 @@ int SFILTER_timestretch(void *filter, int count, void *input, void *output, int)
             }
             input = (float *)state->scratch + 2;
         }
-        int produced = state->link.next->filter(state->link.next, needed, output, input, state->link.channels);
+        int produced = state->link.next->filter(state->link.next, needed, output, input, state->link.channel);
         if (produced <= 0) {
             return produced;
         }

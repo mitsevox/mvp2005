@@ -99,13 +99,16 @@ void cFERect::Unk0A8(float value)
     SetAlpha(value * mFullAlpha);
 }
 
-// value picks one of fifteen colors.
+// value picks one of 126 colors. Only the first 32 are filled in; the rest are black.
 void cFERect::Unk0D0(int value)
 {
-    static const int kColors[15][3] = {
-        {144, 0, 40},    {0, 72, 58},    {0, 50, 99}, {0, 71, 134}, {161, 175, 183},
-        {237, 23, 76},   {0, 50, 99},    {170, 130, 77}, {185, 4, 33}, {240, 89, 29},
-        {206, 20, 22},   {0, 17, 53},    {0, 30, 21}, {0, 90, 156}, {17, 18, 99}};
+    static const int kColors[126][3] = {
+        {144, 0, 40}, {0, 72, 58}, {0, 50, 99}, {0, 71, 134}, {161, 175, 183}, {237, 23, 76},
+        {0, 50, 99}, {170, 130, 77}, {185, 4, 33}, {240, 89, 29}, {206, 20, 22}, {0, 17, 53},
+        {0, 30, 21}, {0, 90, 156}, {17, 18, 99}, {10, 18, 96}, {0, 48, 115}, {0, 13, 51},
+        {238, 78, 27}, {0, 89, 154}, {223, 3, 28}, {176, 52, 39}, {156, 112, 59}, {252, 148, 11},
+        {206, 17, 65}, {206, 17, 65}, {0, 123, 143}, {0, 81, 154}, {236, 69, 17}, {205, 16, 65},
+        {35, 31, 32}, {35, 31, 32}};
     const int* color = kColors[value];
     cFloatColor fillColor(color[0], color[1], color[2], 255);
     cFloatColor borderColor(255, 255, 255, 255);

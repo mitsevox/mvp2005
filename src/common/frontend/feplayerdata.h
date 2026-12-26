@@ -90,4 +90,12 @@ int GetPersonAttribute(cInGameTeam* teams, int attribute, int side, int table, u
 // NO_TEAM_SIDE.
 void FindPlayerTeam(cInGameTeam** teams, int* side, unsigned int player);
 
+// Where the database keeps the pitches of a pitcher: what kind each is, which the fastball does
+// not need, and how good it is.
+struct cPitchColumnPair {
+    int mType;
+    int mRating;
+};
+extern const cPitchColumnPair gPitchColumns[5];
+
 #endif

@@ -32,6 +32,15 @@ void cFEEditPlayer::Init() {
     mBatPitchInfo = (cFEBatPitchInfo*)cFEManager::Get()->GetScreen("BATPITCHINFO");
 }
 
+// Turns the lists to a club and shows its players.
+inline void cFEEditPlayer::ShowTeam(int league, unsigned int team) {
+    mLeagueNames->SetIndex(league);
+    mLeagues->Get("LOGO", true)->AsShapeList()->SetIndex(league);
+    mTeamNames->SelectTeam(team, false);
+    mTeamLogos->SelectTeam(team, false);
+    OnNavBar(EDIT_PLAYER_LEAGUE, 0);
+}
+
 // Starts with the player that was edited last, else with the user's own club.
 void cFEEditPlayer::OnEnter() {
     cFEPlayerGridScreen::OnEnter();

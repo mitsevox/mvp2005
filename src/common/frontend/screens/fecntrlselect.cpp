@@ -8,6 +8,8 @@
 #include "common/audio/audio.h"
 #include "common/input/controllers.h"
 
+#include <stdio.h>
+
 // The places are read from the layout when the screen is set up.
 cFECntrlSelect::cFECntrlSelect(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
