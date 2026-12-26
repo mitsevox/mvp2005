@@ -62,12 +62,12 @@ cFEIngameRoster::cFEIngameRoster(const char* name, bool visible, bool enabled, i
 const unsigned short* cFEIngameRoster::GetHandText(int hand) {
     switch (hand) {
     case HAND_RIGHT:
-        return lbl_8061977C->GetText(11060);
+        return gLocale->GetText(11060);
     case HAND_BOTH:
-        return lbl_8061977C->GetText(11061);
+        return gLocale->GetText(11061);
     case HAND_LEFT:
     default:
-        return lbl_8061977C->GetText(11059);
+        return gLocale->GetText(11059);
     }
 }
 
@@ -172,7 +172,7 @@ void cFEIngameRoster::SetPitcherRole(cFEGridGroup* grid, int row, cPlayer* playe
         textId = 3711;
     else
         textId = 3004; // a space
-    grid->SetCellText(row, 0, lbl_8061977C->GetText(textId), FEELEMENT_TEXT_BUTTON);
+    grid->SetCellText(row, 0, gLocale->GetText(textId), FEELEMENT_TEXT_BUTTON);
 }
 
 // The position he has in the lineup.
@@ -213,7 +213,7 @@ void cFEIngameRoster::SetEarnedRunAverage(cFEGridGroup* grid, int row, cPlayer* 
 // A row without a player: a text where the name goes.
 void cFEIngameRoster::SetEmptyRow(cFEGridGroup* grid, int row, int textId) {
     grid->SetCellText(row, 0, "", FEELEMENT_TEXT_BUTTON);
-    grid->SetCellText(row, 1, lbl_8061977C->GetText(textId), FEELEMENT_TEXT_BUTTON);
+    grid->SetCellText(row, 1, gLocale->GetText(textId), FEELEMENT_TEXT_BUTTON);
     grid->SetCellText(row, 2, "", FEELEMENT_TEXT_BUTTON);
     grid->SetCellText(row, 3, "", FEELEMENT_TEXT_BUTTON);
 }
@@ -265,7 +265,7 @@ void cFEIngameRoster::FillLineup() {
         for (int i = 0; i < FE_NUM_ELEMENTS(slots); ++i) {
             cPlayer* player = scene->GetPlayer(slots[i]);
             if (player && player->mInt708 == mSide) {
-                mLineup->SetCellText(row, 0, lbl_8061977C->GetText(bases[i]),
+                mLineup->SetCellText(row, 0, gLocale->GetText(bases[i]),
                                      FEELEMENT_TEXT_BUTTON);
                 SetName(mLineup, row, player);
                 mLineup->SetCellSelected(row, 1, false);
@@ -1294,7 +1294,7 @@ void cFEIngameRoster::SetInfoPages() {
 
 // Games won and lost, the earned run average and the strikeouts.
 void cFEIngameRoster::ShowPitcherStats(cFEGridGroup* grid, cPlayer* player) {
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     char text[100] = "";
     int wins = GetPitchingTotal(PITCHING_WINS, player);
     int losses = GetPitchingTotal(PITCHING_LOSSES, player);
@@ -1312,7 +1312,7 @@ void cFEIngameRoster::ShowPitcherStats(cFEGridGroup* grid, cPlayer* player) {
 
 // The batting average, the runs batted in and the home runs.
 void cFEIngameRoster::ShowBatterStats(cFEGridGroup* grid, cPlayer* player) {
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     char text[100] = "";
     float average = GetBattingRate(BATTING_AVERAGE, player, ALL_STAT_SPLITS);
     FormatAverage(text, average);

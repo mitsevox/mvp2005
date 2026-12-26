@@ -5,11 +5,10 @@
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptmanager.h"
 #include "gamelib/gamelib.h"
+#include "common/debug/debugsettings.h"
 
 // The type id: the hash of the name, by which a script file asks for the command. The constructor sets it.
 unsigned int gPlayManagerArgumentScriptType = 0;
-
-extern int lbl_80621518;           // The debug menu or the demo started the script.
 
 // Shares the argument script type hash across instances.
 cPlayManagerArgumentScript::cPlayManagerArgumentScript()
@@ -23,7 +22,7 @@ cPlayManagerArgumentScript::cPlayManagerArgumentScript()
 // argument, and then the dugout's reaction to it.
 void cPlayManagerArgumentScript::Begin(cScriptCommandContext* context, int, float, float, float)
 {
-    if (!lbl_80621518) {
+    if (!gScriptStartedByMenu) {
         const float medium = 0.33f;
         const float hot = 0.66f;
         cTPScene* scene = context->mScene;

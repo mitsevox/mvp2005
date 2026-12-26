@@ -1050,7 +1050,7 @@ public:
     unsigned int mFirstPlayerID; // 0x208 the player in the first row
 };
 
-extern cDatabaseTableManager* lbl_8061930C;
+extern cDatabaseTableManager* gDatabase;
 
 extern "C" {
 unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);

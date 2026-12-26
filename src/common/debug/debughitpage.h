@@ -5,6 +5,7 @@
 #ifndef DEBUGHITPAGE_H
 #define DEBUGHITPAGE_H
 
+#include "common/debug/debughit.h"
 #include "common/debug/debugmenu.h"
 
 // The pitch that is thrown instead of the one chosen, and how well pitches are thrown.
@@ -96,37 +97,11 @@ void DumpCurrentValues();
 // Takes such settings from the options file.
 void ReadDebugSettings();
 
-// How the hit that the batter is made to make changes from one hit to the next, and the hit itself.
-extern int gDebugHitVariance;
-extern const char* gDebugHitVarianceNames[3];
-extern float gLeftRightAngleVariance;
-extern float gUpDownAngleVariance;
-extern float gVelocityMPHVariance;
-extern float gVarianceIncrement;
-extern int gLeftRightSweepSteps;
-extern int gUpDownSweepSteps;
-extern int gVelocitySweepSteps;
-extern bool gDebugHitActive;
-extern float gLeftRightAngleToHit;
-extern float gUpDownAngleToHit;
-extern float gVelocityMPHToHit;
-extern float gDebugHitIncrement;
-extern COORD3 gHitSpin;
-extern COORD3 gDefaultHitSpin;
-extern bool gUseContactPt;
-extern COORD3 gContactPt;
-extern bool gBatAlwaysBreaks;
-
 // The pitch that is thrown in place of the pitcher's own, and the step of its lines.
 extern float gPitchSpeed;
 extern COORD2 gPitchTarget;
 extern COORD2 gDefaultPitchTarget;
 extern float gPitchTuningIncrement;
-
-// The last hit of the game.
-extern float gLastLeftRightAngle;
-extern float gLastUpDownAngle;
-extern float gLastVelocityMPH;
 
 // The wind, and what it changes around.
 extern bool gWindActive;

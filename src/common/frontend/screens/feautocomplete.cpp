@@ -138,18 +138,18 @@ void cFEAutoComplete::WriteCaption(unsigned short* text) {
     switch (mSeason->mStop) {
     case SEASON_STOP_USER_PICK:
         ++mPickCount;
-        USTR_strcpy(pick, lbl_8061977C->GetText(14997));
-        USTR_sprintf(number, lbl_8061977C->GetText(9016), mPickCount);
+        USTR_strcpy(pick, gLocale->GetText(14997));
+        USTR_sprintf(number, gLocale->GetText(9016), mPickCount);
         AppendText(pick, number);
-        USTR_substitute(text, lbl_8061977C->GetText(6418), pick);
+        USTR_substitute(text, gLocale->GetText(6418), pick);
         break;
     case SEASON_STOP_RETIREMENTS:
     case SEASON_STOP_DRAFT:
     case SEASON_STOP_STAFF:
-        USTR_substitute(text, lbl_8061977C->GetText(6420), lbl_8061977C->GetText(GetStopText()));
+        USTR_substitute(text, gLocale->GetText(6420), gLocale->GetText(GetStopText()));
         break;
     default:
-        USTR_substitute(text, lbl_8061977C->GetText(6418), lbl_8061977C->GetText(GetStopText()));
+        USTR_substitute(text, gLocale->GetText(6418), gLocale->GetText(GetStopText()));
         break;
     }
 }

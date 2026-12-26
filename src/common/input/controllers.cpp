@@ -359,7 +359,7 @@ int FindDisconnectedController(int checkHardware) {
         }
     }
     if (!searched) {
-        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+        cGameSettings* settings = gGameStore->mGames[0]->mSettings;
         int home = settings->GetController(TEAM_HOME);
         int away = settings->GetController(TEAM_AWAY);
         if (IsControllerSlot(home) && home != -1

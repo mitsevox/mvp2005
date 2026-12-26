@@ -142,7 +142,7 @@ void cFEFPlayOrSimMulti::Update() {
     case STATE_IDLE:
         break;
     case STATE_PLAY: {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         unsigned int firstDay = 0xFFFFFFFF;
         unsigned int firstTime = 0xFFFFFFFF;
         for (int i = 0; i <= kTeamLevelA; i++) {
@@ -161,13 +161,13 @@ void cFEFPlayOrSimMulti::Update() {
             season->SetUpUserGame(mGames[mCurrent].mLevel, 0, 1);
         if (season->mStop != SEASON_STOP_RAINOUT) {
             cFESettings::Get()->mData.mUnk608 = mGames[mCurrent].mGame;
-            cGameSettings* settings = lbl_806192E0->GetGame(0)->GetSettings();
+            cGameSettings* settings = gGameStore->GetGame(0)->GetSettings();
             int level = mGames[mCurrent].mLevel;
             int game = mGames[mCurrent].mGame;
             unsigned int team = GetAffiliate(database->GetLabelRowWord(0), level);
             cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
             if (level == kTeamLevelMajor && calendar->IsAllStarGame(game, kTeamLevelMajor))
-                team = GetAllStarTeam(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, team));
+                team = GetAllStarTeam(gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, team));
             int side = cSeason::Get()->mCalendar->GetSide(level, game, team);
             int homePad = -1;
             if (side == TEAM_HOME)
@@ -418,8 +418,8 @@ void cFEFPlayOrSimMulti::OnNavBar(int command, int pad) {
                 SetState(STATE_SIMULATE);
             }
         } else {
-            mPopup->Set(this, OnSkipAnswer, 0, lbl_8061977C->GetText(18509), 2, -1, 1,
-                        lbl_8061977C->GetText(1001), lbl_8061977C->GetText(1000), 0, 0, 0, false);
+            mPopup->Set(this, OnSkipAnswer, 0, gLocale->GetText(18509), 2, -1, 1,
+                        gLocale->GetText(1001), gLocale->GetText(1000), 0, 0, 0, false);
             mPopup->Open();
         }
         break;
@@ -444,7 +444,7 @@ void cFEFPlayOrSimMulti::OnSimulationDone(int cancelled, int value) {
 
 // Simulates the next of the user's games to its end, unless rain has moved it.
 void cFEFPlayOrSimMulti::SimulateGame(int level) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cSeason* season = cSeason::Get();
     int first = kTeamLevelCount;
     int firstDay = -1;
@@ -477,7 +477,7 @@ void cFEFPlayOrSimMulti::SimulateGame(int level) {
 
 // Shows the results of the games that are over, up to the first one that is not, which is selected.
 void cFEFPlayOrSimMulti::ShowResults() {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (int i = 0; i < mGameCount; i++) {
         if (database->IsGamePlayed(mGames[i].mGame, mGames[i].mLevel) == 1) {
             ShowResult(i);
@@ -492,7 +492,7 @@ void cFEFPlayOrSimMulti::ShowResults() {
 void cFEFPlayOrSimMulti::ShowResult(int row) {
     char awayText[5];
     char homeText[5];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("CELL/X0Y0/PLAY")->AsTextButton()->SetVisible(false);
     mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("CELL/X1Y0/SIM")->AsTextButton()->SetVisible(false);
     mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("CELL/X0Y0/SILVERFRAME")->SetVisible(false);
@@ -546,7 +546,7 @@ void cFEFPlayOrSimMulti::ListGames() {
     int aaaGames[MAX_LEVEL_GAMES];
     int aaGames[MAX_LEVEL_GAMES];
     int aGames[MAX_LEVEL_GAMES];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int organization = database->GetLabelRowWord(0);
     int day = cFESettings::Get()->mData.GetDay();
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
@@ -628,8 +628,8 @@ void cFEFPlayOrSimMulti::ListGames() {
         do {
             hasSwapped = false;
             for (i = 0; i < mGameCount - 1; i++) {
-                int time = lbl_8061930C->GetGameTime(mGames[i].mGame, mGames[i].mLevel);
-                int nextTime = lbl_8061930C->GetGameTime(mGames[i + 1].mGame, mGames[i + 1].mLevel);
+                int time = gDatabase->GetGameTime(mGames[i].mGame, mGames[i].mLevel);
+                int nextTime = gDatabase->GetGameTime(mGames[i + 1].mGame, mGames[i + 1].mLevel);
                 if (time > nextTime) {
                     int game = mGames[i + 1].mGame;
                     int level = mGames[i + 1].mLevel;
@@ -686,7 +686,7 @@ void cFEFPlayOrSimMulti::ShowGame(cFEGroup* cell, int game, int level) {
     unsigned short text[12];
     ShowTeam(cell->Get("AWAY", true)->AsGroup(), TEAM_AWAY, game, level);
     ShowTeam(cell->Get("HOME", true)->AsGroup(), TEAM_HOME, game, level);
-    HoursAndMinutes time = MinutesToHoursAndMinutes(lbl_8061930C->GetGameTime(game, level));
+    HoursAndMinutes time = MinutesToHoursAndMinutes(gDatabase->GetGameTime(game, level));
     FormatTime(&time, text);
     cell->Get("TIME", true)->AsText()->SetText(text);
     cell->Get("LEAGUELOGO", true)->AsShapeList()->SetIndex(level);
@@ -695,8 +695,8 @@ void cFEFPlayOrSimMulti::ShowGame(cFEGroup* cell, int game, int level) {
 // Shows a team's name and logo in its half of a game.
 void cFEFPlayOrSimMulti::ShowTeam(cFEGroup* group, int side, int game, int level) {
     char name[32];
-    unsigned int key = lbl_8061930C->GetGameTeam(game, side, level);
-    lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, key, name);
+    unsigned int key = gDatabase->GetGameTeam(game, side, level);
+    gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, key, name);
     group->Get("TEAM", true)->AsTextList()->SetText(name);
     group->Get("LARGELOGOS", true)->AsShapeList()->SelectTeam(key, false);
 }

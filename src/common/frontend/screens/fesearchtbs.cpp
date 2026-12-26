@@ -49,8 +49,8 @@ void cFESearchTbs::OnEnter() {
     unsigned int player = 0;
     if (cFESettings::Get()->mStamp == FE_STAMP_EMAIL) {
         player = cFESettings::Get()->mData.mUnk070;
-        unsigned int team = lbl_8061930C->GetPlayerTeam(player);
-        mSpinList->SetIndex(lbl_8061930C->GetTeamLevel(team) + 1);
+        unsigned int team = gDatabase->GetPlayerTeam(player);
+        mSpinList->SetIndex(gDatabase->GetTeamLevel(team) + 1);
         ListPlayers();
     } else {
         mSpinList->SelectValue(TEAMS_ALL);
@@ -242,7 +242,7 @@ void cFESearchTbs::HidePlayerInfo() {
 void cFESearchTbs::ListPlayers() {
     unsigned short name[100];
     char text[100];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     mPlayers.Clear();
     cTeamList<130> teams;
     ListTeams(&teams, mSpinList->GetValue() | TEAMS_IN_LEAGUES);
@@ -269,7 +269,7 @@ void cFESearchTbs::ListPlayers() {
         database->ReadLookupTextByKey(TEAMTEXT_NAME, team, text);
         mCell->SetCellText(i, COLUMN_TEAM, text, FEELEMENT_TEXT);
         int levelText = GetLevelText(GetLeagueLevel(database->ReadLookupIntByKey(TEAM_LEAGUE, team)));
-        mCell->SetCellText(i, COLUMN_LEVEL, lbl_8061977C->GetText(levelText), FEELEMENT_TEXT);
+        mCell->SetCellText(i, COLUMN_LEVEL, gLocale->GetText(levelText), FEELEMENT_TEXT);
     }
     if (mCell->GetRowCount() > 0) {
         mCell->SetHighlighted(true);

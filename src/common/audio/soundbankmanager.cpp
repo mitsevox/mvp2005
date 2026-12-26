@@ -346,7 +346,7 @@ int SoundBankManager::EnterMode(int mode)
             RegisterInterfaces();
         }
         UnloadModeBanks(mode);
-        cBackend* game = lbl_806192E0->mGames[0];
+        cBackend* game = gGameStore->mGames[0];
         if (mode == AUDIOMODE_FE) {
             gCrowdAttendanceLevel = CROWD_LEVEL_FULL;
         } else if (game) {

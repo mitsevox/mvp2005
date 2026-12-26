@@ -51,7 +51,7 @@ void cFEMiniPlaySel::Init() {
     if (cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
         mPanels.SetController(0);
         mPlayerInfoBar->SetController(0);
-        lbl_806192E0->mGames[0]->mSettings->SetController(TEAM_AWAY, 0);
+        gGameStore->mGames[0]->mSettings->SetController(TEAM_AWAY, 0);
     }
     mPanels.SetController(mPanels.GetController());
     if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING)
@@ -192,16 +192,16 @@ void cFEMiniPlaySel::ShowPlayer() {
 // game Shane Reynolds pitches, dressed up as number 99 with the name Roy. In the pitching game Mike
 // Piazza bats.
 void cFEMiniPlaySel::OnConfirm() {
-    cBackend* backend = lbl_806192E0->mGames[0];
+    cBackend* backend = gGameStore->mGames[0];
     cGameSettings* settings = backend->mSettings;
     unsigned int team = mTeam.GetTeam();
     cFEGridGroup* list = Get("AWAYPLAYERS", true)->AsGridGroup();
     TextureSetSource uniform = settings->mUniforms[TEAM_AWAY];
     int difficulty = settings->GetDifficulty(TEAM_AWAY);
-    settings->CopyFrom(lbl_8061930C->GetSavedGameOptions());
+    settings->CopyFrom(gDatabase->GetSavedGameOptions());
     int day = GetDayNumber(kTradeDeadline);
     if (cFESettings::Get()->IsFranchise() == 1)
-        day = lbl_8061930C->GetCurrentDay();
+        day = gDatabase->GetCurrentDay();
     if (!cFESettings::Get()->IsFranchise()) {
         settings->SetDifficulty(TEAM_AWAY, difficulty);
         settings->SetDifficulty(TEAM_HOME, difficulty);
@@ -209,12 +209,12 @@ void cFEMiniPlaySel::OnConfirm() {
     settings->mUniforms[TEAM_HOME] = uniform;
     settings->mUniforms[TEAM_AWAY] = uniform;
     backend->SetDate(kTeamLevelMajor, 0, day, TIME_DAY);
-    int profile = lbl_8061930C->GetControllerProfile(mPanels.GetController());
+    int profile = gDatabase->GetControllerProfile(mPanels.GetController());
     unsigned short name[12];
     if (profile != -1) {
-        lbl_8061930C->CopyRowLabel(profile, name, 0);
+        gDatabase->CopyRowLabel(profile, name, 0);
         cHighScores* scores = &backend->mConditions->mHighScores;
-        scores->Copy(lbl_8061930C->GetStoredRowPayload(profile));
+        scores->Copy(gDatabase->GetStoredRowPayload(profile));
         scores->ClearNew();
     } else {
         USTR_decodehex(name, (const unsigned char*)"");
@@ -227,7 +227,7 @@ void cFEMiniPlaySel::OnConfirm() {
         int pitcher = HashScopedTableKey("Shane", "Reynolds");
         int homeLineup;
         int awayLineup;
-        lbl_8061930C->GetGameLineupTypes(team, team, 0, &homeLineup, &awayLineup);
+        gDatabase->GetGameLineupTypes(team, team, 0, &homeLineup, &awayLineup);
         backend->mGame.GetState()->SetupMatchup(team, team, pitcher, hitter);
         cInGameTeam* home = backend->mGame.GetState()->GetTeam(TEAM_HOME);
         int row = home->mLineup.mPositions[POSITION_PITCHER];
@@ -245,7 +245,7 @@ void cFEMiniPlaySel::OnConfirm() {
         int hitter = HashScopedTableKey("Mike", "Piazza");
         int homeLineup;
         int awayLineup;
-        lbl_8061930C->GetGameLineupTypes(team, team, 0, &homeLineup, &awayLineup);
+        gDatabase->GetGameLineupTypes(team, team, 0, &homeLineup, &awayLineup);
         backend->mGame.GetState()->Unk80081088(team, team, pitcher, hitter);
     }
 }
@@ -254,7 +254,7 @@ void cFEMiniPlaySel::OnConfirm() {
 void cFEMiniPlaySel::StoreControllers() {
     cFEControllerSelect* select = (cFEControllerSelect*)cFEManager::Get()->GetScreen("CNTRLSELECT");
     if (select) {
-        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+        cGameSettings* settings = gGameStore->mGames[0]->mSettings;
         if (cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING ||
             cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_PITCHING_UNTIMED) {
             settings->SetController(TEAM_HOME, select->FindController(TEAM_AWAY));

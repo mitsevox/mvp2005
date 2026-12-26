@@ -412,7 +412,7 @@ void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfe
         int key;
         transfer.TransferBytes(cursor, &key, sizeof(key));
         unsigned char attachmentCount;
-        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &attachmentCount, sizeof(attachmentCount));
+        ReadDatabaseCursorBytes(gDatabase, cursor, &attachmentCount, sizeof(attachmentCount));
         for (int j = 0; j < attachmentCount; ++j) {
             DatabaseTreeAttachment* entry = ClaimDatabaseTreeAttachment();
             transfer.TransferBytes(cursor, entry, sizeof(*entry));
@@ -440,7 +440,7 @@ void DatabaseNodeTreeOwner::WriteAttachmentKind1(int key, int attachmentKey, int
                                                  const DatabaseTreeAttachmentPayload& input)
 {
     if (input.mWords[0] || input.mWords[1]) {
-        int byteKey = lbl_8061930C->GetTeamRow(relatedKey);
+        int byteKey = gDatabase->GetTeamRow(relatedKey);
         DatabaseTreeNode* node = mTree->FindNode(key);
         DatabaseTreeAttachment* attachment =
             node ? node->FindAttachment(attachmentKey, byteKey, ATTACHMENT_BATTING) : 0;
@@ -457,7 +457,7 @@ void DatabaseNodeTreeOwner::WriteAttachmentKind2(int key, int attachmentKey, int
                                                  const DatabaseTreeAttachmentPayload& input)
 {
     if (input.mWords[0] || input.mWords[1]) {
-        int byteKey = lbl_8061930C->GetTeamRow(relatedKey);
+        int byteKey = gDatabase->GetTeamRow(relatedKey);
         DatabaseTreeNode* node = mTree->FindNode(key);
         DatabaseTreeAttachment* attachment =
             node ? node->FindAttachment(attachmentKey, byteKey, ATTACHMENT_PITCHING) : 0;
@@ -535,7 +535,7 @@ int DatabaseNodeTree::ReadAttachment(int key, int attachmentKey, int teamID, Dat
         if (node == &gEmptyTreeNode)
             break;
         DatabaseTreeAttachment* attachment =
-            node->FindAttachment(attachmentKey, (unsigned char)lbl_8061930C->GetTeamRow(teamID), kind);
+            node->FindAttachment(attachmentKey, (unsigned char)gDatabase->GetTeamRow(teamID), kind);
         if (!attachment)
             break;
         *output = *attachment;
@@ -571,7 +571,7 @@ int DatabaseNodeTreeOwner::CollectFilteredRelatedKeys(int nodeKey, int attachmen
 {
     int count = CollectRelatedKeys(nodeKey, attachmentKey, output);
     for (int i = 0; i < count; ++i) {
-        if (output[i] && filter != lbl_8061930C->GetTeamLevel(output[i]))
+        if (output[i] && filter != gDatabase->GetTeamLevel(output[i]))
             output[i] = 0;
     }
     return count;
@@ -634,7 +634,7 @@ int DatabaseNodeTreeOwner::CollectRelatedKeys(int nodeKey, int attachmentKey, un
         unsigned int* next = output;
         do {
             if (attachment->mKey == attachmentKey) {
-                unsigned int key = lbl_8061930C->FindLookupKeyBySecondValue(attachment->mByteKey);
+                unsigned int key = gDatabase->FindLookupKeyBySecondValue(attachment->mByteKey);
                 bool found = false;
                 for (int i = count - 1; i >= 0; --i) {
                     if (output[i] == key) {
@@ -739,7 +739,7 @@ void DatabaseNodeTreeOwner::Transfer(char*& cursor, DatabaseBufferTransfer& tran
         if (!transfer.GetSkipCopy())
             ResetTree();
         int count = 0;
-        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
+        ReadDatabaseCursorBytes(gDatabase, cursor, &count, sizeof(count));
         mTree->ReadNodes(cursor, count, transfer);
     }
 }

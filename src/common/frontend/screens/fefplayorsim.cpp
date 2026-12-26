@@ -48,7 +48,7 @@ void cFEFPlayOrSim::Init() {
 void cFEFPlayOrSim::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFEMoviePlayer::Get()->Pause(1, 1);
-    cInGameState* game = lbl_806192E0->GetGame(0)->mGame.GetState();
+    cInGameState* game = gGameStore->GetGame(0)->mGame.GetState();
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     cInGameTeam* home = game->GetTeam(TEAM_HOME);
     cInGameTeam* away = game->GetTeam(TEAM_AWAY);
@@ -59,7 +59,7 @@ void cFEFPlayOrSim::OnEnter() {
     mTeam = cFESettings::Get()->mData.GetUnk600Payload();
     if (mLevel == kTeamLevelMajor
         && calendar->HasAllStarGame(cSeason::Get()->GetCurrentDay(), kTeamLevelMajor)) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         GetPath("TEAMSCORE/HOMEMETER")->AsGroup()->SetVisible(false);
         GetPath("TEAMSCORE/AWAYMETER")->AsGroup()->SetVisible(false);
         int league = database->ReadLookupIntByKey(TEAM_LEAGUE, mTeam);
@@ -89,7 +89,7 @@ void cFEFPlayOrSim::OnEnter() {
 void cFEFPlayOrSim::OnExit() {
     cFEMenuScreen::OnExit();
     cOnDemandManager::Get()->CancelLoads();
-    cBackend* game = lbl_806192E0->GetGame(0);
+    cBackend* game = gGameStore->GetGame(0);
     cGameSettings* settings = game->GetSettings();
     int userSide = game->mGame.GetState()->GetTeam(TEAM_AWAY)->GetTeamID() == mTeam;
     settings->SetController(!userSide, -1);
@@ -120,12 +120,12 @@ void cFEFPlayOrSim::ShowTeams() {
 
 // The visitors.
 void cFEFPlayOrSim::ShowAwayTeam() {
-    ShowTeam(lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(TEAM_AWAY), "AWAY");
+    ShowTeam(gGameStore->GetGame(0)->mGame.GetState()->GetTeam(TEAM_AWAY), "AWAY");
 }
 
 // The home team.
 void cFEFPlayOrSim::ShowHomeTeam() {
-    ShowTeam(lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(TEAM_HOME), "HOME");
+    ShowTeam(gGameStore->GetGame(0)->mGame.GetState()->GetTeam(TEAM_HOME), "HOME");
 }
 
 // Shows a team on its side: its starting pitcher with his earned run average, his record and how
@@ -193,9 +193,9 @@ bool cFEFPlayOrSim::OnAccept(int pad) {
     const char* command =
         Get("CELL", true)->AsGridGroup()->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
     if (!strcmp(command, "MANAGE")) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         unsigned int organization = database->GetLabelRowWord(0);
-        cBackend* game = lbl_806192E0->GetGame(0);
+        cBackend* game = gGameStore->GetGame(0);
         unsigned int homeTeam = game->mGame.GetState()->GetTeam(TEAM_HOME)->GetTeamID();
         if (game->IsSeasonAllStarGame() == 1) {
             unsigned int team = database->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);

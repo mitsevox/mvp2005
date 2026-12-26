@@ -51,11 +51,11 @@ void cFEChampions::OnEnter() {
         navBar->AddBack();
     PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
     unsigned short text[50];
-    USTR_sprintf(text, lbl_8061977C->GetText(9915), date.year);
+    USTR_sprintf(text, gLocale->GetText(9915), date.year);
     cFEText* title = Get("TITLE", true)->AsText();
     title->SetText(text);
     PlaceTitle(title, Get("UNDERSCORE", true)->AsShape());
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     int level = cFESettings::Get()->mData.mUnk600;
     int team = GetAffiliate(organization, level);
     Unk230(level, team);
@@ -63,7 +63,7 @@ void cFEChampions::OnEnter() {
 
 // Shows the champions of a level, those of the league of a team first.
 void cFEChampions::Unk230(int level, int team) {
-    ShowSeries(level, lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, team));
+    ShowSeries(level, gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, team));
 }
 
 // Lists the winners of the last round of a level: the World Series in the majors, and the series of
@@ -125,15 +125,15 @@ void cFEChampions::ShowWinner(int league) {
     unsigned int team = mSeriesList->GetTeamKey();
     int trophy = GetPlayoffTrophy(league);
     sprintf(text, "%d-%d",
-            (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1),
-            (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1));
+            (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1),
+            (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1));
     if (!cFESettings::Get()->IsTournament()) {
         cFEGroup* group = Get("FRANCHISE", true)->AsGroup();
         cFEGroup* season = group->Get("SEASONRECORD", true)->AsGroup();
         group->GetPath("PLAYOFFRECORD/RECORD")->AsText()->SetText(text);
         sprintf(text, "%d-%d",
-                (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 0),
-                (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 0));
+                (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 0),
+                (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 0));
         season->Get("RECORD", true)->AsText()->SetText(text);
         Get("TROPHY", true)->SetVisible(false);
         cOnDemandManager::Get()->LoadAward(Get("TROPHY", true)->AsShape(), trophy);
@@ -146,7 +146,7 @@ void cFEChampions::ShowWinner(int league) {
 void cFEChampions::OnSpin(cFESpinGroup* spin, bool next) {
     if (spin == mSeriesSpin) {
         unsigned int team = mSeriesList->GetTeamKey();
-        ShowWinner(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, team));
+        ShowWinner(gDatabase->ReadLookupIntByKey(TEAM_LEAGUE, team));
     }
 }
 

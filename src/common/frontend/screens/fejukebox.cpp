@@ -48,7 +48,7 @@ void cFEJukebox::Init() {
 // them. The screen has a button to accept the changes and one to go back.
 void cFEJukebox::OnEnter() {
     cFEMenuScreen::OnEnter();
-    mSongsBefore = mSongsOn = lbl_8061930C->GetSavedGameOptions()->mSongs;
+    mSongsBefore = mSongsOn = gDatabase->GetSavedGameOptions()->mSongs;
     mChanged = false;
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
@@ -64,9 +64,9 @@ void cFEJukebox::OnEnter() {
         sprintf(number, "%d", song + 1);
         mCell->SetCellText(song, 0, number, FEELEMENT_TEXT);
         USTR_frombytes(text, (const unsigned char*)"");
-        AppendText(text, lbl_8061977C->GetText(kSongTexts[song].mArtist));
+        AppendText(text, gLocale->GetText(kSongTexts[song].mArtist));
         AppendText(text, " - \"");
-        AppendText(text, lbl_8061977C->GetText(kSongTexts[song].mTitle));
+        AppendText(text, gLocale->GetText(kSongTexts[song].mTitle));
         AppendText(text, "\"");
         mCell->SetCellText(song, 1, text, FEELEMENT_TEXT_BUTTON);
         ShowSong(song);
@@ -90,7 +90,7 @@ void cFEJukebox::OnNavBar(int command, int pad) {
         break;
     }
     case COMMAND_ACCEPT: {
-        lbl_8061930C->GetSavedGameOptions()->mSongs = mSongsOn;
+        gDatabase->GetSavedGameOptions()->mSongs = mSongsOn;
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);
@@ -106,9 +106,9 @@ void cFEJukebox::OnGridMove(cFEGridGroup* grid) {
         if (row >= 0) {
             unsigned short text[256];
             USTR_frombytes(text, (const unsigned char*)"");
-            AppendText(text, lbl_8061977C->GetText(14233));
+            AppendText(text, gLocale->GetText(14233));
             AppendText(text, " ");
-            AppendText(text, lbl_8061977C->GetText(kSongTexts[row].mAlbum));
+            AppendText(text, gLocale->GetText(kSongTexts[row].mAlbum));
             Find("ALBUM", true)->AsText()->SetText(text);
             Find("ALBUM", true)->AsText()->SetVisible(true);
         } else {

@@ -286,7 +286,7 @@ void cRecordCallbackDriver::Ask(int question, int request) {
 
     if (question == CARD_QUESTION_LOAD) {
         if (mSections == SECTION_PROFILE_HEADERS) {
-            cDatabaseTableManager* database = lbl_8061930C;
+            cDatabaseTableManager* database = gDatabase;
             bool isLost = false;
             unsigned int count = database->GetStoredRowCount();
             if (count >= MAX_CARD_FILES) {
@@ -411,7 +411,7 @@ bool cRecordCallbackDriver::TakePick() {
 // number. Whether it is the picked file's.
 bool cRecordCallbackDriver::GetFileName(unsigned short* name, int length) {
     if (mPicked < MAX_CARD_FILES &&
-        USTR_strcmp(mStoredRecords[mPicked]->GetShortText(), lbl_8061977C->GetText(1616)) != 0) {
+        USTR_strcmp(mStoredRecords[mPicked]->GetShortText(), gLocale->GetText(1616)) != 0) {
         USTR_strncpy(name, mStoredRecords[mPicked]->GetShortText(), length);
         return true;
     }
@@ -554,7 +554,7 @@ void cRecordCallbackDriver::ShowFiles() {
         cEncodedRecord* record = mStoredRecords[i];
         if (record->IsFound()) {
             if (record->GetShortText()[0] == 0)
-                record->SetShortText(lbl_8061977C->GetText(1616));
+                record->SetShortText(gLocale->GetText(1616));
             isAny = true;
             ++count;
         } else {
@@ -661,7 +661,7 @@ void cRecordCallbackDriver::NewFile() {
 void cRecordCallbackDriver::GetOptionsName(unsigned short* name) {
     if (mIsOptions) {
         if (mSections == cFECardAccess::SECTIONS_SETTINGS)
-            USTR_strcpy(name, lbl_8061977C->GetText(1564));
+            USTR_strcpy(name, gLocale->GetText(1564));
         else
             USTR_strcpy(name, mRequestText);
     }
@@ -857,8 +857,8 @@ void cRecordCallbackDriver::AddFileSize(const unsigned short* name, int bytes, b
 // Adds up what the game saves, a file of each kind and one of each kind of season, and has the
 // session look at the card. That is done once.
 void cRecordCallbackDriver::StartGame() {
-    cDatabaseTableManager* database = lbl_8061930C;
-    DatabaseLocaleResources* texts = lbl_8061977C;
+    cDatabaseTableManager* database = gDatabase;
+    DatabaseLocaleResources* texts = gLocale;
     cEncodedRecord record;
     for (int i = cEncodedRecord::SEGMENT_DATA; i < cEncodedRecord::NUM_SEGMENTS; ++i)
         record.SetSegment(i, &mRegions[i]);

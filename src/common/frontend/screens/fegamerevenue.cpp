@@ -100,7 +100,7 @@ void cFEGameRevenue::ShowPage(int showsItems) {
     total += ShowSales(mGrid, &row, kOwnerRevenueConcessions, 22531, 22532, showsItems);
     mGrid->SetCellValue(row - 1, 5, 22534, FEELEMENT_TEXT_BUTTON);
     FormatMoney(text, total, 0, 0);
-    mGrid->SetCellText(row, 0, lbl_8061977C->GetText(22533), FEELEMENT_TEXT_BUTTON);
+    mGrid->SetCellText(row, 0, gLocale->GetText(22533), FEELEMENT_TEXT_BUTTON);
     mGrid->SetCellText(row, 4, text, FEELEMENT_TEXT_BUTTON);
     ++row;
     mGrid->SetCellValue(row - 1, 5, 22535, FEELEMENT_TEXT_BUTTON);
@@ -116,9 +116,9 @@ float cFEGameRevenue::ShowSales(cFEGridGroup* grid, int* row, int account, int t
     unsigned short text[100];
     cOwnerPrices* prices = GetPrices(account);
     int count = prices->GetCount();
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->GetLedger();
     int game = ledger->GetLastGame();
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     int line = *row;
     if (showsItems) {
         grid->SetCellText(line, 0, locale->GetText(titleId), FEELEMENT_TEXT_BUTTON);
@@ -152,7 +152,7 @@ float cFEGameRevenue::ShowSales(cFEGridGroup* grid, int* row, int account, int t
 
 // The price list of the tickets, the concessions or the souvenirs.
 cOwnerPrices* cFEGameRevenue::GetPrices(int account) {
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
     switch (account) {
     case kOwnerRevenueTickets:
         return finances->GetTicketPrices();

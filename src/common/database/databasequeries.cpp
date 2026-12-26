@@ -686,13 +686,13 @@ void cDatabaseTableManager::UpdateUnlockedPlayer(int profile, int player)
     };
     if (profile == -1)
         return;
-    if (lbl_8061977C->GetText(firstNames[player]) == 0)
+    if (gLocale->GetText(firstNames[player]) == 0)
         return;
 
     char firstName[104];
     char lastName[104];
-    USTR_strcpyW(firstName, lbl_8061977C->GetText(firstNames[player]));
-    USTR_strcpyW(lastName, lbl_8061977C->GetText(lastNames[player]));
+    USTR_strcpyW(firstName, gLocale->GetText(firstNames[player]));
+    USTR_strcpyW(lastName, gLocale->GetText(lastNames[player]));
     int row = GetPlayerRow(HashScopedTableKey(firstName, lastName));
     if (GetRowExtendedFlag(profile, player) == 1) {
         if (ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, row) != 0) {
@@ -1551,7 +1551,7 @@ float GetPlayerOverall(unsigned int playerID, cBackend* backend)
 {
     cDatabaseTableManager* database = 0;
     if (!backend) {
-        database = lbl_8061930C;
+        database = gDatabase;
         if (!database)
             return 1.0f;
     }
@@ -1836,7 +1836,7 @@ void cDatabaseTableManager::GetGameLineupTypes(unsigned int awayTeam, unsigned i
 // How many pitchers a team has.
 int cDatabaseTableManager::CountPitchers(unsigned int teamID) const
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int pitchers = 0;
     for (unsigned int i = 0; i < database->CountTeamPlayers(teamID); ++i) {
         unsigned int player = database->GetTeamPlayer(teamID, i);
@@ -2052,7 +2052,7 @@ float cDatabaseTableManager::GetStaffPayroll(unsigned int organization) const
 {
     if (!cFESettings::Get()->IsOwner())
         return 0.0f;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     float payroll = 0.0f;
     for (eStaffTable kind = STAFF_TABLE_MANAGERS; kind <= STAFF_TABLE_TRAINERS; ++kind) {
         for (int i = 0, count = CountStaffPositions(kind); i < count; ++i) {
@@ -4557,20 +4557,20 @@ int cDatabaseTableManager::TireFielding(int value, unsigned int row) const
 // cut short does not count.
 void cDatabaseTableManager::SaveHighScores()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     int mode = cFESettings::Get()->mData.mUnk658;
     int homeController = game->mSettings->GetController(TEAM_HOME);
     int awayController = game->mSettings->GetController(TEAM_AWAY);
     int hasNoHome = homeController == -1;
     int hasNoAway = awayController == -1;
     if ((mode == GAMEMODE_BATTINGMINIGAME2 || mode == GAMEMODE_PITCHINGMINIGAME) && !game->mConditions->mShortGame) {
-        if (!hasNoHome && lbl_8061930C->GetControllerProfile(homeController) != -1) {
-            const cHighScores* scores = &lbl_806192E0->mGames[0]->mConditions->mHighScores;
-            lbl_8061930C->GetStoredRowPayload(lbl_8061930C->GetControllerProfile(homeController))->Copy(scores);
+        if (!hasNoHome && gDatabase->GetControllerProfile(homeController) != -1) {
+            const cHighScores* scores = &gGameStore->mGames[0]->mConditions->mHighScores;
+            gDatabase->GetStoredRowPayload(gDatabase->GetControllerProfile(homeController))->Copy(scores);
         }
-        if (!hasNoAway && lbl_8061930C->GetControllerProfile(awayController) != -1) {
-            const cHighScores* scores = &lbl_806192E0->mGames[0]->mConditions->mHighScores;
-            lbl_8061930C->GetStoredRowPayload(lbl_8061930C->GetControllerProfile(awayController))->Copy(scores);
+        if (!hasNoAway && gDatabase->GetControllerProfile(awayController) != -1) {
+            const cHighScores* scores = &gGameStore->mGames[0]->mConditions->mHighScores;
+            gDatabase->GetStoredRowPayload(gDatabase->GetControllerProfile(awayController))->Copy(scores);
         }
     }
 }

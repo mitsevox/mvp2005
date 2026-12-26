@@ -68,7 +68,7 @@ void cFEStaffInfoBar::Init() {
 // Shows the ratings that go with the job of each person.
 void cFEStaffInfoBar::ShowRatings() {
     char text[5];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFEGroup* group;
     if (mStaff1) {
         cFEGroup* side = Get("LEFTSTAFF", true)->AsGroup();
@@ -389,12 +389,12 @@ void cFEStaffInfoBar::ShowPerson(cFEGroup* side, unsigned int staff, int positio
     int teamSide = NO_TEAM_SIDE;
     FindPlayerTeam(&teams, &teamSide, staff);
     if (teams)
-        mGame = lbl_806192E0->mGames[0];
+        mGame = gGameStore->mGames[0];
     if (mGame) {
         teamSide = GetTeamSide(side);
         teams = mGame->mGame.GetState()->mTeams;
     } else {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         unsigned int team = database->GetStaffOrganization(GetStaffKind(position), staff, 0);
         if (set == STATS_THIS_YEAR) {
             if (!mUnk148 && team)

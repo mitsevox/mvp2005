@@ -15,10 +15,7 @@
 #include "common/audio/soundbank.h"
 
 #include "realcore/realstd/ustr.h"
-
-extern int lbl_80620414;
-// The debug menu's "Force PMG Score".
-extern int gForcePMGScore;
+#include "common/debug/debugsettings.h"
 
 // The larger of two numbers.
 inline float Max(float a, float b)
@@ -237,7 +234,7 @@ void cFEEventHandlerPMG::StartNextRound() {
     cOverlayManager::sManager->AsPMG()->ChangeColors();
     ++mRound;
     ClearRound();
-    lbl_806192E0->mGames[0]->mConditions->mHighScores.SetBestRound(mRound + 1);
+    gGameStore->mGames[0]->mConditions->mHighScores.SetBestRound(mRound + 1);
 }
 
 // In a round of ten pitches the player can only ask for new colors between them.
@@ -291,7 +288,7 @@ void cFEEventHandlerPMG::UpdateGoals() {
 
 // The clock starts with the first pitch.
 void cFEEventHandlerPMG::UpdateClock() {
-    if (!lbl_80620414 && mClockRuns)
+    if (!gIsDebugMenuUp && mClockRuns)
         mTimeLeft = Max(mTimeLeft - 1.0f / 60.0f, 0.0f);
 }
 
@@ -331,7 +328,7 @@ void cFEEventHandlerPMG::Update() {
             cOverlayManager::sManager->Finish(0);
             Announce(NEWS_GAME_OVER);
             if (!cFEManager::Get()->IsDemo() && !cFESettings::Get()->IsFranchise()
-                && !lbl_806192E0->mGames[0]->mConditions->mShortGame)
+                && !gGameStore->mGames[0]->mConditions->mShortGame)
                 SaveScore(GetTotal());
         } else {
             Announce(NEWS_ROUND_PASSED);
@@ -541,7 +538,7 @@ int cFEEventHandlerPMG::GetCountText(int count) {
 
 // The two kinds of round have a list of high scores each.
 void cFEEventHandlerPMG::SaveScore(int points) {
-    cBackend* backend = lbl_806192E0->mGames[0];
+    cBackend* backend = gGameStore->mGames[0];
     unsigned short* name = backend->mConditions->mScoreName;
     if (USTR_strlen(name) > 0) {
         int difficulty = backend->mSettings->mDifficulty[TEAM_AWAY];

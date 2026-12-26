@@ -113,7 +113,7 @@ void cActorRenderClient::UpdatePose()
             if (gIsMenuPlayerNew)
                 profile = 1; // the place of the first created player
             else
-                profile = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, gMenuPlayer);
+                profile = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, gMenuPlayer);
         } else {
             // The created players have the places 1 to 25, for the numbers 0 to 24. EA's slip: 25, which the
             // random players of one body type get, stays 25, so they are built like the last created player.

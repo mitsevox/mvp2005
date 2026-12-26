@@ -25,7 +25,7 @@ cFECsUpgrade::cFECsUpgrade(const char* name, bool visible, bool enabled, int x, 
     mCollection = 0;
     mNavBar = 0;
     mUpgrade = 0;
-    mCollection = lbl_8061930C->GetOwnerStadium();
+    mCollection = gDatabase->GetOwnerStadium();
 }
 
 // Finds the parts of the layout, and shows the name of the part that was picked.
@@ -50,7 +50,7 @@ void cFECsUpgrade::OnEnter() {
     mNavBar->Attach(this);
     mNavBar->AddBack(COMMAND_BACK);
     mLevels->SetRowCount(mUpgrade->GetLevelCount(), false);
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     for (int i = 0; i < mUpgrade->GetLevelCount(); i++) {
         unsigned short text[52];
         unsigned short price[20];
@@ -74,7 +74,7 @@ void cFECsUpgrade::OnExit() {
 // sells it.
 void cFECsUpgrade::ShowLevel(int level) {
     int current = mUpgrade->GetLevel();
-    float balance = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance();
+    float balance = gDatabase->GetOwnerFinances()->GetLedger()->GetBalance();
     unsigned short text[200];
     ShowStadiumUpgrade(0, mInfo, mUpgrade, cFESettings::Get()->mData.mStadiumUpgrade, level, balance);
     cFEText* resale = mInfo->Get("RESALE", true)->AsText();
@@ -120,7 +120,7 @@ void cFECsUpgrade::OnNavBar(int command, int pad) {
 void cFECsUpgrade::AskAboutLevel(int command) {
     unsigned short question[200];
     unsigned short money[52];
-    DatabaseLocaleResources* locale = lbl_8061977C;
+    DatabaseLocaleResources* locale = gLocale;
     int possible = 1;
     if (command == COMMAND_SELL_ABOVE) {
         int level = mLevels->GetRow();
@@ -136,7 +136,7 @@ void cFECsUpgrade::AskAboutLevel(int command) {
     } else if (command == COMMAND_BUY) {
         int level = mLevels->GetRow();
         if (mUpgrade->Unk70()) {
-            float balance = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance();
+            float balance = gDatabase->GetOwnerFinances()->GetLedger()->GetBalance();
             if (balance < mUpgrade->GetItem(level)->mPrice)
                 possible = 0;
             else
@@ -158,7 +158,7 @@ void cFECsUpgrade::FormatResale(unsigned short* text) {
     int row = mLevels->GetRow();
     int level = mUpgrade->GetLevel();
     if (row > mUpgrade->GetLevel() || level == 0) {
-        USTR_strcpy(text, lbl_8061977C->GetText(6731));
+        USTR_strcpy(text, gLocale->GetText(6731));
     } else {
         float total = 0.0f;
         if (level == row) {

@@ -28,7 +28,7 @@ void cFEOneTeamScreen::Init()
     mControllerSelect->ShowSide(TEAM_HOME, false);
     if (mPlayerInfoBar)
         mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
-    cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
+    cGameSettings* settings = gGameStore->mGames[0]->mSettings;
     int controller = settings->GetController(
         cFESettings::Get()->GetStamp() == FE_STAMP_MINIGAME_BATTING ? TEAM_AWAY : TEAM_HOME);
     mPanels.SetController(controller);
@@ -37,7 +37,7 @@ void cFEOneTeamScreen::Init()
     settings->SetController(TEAM_HOME, -1);
     unsigned int team;
     if (cFESettings::Get()->IsFranchise() == 1)
-        team = GetAffiliate(lbl_8061930C->GetLabelRowWord(0), 0);
+        team = GetAffiliate(gDatabase->GetLabelRowWord(0), 0);
     else
         team = cFESettings::GetDefaultTeamKey();
     mPanels.Attach(this, 0, team);
@@ -56,7 +56,7 @@ void cFEOneTeamScreen::OnEnter()
     cFEPanelScreen::OnEnter();
     if (!cFESettings::Get()->IsFranchise()
         && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         for (int i = 0; i < 4; ++i)
             database->SetControllerProfile(i, -1);
         database->SetControllerProfile(mPanels.GetController(), database->GetSelectedStoredRow());
@@ -226,7 +226,7 @@ void cFEOneTeamScreen::OnExtraClosed(int id, int isHome, bool confirmed)
 // The user plays without one.
 void cFEOneTeamScreen::ClearProfile()
 {
-    lbl_8061930C->SetControllerProfile(mPanels.GetController(), -1);
+    gDatabase->SetControllerProfile(mPanels.GetController(), -1);
     ShowProfile(0);
 }
 
@@ -235,20 +235,20 @@ void cFEOneTeamScreen::ShowProfile(int usesTeam)
 {
     cFEText* name = GetPath("AWAYTEAM/USERNAME")->AsText();
     cFEElement* mark = FindPath("AWAYTEAM/PROFDIRTY");
-    int profile = lbl_8061930C->GetControllerProfile(mPanels.GetController());
+    int profile = gDatabase->GetControllerProfile(mPanels.GetController());
     if (profile != -1) {
         unsigned short text[12];
-        lbl_8061930C->CopyRowLabel(profile, text, 0);
+        gDatabase->CopyRowLabel(profile, text, 0);
         name->SetText(text);
         if (mark) {
-            if (lbl_8061930C->IsStoredRowDirty(profile)) {
+            if (gDatabase->IsStoredRowDirty(profile)) {
                 if (!mark->IsVisible())
                     mark->SetVisible(true);
             } else
                 mark->SetVisible(false);
         }
         if (usesTeam && !cFESettings::Get()->IsFranchise()) {
-            unsigned int team = lbl_8061930C->GetRowWord(profile, 0);
+            unsigned int team = gDatabase->GetRowWord(profile, 0);
             mPanels.GetCurrent()->SetTeam(team);
             mPanels.GetCurrent()->Open();
         }

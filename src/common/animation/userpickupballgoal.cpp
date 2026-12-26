@@ -29,7 +29,6 @@ extern unsigned int lbl_806242B8;
 extern unsigned int lbl_806EF9D4;   // the animation picked while Unk802771A0 is on
 extern bool gBobbleHitBallActive;
 extern bool gDropHitBallActive;
-extern bool gGoalDebugOptionOne;
 // 1 when the ball is to be fielded by the wall, else 0. RumbleForPlay, which looks only at 0, is to
 // make it 2, but never gets that far.
 extern int gWallPlay;

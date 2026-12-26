@@ -49,7 +49,7 @@ void cFEFOwnerBox::OnNavBar(int command, int pad) {
     case COMMAND_ACCEPT: {
         const char* screen = mMenu->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
         if (strcmp(screen, "PREVIEW") == 0) {
-            cBackend* game = lbl_806192E0->mGames[0];
+            cBackend* game = gGameStore->mGames[0];
             game->mConditions->SetStadium(STADIUM_VENUDAY);
             game->OnStartOfGame();
             cFESettings::Get()->mData.mController = pad;

@@ -188,11 +188,11 @@ void cFEDebugMenu::Enter() {
     mTotalMemory.CopyLabel(text);
     sprintf(text, "Total Memory Free: %d\n", unused);
     mFreeMemory.CopyLabel(text);
-    mBankBalance.SetValue(lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance());
+    mBankBalance.SetValue(gDatabase->GetOwnerFinances()->GetLedger()->GetBalance());
     mBigFileSizes.CopyLabel(GetBigFileSizeText());
-    mBudgets.SetValue(lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1);
-    mFairTrades.SetValue(lbl_8061930C->GetSavedGameOptions()->mFairTrades == 1);
-    mTradeDeadline.SetValue(lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1);
+    mBudgets.SetValue(gDatabase->GetSavedGameOptions()->mUsesBudget == 1);
+    mFairTrades.SetValue(gDatabase->GetSavedGameOptions()->mFairTrades == 1);
+    mTradeDeadline.SetValue(gDatabase->GetSavedGameOptions()->mTradeDeadline == 1);
     mForceMomentum.SetValue(gUsesForcedStrength);
     mMomentum.SetValue(gForcedStrength);
     mShowDebugText.SetValue(gDrawDebugText);
@@ -202,9 +202,9 @@ void cFEDebugMenu::Enter() {
     mSky.SetValue(gForcedSky);
     mRecordPad.SetValue(gRecordsControllers);
     mShowSafeZone.SetValue(gDrawXboxSafeZone);
-    if (lbl_8061930C->CountLabelRows()) {
+    if (gDatabase->CountLabelRows()) {
         mUserTeam.SetValue(
-            lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, lbl_8061930C->GetLabelRowWord(0)));
+            gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, gDatabase->GetLabelRowWord(0)));
     }
     mForceManagerRating.SetValue(cFESettings::Get()->mIsManagerShareForced);
     mForcedManagerRating.SetValue(cFESettings::Get()->mForcedManagerShare);
@@ -224,7 +224,7 @@ void cFEDebugMenu::Enter() {
 // minors. Some are left out: the hitting and the pitching of the managers, the hitting of the
 // scouts and the recovery of the trainer.
 static void SetStaffRatings(int rating) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int organization = database->CountLabelRows() ? database->GetLabelRowWord(0) : 0;
     if (organization) {
         unsigned int person =
@@ -303,10 +303,10 @@ static void SetStaffRatings(int rating) {
 // "Override Staff Enable" is on.
 void cFEDebugMenu::Leave() {
     gDrawFPSCounter = mShowFPS.GetValue();
-    lbl_8061930C->GetSavedGameOptions()->mUsesBudget = mBudgets.GetValue() ? 1 : 0;
-    lbl_8061930C->GetSavedGameOptions()->mFairTrades = mFairTrades.GetValue() ? 1 : 0;
-    lbl_8061930C->GetSavedGameOptions()->mTradeDeadline = mTradeDeadline.GetValue() ? 1 : 0;
-    lbl_8061930C->GetOwnerFinances()->GetLedger()->SetBalance(mBankBalance.GetValue());
+    gDatabase->GetSavedGameOptions()->mUsesBudget = mBudgets.GetValue() ? 1 : 0;
+    gDatabase->GetSavedGameOptions()->mFairTrades = mFairTrades.GetValue() ? 1 : 0;
+    gDatabase->GetSavedGameOptions()->mTradeDeadline = mTradeDeadline.GetValue() ? 1 : 0;
+    gDatabase->GetOwnerFinances()->GetLedger()->SetBalance(mBankBalance.GetValue());
     gUsesForcedStrength = mForceMomentum.GetValue();
     gForcedStrength = mMomentum.GetValue();
     gDrawDebugText = mShowDebugText.GetValue();
@@ -316,10 +316,10 @@ void cFEDebugMenu::Leave() {
     gForcedSky = mSky.GetValue();
     gRecordsControllers = mRecordPad.GetValue();
     gDrawXboxSafeZone = mShowSafeZone.GetValue();
-    if (lbl_8061930C->CountLabelRows()) {
+    if (gDatabase->CountLabelRows()) {
         unsigned int team = mUserTeam.GetValue();
         if (!IsSpecialTeam(team))
-            lbl_8061930C->SetLabelRowWord(0, lbl_8061930C->GetOrganization(team));
+            gDatabase->SetLabelRowWord(0, gDatabase->GetOrganization(team));
         if (mForceStaff.GetValue())
             SetStaffRatings(mStaffRating.GetValue());
     }

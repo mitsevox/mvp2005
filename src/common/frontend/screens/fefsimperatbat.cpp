@@ -160,7 +160,7 @@ void cFEFsimperatbat::Init() {
 void cFEFsimperatbat::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFESettings::Get()->mData.SetShowsGameStats(1);
-    mGame = lbl_806192E0->mGames[0];
+    mGame = gGameStore->mGames[0];
     mSettings = mGame->mSettings;
     mState = mGame->mGame.mState;
     mTeams[TEAM_HOME] = &mGame->mGame.mState->mTeams[TEAM_HOME];
@@ -176,7 +176,7 @@ void cFEFsimperatbat::OnEnter() {
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mPlayerInfoBar->ShowPlayers(0, 0, false, STATS_THIS_YEAR, 0, 0, false, true, true, false);
 
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int organization = database->GetLabelRowWord(0);
     int awayTeam = mTeams[TEAM_AWAY]->GetTeamID();
     int homeTeam = mTeams[TEAM_HOME]->GetTeamID();
@@ -2030,9 +2030,9 @@ void cFEFsimperatbat::PinchHitForPitcher() {
                 cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
                 FormatPlayerName(hitterName, mTeams[mBattingSide]->GetCurrentBatterID(), 0);
                 FormatPlayerName(pitcherName, mTeams[mBattingSide]->GetPlayerID(batter), 0);
-                USTR_sprintf(text, lbl_8061977C->GetText(20383), hitterName, pitcherName);
+                USTR_sprintf(text, gLocale->GetText(20383), hitterName, pitcherName);
                 popup->Set(this, OnMessageClosed, MayNotLeave, text, 1, -1, 1,
-                           lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                           gLocale->GetText(9950), 0, 0, 0, 0, false);
                 popup->Open();
             }
         }
@@ -2341,7 +2341,7 @@ void cFEFsimperatbat::TellInjury(int rosterIndex) {
     int player = team->GetPlayerID(rosterIndex);
     int injury = team->GetPlayerRating(PLAYERATTRIB_INJURYTYPE, rosterIndex);
     int length = team->GetPlayerRating(PLAYERATTRIB_INJURYDURATION, rosterIndex);
-    DatabaseLocaleResources* language = lbl_8061977C;
+    DatabaseLocaleResources* language = gLocale;
     FormatPlayerName(name, player, 0);
     USTR_sprintf(days, language->GetText(14672), length);
     USTR_substitute2(injuryText, language->GetText(13400), name, language->GetText(GetInjuryTextId(injury)));
@@ -2360,10 +2360,10 @@ void cFEFsimperatbat::TellInjury(int rosterIndex) {
     cFESettings::Get()->mData.mPlayerToReplace = player;
     if (team->mManagerEjected)
         popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 1, -1, 1,
-                   lbl_8061977C->GetText(13208), 0, 0, 0, 0, false);
+                   gLocale->GetText(13208), 0, 0, 0, 0, false);
     else
         popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 2, -1, 1,
-                   lbl_8061977C->GetText(13208), lbl_8061977C->GetText(13206), 0, 0, 0, false);
+                   gLocale->GetText(13208), gLocale->GetText(13206), 0, 0, 0, false);
     popup->Open();
 }
 
@@ -2376,16 +2376,16 @@ void cFEFsimperatbat::TellEjection(int rosterIndex) {
     cInGameTeam* team = mTeams[mUserSide];
     int player = team->GetPlayerID(rosterIndex);
     FormatPlayerName(name, player, 0);
-    USTR_substitute(text, lbl_8061977C->GetText(16714), name);
+    USTR_substitute(text, gLocale->GetText(16714), name);
     AppendText(text, " ");
-    AppendText(text, lbl_8061977C->GetText(13405));
+    AppendText(text, gLocale->GetText(13405));
     cFESettings::Get()->mData.mPlayerToReplace = player;
     if (team->mManagerEjected)
         popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 1, -1, 1,
-                   lbl_8061977C->GetText(13208), 0, 0, 0, 0, false);
+                   gLocale->GetText(13208), 0, 0, 0, 0, false);
     else
         popup->Set(this, OnUnavailableAnswer, MayNotLeave, text, 2, -1, 1,
-                   lbl_8061977C->GetText(13208), lbl_8061977C->GetText(13206), 0, 0, 0, false);
+                   gLocale->GetText(13208), gLocale->GetText(13206), 0, 0, 0, false);
     popup->SetPad(cFEPopup::PAD_OWNER);
     popup->SetOwnId(cFESettings::Get()->mData.mController);
     popup->Open();

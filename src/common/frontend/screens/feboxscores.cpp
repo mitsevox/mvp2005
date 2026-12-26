@@ -23,7 +23,7 @@ void cFEBoxScores::Init() {
 // part first, and the logos of both clubs.
 void cFEBoxScores::OnEnter() {
     cFEMenuScreen::OnEnter();
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     Get("FIRSTCELL", true)->AsGridGroup()->SetSoundEnabled(false);
 
     cFEBoxScore boxScore;

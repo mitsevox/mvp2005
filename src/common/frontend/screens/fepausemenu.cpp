@@ -213,7 +213,7 @@ bool cFEPauseMenu::Leave() {
         return true;
     case CHOICE_QUIT: {
         SetUnk130(true);
-        lbl_806192E0->mGames[0]->ClearGameOver();
+        gGameStore->mGames[0]->ClearGameOver();
         cFEScreenName name;
         name = GetRowName();
         cFEManager::Get()->GoToScreen(name.mText, this);

@@ -130,7 +130,7 @@ void cFEIGPauseInfo::ShowBatting(cFEGroup* group) {
         sprintf(text, "%d", scores->mTotal);
         group->Get("TOTALSCOREVAL", true)->AsText()->SetText(text);
     }
-    USTR_sprintf(round, lbl_8061977C->GetText(9016), roundNumber);
+    USTR_sprintf(round, gLocale->GetText(9016), roundNumber);
     group->Get("ROUNDVAL", true)->AsText()->SetText(round);
 }
 
@@ -150,7 +150,7 @@ void cFEIGPauseInfo::ShowPitching(cFEGroup* group) {
     cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
     cFEGroup* timed = group->Get("TIMED", true)->AsGroup();
     cFEGroup* untimed = group->Get("UNTIMED", true)->AsGroup();
-    USTR_sprintf(round, lbl_8061977C->GetText(9016), handler->mRound + 1);
+    USTR_sprintf(round, gLocale->GetText(9016), handler->mRound + 1);
     group->Get("ROUNDVAL", true)->AsText()->SetText(round);
     if (handler->mTimed == 1) {
         timed->SetVisible(true);

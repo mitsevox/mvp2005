@@ -117,7 +117,7 @@ void cFEEditDeletePlayer::OnPlayerSelected() {
 // Deletes the player, which only marks him as hidden, and lists the ones that are left.
 void cFEEditDeletePlayer::OnDeleteAnswer(int choice, cFEMenuScreen* owner) {
     cFEEditDeletePlayer* screen = (cFEEditDeletePlayer*)owner;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (choice == 0) {
         database->WriteAuxiliaryIntByKey(PLAYERATTRIB_HIDDEN, screen->GetSelectedPlayer(), 1);
         if (screen->mPlayerInfoBar->IsVisible())

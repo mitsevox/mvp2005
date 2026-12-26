@@ -82,9 +82,9 @@ void cFEFViewStaff::OnEnter() {
     mBlackBar = Get("BLACKBAR", true)->AsGroup();
     mPayroll = Get("PAYROLL", true)->AsText();
     mBank = Get("BANK", true)->AsText();
-    FormatMoney(text, lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance(), 0, 3);
+    FormatMoney(text, gDatabase->GetOwnerFinances()->GetLedger()->GetBalance(), 0, 3);
     mBank->SetText(text);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     mTeam = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, tables->GetLabelRowWord(0));
     mCell->SetRowCount(STAFF_POSITION_COUNT, false);
     mCell->Init();
@@ -226,7 +226,7 @@ eStaffPosition cFEFViewStaff::GetSelectedPosition() {
 
 // Whether the contract of one of the user's staff is over. An open job does not count.
 bool cFEFViewStaff::HasExpiredContract() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = tables->GetLabelRowWord(0);
     for (eStaffPosition position = STAFF_MLB_MANAGER; position < STAFF_POSITION_COUNT; ++position) {
         int field = GetStaffField(position);
@@ -242,7 +242,7 @@ bool cFEFViewStaff::HasExpiredContract() {
 // marked, and so is an open job.
 void cFEFViewStaff::UpdateList() {
     unsigned short name[400];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     cPickListOf<int, STAFF_POSITION_COUNT> staffList;
     unsigned int organization = tables->GetLabelRowWord(0);
     mCell->SetRowCount(STAFF_POSITION_COUNT, false);
@@ -262,18 +262,18 @@ void cFEFViewStaff::UpdateList() {
             mCell->SetCellText(position, 0, mark, FEELEMENT_TEXT);
             FormatPersonName(name, kind, staff, FENAME_INITIAL);
             mCell->SetCellText(position, 1, name, FEELEMENT_TEXT);
-            mCell->SetCellText(position, 2, lbl_8061977C->GetText(GetStaffPositionText(position)),
+            mCell->SetCellText(position, 2, gLocale->GetText(GetStaffPositionText(position)),
                                FEELEMENT_TEXT);
             salary = GetStaffSalary(kind, staff);
             FormatMillions(money, salary);
-            USTR_sprintf(text, lbl_8061977C->GetText(14493), years, money);
+            USTR_sprintf(text, gLocale->GetText(14493), years, money);
             mCell->SetCellText(position, 3, text, FEELEMENT_TEXT);
         } else {
             strcpy(mark, "!");
             mCell->SetCellText(position, 0, mark, FEELEMENT_TEXT);
             USTR_decodehex(name, (const unsigned char*)"--");
             mCell->SetCellText(position, 1, name, FEELEMENT_TEXT);
-            mCell->SetCellText(position, 2, lbl_8061977C->GetText(GetStaffPositionText(position)),
+            mCell->SetCellText(position, 2, gLocale->GetText(GetStaffPositionText(position)),
                                FEELEMENT_TEXT);
             USTR_decodehex(text, (const unsigned char*)"-");
             mCell->SetCellText(position, 3, text, FEELEMENT_TEXT);
@@ -298,11 +298,11 @@ void cFEFViewStaff::ShowSelectedPerson() {
                                                      staff);
         FormatPersonName(text, kind, staff, FENAME_INITIAL);
         mName->SetText(text);
-        mPosition->SetText(lbl_8061977C->GetText(GetStaffKindText(kind)));
+        mPosition->SetText(gLocale->GetText(GetStaffKindText(kind)));
         int years = GetStaffContractYears(kind, staff);
         float salary = GetStaffSalary(kind, staff);
         FormatMillions(text, salary);
-        USTR_sprintf(label, lbl_8061977C->GetText(14493), years, text);
+        USTR_sprintf(label, gLocale->GetText(14493), years, text);
         mStaffContract->SetText(label);
         ShowRatings(position);
     }
@@ -324,7 +324,7 @@ void cFEFViewStaff::UpdateNavBar() {
 // Shows the club's payroll and the money in the owner's bank.
 void cFEFViewStaff::ShowMoney() {
     unsigned short text[128];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     float payroll = tables->GetPayroll(tables->GetLabelRowWord(0));
     FormatMoney(text, payroll, 0, 3);
     mPayroll->SetText(text);
@@ -402,9 +402,9 @@ void cFEFViewStaff::OnSimulationDone(int cancelled, int value) {
 // Goes to the screen that makes a new contract with the selected person, or hires someone for an
 // open job.
 void cFEFViewStaff::GoToContract() {
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     int field = GetStaffField(mCell->GetRow());
-    unsigned int staff = lbl_8061930C->ReadPayloadReferenceByKey(field, organization);
+    unsigned int staff = gDatabase->ReadPayloadReferenceByKey(field, organization);
     cFESettings::Get()->mData.mContractStaff = staff;
     cFEScreenData& data = cFESettings::Get()->mData;
     data.mContractPosition = mCell->GetRow();
@@ -429,7 +429,7 @@ void cFEFViewStaff::ShowRatings(int position) {
     mManager->SetVisible(false);
     mScout->SetVisible(false);
     mTrainer->SetVisible(false);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int organization = tables->GetLabelRowWord(0);
     int staff = tables->ReadPayloadReferenceByKey(GetStaffField(position), organization);
     switch (position) {

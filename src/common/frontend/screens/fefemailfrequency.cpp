@@ -49,7 +49,7 @@ void cFEFEmailFrequency::UpdateList() {
     int row = 0;
     bool isDynasty = cFESettings::Get()->IsDynasty();
     bool isOwner = cFESettings::Get()->IsOwner();
-    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     for (int i = 0; i < kEmailKindCount; i++) {
         bool isListed =
             canTurnOff[i] == 1 && (modes[i] == MODE_BOTH || (isOwner && modes[i] == MODE_OWNER) ||
@@ -70,7 +70,7 @@ void cFEFEmailFrequency::UpdateList() {
 // Turns the kinds of message on or off as the list says.
 void cFEFEmailFrequency::OnExited() {
     int count = mCell->GetRowCount();
-    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     for (int i = 0; i < count; i++) {
         cFETextList* choice = mCell->GetCell(i, 1)->Get("TL", true)->AsTextList();
         int kind = mKinds[i];

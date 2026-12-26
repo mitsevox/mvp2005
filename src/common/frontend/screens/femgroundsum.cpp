@@ -43,7 +43,7 @@ void cFEMGRoundSum::OnEnter() {
         ShowPitching();
         break;
     }
-    if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == true) {
+    if (gGameStore->mGames[0]->mSettings->mIsDemo == true) {
         SetVisible(false);
         OnNavBar(0, cFESettings::Get()->mData.mController);
     }
@@ -54,12 +54,12 @@ void cFEMGRoundSum::KeepTotal() {
     switch (mSceneType) {
     case kSceneTypeBattingMinigame: {
         cBattingScores* scores = cOverlayManager::sManager->GetBattingScores(GetSceneAt(0));
-        lbl_806192E0->mGames[0]->mGame.mScore = scores->mTotal;
+        gGameStore->mGames[0]->mGame.mScore = scores->mTotal;
         break;
     }
     case kSceneTypePitchingMinigame: {
         cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
-        cBackend* backend = lbl_806192E0->mGames[0];
+        cBackend* backend = gGameStore->mGames[0];
         backend->mGame.mScore = handler->GetTotal();
         break;
     }
@@ -195,7 +195,7 @@ void cFEMGRoundSum::ShowPitching() {
 void cFEMGRoundSum::ShowRound(int round, cFEGroup* group) {
     cFEText* title = group->GetType(FEELEMENT_TEXT, true)->AsText();
     unsigned short text[20];
-    USTR_sprintf(text, lbl_8061977C->GetText(10701), round);
+    USTR_sprintf(text, gLocale->GetText(10701), round);
     title->SetText(text);
 }
 

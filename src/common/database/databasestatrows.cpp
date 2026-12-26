@@ -6,11 +6,7 @@
 #include "common/database/ingamedata/gamerecordrows.h"
 #include "common/calendar.h"
 #include "gamelib/gamelib.h"
-
-// While the debug menu sets it, every pitch scores the same.
-extern bool gOverridePitchAttributes;
-
-extern float gPitchAttributes;
+#include "common/debug/debugsettings.h"
 
 // The columns of a pitcher's ratings.
 const char* gPitchAttribColumns[28] = {
@@ -2244,7 +2240,7 @@ float DatabaseExtendedMainRowIndex::ReadBirthDay(unsigned int row)
 float DatabaseExtendedMainRowIndex::ReadSalary(unsigned int row)
 {
     int level = ReadInt(PLAYERATTRIB_SALARY, row);
-    float salary = lbl_8061930C->GetSalary(level);
+    float salary = gDatabase->GetSalary(level);
     return salary;
 }
 

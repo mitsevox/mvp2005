@@ -34,6 +34,7 @@
 #include "common/input/controllers.h"
 #include "common/input/padinputmanager.h"
 #include "unk/platformruntime.h"
+#include "common/debug/debugsettings.h"
 
 cFrameRates gFrameRates;
 
@@ -60,8 +61,6 @@ extern int gFrameTicks; // how many ticks this frame makes up for
 
 // Figures for programmers. Nothing sets the ones that are not on the debug pages.
 extern bool gDrawFPSCounter;
-extern bool gDisplayFullPerfInfo;
-extern int gShowBuildDate;         // the build's date and the time played go with the frame rate
 extern int gCaptureFreeMemory;     // cFreeMemoryCapture works
 extern int gCaptureFrameRate;      // cFrameRateCapture works
 extern int gMostAnimationPoolUsed; // the most the animation library's pool has held, in bytes
@@ -605,7 +604,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     renderManager->SetLoadingBarArea(left, top, width, height);
 
     cTunablesList::Get()->ClearOverrides();
-    if (!lbl_80621580->GetInt("fe_music_off", 0))
+    if (!gIniFile->GetInt("fe_music_off", 0))
         SoundBankManager::Get()->UnloadGameBanks();
     FrontendAudio::Get()->Play(0xB2);
     FrontendAudio::Get()->Play(0xB3);

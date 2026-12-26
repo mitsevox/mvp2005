@@ -27,6 +27,7 @@
 #include "common/interface/runnerinsets.h"
 #include "common/render/debugtext.h"
 #include "common/input/controllers.h"
+#include "common/debug/debugsettings.h"
 
 #include <string.h>
 
@@ -41,7 +42,6 @@ cPlayerAction* CreateFlyBallAction(cTPScene* scene, cPlayer* runner, cRunnerComm
 
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
-extern int gForceRunnerLeadoffLength;
 extern int gStolenBaseHeld;
 extern cStolenBaseEvent gHeldStolenBase;
 }

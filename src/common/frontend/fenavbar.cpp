@@ -58,12 +58,12 @@ bool cFENavBar::AddBack(int command) {
 
 // A button with a line of the language file.
 bool cFENavBar::Add(int button, int textId) {
-    return Add(button, lbl_8061977C->GetText(textId));
+    return Add(button, gLocale->GetText(textId));
 }
 
 // The same with a command.
 bool cFENavBar::Add(int button, int textId, int command) {
-    return Add(button, lbl_8061977C->GetText(textId), command);
+    return Add(button, gLocale->GetText(textId), command);
 }
 
 // A button with a text, at the button's own place.
@@ -98,7 +98,7 @@ int cFENavBar::GetPlace(int button) {
 
 // A button with a line of the language file, at any place.
 bool cFENavBar::AddAt(int place, int button, int textId) {
-    return AddAt(place, button, lbl_8061977C->GetText(textId));
+    return AddAt(place, button, gLocale->GetText(textId));
 }
 
 // Shows a button's sign and its text. It has no command.
@@ -115,7 +115,7 @@ bool cFENavBar::AddAt(int place, int button, const unsigned short* text) {
 
 // A button with a line of the language file and a command, at any place.
 bool cFENavBar::AddAt(int place, int button, int textId, int command) {
-    return AddAt(place, button, lbl_8061977C->GetText(textId), command);
+    return AddAt(place, button, gLocale->GetText(textId), command);
 }
 
 // Shows a button and gives it a command.

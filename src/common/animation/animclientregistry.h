@@ -24,6 +24,8 @@ extern AnimClientRegistration gAnimRegistrations[kAnimRegistrationCount];
 extern cSceneBase* gAnimOwners[3];
 // How many places of the table above are taken, counting the one for no scene.
 extern int gAnimOwnerCount;
+// Whether the clients are being moved.
+extern int gUpdatingAnimClients;
 // The kinds of the objects that are drawn, in order.
 extern int gDrawnAnimKinds[18];
 extern const int gDrawnAnimKindCount;

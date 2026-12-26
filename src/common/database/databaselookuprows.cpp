@@ -841,7 +841,7 @@ void DatabaseLookupMainRowIndex::WriteText(int field, unsigned int row, const ch
 // right-handers alike.
 float DatabaseLookupMainRowIndex::ReadHittingAverage(unsigned int row)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     char name[24];
     unsigned int teamID = HashTableKey(ReadText(TEAMTEXT_ID, row, name));
     float total = 0.0f;
@@ -866,7 +866,7 @@ float DatabaseLookupMainRowIndex::ReadHittingAverage(unsigned int row)
 // How well the club fields.
 float DatabaseLookupMainRowIndex::ReadFieldingAverage(unsigned int row)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     char name[24];
     unsigned int teamID = HashTableKey(ReadText(TEAMTEXT_ID, row, name));
     float total = 0.0f;
@@ -882,7 +882,7 @@ float DatabaseLookupMainRowIndex::ReadFieldingAverage(unsigned int row)
 // pitching out.
 float DatabaseLookupMainRowIndex::ReadFieldingAverageAgain(unsigned int row)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     char name[24];
     unsigned int teamID = HashTableKey(ReadText(TEAMTEXT_ID, row, name));
     float total = 0.0f;
@@ -897,7 +897,7 @@ float DatabaseLookupMainRowIndex::ReadFieldingAverageAgain(unsigned int row)
 // How well the club runs the bases.
 float DatabaseLookupMainRowIndex::ReadBaserunningAverage(unsigned int row)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     char name[24];
     unsigned int teamID = HashTableKey(ReadText(TEAMTEXT_ID, row, name));
     float total = 0.0f;

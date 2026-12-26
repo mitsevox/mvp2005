@@ -53,9 +53,9 @@ void cFEPointsSummary::OnEnter() {
     else
         mInfo->Get("SG1", true)->AsSpinGroup()->SetVisible(false);
     ShowDetails(1);
-    USTR_sprintf(text, lbl_8061977C->GetText(18563), total);
+    USTR_sprintf(text, gLocale->GetText(18563), total);
     if (!season->GetPoints()->mWasShown) {
-        popup->SetReward(this, OnTotalAnswer, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0,
+        popup->SetReward(this, OnTotalAnswer, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0,
                          0, 0);
         popup->SetOpenSound(1);
         popup->Open();
@@ -209,7 +209,7 @@ void cFEPointsSummary::ShowDetails(int isNewProfile) {
     unsigned short text[256];
     cSeason* season = cSeason::Get();
     if (isNewProfile) {
-        mInfo->SetCellText(0, 0, lbl_8061930C->GetRow(mProfile)->mLabel, FEELEMENT_TEXT);
+        mInfo->SetCellText(0, 0, gDatabase->GetRow(mProfile)->mLabel, FEELEMENT_TEXT);
         mPoints->SetRowCount(season->GetPoints()->mProfiles[mProfile].mGoalCount, false);
         mPoints->SetRow(0);
         mPoints->Init();
@@ -221,7 +221,7 @@ void cFEPointsSummary::ShowDetails(int isNewProfile) {
             } else if (season->GetPoints()->mProfiles[mProfile].mGoals[i].mCount > 1) {
                 USTR_frombytes(format, (const unsigned char*)"%s x%d");
                 USTR_sprintf(text, format,
-                             lbl_8061977C->GetText(
+                             gLocale->GetText(
                                  kGoalTextIds[(char)season->GetPoints()->mProfiles[mProfile].mGoals[i].mGoal]),
                              season->GetPoints()->mProfiles[mProfile].mGoals[i].mCount);
                 mPoints->SetCellText(i, 0, text, FEELEMENT_TEXT_BUTTON);
@@ -238,16 +238,16 @@ void cFEPointsSummary::ShowDetails(int isNewProfile) {
         USTR_frombytes(format, (const unsigned char*)"%s %s");
         switch (season->GetPoints()->mProfiles[mProfile].mDifficulty) {
         case DIFFICULTY_ROOKIE:
-            USTR_sprintf(text, format, lbl_8061977C->GetText(3208), lbl_8061977C->GetText(3316));
+            USTR_sprintf(text, format, gLocale->GetText(3208), gLocale->GetText(3316));
             break;
         case DIFFICULTY_PRO:
-            USTR_sprintf(text, format, lbl_8061977C->GetText(3209), lbl_8061977C->GetText(3316));
+            USTR_sprintf(text, format, gLocale->GetText(3209), gLocale->GetText(3316));
             break;
         case DIFFICULTY_ALLSTAR:
-            USTR_sprintf(text, format, lbl_8061977C->GetText(3210), lbl_8061977C->GetText(3316));
+            USTR_sprintf(text, format, gLocale->GetText(3210), gLocale->GetText(3316));
             break;
         case DIFFICULTY_MVP:
-            USTR_sprintf(text, format, lbl_8061977C->GetText(19818), lbl_8061977C->GetText(3316));
+            USTR_sprintf(text, format, gLocale->GetText(19818), gLocale->GetText(3316));
             break;
         }
         mTotals->SetCellText(1, 0, text, FEELEMENT_TEXT);

@@ -27,7 +27,7 @@ cFEFGenOptions::cFEFGenOptions(const char* name, bool visible, bool enabled, int
 void cFEFGenOptions::OnEnter() {
     cFEMenuScreen::OnEnter();
     if (cFESettings::Get()->IsDynasty()) {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         int usesBudget = tables->GetSavedGameOptions()->mUsesBudget;
         if (!sUsedBudget && usesBudget == 1) {
             int count = tables->CountPayloadRows();

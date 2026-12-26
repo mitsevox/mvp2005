@@ -114,7 +114,7 @@ void cFEFSuspendedList::UpdateList() {
     cPlayerList<40> players;
     char number[100];
     unsigned short name[100];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     ListSuspendedPlayers(&players, mTeam);
     mCell->SetRowCount(players.GetCount(), false);
     mCell->Init();
@@ -149,7 +149,7 @@ void cFEFSuspendedList::ShowSelectedPlayer() {
     }
     mPortrait->SetVisible(true);
     mPlayerInfo->SetVisible(true);
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     FormatPlayerName(name, player, FENAME_INITIAL | FENAME_DROP_FIRST);
     mPlayerName->SetText(name);
     cOnDemandManager::Get()->LoadFaceByKey(mFace, player);

@@ -64,10 +64,10 @@ void cFEEditPlayer::OnEnter() {
     } else {
         if (cFESettings::Get()->IsFranchise()) {
             league = cFESettings::Get()->mData.mUnk600;
-            team = GetAffiliate(lbl_8061930C->GetLabelRowWord(0), league);
+            team = GetAffiliate(gDatabase->GetLabelRowWord(0), league);
         } else {
             team = cFESettings::Get()->GetUserTeamKey();
-            league = lbl_8061930C->GetTeamLevel(team);
+            league = gDatabase->GetTeamLevel(team);
         }
         ShowTeam(league, team);
     }

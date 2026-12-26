@@ -65,7 +65,7 @@ void cFETeamSelect::OnEnter()
     cFETwoTeamScreen::OnEnter();
     if (!cFESettings::Get()->IsFranchise()
         && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         for (int i = 0; i < 4; ++i)
             manager->SetControllerProfile(i, -1);
         manager->SetControllerProfile(mHomePanels.GetController(), manager->GetSelectedStoredRow());
@@ -150,7 +150,7 @@ void cFETeamSelect::Update()
 // Hands the clubs to the kind of game that is played. The computer plays as hard as the user.
 void cFETeamSelect::OnConfirm()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     unsigned int home = mHomeTeam.GetTeam();
     unsigned int away = mAwayTeam.GetTeam();
     cGameSettings* settings = game->mSettings;
@@ -167,7 +167,7 @@ void cFETeamSelect::OnConfirm()
         settings->mSceneType = kSceneTypeBaseball;
         int awayLineup;
         int homeLineup;
-        lbl_8061930C->GetGameLineupTypes(away, home, settings->mDesignatedHitterRule, &awayLineup,
+        gDatabase->GetGameLineupTypes(away, home, settings->mDesignatedHitterRule, &awayLineup,
                                          &homeLineup);
         cTeamSetup homeSetup(home, homeLineup, REST_NOBODY, 0);
         cTeamSetup awaySetup(away, awayLineup, REST_NOBODY, 0);
@@ -222,19 +222,19 @@ void cFETeamSelect::PlaceGame(cBackend* game)
     int park;
     if (cFESettings::Get()->IsFranchise() == 1 && cSeason::Get()->IsSpringTraining() == 1) {
         park = PARK_SPRING_2;
-        unsigned int organization = lbl_8061930C->GetOrganization(home);
-        springLeague = lbl_8061930C->ReadPayloadValueByKey(ORG_SPRING, organization);
+        unsigned int organization = gDatabase->GetOrganization(home);
+        springLeague = gDatabase->ReadPayloadValueByKey(ORG_SPRING, organization);
         if (springLeague == 0)
             park = PARK_SPRING_1;
     } else if (game->IsSeasonAllStarGame() == 1) {
         PackedCalendarDate date(game->mConditions->mDate);
         park = GetAllStarBallpark(date.year);
-        if (GetTeamBallpark(cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(
-                ORG_TEAM_MLB, lbl_8061930C->GetLabelRowWord(0)))) == park)
+        if (GetTeamBallpark(cFESettings::FindTeam(gDatabase->ReadPayloadIntByKey(
+                ORG_TEAM_MLB, gDatabase->GetLabelRowWord(0)))) == park)
             park = PARK_OWNER;
     } else if (cFESettings::Get()->IsOwner() == 1
-               && home == lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB,
-                                                            lbl_8061930C->GetLabelRowWord(0))) {
+               && home == gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB,
+                                                            gDatabase->GetLabelRowWord(0))) {
         park = PARK_OWNER;
     } else {
         park = GetTeamBallpark(team);
@@ -245,7 +245,7 @@ void cFETeamSelect::PlaceGame(cBackend* game)
     else
         timeOfDay = game->mConditions->mTimeOfDay;
     int stadium = GetStadium(park, timeOfDay);
-    game->mConditions->mClimate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
+    game->mConditions->mClimate = gDatabase->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
     game->mConditions->SetStadium(stadium);
     game->SetTimeOfDay(timeOfDay);
     game->mConditions->mWindSpeed = GetBallparkWindSpeed(park);

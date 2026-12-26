@@ -182,7 +182,7 @@ void cFEStadium::Init() {
     mDetailsTeamLogo = GetPath("STADIUMOVERLAY/TEAMLOGO1")->AsShapeList();
     mClassicLogo = Get("CLASSICLOGO1", true)->AsShape();
     mDetailsClassicLogo = GetPath("STADIUMOVERLAY/CLASSICLOGO2")->AsShape();
-    cGameSettings* settings = lbl_806192E0->mGames[0]->GetSettings();
+    cGameSettings* settings = gGameStore->mGames[0]->GetSettings();
     mPads[0] = settings->mControllerSlots[0];
     mPads[1] = settings->mControllerSlots[1];
     char logo[16];
@@ -272,8 +272,8 @@ void cFEStadium::OnEnter() {
         park = BALLPARK_DET;
         time = TIME_NIGHT;
     } else {
-        park = lbl_806192E0->mGames[0]->mConditions->mPark;
-        time = lbl_806192E0->mGames[0]->mConditions->mTimeOfDay;
+        park = gGameStore->mGames[0]->mConditions->mPark;
+        time = gGameStore->mGames[0]->mConditions->mTimeOfDay;
     }
     mNames->SelectValue(park);
     ShowLogos(park);
@@ -328,14 +328,14 @@ void cFEStadium::ShowPictures() {
         Get("UNLOCKEDART", true)->SetVisible(true);
     }
     if (park == PARK_OWNER) {
-        if (!lbl_8061930C->GetOwnerStadium()->IsBuilt()) {
+        if (!gDatabase->GetOwnerStadium()->IsBuilt()) {
             mNames->SetVisible(true);
             mOwnerName->SetVisible(false);
         } else {
             unsigned short text[50];
             mNames->SetVisible(false);
             mOwnerName->SetVisible(true);
-            USTR_sprintf(text, lbl_8061977C->GetText(5339), GetOwnerStadiumName());
+            USTR_sprintf(text, gLocale->GetText(5339), GetOwnerStadiumName());
             mOwnerName->SetText(text);
         }
     } else {
@@ -484,7 +484,7 @@ void cFEStadium::OnExited() {
     int time = 0;
     int park = mNames->GetValue();
     GetChoice(mNames, &stadium, mTimes, &time);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int reward = cFEUnlockables::FindStadium(mNames->GetValue());
     int profile = database->GetSelectedStoredRow();
     if (reward == -1 || (profile != -1 && database->GetRowSecondaryFlag(profile, reward))) {
@@ -501,17 +501,17 @@ void cFEStadium::OnExited() {
         for (int team = 0; team < NUM_TEAMS; team++) {
             if (park == GetTeamBallpark(team)) {
                 unsigned int key = cFESettings::GetTeamKey(team);
-                climate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, key);
+                climate = gDatabase->ReadLookupIntByKey(TEAM_CLIMATEZONE, key);
                 break;
             }
         }
-        lbl_806192E0->mGames[0]->mConditions->mClimate = climate;
-        lbl_806192E0->mGames[0]->mConditions->SetStadium(stadium);
-        lbl_806192E0->mGames[0]->SetTimeOfDay(time);
-        lbl_806192E0->mGames[0]->mConditions->mWindSpeed = speed;
-        lbl_806192E0->mGames[0]->mConditions->mWindDirection = direction;
+        gGameStore->mGames[0]->mConditions->mClimate = climate;
+        gGameStore->mGames[0]->mConditions->SetStadium(stadium);
+        gGameStore->mGames[0]->SetTimeOfDay(time);
+        gGameStore->mGames[0]->mConditions->mWindSpeed = speed;
+        gGameStore->mGames[0]->mConditions->mWindDirection = direction;
         if (mStartsGame == true)
-            lbl_806192E0->mGames[0]->OnStartOfGame();
+            gGameStore->mGames[0]->OnStartOfGame();
     }
 }
 
@@ -537,7 +537,7 @@ void cFEStadium::OnNavBar(int command, int pad) {
         int stadium = 0;
         int time = 0;
         GetChoice(mNames, &stadium, mTimes, &time);
-        lbl_806192E0->mGames[0]->mConditions->SetStadium(stadium);
+        gGameStore->mGames[0]->mConditions->SetStadium(stadium);
         name = screen;
         cFEManager::Get()->GoToScreen(name.mText, this);
         break;
@@ -549,7 +549,7 @@ void cFEStadium::OnNavBar(int command, int pad) {
         MarkEntered();
         cFEScreenData* data = &cFESettings::Get()->mData;
         data->SetUnk4C4(cFECardAccess::ACTION_LOAD, 0x2131311, 0x10000,
-                        lbl_8061977C->GetText(1566));
+                        gLocale->GetText(1566));
         cFEScreenName name;
         name = "LOAD";
         cFEManager::Get()->GoToScreen(name.mText, this);
@@ -716,11 +716,11 @@ void cFEStadium::ShowLogos(int park) {
         mClassicLogo->SetVisible(false);
     }
     if (park == PARK_OWNER) {
-        cOwnerStadium* stadium = lbl_8061930C->GetOwnerStadium();
+        cOwnerStadium* stadium = gDatabase->GetOwnerStadium();
         mTeamLogo->SetVisible(false);
         if (stadium->IsBuilt()) {
             unsigned int key =
-                lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, stadium->GetStoredKey());
+                gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, stadium->GetStoredKey());
             mDetailsTeamLogo->SelectTeam(key, false);
             mDetailsTeamLogo->SetVisible(true);
         } else {
@@ -738,8 +738,8 @@ void cFEStadium::ShowTeam(int park) {
         cFEText* name = details->Get("TEAMNAME", true)->AsText();
         if (park == PARK_OWNER) {
             name->SetText(GetOwnerStadiumName());
-            team = cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(
-                ORG_TEAM_MLB, lbl_8061930C->GetOwnerStadium()->GetStoredKey()));
+            team = cFESettings::FindTeam(gDatabase->ReadPayloadIntByKey(
+                ORG_TEAM_MLB, gDatabase->GetOwnerStadium()->GetStoredKey()));
         } else {
             cFESettings::GetTeamKey(team);
         }
@@ -748,16 +748,16 @@ void cFEStadium::ShowTeam(int park) {
     } else if (IsNeutralBallpark(park)) {
         details->Get("TEAMNAME", true)
             ->AsText()
-            ->SetText(lbl_8061977C->GetText(GetSpecialStadiumTeamNameId(park)));
+            ->SetText(gLocale->GetText(GetSpecialStadiumTeamNameId(park)));
         details->Get("CITYNAME", true)
             ->AsText()
-            ->SetText(lbl_8061977C->GetText(GetSpecialStadiumCityId(park)));
+            ->SetText(gLocale->GetText(GetSpecialStadiumCityId(park)));
     } else if (park >= FIRST_MINOR_LEAGUE_BALLPARK && park < PARK_OWNER) {
-        details->Get("TEAMNAME", true)->AsText()->SetText(lbl_8061977C->GetText(22004));
-        details->Get("CITYNAME", true)->AsText()->SetText(lbl_8061977C->GetText(22004));
+        details->Get("TEAMNAME", true)->AsText()->SetText(gLocale->GetText(22004));
+        details->Get("CITYNAME", true)->AsText()->SetText(gLocale->GetText(22004));
     } else {
-        details->Get("TEAMNAME", true)->AsText()->SetText(lbl_8061977C->GetText(18275));
-        details->Get("CITYNAME", true)->AsText()->SetText(lbl_8061977C->GetText(18275));
+        details->Get("TEAMNAME", true)->AsText()->SetText(gLocale->GetText(18275));
+        details->Get("CITYNAME", true)->AsText()->SetText(gLocale->GetText(18275));
     }
 }
 
@@ -784,7 +784,7 @@ int GetBallparkHeading(int park) {
 // How many seats the ballpark has. The owner's has as many as were built.
 int GetBallparkCapacity(int park) {
     if (park == PARK_OWNER) {
-        cSeatingUpgrade* seats = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
+        cSeatingUpgrade* seats = (cSeatingUpgrade*)gDatabase->GetOwnerStadium()->GetUpgrade(1);
         return seats->GetCapacity(seats->GetLevel());
     }
     return cFEStadium::sCapacities[park];
@@ -813,7 +813,7 @@ int GetBallparkAttendance(int park) {
 // Whether the ballpark is a reward that the profile in use has not bought. Without a profile all
 // rewards are locked.
 bool cFEStadium::IsLocked(int park) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int profile = database->GetSelectedStoredRow();
     int reward = cFEUnlockables::FindStadium(park);
     if (reward != -1 && (profile == -1 || !database->GetRowSecondaryFlag(profile, reward)))
@@ -860,11 +860,11 @@ void cFEStadium::SwitchPage() {
 
 // The name of the user's own ballpark: one of the game's, or one the user typed.
 const unsigned short* cFEStadium::GetOwnerStadiumName() {
-    cStadiumOptions* names = lbl_8061930C->GetOwnerStadium()->GetOptions(0);
+    cStadiumOptions* names = gDatabase->GetOwnerStadium()->GetOptions(0);
     int selection = names->GetSelection();
     if (selection == 0)
         return ((cStadiumNames*)names)->GetTypedName();
-    return lbl_8061977C->GetText(names->GetOption(selection));
+    return gLocale->GetText(names->GetOption(selection));
 }
 
 // Fills the second page. A locked ballpark that is a secret shows nothing but its lock, and without
@@ -875,7 +875,7 @@ void cFEStadium::ShowDetails() {
     cFEGroup* details = Get("STADIUMOVERLAY", true)->AsGroup();
     cFEGroup* info = details->Get("INFO", true)->AsGroup();
     int reward = cFEUnlockables::FindStadium(park);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int profile = database->GetSelectedStoredRow();
     if (reward != -1 && (profile == -1 || !database->GetRowSecondaryFlag(profile, reward) &&
                                               !sRewardKnown[reward])) {
@@ -889,7 +889,7 @@ void cFEStadium::ShowDetails() {
     } else {
         cFEShape* field = Get("FIELD", true)->AsShape();
         if (park == PARK_OWNER) {
-            int selection = lbl_8061930C->GetOwnerStadium()->GetOptions(2)->GetSelection();
+            int selection = gDatabase->GetOwnerStadium()->GetOptions(2)->GetSelection();
             cOnDemandManager::Get()->LoadSetupPart(field, 2, selection);
         } else {
             cOnDemandManager::Get()->LoadField(field, stadium);
@@ -906,7 +906,7 @@ void cFEStadium::ShowDetails() {
     ShowTeam(park);
     cFEText* turf = info->Get("TURFTYPE", true)->AsText();
     if (park == PARK_OWNER) {
-        cStadiumOptions* turfs = lbl_8061930C->GetOwnerStadium()->GetOptions(8);
+        cStadiumOptions* turfs = gDatabase->GetOwnerStadium()->GetOptions(8);
         turf->SetTextId(turfs->GetOption(turfs->GetSelection()));
     } else {
         turf->SetText(GetBallparkTurf(park));
@@ -927,7 +927,7 @@ void cFEStadium::ShowDetails() {
     info->Get("SEATS", true)->AsText()->SetText(text);
     int attendance = GetBallparkAttendance(park);
     if (cFESettings::Get()->IsOwner() && park == PARK_OWNER)
-        attendance = lbl_8061930C->GetOwnerFinances()->GetLedger()->GetAverageAttendance();
+        attendance = gDatabase->GetOwnerFinances()->GetLedger()->GetAverageAttendance();
     if (attendance <= 0) {
         info->Get("ATTEND", true)->AsText()->SetText("N/A");
     } else {
@@ -957,7 +957,7 @@ void cFEStadium::UpdateNavBar() {
         mNavBar->AddAccept(COMMAND_ACCEPT);
     }
     if (mNames->GetValue() == PARK_OWNER) {
-        if (!lbl_8061930C->GetOwnerStadium()->IsBuilt()) {
+        if (!gDatabase->GetOwnerStadium()->IsBuilt()) {
             mNavBar->Remove(2);
             mNavBar->Remove(0);
         } else {
@@ -1022,8 +1022,8 @@ void cFEStadium::FillMowPatterns(int park) {
         mMowPatterns->Add(23711, kMowPattern2);
         mMowPatternSpin->SetEnabled(true);
         if (cFESettings::Get()->IsOwner() && park == PARK_OWNER &&
-            lbl_8061930C->GetOwnerStadium()->IsBuilt()) {
-            switch (lbl_8061930C->GetOwnerStadium()->GetOptions(9)->GetSelection()) {
+            gDatabase->GetOwnerStadium()->IsBuilt()) {
+            switch (gDatabase->GetOwnerStadium()->GetOptions(9)->GetSelection()) {
             case 0:
                 mMowPatterns->SelectValue(kMowPattern0);
                 gAssetManager->SetMowPattern(kMowPattern0);

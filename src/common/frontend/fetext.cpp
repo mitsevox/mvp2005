@@ -97,7 +97,7 @@ void cFEText::Draw()
                     shortened[USTR_strlen(shortened) - 1] = 0;
                     MeasureText(shortened, font, &unused, &width);
                 } while (width + dotsWidth > mWidth && USTR_strlen(shortened) > 0);
-                USTR_substitute2(buffer, lbl_8061977C->GetText(9012), shortened, dots);
+                USTR_substitute2(buffer, gLocale->GetText(9012), shortened, dots);
                 text = buffer;
             }
             break;
@@ -120,7 +120,7 @@ const unsigned short* cFEText::GetText()
 {
     if (mEditable || mTextId == -1 || mUpperCase)
         return mText ? mText : gNoText;
-    return lbl_8061977C->GetText(mTextId);
+    return gLocale->GetText(mTextId);
 }
 
 // A field and a text in capitals take a copy of the line. -1 takes the text away.
@@ -135,7 +135,7 @@ void cFEText::SetTextId(int id)
             mText = 0;
         }
     } else if (mUpperCase || GetEditable()) {
-        const unsigned short* text = lbl_8061977C->GetText(id);
+        const unsigned short* text = gLocale->GetText(id);
         SetText(text);
         mTextId = id;
         if (mEditable)

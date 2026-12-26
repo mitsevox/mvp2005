@@ -46,9 +46,9 @@ void cFETSCelebrate::Update() {
 // Finds the club that celebrates, and fills in every element of the screen.
 void cFETSCelebrate::ShowTeams() {
     if (cFESettings::Get()->mTestMovie < 0)
-        mOrganization = lbl_8061930C->GetLabelRowWord(0);
+        mOrganization = gDatabase->GetLabelRowWord(0);
     else
-        mOrganization = lbl_8061930C->GetOrganization(cFESettings::Get()->mTeamKey);
+        mOrganization = gDatabase->GetOrganization(cFESettings::Get()->mTeamKey);
     for (cFEElement* element = mFirstChild; element; element = element->mNextSibling)
         FillElement(element);
     SetVisible(true);
@@ -60,11 +60,11 @@ void cFETSCelebrate::FillElement(cFEElement* element) {
         element->GetElementType() == FEELEMENT_TEXT_LIST) {
         unsigned int team = 0;
         if (strncmp(sMajorTeamName, element->mName, strlen(sMajorTeamName)) == 0)
-            team = lbl_8061930C->ReadPayloadIntByKey(0, mOrganization);
+            team = gDatabase->ReadPayloadIntByKey(0, mOrganization);
         else if (strncmp(sTripleATeamName, element->mName, strlen(sTripleATeamName)) == 0)
-            team = lbl_8061930C->ReadPayloadIntByKey(1, mOrganization);
+            team = gDatabase->ReadPayloadIntByKey(1, mOrganization);
         else if (strncmp(sDoubleATeamName, element->mName, strlen(sDoubleATeamName)) == 0)
-            team = lbl_8061930C->ReadPayloadIntByKey(2, mOrganization);
+            team = gDatabase->ReadPayloadIntByKey(2, mOrganization);
         else if (strncmp(sHomeTeamName, element->mName, strlen(sHomeTeamName)) == 0)
             team = mHomeTeam;
         else if (strncmp(sAwayTeamName, element->mName, strlen(sHomeTeamName)) == 0)

@@ -34,7 +34,7 @@ cFEMainMenu::cFEMainMenu(const char* name, bool visible, bool enabled, int x, in
     mPointerX = 0;
     mPointerY = 0;
     mHasAsked = 0;
-    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+    cGameSettings* settings = gDatabase->GetSavedGameOptions();
     FrontendAudio* audio = FrontendAudio::Get();
     for (int group = 0; group < NUM_VOLUME_GROUPS; group++)
         audio->SetGroupVolume(group, settings->GetVolume(group), true);
@@ -46,7 +46,7 @@ cFEMainMenu::cFEMainMenu(const char* name, bool visible, bool enabled, int x, in
 // also shows faces of players.
 void cFEMainMenu::Init() {
     cFEMenuScreen::Init();
-    lbl_8061930C->SetGameMode(0);
+    gDatabase->SetGameMode(0);
     if (gOdmTest)
         cOnDemandManager::Get()->SetFileLimit(9);
 }
@@ -145,9 +145,9 @@ void cFEMainMenu::Update() {
             if (FindAnim("ENTERSPECIAL2"))
                 FindAnim("ENTERSPECIAL2")->Start();
             if (!mPopup->IsEnabled()
-                && (!lbl_8061930C->GetStoredRowCount() || lbl_8061930C->IsStoredRowDirty(0))) {
+                && (!gDatabase->GetStoredRowCount() || gDatabase->IsStoredRowDirty(0))) {
                 if (!mHasAsked) {
-                    if (lbl_80621580)
+                    if (gIniFile)
                         AskForProfile();
                     mHasAsked = 1;
                 }
@@ -270,9 +270,9 @@ void cFEMainMenu::GetNextScreen(char* name) {
                     ->GetType(FEELEMENT_TEXT_BUTTON, true)
                     ->mName,
                 16);
-    cGameSettings* settings = lbl_806192E0->GetGame(0)->GetSettings();
+    cGameSettings* settings = gGameStore->GetGame(0)->GetSettings();
     if (!settings->mIsDemo)
-        settings->CopyFrom(lbl_8061930C->GetSavedGameOptions());
+        settings->CopyFrom(gDatabase->GetSavedGameOptions());
 }
 
 // The selection in the menu is lit only while the screen has the controller.

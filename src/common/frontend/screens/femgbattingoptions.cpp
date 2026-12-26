@@ -31,7 +31,7 @@ void cFEMGBattingOptions::OnEnter() {
 
 // Gets the game ready to be played.
 void cFEMGBattingOptions::OnExited() {
-    lbl_806192E0->mGames[0]->OnStartOfGame();
+    gGameStore->mGames[0]->OnStartOfGame();
 }
 
 // Keeps the choices, in the user's data as well when the screen was opened that way, and goes on.

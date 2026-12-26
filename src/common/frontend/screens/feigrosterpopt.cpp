@@ -213,7 +213,7 @@ void cFEIGRosterPOpt::ShowMessage(const unsigned short* text, const char* nextSc
     mPopup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
     SetEnabled(false);
     mNavBar->SetEnabled(false);
-    mPopup->Set(this, OnMessageRead, MayLeaveMessage, text, 1, -1, 1, lbl_8061977C->GetText(8161),
+    mPopup->Set(this, OnMessageRead, MayLeaveMessage, text, 1, -1, 1, gLocale->GetText(8161),
                 0, 0, 0, 0, false);
     mPopup->SetPad(cFEPopup::PAD_OWNER);
     mPopup->SetOwnId(cFESettings::Get()->mData.mController);
@@ -248,7 +248,7 @@ void cFEIGRosterPOpt::FormatEjection(unsigned short* text, int isBatting) {
     }
     unsigned short name[100];
     FormatPlayerName(name, playerID, 0);
-    USTR_substitute(text, lbl_8061977C->GetText(16714), name);
+    USTR_substitute(text, gLocale->GetText(16714), name);
 }
 
 // The player who is hurt, and what he has.
@@ -272,8 +272,8 @@ void cFEIGRosterPOpt::FormatInjury(unsigned short* text, int isBatting) {
     FormatPlayerName(name, playerID, 0);
     int rosterIndex = team->FindRosterIndex(playerID, 1);
     int injury = team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_INJURYTYPE, rosterIndex);
-    USTR_substitute2(text, lbl_8061977C->GetText(14701), name,
-                     lbl_8061977C->GetText(GetInjuryTextId(injury)));
+    USTR_substitute2(text, gLocale->GetText(14701), name,
+                     gLocale->GetText(GetInjuryTextId(injury)));
 }
 
 // Selects the row that puts the lineup right and says what is wrong: a batter who has to pitch, or a
@@ -281,7 +281,7 @@ void cFEIGRosterPOpt::FormatInjury(unsigned short* text, int isBatting) {
 void cFEIGRosterPOpt::ShowProblem() {
     cTPScene* scene = GetSceneAt(0);
     int side = cFESettings::Get()->mData.mFieldingLineupSide;
-    int controller = lbl_806192E0->mGames[0]->mSettings->GetController(side);
+    int controller = gGameStore->mGames[0]->mSettings->GetController(side);
     cFESettings::Get()->mData.mController = controller;
     SetOwnId(controller);
     int problem = scene->mUnk700->GetLineupProblem(side, 0);
@@ -293,7 +293,7 @@ void cFEIGRosterPOpt::ShowProblem() {
     case LINEUP_HITTER_PITCHING:
         menu->SetCellEnabled(CHOICE_PITCHER, 0, true);
         menu->SetSelection(CHOICE_PITCHER, 0);
-        ShowMessage(lbl_8061977C->GetText(14241), "PITCHERSUB");
+        ShowMessage(gLocale->GetText(14241), "PITCHERSUB");
         break;
     case LINEUP_FIELDER_INJURED:
         menu->SetCellEnabled(CHOICE_FIELDERS, 0, true);

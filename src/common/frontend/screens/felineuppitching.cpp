@@ -110,7 +110,7 @@ void cFELineupPitching::OnEnter() {
     mActiveGrid = mCell1;
     ShowTeam(team);
     SetLineup(lineup);
-    mLeagueList->SetIndex(lbl_8061930C->GetTeamLevel(team));
+    mLeagueList->SetIndex(gDatabase->GetTeamLevel(team));
     mNavBar->Attach(this);
     UpdateNavBar();
     if (cFESettings::Get()->mData.mUnk590) {
@@ -140,7 +140,7 @@ void cFELineupPitching::OnEnter() {
 // With five starters the first of them takes the pitcher's place in all four lineups. The game that
 // is being played gets the new pitching staff when the screen was opened to change it.
 void cFELineupPitching::OnExit() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     if (tables->CountStarters(mTeam) == 5) {
         unsigned int starter = tables->GetStarter(mTeam, 0);
         for (int i = 0; i < 4; ++i)
@@ -148,7 +148,7 @@ void cFELineupPitching::OnExit() {
     }
     if (mUpdateBackend == true) {
         for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
-            cInGameTeam& team = lbl_806192E0->mGames[0]->mGame.mState->mTeams[side];
+            cInGameTeam& team = gGameStore->mGames[0]->mGame.mState->mTeams[side];
             if (team.mRecord.mKey == mTeam)
                 team.LoadPitchingStaff();
         }
@@ -199,7 +199,7 @@ bool cFELineupPitching::OnAccept(int pad) {
 // Leaves the screen, unless the team or one of its farm teams is short of pitchers and the
 // user has to answer for it first.
 bool cFELineupPitching::OnBack(int pad) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     if (!cSeason::Get()->IsOffseason()) {
         if (!CheckPitchers(mTeam))
             return true;
@@ -499,8 +499,8 @@ void cFELineupPitching::ShowTeam(unsigned int team) {
     mTeamLogo->SelectTeam(team, true);
     mTeamName->SelectTeam(team, true);
     cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
-    bool isFranchise = lbl_8061930C->ReadPayloadValueByKey(
-                           ORG_IS_FRANCHISE, lbl_8061930C->GetOrganization(team)) != 0;
+    bool isFranchise = gDatabase->ReadPayloadValueByKey(
+                           ORG_IS_FRANCHISE, gDatabase->GetOrganization(team)) != 0;
     topBar->LockLeague(!isFranchise);
     mLeagueSpin->SetEnabled(isFranchise);
     mLeagueSpin->SetArrowsVisible(isFranchise);
@@ -543,19 +543,19 @@ void cFELineupPitching::ShowPitcher(cDatabaseTableManager* tables, cFEGridGroup*
     if (isInjured)
         player = 0;
     players[row] = player;
-    grid->SetCellText(row, 0, lbl_8061977C->GetText(role), FEELEMENT_TEXT);
+    grid->SetCellText(row, 0, gLocale->GetText(role), FEELEMENT_TEXT);
     if (player) {
         char string[100];
         FormatPlayerName(name, player, FENAME_INITIAL);
         grid->SetCellText(row, 1, name, FEELEMENT_TEXT);
         int hand = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, player);
-        grid->SetCellText(row, 2, lbl_8061977C->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
+        grid->SetCellText(row, 2, gLocale->GetText(GetHandTextId(hand)), FEELEMENT_TEXT);
         float stamina = tables->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, player);
         float fullStamina = tables->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, player);
         sprintf(string, "%d%%", (int)(stamina / fullStamina * 100.0f));
         grid->SetCellText(row, 3, string, FEELEMENT_TEXT_BUTTON);
     } else {
-        USTR_strcpy(name, lbl_8061977C->GetText(14325));
+        USTR_strcpy(name, gLocale->GetText(14325));
         grid->SetCellText(row, 1, name, FEELEMENT_TEXT);
         grid->SetCellText(row, 2, " ", FEELEMENT_TEXT);
         grid->SetCellVisible(row, 3, false);
@@ -565,7 +565,7 @@ void cFELineupPitching::ShowPitcher(cDatabaseTableManager* tables, cFEGridGroup*
 // Drops the picks and fills both lists: the five starters, and the bullpen with three long
 // relievers, four middle relievers, two setup men and the closer. The selected row stays selected.
 void cFELineupPitching::UpdateLists() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     mPlayers1[0] = 0;
     mPlayers2[0] = 0;
     if (mPick1 != -1) {
@@ -625,7 +625,7 @@ void cFELineupPitching::UpdateLists() {
 // Picks a starter, puts the pitcher back when it is the same one again, or changes the places of
 // two starters. In a franchise the pitcher who starts next stays the next one.
 void cFELineupPitching::PickFromList1(int row) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int player = mPlayers1[row];
     if (mPick1 == -1) {
         if (mPick2 != -1 || player) {
@@ -663,7 +663,7 @@ void cFELineupPitching::PickFromList1(int row) {
 // pitcher an open place, or changes the roles of two pitchers. The closer cannot take an open
 // place.
 void cFELineupPitching::PickFromList2(int row) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int player = mPlayers2[row];
     if (mPick2 == -1) {
         if (player) {
@@ -757,7 +757,7 @@ void cFELineupPitching::PickFromList2(int row) {
 // Makes a pitcher of the bullpen a starter, and gives the starter at that place the role in the
 // bullpen that this leaves open.
 void cFELineupPitching::SwapPitchers(int row1, int row2) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned int starter = mPlayers1[row1];
     unsigned int reliever = mPlayers2[row2];
     if (tables->IsLongReliever(mTeam, reliever)) {
@@ -823,7 +823,7 @@ void cFELineupPitching::EnableEmptyRows2(bool enabled) {
 // whose first position is starter try the rotation before the bullpen, the others the bullpen
 // first.
 void cFELineupPitching::AssignPitchers(unsigned int team) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     cPlayerList<40> pitchers;
     ListRosterPitchers(&pitchers, team);
     SortByOverall(&pitchers, 1);
@@ -866,16 +866,16 @@ void cFELineupPitching::AssignPitchers(unsigned int team) {
 
 // Asks the user what to do when a team has fewer than five starters or no closer.
 bool cFELineupPitching::CheckPitchers(unsigned int team) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     if (tables->CountStarters(team) > 4 && tables->CountClosers(team) > 0)
         return true;
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
     unsigned short text[1000];
     FormatRosterProblem(team, ROSTER_NO_CLOSER, text);
-    AppendText(text, lbl_8061977C->GetText(20288));
+    AppendText(text, gLocale->GetText(20288));
     mTeamToFix = team;
-    popup->Set(this, OnPitchersAnswer, 0, text, 3, -1, 1, lbl_8061977C->GetText(17752),
-               lbl_8061977C->GetText(19878), lbl_8061977C->GetText(20289), 0, 0, 0);
+    popup->Set(this, OnPitchersAnswer, 0, text, 3, -1, 1, gLocale->GetText(17752),
+               gLocale->GetText(19878), gLocale->GetText(20289), 0, 0, 0);
     popup->Open();
     return false;
 }
@@ -886,7 +886,7 @@ void cFELineupPitching::OnPitchersAnswer(int choice, cFEMenuScreen* owner) {
     if (!choice)
         return;
     if (choice == 1) {
-        if (!lbl_8061930C->GetOrganization(screen->mTeamToFix)) {
+        if (!gDatabase->GetOrganization(screen->mTeamToFix)) {
             RebuildTeam(screen->mTeamToFix);
         } else {
             FixLineups(screen->mTeamToFix);

@@ -37,7 +37,7 @@ void cFELineScorePopup::Init() {
 // be used meanwhile, and the news ticker stands still.
 void cFELineScorePopup::Open(cFEMenuScreen* owner, unsigned int game, int array,
                              CloseFunction onClose) {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     navBar->AddBack(0);

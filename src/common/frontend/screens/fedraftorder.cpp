@@ -140,7 +140,7 @@ bool cFEDraftOrder::OnAccept(int pad) {
     }
     if (fillsRosters && !cSeason::Get()->IsOffseason()) {
         cSeason::Get()->FillRosters();
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int user = manager->GetLabelRowWord(0);
         for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
             SignTeamPlayers(manager, manager->ReadPayloadIntByKey(GetLevelTeamField(level), user));
@@ -298,7 +298,7 @@ void cFEDraftOrder::UpdateRounds() {
     int round = (int)mRoundList->GetNumber() - 1;
     cSeason* season = cSeason::Get();
     cPlayerDraft* draft = season->GetDraft();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int count = mIsStaffDraft ? season->GetStaffDraftTurns()->GetCount()
                                        : season->GetDraftTurns()->GetCount();
     unsigned int user = database->GetLabelRowWord(0);
@@ -308,9 +308,9 @@ void cFEDraftOrder::UpdateRounds() {
     int singleA = database->ReadPayloadIntByKey(ORG_TEAM_A, user);
     if (!mIsStaffDraft) {
         mPicks->GetPath("X1Y0/TEAMLOGO")->AsShapeList()->SetLeague(
-            lbl_8061930C->GetTeamLevel(draft->GetTeam(0, round)), false);
+            gDatabase->GetTeamLevel(draft->GetTeam(0, round)), false);
         mPicks->GetPath("X2Y0/TEAMNAME")->AsTextList()->SetLeague(
-            lbl_8061930C->GetTeamLevel(draft->GetTeam(0, round)), false);
+            gDatabase->GetTeamLevel(draft->GetTeam(0, round)), false);
     } else {
         mPicks->GetPath("X1Y0/TEAMLOGO")->AsShapeList()->SetLeague(kTeamLevelMajor, false);
         mPicks->GetPath("X2Y0/TEAMNAME")->AsTextList()->SetLeague(kTeamLevelMajor, false);
@@ -350,7 +350,7 @@ void cFEDraftOrder::UpdateRounds() {
             mPicks->SetCellVisible(i, 4, false);
         } else {
             if (!player) {
-                mPicks->SetCellText(i, 3, lbl_8061977C->GetText(6731), FEELEMENT_TEXT);
+                mPicks->SetCellText(i, 3, gLocale->GetText(6731), FEELEMENT_TEXT);
                 mPicks->SetCellSelected(i, 3, false);
             } else {
                 unsigned short name[100];

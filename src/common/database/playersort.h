@@ -27,7 +27,7 @@ inline void SortByPitchingAverage(cPickList<int>& players, int field, int level,
     float first = 0.0f;
     float second = 0.0f;
     ValueComparison compare = isDescending ? IsLess : IsGreater;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < count; ++i) {
         for (unsigned int j = 0; j < count - i - 1; ++j) {
             int player = players[j];
@@ -51,7 +51,7 @@ inline void SortByPitchingSplit(cPickList<int>& players, int field, int level, i
     float first = 0.0f;
     float second = 0.0f;
     ValueComparison compare = isDescending ? IsLess : IsGreater;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < count; ++i) {
         for (unsigned int j = 0; j < count - i - 1; ++j) {
             int player = players[j];
@@ -75,7 +75,7 @@ inline void SortByBattingAverage(cPickList<int>& players, int field, int level, 
     float first = 0.0f;
     float second = 0.0f;
     ValueComparison compare = isDescending ? IsLess : IsGreater;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < count; ++i) {
         for (unsigned int j = 0; j < count - i - 1; ++j) {
             int player = players[j];
@@ -99,7 +99,7 @@ inline void SortByBattingSplit(cPickList<int>& players, int field, int level, in
     float first = 0.0f;
     float second = 0.0f;
     ValueComparison compare = isDescending ? IsLess : IsGreater;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < count; ++i) {
         for (unsigned int j = 0; j < count - i - 1; ++j) {
             int player = players[j];

@@ -217,7 +217,7 @@ void cBackend::OnEvent(int code, cGameEvent* payload, int)
 // game adds nothing to the players' totals. It only decides the award for its best player.
 void cBackend::SaveToSeason()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int homeID = mGame.GetState()->mTeams[TEAM_HOME].mRecord.mKey;
     int awayID = mGame.GetState()->mTeams[TEAM_AWAY].mRecord.mKey;
     int homeRuns = mGame.GetState()->mTeams[TEAM_HOME].GetRuns();
@@ -494,7 +494,7 @@ void cBackend::SaveToSeason()
 // Copies the injuries players came out of the game with to the database.
 void cBackend::SaveInjuries()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         cInGameTeam& team = mGame.GetState()->mTeams[side];
         unsigned int count = team.mRosterCount;
@@ -513,7 +513,7 @@ void cBackend::SaveInjuries()
 // Takes a game off the suspensions of both clubs' players.
 void cBackend::AgeInjuries()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         cInGameTeam& team = mGame.GetState()->mTeams[side];
         unsigned int teamID = team.mRecord.mKey;
@@ -549,7 +549,7 @@ void cBackend::SaveFatigue(cInGameTeam* team, int rosterIndex, int row)
             fatigue += share;
         }
     }
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     float before = database->ReadAuxiliaryIntByRow(PLAYERATTRIB_PLAYEDTODAY, row) * 0.0625f;
     float after = before + fatigue;
     database->WriteAuxiliaryIntByRow(PLAYERATTRIB_PLAYEDTODAY, row, int(after * 16.0f));
@@ -1486,7 +1486,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
         int ranges[3][2] = {{1, 4}, {5, 7}, {8, 10}};
         unsigned int i = 0;
         int group = 1;  // 0 for a starting pitcher
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         for (; i < 5; ++i) {
             if (database->GetStarter(teamID, i) == playerID) {
                 group = 0;
@@ -1619,9 +1619,9 @@ void cGameConditions::SetStadium(int stadium)
     mUnk40 = 0;
     mUnk78 = 0;
     if (mPark == PARK_OWNER) {
-        if (lbl_8061930C->GetOwnerStadium()->IsBuilt()) {
-            mUnk78 = lbl_8061930C->GetOwnerStadium()->GetOptions(0)->GetSelection();
-            cSeatingUpgrade* seats = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
+        if (gDatabase->GetOwnerStadium()->IsBuilt()) {
+            mUnk78 = gDatabase->GetOwnerStadium()->GetOptions(0)->GetSelection();
+            cSeatingUpgrade* seats = (cSeatingUpgrade*)gDatabase->GetOwnerStadium()->GetUpgrade(1);
             int i;
             for (i = 0; i < 5; ++i)
                 mCapacity += seats->GetSectionSeats(i);
@@ -1630,8 +1630,8 @@ void cGameConditions::SetStadium(int stadium)
                 found[i] = 0;
             for (i = 0; i < 13; ++i) {
                 for (int j = 0; j < 9; ++j) {
-                    if (lbl_8061930C->GetOwnerFinances()->GetStands()->GetCount(j) > 0
-                        && lbl_8061930C->GetOwnerFinances()->GetStands()->GetStandStock(i, j) > 0
+                    if (gDatabase->GetOwnerFinances()->GetStands()->GetCount(j) > 0
+                        && gDatabase->GetOwnerFinances()->GetStands()->GetStandStock(i, j) > 0
                         && !found[i]) {
                         found[i] = 1;
                         mUnk44[mUnk40] = i;

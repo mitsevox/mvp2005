@@ -30,7 +30,7 @@ void cFEMyMvp::OnEnter() {
     navBar->AddAccept(COMMAND_ACCEPT);
     AddProfileButton(navBar, COMMAND_PROFILES);
     mMenu = Get("MENU", true)->AsGridGroup();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int profile = database->GetSelectedStoredRow();
     if (profile == -1) {
         Get("HELP", true)->SetVisible(true);
@@ -97,11 +97,11 @@ void cFEMyMvp::OnNavBar(int command, int pad) {
     case COMMAND_ACCEPT: {
         const char* action = mMenu->GetSelectedCell()->GetType(FEELEMENT_BUTTON, true)->mName;
         if (!strcmp(action, "SAVE")) {
-            const unsigned short* fileName = lbl_8061977C->GetText(1549);
+            const unsigned short* fileName = gLocale->GetText(1549);
             cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_SAVE,
                                                 SECTION_PROFILE_HEADERS, 0, fileName);
         } else if (!strcmp(action, "LOAD")) {
-            const unsigned short* fileName = lbl_8061977C->GetText(1549);
+            const unsigned short* fileName = gLocale->GetText(1549);
             cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD,
                                                 SECTION_PROFILE_HEADERS, 0, fileName);
         }

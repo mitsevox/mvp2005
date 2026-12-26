@@ -49,7 +49,7 @@ void cFEPosRanking::OnEnter() {
     mSpins[LIST_ROSTER] = Get("ROSTERSG", true)->AsSpinGroup();
     mGrids[LIST_RANKING]->SetHighlightsRow(true);
     mGrids[LIST_ROSTER]->SetHighlightsRow(true);
-    mLists.mOrganization = lbl_8061930C->GetLabelRowWord(0);
+    mLists.mOrganization = gDatabase->GetLabelRowWord(0);
     LoadRankings();
     ListPlayers();
     mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
@@ -99,7 +99,7 @@ void cFEPosRanking::Unk240() {
 // Fills the given lists with names, overall ratings and levels. The right one has the main position
 // of each player too.
 void cFEPosRanking::ShowLists(int lists) {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     unsigned short name[32];
     char text[500];
 
@@ -527,7 +527,7 @@ void cFEPosRanking::UpdateNavBar() {
 // or all of them.
 void cFEPosRanking::ListPlayers() {
     cPlayerList<120> players;
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
 
     ListOrganizationPlayers(&players, mLists.mOrganization);
     RemovePitchers(&players);
@@ -540,7 +540,7 @@ void cFEPosRanking::ListPlayers() {
             if (mState.mPosition
                 == tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, players.Get())) {
                 mLists.mPlayers[count].mLevel =
-                    lbl_8061930C->GetTeamLevel(tables->GetPlayerTeam(players.Get()));
+                    gDatabase->GetTeamLevel(tables->GetPlayerTeam(players.Get()));
                 mLists.mPlayers[count].mPlayer = players.Get();
                 count++;
             }
@@ -550,7 +550,7 @@ void cFEPosRanking::ListPlayers() {
     } else {
         for (int i = 0; i < mLists.mPlayerCount; i++) {
             mLists.mPlayers[i].mLevel =
-                lbl_8061930C->GetTeamLevel(tables->GetPlayerTeam(players.Get()));
+                gDatabase->GetTeamLevel(tables->GetPlayerTeam(players.Get()));
             mLists.mPlayers[i].mPlayer = players.Get();
             players.Step();
         }
@@ -561,25 +561,25 @@ void cFEPosRanking::ListPlayers() {
 void cFEPosRanking::SaveRankings() {
     for (int position = 1; position <= NUM_POSITIONS; position++) {
         for (int rank = 0; rank < NUM_RANKS; rank++)
-            lbl_8061930C->WritePayloadRowWord(mLists.mOrganization, position, rank,
+            gDatabase->WritePayloadRowWord(mLists.mOrganization, position, rank,
                                               mLists.mRankings[position - 1][rank].mPlayer);
     }
 }
 
 // Reads the rankings from the database, without the players that the organization has lost.
 void cFEPosRanking::LoadRankings() {
-    lbl_8061930C->DropLostPlayers(mLists.mOrganization);
+    gDatabase->DropLostPlayers(mLists.mOrganization);
     for (int position = 1; position <= NUM_POSITIONS; position++) {
         for (int rank = 0; rank < NUM_RANKS; rank++) {
             int row = position - 1;
             unsigned int player =
-                lbl_8061930C->ReadPayloadRowWord(mLists.mOrganization, position, rank);
+                gDatabase->ReadPayloadRowWord(mLists.mOrganization, position, rank);
             mLists.mRankings[row][rank].mPlayer = player;
             if (mLists.mRankings[row][rank].IsEmpty()) {
                 mLists.mRankings[row][rank].mLevel = kTeamLevelCount;
             } else {
-                unsigned int team = lbl_8061930C->GetPlayerTeam(player);
-                mLists.mRankings[row][rank].mLevel = lbl_8061930C->GetTeamLevel(team);
+                unsigned int team = gDatabase->GetPlayerTeam(player);
+                mLists.mRankings[row][rank].mLevel = gDatabase->GetTeamLevel(team);
             }
         }
     }

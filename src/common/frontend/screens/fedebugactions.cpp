@@ -45,9 +45,9 @@ void DumpAptMemory()
 // Gives the user's profile the MVP Points that the line above shows.
 void AddMvpPoints()
 {
-    int row = lbl_8061930C->GetSelectedStoredRow();
+    int row = gDatabase->GetSelectedStoredRow();
     if (row != -1)
-        lbl_8061930C->AccumulateRowCounters(row, (int)lbl_8061B9A0->GetPoints());
+        gDatabase->AccumulateRowCounters(row, (int)lbl_8061B9A0->GetPoints());
 }
 
 // Does nothing: the function of the season that it calls is empty.
@@ -59,11 +59,11 @@ void RunPlayerProgression()
 // Writes the rosters to a file, packed.
 void DumpRosters()
 {
-    unsigned int size = lbl_8061930C->GetTransferSize(SECTION_ROSTERS);
+    unsigned int size = gDatabase->GetTransferSize(SECTION_ROSTERS);
     char* buffer = new ((cMemHeap*)0x100) char[size];
     char* packed = new ((cMemHeap*)0x100) char[size];
     DatabaseBufferWriter writer;
-    lbl_8061930C->TransferSections(buffer, size, SECTION_ROSTERS, 0, writer);
+    gDatabase->TransferSections(buffer, size, SECTION_ROSTERS, 0, writer);
     int packedSize = RefPackEncodeOrMeasure((const unsigned char*)buffer, size, packed, 1);
     FILE_save("rost.bin", packed, packedSize);
     delete buffer;
@@ -258,10 +258,10 @@ void SimYears()
 // Writes the rosters to a file as they are. The buffer is never freed, which is EA's slip.
 void DumpUncompressedRosters()
 {
-    unsigned int size = lbl_8061930C->GetTransferSize(SECTION_ROSTERS);
+    unsigned int size = gDatabase->GetTransferSize(SECTION_ROSTERS);
     char* buffer = new ((cMemHeap*)0x100) char[size];
     DatabaseBufferWriter writer;
-    lbl_8061930C->TransferSections(buffer, size, SECTION_ROSTERS, 0, writer);
+    gDatabase->TransferSections(buffer, size, SECTION_ROSTERS, 0, writer);
     FILE_save("urost.bin", buffer, size);
 }
 
@@ -294,7 +294,7 @@ void SimulateBack()
 // Takes every player of every club off its roster.
 void ReleaseAllPlayers()
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cTeamList<130> teams;
     cPlayerList<40> players;
     ListTeams(&teams, TEAMS_ALL_LEVELS);

@@ -146,12 +146,12 @@ bool cFEIndCareerStats::Unk258(cFEElement* element, int cell, int row, int colum
 // leagues marked, and the career in the majors in the last row. A year without a club has no row.
 void cFEIndCareerStats::UpdateList(int unused) {
     int rowCount = 2;
-    bool isPitcher = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION,
+    bool isPitcher = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION,
                                                          mPlayer) == POSITION_PITCHER ||
-                     lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION,
+                     gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION,
                                                          mPlayer) == POSITION_RELIEVER;
     unsigned short years[40];
-    int yearCount = lbl_8061930C->GetNodeTree()->CollectSortedAttachmentKeys(mPlayer, years);
+    int yearCount = gDatabase->GetNodeTree()->CollectSortedAttachmentKeys(mPlayer, years);
     unsigned int teams[10];
     int lastYear = years[0] - 1;
     for (int i = 0; i < yearCount; i++) {
@@ -160,7 +160,7 @@ void cFEIndCareerStats::UpdateList(int unused) {
             year = lastYear + 1;
             i--;
         }
-        rowCount += lbl_8061930C->GetNodeTree()->CollectRelatedKeys(mPlayer, (unsigned short)year,
+        rowCount += gDatabase->GetNodeTree()->CollectRelatedKeys(mPlayer, (unsigned short)year,
                                                                     teams);
         lastYear = year;
     }
@@ -200,24 +200,24 @@ void cFEIndCareerStats::UpdateList(int unused) {
             i--;
         }
         int teamCount =
-            lbl_8061930C->GetNodeTree()->CollectRelatedKeys(mPlayer, (unsigned short)year, teams);
+            gDatabase->GetNodeTree()->CollectRelatedKeys(mPlayer, (unsigned short)year, teams);
         for (int j = 0; j < teamCount; j++) {
             char text[32];
             bool isMinors = false;
             if (teams[j] != 0)
-                isMinors = lbl_8061930C->GetTeamLevel(teams[j]) != kTeamLevelMajor;
+                isMinors = gDatabase->GetTeamLevel(teams[j]) != kTeamLevelMajor;
             sprintf(text, "%d", year);
             mCell->SetCellText(row, 0, text, FEELEMENT_TEXT_BUTTON);
             mCell->SetCellSelected(row, 0, isMinors);
             if (teams[j] == 0)
                 strcpy(text, "---");
             else
-                lbl_8061930C->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, teams[j], text);
+                gDatabase->ReadLookupTextByKey(TEAMTEXT_ABBREVIATION, teams[j], text);
             mCell->SetCellText(row, 1, text, FEELEMENT_TEXT_BUTTON);
             mCell->SetCellSelected(row, 1, isMinors);
             DatabaseTreeAttachmentPayload numbers;
             if (isPitcher) {
-                lbl_8061930C->GetNodeTree()->ReadAttachmentKind2(mPlayer, (unsigned short)year,
+                gDatabase->GetNodeTree()->ReadAttachmentKind2(mPlayer, (unsigned short)year,
                                                                  teams[j], numbers);
                 sprintf(text, "%d", numbers.mPitching.mGames);
                 mCell->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
@@ -248,7 +248,7 @@ void cFEIndCareerStats::UpdateList(int unused) {
                 mCell->SetCellText(row, 9, text, FEELEMENT_TEXT_BUTTON);
                 mCell->SetCellSelected(row, 9, isMinors);
             } else {
-                lbl_8061930C->GetNodeTree()->ReadAttachmentKind1(mPlayer, (unsigned short)year,
+                gDatabase->GetNodeTree()->ReadAttachmentKind1(mPlayer, (unsigned short)year,
                                                                  teams[j], numbers);
                 sprintf(text, "%d", numbers.mBatting.mGames);
                 mCell->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
@@ -284,47 +284,47 @@ void cFEIndCareerStats::UpdateList(int unused) {
     mCell->SetCellValue(row, 1, 8233, FEELEMENT_TEXT_BUTTON);
     if (isPitcher) {
         char text[32];
-        sprintf(text, "%d", lbl_8061930C->ReadExtendedTailIntByKey(CAREER_PITCHER_GAMES, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadExtendedTailIntByKey(CAREER_PITCHER_GAMES, mPlayer));
         mCell->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d.%d", lbl_8061930C->ReadExtendedTailIntByKey(CAREER_INNINGS, mPlayer),
-                lbl_8061930C->ReadExtendedTailIntByKey(CAREER_OUTS, mPlayer));
+        sprintf(text, "%d.%d", gDatabase->ReadExtendedTailIntByKey(CAREER_INNINGS, mPlayer),
+                gDatabase->ReadExtendedTailIntByKey(CAREER_OUTS, mPlayer));
         mCell->SetCellText(row, 3, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadExtendedTailIntByKey(CAREER_WINS, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadExtendedTailIntByKey(CAREER_WINS, mPlayer));
         mCell->SetCellText(row, 4, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadExtendedTailIntByKey(CAREER_LOSSES, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadExtendedTailIntByKey(CAREER_LOSSES, mPlayer));
         mCell->SetCellText(row, 5, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadExtendedTailIntByKey(CAREER_SAVES, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadExtendedTailIntByKey(CAREER_SAVES, mPlayer));
         mCell->SetCellText(row, 6, text, FEELEMENT_TEXT_BUTTON);
-        float earnedRuns = lbl_8061930C->ReadExtendedTailIntByKey(CAREER_EARNED_RUNS, mPlayer);
-        float innings = lbl_8061930C->ReadExtendedTailIntByKey(CAREER_INNINGS, mPlayer)
-            + lbl_8061930C->ReadExtendedTailIntByKey(CAREER_OUTS, mPlayer) * (1.0f / 3.0f);
+        float earnedRuns = gDatabase->ReadExtendedTailIntByKey(CAREER_EARNED_RUNS, mPlayer);
+        float innings = gDatabase->ReadExtendedTailIntByKey(CAREER_INNINGS, mPlayer)
+            + gDatabase->ReadExtendedTailIntByKey(CAREER_OUTS, mPlayer) * (1.0f / 3.0f);
         float average = innings != 0.0f ? earnedRuns * 9.0f / innings : 0.0f;
         FormatEarnedRunAverage(text, average);
         mCell->SetCellText(row, 7, text, FEELEMENT_TEXT_BUTTON);
         sprintf(text, "%d",
-                lbl_8061930C->ReadExtendedTailIntByKey(CAREER_PITCHER_STRIKEOUTS, mPlayer));
+                gDatabase->ReadExtendedTailIntByKey(CAREER_PITCHER_STRIKEOUTS, mPlayer));
         mCell->SetCellText(row, 8, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadExtendedTailIntByKey(CAREER_PITCHER_WALKS, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadExtendedTailIntByKey(CAREER_PITCHER_WALKS, mPlayer));
         mCell->SetCellText(row, 9, text, FEELEMENT_TEXT_BUTTON);
     } else {
         char text[32];
-        sprintf(text, "%d", lbl_8061930C->ReadAuxiliaryTailIntByKey(CAREER_GAMES, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadAuxiliaryTailIntByKey(CAREER_GAMES, mPlayer));
         mCell->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadAuxiliaryTailIntByKey(CAREER_AT_BATS, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadAuxiliaryTailIntByKey(CAREER_AT_BATS, mPlayer));
         mCell->SetCellText(row, 3, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadAuxiliaryTailIntByKey(CAREER_HITS, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadAuxiliaryTailIntByKey(CAREER_HITS, mPlayer));
         mCell->SetCellText(row, 4, text, FEELEMENT_TEXT_BUTTON);
-        float average = lbl_8061930C->ReadAuxiliaryTailFloatByKey(CAREER_BATTING_AVERAGE, mPlayer);
+        float average = gDatabase->ReadAuxiliaryTailFloatByKey(CAREER_BATTING_AVERAGE, mPlayer);
         FormatAverage(text, average);
         mCell->SetCellText(row, 5, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadAuxiliaryTailIntByKey(CAREER_HOME_RUNS, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadAuxiliaryTailIntByKey(CAREER_HOME_RUNS, mPlayer));
         mCell->SetCellText(row, 6, text, FEELEMENT_TEXT_BUTTON);
         sprintf(text, "%d",
-                lbl_8061930C->ReadAuxiliaryTailIntByKey(CAREER_RUNS_BATTED_IN, mPlayer));
+                gDatabase->ReadAuxiliaryTailIntByKey(CAREER_RUNS_BATTED_IN, mPlayer));
         mCell->SetCellText(row, 7, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadAuxiliaryTailIntByKey(CAREER_RUNS, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadAuxiliaryTailIntByKey(CAREER_RUNS, mPlayer));
         mCell->SetCellText(row, 8, text, FEELEMENT_TEXT_BUTTON);
-        sprintf(text, "%d", lbl_8061930C->ReadAuxiliaryTailIntByKey(CAREER_STEALS, mPlayer));
+        sprintf(text, "%d", gDatabase->ReadAuxiliaryTailIntByKey(CAREER_STEALS, mPlayer));
         mCell->SetCellText(row, 9, text, FEELEMENT_TEXT_BUTTON);
     }
     mCell->SetHighlighted(true);

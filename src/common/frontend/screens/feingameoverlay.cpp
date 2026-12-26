@@ -251,7 +251,7 @@ void cFEIngameOverlay::OnEnter() {
     EnableControllerRumble();
     Get("DEMOLOOP", true)
         ->AsGroup()
-        ->SetVisible(lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1);
+        ->SetVisible(gGameStore->mGames[0]->mSettings->mIsDemo == 1);
     cFESettings::Get()->mData.mController = -1;
     QueueControlSet(CONTROLS_GAME);
     UseRadialControllerDeadZone();
@@ -720,10 +720,10 @@ void cFEIngameOverlay::ShowSubstitution(cPlayerSubstitutionEvent* event) {
                  out->GetRosterIndex()) == ROSTER_INJURED
                  ? 14991
                  : 14828;
-    USTR_substitute2(first, lbl_8061977C->GetText(id), team, inName);
-    USTR_substitute2(text, lbl_8061977C->GetText(14829), first, outName);
+    USTR_substitute2(first, gLocale->GetText(id), team, inName);
+    USTR_substitute2(text, gLocale->GetText(14829), first, outName);
     mPopup->Set(this, OnChangeSeen, MayLeaveChange, text, 1, -1, FETEXT_CENTER,
-                lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                gLocale->GetText(9950), 0, 0, 0, 0, false);
     mPopup->SetPad(cFEPopup::PAD_OWNER);
     mPopup->SetOwnId(cFESettings::Get()->mData.mController);
     mPopup->Open();
@@ -769,12 +769,12 @@ void cFEIngameOverlay::ShowDoubleSwitch(cDoubleSwitchEvent* event) {
     bool injured = outTeam->GetPlayerStatus(secondOut->GetRosterIndex()) == ROSTER_INJURED ||
                    inTeam->GetPlayerStatus(secondIn->GetRosterIndex()) == ROSTER_INJURED;
     int id = injured ? 14992 : 15001;
-    USTR_substitute2(first, lbl_8061977C->GetText(id), team, secondInName);
-    USTR_substitute2(second, lbl_8061977C->GetText(15002), first, firstInName);
-    USTR_substitute2(third, lbl_8061977C->GetText(15003), second, secondOutName);
-    USTR_substitute2(text, lbl_8061977C->GetText(15004), third, firstOutName);
+    USTR_substitute2(first, gLocale->GetText(id), team, secondInName);
+    USTR_substitute2(second, gLocale->GetText(15002), first, firstInName);
+    USTR_substitute2(third, gLocale->GetText(15003), second, secondOutName);
+    USTR_substitute2(text, gLocale->GetText(15004), third, firstOutName);
     mPopup->Set(this, OnChangeSeen, MayLeaveChange, text, 1, -1, FETEXT_CENTER,
-                lbl_8061977C->GetText(9950), 0, 0, 0, 0, false);
+                gLocale->GetText(9950), 0, 0, 0, 0, false);
     mPopup->SetPad(cFEPopup::PAD_OWNER);
     mPopup->SetOwnId(cFESettings::Get()->mData.mController);
     mPopup->Open();

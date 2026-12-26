@@ -39,7 +39,7 @@ void cFEFOptions::OnEnter() {
         Get("SPRINGROSTERS", true)->SetVisible(false);
         Get("TRANSACTIONS", true)->SetVisible(true);
         text->SetTextId(4520);
-        if (lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1 && cSeason::Get()->IsTradeDeadlineOver()) {
+        if (gDatabase->GetSavedGameOptions()->mTradeDeadline == 1 && cSeason::Get()->IsTradeDeadlineOver()) {
             mCell->SetCellEnabled(0, 0, false);
             mCell->SetCellEnabled(1, 0, false);
             mCell->SetCellEnabled(2, 0, false);
@@ -140,8 +140,8 @@ void cFEFOptions::AskAutoRosters() {
 // The answer to AskAutoRosters: with yes the computer sets the rosters of the user's organization.
 void cFEFOptions::OnAutoRostersAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 1) {
-        lbl_8061930C->SetPayloadHighFlag(lbl_8061930C->GetLabelRowWord(0), 0);
-        FixRosters(lbl_8061930C->GetLabelRowWord(0));
+        gDatabase->SetPayloadHighFlag(gDatabase->GetLabelRowWord(0), 0);
+        FixRosters(gDatabase->GetLabelRowWord(0));
     }
 }
 
@@ -157,10 +157,10 @@ void cFEFOptions::AskAutoSelect() {
 void cFEFOptions::OnAutoSelectAnswer(int choice, cFEMenuScreen* owner) {
     cSeason* season = cSeason::Get();
     if (choice == 1) {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         tables->SetPayloadHighFlag(tables->GetLabelRowWord(0), true);
-        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-        int day = lbl_8061930C->GetCurrentDay();
+        unsigned int organization = gDatabase->GetLabelRowWord(0);
+        int day = gDatabase->GetCurrentDay();
         int week = season->mData.mSchedule->GetSpringTrainingWeek(day);
         DividePlayers(organization, week, 1);
     }

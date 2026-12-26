@@ -49,7 +49,7 @@ void cFEIncState::OnEnter() {
         if (cSeason::Get()->IsSpringTraining())
             mShowsOneColumn = 1;
         if (cSeason::Get()->IsPlayoffs() &&
-            GetPlayoffStatus(lbl_8061930C->GetLabelRowWord(0), kTeamLevelMajor) == RACE_ELIMINATED)
+            GetPlayoffStatus(gDatabase->GetLabelRowWord(0), kTeamLevelMajor) == RACE_ELIMINATED)
             mShowsOneColumn = 1;
     }
     mNavBar->Add(3, 22525, COMMAND_SHOW_ITEMS);
@@ -94,7 +94,7 @@ void cFEIncState::ShowStatement(int showsItems) {
     mGrid->SetCellValue(row - 1, 5, 22534, FEELEMENT_TEXT_BUTTON);
     if (!mShowsOneColumn)
         mGrid->SetCellValue(row - 1, 3, 22534, FEELEMENT_TEXT_BUTTON);
-    mGrid->SetCellText(row, 0, lbl_8061977C->GetText(22713), FEELEMENT_TEXT_BUTTON);
+    mGrid->SetCellText(row, 0, gLocale->GetText(22713), FEELEMENT_TEXT_BUTTON);
     FormatMoney(text, revenue, 0, 0);
     if (!mShowsOneColumn) {
         mGrid->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
@@ -131,7 +131,7 @@ void cFEIncState::ShowStatement(int showsItems) {
     mGrid->SetCellValue(row - 1, 5, 22534, FEELEMENT_TEXT_BUTTON);
     if (!mShowsOneColumn)
         mGrid->SetCellValue(row - 1, 3, 22534, FEELEMENT_TEXT_BUTTON);
-    mGrid->SetCellText(row, 0, lbl_8061977C->GetText(22714), FEELEMENT_TEXT_BUTTON);
+    mGrid->SetCellText(row, 0, gLocale->GetText(22714), FEELEMENT_TEXT_BUTTON);
     FormatMoney(text, expenses, 0, 0);
     if (!mShowsOneColumn) {
         mGrid->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
@@ -150,10 +150,10 @@ void cFEIncState::ShowStatement(int showsItems) {
     FormatMoney(text, profit, 0, 0);
     if (profit < 0) {
         mHasLoss = 1;
-        mGrid->SetCellText(row, 0, lbl_8061977C->GetText(22715), FEELEMENT_TEXT_BUTTON);
+        mGrid->SetCellText(row, 0, gLocale->GetText(22715), FEELEMENT_TEXT_BUTTON);
     } else {
         mHasLoss = 0;
-        mGrid->SetCellText(row, 0, lbl_8061977C->GetText(22715), FEELEMENT_TEXT_BUTTON);
+        mGrid->SetCellText(row, 0, gLocale->GetText(22715), FEELEMENT_TEXT_BUTTON);
     }
     if (!mShowsOneColumn) {
         mGrid->SetCellText(row, 2, text, FEELEMENT_TEXT_BUTTON);
@@ -183,8 +183,8 @@ void cFEIncState::AddRevenue(cFEGridGroup* grid, int* row, int account, int name
                              int totalNameId, int showsItems, int* total, int* expectedTotal) {
     unsigned short text[100];
     cOwnerPrices* prices = GetPrices(account);
-    DatabaseLocaleResources* locale = lbl_8061977C;
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    DatabaseLocaleResources* locale = gLocale;
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->GetLedger();
     int count = prices->GetCount();
     int line = *row;
     int amount = ROUND_MONEY(ledger->GetRevenue(account));
@@ -267,8 +267,8 @@ void cFEIncState::AddExpense(cFEGridGroup* grid, int* row, int account, int name
     cOwnerItems* items = GetItems(account);
     if (items)
         count = items->GetItemCount();
-    DatabaseLocaleResources* locale = lbl_8061977C;
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    DatabaseLocaleResources* locale = gLocale;
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->GetLedger();
     int line = *row;
     int amount = ROUND_MONEY(ledger->GetExpense(account));
     int expected = ROUND_MONEY(ledger->GetExpectedExpense(account));
@@ -342,7 +342,7 @@ void cFEIncState::AddExpense(cFEGridGroup* grid, int* row, int account, int name
 
 // The goods whose sales are booked in one of the revenue accounts.
 cOwnerPrices* cFEIncState::GetPrices(int revenue) {
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
     switch (revenue) {
     case kOwnerRevenueTickets:
         return finances->GetTicketPrices();
@@ -358,8 +358,8 @@ cOwnerPrices* cFEIncState::GetPrices(int revenue) {
 
 // The things whose costs are booked in one of the expense accounts. The payrolls have none.
 cOwnerItems* cFEIncState::GetItems(int expense) {
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
-    cOwnerStadium* stadium = lbl_8061930C->GetOwnerStadium();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
+    cOwnerStadium* stadium = gDatabase->GetOwnerStadium();
     switch (expense) {
     case kOwnerExpensePayroll:
         return 0;

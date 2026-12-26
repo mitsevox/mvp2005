@@ -97,7 +97,7 @@ void cFESaveSys::Update() {
                 ReadData();
                 Proceed();
                 if (mSections & SECTION_OPTIONS) {
-                    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+                    cGameSettings* settings = gDatabase->GetSavedGameOptions();
                     FrontendAudio* audio = FrontendAudio::Get();
                     audio->SetGroupVolume(
                         VOLUME_GROUP_COMMENTARY,
@@ -119,7 +119,7 @@ void cFESaveSys::Update() {
                 }
             } else {
                 if (mAction == ACTION_DELETE && mSections == SECTIONS_SETTINGS) {
-                    cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
+                    cGameSettings* settings = gDatabase->GetSavedGameOptions();
                     FrontendAudio* audio = FrontendAudio::Get();
                     settings->Reset(1);
                     audio->SetGroupVolume(
@@ -140,12 +140,12 @@ void cFESaveSys::Update() {
                     audio->SetSongs(settings->mSongs);
                 }
                 if ((mSections & SECTION_PROFILE) && mAction == ACTION_SAVE) {
-                    cDatabaseTableManager* database = lbl_8061930C;
+                    cDatabaseTableManager* database = gDatabase;
                     database->ClearStoredRowDirty(database->GetStoredReplacementRow());
-                    lbl_8061930C->SetStoredReplacementRow(-1);
+                    gDatabase->SetStoredReplacementRow(-1);
                 }
                 if (mAction == ACTION_DELETE && mSections == SECTION_PROFILE) {
-                    cDatabaseTableManager* database = lbl_8061930C;
+                    cDatabaseTableManager* database = gDatabase;
                     unsigned int count = database->GetStoredRowCount();
                     for (unsigned int i = 0; i < count; ++i) {
                         if (USTR_strcmp((const unsigned short*)database->GetRow(i), mPickedName) ==
@@ -244,16 +244,16 @@ void cFESaveSys::ShowTitle() {
     const unsigned short* action = 0;
     switch (mAction) {
     case ACTION_LOAD:
-        action = lbl_8061977C->GetText(1561);
+        action = gLocale->GetText(1561);
         break;
     case ACTION_SAVE:
-        action = lbl_8061977C->GetText(1560);
+        action = gLocale->GetText(1560);
         break;
     case ACTION_DELETE:
-        action = lbl_8061977C->GetText(1562);
+        action = gLocale->GetText(1562);
         break;
     case ACTION_UNK3:
-        action = lbl_8061977C->GetText(1544);
+        action = gLocale->GetText(1544);
         break;
     }
     unsigned short text[32];

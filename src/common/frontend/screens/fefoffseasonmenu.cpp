@@ -175,11 +175,11 @@ void cFEFOffSeasonMenu::Simulate() {
 // goals by email first.
 void cFEFOffSeasonMenu::GoOn() {
     if (cSeason::Get()->mStop == SEASON_STOP_SPRING_TRAINING) {
-        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-        if (!lbl_8061930C->ReadPayloadValueByKey(ORG_NUMYEARSIN, organization)) {
-            unsigned int team = lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
-            int strength = lbl_8061930C->ReadLookupIntByKey(TEAM_STRENGTH_TIER, team);
-            lbl_8061930C->GetEmailInbox()->SendGoals(team, strength);
+        unsigned int organization = gDatabase->GetLabelRowWord(0);
+        if (!gDatabase->ReadPayloadValueByKey(ORG_NUMYEARSIN, organization)) {
+            unsigned int team = gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+            int strength = gDatabase->ReadLookupIntByKey(TEAM_STRENGTH_TIER, team);
+            gDatabase->GetEmailInbox()->SendGoals(team, strength);
         }
     }
     cFEManager::Get()->GoToNextScreen(this);
@@ -236,7 +236,7 @@ void cFEFOffSeasonMenu::OnNavBar(int command, int pad) {
         mPopup->Open();
     } else if (SkipsSteps()) {
         unsigned short text[700];
-        DatabaseLocaleResources* locale = lbl_8061977C;
+        DatabaseLocaleResources* locale = gLocale;
         if ((cFESettings::Get()->IsDynasty() && command == 6) ||
             (cFESettings::Get()->IsOwner() && command == 7)) {
             USTR_strcpy(text, locale->GetText(20412));
@@ -260,7 +260,7 @@ void cFEFOffSeasonMenu::ShowRequirements() {
     bool isBlocked = mCell->IsCellEnabled(4, 0) == false;
     cFEGroup* info = Get("REQINFO", true)->AsGroup();
     if (isBlocked) {
-        ShowRosterRequirements(lbl_8061930C->GetLabelRowWord(0), info);
+        ShowRosterRequirements(gDatabase->GetLabelRowWord(0), info);
         info->SetVisible(true);
     } else {
         info->SetVisible(false);

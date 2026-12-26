@@ -26,7 +26,7 @@ void cFEBuyTeamAssets::OnEnter() {
     navBar->AddBack(0);
     navBar->AddAccept(1);
     mGrid = Get("CELL", true)->AsGridGroup();
-    if (lbl_8061930C->GetOwnerStadium()->IsFullyUpgraded()) {
+    if (gDatabase->GetOwnerStadium()->IsFullyUpgraded()) {
         GetPath("MAINGROUP/FRAME/EXTENDED")->SetVisible(true);
         GetPath("MAINGROUP/FRAME/NORMAL")->SetVisible(false);
     } else {

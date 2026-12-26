@@ -80,7 +80,7 @@ public:
         unsigned short name[100];
         FormatPlayerName(name, GetPitcher(), FENAME_INITIAL);
         int textId = mAction == BRING_IN ? 9785 : 9786;
-        USTR_sprintf(label, lbl_8061977C->GetText(textId), name);
+        USTR_sprintf(label, gLocale->GetText(textId), name);
         text->SetText(label);
     }
     // Nobody can be brought in while the club bats.

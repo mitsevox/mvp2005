@@ -87,9 +87,9 @@ void cFESetGameMode::Perform(const cFEExit&)
 {
     if (IsSet()) {
         int mode = mMode;
-        lbl_8061930C->SetGameMode(mode);
-        lbl_806192E0->mGames[0]->mSettings->SetGameMode(mode);
-        lbl_806192E0->mGames[1]->mSettings->SetGameMode(mode);
+        gDatabase->SetGameMode(mode);
+        gGameStore->mGames[0]->mSettings->SetGameMode(mode);
+        gGameStore->mGames[1]->mSettings->SetGameMode(mode);
         cFESettings::Get()->mData.SetToDefaults();
     }
 }
@@ -332,9 +332,9 @@ void cFEActionList::Perform(const cFEExit&)
 {
     if (IsSet()) {
         if (mActions & (1 << 1)) {
-            lbl_8061930C->ClearLinkAndCompactRows();
-            lbl_8061930C->LoadRosters();
-            lbl_8061930C->LoadSchedule(kTeamLevelMajor);
+            gDatabase->ClearLinkAndCompactRows();
+            gDatabase->LoadRosters();
+            gDatabase->LoadSchedule(kTeamLevelMajor);
         }
     }
 }

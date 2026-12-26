@@ -15,6 +15,7 @@
 #include "eagl/tar.h"
 #include "gc/exception/gameloop.h"
 #include "realgraph/realshape/shape.h"
+#include "common/debug/debugsettings.h"
 
 #include <string.h>
 
@@ -61,11 +62,6 @@ CrowdModelLoop gUnusedCrowdModelLoops[NUM_CROWD_MODEL_ANIMS];
 // Worked out of them by Reset.
 CrowdModelLoop gCrowdModelLoops[NUM_CROWD_MODEL_ANIMS];
 float gCrowdModelLengths[NUM_CROWD_MODEL_ANIMS]; // from the first frame to the last
-
-extern bool gDraw3DCrowd;
-extern bool gDraw3DCrowdInPlays;
-extern bool gOverride3DCrowdFrame;
-extern int g3DOverrideFrame;
 
 // The spectators start seated, in a full ballpark.
 cCrowdRender::cCrowdRender(cTPScene* scene) : cAnimClient(16, scene), mIsShown(0)

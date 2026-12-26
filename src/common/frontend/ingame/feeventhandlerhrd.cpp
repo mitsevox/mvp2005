@@ -133,7 +133,7 @@ void cFEEventHandlerDistance::UpdateScore() {
     }
     if (GetShownDistance() >= GetGoal() && !cOverlayManager::sManager->IsFinished()) {
         cOverlayManager::sManager->Finish(mIndex);
-        lbl_806192E0->GetGame(mIndex)->ClaimConditions();
+        gGameStore->GetGame(mIndex)->ClaimConditions();
     }
     if (cOverlayManager::sManager->IsFinished() == 1)
         SetDistance(GetShownDistance());

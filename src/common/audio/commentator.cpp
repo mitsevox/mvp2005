@@ -3516,7 +3516,7 @@ void Commentator::SayBatterIntro(int entry, PlayState* play)
     }
     if (zone != -1 && ai->mZones.GetRating(play->Unk8001CD94(zone, mirrored)) == kHotZone) {
         if (cFESettings::Get()->IsFranchise() == true) {
-            int games = (int)lbl_806192E0->mGames[0]->mGame.mState->GetTeam(TEAM_HOME)->mTeamRecord.ReadFloat(2, 0);
+            int games = (int)gGameStore->mGames[0]->mGame.mState->GetTeam(TEAM_HOME)->mTeamRecord.ReadFloat(2, 0);
             if (games + 1 > 80) {
                 Speech_batter_intro_cc(play->GetBatterStrengthsMask(), play->GetSpeedMask(),
                                        PitchZoneToMask(zone, false, false), play->GetAtBatsMask(),

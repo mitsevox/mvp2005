@@ -67,7 +67,7 @@ void cFEPlayersPanel::ShowPlayer()
     cPlayerList<40> players;
     unsigned short name[100];
     char number[6];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
 
     int league = mLeague->GetIndex();
     mTeamLogo->SetLeague(league, false);
@@ -111,7 +111,7 @@ void cFEPlayersPanel::ShowPlayer()
 void cFEPlayersPanel::FillList()
 {
     cPlayerList<40> players;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     char name[100];
     char lastName[100];
     unsigned short text[40];
@@ -326,7 +326,7 @@ void cFEPlayersPanel::ShowPoints(cPickList<int>* players)
 // club by home runs. A franchise leaves out the injured and the suspended.
 void cFEPlayersPanel::ListPlayers(cPickList<int>* players)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int team = mTeamLogo->GetTeam();
     if (database->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN
         || (database->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL && mSide)

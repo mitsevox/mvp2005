@@ -59,6 +59,6 @@ public:
     }
 };
 
-extern cIniFile* lbl_80621580;
+extern cIniFile* gIniFile;
 
 #endif

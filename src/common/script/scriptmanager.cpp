@@ -27,22 +27,12 @@
 #include "realcore/realmem.h"
 #include "common/render/debugtext.h"
 #include "common/render/native_render_model.h"
+#include "common/debug/debugsettings.h"
 
 #include <cmath>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// Set for a script that the demo or the debug menu starts, and for a chosen camera, which is the word
-// after it, counted from 1.
-extern int lbl_80621518;
-extern bool gOverRideCameraSelection;
-extern int gCameraSelection;
-// Whether the script demo runs.
-extern bool gScriptDemoLoopOn;
-// Whether how big the game's end is comes from the word after it.
-extern bool gOverRideGameIntensity;
-extern int gGameIntensity;
 
 // Keeps the big screen from showing scripts when set.
 bool gDisableJumbotronContent = true;
@@ -2209,7 +2199,7 @@ void cScriptManager::UpdateDemo()
         mScene->GetLayerPlayback(1)->Append(list);
         ShowDebugText(4.0f, 0.25f, 0.25f, list.mRequests[0].mName);
         ShowDebugText(4.0f, 0.25f, 0.28f, "Cam %d", mDemo.mCamera);
-        lbl_80621518 = 1;
+        gScriptStartedByMenu = 1;
         gOverRideCameraSelection = true;
         gCameraSelection = mDemo.mCamera + 1;
         char dugout[50];

@@ -106,7 +106,7 @@ void cFEIngameCtrlrMenu::OnNavBar(int command, int pad) {
         break;
     }
     case 1:
-        game = lbl_806192E0->mGames[0];
+        game = gGameStore->mGames[0];
         away = GetController(TEAM_AWAY);
         home = GetController(TEAM_HOME);
         if ((mOldAway != away || mOldHome != home) && !game->mConditions->mShortGame)
@@ -118,7 +118,7 @@ void cFEIngameCtrlrMenu::OnNavBar(int command, int pad) {
         mPad = pad;
         int side = GetSide(pad);
         if (side != -1) {
-            game = lbl_806192E0->mGames[0];
+            game = gGameStore->mGames[0];
             away = GetController(TEAM_AWAY);
             home = GetController(TEAM_HOME);
             if ((mOldAway != away || mOldHome != home) && !game->mConditions->mShortGame)
@@ -301,8 +301,8 @@ void cFEIngameCtrlrMenu::SetClosedSide(int side) {
 
 // The game no longer counts.
 void cFEIngameCtrlrMenu::EndRankedGame() {
-    if (!lbl_806192E0->mGames[0]->mConditions->mShortGame)
-        lbl_806192E0->mGames[0]->mConditions->mShortGame = 1;
+    if (!gGameStore->mGames[0]->mConditions->mShortGame)
+        gGameStore->mGames[0]->mConditions->mShortGame = 1;
 }
 
 // Gives the pause menu to the controller that asked, or to one that played before. When a

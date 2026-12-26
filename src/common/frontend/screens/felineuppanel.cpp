@@ -20,7 +20,7 @@
 void cFELineupPanel::Init()
 {
     cFEPanel::Init();
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     int side = mIsHome == 1 ? TEAM_HOME : TEAM_AWAY;
     cFEGroup* half;
     if (side == TEAM_HOME)
@@ -29,7 +29,7 @@ void cFELineupPanel::Init()
         half = mScreen->Get("AWAYSIDE", true)->AsGroup();
     mGameTeam = game->mGame.mState->GetTeam(side);
     mLineupType = mGameTeam->mLineup.mType;
-    const unsigned short* city = lbl_8061977C->GetText(GetTeamName0IdByKey(mTeam));
+    const unsigned short* city = gLocale->GetText(GetTeamName0IdByKey(mTeam));
     half->Get("CITY", true)->AsText()->SetText(city);
     if (!cFESettings::Get()->IsFranchise())
         half->GetPath("TITLES/ENERGY")->AsText()->SetTextId(3207);
@@ -210,7 +210,7 @@ void cFELineupPanel::FillList(int isNew)
     mList->SetCellEnabled(9, 0, false);
     mList->SetCellVisible(9, 1, false);
     mList->SetCellEnabled(9, 1, false);
-    mList->SetCellText(9, 2, lbl_8061977C->GetText(13051), FEELEMENT_TEXT);
+    mList->SetCellText(9, 2, gLocale->GetText(13051), FEELEMENT_TEXT);
     mList->SetCellEnabled(9, 2, false);
     mList->SetCellVisible(9, 3, false);
     mList->SetCellEnabled(9, 3, false);
@@ -356,10 +356,10 @@ void cFELineupPanel::OnNavBar(int command, int pad)
                     mPositions[selected] = mPositions[mPicked];
                     mPositions[mPicked] = otherPosition;
                 } else if (mPicked >= NUM_BATTERS) {
-                    mPositions[mPicked] = lbl_8061930C->ReadAuxiliaryIntByKey(
+                    mPositions[mPicked] = gDatabase->ReadAuxiliaryIntByKey(
                         PLAYERATTRIB_PRIMARY_POSITION, mPlayers[mPicked]);
                 } else {
-                    mPositions[selected] = lbl_8061930C->ReadAuxiliaryIntByKey(
+                    mPositions[selected] = gDatabase->ReadAuxiliaryIntByKey(
                         PLAYERATTRIB_PRIMARY_POSITION, mPlayers[selected]);
                 }
             }

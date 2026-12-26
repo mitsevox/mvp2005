@@ -62,7 +62,7 @@ void cFEBatPitchStats::Show(unsigned int player, int showFullName, int set, int 
     char text[100];
     unsigned short name[100];
     float average;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (!player) {
         Hide();
         return;

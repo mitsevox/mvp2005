@@ -263,6 +263,8 @@ extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, un
     }
 }
 
+// The options file.
+cIniFile* gIniFile = 0;
 const char* gUnk80621584 = "None";
 // What is free in the default heap, the main heap and the front end's: all of it, the largest block,
 // and the least that each has been. The lows start at 500 MB.

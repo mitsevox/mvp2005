@@ -57,7 +57,7 @@ unsigned int cFEPlayerGridScreen::GetSelectedPlayer() {
 void cFEPlayerGridScreen::ShowList(cPickList<int>* players) {
     int positions[MAX_PLAYERS];
     unsigned short text[100];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int count = MAX_PLAYERS;
     unsigned int player;
     players->First();
@@ -86,16 +86,16 @@ void cFEPlayerGridScreen::ShowList(cPickList<int>* players) {
             mGrid->SetCellVisible(row, 0, false);
             unsigned int team = database->GetPlayerTeam(player);
             if (team == 0) {
-                mGrid->SetCellText(row, kClubColumn, lbl_8061977C->GetText(6731),
+                mGrid->SetCellText(row, kClubColumn, gLocale->GetText(6731),
                                    FEELEMENT_TEXT_BUTTON);
-                mGrid->SetCellText(row, kLevelColumn, lbl_8061977C->GetText(6731),
+                mGrid->SetCellText(row, kLevelColumn, gLocale->GetText(6731),
                                    FEELEMENT_TEXT_BUTTON);
             } else {
                 mGrid->SetCellText(row, kClubColumn,
-                                   lbl_8061977C->GetText(GetTeamName1IdByKey(team)),
+                                   gLocale->GetText(GetTeamName1IdByKey(team)),
                                    FEELEMENT_TEXT_BUTTON);
                 int level = GetLeagueLevel(database->ReadLookupIntByKey(TEAM_LEAGUE, team));
-                mGrid->SetCellText(row, kLevelColumn, lbl_8061977C->GetText(GetLevelText(level)),
+                mGrid->SetCellText(row, kLevelColumn, gLocale->GetText(GetLevelText(level)),
                                    FEELEMENT_TEXT_BUTTON);
             }
             SYNCTASK_run(0);
@@ -115,9 +115,9 @@ void cFEPlayerGridScreen::ShowList(cPickList<int>* players) {
     OnPlayerSelected();
 
     if (count < (int)players->GetCount()) {
-        USTR_sprintf(text, lbl_8061977C->GetText(20048), count);
+        USTR_sprintf(text, gLocale->GetText(20048), count);
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
-        popup->Set(this, cFEPopup::IgnoreAnswer, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0,
+        popup->Set(this, cFEPopup::IgnoreAnswer, 0, text, 1, -1, 1, gLocale->GetText(9950), 0,
                    0, 0, 0, false);
         popup->Open();
     }

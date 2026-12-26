@@ -67,7 +67,7 @@ void cFEFHireStaff::OnEnter() {
     if (mIsDraft) {
         mOrganization = cSeason::Get()->GetDraft()->mStaffTurns[mTurn];
     } else {
-        cDatabaseTableManager* tables = lbl_8061930C;
+        cDatabaseTableManager* tables = gDatabase;
         // The club of the major league has the key of its organization.
         mOrganization = tables->ReadPayloadIntByKey(ORG_TEAM_MLB, tables->GetLabelRowWord(0));
     }
@@ -105,7 +105,7 @@ void cFEFHireStaff::OnExit() {
 // Runs the command that was picked on the navigation bar, when the staff is that of the user's own
 // team.
 void cFEFHireStaff::OnNavBar(int command, int pad) {
-    if (mOrganization == lbl_8061930C->GetLabelRowWord(0) || !mIsDraft) {
+    if (mOrganization == gDatabase->GetLabelRowWord(0) || !mIsDraft) {
         switch (command) {
         case COMMAND_SIGN:
             GoToContract();
@@ -221,7 +221,7 @@ void cFEFHireStaff::OnGridMove(cFEGridGroup* grid) {
 // finishes the draft: the manager of the major league team comes first, then any open job,
 // and one of the four best people for it is hired.
 void cFEFHireStaff::Unk238() {
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     if (mIsDraft && (mOrganization != tables->GetLabelRowWord(0) || mIsFinishing) && !mIsOver) {
         eStaffPosition openPositions[STAFF_POSITION_COUNT];
         int choice = 0;
@@ -230,7 +230,7 @@ void cFEFHireStaff::Unk238() {
         for (eStaffPosition position = STAFF_MLB_MANAGER; position < STAFF_POSITION_COUNT;
              ++position) {
             int field = GetStaffField(position);
-            if (!lbl_8061930C->ReadPayloadReferenceByKey(field, mOrganization)) {
+            if (!gDatabase->ReadPayloadReferenceByKey(field, mOrganization)) {
                 if (position == STAFF_MLB_MANAGER) {
                     isRandom = false;
                     choice = numOpen;
@@ -298,8 +298,8 @@ void cFEFHireStaff::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
 // Lets the person who has the chosen job go, when it is the user's own team, and brings the lists
 // up to date.
 void cFEFHireStaff::ReleaseStaff() {
-    if (mTeamStaff && lbl_8061930C->GetLabelRowWord(0) == mOrganization) {
-        lbl_8061930C->ReleaseStaff(mTeamStaff, lbl_8061930C->GetLabelRowWord(0));
+    if (mTeamStaff && gDatabase->GetLabelRowWord(0) == mOrganization) {
+        gDatabase->ReleaseStaff(mTeamStaff, gDatabase->GetLabelRowWord(0));
         UpdateUnsigned();
         UpdateTeamStaff();
         UpdateCounts();
@@ -340,7 +340,7 @@ void cFEFHireStaff::UpdateUnsigned() {
 void cFEFHireStaff::UpdateTeamStaff() {
     int field = GetStaffField(GetPosition());
     int role = GetStaffKind(GetPosition());
-    mTeamStaff = lbl_8061930C->ReadPayloadReferenceByKey(field, mOrganization);
+    mTeamStaff = gDatabase->ReadPayloadReferenceByKey(field, mOrganization);
     ShowPerson(mTeamGrid, 0, mTeamStaff, role);
     mTeamGrid->SetHighlighted(true);
     if (mActiveGrid != mTeamGrid)
@@ -354,7 +354,7 @@ void cFEFHireStaff::ShowSelectedPerson() {
     unsigned short text[128];
     unsigned short money[64];
     unsigned short label[128];
-    cDatabaseTableManager* tables = lbl_8061930C;
+    cDatabaseTableManager* tables = gDatabase;
     int kind = GetStaffKind(GetPosition());
     int staff = mActiveGrid == mUnsignedGrid ? GetSelectedStaff() : mTeamStaff;
     cFEGroup* group = Get("STAFFINFOGRP", true)->AsGroup();
@@ -373,19 +373,19 @@ void cFEFHireStaff::ShowSelectedPerson() {
     group->Get("STAFFCONTRACT", true)->SetVisible(!mIsDraft);
     USTR_frombytes(label, (const unsigned char*)"%s:");
     if (mActiveGrid == mUnsignedGrid) {
-        USTR_sprintf(text, label, lbl_8061977C->GetText(7253));
+        USTR_sprintf(text, label, gLocale->GetText(7253));
         group->Get("ASKING", true)->AsText()->SetText(text);
         cStaffOffer offer;
         cSeason::Get()->GetStaffDemands()->Ask(mOrganization, staff, GetPosition(), &offer.mSalary,
                                                &offer.mYears, 1);
         FormatMillions(money, offer.mSalary);
-        USTR_sprintf(label, lbl_8061977C->GetText(14493), offer.mYears, money);
+        USTR_sprintf(label, gLocale->GetText(14493), offer.mYears, money);
     } else {
-        USTR_sprintf(text, label, lbl_8061977C->GetText(14322));
+        USTR_sprintf(text, label, gLocale->GetText(14322));
         group->Get("ASKING", true)->AsText()->SetText(text);
         int kind2 = GetStaffKind(GetPosition());
         FormatMillions(money, GetStaffSalary(kind2, staff));
-        USTR_sprintf(label, lbl_8061977C->GetText(14493), GetStaffContractYears(kind2, staff),
+        USTR_sprintf(label, gLocale->GetText(14493), GetStaffContractYears(kind2, staff),
                      money);
     }
     group->Get("STAFFCONTRACT", true)->AsText()->SetText(label);
@@ -481,7 +481,7 @@ void cFEFHireStaff::UpdateNavBar() {
 // Whether nobody holds a job in the user's organization.
 static inline bool IsJobOpen(int position) {
     int field = GetStaffField(position);
-    if (lbl_8061930C->ReadPayloadReferenceByKey(field, lbl_8061930C->GetLabelRowWord(0)))
+    if (gDatabase->ReadPayloadReferenceByKey(field, gDatabase->GetLabelRowWord(0)))
         return false;
     return true;
 }
@@ -496,7 +496,7 @@ void cFEFHireStaff::UpdateCounts() {
     }
     sprintf(number, "%d", numHired);
     mStaffCount->SetText(number);
-    ShowMoney(Get("BANKGRP", true)->AsGroup(), lbl_8061930C->GetLabelRowWord(0));
+    ShowMoney(Get("BANKGRP", true)->AsGroup(), gDatabase->GetLabelRowWord(0));
 }
 
 // Lights a list, makes it the one in use and shows the person who is selected there.
@@ -518,7 +518,7 @@ void cFEFHireStaff::HireStaff(int staff) {
         cStaffOffer offer;
         cSeason::Get()->GetStaffDemands()->Ask(mOrganization, staff, GetPosition(), &offer.mSalary,
                                                &offer.mYears, 1);
-        lbl_8061930C->HireStaff(staff, mOrganization, GetPosition(), &offer, &offer, &offer);
+        gDatabase->HireStaff(staff, mOrganization, GetPosition(), &offer, &offer, &offer);
         UpdateUnsigned();
         UpdateTeamStaff();
         UpdateCounts();
@@ -592,9 +592,9 @@ void cFEFHireStaff::AskToSign() {
     unsigned short name[200];
     int staff = mFreeStaff[mUnsignedGrid->GetRow()];
     FormatPersonName(name, GetStaffKind(GetPosition()), staff, FENAME_INITIAL);
-    USTR_substitute(text, lbl_8061977C->GetText(14545), name);
-    mPopup->Set(this, OnHireAnswer, MayNotLeave, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-                lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    USTR_substitute(text, gLocale->GetText(14545), name);
+    mPopup->Set(this, OnHireAnswer, MayNotLeave, text, 2, -1, 1, gLocale->GetText(1001),
+                gLocale->GetText(1000), 0, 0, 0, 0);
     mPopup->Open();
 }
 
@@ -604,9 +604,9 @@ void cFEFHireStaff::AskToRelease() {
     unsigned short name[200];
     int staff = mTeamStaff;
     FormatPersonName(name, GetStaffKind(GetPosition()), staff, FENAME_INITIAL);
-    USTR_substitute(text, lbl_8061977C->GetText(6727), name);
-    mPopup->Set(this, OnReleaseAnswer, MayNotLeave, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-                lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    USTR_substitute(text, gLocale->GetText(6727), name);
+    mPopup->Set(this, OnReleaseAnswer, MayNotLeave, text, 2, -1, 1, gLocale->GetText(1001),
+                gLocale->GetText(1000), 0, 0, 0, 0);
     mPopup->Open();
 }
 
@@ -618,7 +618,7 @@ void cFEFHireStaff::AskToFinish() {
 
 // Shows the staff of the given organization's first team.
 void cFEFHireStaff::ShowOrganization(int organization) {
-    ShowTeam(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
+    ShowTeam(gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
 }
 
 // Shows the logo, the name and the staff of the given team.
@@ -696,7 +696,7 @@ void cFEFHireStaff::ShowPerson(cFEGridGroup* grid, int row, int staff, int kind)
         FormatPersonName(name, kind, staff, FENAME_INITIAL);
         grid->SetCellText(row, 0, name, FEELEMENT_TEXT);
         grid->SetCellVisible(row, 1, true);
-        float rating = CLAMP(lbl_8061930C->GetStaffRating(kind, staff) * 0.01f, 0.0f, 1.0f);
+        float rating = CLAMP(gDatabase->GetStaffRating(kind, staff) * 0.01f, 0.0f, 1.0f);
         sprintf(number, "%f", rating);
         grid->SetCellText(row, 1, number, FEELEMENT_TEXT);
     } else {
@@ -721,18 +721,18 @@ void cFEFHireStaff::StartNextTurn() {
                 Get("STAFFINFOGRP", true)->SetVisible(true);
             }
             mNavBar->AddAccept(COMMAND_SIGN);
-            mOrganization = lbl_8061930C->GetLabelRowWord(0);
+            mOrganization = gDatabase->GetLabelRowWord(0);
         }
     }
     if (!mIsOver)
         mOrganization = cSeason::Get()->GetDraft()->mStaffTurns[mTurn];
     ShowOrganization(mOrganization);
-    if (mOrganization == lbl_8061930C->GetLabelRowWord(0) && (!mIsFinishing || mIsOver)) {
+    if (mOrganization == gDatabase->GetLabelRowWord(0) && (!mIsFinishing || mIsOver)) {
         int openPosition = 0;
         for (eStaffPosition position = STAFF_MLB_MANAGER; position < STAFF_POSITION_COUNT;
              ++position) {
             int field = GetStaffField(position);
-            if (!lbl_8061930C->ReadPayloadReferenceByKey(field, mOrganization)) {
+            if (!gDatabase->ReadPayloadReferenceByKey(field, mOrganization)) {
                 openPosition = position;
                 break;
             }

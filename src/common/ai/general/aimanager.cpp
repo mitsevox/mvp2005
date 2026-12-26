@@ -36,11 +36,11 @@
 #include "realcore/realmem.h"
 #include "common/animation/animclientregistry.h"
 #include "common/render/debugtext.h"
+#include "common/debug/debugsettings.h"
 #include <stdlib.h>
 
 
 bool gReloadCurrentPlayOnRestart = false; // debug menu: a restart goes back to the last play
-extern bool gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
 
 // What became of the catches that the fielders have tried, and how hard those catches were.
 extern int gBobbledCatches;

@@ -271,6 +271,6 @@ struct cGameSettingsStore {
     cBackend* mGames[2];          // 0x4
 };
 
-extern cGameSettingsStore* lbl_806192E0;
+extern cGameSettingsStore* gGameStore;
 
 #endif

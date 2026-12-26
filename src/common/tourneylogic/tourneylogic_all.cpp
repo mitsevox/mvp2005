@@ -1538,8 +1538,8 @@ void ContractTable::Clear()
 // fewest and most that are taken.
 void ContractTable::LoadFromText(const char* path)
 {
-    float base = lbl_8061930C->GetSalaryBase();
-    float step = lbl_8061930C->GetSalaryStep();
+    float base = gDatabase->GetSalaryBase();
+    float step = gDatabase->GetSalaryStep();
     int length = 0;
     char* text = (char*)LoadResource(path, 0x100, 7, &length);
     char* end = text + length;
@@ -1810,8 +1810,8 @@ void DatabaseEmailKind::GetText(int part, const DatabaseCompactRow& email, unsig
     if (email.mFlags.mReply) {
         textId = GetReplyTextId(part, email);
         if (part == 1) {
-            USTR_strcpy(text, lbl_8061977C->GetText(0x1D0A));
-            int length = USTR_strlen(lbl_8061977C->GetText(0x1D0A));
+            USTR_strcpy(text, gLocale->GetText(0x1D0A));
+            int length = USTR_strlen(gLocale->GetText(0x1D0A));
             limit -= length;
             text += length;
         }
@@ -1819,7 +1819,7 @@ void DatabaseEmailKind::GetText(int part, const DatabaseCompactRow& email, unsig
         textId = GetTextId(part, email);
     }
     DatabaseEmailReader reader(email);
-    reader.FormatText(lbl_8061977C->GetText(textId), text, limit);
+    reader.FormatText(gLocale->GetText(textId), text, limit);
 }
 
 // Most emails show the player they are about.
@@ -1865,7 +1865,7 @@ int DatabaseEmailKind::CheckAction(const DatabaseCompactRow& email) const
         if (check) {
             DatabaseEmailReader reader(email);
             unsigned int player = reader.GetPlayer();
-            unsigned int team = lbl_8061930C->GetLabelRowWord(0);
+            unsigned int team = gDatabase->GetLabelRowWord(0);
             if ((check & 1) && !IsPlayerInOrganization(player, team))
                 return 7;
             if ((check & 2) && IsPlayerWithoutTeam(player))
@@ -1933,7 +1933,7 @@ void DatabaseEmailKind::Transfer(char*& cursor, DatabaseBufferTransfer& transfer
 int DatabaseEmailKind::Send(DatabasePackedCodesRow* email, int day, int isReply, int slot)
 {
     if (!day)
-        day = lbl_8061930C->GetCurrentDay();
+        day = gDatabase->GetCurrentDay();
     email->mTiming.mDay = day;
     if (isReply) {
         email->SetReply();
@@ -1943,7 +1943,7 @@ int DatabaseEmailKind::Send(DatabasePackedCodesRow* email, int day, int isReply,
         reply->mReplied = true;
     }
     if (!mBlocked || isReply)
-        lbl_8061930C->AppendCompactRow(email);
+        gDatabase->AppendCompactRow(email);
     return 1;
 }
 
@@ -1965,7 +1965,7 @@ int DatabaseEmailKind::PickText(int part, DatabaseEmailText text) const
 // Tests whether the inbox already has an email of this kind about the player.
 int DatabaseEmailKind::WasPlayerEmailed(unsigned int player, int kind) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
         const DatabaseCompactRow* email = manager->GetCompactRow(row);
         if (kind == email->mFlags.mKind) {
@@ -1981,7 +1981,7 @@ int DatabaseEmailKind::WasPlayerEmailed(unsigned int player, int kind) const
 int DatabaseEmailKind::GetPitcherRole(unsigned int player) const
 {
     int role = 0;
-    int position = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+    int position = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
     if (position == 0)
         role = 1;
     else if (position == 10)
@@ -2004,13 +2004,13 @@ int DatabaseEmailKind::PickWeighted(int first, int second, int third, float firs
 // Tests whether the player is on no team.
 int DatabaseEmailKind::IsPlayerWithoutTeam(unsigned int player) const
 {
-    return lbl_8061930C->GetPlayerTeam(player) == 0;
+    return gDatabase->GetPlayerTeam(player) == 0;
 }
 
 // Tests whether the player is on one of the four teams of an organization.
 int DatabaseEmailKind::IsPlayerOnOrganizationTeam(unsigned int player, unsigned int organization) const
 {
-    unsigned int current = lbl_8061930C->GetPlayerTeam(player);
+    unsigned int current = gDatabase->GetPlayerTeam(player);
     if (current && IsAffiliate(organization, current))
         return 1;
     return 0;
@@ -2019,7 +2019,7 @@ int DatabaseEmailKind::IsPlayerOnOrganizationTeam(unsigned int player, unsigned 
 // 1 while the player is still injured. Otherwise 11 for the last injury code and 10 for the rest.
 int DatabaseEmailKind::CheckInjury(unsigned int player, int injury) const
 {
-    if (lbl_8061930C->ReadAuxiliaryIntByKey(30, player))
+    if (gDatabase->ReadAuxiliaryIntByKey(30, player))
         return 1;
     return injury != 0x31 ? 10 : 11;
 }
@@ -2047,11 +2047,11 @@ static void WritePlayerName(unsigned short* text, const int* value)
     char last[104];
     unsigned short firstText[100];
     unsigned short lastText[100];
-    lbl_8061930C->ReadAuxiliaryTextByKey(0, *value, first);
-    lbl_8061930C->ReadAuxiliaryTextByKey(1, *value, last);
+    gDatabase->ReadAuxiliaryTextByKey(0, *value, first);
+    gDatabase->ReadAuxiliaryTextByKey(1, *value, last);
     USTR_frombytes(firstText, (const unsigned char*)first);
     USTR_frombytes(lastText, (const unsigned char*)last);
-    USTR_substitute2(text, lbl_8061977C->GetText(0x1DB0), firstText, lastText);
+    USTR_substitute2(text, gLocale->GetText(0x1DB0), firstText, lastText);
 }
 
 // Writes a player's first initial and last name.
@@ -2061,14 +2061,14 @@ static void WritePlayerShortName(unsigned short* text, const int* value)
     char last[104];
     unsigned short firstText[100];
     unsigned short lastText[100];
-    lbl_8061930C->ReadAuxiliaryTextByKey(0, *value, first);
-    lbl_8061930C->ReadAuxiliaryTextByKey(1, *value, last);
+    gDatabase->ReadAuxiliaryTextByKey(0, *value, first);
+    gDatabase->ReadAuxiliaryTextByKey(1, *value, last);
     first[1] = '.';
     first[2] = ' ';
     first[3] = 0;
     USTR_frombytes(firstText, (const unsigned char*)first);
     USTR_frombytes(lastText, (const unsigned char*)last);
-    USTR_substitute2(text, lbl_8061977C->GetText(0x1DB0), firstText, lastText);
+    USTR_substitute2(text, gLocale->GetText(0x1DB0), firstText, lastText);
 }
 
 // Writes text field 3 of a team, or nothing for team 0.
@@ -2076,7 +2076,7 @@ static void WriteTeamField3(unsigned short* text, const int* value)
 {
     char name[104];
     if (*value) {
-        lbl_8061930C->ReadLookupTextByKey(3, *value, name);
+        gDatabase->ReadLookupTextByKey(3, *value, name);
         USTR_frombytes(text, (const unsigned char*)name);
     } else {
         USTR_frombytes(text, (const unsigned char*)"");
@@ -2087,7 +2087,7 @@ static void WriteTeamField3(unsigned short* text, const int* value)
 static void WriteTeamRowField3(unsigned short* text, const int* value)
 {
     char name[104];
-    lbl_8061930C->ReadLookupTextByRow(3, *value, name);
+    gDatabase->ReadLookupTextByRow(3, *value, name);
     USTR_frombytes(text, (const unsigned char*)name);
 }
 
@@ -2096,7 +2096,7 @@ static void WriteTeamField1(unsigned short* text, const int* value)
 {
     char name[104];
     if (*value) {
-        lbl_8061930C->ReadLookupTextByKey(1, *value, name);
+        gDatabase->ReadLookupTextByKey(1, *value, name);
         USTR_frombytes(text, (const unsigned char*)name);
     } else {
         USTR_frombytes(text, (const unsigned char*)"");
@@ -2107,7 +2107,7 @@ static void WriteTeamField1(unsigned short* text, const int* value)
 static void WriteTeamRowField1(unsigned short* text, const int* value)
 {
     char name[104];
-    lbl_8061930C->ReadLookupTextByRow(1, *value, name);
+    gDatabase->ReadLookupTextByRow(1, *value, name);
     USTR_frombytes(text, (const unsigned char*)name);
 }
 
@@ -2115,9 +2115,9 @@ static void WriteTeamRowField1(unsigned short* text, const int* value)
 static void WriteStaffTeam(unsigned short* text, const int* value)
 {
     char name[104];
-    unsigned int group = lbl_8061930C->GetOrganization(*value);
-    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(0, group);
-    lbl_8061930C->ReadLookupTextByKey(1, team, name);
+    unsigned int group = gDatabase->GetOrganization(*value);
+    unsigned int team = gDatabase->ReadPayloadIntByKey(0, group);
+    gDatabase->ReadLookupTextByKey(1, team, name);
     USTR_frombytes(text, (const unsigned char*)name);
 }
 
@@ -2126,7 +2126,7 @@ static void WriteTextP(unsigned short* text, const int* value)
 {
     unsigned int textIds[9] = { 0xE74, 0xE75, 0xE76, 0xE77, 0xE78, 0xE79, 0xE7A, 0xE7B, 0xE7C };
     if ((unsigned int)*value < 9)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
+        USTR_strcpy(text, gLocale->GetText(textIds[*value]));
 }
 
 // Writes the text for one of four codes.
@@ -2134,7 +2134,7 @@ static void WriteTextLowerP(unsigned short* text, const int* value)
 {
     unsigned int textIds[4] = { 0x1DB1, 0x1DB2, 0x1DB3, 0x1DB4 };
     if ((unsigned int)*value < 4)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
+        USTR_strcpy(text, gLocale->GetText(textIds[*value]));
 }
 
 // Writes the name of one of the four league levels.
@@ -2142,7 +2142,7 @@ static void WriteLevelName(unsigned short* text, unsigned int level)
 {
     unsigned int textIds[4] = { 0x3FB7, 0x3FB8, 0x3FB9, 0x5975 };
     if (level < 4)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[level]));
+        USTR_strcpy(text, gLocale->GetText(textIds[level]));
 }
 
 // Writes a league level.
@@ -2154,7 +2154,7 @@ static void WriteLevel(unsigned short* text, const int* value)
 // Writes the league level a team plays in.
 static void WriteTeamLevel(unsigned short* text, const int* value)
 {
-    WriteLevelName(text, lbl_8061930C->GetTeamLevel(*value));
+    WriteLevelName(text, gDatabase->GetTeamLevel(*value));
 }
 
 // Writes the text for one of four codes. The x tag has another wording for the same four.
@@ -2162,7 +2162,7 @@ static void WriteTextX(unsigned short* text, const int* value)
 {
     unsigned int textIds[4] = { 0x1DB8, 0x1DB6, 0x1DB7, 0x1DB5 };
     if ((unsigned int)*value < 4)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
+        USTR_strcpy(text, gLocale->GetText(textIds[*value]));
 }
 
 // Writes the text for one of nine codes, or nothing for any other.
@@ -2199,7 +2199,7 @@ static void WriteTextS(unsigned short* text, const int* value)
         break;
     }
     if (textId)
-        USTR_strcpy(text, lbl_8061977C->GetText(textId));
+        USTR_strcpy(text, gLocale->GetText(textId));
 }
 
 // Groups the S tag's nine codes into three texts.
@@ -2236,7 +2236,7 @@ static void WriteTextLowerS(unsigned short* text, const int* value)
         break;
     }
     if (textId)
-        USTR_strcpy(text, lbl_8061977C->GetText(textId));
+        USTR_strcpy(text, gLocale->GetText(textId));
 }
 
 // Writes the other wording of the X tag's four codes.
@@ -2244,28 +2244,28 @@ static void WriteTextLowerX(unsigned short* text, const int* value)
 {
     unsigned int textIds[4] = { 0x1DBC, 0x1DBA, 0x1DBB, 0x1DB9 };
     if ((unsigned int)*value < 4)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
+        USTR_strcpy(text, gLocale->GetText(textIds[*value]));
 }
 
 // Writes one of two wordings.
 static void WriteTextM(unsigned short* text, const int* value)
 {
     unsigned int textIds[2] = { 0x1DC0, 0x1DC1 };
-    USTR_strcpy(text, lbl_8061977C->GetText(textIds[(unsigned int)*value % 2]));
+    USTR_strcpy(text, gLocale->GetText(textIds[(unsigned int)*value % 2]));
 }
 
 // Writes one of three wordings.
 static void WriteTextLowerM(unsigned short* text, const int* value)
 {
     unsigned int textIds[3] = { 0x1DBD, 0x1DBE, 0x1DBF };
-    USTR_strcpy(text, lbl_8061977C->GetText(textIds[(unsigned int)*value % 3]));
+    USTR_strcpy(text, gLocale->GetText(textIds[(unsigned int)*value % 3]));
 }
 
 // Writes the name of an injury.
 static void WriteInjury(unsigned short* text, const int* value)
 {
     if (*value <= 0x31)
-        USTR_strcpy(text, lbl_8061977C->GetText(GetInjuryTextId(*value)));
+        USTR_strcpy(text, gLocale->GetText(GetInjuryTextId(*value)));
 }
 
 // Writes the text for one of eight codes.
@@ -2273,7 +2273,7 @@ static void WriteTextA(unsigned short* text, const int* value)
 {
     unsigned int textIds[8] = { 0x1DC2, 0x1DC3, 0x1DC4, 0x1DC5, 0x1DC6, 0x1DC7, 0x1DC8, 0x1DC9 };
     if ((unsigned int)*value < 8)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
+        USTR_strcpy(text, gLocale->GetText(textIds[*value]));
 }
 
 // Writes the text for one of three codes.
@@ -2281,7 +2281,7 @@ static void WriteTextB(unsigned short* text, const int* value)
 {
     unsigned int textIds[3] = { 0x1DDD, 0x1DDE, 0x1DDF };
     if ((unsigned int)*value < 3)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
+        USTR_strcpy(text, gLocale->GetText(textIds[*value]));
 }
 
 // Writes the text for one of twelve codes.
@@ -2291,7 +2291,7 @@ static void WriteTextLowerB(unsigned short* text, const int* value)
         0x1DE6, 0x1DE7, 0x1DE8, 0x1DE3, 0x1DE4, 0x1DE5, 0x1DE9, 0x1DEA, 0x1DEB, 0x1DEC, 0x1DED, 0x1DEE,
     };
     if ((unsigned int)*value < 12)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
+        USTR_strcpy(text, gLocale->GetText(textIds[*value]));
 }
 
 // Writes the text for one of three codes.
@@ -2299,7 +2299,7 @@ static void WriteTextF(unsigned short* text, const int* value)
 {
     unsigned int textIds[3] = { 0x1DE0, 0x1DE1, 0x1DE2 };
     if ((unsigned int)*value < 3)
-        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
+        USTR_strcpy(text, gLocale->GetText(textIds[*value]));
 }
 
 // Writes a value kept in thousandths with two decimals, the way an earned run average reads.
@@ -2345,13 +2345,13 @@ static void WriteStaffHead(unsigned short* text, const int* value)
     char last[104];
     unsigned short firstText[100];
     unsigned short lastText[100];
-    unsigned int group = lbl_8061930C->GetOrganization(*value);
-    unsigned int person = lbl_8061930C->ReadPayloadReferenceByKey(4, group);
-    lbl_8061930C->ReadTable0TextByKey(0, person, first);
-    lbl_8061930C->ReadTable0TextByKey(1, person, last);
+    unsigned int group = gDatabase->GetOrganization(*value);
+    unsigned int person = gDatabase->ReadPayloadReferenceByKey(4, group);
+    gDatabase->ReadTable0TextByKey(0, person, first);
+    gDatabase->ReadTable0TextByKey(1, person, last);
     USTR_frombytes(firstText, (const unsigned char*)first);
     USTR_frombytes(lastText, (const unsigned char*)last);
-    USTR_substitute2(text, lbl_8061977C->GetText(0x1DB0), firstText, lastText);
+    USTR_substitute2(text, gLocale->GetText(0x1DB0), firstText, lastText);
 }
 
 // The tags an email's text can hold, each with the function that writes its value.
@@ -2444,7 +2444,7 @@ void DatabaseEmailReader::FormatText(const unsigned short* source, unsigned shor
 // Gives the player the email is about, or 0 when it is not about a player.
 unsigned int DatabaseEmailReader::GetPlayer() const
 {
-    if (!lbl_8061930C->HasAuxiliaryKey(mEmail.mFirstWord))
+    if (!gDatabase->HasAuxiliaryKey(mEmail.mFirstWord))
         return 0;
     return mEmail.mFirstWord;
 }
@@ -2526,7 +2526,7 @@ static void SiftDownByName(cPickList<int>* players, unsigned int root, unsigned 
 void ListAllPlayers(cPickList<int>* players)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountAuxiliaryTableRows();
     for (unsigned int row = 1; row < count; ++row)
         players->Append(manager->FindAuxiliaryKeyByFirstValue(row));
@@ -2536,7 +2536,7 @@ void ListAllPlayers(cPickList<int>* players)
 // Lists the players of an organization: the club in the majors and its three farm teams.
 void ListOrganizationPlayers(cPickList<int>* players, unsigned int organization)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     players->Clear();
     cPlayerList<120> teamPlayers;
     unsigned int majors = manager->ReadPayloadIntByKey(0, organization);
@@ -2573,7 +2573,7 @@ void ListTeamPlayers(cPickList<int>* players, unsigned int team)
 void ListRosterPlayers(cPickList<int>* players, unsigned int team)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountTeamPlayers(team);
     for (unsigned int i = 0; i < count; ++i)
         players->Append(manager->GetTeamPlayer(team, i));
@@ -2597,7 +2597,7 @@ void ListDisabledPlayers(cPickList<int>* players, unsigned int team)
 void ListDisabledListPlayers(cPickList<int>* players, unsigned int team, unsigned int list)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountDisabledPlayers(team, list);
     for (unsigned int i = 0; i < count; ++i)
         players->Append(manager->GetDisabledPlayer(team, list, i));
@@ -2607,7 +2607,7 @@ void ListDisabledListPlayers(cPickList<int>* players, unsigned int team, unsigne
 // Lists the players of an organization's three farm teams.
 void ListMinorLeaguePlayers(cPickList<int>* players, unsigned int organization)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     players->Clear();
     cPlayerList<120> teamPlayers;
     unsigned int tripleA = manager->ReadPayloadIntByKey(1, organization);
@@ -2624,7 +2624,7 @@ void ListMinorLeaguePlayers(cPickList<int>* players, unsigned int organization)
 // Lists the players of an organization's three highest teams.
 void ListTopLevelPlayers(cPickList<int>* players, unsigned int organization)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     players->Clear();
     cPlayerList<120> teamPlayers;
     unsigned int majors = manager->ReadPayloadIntByKey(0, organization);
@@ -2662,7 +2662,7 @@ void ListOrganizations(cPickList<int>* organizations)
     organizations->Clear();
     for (unsigned int i = 0; i < 30; ++i) {
         unsigned int team = HashTableKey(kOrganizationNames[i]);
-        organizations->Append(lbl_8061930C->GetOrganization(team));
+        organizations->Append(gDatabase->GetOrganization(team));
     }
     organizations->SetFilled();
 }
@@ -2677,7 +2677,7 @@ void ListAllRosters(cPickList<int>* players, unsigned int organization)
 void ListOrganizationRosters(cPickList<int>* players, unsigned int organization, int pitchers, int hitters)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
         unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
         unsigned int count = manager->CountTeamPlayers(team);
@@ -2766,7 +2766,7 @@ int GetPositionOrder(int position)
 void SortByPosition(cPickList<int>* players, int descending)
 {
     int places[MAX_LEAGUE_PLAYERS];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = players->GetCount();
     for (unsigned int i = 0; i < count; ++i)
         places[i] = GetPositionOrder(manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, (*players)[i]));
@@ -2795,7 +2795,7 @@ void SortByName(cPickList<int>* players, int descending)
 static void SiftDownByName(cPickList<int>* players, unsigned int root, unsigned int last,
                            int descending)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     char name[128];
     char childName[128];
     int row;
@@ -2844,7 +2844,7 @@ static void SiftDownByName(cPickList<int>* players, unsigned int root, unsigned 
 void SortByBirthYear(cPickList<int>* players, int descending)
 {
     int years[MAX_LEAGUE_PLAYERS];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = players->GetCount();
     for (unsigned int i = 0; i < count; ++i)
         years[i] = int(manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR, (*players)[i]));
@@ -2883,7 +2883,7 @@ void ListPitchers(cPickList<int>* players, unsigned int team)
 void ListRosterPitchers(cPickList<int>* players, unsigned int team)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountTeamPlayers(team);
     for (unsigned int i = 0; i < count; ++i) {
         unsigned int player = manager->GetTeamPlayer(team, i);
@@ -2897,7 +2897,7 @@ void ListRosterPitchers(cPickList<int>* players, unsigned int team)
 void ListDisabledPitchers(cPickList<int>* players, unsigned int team)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int list = 0; list < 2; ++list) {
         unsigned int count = manager->CountDisabledPlayers(team, list);
         for (unsigned int i = 0; i < count; ++i) {
@@ -2912,7 +2912,7 @@ void ListDisabledPitchers(cPickList<int>* players, unsigned int team)
 // Orders teams by name.
 void SortTeamsByName(cPickList<int>* teams, int descending)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = teams->GetCount();
     for (unsigned int i = 0; i < count; ++i) {
         for (unsigned int j = 0; j < count - i - 1; ++j) {
@@ -2938,7 +2938,7 @@ void SortTeamsByName(cPickList<int>* teams, int descending)
 // Orders teams by city, and the teams of one city by name.
 void SortTeamsByCity(cPickList<int>* teams, int descending)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = teams->GetCount();
     for (unsigned int i = 0; i < count; ++i) {
         for (unsigned int j = 0; j < count - i - 1; ++j) {
@@ -2969,7 +2969,7 @@ void SortTeamsByCity(cPickList<int>* teams, int descending)
 void ListTeams(cPickList<int>* teams, unsigned int set)
 {
     teams->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountTeamRows();
     for (unsigned int row = 0; row < count; ++row) {
         unsigned int team = manager->FindLookupKeyBySecondValue(row);
@@ -3030,7 +3030,7 @@ static inline void SortByLookupPair(cPickList<int>& teams, int field, int second
     float value = 0.0f;
     float nextValue = 0.0f;
     ValueComparison compare = isDescending ? IsLess : IsGreater;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < count; ++i) {
         for (unsigned int j = 0; j < count - i - 1; ++j) {
             int team = teams[j];
@@ -3052,7 +3052,7 @@ void ListDraftOrder(cPickList<int>* teams)
 {
     teams->Clear();
     teams->SetFilled();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cTeamList<40> leagues[2];
     ListTeams(&leagues[0], TEAMS_IN_LEAGUES | TEAMS_AMERICAN_LEAGUE);
     ListTeams(&leagues[1], TEAMS_IN_LEAGUES | TEAMS_NATIONAL_LEAGUE);
@@ -3098,15 +3098,15 @@ void ListChampion(cPickList<int>* teams, int level)
 {
     teams->Clear();
     if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_OVER) {
-        int game = lbl_8061930C->CountGames(level) - 1;
+        int game = gDatabase->CountGames(level) - 1;
         while (game >= 0
-               && lbl_8061930C->GetGameTeam(game, TEAM_HOME, level)
-                   == lbl_8061930C->GetGameTeam(game, TEAM_AWAY, level))
+               && gDatabase->GetGameTeam(game, TEAM_HOME, level)
+                   == gDatabase->GetGameTeam(game, TEAM_AWAY, level))
             --game;
-        unsigned int away = lbl_8061930C->GetGameTeam(game, TEAM_AWAY, level);
-        unsigned int home = lbl_8061930C->GetGameTeam(game, TEAM_HOME, level);
-        if (lbl_8061930C->GetGameRuns(game, TEAM_AWAY, level)
-            > lbl_8061930C->GetGameRuns(game, TEAM_HOME, level))
+        unsigned int away = gDatabase->GetGameTeam(game, TEAM_AWAY, level);
+        unsigned int home = gDatabase->GetGameTeam(game, TEAM_HOME, level);
+        if (gDatabase->GetGameRuns(game, TEAM_AWAY, level)
+            > gDatabase->GetGameRuns(game, TEAM_HOME, level))
             teams->Append(away);
         else
             teams->Append(home);
@@ -3129,7 +3129,7 @@ void ListMatchup(cPickList<int>* teams, int home, int away)
 void SortTeamsByWins(cPickList<int>* teams, int descending)
 {
     float wins[126];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int count = teams->GetCount();
     for (int i = 0; i < count; ++i)
         wins[i] = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, (*teams)[i], 1);
@@ -3143,7 +3143,7 @@ void SortTeamsByWins(cPickList<int>* teams, int descending)
 // set, second. An outfielder is anyone rated for one of the three places or for all of them.
 void ListPlayersAtPosition(cPickList<int>* players, unsigned int team, int position, int secondToo)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     players->Clear();
     unsigned int count = manager->CountTeamPlayers(team);
     for (unsigned int i = 0; i < count; ++i) {
@@ -3165,7 +3165,7 @@ void ListPlayersAtPosition(cPickList<int>* players, unsigned int team, int posit
 // Lists the players of a team whose first position is the given one.
 void ListTeamPlayersAtPosition(cPickList<int>* players, unsigned int team, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     players->Clear();
     cPlayerList<120> teamPlayers;
     ListTeamPlayers(&teamPlayers, team);
@@ -3183,7 +3183,7 @@ void ListPlayersOfPosition(const cPickList<int>* source, cPickList<int>* players
     players->Clear();
     for (unsigned int i = 0; i < source->GetCount(); ++i) {
         unsigned int player = (*source)[i];
-        if (lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) == position)
+        if (gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) == position)
             players->Append(player);
     }
     players->SetFilled();
@@ -3192,7 +3192,7 @@ void ListPlayersOfPosition(const cPickList<int>* source, cPickList<int>* players
 // Lists the players who make room for the new ones of the yearly draft.
 void ListDraftPool(cPickList<int>* players)
 {
-    cDraftPool* pool = new ((cMemHeap*)0x100) cDraftPool(players, lbl_8061930C);
+    cDraftPool* pool = new ((cMemHeap*)0x100) cDraftPool(players, gDatabase);
     pool->Fill();
     delete pool;
     players->SetFilled();
@@ -3202,8 +3202,8 @@ void ListDraftPool(cPickList<int>* players)
 // player's key is made from the name.
 void ListLegends(cPickList<int>* players)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
-    DatabaseLocaleResources* resources = lbl_8061977C;
+    cDatabaseTableManager* manager = gDatabase;
+    DatabaseLocaleResources* resources = gLocale;
     unsigned int i = 0;
     players->Clear();
     for (; i < 63; ++i) {
@@ -3224,7 +3224,7 @@ void ListLegends(cPickList<int>* players)
 void ListFreeAgents(cPickList<int>* players, const cPickList<int>* taken)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountAuxiliaryTableRows();
     unsigned int numTeams = manager->CountTeamRows();
     int isTaken[MAX_LEAGUE_PLAYERS];
@@ -3253,7 +3253,7 @@ void ListFreeAgents(cPickList<int>* players, const cPickList<int>* taken)
 void ListInjuredPlayers(cPickList<int>* players, unsigned int team)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountTeamPlayers(team);
     unsigned int i;
     for (i = 0; i < count; ++i) {
@@ -3280,7 +3280,7 @@ void ListInjuredPlayers(cPickList<int>* players, unsigned int team)
 void ListInjuredOnRoster(cPickList<int>* players, unsigned int team)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountTeamPlayers(team);
     for (unsigned int i = 0; i < count; ++i) {
         unsigned int player = manager->GetTeamPlayer(team, i);
@@ -3296,7 +3296,7 @@ void ListInjuredOnRoster(cPickList<int>* players, unsigned int team)
 void ListSuspendedPlayers(cPickList<int>* players, unsigned int team)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountTeamPlayers(team);
     for (unsigned int i = 0; i < count; ++i) {
         unsigned int player = manager->GetTeamPlayer(team, i);
@@ -3312,7 +3312,7 @@ void ListSuspendedPlayers(cPickList<int>* players, unsigned int team)
 void ListHittersNotBatting(cPickList<int>* players, unsigned int team, unsigned int lineup)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int count = manager->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i) {
         unsigned int player = manager->GetTeamPlayer(team, i);
@@ -3326,7 +3326,7 @@ void ListHittersNotBatting(cPickList<int>* players, unsigned int team, unsigned 
 void ListHittersOnBench(cPickList<int>* players, unsigned int team, unsigned int lineup)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int count = manager->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i) {
         unsigned int player = manager->GetTeamPlayer(team, i);
@@ -3339,7 +3339,7 @@ void ListHittersOnBench(cPickList<int>* players, unsigned int team, unsigned int
 // Adds the players that the user has created, all of them or only those without a team.
 void AddCreatedPlayers(cPickList<int>* players, int withoutTeam)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (int i = 0; i < kNumCreatedPlayers; ++i) {
         unsigned int player = GetCreatedPlayerKey(i);
         if (!manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_HIDDEN, player)
@@ -3362,7 +3362,7 @@ void ListTeamPlayersOfPotential(cPickList<int>* players, int potential, unsigned
 // Moves the players with a given potential from one list to another until that one is full.
 void ListPlayersOfPotential(cPickList<int>* players, int potential, cPickList<int>* source)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (int i = source->GetCount() - 1; i >= 0; --i) {
         if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, (*source)[i]) == potential) {
             players->Append((*source)[i]);
@@ -3389,7 +3389,7 @@ int IsRegularPitcher(int player, int statLevel)
 // Whether a player is a pitcher, a starter or a reliever.
 int IsPitcher(unsigned int player)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     return manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) == POSITION_PITCHER
            || manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) == POSITION_RELIEVER;
 }
@@ -3398,7 +3398,7 @@ int IsPitcher(unsigned int player)
 // are in none of the four groups of the bullpen.
 void ListReserves(cPickList<int>* players, unsigned int team, unsigned int lineup)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     players->Clear();
     int count = manager->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i) {
@@ -3417,7 +3417,7 @@ void ListReserves(cPickList<int>* players, unsigned int team, unsigned int lineu
 // Lists the pitchers of a team who neither start nor close.
 void ListRelievers(cPickList<int>* players, unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     players->Clear();
     int count = manager->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i) {
@@ -3433,7 +3433,7 @@ void ListRelievers(cPickList<int>* players, unsigned int team)
 // Takes the players who are hurt or suspended out of a list, and adds them to another if there is one.
 void RemoveInjuredPlayers(cPickList<int>* players, cPickList<int>* removed)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < players->GetCount();) {
         unsigned int player = (*players)[i];
         int injury = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);
@@ -3452,7 +3452,7 @@ void RemoveInjuredPlayers(cPickList<int>* players, cPickList<int>* removed)
 // there is one.
 void RemoveDisabledPlayers(cPickList<int>* players, unsigned int team, cPickList<int>* removed)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < players->GetCount();) {
         unsigned int player = (*players)[i];
         int isListed = 0;
@@ -3471,7 +3471,7 @@ void RemoveDisabledPlayers(cPickList<int>* players, unsigned int team, cPickList
 // Takes the pitchers out of a list.
 void RemovePitchers(cPickList<int>* players)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < players->GetCount();) {
         if (manager->IsPitcher((*players)[i]))
             players->Remove(i);
@@ -3483,7 +3483,7 @@ void RemovePitchers(cPickList<int>* players)
 // Takes the hitters out of a list.
 void RemoveHitters(cPickList<int>* players)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < players->GetCount();) {
         if (!manager->IsPitcher((*players)[i]))
             players->Remove(i);
@@ -3496,7 +3496,7 @@ void RemoveHitters(cPickList<int>* players)
 // looked at: it is passed for the second one too.
 void KeepPlayersOfPosition(cPickList<int>* players, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < players->GetCount();) {
         unsigned int player = (*players)[i];
         if (!CanPlayPosition(position, manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player),
@@ -3511,7 +3511,7 @@ void KeepPlayersOfPosition(cPickList<int>* players, int position)
 // them and returns how many there are in all.
 unsigned int CountPlayersOfPosition(cPickList<int>* players, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = players->GetCount();
     for (unsigned int i = 0; i < count; ++i) {
         unsigned int player = (*players)[i];
@@ -3536,7 +3536,7 @@ void ListMajorLeagueTeams(cPickList<int>* teams)
 void ReleaseAllPlayers(cPickList<int>* players)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountAuxiliaryTableRows();
     for (unsigned int row = 1; row < count; ++row) {
         if (!manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, row))
@@ -3563,7 +3563,7 @@ void ReleaseAllPlayers(cPickList<int>* players)
 void ListTradeBlock(cPickList<int>* players, unsigned int team)
 {
     players->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountTradeBlock(team);
     for (unsigned int i = 0; i < count; ++i)
         players->Append(manager->GetTradeBlockPlayer(team, i));
@@ -3619,15 +3619,15 @@ void ReplaceByAffiliates(cPickList<int>* teams, int level)
 {
     int field = GetLevelTeamField(level);
     for (unsigned int i = 0; i < teams->GetCount(); ++i) {
-        unsigned int organization = lbl_8061930C->GetOrganization((*teams)[i]);
-        teams->Set(i, lbl_8061930C->ReadPayloadIntByKey(field, organization));
+        unsigned int organization = gDatabase->GetOrganization((*teams)[i]);
+        teams->Set(i, gDatabase->ReadPayloadIntByKey(field, organization));
     }
 }
 
 // Takes the players out of a list whose contract has no more years to run.
 void KeepPlayersUnderContract(cPickList<int>* players)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < players->GetCount();) {
         if (!manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, (*players)[i]))
             players->Remove(i);
@@ -3643,7 +3643,7 @@ void ListStaff(cPickList<int>* staff, int table)
     staff->Clear();
     int isFirstUnlocked = 0;
     int isSecondUnlocked = 0;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountRows(table);
     int first = HashScopedTableKey("Sparky", "Anderson");
     int second = HashScopedTableKey("Tommy", "Lasorda");
@@ -3671,7 +3671,7 @@ void ListFreeStaff(cPickList<int>* staff, int table)
 {
     ListStaff(staff, table);
     int numRoles = CountStaffPositions(table);
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountPayloadRows();
     for (unsigned int row = 0; row < count; ++row) {
         if (manager->ReadPayloadIntByRow(0xE, row)) {
@@ -3692,7 +3692,7 @@ void ListFreeStaff(cPickList<int>* staff, int table)
 void ListDynastyStaff(cPickList<int>* staff, int table)
 {
     staff->Clear();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountRows(table);
     for (unsigned int i = GetFirstStaffRow(table) == 1; i < count; ++i) {
         unsigned int key = manager->GetRowKey(table, i);
@@ -3716,7 +3716,7 @@ void ListAllStaff(cPickList<int>* staff)
 void SortStaffByRating(cPickList<int>* staff, int table, int descending)
 {
     int values[cPlayerDraft::kMaxStaff];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = staff->GetCount();
     for (unsigned int i = 0; i < count; ++i)
         values[i] = manager->GetStaffRating(table, (*staff)[i]);
@@ -3759,7 +3759,7 @@ static int PickClosers(cPickList<int>* teams, int statLevel, int count, cAwardCa
 // the team that has played the most, and for a reliever a third of it. Shorter games ask for less.
 int cSeasonAwards::HasEnoughInnings(int player, int statLevel, float share)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
     if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
         float innings = manager->GetPitchingAverage(PITCHING_INNINGS_PITCHED, player, statLevel);
@@ -3782,7 +3782,7 @@ int cSeasonAwards::HasEnoughInnings(int player, int statLevel, float share)
 // training everyone has, once a game has been played.
 int cSeasonAwards::HasEnoughPlateAppearances(int player, int statLevel, float share)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     float inningLimit = (unsigned int)manager->GetSavedGameOptions()->mInningLimit;
     float needed = 0.0f;
     float games = GetMostGames(statLevel);
@@ -3802,7 +3802,7 @@ int cSeasonAwards::HasEnoughPlateAppearances(int player, int statLevel, float sh
 // The most games that a team has played at the level of a set of statistics.
 float cSeasonAwards::GetMostGames(int statLevel)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cTeamList<130> teams;
     int most = 0;
     int level = GetStatSetLevel(statLevel);
@@ -4008,7 +4008,7 @@ unsigned int cSeasonAwards::PickSeriesMVP(int award)
 // The most valuable player who was picked before. Only the all-star game's is kept.
 unsigned int cSeasonAwards::GetSeriesMVP(int award)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (award == AWARD_ALL_STAR_GAME)
         return manager->GetStoredScalar(10);
     return 0;
@@ -4028,8 +4028,8 @@ unsigned int cSeasonAwards::PickTeamMVP(unsigned int team)
 unsigned int cSeasonAwards::PickAllStarGameMVP()
 {
     cAwardCandidate best;
-    cDatabaseTableManager* manager = lbl_8061930C;
-    cBackend* game = lbl_806192E0->mGames[0];
+    cDatabaseTableManager* manager = gDatabase;
+    cBackend* game = gGameStore->mGames[0];
     cInGameTeam* away = game->GetTeam(TEAM_AWAY);
     cInGameTeam* home = game->GetTeam(TEAM_HOME);
     cInGameTeam* team = away->GetRuns() > home->GetRuns() ? away : home;
@@ -4094,7 +4094,7 @@ unsigned int cSeasonAwards::PickAmericanLeagueMVP()
 // The most valuable player of the World Series, from the winners of the game that ended it.
 unsigned int cSeasonAwards::PickWorldSeriesMVP()
 {
-    cBackend* game = lbl_806192E0->mGames[0];
+    cBackend* game = gGameStore->mGames[0];
     cInGameTeam* away = game->GetTeam(TEAM_AWAY);
     cInGameTeam* home = game->GetTeam(TEAM_HOME);
     int awayRuns = away->GetRuns();
@@ -4110,7 +4110,7 @@ unsigned int cSeasonAwards::PickWorldSeriesMVP()
 // The most valuable player of some teams by what they did in the playoffs.
 unsigned int cSeasonAwards::PickPlayoffMVP(cPickList<int>* teams)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     MEM_clear(mCandidates, sizeof(mCandidates));
     teams->First();
     for (unsigned int i = 0; i < teams->GetCount(); ++i, teams->Step()) {
@@ -4167,9 +4167,9 @@ unsigned int cSeasonAwards::PickPlayoffMVP(cPickList<int>* teams)
 // hitters' in the American.
 void cSeasonAwards::GiveSeasonAwards()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
-    int league = lbl_8061930C->ReadLookupIntByKey(0, team);
+    int league = gDatabase->ReadLookupIntByKey(0, team);
     cTeamList<130> teams;
     int award;
     if (league == 0)
@@ -4218,7 +4218,7 @@ void cSeasonAwards::GiveSeasonAwards()
 void cSeasonAwards::GiveDivisionTitle()
 {
     if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_DIVISION_SERIES) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
         if (wins == 3)
@@ -4230,7 +4230,7 @@ void cSeasonAwards::GiveDivisionTitle()
 void cSeasonAwards::GiveLeagueTitle()
 {
     if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_LEAGUE_SERIES) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
         if (wins == 7)
@@ -4243,7 +4243,7 @@ void cSeasonAwards::GiveLeagueTitle()
 void cSeasonAwards::GiveWorldTitle()
 {
     if (cSeason::Get()->GetPlayoffRound() == PLAYOFF_STAGE_OVER) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
         int wins = int(manager->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1));
         unsigned int player = PickSeriesMVP(AWARD_WORLD_SERIES);
@@ -4258,7 +4258,7 @@ void cSeasonAwards::GiveWorldTitle()
 // of the user's.
 void cSeasonAwards::AddAward(int award, unsigned int player)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
     if (manager->IsOnTeam(player, team)) {
         int row = manager->GetSelectedStoredRow();
@@ -4299,7 +4299,7 @@ void cSeasonAwards::AddAward(int award, unsigned int player)
 // Writes a title into the user's list of honors if the user's club won it.
 void cSeasonAwards::AddTitle(int title, unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (team == manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0))) {
         int row = manager->GetSelectedStoredRow();
         int year = GetDayDate(cSeason::Get()->GetCurrentDay()).year;
@@ -4395,7 +4395,7 @@ static int PickAllStars(cPickList<int>* teams, int statLevel, int position, int 
 static int FillAllStars(cPickList<int>* teams, int statLevel, int position, int count,
                         cAwardCandidate* candidates)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cRandomGenerator random;
     int missing = count;
     for (int i = 0; i < count; ++i) {
@@ -4438,7 +4438,7 @@ void PickAllStarTeams()
 {
     PickAllStarTeam(0);
     PickAllStarTeam(1);
-    cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
+    cTeamGoals goals(gDatabase->GetLabelRowWord(0), gDatabase);
     goals.OnAllStars();
 }
 
@@ -4449,7 +4449,7 @@ void PickAllStarTeams()
 static void PickAllStarTeam(int league)
 {
     cAwardCandidate picks[6];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cTeamList<130> teams;
     cPickListOf<int, 250> players;
     switch (league) {
@@ -4529,7 +4529,7 @@ static void PickAtPosition(cPickList<int>* teams, cAwardCandidate* candidates, i
 // Puts players on an all-star team.
 static void AddAllStars(unsigned int team, const cAwardCandidate* candidates, int count)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (int i = 0; i < count; ++i)
         manager->AddTeamPlayer(team, candidates[i].mPlayer);
 }
@@ -4538,7 +4538,7 @@ static void AddAllStars(unsigned int team, const cAwardCandidate* candidates, in
 static int PickClosers(cPickList<int>* teams, int statLevel, int count, cAwardCandidate* candidates,
                        float share, int numTaken, const cAwardCandidate* taken)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerList<40> players;
     if (count == 0)
         return 0;
@@ -4566,7 +4566,7 @@ static int IsYoung(unsigned int player)
     opening.day = 1;
     opening.month = 3;
     opening.year = GetDayDate(day).year;
-    int birthDay = lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_BIRTHDAY, player);
+    int birthDay = gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_BIRTHDAY, player);
     return GetAgeOnDay(birthDay, GetDayNumber(opening)) <= 29;
 }
 
@@ -4581,7 +4581,7 @@ static int RankPlayers(int award, cPickList<int>* teams, int statLevel, int posi
                        cAwardCandidate* candidates, float share, int skipInjured, int numTaken,
                        const cAwardCandidate* taken, cPickList<int>* freeAgents)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     float inningLimit;
     cPlayerList<MAX_LEAGUE_PLAYERS> players;
     if (count == 0)
@@ -4728,7 +4728,7 @@ static int RankDesignatedHitters(cPickList<int>* teams, int statLevel, int count
                                  cAwardCandidate* candidates, float share, int numTaken,
                                  const cAwardCandidate* taken)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (count == 0)
         return 0;
     float inningLimit = (unsigned int)manager->GetSavedGameOptions()->mInningLimit;
@@ -4802,7 +4802,7 @@ static float GetNeededAppearances(float innings, float games, float full, float 
 // What a hitter is worth: his season, his potential and the wins of his team.
 static float GetBattingScore(unsigned int player, int statLevel, float wins)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     float runs = manager->GetBattingStat(BATTING_RUNS, player, statLevel);
     float runsBattedIn = manager->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, statLevel, ALL_STAT_SPLITS);
     float onBase = manager->GetBattingAverage(BATTING_ON_BASE, player, statLevel, ALL_STAT_SPLITS);
@@ -4819,7 +4819,7 @@ static int IsTaken(unsigned int player, int skipInjured, int numTaken, const cAw
         if (player == taken[i].mPlayer)
             return 1;
     }
-    if (skipInjured && lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player) > 0)
+    if (skipInjured && gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player) > 0)
         return 1;
     return 0;
 }
@@ -4827,7 +4827,7 @@ static int IsTaken(unsigned int player, int skipInjured, int numTaken, const cAw
 // Sets the budgets of all the franchises to a tenth more than they pay now.
 void SetBudgets()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountPayloadRows();
     for (unsigned int row = 0; row < count; ++row) {
         if (manager->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row))
@@ -4839,7 +4839,7 @@ void SetBudgets()
 // nothing.
 void SetBudget(unsigned int organization)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     float budget = manager->GetPayroll(organization) * 1.1f;
     budget -= manager->mSalaryBase;
     manager->WritePayloadValueByKey(ORG_BUDGET, organization, (int)(budget / manager->mMoneyStep));
@@ -4848,7 +4848,7 @@ void SetBudget(unsigned int organization)
 // Changes the budgets of the major league's organizations for the next year, with or without the first user's.
 void ChangeBudgets(int withoutUser)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int i = 0;
     unsigned int user = manager->GetLabelRowWord(0);
     cTeamList<130> teams;
@@ -4864,7 +4864,7 @@ void ChangeBudgets(int withoutUser)
 // Changes the first user's budget.
 int ChangeUserBudget()
 {
-    return ChangeBudget(lbl_8061930C->GetLabelRowWord(0));
+    return ChangeBudget(gDatabase->GetLabelRowWord(0));
 }
 
 // By the club's tier in what it pays and the manager's rating from 0 to 10, in steps of money. 0 is a manager
@@ -4877,7 +4877,7 @@ int gComputerBudgetChange = 60;
 // 0. Returns the change in steps.
 int ChangeBudget(unsigned int organization)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int user = manager->GetLabelRowWord(0);
     int rating = GetManagerRating();
     int tier = manager->ReadLookupIntByKey(TEAM_PAYROLL_TIER, manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
@@ -4932,7 +4932,7 @@ unsigned int cDraftRoster::ChoosePlayer(int)
 {
     cPlayerDraft* draft = cSeason::Get()->GetDraft();
     cPickList<int>* players = cSeason::Get()->GetDraftPlayers();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int round = draft->mRound % cPlayerDraft::kRoundsPerLevel;
     if (mNumFilled < round && mNumFilled == 0)
         FillFromPicks();
@@ -5018,7 +5018,7 @@ int cDraftRoster::IsNeeded(unsigned int player, int need)
 {
     if (!IsSideNeeded(player, need))
         return 0;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int isNeeded = 0;
     int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
     switch (need) {
@@ -5066,7 +5066,7 @@ int cDraftRoster::IsNeeded(unsigned int player, int need)
 int cDraftRoster::IsSideNeeded(unsigned int player, int need)
 {
     int needsPitcher = need == DRAFT_NEED_STARTER || need == DRAFT_NEED_RELIEVER || need == DRAFT_NEED_PITCHER;
-    return needsPitcher == lbl_8061930C->IsPitcher(player);
+    return needsPitcher == gDatabase->IsPitcher(player);
 }
 
 // Picks an empty place of the roster by chance, among those of the regulars first and the others once
@@ -5177,8 +5177,8 @@ int cTradeMaker::Judge(const DatabaseLinkRow* trade)
     unsigned int otherTeam = GetDatabaseLinkSectionKey(trade, 1);
     unsigned int count = CountDatabaseLinkSectionWords(trade, 0);
     unsigned int otherCount = CountDatabaseLinkSectionWords(trade, 1);
-    int tier = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, otherTeam);
-    cDatabaseTableManager* manager = lbl_8061930C;
+    int tier = gDatabase->ReadLookupIntByKey(TEAM_PAYROLL_TIER, otherTeam);
+    cDatabaseTableManager* manager = gDatabase;
     if (count == 0)
         verdict = TRADE_ONE_SIDED;
     if (otherCount == 0)
@@ -5387,7 +5387,7 @@ static inline eTradePosition PickPosition()
 int cTradeMaker::FindMove(cPickList<int>* freeAgents, DatabaseLinkRow* trade, DatabaseLinkCompanionRow* signing,
                           int* isTrade, int onlyFreeAgents)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cTradeTeam* team = cSeason::Get()->GetTradeTeams()->FindTeam(mTeam);
     unsigned int i = 0;
     cTradeCandidates candidates;
@@ -5453,7 +5453,7 @@ static void Shuffle(cPickListBase<int>* list)
 // counts them.
 int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int i;
     unsigned int j;
     unsigned int k;
@@ -5527,11 +5527,11 @@ int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
             }
             unsigned int teamID = team->GetID();
             unsigned int otherID = other->GetID();
-            int tier = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, teamID);
+            int tier = gDatabase->ReadLookupIntByKey(TEAM_PAYROLL_TIER, teamID);
             float winningPercentage
-                = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, teamID, 1);
+                = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, teamID, 1);
             float otherWinningPercentage
-                = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, otherID, 1);
+                = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, otherID, 1);
             wanted.Clear();
             for (i = 0; i < wantedPositions.GetCount(); ++i) {
                 int wantedPosition = wantedPositions[i];
@@ -5598,10 +5598,10 @@ int cTradeMaker::FindTrade(int position, DatabaseLinkRow* trade)
                     AppendDatabaseLinkSectionWord(trade, 0, offered[j]);
                 int offeredStars = 0;
                 for (j = 0; j < offered.GetCount(); ++j)
-                    offeredStars += lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, offered[j]);
+                    offeredStars += gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, offered[j]);
                 int wantedStars = 0;
                 for (j = 0; j < wanted.GetCount(); ++j)
-                    wantedStars += lbl_8061930C->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, wanted[j]);
+                    wantedStars += gDatabase->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, wanted[j]);
                 if (Max(offeredStars - wantedStars, wantedStars - offeredStars) <= 1)
                     isFound = 1;
                 if (isFound && IsWaiting(trade))
@@ -5623,7 +5623,7 @@ int cTradeMaker::SignFreeAgent(int row, DatabaseLinkCompanionRow* signing)
 {
     unsigned int storage[MAX_ROSTER_PLAYERS];
     cPickListBase<unsigned int> released(storage, MAX_ROSTER_PLAYERS);
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cSeasonData& data = cSeason::Get()->mData;
     cPlayerDemands* demands = data.mPlayerDemands;
     float salary = 0.0f;
@@ -5716,7 +5716,7 @@ int cTradeMaker::SignFreeAgent(int row, DatabaseLinkCompanionRow* signing)
 // its weakest player on the block in 60 of 100 cases.
 void cTradeMaker::FillTradeBlock()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int team = mTeam;
     manager->ClearTradeBlock(team);
     unsigned int i;
@@ -5728,7 +5728,7 @@ void cTradeMaker::FillTradeBlock()
             if (!manager->AddToTradeBlock(team, player))
                 return;
             if (cSeason::Get())
-                lbl_8061930C->GetEmailInbox()->SendTradeBlockPlayer(player, team);
+                gDatabase->GetEmailInbox()->SendTradeBlockPlayer(player, team);
         }
     }
     if (manager->GetSavedGameOptions()->mUsesBudget == 1) {
@@ -5746,7 +5746,7 @@ void cTradeMaker::FillTradeBlock()
                         if (!manager->AddToTradeBlock(team, player))
                             return;
                         if (cSeason::Get())
-                            lbl_8061930C->GetEmailInbox()->SendTradeBlockPlayer(player, team);
+                            gDatabase->GetEmailInbox()->SendTradeBlockPlayer(player, team);
                     }
                 }
             }
@@ -5760,7 +5760,7 @@ void cTradeMaker::FillTradeBlock()
         if (players.GetCount()) {
             unsigned int player = players[0];
             if (manager->AddToTradeBlock(team, player) && cSeason::Get())
-                lbl_8061930C->GetEmailInbox()->SendTradeBlockPlayer(player, team);
+                gDatabase->GetEmailInbox()->SendTradeBlockPlayer(player, team);
         }
     }
 }
@@ -5769,7 +5769,7 @@ void cTradeMaker::FillTradeBlock()
 // good players there or seven good pitchers, or, in the majors, two when even the weakest is a very good one.
 int cTradeMaker::FindSpare(int position, unsigned int* player)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int team = mTeam;
     float good = 1.0f;
     int level = manager->GetTeamLevel(team);
@@ -5825,7 +5825,7 @@ int cTradeMaker::FindSpare(int position, unsigned int* player)
 int cTradeTeam::IsFairMatch(int index, int tier, float value, float above, float below,
                             float winningPercentage) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     float worth = GetPlayerValue(index, tier);
     unsigned int player = mPlayers[index].mPlayer;
     if (manager->IsOnTeam(player, mTeam)) {
@@ -5852,7 +5852,7 @@ int CheckTrade(const DatabaseLinkRow* trade, int usesBudget, const unsigned shor
     unsigned short team[100];
     unsigned short format[24];
     unsigned short number[24];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int isAllowed = 0;
     unsigned int firstTeam = GetDatabaseLinkSectionKey(trade, 0);
     unsigned int secondTeam = GetDatabaseLinkSectionKey(trade, 1);
@@ -5865,83 +5865,83 @@ int CheckTrade(const DatabaseLinkRow* trade, int usesBudget, const unsigned shor
         isAllowed = 1;
         break;
     case TRADE_EMPTY:
-        USTR_strcpy(problem, lbl_8061977C->GetText(0x37C9));
+        USTR_strcpy(problem, gLocale->GetText(0x37C9));
         break;
     case TRADE_FIRST_GIVES_NOBODY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstTeam, name);
         USTR_frombytes(team, (const unsigned char*)name);
-        USTR_substitute(problem, lbl_8061977C->GetText(0x37F4), team);
+        USTR_substitute(problem, gLocale->GetText(0x37F4), team);
         break;
     case TRADE_SECOND_GIVES_NOBODY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondTeam, name);
         USTR_frombytes(team, (const unsigned char*)name);
-        USTR_substitute(problem, lbl_8061977C->GetText(0x37F4), team);
+        USTR_substitute(problem, gLocale->GetText(0x37F4), team);
         break;
     case TRADE_FIRST_HAS_TOO_MANY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, kMaxOrganizationPlayers);
-        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A3F), team, number);
+        USTR_substitute2(problem, gLocale->GetText(0x1A3F), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_MANY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, kMaxOrganizationPlayers);
-        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A3F), team, number);
+        USTR_substitute2(problem, gLocale->GetText(0x1A3F), team, number);
         break;
     case TRADE_FIRST_HAS_TOO_FEW:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 85);
-        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A3E), team, number);
+        USTR_substitute2(problem, gLocale->GetText(0x1A3E), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_FEW:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 85);
-        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A3E), team, number);
+        USTR_substitute2(problem, gLocale->GetText(0x1A3E), team, number);
         break;
     case TRADE_FIRST_HAS_TOO_FEW_AT_POSITION:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 6);
-        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A40), team, number);
+        USTR_substitute2(problem, gLocale->GetText(0x1A40), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_FEW_AT_POSITION:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 6);
-        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A40), team, number);
+        USTR_substitute2(problem, gLocale->GetText(0x1A40), team, number);
         break;
     case TRADE_FIRST_HAS_TOO_MANY_PITCHERS:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, manager->GetOrganization(firstOrganization), name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 15);
-        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A41), team, number);
+        USTR_substitute2(problem, gLocale->GetText(0x1A41), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_MANY_PITCHERS:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 15);
-        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A41), team, number);
+        USTR_substitute2(problem, gLocale->GetText(0x1A41), team, number);
         break;
     case TRADE_FIRST_CANNOT_PAY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
-        USTR_substitute(problem, lbl_8061977C->GetText(0x1A4A), team);
+        USTR_substitute(problem, gLocale->GetText(0x1A4A), team);
         break;
     case TRADE_SECOND_CANNOT_PAY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
-        USTR_substitute(problem, lbl_8061977C->GetText(0x1A4A), team);
+        USTR_substitute(problem, gLocale->GetText(0x1A4A), team);
         break;
     }
     return isAllowed;
@@ -5951,7 +5951,7 @@ int CheckTrade(const DatabaseLinkRow* trade, int usesBudget, const unsigned shor
 // the second team it tests the pitchers again in place of the hitters.
 static int LeavesEnoughPlayers(const DatabaseLinkRow* trade)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int team = GetDatabaseLinkSectionKey(trade, 0);
     unsigned int otherTeam = GetDatabaseLinkSectionKey(trade, 1);
     int count = CountDatabaseLinkSectionWords(trade, 0);
@@ -5996,7 +5996,7 @@ int IsTradeAccepted(const DatabaseLinkRow* trade)
 {
     if (!LeavesEnoughPlayers(trade))
         return 0;
-    int isJudged = cFESettings::Get()->IsFranchise() && lbl_8061930C->GetSavedGameOptions()->mFairTrades == 1;
+    int isJudged = cFESettings::Get()->IsFranchise() && gDatabase->GetSavedGameOptions()->mFairTrades == 1;
     if (isJudged) {
         cSeason::Get()->GetTradeTeams()->Load(GetDatabaseLinkSectionKey(trade, 1));
         return sTradeMaker.Judge(trade) == cTradeMaker::TRADE_ACCEPTED;
@@ -6009,7 +6009,7 @@ int IsTradeAccepted(const DatabaseLinkRow* trade)
 int FindTradeOffer(DatabaseLinkRow* offer, int unused)
 {
     cSeason* season = cSeason::Get();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int today = season->GetCurrentDay();
     PackedCalendarDate date = GetDayDate(today);
     PackedCalendarDate lastDate(kTradeDeadline.day, kTradeDeadline.month, date.year);
@@ -6067,13 +6067,13 @@ int FindTradeOffer(DatabaseLinkRow* offer, int unused)
                         || GetDatabaseLinkSectionKey(&trade, 1) == doubleA
                         || GetDatabaseLinkSectionKey(&trade, 1) == singleA) {
                         const unsigned short* message;
-                        if (CheckTrade(&trade, lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1, &message)) {
+                        if (CheckTrade(&trade, gDatabase->GetSavedGameOptions()->mUsesBudget == 1, &message)) {
                             *offer = trade;
                             return 1;
                         }
                     } else {
                         const unsigned short* message;
-                        if (CheckTrade(&trade, lbl_8061930C->GetSavedGameOptions()->mUsesBudget == 1, &message)
+                        if (CheckTrade(&trade, gDatabase->GetSavedGameOptions()->mUsesBudget == 1, &message)
                             && IsTradeAccepted(&trade))
                             MakeTrade(&trade);
                     }
@@ -6094,17 +6094,17 @@ int FindTradeOffer(DatabaseLinkRow* offer, int unused)
 // of the computer's.
 void MakeTrade(const DatabaseLinkRow* trade)
 {
-    lbl_8061930C->CarryOutTrade(trade);
+    gDatabase->CarryOutTrade(trade);
     if (cFESettings::Get()->IsFranchise() == 1) {
-        unsigned int user = lbl_8061930C->GetLabelRowWord(0);
-        unsigned int secondOrganization = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 1));
-        unsigned int firstOrganization = lbl_8061930C->GetOrganization(GetDatabaseLinkSectionKey(trade, 0));
+        unsigned int user = gDatabase->GetLabelRowWord(0);
+        unsigned int secondOrganization = gDatabase->GetOrganization(GetDatabaseLinkSectionKey(trade, 1));
+        unsigned int firstOrganization = gDatabase->GetOrganization(GetDatabaseLinkSectionKey(trade, 0));
         if (secondOrganization != user) {
             FixRosters(secondOrganization);
         } else {
             for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, 0); ++i) {
                 unsigned int player = GetDatabaseLinkSectionWord(trade, 0, i);
-                AddToLineups(lbl_8061930C->GetPlayerTeam(player), player);
+                AddToLineups(gDatabase->GetPlayerTeam(player), player);
             }
         }
         if (firstOrganization != user) {
@@ -6112,7 +6112,7 @@ void MakeTrade(const DatabaseLinkRow* trade)
         } else {
             for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, 1); ++i) {
                 unsigned int player = GetDatabaseLinkSectionWord(trade, 1, i);
-                AddToLineups(lbl_8061930C->GetPlayerTeam(player), player);
+                AddToLineups(gDatabase->GetPlayerTeam(player), player);
             }
         }
         if (CountDatabaseLinkSectionWords(trade, 0) == 1 && CountDatabaseLinkSectionWords(trade, 1) == 1
@@ -6121,13 +6121,13 @@ void MakeTrade(const DatabaseLinkRow* trade)
             unsigned int secondTeam = GetDatabaseLinkSectionKey(trade, 1);
             unsigned int firstPlayer = GetDatabaseLinkSectionWord(trade, 0, 0);
             unsigned int firstTeam = GetDatabaseLinkSectionKey(trade, 0);
-            lbl_8061930C->GetEmailInbox()->SendTrade(secondPlayer, secondTeam, firstPlayer, firstTeam);
+            gDatabase->GetEmailInbox()->SendTrade(secondPlayer, secondTeam, firstPlayer, firstTeam);
         }
     } else {
         for (int side = 0; side < 2; ++side) {
             for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, side); ++i) {
                 unsigned int player = GetDatabaseLinkSectionWord(trade, side, i);
-                AddToLineups(lbl_8061930C->GetPlayerTeam(player), player);
+                AddToLineups(gDatabase->GetPlayerTeam(player), player);
             }
         }
     }
@@ -6149,7 +6149,7 @@ int cTradeMaker::IsWaiting(const DatabaseLinkRow* trade)
 // Looks for a player in the trades of the database.
 int cTradeMaker::IsPlayerWaiting(unsigned int player)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountLinkRows();
     for (unsigned int row = 0; row < count; ++row) {
         for (int side = 0; side < 2; ++side) {
@@ -6183,7 +6183,7 @@ int cPlayerDraft::Pick(unsigned int player)
     --mPicksLeft;
     if (mIsFantasy == 1) {
         unsigned int team = mTurns.GetPicked();
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         manager->AddTeamPlayer(team, player);
         cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
         float salary;
@@ -6202,7 +6202,7 @@ int cPlayerDraft::Pick(unsigned int player)
         wanted.mSalary = demands->mLowestSalary;
         wanted.mYears = demands->mFewestYears;
         wanted.mRole = demands->mLowestRole;
-        lbl_8061930C->SetContractAdjustments(player, &now, &next, &wanted);
+        gDatabase->SetContractAdjustments(player, &now, &next, &wanted);
     }
     if (mPicksLeft > 0) {
         if (mTurns.GetPosition() == mTurns.GetCount() - 1) {
@@ -6226,7 +6226,7 @@ int cPlayerDraft::Sign(unsigned int player, float salary, int years, int level)
 {
     int index = mPlayers.Find(player);
     unsigned int team = mPicks[index].mTeam;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cContract contract;
     contract.mSalary = salary;
     contract.mYears = years;
@@ -6241,7 +6241,7 @@ int cPlayerDraft::Sign(unsigned int player, float salary, int years, int level)
 // The player whom the organization of a turn picked in a round, or 0.
 unsigned int cPlayerDraft::GetPick(int turn, int round) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int organization = manager->GetOrganization(mTurns[turn]);
     for (unsigned int i = 0; i < mPlayers.GetCount(); ++i) {
         if (mPicks[i].mTeam && manager->GetOrganization(mPicks[i].mTeam) == organization
@@ -6257,7 +6257,7 @@ unsigned int cPlayerDraft::GetTeam(int turn, int round) const
 {
     if (mIsFantasy == 0)
         return mTurns[turn];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int organization = manager->GetOrganization(mTurns[turn]);
     if (round < kRoundsPerLevel)
         return manager->ReadPayloadIntByKey(0, organization);
@@ -6319,7 +6319,7 @@ void cPlayerDraft::PickForTeam(int unk)
 // free gets each open job. A contract that has run out is renewed, unless someone better is free.
 void cPlayerDraft::FillUserStaff(int)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int organization = manager->GetLabelRowWord(0);
     cPickListOf<int, kMaxStaff> staff;
     eStaffPosition empty[STAFF_POSITION_COUNT];
@@ -6367,7 +6367,7 @@ void cPlayerDraft::FillUserStaff(int)
 // club is weak.
 unsigned int cPlayerDraft::ChoosePlayer()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPickList<int>* players = &mPlayers;
     unsigned int i = 0;
     unsigned int count = players->GetCount();
@@ -6446,7 +6446,7 @@ unsigned int cPlayerDraft::ChoosePlayer()
 int cPlayerDraft::CheckPlayer(unsigned int player) const
 {
     if (mIsFantasy) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int team = mTurns.GetPicked();
         unsigned int i = 0;
         unsigned int numPitchers = 0;
@@ -6485,7 +6485,7 @@ void cPlayerDraft::GeneratePlayers(int onlyReplace, int newPotential)
         mPlayers.Rewind();
     else
         mPlayers.Rewind();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = mPlayers.GetCount();
     unsigned int created[kNumCreatedPlayers];
     unsigned int i = 0;
@@ -6531,7 +6531,7 @@ void cPlayerDraft::GeneratePlayers(int onlyReplace, int newPotential)
 // for owner mode enough to fill the five tables.
 void cPlayerDraft::GenerateStaff(int seasonKind)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cStaffGenerator* generator = new ((cMemHeap*)0x100) cStaffGenerator(manager);
     if (seasonKind == SEASON_DYNASTY) {
         generator->CreateManager(1);
@@ -6640,7 +6640,7 @@ void cPlayerDraft::DraftStaff()
 int cPlayerDraft::AssignStaff(int field)
 {
     unsigned int member = mStaff.GetPicked();
-    unsigned int current = lbl_8061930C->ReadPayloadReferenceByKey(field, mStaffTurns.GetPicked());
+    unsigned int current = gDatabase->ReadPayloadReferenceByKey(field, mStaffTurns.GetPicked());
     int result;
     if (current == 0) {
         result = SignStaff(field, member);
@@ -6656,7 +6656,7 @@ int cPlayerDraft::AssignStaff(int field)
 // already gets a new contract.
 int cPlayerDraft::PickStaff(int field)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int member = mStaff.GetPicked();
     unsigned int current = manager->ReadPayloadReferenceByKey(field, mStaffTurns.GetPicked());
     int result;
@@ -6682,7 +6682,7 @@ int cPlayerDraft::PickStaff(int field)
 int cPlayerDraft::SignStaff(int field, unsigned int member)
 {
     if (mIsStaff == 1) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         cStaffOffer offer;
         int position = GetFieldStaffPosition(field);
         cSeason::Get()->GetStaffDemands()->Ask(mStaffTurns.GetPicked(), member, position, &offer.mSalary,
@@ -6707,7 +6707,7 @@ void cPlayerDraft::Start()
 // Has the teams of another level pick, for the next 25 rounds of a fantasy draft.
 void cPlayerDraft::SetLevel(int level)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int field = GetLevelTeamField(level);
     for (unsigned int i = 0; i < mTurns.GetCount(); ++i)
         mTurns.Set(i, manager->ReadPayloadIntByKey(field, manager->GetOrganization(mTurns[i])));
@@ -6718,7 +6718,7 @@ void cPlayerDraft::SetLevel(int level)
 int cPlayerDraft::IsUserTurn() const
 {
     unsigned int team = mTurns.GetPicked();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int organization = manager->GetOrganization(team);
     unsigned int level = manager->GetTeamLevel(team);
     if (mIsFantasy == 1) {
@@ -6751,7 +6751,7 @@ int cPlayerDraft::IsUserTurn() const
 // Has the users' clubs pick first.
 void cPlayerDraft::PutUsersFirst()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int user = 0; user < manager->CountLabelRows(); ++user) {
         unsigned int organization = manager->GetLabelRowWord(user);
         for (unsigned int i = user + 1; i < mTurns.GetCount(); ++i) {
@@ -6766,7 +6766,7 @@ void cPlayerDraft::PutUsersFirst()
 // Has the users' organizations pick their staff first.
 void cPlayerDraft::PutUsersFirstForStaff()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int user = 0; user < manager->CountLabelRows(); ++user) {
         unsigned int organization = manager->GetLabelRowWord(user);
         for (unsigned int i = user + 1; i < mStaffTurns.GetCount(); ++i) {
@@ -6783,7 +6783,7 @@ void cPlayerDraft::PutUsersFirstForStaff()
 // depends on the league that began. The strengths are last season's.
 void cPlayerDraft::SetOrder()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cTeamList<130> leagues[2];
     unsigned int teams[126][2];
     int order[126];
@@ -7060,7 +7060,7 @@ void cFreeAgentOffers::StartRound(int round)
 // as its money goes. When it is over the club signs the player for the least he takes.
 void cFreeAgentOffers::Update()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
     int round = mRound.GetRound();
     cPlayerList<3250>* players = &mRound.mPlayers;
@@ -7187,7 +7187,7 @@ int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned in
     lowest.mRole = demands->mLowestRole;
     if (isUser)
         return cSeason::Get()->SignPlayer(player, contract.mSalary, years, level);
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int organization = manager->GetOrganization(team);
     return manager->GetPlayerTeam(player)
                ? manager->ExtendContract(player, &contract, &demand, &lowest)
@@ -7309,7 +7309,7 @@ const unsigned char kRatingSteps[20] = {
 // of a new one. The stars are kept unless new ones are asked for, and a pitcher stays one.
 unsigned int cPlayerGenerator::Generate(unsigned int player, int newPotential)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int key = player;
     unsigned int i;
     int position = POSITION_FIRST_BASE;
@@ -8160,7 +8160,7 @@ int cRosterMoves::GetHealedInjury() const
 // the organization here, where the other callers give it a club.
 int cRosterMoves::ActivateDisabledPlayers(int forUser, int forOthers)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cTeamList<130> teams;
     int isWaiting = 0;
     ListTeams(&teams, TEAMS_ALL_LEVELS);
@@ -8179,8 +8179,8 @@ int cRosterMoves::ActivateDisabledPlayers(int forUser, int forOthers)
                     unsigned int singleA = manager->ReadPayloadIntByKey(ORG_TEAM_A, user);
                     int isUser = team == major || team == tripleA || team == doubleA || team == singleA;
                     if ((isUser && forUser) || (!isUser && forOthers)) {
-                        unsigned int organization = lbl_8061930C->GetOrganization(team);
-                        ActivatePlayers(organization, lbl_8061930C->GetTeamLevel(team));
+                        unsigned int organization = gDatabase->GetOrganization(team);
+                        ActivatePlayers(organization, gDatabase->GetTeamLevel(team));
                         FixRosters(organization);
                         break;
                     }
@@ -8617,7 +8617,7 @@ unsigned int cTeamGoals::FindLeader(int category, unsigned int team)
         { PITCHING_COMPLETE_GAMES, RANK_PITCHING_TOTAL, 1 },
         { PITCHING_SHUTOUTS, RANK_PITCHING_TOTAL, 1 },
     };
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     float bestAverage = -1.0f;
     float bestEarnedRunAverage = 999.0f;
     int best = -1;
@@ -9133,7 +9133,7 @@ static float GetPartWeight(unsigned int player, int personality, int part, int g
 {
     if (part == HAPPINESS_OWN) {
         int set = cSeason::Get()->IsRegularSeason() ? STATS_THIS_YEAR : STATS_LAST_YEAR;
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         int played;
         int enough;
         if (manager->IsPitcher(player)) {
@@ -9205,7 +9205,7 @@ inline int GetMark(float value, float great, float good, float poor, float bad)
 // average never get the 9, because the limit for it is the one for 0.
 static float GetOwnHappiness(unsigned int player, unsigned int team, int games, int set)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int seasonGames = 162;
     float played = (float)games / (float)seasonGames;
     float happiness = 0.0f;
@@ -9341,7 +9341,7 @@ static float GetOwnHappiness(unsigned int player, unsigned int team, int games, 
 // The step of a club's record of last year, or of this one in the regular season.
 static int GetTeamWinningStep(unsigned int team)
 {
-    float winning = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, cSeason::Get()->IsRegularSeason());
+    float winning = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, team, cSeason::Get()->IsRegularSeason());
     int step;
     for (step = 0; step < NUM_WINNING_STEPS; ++step) {
         if (winning >= gWinningSteps[step])
@@ -9355,7 +9355,7 @@ static int GetTeamWinningStep(unsigned int team)
 // should win.
 static float GetWinningHappiness(unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int user = manager->GetLabelRowWord(0);
     cSeason* season = cSeason::Get();
     cSeasonCalendar* calendar = season->mCalendar;
@@ -9391,7 +9391,7 @@ static float GetWinningHappiness(unsigned int team)
 // gets the 8 of a game won.
 static float GetClubHappiness(unsigned int team, int games, int isThisYear)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (gIsTeamHappinessKept && team == gKeptTeam)
         return gKeptTeamHappiness;
     if (games > 14) {
@@ -9429,7 +9429,7 @@ static float GetClubHappiness(unsigned int team, int games, int isThisYear)
 static int GetHitterRole(int plateAppearances, unsigned int team, int games)
 {
     int role = 0;
-    switch (lbl_8061930C->GetTeamLevel(team)) {
+    switch (gDatabase->GetTeamLevel(team)) {
     case kTeamLevelMajor:
         break;
     case kTeamLevelAAA:
@@ -9464,7 +9464,7 @@ static int GetPitcherRole(int isStarter, int starts, unsigned int team, int game
 {
     int step = games / 20;
     int role = 0;
-    switch (lbl_8061930C->GetTeamLevel(team)) {
+    switch (gDatabase->GetTeamLevel(team)) {
     case kTeamLevelMajor:
         break;
     case kTeamLevelAAA:
@@ -9502,7 +9502,7 @@ static int GetPitcherRole(int isStarter, int starts, unsigned int team, int game
 // best roles of the majors are always good enough.
 static float GetRoleHappiness(unsigned int player, unsigned int team, int games, int set)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (games < 15)
         return kRoleHappiness[2];
     int happiness;
@@ -9553,7 +9553,7 @@ static float GetRoleHappiness(unsigned int player, unsigned int team, int games,
 // How happy a player is with his contract, 0 to 25.
 static float GetContractHappiness(unsigned int player)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int happiness = kSalaryHappiness[manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTVALUEADJ, player)];
     happiness += kYearsHappiness[manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTYEARADJ, player)];
     happiness += kPromiseHappiness[manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTROLEADJ, player)];
@@ -9599,7 +9599,7 @@ float GetFanHappiness(unsigned int team, int isUpdate)
     if (!gIsFanHappinessForced) {
         float happiness = 0.0f;
         if (cSeason::Get()->mKind == SEASON_OWNER && isUpdate) {
-            cDatabaseTableManager* manager = lbl_8061930C;
+            cDatabaseTableManager* manager = gDatabase;
             float stars = GetStarPower(team);
             stars = (stars - gSavedStarPower) / gSavedStarPower;
             stars += 0.5f;
@@ -9629,7 +9629,7 @@ static float GetRaceHappiness(unsigned int team, float happiness)
         float played = (float)(season->GetCurrentDay() - calendar->GetFirstDay())
                        / (float)(calendar->GetLastDay() - calendar->GetFirstDay());
         if (played > 0.5f) {
-            int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, team);
+            int division = gDatabase->ReadLookupIntByKey(TEAM_DIVISION, team);
             int league = GetDivisionLeague(division);
             cStandings* standings = season->GetMajorLeagueStandings();
             if (team == (*standings->GetDivision(division))[0].mTeam || team == (*standings->GetWildCardRace(league))[0].mTeam) {
@@ -9638,10 +9638,10 @@ static float GetRaceHappiness(unsigned int team, float happiness)
                 int place = standings->GetDivision(division)->FindTeam(team);
                 float gamesBehind = (*standings->GetDivision(division))[place].mGamesBehind;
                 unsigned int leader = (*standings->GetWildCardRace(league))[0].mTeam;
-                float leaderWins = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, leader, 1);
-                float leaderLosses = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, leader, 1);
-                float wins = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
-                float losses = lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
+                float leaderWins = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, leader, 1);
+                float leaderLosses = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, leader, 1);
+                float wins = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
+                float losses = gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_LOSSES, team, 1);
                 float wildCardGamesBehind = ((leaderWins - leaderLosses) - (wins - losses)) * 0.5f;
                 float nearest = MIN(wildCardGamesBehind, gamesBehind);
                 float share = 1.0f - nearest * 0.1f;
@@ -9685,7 +9685,7 @@ int GetHappinessTier(float happiness)
 // without a club has 50.
 float GetPlayerHappiness(unsigned int player, float* own, float* team, float* role, float* contract)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int club = manager->GetPlayerTeam(player);
     if (!club)
         return 50.0f;
@@ -9722,7 +9722,7 @@ float GetPlayerHappiness(unsigned int player, float* own, float* team, float* ro
     *team *= share;
     float sum = *own + *team + *role + *contract;
     float happiness = sum / most * 100.0f;
-    if (lbl_8061930C->IsOnTradeBlock(club, player)) {
+    if (gDatabase->IsOnTradeBlock(club, player)) {
         if (happiness < 50.0f)
             happiness += 15.0f;
         else
@@ -9744,7 +9744,7 @@ float GetTeamChemistry(unsigned int team)
 {
     if (cSeason::Get()->IsSpringTraining() || !team)
         return 70.0f;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     float chemistry = 0.0f;
     int sum = 0;
     int i;
@@ -9781,7 +9781,7 @@ void KeepTeamHappiness(int isOn)
 int CountClubGames(unsigned int player)
 {
     int isThisYear = 1;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int team = manager->GetPlayerTeam(player);
     if (!cSeason::Get()->IsRegularSeason())
         isThisYear = 0;
@@ -9796,7 +9796,7 @@ int CountClubGames(unsigned int player)
 // for.
 void SetFirstRoles()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
     cPlayerDraft* draft = cSeason::Get()->GetDraft();
     demands->ClearSingleASalaries();
@@ -9961,7 +9961,7 @@ int GetManagerRating()
 {
     if (cFESettings::Get()->mIsManagerShareForced)
         return GetShareRating(cFESettings::Get()->mForcedManagerShare);
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cSeason* season = cSeason::Get();
     unsigned int user = manager->GetLabelRowWord(0);
     cSeasonCalendar* calendar = season->mCalendar;
@@ -9990,7 +9990,7 @@ int GetManagerRating()
             break;
     }
     int rating = step != NUM_MANAGER_RATING_STEPS ? kRatings[tier][step] : 0;
-    cTeamGoals goals(lbl_8061930C->GetLabelRowWord(0), lbl_8061930C);
+    cTeamGoals goals(gDatabase->GetLabelRowWord(0), gDatabase);
     const float points[cTeamGoals::kNumGoals] = { 1.0f, 0.5f, 0.5f, 0.4f, 0.4f, 0.5f, 0.4f, 0.4f };
     float sum = 0.0f;
     int slot;
@@ -10047,7 +10047,7 @@ void cOffseasonTeam::Load(unsigned int team, int day)
 // million more. With nobody left on the team only the money counts.
 void cOffseasonTeam::ResignPlayers()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = mPlayerCount;
     unsigned int organization = manager->GetOrganization(mTeam);
     cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
@@ -10105,7 +10105,7 @@ cOffseason::~cOffseason()
 // Empties the user's email and makes what the offseason works with.
 void cOffseason::Create()
 {
-    lbl_8061930C->GetEmailInbox()->Clear();
+    gDatabase->GetEmailInbox()->Clear();
     if (!mPlayerGenerator)
         mPlayerGenerator = new ((cMemHeap*)0x100) cPlayerGenerator;
     if (!mDraft)
@@ -10126,8 +10126,8 @@ void cOffseason::ListPlayers(int withUser)
 {
     if (mHasListedPlayers)
         return;
-    lbl_8061930C->ClearLinkRows();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    gDatabase->ClearLinkRows();
+    cDatabaseTableManager* manager = gDatabase;
     float reserve = manager->mSalaryBase * 15.0f;
     ListFreeAgents(&mPlayers, 0);
     unsigned int user = manager->GetLabelRowWord(0);
@@ -10146,7 +10146,7 @@ void cOffseason::ListPlayers(int withUser)
     SortByOverall(&mPlayers, 1);
     mBidders = kAllBidders;
     if (mUserPasses) {
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int user = manager->GetLabelRowWord(0);
         for (int i = 0; i < kNumClubs; ++i) {
             if (manager->GetPayloadRowKey(i) == user) {
@@ -10169,7 +10169,7 @@ void cOffseason::PassOnFreeAgents()
 // one of them is promised a reliever's role.
 void cOffseason::SignFreeAgents()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (int turn = 0; turn < 50; ++turn) {
         int club = (int)(GetRandomFraction() * kNumClubs);
         if (mBidders & (1 << club)) {
@@ -10230,7 +10230,7 @@ void cOffseason::SignFreeAgents()
 // Puts the clubs of the organizations in order with the free agents who are left.
 void cOffseason::FillRosters(int withUser)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int user = manager->GetLabelRowWord(0);
     for (int i = 0; i < kNumClubs; ++i) {
         unsigned int organization = manager->GetPayloadRowKey(i);
@@ -10298,11 +10298,11 @@ void cOffseason::Update()
     switch (mStage) {
     case OFFSEASON_START: {
         ProgressPlayers();
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         manager->ResetPlayerConditions(RESET_FRESHNESS);
         manager->ResetPitcherEnergy(1);
         ChooseProspects();
-        lbl_8061930C->ClearSecondaryRows();
+        gDatabase->ClearSecondaryRows();
         mStage = OFFSEASON_DONE;
         break;
     }
@@ -10328,7 +10328,7 @@ void cOffseason::Update()
             if (mDraft->mIsFantasy == 1) {
                 SetBudgets();
                 cSeason::Get()->FillRosters();
-                cDatabaseTableManager* manager = lbl_8061930C;
+                cDatabaseTableManager* manager = gDatabase;
                 unsigned int user = manager->GetLabelRowWord(0);
                 for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
                     SignTeamPlayers(manager, manager->ReadPayloadIntByKey(GetLevelTeamField(level), user));
@@ -10345,7 +10345,7 @@ void cOffseason::Update()
         }
         break;
     case OFFSEASON_CONTRACTS:
-        lbl_8061930C->ResetRotations();
+        gDatabase->ResetRotations();
         ChangeBudgets(1);
         SignDraftedPlayers(ORGANIZATIONS_WITHOUT_USERS);
         ResignPlayers(ORGANIZATIONS_WITHOUT_USERS);
@@ -10368,10 +10368,10 @@ void cOffseason::Update()
         mStage = OFFSEASON_ROSTERS;
         break;
     case OFFSEASON_ROSTERS:
-        if (mOrganization < lbl_8061930C->CountPayloadRows()) {
-            if (lbl_8061930C->ReadPayloadIntByRow(ORG_IS_FRANCHISE, mOrganization)) {
-                unsigned int organization = lbl_8061930C->GetPayloadRowKey(mOrganization);
-                if (organization != lbl_8061930C->GetLabelRowWord(0)) {
+        if (mOrganization < gDatabase->CountPayloadRows()) {
+            if (gDatabase->ReadPayloadIntByRow(ORG_IS_FRANCHISE, mOrganization)) {
+                unsigned int organization = gDatabase->GetPayloadRowKey(mOrganization);
+                if (organization != gDatabase->GetLabelRowWord(0)) {
                     SYNCTASK_run(0);
                     DividePlayers(organization, 0, 1);
                 }
@@ -10424,7 +10424,7 @@ void cOffseason::SignDraftedPlayers(int which)
 {
     unsigned int turn = 0;
     cPlayerDraft* draft = mDraft;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = draft->mTurns.GetCount();
     for (turn = 0; turn < count; ++turn) {
         if (turn % 16 == 0)
@@ -10460,7 +10460,7 @@ void cOffseason::Unk8055440C()
 // Settles the contracts that are over, for the same organizations as SignDraftedPlayers.
 void cOffseason::ResignPlayers(int which)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountPayloadRows();
     int today = manager->GetCurrentDay();
     for (unsigned int row = 0; row < count; ++row) {
@@ -10493,7 +10493,7 @@ void cOffseason::ResignPlayers(int which)
 // Settles them for the four clubs of an organization.
 void cOffseason::ResignOrganization(unsigned int organization, int today)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int major = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     unsigned int tripleA = manager->ReadPayloadIntByKey(ORG_TEAM_AAA, organization);
     unsigned int doubleA = manager->ReadPayloadIntByKey(ORG_TEAM_AA, organization);
@@ -10565,7 +10565,7 @@ static void GetStaffEffects(cDatabaseTableManager* manager, cStaffEffects* effec
 // spring training is added at the end.
 void cOffseason::ProgressPlayers()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (!mProgress)
         mProgress = new ((cMemHeap*)0x100) cPlayerProgress;
     cStaffEffects effects;
@@ -10640,7 +10640,7 @@ void cOffseason::ProgressPlayers()
 // Takes a year off every contract, the players' and those of the user's staff.
 void cOffseason::AdvanceContracts()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountAuxiliaryTableRows();
     unsigned int row = 0;
     int years = 0;
@@ -10666,7 +10666,7 @@ void cOffseason::AdvanceContracts()
 // Forgets how many offers each player has had.
 void cOffseason::ClearOfferCounts()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int count = manager->CountAuxiliaryTableRows();
     for (unsigned int row = 1; row < count; ++row)
         manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_OFFERCOUNT, row, 0);
@@ -10675,7 +10675,7 @@ void cOffseason::ClearOfferCounts()
 // Takes everybody off the trade blocks of the clubs in the leagues.
 void cOffseason::ClearTradeBlocks()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cTeamList<130> teams;
     ListTeams(&teams, TEAMS_IN_LEAGUES | TEAMS_ALL_LEVELS);
     int count = teams.GetCount();
@@ -10688,7 +10688,7 @@ void cOffseason::ClearTradeBlocks()
 // Heals and rests all the players, and takes them off the disabled lists.
 void cOffseason::ResetPlayers()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     manager->ResetPlayerConditions(RESET_FRESHNESS | RESET_INJURIES);
     manager->ResetPitcherEnergy(1);
     manager->ClearLinkRows();
@@ -10713,7 +10713,7 @@ void cOffseason::Draft()
 // free places, drawn at random from those with the most stars.
 void cOffseason::ChooseProspects()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int numProspects = 0;
     cPlayerList<3250> players;
     cPlayerList<120> best;
@@ -10764,7 +10764,7 @@ void cOffseason::ChooseProspects()
 // majors: up to 14 games for a pitcher, up to 29 for the others.
 int cOffseason::CanBeProspect(unsigned int player, int today) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player);
     if (stars != 3 && stars != 4)
         return 0;
@@ -10799,7 +10799,7 @@ int GetFirstPlayoffRound(int level)
 // come. A game belongs to the series that one of its clubs plays in.
 int ListPlayoffSeries(int round, cPlayoffSeries* series, int count, int level)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int numSeries = GetNumPlayoffSeries(round, level);
     int i;
     int firstGame = 0;
@@ -10857,7 +10857,7 @@ int FindPlayoffSeries(cPlayoffSeries* series, int* index, int round, unsigned in
 {
     *index = 0;
     cPlayoffSeries all[kMaxPlayoffSeries];
-    int count = ListPlayoffSeries(round, all, kMaxPlayoffSeries, lbl_8061930C->GetTeamLevel(team));
+    int count = ListPlayoffSeries(round, all, kMaxPlayoffSeries, gDatabase->GetTeamLevel(team));
     for (int i = 0; i < count; ++i) {
         if (all[i].GetHomeTeam() == team || all[i].GetAwayTeam() == team) {
             *series = all[i];
@@ -10957,7 +10957,7 @@ int IsPlayoffRoundOver(int level)
         }
         if (round <= PLAYOFF_ROUND_LEAGUE) {
             int numPlanned = 0;
-            int numGames = lbl_8061930C->CountGames(level);
+            int numGames = gDatabase->CountGames(level);
             switch (round + 1) {
             case PLAYOFF_ROUND_LEAGUE:
                 numPlanned = CountPlayoffGames(PLAYOFF_ROUND_DIVISION, level);
@@ -10995,14 +10995,14 @@ int GetPlayoffStatus(unsigned int team, int level)
                     return RACE_ELIMINATED;
             }
         }
-        int game = lbl_8061930C->GetNextGame(level);
+        int game = gDatabase->GetNextGame(level);
         return cSeason::Get()->mCalendar->FindGame(game, kSearchForward, kGameNotPlayed, level, club, kOpponentAny,
                                                    NUM_TEAM_SIDES, 0, kNoDivision) == kNoGame
                    ? RACE_ELIMINATED
                    : RACE_OPEN;
     }
     cStandings* standings = cSeason::Get()->GetStandings(level);
-    int division = lbl_8061930C->ReadLookupIntByKey(TEAM_DIVISION, club);
+    int division = gDatabase->ReadLookupIntByKey(TEAM_DIVISION, club);
     if (HasLeagueHalves(GetDivisionLeague(division)) == 1) {
         int status = RACE_ELIMINATED;
         switch (level) {
@@ -11029,7 +11029,7 @@ int IsWorldChampion(unsigned int organization)
         cPlayoffSeries series;
         ListPlayoffSeries(PLAYOFF_ROUND_FINAL, &series, 1, kTeamLevelMajor);
         unsigned int loser = 0;
-        if (series.GetWinner(&loser) == lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization))
+        if (series.GetWinner(&loser) == gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization))
             return 1;
     }
     return 0;
@@ -11056,7 +11056,7 @@ unsigned int cPlayoffSeries::GetHomeTeam() const
 {
     int game = mGames[0];
     int level = GetLeagueLevel(mLeague);
-    return lbl_8061930C->GetGameTeam(game, TEAM_HOME, level);
+    return gDatabase->GetGameTeam(game, TEAM_HOME, level);
 }
 
 // Its opponent.
@@ -11064,7 +11064,7 @@ unsigned int cPlayoffSeries::GetAwayTeam() const
 {
     int game = mGames[0];
     int level = GetLeagueLevel(mLeague);
-    return lbl_8061930C->GetGameTeam(game, TEAM_AWAY, level);
+    return gDatabase->GetGameTeam(game, TEAM_AWAY, level);
 }
 
 // The club that has won the most games. When both have won as many, it is the visitor of the first game.
@@ -11095,7 +11095,7 @@ int cPlayoffSeries::IsOver() const
 // compared with the visitor of the first one.
 void cPlayoffSeries::CountWins(int* home, int* away) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int homeTeam = 0;
     unsigned int team = GetAwayTeam();
     *home = 0;
@@ -11375,7 +11375,7 @@ static inline float ProgressPitchingRating(const cProgressTable* table, cDatabas
 // for power.
 void cPlayerProgress::ProgressPlayer(unsigned int player, const cStaffEffects* effects, int shift)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int isPitcher = manager->IsPitcher(player);
     int year = GetDayDate(cSeason::Get()->mDay).year;
     int age = year - (int)manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR, player);
@@ -11543,7 +11543,7 @@ static inline unsigned int RoundToNearest(const float& value)
 // the more he takes. It is the same against both hands.
 void SetSwingRatings(unsigned int player)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int discipline = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PLATEDISCIPLINE, player);
     unsigned int chaseFastball = RoundToNearest(discipline * -0.6f + 14.0f);
     unsigned int chaseSlowBreak = RoundToNearest(discipline * -0.6f + 12.0f);
@@ -11581,8 +11581,8 @@ cPlayerRecovery::~cPlayerRecovery()
 void cPlayerRecovery::Start()
 {
     mRow = 0;
-    mNumRows = lbl_8061930C->CountAuxiliaryTableRows();
-    mUser = lbl_8061930C->GetLabelRowWord(0);
+    mNumRows = gDatabase->CountAuxiliaryTableRows();
+    mUser = gDatabase->GetLabelRowWord(0);
 }
 
 // Gives one player a day. His injury gets a day shorter, unless it lasts a year or he is suspended. What he did
@@ -11595,7 +11595,7 @@ int cPlayerRecovery::Update()
         mResult = RECOVERY_OVER;
         return RECOVERY_OVER;
     }
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int injury = manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_INJURYTYPE, mRow);
     int days = manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, mRow);
     if (injury && injury != INJURY_SUSPENDED && days > 0 && days <= 364)
@@ -11712,7 +11712,7 @@ static int CompareLowest(const void* first, const void* second)
 // four times.
 void DatabaseTeamRatings::Rank()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cTeamStrength* batting = new ((cMemHeap*)0x100) cTeamStrength[mTeamCount];
     cTeamStrength* pitching = new ((cMemHeap*)0x100) cTeamStrength[mTeamCount];
     cTeamStrength* fielding = new ((cMemHeap*)0x100) cTeamStrength[mTeamCount];
@@ -12081,7 +12081,7 @@ static int HasFullLineups(unsigned int team)
     const int lineups[NUM_TEAM_LINEUPS] = { LINEUP_DH_VS_RIGHT, LINEUP_VS_RIGHT, LINEUP_DH_VS_LEFT, LINEUP_VS_LEFT };
     for (int i = 0; i < NUM_TEAM_LINEUPS; ++i) {
         for (PlayerPosition position = POSITION_PITCHER; position <= POSITION_DESIGNATED_HITTER; ++position) {
-            if (lbl_8061930C->GetFielderIndex(team, lineups[i], position) == NO_ROSTER_INDEX
+            if (gDatabase->GetFielderIndex(team, lineups[i], position) == NO_ROSTER_INDEX
                 && (position != POSITION_DESIGNATED_HITTER || lineups[i] == LINEUP_DH_VS_LEFT
                     || lineups[i] == LINEUP_DH_VS_RIGHT))
                 return 0;
@@ -12120,7 +12120,7 @@ static inline void SortByPitcherRating(cPickList<int>& players, int field, int i
     float value = 0.0f;
     float nextValue = 0.0f;
     ValueComparison compare = isDescending ? IsLess : IsGreater;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < count; ++i) {
         for (unsigned int j = 0; j < count - i - 1; ++j) {
             int player = players[j];
@@ -13029,7 +13029,7 @@ int FixRosters(unsigned int team)
 // lowest salary, the last club first, until the money is enough. The answer is always 0.
 int FixRosters(unsigned int team, cPickList<int>* freeAgents)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int organization = manager->GetOrganization(team);
     manager->DropLostPlayers(organization);
     RemoveInjuredPlayers(freeAgents, 0);
@@ -13092,7 +13092,7 @@ int FixRosters(unsigned int team, cPickList<int>* freeAgents)
 // player comes out, or -1. A level has 25 places.
 int WouldMakeRoster(unsigned int team, unsigned int player, int level, int* place)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int organization = manager->GetOrganization(team);
     unsigned int user = manager->CountLabelRows() ? manager->GetLabelRowWord(0) : 0;
     cPickListOf<int, 250> players;
@@ -13132,7 +13132,7 @@ int WouldMakeRoster(unsigned int team, unsigned int player, int level, int* plac
 // The team keeps its players, and nobody else comes in.
 void RebuildTeam(unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerList<120> players;
     ListTeamPlayers(&players, team);
     unsigned int count = players.GetCount();
@@ -13173,7 +13173,7 @@ unsigned int FindReplacement(const cPickList<int>* players, int position, int ro
 // The first player whose own position it is.
 static unsigned int FindByPosition(const cPickList<int>* players, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int wanted = GetFieldPosition(position);
     for (unsigned int i = 0; i < players->GetCount(); ++i) {
         unsigned int player = (*players)[i];
@@ -13186,7 +13186,7 @@ static unsigned int FindByPosition(const cPickList<int>* players, int position)
 // The first player whose second position it is.
 static unsigned int FindBySecondPosition(const cPickList<int>* players, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int wanted = GetFieldPosition(position);
     for (unsigned int i = 0; i < players->GetCount(); ++i) {
         unsigned int player = (*players)[i];
@@ -13200,7 +13200,7 @@ static unsigned int FindBySecondPosition(const cPickList<int>* players, int posi
 // infield, one of the other two outfield positions for left and right field, and right field for center field.
 static unsigned int FindByGroup(const cPickList<int>* players, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int wanted;
     int alsoWanted;
     if (position >= POSITION_CATCHER && position <= POSITION_SHORTSTOP) {
@@ -13231,7 +13231,7 @@ static unsigned int FindByGroup(const cPickList<int>* players, int position)
 // the corners, a left fielder for center field.
 static unsigned int FindByNextPosition(const cPickList<int>* players, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (position >= POSITION_CATCHER && position <= POSITION_SHORTSTOP) {
         int wanted;
         int alsoWanted;
@@ -13295,7 +13295,7 @@ static unsigned int FindByNextPosition(const cPickList<int>* players, int positi
 // and behind the plate, a utility player in center field, and anybody in the corners of the outfield.
 static unsigned int FindByAnyMeans(const cPickList<int>* players, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (position == POSITION_FIRST_BASE) {
         for (unsigned int i = 0; i < players->GetCount(); ++i) {
             unsigned int player = (*players)[i];
@@ -13358,7 +13358,7 @@ int GetFieldPosition(int position)
 // The first player whose second position is designated hitter.
 unsigned int FindDesignatedHitter(unsigned int, const cPickList<int>* players)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < players->GetCount(); ++i) {
         unsigned int player = (*players)[i];
         if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player) == POSITION_DESIGNATED_HITTER)
@@ -13370,7 +13370,7 @@ unsigned int FindDesignatedHitter(unsigned int, const cPickList<int>* players)
 // By power and contact, where the ratings against right-handed pitchers count twice.
 unsigned int FindBestHitter(unsigned int, const cPickList<int>* players)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int best = 0;
     int bestRating = 0;
     for (unsigned int i = 0; i < players->GetCount(); ++i) {
@@ -13400,7 +13400,7 @@ static void SignPicks(unsigned int organization, cPlayerDraft* draft, int turn)
             float salary = 0.0f;
             unsigned int years = 0;
             int role;
-            demands->Ask(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, organization), player, &salary, &years, &role,
+            demands->Ask(gDatabase->ReadPayloadIntByKey(ORG_TEAM_MLB, organization), player, &salary, &years, &role,
                          1, 0);
             draft->Sign(player, salary, years, kTeamLevelAA);
         }
@@ -13411,7 +13411,7 @@ static void SignPicks(unsigned int organization, cPlayerDraft* draft, int turn)
 // player is left alone.
 void DisableInjuredPlayers(unsigned int organization, int firstLevel)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (DatabaseTeamLevel level = (DatabaseTeamLevel)firstLevel; level <= kTeamLevelA; ++level) {
         unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
         unsigned int i = 0;
@@ -13432,7 +13432,7 @@ void DisableInjuredPlayers(unsigned int organization, int firstLevel)
 int DisablePlayer(unsigned int team, unsigned int player)
 {
     int isDisabled = 0;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int today = cSeason::Get()->GetCurrentDay();
     int days = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
     if (days >= 15) {
@@ -13456,7 +13456,7 @@ int DisablePlayer(unsigned int team, unsigned int player)
 // Looks through a list again after each player who comes back.
 void ActivatePlayers(unsigned int organization, int firstLevel)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (DatabaseTeamLevel level = (DatabaseTeamLevel)firstLevel; level <= kTeamLevelA; ++level) {
         unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
         for (int list = 0; list < NUM_DISABLED_LISTS; ++list) {
@@ -13485,7 +13485,7 @@ void ActivatePlayers(unsigned int organization, int firstLevel)
 // place of the worst player of his position who is worse than he is, or else of the worst pitcher or hitter.
 void ActivatePlayer(unsigned int team, unsigned int list, unsigned int place)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int isPlaced = 0;
     unsigned int player = manager->GetDisabledPlayer(team, list, place);
     unsigned int organization = manager->GetOrganization(team);
@@ -13543,7 +13543,7 @@ void ActivatePlayer(unsigned int team, unsigned int list, unsigned int place)
 // as whatever its memory held.
 float GetPositionStrength(unsigned int team, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int storage[25];
     cPickListBase<int> players(storage, 25);
     unsigned int count = manager->CountTeamPlayers(team);
@@ -13600,7 +13600,7 @@ int GetWeakestPosition(unsigned int team)
 // Looks at the players of all four clubs.
 int HasExpiredContract(unsigned int organization)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPickListOf<int, 250> players;
     ListAllRosters(&players, organization);
     int count = players.GetCount();
@@ -13615,7 +13615,7 @@ int HasExpiredContract(unsigned int organization)
 // Releases them.
 void ReleaseExpiredPlayers(unsigned int organization)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPickListOf<int, 250> players;
     ListAllRosters(&players, organization);
     int count = players.GetCount();
@@ -13637,7 +13637,7 @@ static int MakeTeam(cDatabaseTableManager* manager, unsigned int team, cPickList
 // one off.
 int DividePlayers(unsigned int organization, int week, int withFreeAgents)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     float odds[kTeamLevelCount];
     unsigned int teams[kTeamLevelCount] = {
         manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization),
@@ -13705,8 +13705,8 @@ int DividePlayers(unsigned int organization, int week, int withFreeAgents)
                 numRested += counts[level];
             if (position == POSITION_PITCHER) {
                 for (unsigned int i = 0; i < candidates[level].GetCount(); ++i) {
-                    if (lbl_8061930C->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, candidates[level][i])
-                        != lbl_8061930C->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, candidates[level][i])) {
+                    if (gDatabase->ReadExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, candidates[level][i])
+                        != gDatabase->ReadExtendedIntByKey(PITCHATTRIB_STAMINA, candidates[level][i])) {
                         tired.Append(candidates[level][i]);
                         candidates[level].Remove(i);
                         --numRested;
@@ -13870,7 +13870,7 @@ static int MakeTeam(cDatabaseTableManager* manager, unsigned int team, cPickList
 // team, or 0 when it can pay none.
 int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank, cFreeAgentChoice* choice)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
     float moneyLeft = manager->GetMoneyLeft(organization);
     unsigned int team = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
@@ -13925,7 +13925,7 @@ inline float Pow(float base, float exponent)
 // EA's mistake: for Single-A the Double-A club is read a second time, so that a Double-A club gets its own players.
 static void ListSubstitutes(unsigned int team, cPickList<int>* players, int source, unsigned int lineup, int position)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerList<40> clubPlayers;
     if (source == SUBSTITUTES_TEAM) {
         ListReserves(players, team, lineup);
@@ -13970,7 +13970,7 @@ static void ListSubstitutes(unsigned int team, cPickList<int>* players, int sour
 // The same for a place on the pitching staff: the relievers of the team, or those of the clubs below it.
 static void ListSubstitutePitchers(unsigned int team, cPickList<int>* players, int source)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerList<40> clubPlayers;
     if (source == SUBSTITUTES_TEAM) {
         ListRelievers(players, team);
@@ -14001,7 +14001,7 @@ static void ListSubstitutePitchers(unsigned int team, cPickList<int>* players, i
 // is signed for what he asks, and then that player is released.
 static void FillLineupPlace(unsigned int team, int position, unsigned int lineup)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int player = 0;
     for (int source = 0; source < NUM_SUBSTITUTE_SOURCES; ++source) {
         cPlayerList<120> players;
@@ -14061,7 +14061,7 @@ static void FillLineupPlace(unsigned int team, int position, unsigned int lineup
 // team is full.
 static unsigned int BringPitcher(unsigned int team, int isStarter)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int pitcher = 0;
     for (int source = 0; source < NUM_SUBSTITUTE_SOURCES; ++source) {
         cPlayerList<40> players;
@@ -14102,7 +14102,7 @@ static unsigned int BringPitcher(unsigned int team, int isStarter)
 // organization's rosters.
 void FixLineups(unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (!manager->CountStarters(team)) {
         FixRosters(team);
         return;
@@ -14160,7 +14160,7 @@ void FixLineups(unsigned int team)
 // position is never true.
 void AddToLineups(unsigned int team, unsigned int player)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (!manager->IsOnTeam(player, team))
         return;
     int isPitcher = manager->IsPitcher(player);
@@ -14239,7 +14239,7 @@ static void MakeRoom(unsigned int team, int isPitcher);
 // Looks through a list again after each player who comes back.
 void ReturnHealedPlayers(unsigned int organization)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
         unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
         for (int list = 0; list < NUM_DISABLED_LISTS; ++list) {
@@ -14268,7 +14268,7 @@ void ReturnHealedPlayers(unsigned int organization)
 // fewer than two are left on his. Anybody else goes back to the team, and another player makes room for him.
 static void ReturnPlayer(unsigned int team, unsigned int list, unsigned int place)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int player = manager->GetDisabledPlayer(team, list, place);
     int days = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
     int today = cSeason::Get()->GetCurrentDay();
@@ -14288,7 +14288,7 @@ static void ReturnPlayer(unsigned int team, unsigned int list, unsigned int plac
 // lowest team he is released. A hitter who is on the bench against right-handed pitchers goes before the others.
 static void MakeRoom(unsigned int team, int isPitcher)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int hurtPitchers = 0;
     int pitchers = 0;
     int hurtHitters = 0;
@@ -14410,7 +14410,7 @@ extern const char kRelieverRoles[4];
 // and 8 become the next one.
 cRole GetWantedRole(unsigned int player, int stars, int age, int tier)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int curves[6] = {0, 0, 1, 2, 2, 2};
     int curve = curves[tier];
     int x = Min(Max(1, stars + 1), 5);
@@ -14465,7 +14465,7 @@ void cPlayerDemands::Ask(unsigned int team, unsigned int player, float* salary, 
                          int* role, int isAnyLevel, int isForTeam)
 {
     gContractTable.Load("contract.csv");
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int days = manager->GetGameDay(0, 0) - manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_BIRTHDAY, player);
     int age = Min((int)(days / 365), 44);
     int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player);
@@ -14594,7 +14594,7 @@ int cPlayerDemands::IsAcceptable(unsigned int player, unsigned int team, float s
     bool isGoodRole = false;
     if (mPlayer == player) {
         // EA's mistake again: thousands where GetSalary takes steps.
-        float highest = lbl_8061930C->GetSalary((int)GetHighestThousands());
+        float highest = gDatabase->GetSalary((int)GetHighestThousands());
         float least = MIN(mLowestSalary * (markup + 1.0f), highest);
         isEnough = salary >= least;
         if (years >= mFewestYears && years <= mMostYears) {
@@ -14637,7 +14637,7 @@ void cPlayerDemands::ClearSingleASalaries()
         ListTeamPlayers(&players, team);
         int numPlayers = players.GetCount();
         for (int j = 0; j < numPlayers; ++j)
-            lbl_8061930C->WriteAuxiliaryIntByKey(PLAYERATTRIB_SALARY, players[j], 0);
+            gDatabase->WriteAuxiliaryIntByKey(PLAYERATTRIB_SALARY, players[j], 0);
     }
 }
 
@@ -14668,7 +14668,7 @@ extern const cSalaryRange kStaffSalaries[10][11];
 void cStaffDemands::Ask(unsigned int organization, unsigned int staff, int position, float* salary,
                         unsigned int* years, int isUser)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int kind = GetStaffKind(position);
     float rating = manager->GetStaffRating(kind, staff);
     float current = manager->GetStaffSalary(GetStaffSalarySteps(kind, staff));
@@ -14720,7 +14720,7 @@ cSeasonSchedule::cSeasonSchedule()
     } else {
         sInstance = this;
         ++sNumInstances;
-        mManager = lbl_8061930C;
+        mManager = gDatabase;
         for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level)
             mSchedules[level] = mManager->GetPairedRows(level);
         mTieBreakerGames = 1;
@@ -15052,7 +15052,7 @@ static const float kRainoutChances[4][4] = {
 // spring training, in a league with two halves, or in a home game of the owner's club that has a promotion.
 int cSeasonSchedule::IsRainedOut(unsigned int league, int game)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (manager->GetSavedGameOptions()->mUnk1EC && IsSpringTraining() != true) {
         if (HasLeagueHalves(league) == 1)
             return 0;
@@ -15064,7 +15064,7 @@ int cSeasonSchedule::IsRainedOut(unsigned int league, int game)
             return 0;
         PackedCalendarDate date = GetDayDate(mSchedules[level]->GetDay(game));
         if (date.month >= 3 && date.month <= 5) {
-            int climate = lbl_8061930C->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
+            int climate = gDatabase->ReadLookupIntByKey(TEAM_CLIMATEZONE, home);
             float chance = kRainoutChances[climate][date.month - 2];
             float roll = GetRandomFraction();
             return roll < chance;
@@ -15173,7 +15173,7 @@ bool cSeasonSchedule::IsRegularSeason()
 int cSeasonSchedule::IsPlayoffs()
 {
     unsigned int games[2] = { 4, 8 };
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int home = manager->GetGameTeam(0, TEAM_HOME, kTeamLevelMajor);
     int away = manager->GetGameTeam(0, TEAM_AWAY, kTeamLevelMajor);
     for (unsigned int i = 0; i < 2; ++i) {
@@ -15631,7 +15631,7 @@ void cSeasonSchedule::DropDecidedGames()
             first = 0;
             numSeries = 6;
         }
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         for (i = 0; i < numSeries; ++i) {
             unsigned int team = mSchedules[kTeamLevelAA]->GetTeam(first + i, TEAM_HOME);
             if (doubleACount == doubleAFinalEnd && team != 0
@@ -16014,8 +16014,8 @@ int cSeasonSchedule::GetPlayoffStage()
         if (schedule->IsPlayed(leagueEnd) == true) {
             unsigned int home = schedule->GetTeam(leagueEnd, TEAM_HOME);
             unsigned int away = schedule->GetTeam(leagueEnd, TEAM_AWAY);
-            int awayWins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, away, 1);
-            int homeWins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, home, 1);
+            int awayWins = (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, away, 1);
+            int homeWins = (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, home, 1);
             if (awayWins > 10 || homeWins > 10)
                 stage = PLAYOFF_STAGE_OVER;
         }
@@ -16221,7 +16221,7 @@ void cSeasonSchedule::AddNextSingleARound(int day)
 void cSeasonSchedule::AddLeagueDivisionSeries(unsigned int first, unsigned int second, unsigned int third,
                                               unsigned int wildCard)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cSeededTeam teams[4] = {
         { first, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, first, 1) },
         { second, manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, second, 1) },
@@ -16335,7 +16335,7 @@ static inline unsigned int GetSearchStart(unsigned int game, int search)
 int cSeasonCalendar::FindGame(unsigned int game, int search, int state, int level, unsigned int team,
                               int opponents, int side, unsigned int opponent, int division) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (level == kLevelOfTeam)
         level = manager->GetTeamLevel(team);
     unsigned int first = GetSearchStart(game, search);
@@ -16434,7 +16434,7 @@ void cSeasonCalendar::AddHeadToHead(int level, cHeadToHeadRecord* first, cHeadTo
 // Whether a team won a game.
 int cSeasonCalendar::DidWin(unsigned int game, unsigned int team) const
 {
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     int side = GetSide(level, game, team);
     int won;
     if (side == NUM_TEAM_SIDES)
@@ -16521,7 +16521,7 @@ int cSeasonCalendar::HasAllStarGame(int day, int level) const
 // do not count.
 int cSeasonCalendar::IsDayPlayed(int day, int level) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int first = FindFirstGame(day, level);
     unsigned int last = FindLastGame(day, level);
     if (first != kNoGame && last != kNoGame) {
@@ -16561,7 +16561,7 @@ int cSeasonCalendar::IsAllStarGame(const DatabasePairedRowArray* schedule, unsig
 // The all-star game of the majors. The minor leagues have none.
 int cSeasonCalendar::FindAllStarGame(int level) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (level == kTeamLevelMajor) {
         unsigned int count = manager->CountGames(kTeamLevelMajor);
         for (unsigned int i = 0; i < count; ++i) {
@@ -16593,7 +16593,7 @@ int cSeasonCalendar::ListGames(int day, int* games, int unused, int level) const
 // Lists the games this season that a team has already played against its opponent in one game.
 int cSeasonCalendar::ListGamesPlayed(unsigned int game, unsigned int team, int* games, int limit) const
 {
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     int found = 0;
     unsigned int i = 0;
     unsigned int opponent = GetOpponent(level, game, team);
@@ -16619,7 +16619,7 @@ void cSeasonCalendar::GetMonthRecord(unsigned int team, int month, int* wins, in
     int games[62];
     int count = ListMonthGames(team, games, 62, month);
     int allStarGame = kNoGame;
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     if (level == kTeamLevelMajor)
         allStarGame = FindAllStarGame(kTeamLevelMajor);
     *wins = 0;
@@ -16638,7 +16638,7 @@ void cSeasonCalendar::GetMonthRecord(unsigned int team, int month, int* wins, in
 // Lists the games of a team in a month, with the all-star game among them.
 int cSeasonCalendar::ListMonthGames(unsigned int team, int* games, int limit, int month) const
 {
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     int found = 0;
     int next = 0;
     while (true) {
@@ -16706,7 +16706,7 @@ int cSeasonCalendar::GetSeriesResult(int* game, int level) const
 int cSeasonCalendar::CountGamesBefore(unsigned int game, unsigned int team) const
 {
     int count = 0;
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     unsigned int next = 0;
     for (;;) {
         next = FindGame(next, kSearchForward, kGameNotPlayed, level, team, kOpponentAny, NUM_TEAM_SIDES,
@@ -16721,7 +16721,7 @@ int cSeasonCalendar::CountGamesBefore(unsigned int game, unsigned int team) cons
 // How many games of the season a team has.
 int cSeasonCalendar::CountGames(unsigned int team) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int found = 0;
     int level = manager->GetTeamLevel(team);
     unsigned int count = manager->CountGames(level);
@@ -16735,7 +16735,7 @@ int cSeasonCalendar::CountGames(unsigned int team) const
 // The pitcher whose turn it will be to start a game, when nobody misses a turn until then.
 unsigned int cSeasonCalendar::GetStartingPitcher(unsigned int game, unsigned int team, int unused) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int starters = manager->CountStarters(team);
     unsigned int current = manager->GetNextStarter(team);
     int position = 0;
@@ -16747,7 +16747,7 @@ unsigned int cSeasonCalendar::GetStartingPitcher(unsigned int game, unsigned int
 // Whether one of the four teams of an organization plays its next game on a day.
 int cSeasonCalendar::IsNextGameDay(int day, unsigned int organization) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level < kTeamLevelCount; ++level) {
         unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
         if (mSchedules[level]->GetCount()) {
@@ -16774,7 +16774,7 @@ int cSeasonCalendar::HasGame(int day, unsigned int team) const
 int cSeasonCalendar::FindGame(int day, unsigned int team) const
 {
     int found = kNoGame;
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     unsigned int count = mSchedules[level]->GetCount();
     for (unsigned int i = mSchedules[level]->FindSortKey(day);
          i < count && mSchedules[level]->GetDay(i) == day; ++i) {
@@ -16793,7 +16793,7 @@ int cSeasonCalendar::FindGame(int day, unsigned int team) const
 // How many games a team has left.
 int cSeasonCalendar::CountGamesLeft(unsigned int team) const
 {
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     unsigned int count = mSchedules[level]->GetCount();
     unsigned int i = mSchedules[level]->FindCodeBoundary();
     int left = 0;
@@ -19851,7 +19851,7 @@ cStadiumFactors::cStadiumFactors()
 // The end of the name is written one byte late, past a byte that is already 0.
 void cStadiumFactors::Load()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     LoadProgressBuffer();
     int length = 0;
     char* text = (char*)LoadResource("stadium.csv", 0x100, 7, &length);
@@ -19897,7 +19897,7 @@ void cStadiumFactors::Load()
 // The club's row in the database, which is also its place in the table.
 int cStadiumFactors::GetRow(unsigned int team) const
 {
-    return lbl_8061930C->GetTeamRow(team);
+    return gDatabase->GetTeamRow(team);
 }
 
 // How many more home runs than normal there are in the club's park: 0.1 is ten percent more, and 0 is a
@@ -21044,7 +21044,7 @@ int CountRivalSeriesWon(unsigned int team)
 // leads.
 int LeadsLeague(int team, int lead)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int league = manager->ReadLookupIntByKey(0, team);
     float average = 0.0f;
     float bestAverage = -99999.0f;
@@ -21123,7 +21123,7 @@ void GetTeamRecords(unsigned int team, unsigned int game, cTeamRecords* records)
                   team, kOpponentAny, TEAM_HOME, 0, kNoDivision, 0);
     GetTeamRecord(&records->mRoad.mWins, &records->mRoad.mLosses, &share, 0, kSearchForward,
                   team, kOpponentAny, TEAM_AWAY, 0, kNoDivision, 0);
-    int league = lbl_8061930C->ReadLookupIntByKey(0, team);
+    int league = gDatabase->ReadLookupIntByKey(0, team);
     GetTeamRecord(&records->mDivisions[0].mWins, &records->mDivisions[0].mLosses, &share, 0, kSearchForward,
                   team, kOpponentInDivision, NUM_TEAM_SIDES, 0, league == 0 ? 0 : 3, 0);
     GetTeamRecord(&records->mDivisions[1].mWins, &records->mDivisions[1].mLosses, &share, 0, kSearchForward,
@@ -21147,7 +21147,7 @@ cTeamRanking::~cTeamRanking()
 void cTeamRanking::StoreTiers(int isStrength) const
 {
     int count = mTeams.GetCount();
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int size = count / kNumTiers;
     for (int i = 0; i < count; ++i) {
         int tier = i / size;
@@ -21158,7 +21158,7 @@ void cTeamRanking::StoreTiers(int isStrength) const
 // The best share of games won first, of this season or the last one.
 void cTeamRanking::SortByWins(int thisSeason)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int second = thisSeason ? 1 : 0;
     for (unsigned int i = 0; i < mTeams.GetCount(); ++i) {
         float value = manager->ReadLookupPairFloatByKey(TEAM_RECORD_WIN_PERCENTAGE, mTeams[i], second);
@@ -21182,7 +21182,7 @@ void cTeamRanking::SortByStrength()
 // The highest payroll first. An organization pays for its team in the majors.
 void cTeamRanking::SortByPayroll()
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (unsigned int i = 0; i < mTeams.GetCount(); ++i) {
         float value = manager->GetPayroll(manager->GetOrganization(mTeams[i]));
         mValues[i] = value;
@@ -21250,7 +21250,7 @@ int GetPlayoffRound(int level)
     if (season->IsRegularSeason() == 1 || season->IsSpringTraining() == 1)
         return -1;
     if (season->IsPlayoffs() == 1 && season->ArePlayoffsOver() != 1) {
-        int games = lbl_8061930C->CountGames(kTeamLevelMajor);
+        int games = gDatabase->CountGames(kTeamLevelMajor);
         if (games == 20) {
             if (level == kTeamLevelMajor || level == kTeamLevelA)
                 return 0;
@@ -21266,7 +21266,7 @@ int GetPlayoffRound(int level)
 // Whether a team is one of the four of an organization.
 int IsAffiliate(unsigned int organization, unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level < kTeamLevelCount; ++level) {
         if (team == manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization))
             return 1;
@@ -21277,7 +21277,7 @@ int IsAffiliate(unsigned int organization, unsigned int team)
 // The team of an organization at a level of play.
 int GetAffiliate(int organization, unsigned int level)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     return manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
 }
 
@@ -21327,7 +21327,7 @@ int IsSecondHalf(int level)
                                                        kOpponentAny, NUM_TEAM_SIDES, 0, kNoDivision);
         if (game == kNoGame)
             return 1;
-        return game + 1 > lbl_8061930C->CountGames(level) / 2;
+        return game + 1 > gDatabase->CountGames(level) / 2;
     }
     return 0;
 }
@@ -21335,7 +21335,7 @@ int IsSecondHalf(int level)
 // Reads each player of the team, then finds how strong the team is at each position and what it needs.
 void cTradeTeam::Load(unsigned int team, int day, int withInjured)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPickListOf<int, 250> players;
     if (withInjured) {
         ListTeamPlayers(&players, team);
@@ -21426,7 +21426,7 @@ float cTradeTeam::GetPlayerValue(int index, int tier) const
 {
     float age = 1.0f - (mPlayers[index].mAge - 19.0f) * 0.04f;
     float salary = 1.0f - mPlayers[index].mSalary
-                              / (lbl_8061930C->mSalaryBase + lbl_8061930C->mSalaryStep * 255.0f);
+                              / (gDatabase->mSalaryBase + gDatabase->mSalaryStep * 255.0f);
     float grade = mPlayers[index].mGrade * 0.25f;
     float rating = mPlayers[index].mTradeRating * mPlayers[index].mTradeRating;
     float other = 0.0f;
@@ -21454,7 +21454,7 @@ float cTradeTeam::GetAverageValue(int position, unsigned int count) const
     float average = 0.0f;
     float values[25];
     cPickListBase<float> best(values, 25);
-    int tier = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, mTeam);
+    int tier = gDatabase->ReadLookupIntByKey(TEAM_PAYROLL_TIER, mTeam);
     unsigned int players = mPlayerCount;
     for (i = 0; i < players; ++i) {
         float value = GetPlayerValue(i, tier);
@@ -21490,14 +21490,14 @@ void cTradeTeams::Load(unsigned int team)
     unsigned int i = 0;
     mCount = 0;
     int isKnown = 0;
-    int day = lbl_8061930C->GetCurrentDay();
+    int day = gDatabase->GetCurrentDay();
     mTeams[0].Load(team, day, 0);
     ++mCount;
     int storage[126];
     cPickListBase<int> others(storage, 126);
     others.Clear();
     cTeamList<130> teams;
-    ListTeams(&teams, GetLevelTeams(lbl_8061930C->GetTeamLevel(team)) | TEAMS_IN_LEAGUES);
+    ListTeams(&teams, GetLevelTeams(gDatabase->GetTeamLevel(team)) | TEAMS_IN_LEAGUES);
     for (i = 0; i < teams.GetCount(); ++i) {
         if (team != teams[i])
             others.Append(teams[i]);
@@ -21521,8 +21521,8 @@ void cTradeTeams::Load(unsigned int team)
         }
         if (!others.GetCount() || tries > 126) {
             if (mCount == 1) {
-                unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-                mTeams[mCount].Load(lbl_8061930C->ReadPayloadIntByKey(0, organization), day, 0);
+                unsigned int organization = gDatabase->GetLabelRowWord(0);
+                mTeams[mCount].Load(gDatabase->ReadPayloadIntByKey(0, organization), day, 0);
                 ++mCount;
             }
             break;
@@ -21548,7 +21548,7 @@ cTradeTeam* cTradeTeams::FindTeam(unsigned int team)
         }
     }
     if (found == 0) {
-        int day = lbl_8061930C->GetCurrentDay();
+        int day = gDatabase->GetCurrentDay();
         cTradeTeam* last = &mTeams[kMaxTeams - 1];
         last->Load(team, day, 0);
         found = last;
@@ -21607,10 +21607,10 @@ void cTradeOffers::Start()
 // deadline or in the playoffs.
 int cTradeOffers::Update()
 {
-    if (lbl_8061930C->GetSavedGameOptions()->mCpuInitiatedTrades != 1)
+    if (gDatabase->GetSavedGameOptions()->mCpuInitiatedTrades != 1)
         return kNoOffer;
     cSeason* season = cSeason::Get();
-    if ((lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1 && season->IsTradeDeadlineOver())
+    if ((gDatabase->GetSavedGameOptions()->mTradeDeadline == 1 && season->IsTradeDeadlineOver())
         || season->IsPlayoffs() || season->mState == SEASON_STOPPED)
         return kNoOffer;
     if (FindTradeOffer(&season->mTradeOffer, 0))
@@ -22073,7 +22073,7 @@ DatabaseEmailInbox::~DatabaseEmailInbox()
 // Empties the inbox and turns every kind on but fan mail.
 void DatabaseEmailInbox::Reset()
 {
-    lbl_8061930C->ClearCompactRows();
+    gDatabase->ClearCompactRows();
     int kind;
     for (kind = 0; kind <= kEmailOwnerNews; ++kind)
         GetKind(kind)->Reset();
@@ -22085,7 +22085,7 @@ void DatabaseEmailInbox::Reset()
 // Empties the inbox and drops every question, but leaves the kinds on or off.
 void DatabaseEmailInbox::Clear()
 {
-    lbl_8061930C->ClearCompactRows();
+    gDatabase->ClearCompactRows();
     for (int kind = 0; kind <= kEmailOwnerNews; ++kind)
         GetKind(kind)->ClearSlots();
 }
@@ -22161,13 +22161,13 @@ int DatabaseEmailInbox::RollChance(int percent) const
 // its own days. The scouts and coaches have more advice as the season goes on, and little in April.
 int DatabaseEmailInbox::Update(int event, int day)
 {
-    cBackend* game = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cBackend* game = gGameStore->mGames[0];
+    cDatabaseTableManager* manager = gDatabase;
     cSeason* season = cSeason::Get();
     if (event == kEmailEventGamePlayed) {
         PackedCalendarDate today = GetDayDate(season->GetCurrentDay());
         if (today.month - 1 > 8 || gTestChampionMail) {
-            int isDynasty = lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE;
+            int isDynasty = gDatabase->GetGameMode() == GAMEMODE_DYNASTYMODE;
             if (mTeamNews.SendSeries(game->mGame.mState->GetTeam(0), game->mGame.mState->GetTeam(1), isDynasty))
                 mFanMail.SendTeamLetter();
         }
@@ -22262,7 +22262,7 @@ int DatabaseEmailInbox::Update(int event, int day)
 // Removes the emails that were read and have run out.
 void DatabaseEmailInbox::RemoveExpired(unsigned int day)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
         const DatabaseCompactRow* email = manager->GetCompactRow(row);
         if (email->mTiming.mExpiry != 0 && email->mTiming.mExpiry <= day)
@@ -22273,7 +22273,7 @@ void DatabaseEmailInbox::RemoveExpired(unsigned int day)
 // An email that was read stays for two more weeks.
 void DatabaseEmailInbox::SetReadExpiry(unsigned int row)
 {
-    DatabaseCompactRow* email = lbl_8061930C->GetCompactRow(row);
+    DatabaseCompactRow* email = gDatabase->GetCompactRow(row);
     if (email)
         email->SetExpiry(cSeason::Get()->GetCurrentDay() + 14);
 }
@@ -22289,7 +22289,7 @@ void DatabaseEmailInbox::UpdateKinds(int day)
 void DatabaseEmailInbox::Ask(unsigned int kind, int slot, int choice)
 {
     if (kind <= kEmailOwnerNews)
-        GetKind(kind)->Ask(slot, lbl_8061930C->GetCurrentDay(), choice);
+        GetKind(kind)->Ask(slot, gDatabase->GetCurrentDay(), choice);
 }
 
 // Finds the same one without changing it.
@@ -22397,9 +22397,9 @@ DatabaseEmailPlayerAwards::DatabaseEmailPlayerAwards()
 // Sends the best pitcher and the best player of the league the team plays in.
 void DatabaseEmailPlayerAwards::SendAwards(unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int level = manager->GetTeamLevel(team);
-    int league = lbl_8061930C->ReadLookupIntByKey(0, team);
+    int league = gDatabase->ReadLookupIntByKey(0, team);
     if (level == 0 && !mBlocked) {
         cTeamList<130> teams;
         if (league == 0)
@@ -22483,7 +22483,7 @@ DatabaseEmailTeamNews::DatabaseEmailTeamNews()
 // Whether the goals for the season are still in the inbox.
 int DatabaseEmailTeamNews::WereGoalsSent() const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
         const DatabaseCompactRow* email = manager->GetCompactRow(row);
         DatabaseEmailReader reader(*email);
@@ -22499,7 +22499,7 @@ int DatabaseEmailTeamNews::WereGoalsSent() const
 // dynasty mode only.
 void DatabaseEmailTeamNews::SendGoals(unsigned int team, unsigned int strength)
 {
-    if (!WereGoalsSent() && lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE) {
+    if (!WereGoalsSent() && gDatabase->GetGameMode() == GAMEMODE_DYNASTYMODE) {
         DatabasePackedCodesRow email(GetKind(), team, strength, 0, 0, 0, 0, 1, 0);
         Send(&email, 0, 0, 0);
     }
@@ -22508,7 +22508,7 @@ void DatabaseEmailTeamNews::SendGoals(unsigned int team, unsigned int strength)
 // Two emails greet the player. The second is sent only while one of the settings is on.
 void DatabaseEmailTeamNews::SendWelcome(int isFirst)
 {
-    if (lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE) {
+    if (gDatabase->GetGameMode() == GAMEMODE_DYNASTYMODE) {
         DatabasePackedCodesRow email(GetKind(), 0, 0, 0, (signed char)isFirst, 0, 0, 0, 0);
         Send(&email, 0, 0, 0);
     }
@@ -22517,7 +22517,7 @@ void DatabaseEmailTeamNews::SendWelcome(int isFirst)
 // Warns the player when the manager rating, from 0 to 10, has dropped to 2 or less.
 void DatabaseEmailTeamNews::SendRatingWarning(unsigned int team)
 {
-    if (lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE) {
+    if (gDatabase->GetGameMode() == GAMEMODE_DYNASTYMODE) {
         int rating = GetManagerRating();
         if (rating <= 2) {
             DatabasePackedCodesRow email(GetKind(), team, (unsigned int)rating, 0, 0, 0, 0, 2, 0);
@@ -22529,7 +22529,7 @@ void DatabaseEmailTeamNews::SendRatingWarning(unsigned int team)
 // Whether news with these codes is still in the inbox.
 int DatabaseEmailTeamNews::WasSent(int code, int first, int second) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
         const DatabaseCompactRow* email = manager->GetCompactRow(row);
         DatabaseEmailReader reader(*email);
@@ -22548,7 +22548,7 @@ int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, i
 {
     if (cSeason::Get()->IsPlayoffs() || gTestChampionMail) {
         unsigned int team = first->mRecord.mKey;
-        cDatabaseTableManager* manager = lbl_8061930C;
+        cDatabaseTableManager* manager = gDatabase;
         unsigned int otherTeam = second->mRecord.mKey;
         unsigned int organization = manager->GetLabelRowWord(0);
         int level = manager->GetTeamLevel(team);
@@ -22636,7 +22636,7 @@ int DatabaseEmailTeamNews::GetTextId(int part, const DatabaseCompactRow& email) 
         if (codeX == 0) {
             if (codeY == 0) {
                 text.mSender = 0x1D55;
-                if (lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE) {
+                if (gDatabase->GetGameMode() == GAMEMODE_DYNASTYMODE) {
                     int subjects[2] = { 0x1D97, 0x1D9A };
                     int bodies[5] = { 0x1E61, 0x1E62, 0x1E63, 0x1E64, 0x1E65 };
                     text.mSubject = subjects[email.GetDay() % 2];
@@ -22676,11 +22676,11 @@ void DatabaseEmailDisabledListAdvice::CheckTeam(unsigned int team)
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int staff = 0;
     int level = manager->GetTeamLevel(team);
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_TRAINER), lbl_8061930C->GetLabelRowWord(0));
+        staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_TRAINER), gDatabase->GetLabelRowWord(0));
     int count = manager->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i) {
         unsigned int player = manager->GetTeamPlayer(team, i);
@@ -22711,7 +22711,7 @@ void DatabaseEmailDisabledListAdvice::GetSenderText(const DatabaseCompactRow& em
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff)
-            AddStaffName(lbl_8061977C, staff, 4, text);
+            AddStaffName(gLocale, staff, 4, text);
     }
 }
 
@@ -22739,14 +22739,14 @@ int DatabaseEmailDisabledListAdvice::CheckAction(const DatabaseCompactRow& email
 // email also carries whether the player is out for the rest of the season, or of spring training.
 void DatabaseEmailInjuryNews::SendInjury(unsigned int player, unsigned int team, int injury, int days)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (mBlocked)
         return;
     int level = manager->GetTeamLevel(team);
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(level == 0 ? 6 : 7),
-                                                        lbl_8061930C->GetLabelRowWord(0));
+        staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(level == 0 ? 6 : 7),
+                                                        gDatabase->GetLabelRowWord(0));
     if (days > 5) {
         int code = 0;
         if (injury != 0x31) {
@@ -22787,7 +22787,7 @@ void DatabaseEmailInjuryNews::GetSenderText(const DatabaseCompactRow& email, uns
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff)
-            AddStaffName(lbl_8061977C, staff, 3, text);
+            AddStaffName(gLocale, staff, 3, text);
     }
 }
 
@@ -22860,7 +22860,7 @@ void DatabaseEmailMinorsReport::SendPitchers(unsigned int organization)
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerList<40> playersAAA;
     cPlayerList<40> playersAA;
     cPlayerList<40> playersA;
@@ -22907,7 +22907,7 @@ void DatabaseEmailMinorsReport::SendHitters(unsigned int organization)
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerList<40> playersAAA;
     cPlayerList<40> playersAA;
     cPlayerList<40> playersA;
@@ -22972,7 +22972,7 @@ void DatabaseEmailMinorsReport::GetSenderText(const DatabaseCompactRow& email, u
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff)
-            AddStaffName(lbl_8061977C, staff, 0, text);
+            AddStaffName(gLocale, staff, 0, text);
     }
 }
 
@@ -22986,7 +22986,7 @@ void DatabaseEmailRosterAdvice::SendDemotion(unsigned int organization)
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cPlayerList<40> players;
     cPlayerList<120> allPlayers;
     int potential;
@@ -22995,10 +22995,10 @@ void DatabaseEmailRosterAdvice::SendDemotion(unsigned int organization)
     } else {
         unsigned int firstStaff = GetStaffMember(organization, 0, 0);
         unsigned int secondStaff = GetStaffMember(organization, 0, 1);
-        int skill = (int)((lbl_8061930C->ReadTable0IntByKey(0x12, firstStaff)
-                           + lbl_8061930C->ReadTable0IntByKey(0x15, firstStaff)
-                           + lbl_8061930C->ReadTable0IntByKey(0x12, secondStaff)
-                           + lbl_8061930C->ReadTable0IntByKey(0x15, secondStaff))
+        int skill = (int)((gDatabase->ReadTable0IntByKey(0x12, firstStaff)
+                           + gDatabase->ReadTable0IntByKey(0x15, firstStaff)
+                           + gDatabase->ReadTable0IntByKey(0x12, secondStaff)
+                           + gDatabase->ReadTable0IntByKey(0x15, secondStaff))
                           * 0.25f);
         switch (RollSkill(skill, RandomFraction())) {
         case 0:
@@ -23054,16 +23054,16 @@ void DatabaseEmailRosterAdvice::SendPromotion(unsigned int organization)
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int potential;
     if (cFESettings::Get()->IsDynasty()) {
         potential = PickWeighted(2, 3, 4, 0.15f, 0.35f, 0.5f);
     } else {
         unsigned int staff =
-            lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
-                                                    lbl_8061930C->GetLabelRowWord(0));
-        potential = PickBySkill((int)(lbl_8061930C->ReadTable0IntByKey(0x12, staff)
-                                   + lbl_8061930C->ReadTable0IntByKey(0x15, staff) * 0.5f));
+            gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
+                                                    gDatabase->GetLabelRowWord(0));
+        potential = PickBySkill((int)(gDatabase->ReadTable0IntByKey(0x12, staff)
+                                   + gDatabase->ReadTable0IntByKey(0x15, staff) * 0.5f));
     }
     cPlayerList<40> players;
     cPlayerList<120> allPlayers;
@@ -23160,7 +23160,7 @@ void DatabaseEmailRosterAdvice::GetSenderText(const DatabaseCompactRow& email, u
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff)
-            AddStaffName(lbl_8061977C, staff, 0, text);
+            AddStaffName(gLocale, staff, 0, text);
     }
 }
 
@@ -23187,7 +23187,7 @@ void DatabaseEmailPlayerReport::SendUnasked(unsigned int organization, int sende
     KeepTeamHappiness(1);
     cPlayerList<40> players;
     cPlayerList<40> teamPlayers;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int reason = 3;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
         unsigned int team = manager->ReadPayloadIntByKey(GetLevelTeamField(level), organization);
@@ -23270,7 +23270,7 @@ int DatabaseEmailPlayerReport::SendReply(int slot, int day)
     unsigned int player = mPlayers[slot];
     if (!player)
         return 0;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int answer = 1;
     unsigned int row = manager->GetLabelRowWord(0);
     unsigned int team = manager->GetPlayerTeam(player);
@@ -23421,7 +23421,7 @@ void DatabaseEmailPlayerReport::GetSenderText(const DatabaseCompactRow& email, u
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff)
-            AddStaffName(lbl_8061977C, staff, 0, text);
+            AddStaffName(gLocale, staff, 0, text);
     }
 }
 
@@ -23432,9 +23432,9 @@ void DatabaseEmailTradeAdvice::SendPlayer(unsigned int organization)
         return;
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
-                                                        lbl_8061930C->GetLabelRowWord(0));
-    cDatabaseTableManager* manager = lbl_8061930C;
+        staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
+                                                        gDatabase->GetLabelRowWord(0));
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int player = FindPlayer(organization, staff, 0.15f, 0.35f, 0.5f);
     int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
     if (player) {
@@ -23492,7 +23492,7 @@ void DatabaseEmailTradeAdvice::SendPlayer(unsigned int organization)
 unsigned int DatabaseEmailTradeAdvice::FindPlayer(unsigned int organization, unsigned int staff,
                                                   float firstOdds, float secondOdds, float thirdOdds) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int filter = TEAMS_AAA;
     int roll = rand() % 3;
     if (roll == 1)
@@ -23503,7 +23503,7 @@ unsigned int DatabaseEmailTradeAdvice::FindPlayer(unsigned int organization, uns
     if (cFESettings::Get()->IsDynasty() || !staff)
         potential = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
     else
-        potential = PickBySkill(lbl_8061930C->ReadTable3IntByKey(0xE, staff));
+        potential = PickBySkill(gDatabase->ReadTable3IntByKey(0xE, staff));
     cTeamList<130> teams;
     cPlayerList<40> players;
     ListTeams(&teams, filter);
@@ -23557,7 +23557,7 @@ void DatabaseEmailTradeAdvice::GetSenderText(const DatabaseCompactRow& email, un
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff)
-            AddStaffName(lbl_8061977C, staff, 3, text);
+            AddStaffName(gLocale, staff, 3, text);
     }
 }
 
@@ -23587,7 +23587,7 @@ void DatabaseEmailLineupAdvice::SendPlayer(unsigned int organization, int isPitc
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int player = FindPlayer(organization, isPitcher, 0.15f, 0.35f, 0.5f);
     if (!player)
         return;
@@ -23619,20 +23619,20 @@ void DatabaseEmailLineupAdvice::SendPlayer(unsigned int organization, int isPitc
 unsigned int DatabaseEmailLineupAdvice::FindPlayer(unsigned int organization, int isPitcher, float firstOdds,
                                                    float secondOdds, float thirdOdds) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int potential;
     if (!isPitcher || cFESettings::Get()->IsDynasty()) {
         potential = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
     } else {
         unsigned int staff =
-            lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_PITCHINGCOACH),
-                                                    lbl_8061930C->GetLabelRowWord(0));
+            gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_PITCHINGCOACH),
+                                                    gDatabase->GetLabelRowWord(0));
         if (!staff)
             potential = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
         else
-            potential = PickBySkill((lbl_8061930C->ReadTable2IntByKey(0xD, staff)
-                                  + lbl_8061930C->ReadTable2IntByKey(0xE, staff)
-                                  + lbl_8061930C->ReadTable2IntByKey(0xF, staff))
+            potential = PickBySkill((gDatabase->ReadTable2IntByKey(0xD, staff)
+                                  + gDatabase->ReadTable2IntByKey(0xE, staff)
+                                  + gDatabase->ReadTable2IntByKey(0xF, staff))
                                  / 3);
     }
     cPlayerList<40> players;
@@ -23681,7 +23681,7 @@ void DatabaseEmailLineupAdvice::GetSenderText(const DatabaseCompactRow& email, u
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff) {
-            DatabaseLocaleResources* resources = lbl_8061977C;
+            DatabaseLocaleResources* resources = gLocale;
             int role = 3;
             switch (reader.mEmail.GetCodeX()) {
             case 0:
@@ -23898,7 +23898,7 @@ void DatabaseEmailScoutingReport::GetSenderText(const DatabaseCompactRow& email,
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff) {
-            DatabaseLocaleResources* resources = lbl_8061977C;
+            DatabaseLocaleResources* resources = gLocale;
             int role = 3;
             if (report == 5)
                 role = 2;
@@ -23929,10 +23929,10 @@ int DatabaseEmailScoutingReport::SendReply(int slot, int day)
 // The team that one of the player's four teams meets on a day, or 0 when it has no game.
 unsigned int DatabaseEmailScoutingReport::GetOpponent(int level, int day) const
 {
-    unsigned int row = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int row = gDatabase->GetLabelRowWord(0);
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     int field = GetLevelTeamField(level);
-    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(field, row);
+    unsigned int team = gDatabase->ReadPayloadIntByKey(field, row);
     if (calendar->HasGame(day, team) != 1)
         return 0;
     return calendar->GetOpponent(level, calendar->FindGame(day, team), team);
@@ -24004,10 +24004,10 @@ int DatabaseEmailScoutingReport::SendStrengthReport(unsigned int team)
     unsigned int staff = 0;
     int bonus = 0;
     if (cFESettings::Get()->IsOwner()) {
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
-                                                        lbl_8061930C->GetLabelRowWord(0));
+        staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        gDatabase->GetLabelRowWord(0));
         if (staff)
-            bonus = (RollSkill(lbl_8061930C->ReadTable3IntByKey(SCOUT_POTENTIAL, staff), RandomFraction()) - 2) * -5;
+            bonus = (RollSkill(gDatabase->ReadTable3IntByKey(SCOUT_POTENTIAL, staff), RandomFraction()) - 2) * -5;
         else
             bonus = 0;
     }
@@ -24039,11 +24039,11 @@ int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level
         return 0;
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
-                                                        lbl_8061930C->GetLabelRowWord(0));
+        staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        gDatabase->GetLabelRowWord(0));
     if (!cSeason::Get()->IsRegularSeason())
         return 0;
-    int division = lbl_8061930C->ReadLookupIntByKey(1, team);
+    int division = gDatabase->ReadLookupIntByKey(1, team);
     cDivisionStandings& standings = *cSeason::Get()->GetMajorLeagueStandings()->GetDivision(division);
     cDivisionStanding standing;
     unsigned int i;
@@ -24055,8 +24055,8 @@ int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level
     if (i >= standings.GetCount())
         return 0;
     float gamesBehind = standing.mGamesBehind;
-    int wins = (int)lbl_8061930C->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
-    int runs = lbl_8061930C->GetTeamRuns(team);
+    int wins = (int)gDatabase->ReadLookupPairFloatByKey(TEAM_RECORD_WINS, team, 1);
+    int runs = gDatabase->GetTeamRuns(team);
     DatabasePackedCodesRow email(kEmailScoutingReport, team, (short)(gamesBehind * 10.0f), (short)runs, staff,
                                  (short)wins, 2, 0, 0);
     Send(&email, 0, 0, 0);
@@ -24072,9 +24072,9 @@ int DatabaseEmailScoutingReport::SendHitterReport(int game, unsigned int team, i
         return 0;
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
-                                                        lbl_8061930C->GetLabelRowWord(0));
-    cDatabaseTableManager* manager = lbl_8061930C;
+        staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        gDatabase->GetLabelRowWord(0));
+    cDatabaseTableManager* manager = gDatabase;
     int set = GetLevelStatSet(level, 1);
     unsigned int home = manager->GetGameTeam(game, TEAM_HOME, level);
     unsigned int away = manager->GetGameTeam(game, TEAM_AWAY, level);
@@ -24120,12 +24120,12 @@ int DatabaseEmailScoutingReport::SendHitterReport(int game, unsigned int team, i
 // Reports who pitches in the game and who is next in the rotation.
 int DatabaseEmailScoutingReport::SendStarterReport(int game, unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int staff = 0;
     unsigned int starter = manager->GetNextStarter(team);
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
-                                                        lbl_8061930C->GetLabelRowWord(0));
+        staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        gDatabase->GetLabelRowWord(0));
     unsigned int next = 0;
     for (int i = 0; i <= 4; ++i) {
         if (starter == manager->GetStarter(team, i)) {
@@ -24150,14 +24150,14 @@ int DatabaseEmailScoutingReport::SendPitchingReport(unsigned int team, int level
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner()) {
         if (level == kTeamLevelMajor)
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_PITCHINGCOACH),
-                                                            lbl_8061930C->GetLabelRowWord(0));
+            staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_PITCHINGCOACH),
+                                                            gDatabase->GetLabelRowWord(0));
         else
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_PITCHINGCOACH),
-                                                            lbl_8061930C->GetLabelRowWord(0));
+            staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_PITCHINGCOACH),
+                                                            gDatabase->GetLabelRowWord(0));
     }
     int set = GetLevelStatSet(level, 1);
-    float average = lbl_8061930C->GetTeamEarnedRunAverage(team, set);
+    float average = gDatabase->GetTeamEarnedRunAverage(team, set);
     int grade = 1;
     if (average > 4.5f)
         grade = 0;
@@ -24180,13 +24180,13 @@ int DatabaseEmailScoutingReport::SendBattingReport(unsigned int team, int level,
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner()) {
         if (level == kTeamLevelMajor)
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_HITTINGCOACH),
-                                                            lbl_8061930C->GetLabelRowWord(0));
+            staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_HITTINGCOACH),
+                                                            gDatabase->GetLabelRowWord(0));
         else
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_HITTINGCOACH),
-                                                            lbl_8061930C->GetLabelRowWord(0));
+            staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_HITTINGCOACH),
+                                                            gDatabase->GetLabelRowWord(0));
     }
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int set = GetLevelStatSet(level, 1);
     int first = manager->GetTeamRuns(team);
     int second = manager->GetTeamHomeRuns(team, set);
@@ -24201,7 +24201,7 @@ int DatabaseEmailScoutingReport::SendBattingReport(unsigned int team, int level,
 int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply, int slot)
 {
     int result = 0;
-    int level = lbl_8061930C->GetTeamLevel(team);
+    int level = gDatabase->GetTeamLevel(team);
     int grade = 0;
     unsigned int staff = 0;
     DatabaseTeamRatings ratings;
@@ -24209,13 +24209,13 @@ int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply
     int bonus = 0;
     if (cFESettings::Get()->IsOwner()) {
         if (level == kTeamLevelMajor)
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
-                                                            lbl_8061930C->GetLabelRowWord(0));
+            staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                            gDatabase->GetLabelRowWord(0));
         else
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
-                                                            lbl_8061930C->GetLabelRowWord(0));
+            staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
+                                                            gDatabase->GetLabelRowWord(0));
         if (staff)
-            bonus = (RollSkill(lbl_8061930C->ReadTable3IntByKey(SCOUT_POTENTIAL, staff), RandomFraction()) - 2) * -5;
+            bonus = (RollSkill(gDatabase->ReadTable3IntByKey(SCOUT_POTENTIAL, staff), RandomFraction()) - 2) * -5;
         else
             bonus = 0;
     }
@@ -24288,7 +24288,7 @@ int DatabaseEmailScoutingReport::PickBestRating(unsigned int team, int bonus, in
 {
     int report = 5;
     DatabaseTeamRatings ratings;
-    ratings.Load(lbl_8061930C->GetTeamLevel(team));
+    ratings.Load(gDatabase->GetTeamLevel(team));
     *rating = ratings.GetBattingRank(team) + bonus;
     int value = ratings.GetPitchingRank(team) + bonus;
     if (value > *rating) {
@@ -24313,7 +24313,7 @@ int DatabaseEmailScoutingReport::PickWorstRating(unsigned int team, int bonus, i
 {
     int report = 1;
     DatabaseTeamRatings ratings;
-    ratings.Load(lbl_8061930C->GetTeamLevel(team));
+    ratings.Load(gDatabase->GetTeamLevel(team));
     *rating = ratings.GetBattingRank(team) + bonus;
     int value = ratings.GetPitchingRank(team) + bonus;
     if (value < *rating) {
@@ -24353,7 +24353,7 @@ void DatabaseEmailFanMail::SendTeamLetter()
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
     DatabasePackedCodesRow email(GetKind(), team, 0, 0, (signed char)1, 0, 0, 0, 0);
     Send(&email, 0, 0, 0);
@@ -24414,7 +24414,7 @@ void DatabaseEmailLeaderNews::Reset()
 // After a major league game, checks the season totals of everyone who added to one.
 void DatabaseEmailLeaderNews::SendGame(cInGameTeam* team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int teamRow = team->mRecord.mKey;
     int level = manager->GetTeamLevel(teamRow);
     if (level != kTeamLevelMajor || mBlocked)
@@ -24483,11 +24483,11 @@ const DatabaseLeaderSteps kLeaderSteps[NUM_LEADER_TOTALS] = {
 int DatabaseEmailLeaderNews::SendTotal(int category, unsigned int player, cInGameTeam* team, int total,
                                        int games)
 {
-    if (lbl_8061930C->GetTeamLevel(team->mRecord.mKey) == 0 && total > mBest[category]) {
+    if (gDatabase->GetTeamLevel(team->mRecord.mKey) == 0 && total > mBest[category]) {
         unsigned int staff = 0;
         if (cFESettings::Get()->IsOwner())
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
-                                                            lbl_8061930C->GetLabelRowWord(0));
+            staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                            gDatabase->GetLabelRowWord(0));
         mBest[category] = total;
         unsigned short count = total;
         bool isLate = count >= kLeaderSteps[category].mFrom && count % kLeaderSteps[category].mLateStep == 0;
@@ -24537,7 +24537,7 @@ int DatabaseEmailLeaderNews::ProjectBatting(unsigned int player, int total, cInG
 {
     unsigned int teamRow = team->mRecord.mKey;
     int index = team->FindRosterIndex(player, 1);
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int current = manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
     current += team->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, (unsigned char)index, ALL_STAT_SPLITS,
                                          STATS_THIS_GAME);
@@ -24555,7 +24555,7 @@ int DatabaseEmailLeaderNews::ProjectPitching(unsigned int player, int total, cIn
 {
     unsigned int teamRow = team->mRecord.mKey;
     int index = team->FindRosterIndex(player, 1);
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int current = manager->GetPitchingStat(PITCHING_INNINGS, player, STATS_THIS_YEAR);
     current += team->GetPitchingStat(PITCHING_INNINGS, (unsigned char)index, STATS_THIS_GAME);
     int played = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, teamRow, 1);
@@ -24570,7 +24570,7 @@ int DatabaseEmailLeaderNews::ProjectPitching(unsigned int player, int total, cIn
 // Projects a total from the games the pitcher was in.
 int DatabaseEmailLeaderNews::ProjectWins(unsigned int player, int total, cInGameTeam* team, int games) const
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int teamRow = team->mRecord.mKey;
     int current = manager->GetPitchingStat(PITCHING_GAMES, player, STATS_THIS_YEAR) + 1;
     int played = (int)manager->ReadLookupPairFloatByKey(TEAM_RECORD_GAMES, teamRow, 1);
@@ -24598,7 +24598,7 @@ void DatabaseEmailLeaderNews::GetSenderText(const DatabaseCompactRow& email, uns
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff)
-            AddStaffName(lbl_8061977C, staff, 3, text);
+            AddStaffName(gLocale, staff, 3, text);
     }
 }
 
@@ -24635,7 +24635,7 @@ void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (!manager->GetSavedGameOptions()->mUseRatingBoost)
         return;
     float percentage = cSeason::Get()->GetTeamStrength(team);
@@ -24725,7 +24725,7 @@ int DatabaseEmailMoraleReport::GetTextId(int part, const DatabaseCompactRow& ema
         break;
     }
     if (reader.mEmail.GetSecondWord() == 0) {
-        if (lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE) {
+        if (gDatabase->GetGameMode() == GAMEMODE_DYNASTYMODE) {
             DatabaseEmailText texts[2] = {
                 { sender, 0x1D67, 0x1E1C },
                 { sender, 0x1D67, 0x1E1C },
@@ -24774,7 +24774,7 @@ void DatabaseEmailMoraleReport::GetSenderText(const DatabaseCompactRow& email, u
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (reader.mEmail.GetSecondWord() == 0 && staff)
-            AddStaffName(lbl_8061977C, staff, 0, text);
+            AddStaffName(gLocale, staff, 0, text);
     }
 }
 
@@ -24783,7 +24783,7 @@ void DatabaseEmailTradeBlockNews::SendPlayer(unsigned int player, unsigned int t
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int row = manager->GetLabelRowWord(0);
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
         if (team == manager->ReadPayloadIntByKey(GetLevelTeamField(level), row))
@@ -24791,8 +24791,8 @@ void DatabaseEmailTradeBlockNews::SendPlayer(unsigned int player, unsigned int t
     }
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
-                                                        lbl_8061930C->GetLabelRowWord(0));
+        staff = gDatabase->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        gDatabase->GetLabelRowWord(0));
     int first = rand() % 2;
     int second;
     if (cFESettings::Get()->IsDynasty()) {
@@ -24860,7 +24860,7 @@ void DatabaseEmailTradeBlockNews::GetSenderText(const DatabaseCompactRow& email,
         DatabaseEmailReader reader(email);
         unsigned int staff = reader.mEmail.GetThirdWord();
         if (staff)
-            AddStaffName(lbl_8061977C, staff, 3, text);
+            AddStaffName(gLocale, staff, 3, text);
     }
 }
 
@@ -24893,7 +24893,7 @@ int DatabaseEmailTradeBlockNews::CheckAction(const DatabaseCompactRow& email) co
     int result = DatabaseEmailKind::CheckAction(email);
     if (result != 1)
         return result;
-    if (lbl_8061930C->GetSavedGameOptions()->mTradeDeadline == 1 && cSeason::Get()->IsTradeDeadlineOver() != 0)
+    if (gDatabase->GetSavedGameOptions()->mTradeDeadline == 1 && cSeason::Get()->IsTradeDeadlineOver() != 0)
         return 3;
     return 6;
 }
@@ -24904,7 +24904,7 @@ void DatabaseEmailTradeNews::SendTrade(unsigned int firstPlayer, unsigned int fi
 {
     if (mBlocked)
         return;
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     if (manager->GetTeamLevel(firstTeam) == 0 && manager->GetTeamLevel(secondTeam) == 0) {
         int firstPotential = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, firstPlayer);
         int secondPotential = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, secondPlayer);
@@ -24945,7 +24945,7 @@ DatabaseEmailOwnerNews::DatabaseEmailOwnerNews()
 // A budget cut goes with two of the codes.
 void DatabaseEmailOwnerNews::SendNews(int code)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
     int money = code == 4 ? -10000000 : code == 3 ? -5000000 : 0;
     DatabasePackedCodesRow email(kEmailOwnerNews, team, money, 0, 0, code, 0, 0);
@@ -25776,7 +25776,7 @@ void cOwnerFinances::SetStartingBalance(unsigned int organization)
 {
     if (cFESettings::Get()->IsOwner() != true || mHasStartingBalance)
         return;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     float payroll = database->GetPayroll(database->GetLabelRowWord(0));
     float balance = 0.0f;
     switch (database->GetSavedGameOptions()->mBudgetDifficulty) {
@@ -25816,7 +25816,7 @@ void cOwnerFinances::StartSeason()
     if (cFESettings::Get()->IsOwner() != true)
         return;
     cSeason* season = cSeason::Get();
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     mPromotions->ClearSchedule();
     mLedger->StartSeason();
     if (season->IsRegularSeason()) {
@@ -25872,7 +25872,7 @@ void cOwnerFinances::UpdatePayroll()
 {
     if (cFESettings::Get()->IsOwner() != true)
         return;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int organization = database->GetLabelRowWord(0);
     mLedger->ClearYearlyExpense(kOwnerExpensePayroll);
     float payroll = database->GetPlayerPayroll(organization);
@@ -25884,7 +25884,7 @@ void cOwnerFinances::UpdateMinorsPayroll()
 {
     if (cFESettings::Get()->IsOwner() != true)
         return;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     unsigned int organization = database->GetLabelRowWord(0);
     mLedger->ClearYearlyExpense(kOwnerExpenseMinorsPayroll);
     float payroll = database->GetStaffPayroll(organization);
@@ -25900,8 +25900,8 @@ void cOwnerFinances::RecordGame()
     cSeason* season = cSeason::Get();
     if (!season->IsRegularSeason() && !season->IsPlayoffs())
         return;
-    cBackend* setup = lbl_806192E0->mGames[0];
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* setup = gGameStore->mGames[0];
+    cDatabaseTableManager* database = gDatabase;
     unsigned int home = database->GetOrganization(setup->mGame.mState->mTeams[0].mRecord.mKey);
     unsigned int organization = database->GetLabelRowWord(0);
     int game = setup->mConditions->mSeasonGame;
@@ -25983,7 +25983,7 @@ int cOwnerFinances::UpdateNews()
 float cOwnerFinances::GetBallparkRating()
 {
     float rating = 0.0f;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     rating = lbl_806E03A0[0] * mStands->GetRating() + lbl_806E03A0[1] * mStaff->GetRating()
         + lbl_806E03A0[2] * mStores->GetRating() + lbl_806E03A0[3] * database->GetOwnerStadium()->GetRating();
     rating = Max(Min(rating, 1.0f), 0.0f);
@@ -26012,7 +26012,7 @@ void cOwnerFinances::UpdatePayrollRevenue(int isNewSeason)
     if (cFESettings::Get()->IsOwner() != true || cSeason::Get()->IsRegularSeason() != true)
         return;
     if (isNewSeason || !mNextPayrollDay || mNextPayrollDay - cSeason::Get()->GetCurrentDay() <= 0) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         DatabaseEmailInbox* inbox = database->GetEmailInbox();
         cSeason* season = cSeason::Get();
         unsigned int organization = database->GetLabelRowWord(0);
@@ -26212,7 +26212,7 @@ void cOwnerLedger::ClearYear()
 void cOwnerLedger::StartSeason()
 {
     ClearYear();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     int first = database->GetGameDay(0, kTeamLevelMajor);
     int last = database->GetGameDay(database->CountGames(kTeamLevelMajor) - 1, kTeamLevelMajor);
     for (int league = 0; league < 4; ++league) {
@@ -26267,7 +26267,7 @@ void cOwnerLedger::PassDay()
         if (mDaysPassed < mSeasonDays)
             ++mDaysPassed;
     } else if (cSeason::Get()->IsPlayoffs()) {
-        int state = GetPlayoffStatus(lbl_8061930C->GetLabelRowWord(0), kTeamLevelMajor);
+        int state = GetPlayoffStatus(gDatabase->GetLabelRowWord(0), kTeamLevelMajor);
         if (state != RACE_ELIMINATED && state != RACE_OPEN)
             BookDay();
     }
@@ -26547,7 +26547,7 @@ float cOwnerLedger::GetGameRevenue(int game)
 int cOwnerLedger::FindGameAgainst(int team, int index, int isBefore)
 {
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     if (isBefore)
         --index;
     int isFound = 0;
@@ -26570,8 +26570,8 @@ int cOwnerLedger::FindGameAgainst(int team, int index, int isBefore)
 // Adds a home game, and brings the average attendance up to date.
 void cOwnerLedger::RecordGame(int game)
 {
-    cBackend* setup = lbl_806192E0->mGames[0];
-    int attendance = lbl_8061930C->GetOwnerFinances()->mAttendance->GetTotal();
+    cBackend* setup = gGameStore->mGames[0];
+    int attendance = gDatabase->GetOwnerFinances()->mAttendance->GetTotal();
     if (!cSeason::Get()->IsPlayoffs()) {
         ++mLastGame;
         mGames[mLastGame].mGame = game;
@@ -26805,7 +26805,7 @@ void cOwnerItems::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     int mode = transfer.GetMode();
     if (mode == 0) {
         int count = 0;
-        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
+        ReadDatabaseCursorBytes(gDatabase, cursor, &count, sizeof(count));
         if (!transfer.GetSkipCopy())
             mItemCount = count;
         transfer.TransferBytes(cursor, mCounts, count * sizeof(*mCounts));
@@ -27049,8 +27049,8 @@ void cConcessionPrices::RecordSales()
 cOwnerPrices::Range* cConcessionPrices::GetRange(int index)
 {
     if (cFESettings::Get()->IsOwner() && index == kNumConcessions - 1) {
-        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
-        SetLocalGood(cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(0, organization)));
+        unsigned int organization = gDatabase->GetLabelRowWord(0);
+        SetLocalGood(cFESettings::FindTeam(gDatabase->ReadPayloadIntByKey(0, organization)));
     }
     return cOwnerPrices::GetRange(index);
 }
@@ -27226,8 +27226,8 @@ void cTicketPrices::RecordSales()
     int seats[kNumSeatSections];
     int section = 0;
     int capacity = 0;
-    cSeatingUpgrade* seating = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
-    cOwnerAttendance* attendance = lbl_8061930C->GetOwnerFinances()->mAttendance;
+    cSeatingUpgrade* seating = (cSeatingUpgrade*)gDatabase->GetOwnerStadium()->GetUpgrade(1);
+    cOwnerAttendance* attendance = gDatabase->GetOwnerFinances()->mAttendance;
     int game = mLedger->GetGame(mLedger->GetLastGame());
     int free[kNumSeatSections] = { 0 };
     float shares[kNumSeatSections];
@@ -27237,7 +27237,7 @@ void cTicketPrices::RecordSales()
     }
     for (int section = 0; section < kNumSeatSections - 1; ++section)
         shares[section] = (float)seats[section] / (float)capacity;
-    cOwnerPromotions* promotions = lbl_8061930C->GetOwnerFinances()->mPromotions;
+    cOwnerPromotions* promotions = gDatabase->GetOwnerFinances()->mPromotions;
     if (promotions->HasPromotion(game)) {
         cOwnerPromotions::Promotion* promotion = promotions->GetPromotion(game);
         if (promotion->mItem == kPromotionFreeTickets) {
@@ -27337,7 +27337,7 @@ float cOwnerPromotions::GetVisitorStrength(int game)
     } else if (cSeason::Get()->mCalendar->IsAllStarGame(game, 0)) {
         strength = 1.0f;
     } else {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
         unsigned int visitors = cSeason::Get()->mCalendar->GetOpponent(0, game, team);
         strength = cSeason::Get()->GetStarterRating(visitors);
@@ -27361,7 +27361,7 @@ int cOwnerPromotions::GetFanInterest(int game)
     if (mLedger->HasGame(game)) {
         interest = mLedger->GetFanInterest(game);
     } else {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
         interest = cSeason::Get()->GetFanInterest(game, team);
     }
@@ -27371,7 +27371,7 @@ int cOwnerPromotions::GetFanInterest(int game)
 // Tells whether something is given away at a game.
 bool cOwnerPromotions::HasPromotion(int game)
 {
-    int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
+    int day = gDatabase->GetGameDay(game, kTeamLevelMajor);
     for (int i = 0; i <= mLastPromotion; ++i) {
         if (day == mPromotions[i].mDay && mPromotions[i].mIsFirstGame == IsFirstGameOfDay(game, day))
             return 1;
@@ -27383,7 +27383,7 @@ bool cOwnerPromotions::HasPromotion(int game)
 // first one, so ask HasPromotion before.
 cOwnerPromotions::Promotion* cOwnerPromotions::GetPromotion(int game)
 {
-    int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
+    int day = gDatabase->GetGameDay(game, kTeamLevelMajor);
     for (int i = 0; i <= mLastPromotion; ++i) {
         if (day == mPromotions[i].mDay && mPromotions[i].mIsFirstGame == IsFirstGameOfDay(game, day))
             return &mPromotions[i];
@@ -27394,7 +27394,7 @@ cOwnerPromotions::Promotion* cOwnerPromotions::GetPromotion(int game)
 // Buys lots of an item and plans to give them away at a game.
 void cOwnerPromotions::Schedule(int item, int lots, int game)
 {
-    int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
+    int day = gDatabase->GetGameDay(game, kTeamLevelMajor);
     cOwnerItems::Buy(item, -1.0f, -1.0f, lots);
     ++mLastPromotion;
     mPromotions[mLastPromotion].mDay = day;
@@ -27467,7 +27467,7 @@ float cOwnerPromotions::GetAttendanceBoost(int game)
 int cOwnerPromotions::CountEarlier(int game, int item)
 {
     int count = 0;
-    int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
+    int day = gDatabase->GetGameDay(game, kTeamLevelMajor);
     int isFound = 0;
     for (int i = mLastPromotion; i >= 0; --i) {
         if (!isFound) {
@@ -27482,7 +27482,7 @@ int cOwnerPromotions::CountEarlier(int game, int item)
 // Tells whether a game is the first of its day for the club: the second game of a doubleheader is not.
 int cOwnerPromotions::IsFirstGameOfDay(int game, int day)
 {
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     int previousDay = 0;
     int currentDay = 0;
@@ -27529,7 +27529,7 @@ void cOwnerNews::Reset()
 int cOwnerNews::Update()
 {
     if (cSeason::Get()->IsRegularSeason() && cFESettings::Get()->IsOwner()) {
-        int isOn = lbl_8061930C->GetSavedGameOptions()->mHasOwnerNews;
+        int isOn = gDatabase->GetSavedGameOptions()->mHasOwnerNews;
         unsigned int day = cSeason::Get()->GetDay();
         if (isOn == 1 && mLastDay < day) {
             mLastDay = day;
@@ -27558,7 +27558,7 @@ int cOwnerNews::Update()
             if (GetDayDate(cSeason::Get()->GetDay()).year == kFirstOwnerYear + 1) {
                 int daysIn = day - cSeason::Get()->mCalendar->GetFirstDay();
                 if (daysIn == 1)
-                    lbl_8061930C->GetEmailInbox()->SendOwnerNews(18);
+                    gDatabase->GetEmailInbox()->SendOwnerNews(18);
             }
         }
     }
@@ -27591,8 +27591,8 @@ int cOwnerNews::TakeAlert(int isTitle)
 // Warns the owner when the club owes 5 or 10 million.
 int cOwnerNews::CheckDebt()
 {
-    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->mLedger;
+    DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->mLedger;
     cSeason* season = cSeason::Get();
     int calendarYear = GetDayDate(season->GetDay()).year;
     short year = calendarYear - kFirstOwnerYear;
@@ -27628,7 +27628,7 @@ int cOwnerNews::CheckDebt()
 // Praises the owner once, when a home game brings more than 5 million.
 int cOwnerNews::CheckGameRevenue()
 {
-    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->mLedger;
+    cOwnerLedger* ledger = gDatabase->GetOwnerFinances()->mLedger;
     float revenue = 0.0f;
     if (ledger->GetLastGame() >= 0)
         revenue = ledger->GetGameRevenue(ledger->GetLastGame());
@@ -27645,7 +27645,7 @@ int cOwnerNews::CheckGameRevenue()
 void cOwnerNews::CheckUpgrades()
 {
     cSeason* season = cSeason::Get();
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     DatabaseEmailInbox* inbox = database->GetEmailInbox();
     int year = GetDayDate(season->GetDay()).year - kFirstOwnerYear;
     if (year > 0 && season->GetDay() == season->mCalendar->GetFirstDay()) {
@@ -27662,8 +27662,8 @@ void cOwnerNews::CheckUpgrades()
 void cOwnerNews::CheckConcessionStands()
 {
     cSeason* season = cSeason::Get();
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
-    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
+    DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     int daysIn = season->GetDay() - season->mCalendar->GetFirstDay();
     if (daysIn == 30 || daysIn == 120) {
         for (int stand = 0; stand < kNumConcessionStands; ++stand) {
@@ -27680,8 +27680,8 @@ void cOwnerNews::CheckConcessionStands()
 void cOwnerNews::CheckSouvenirStores()
 {
     cSeason* season = cSeason::Get();
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
-    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
+    DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     int daysIn = season->GetDay() - season->mCalendar->GetFirstDay();
     int year = GetDayDate(season->GetDay()).year - kFirstOwnerYear;
     if ((year == 0 && daysIn == 75)
@@ -27699,8 +27699,8 @@ void cOwnerNews::CheckSouvenirStores()
 void cOwnerNews::CheckPromotions()
 {
     cSeason* season = cSeason::Get();
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
-    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
+    DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     int hasPromotion = 0;
     if (season->mCalendar->HasAllStarGame(season->GetDay(), 0)) {
         for (int item = 0; item < kNumPromotions; ++item) {
@@ -27716,8 +27716,8 @@ void cOwnerNews::CheckPromotions()
 void cOwnerNews::CheckStaff()
 {
     cSeason* season = cSeason::Get();
-    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
     int year = GetDayDate(season->GetDay()).year - kFirstOwnerYear;
     if (year > 0
         && (season->GetDay() == season->mCalendar->GetFirstDay()
@@ -27755,18 +27755,18 @@ void cOwnerNews::SendSeasonNews()
 {
     cSeason* season = cSeason::Get();
     cSeasonCalendar* calendar = season->mCalendar;
-    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    DatabaseEmailInbox* inbox = gDatabase->GetEmailInbox();
     unsigned int firstDay = calendar->GetFirstDay();
     unsigned int day = season->GetDay();
     int daysIn = day - firstDay;
     unsigned int year = GetDayDate(day).year - kFirstOwnerYear;
     if (day > firstDay && !mHadPromotion) {
-        cDatabaseTableManager* database = lbl_8061930C;
+        cDatabaseTableManager* database = gDatabase;
         int yesterday = day - 1;
         unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
         int game = calendar->FindGame(yesterday, team);
         if (game != -1) {
-            if (lbl_8061930C->GetOwnerFinances()->mPromotions->HasPromotion(game) == 1) {
+            if (gDatabase->GetOwnerFinances()->mPromotions->HasPromotion(game) == 1) {
                 inbox->SendOwnerNews(17);
                 mHadPromotion = 1;
             }
@@ -27785,13 +27785,13 @@ void cOwnerNews::SendSeasonNews()
             inbox->SendOwnerNews(11);
         }
     } else if (year == 1 && daysIn == 0 && season->IsRegularSeason() == true) {
-        cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+        cOwnerFinances* finances = gDatabase->GetOwnerFinances();
         if (finances->mLedger->GetBalance() < 0.0f
             && finances->mLedger->GetBalance() - finances->GetYearBalance(0) < 0.0f)
             inbox->SendOwnerNews(13);
     }
     if (calendar->HasAllStarGame(day - 1, 0) && year <= 2
-        && lbl_8061930C->GetOwnerFinances()->mLedger->GetBalance() < 0.0f)
+        && gDatabase->GetOwnerFinances()->mLedger->GetBalance() < 0.0f)
         inbox->SendOwnerNews(14);
 }
 
@@ -27808,10 +27808,10 @@ float gForcedAttendance[kNumSeatSections] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
 float cOwnerAttendance::Fill(int)
 {
     int capacity = 0;
-    cSeatingUpgrade* seating = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cSeatingUpgrade* seating = (cSeatingUpgrade*)gDatabase->GetOwnerStadium()->GetUpgrade(1);
+    cDatabaseTableManager* database = gDatabase;
     cTicketPrices* tickets = database->GetOwnerFinances()->mTicketPrices;
-    cBackend* setup = lbl_806192E0->mGames[0];
+    cBackend* setup = gGameStore->mGames[0];
     float filled = 0.0f;
     float total = 0.0f;
     unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
@@ -27933,7 +27933,7 @@ float cOwnerAttendance::GetPlayoffFactor()
 // How good a club's stars are, as a share of what they would be if every player had all five.
 float GetStarPower(unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int stars = 0;
     int count = manager->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i)
@@ -27954,7 +27954,7 @@ float ScaleStarInterest(float change);
 // finished record counts.
 int GetRecordTier(unsigned int team)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     cSeason* season = cSeason::Get();
     unsigned int user = manager->GetLabelRowWord(0);
     cSeasonCalendar* calendar = season->mCalendar;
@@ -27996,7 +27996,7 @@ int GetRecordTier(unsigned int team)
 int GetRecordInterest(unsigned int team)
 {
     int tier = GetRecordTier(team);
-    int change = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, team) - tier;
+    int change = gDatabase->ReadLookupIntByKey(TEAM_PAYROLL_TIER, team) - tier;
     if (change == 0)
         return 4;
     change += 4;
@@ -28020,7 +28020,7 @@ float GetBallparkInterest()
 // How good the ballpark is, from 0 to 9: 9 for a rating over 90 percent.
 float GetBallparkGrade()
 {
-    int rating = (int)(lbl_8061930C->GetOwnerFinances()->GetBallparkRating() * 100.0f + 0.5f);
+    int rating = (int)(gDatabase->GetOwnerFinances()->GetBallparkRating() * 100.0f + 0.5f);
     if (rating > 90)
         return 9.0f;
     if (rating > 0)
@@ -28032,11 +28032,11 @@ float GetBallparkGrade()
 // first asked.
 float GetStarInterest(unsigned int team)
 {
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
     if (finances->GetStarPower() == 0.0f)
         finances->SetStarPower(GetStarPower(team));
-    float change = GetStarPower(team) - lbl_8061930C->GetOwnerFinances()->GetStarPower();
-    change /= lbl_8061930C->GetOwnerFinances()->GetStarPower();
+    float change = GetStarPower(team) - gDatabase->GetOwnerFinances()->GetStarPower();
+    change /= gDatabase->GetOwnerFinances()->GetStarPower();
     return ScaleStarInterest(change);
 }
 
@@ -28078,7 +28078,7 @@ int GetFanInterest(unsigned int team)
     else if (interest < 0)
         interest = 0;
     if (interest > 4 && !gUsesForcedOwnerRating
-        && lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance() < -10000000.0f)
+        && gDatabase->GetOwnerFinances()->GetLedger()->GetBalance() < -10000000.0f)
         interest = 4;
     return interest;
 }
@@ -30611,7 +30611,7 @@ extern "C" void ReplaceDatabaseStoredRowLabelAndWord(DatabaseStoredRow* row, con
 void DatabaseStoredRow::CopyLabel(unsigned short* text, unsigned int capacity)
 {
     if (USTR_strcmp(mLabel, lbl_806022AC) == 0)
-        USTR_sprintf(mLabel, lbl_8061977C->GetText(0x3BF0), 1);
+        USTR_sprintf(mLabel, gLocale->GetText(0x3BF0), 1);
     unsigned int length = USTR_strlen(mLabel);
     if (capacity > length || capacity == 0) {
         USTR_strcpy(text, mLabel);
@@ -31969,7 +31969,7 @@ extern "C" void WriteDatabaseStoredSectionTextField(DatabaseStoredSectionText* r
 // player's position, and the league and division of the club.
 void DatabaseStoredSectionText::Set(int year, unsigned int team, unsigned int player)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     unsigned short name[32];
     manager->ReadAuxiliaryWideTextByKey(PLAYERTEXT_FIRSTNAME, player, name);
     mPrefix = name[0];
@@ -32414,7 +32414,7 @@ struct cTradeSide {
 // do the pitchers, and each organization has to pay for the players it gets.
 eTradeProblem CheckTradeRules(const DatabaseLinkRow* trade, int ignoresBudget)
 {
-    cDatabaseTableManager* manager = lbl_8061930C;
+    cDatabaseTableManager* manager = gDatabase;
     int problem = TRADE_ALLOWED;
     cTradeSide sides[2];
     unsigned int side = 0;
@@ -33647,7 +33647,7 @@ float DatabaseTable1Index::ReadDateDay(unsigned int row)
 float DatabaseTable1Index::ReadSalary(unsigned int row)
 {
     int level = ReadInt(HITTINGCOACH_SALARY, row);
-    float salary = lbl_8061930C->GetStaffSalary(level);
+    float salary = gDatabase->GetStaffSalary(level);
     return salary;
 }
 
@@ -33690,7 +33690,7 @@ float DatabaseTable2Index::ReadDateDay(unsigned int row)
 float DatabaseTable2Index::ReadSalary(unsigned int row)
 {
     int level = ReadInt(PITCHINGCOACH_SALARY, row);
-    float salary = lbl_8061930C->GetStaffSalary(level);
+    float salary = gDatabase->GetStaffSalary(level);
     return salary;
 }
 
@@ -33733,7 +33733,7 @@ float DatabaseTable3Index::ReadDateDay(unsigned int row)
 float DatabaseTable3Index::ReadSalary(unsigned int row)
 {
     int level = ReadInt(SCOUT_SALARY, row);
-    float salary = lbl_8061930C->GetStaffSalary(level);
+    float salary = gDatabase->GetStaffSalary(level);
     return salary;
 }
 
@@ -33776,7 +33776,7 @@ float DatabaseTable4Index::ReadDateDay(unsigned int row)
 float DatabaseTable4Index::ReadSalary(unsigned int row)
 {
     int level = ReadInt(TRAINER_SALARY, row);
-    float salary = lbl_8061930C->GetStaffSalary(level);
+    float salary = gDatabase->GetStaffSalary(level);
     return salary;
 }
 

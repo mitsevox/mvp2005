@@ -299,7 +299,7 @@ public:
         : cFEListTableRow(option, labelId, choices, count) {}
 
     virtual void Store() {
-        cInGameTeam* team = &lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_HOME];
+        cInGameTeam* team = &gGameStore->mGames[0]->mGame.mState->mTeams[TEAM_HOME];
         int pitcher = team->mLineup.mPositions[POSITION_PITCHER];
         team->SetPitcherRating(PITCHATTRIB_PITCHER_DELIVERY, pitcher, GetTextList()->GetValue());
     }
@@ -313,12 +313,12 @@ public:
         : cFEListTableRow(option, labelId, choices, count) {}
 
     virtual void Store() {
-        cInGameTeam* team = &lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_HOME];
+        cInGameTeam* team = &gGameStore->mGames[0]->mGame.mState->mTeams[TEAM_HOME];
         int pitcher = team->mLineup.mPositions[POSITION_PITCHER];
         team->SetPlayerRating(PLAYERATTRIB_THROWS, pitcher, GetTextList()->GetValue());
     }
     virtual void Load() {
-        cInGameTeam* team = &lbl_806192E0->mGames[0]->mGame.mState->mTeams[TEAM_HOME];
+        cInGameTeam* team = &gGameStore->mGames[0]->mGame.mState->mTeams[TEAM_HOME];
         int pitcher = team->mLineup.mPositions[POSITION_PITCHER];
         SelectValue(team->GetThrowingHand(pitcher));
     }

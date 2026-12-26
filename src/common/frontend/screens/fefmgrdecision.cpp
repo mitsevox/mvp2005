@@ -57,7 +57,7 @@ void cFEFMgrDecision::Init() {
 void cFEFMgrDecision::OnEnter() {
     cFEMenuScreen::OnEnter();
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     mTeamToFix = 0;
     if (cFESettings::Get()->mData.GetUnk644() < cFESettings::Get()->mData.GetDay()) {
         if (FindAnim("DATECHANGE"))
@@ -79,7 +79,7 @@ void cFEFMgrDecision::OnEnter() {
             cFEManager::Get()->GetScreen("TITLESLIDE")->GetType(FEELEMENT_TEXT, true)->AsText();
         cFEShape* plate =
             cFEManager::Get()->GetScreen("TITLESLIDE")->GetType(FEELEMENT_SHAPE, true)->AsShape();
-        title->SetText(lbl_8061977C->GetText(6070));
+        title->SetText(gLocale->GetText(6070));
         PlaceTitle(title, plate);
     } else if (cFESettings::Get()->IsOwner()) {
         mFranchiseGroup = Get("OWNERGROUP", true)->AsGroup();
@@ -94,14 +94,14 @@ void cFEFMgrDecision::OnEnter() {
             cFEManager::Get()->GetScreen("TITLESLIDE")->GetType(FEELEMENT_TEXT, true)->AsText();
         cFEShape* plate =
             cFEManager::Get()->GetScreen("TITLESLIDE")->GetType(FEELEMENT_SHAPE, true)->AsShape();
-        title->SetText(lbl_8061977C->GetText(22335));
+        title->SetText(gLocale->GetText(22335));
         PlaceTitle(title, plate);
     }
 
     if (cFESettings::Get()->IsOwner() == true &&
         cSeason::Get()->mCalendar->IsFirstDay(cSeason::Get()->mDay) &&
         cSeason::Get()->IsRegularSeason() == true)
-        lbl_8061930C->GetOwnerFinances()->UpdateNews();
+        gDatabase->GetOwnerFinances()->UpdateNews();
 
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
@@ -150,7 +150,7 @@ void cFEFMgrDecision::OnEnter() {
         mFranchiseGrid->SetCellEnabled(4, 0, false);
     } else if (cSeason::Get()->ArePlayoffsOver() == true) {
         mNextStep = STEP_START_OFFSEASON;
-        if (lbl_8061930C->GetGameMode() == GAMEMODE_SEASON ||
+        if (gDatabase->GetGameMode() == GAMEMODE_SEASON ||
             GetDayDate(cSeason::Get()->GetCurrentDay()).year > 2124) {
             mFranchiseGrid->SetCellEnabled(0, 0, false);
             mFranchiseGrid->SetRow(1);
@@ -211,7 +211,7 @@ void cFEFMgrDecision::OnEnter() {
     if (cSeason::Get()->IsPlayoffs() && !cFESettings::Get()->mData.mWasPlayoffsStartShown) {
         bool isStart = true;
         for (int level = 0; level < kTeamLevelCount; ++level) {
-            if (lbl_8061930C->GetNextGame(level)) {
+            if (gDatabase->GetNextGame(level)) {
                 isStart = false;
                 break;
             }
@@ -226,7 +226,7 @@ void cFEFMgrDecision::OnEnter() {
             cFEManager::Get()->GetScreen("TITLESLIDE")->GetType(FEELEMENT_TEXT, true)->AsText();
         cFEShape* plate =
             cFEManager::Get()->GetScreen("TITLESLIDE")->GetType(FEELEMENT_SHAPE, true)->AsShape();
-        title->SetText(lbl_8061977C->GetText(17101));
+        title->SetText(gLocale->GetText(17101));
         PlaceTitle(title, plate);
         ((cFEFRightBar*)cFEManager::Get()->FindScreen("FRIGHTBAR"))->SetUnk144(0);
         cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
@@ -320,7 +320,7 @@ void cFEFMgrDecision::RunCommand() {
             AskFixRoster(team, problem);
             return;
         }
-        if (lbl_8061930C->GetPayloadHighFlag(lbl_8061930C->GetLabelRowWord(0)) &&
+        if (gDatabase->GetPayloadHighFlag(gDatabase->GetLabelRowWord(0)) &&
             !cSeason::Get()->IsSpringTraining()) {
             AskRosters();
             return;
@@ -372,11 +372,11 @@ void cFEFMgrDecision::RunCommand() {
 void cFEFMgrDecision::AskFixRoster(unsigned int team, int problem) {
     unsigned short text[1000];
     FormatRosterProblem(team, problem, text);
-    AppendText(text, lbl_8061977C->GetText(17617));
+    AppendText(text, gLocale->GetText(17617));
     mTeamToFix = team;
     mPopup->SetOpenSound(1);
-    mPopup->Set(this, OnFixRosterAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(1001),
-                lbl_8061977C->GetText(1000), 0, 0, 0, 0);
+    mPopup->Set(this, OnFixRosterAnswer, 0, text, 2, -1, 1, gLocale->GetText(1001),
+                gLocale->GetText(1000), 0, 0, 0, 0);
     mPopup->Open();
 }
 
@@ -423,7 +423,7 @@ void cFEFMgrDecision::OnFixRosterAnswer(int choice, cFEMenuScreen* owner) {
 // Yes: the clubs no longer have to keep to a budget.
 void cFEFMgrDecision::OnBudgetAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 0)
-        lbl_8061930C->GetSavedGameOptions()->mUsesBudget = false;
+        gDatabase->GetSavedGameOptions()->mUsesBudget = false;
     ((cFEFMgrDecision*)owner)->Unk8046D9E8();
 }
 
@@ -433,15 +433,15 @@ void cFEFMgrDecision::OnRostersAnswer(int choice, cFEMenuScreen* owner) {
     cFEFMgrDecision* screen = (cFEFMgrDecision*)owner;
     switch (choice) {
     case 0:
-        lbl_8061930C->SetPayloadHighFlag(lbl_8061930C->GetLabelRowWord(0), false);
+        gDatabase->SetPayloadHighFlag(gDatabase->GetLabelRowWord(0), false);
         screen->SetUnk130(1);
         break;
     case 1:
-        lbl_8061930C->SetPayloadHighFlag(lbl_8061930C->GetLabelRowWord(0), false);
+        gDatabase->SetPayloadHighFlag(gDatabase->GetLabelRowWord(0), false);
         break;
     case 2:
-        lbl_8061930C->SetPayloadHighFlag(lbl_8061930C->GetLabelRowWord(0), false);
-        FixRosters(lbl_8061930C->GetLabelRowWord(0));
+        gDatabase->SetPayloadHighFlag(gDatabase->GetLabelRowWord(0), false);
+        FixRosters(gDatabase->GetLabelRowWord(0));
         screen->SetUnk130(1);
         break;
     }
@@ -488,14 +488,14 @@ void cFEFMgrDecision::UpdateMenu() {
         mFranchiseGrid->Get("TEAMGOALS", true)->AsTextButton()->SetTextId(6880);
     }
 
-    int count = lbl_8061930C->CountCompactRows();
+    int count = gDatabase->CountCompactRows();
     bool hasEmail = false;
     int latestDay = 0;
     for (int i = 0; i < count; ++i) {
-        if (!lbl_8061930C->GetCompactRow(i)->mFlags.mExpires) {
+        if (!gDatabase->GetCompactRow(i)->mFlags.mExpires) {
             hasEmail = true;
-            if (lbl_8061930C->GetCompactRow(i)->GetDay() > latestDay)
-                latestDay = lbl_8061930C->GetCompactRow(i)->GetDay();
+            if (gDatabase->GetCompactRow(i)->GetDay() > latestDay)
+                latestDay = gDatabase->GetCompactRow(i)->GetDay();
         }
     }
     cFESettings::Get()->mData.SetUnk064(0, latestDay);
@@ -528,7 +528,7 @@ void cFEFMgrDecision::GetNextScreen(char* name) {
             if (round == PLAYOFF_ROUND_OVER)
                 SetNextScreen("PLAYOFFAWARDS");
             else if (round == PLAYOFF_ROUND_NONE &&
-                     lbl_8061930C->IsScheduleOver(kTeamLevelMajor) == true)
+                     gDatabase->IsScheduleOver(kTeamLevelMajor) == true)
                 SetNextScreen("SEASONAWARDS");
         }
         if (!strcmp(mNextScreen, "TEAMGOALS")) {
@@ -540,11 +540,11 @@ void cFEFMgrDecision::GetNextScreen(char* name) {
     }
     if (!strcmp(mNextScreen, "SAVE")) {
         if (cFESettings::Get()->IsDynasty()) {
-            const unsigned short* fileName = lbl_8061977C->GetText(1552);
+            const unsigned short* fileName = gLocale->GetText(1552);
             cFESettings::Get()->mData.SetSave(cFECardAccess::ACTION_SAVE, DYNASTY_SECTIONS,
                                               fileName);
         } else {
-            const unsigned short* fileName = lbl_8061977C->GetText(1566);
+            const unsigned short* fileName = gLocale->GetText(1566);
             cFESettings::Get()->mData.SetSave(cFECardAccess::ACTION_SAVE, OWNER_SECTIONS, fileName);
         }
     }
@@ -737,8 +737,8 @@ void cFEFMgrDecision::Unk290() {
 void cFEFMgrDecision::TellWhoIsInPlayoffs() {
     int textIds[kTeamLevelCount];
     unsigned int teams[kTeamLevelCount];
-    DatabaseLocaleResources* locale = lbl_8061977C;
-    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    DatabaseLocaleResources* locale = gLocale;
+    unsigned int organization = gDatabase->GetLabelRowWord(0);
     int i;
     for (i = 0; i < kTeamLevelCount; ++i) {
         textIds[i] = 0;
@@ -763,7 +763,7 @@ void cFEFMgrDecision::TellWhoIsInPlayoffs() {
     const unsigned short* tripleA = locale->GetText(textIds[kTeamLevelAAA]);
     const unsigned short* doubleA = locale->GetText(textIds[kTeamLevelAA]);
     USTR_sprintf(text, format, major, tripleA, doubleA, locale->GetText(textIds[kTeamLevelA]));
-    mPopup->Set(this, OnPlayoffsMessageClosed, 0, text, 1, -1, 1, lbl_8061977C->GetText(9950), 0, 0,
+    mPopup->Set(this, OnPlayoffsMessageClosed, 0, text, 1, -1, 1, gLocale->GetText(9950), 0, 0,
                 0, 1, 0);
     mPopup->Open();
 }

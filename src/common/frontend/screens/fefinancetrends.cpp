@@ -33,7 +33,7 @@ void cFEFinanceTrends::OnEnter() {
     unsigned short text[512];
 
     cFEScreen::OnEnter();
-    mLedger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    mLedger = gDatabase->GetOwnerFinances()->GetLedger();
     mNavBar = static_cast<cFENavBar*>(cFEManager::Get()->FindScreen("NAVBAR"));
     mNavBar->Attach(this);
     mNavBar->AddBack(0);
@@ -164,14 +164,14 @@ void cFEFinanceTrends::UpdateGraph() {
         mGraph.SetBar(0, game, value);
 
         PackedCalendarDate date =
-            GetDayDate(lbl_8061930C->GetGameDay(mLedger->GetGame(game), 0));
+            GetDayDate(gDatabase->GetGameDay(mLedger->GetGame(game), 0));
         if (month != date.month && !cSeason::Get()->IsPlayoffs()) {
             mGraph.SetBarName(GetMonthAbbreviationId(date.month - 1), game);
             month = date.month;
         } else if (cSeason::Get()->IsPlayoffs()) {
             mGraph.SetBarName(
                 GetTeamName2Id(cFESettings::FindTeam(
-                    lbl_8061930C->GetGameTeam(mLedger->GetGame(game), 1, 0))),
+                    gDatabase->GetGameTeam(mLedger->GetGame(game), 1, 0))),
                 game);
         } else {
             mGraph.SetBarName("", game);
@@ -197,7 +197,7 @@ void cFEFinanceTrends::UpdateGraph() {
 // What the club earned at a home game: everything, or one of the three kinds of goods.
 float cFEFinanceTrends::GetGameRevenue(int game, int category) {
     float revenue = 0.0f;
-    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    cOwnerFinances* finances = gDatabase->GetOwnerFinances();
     int count;
     int account;
 

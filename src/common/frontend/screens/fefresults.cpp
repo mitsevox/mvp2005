@@ -50,8 +50,8 @@ void cFEFResults::OnEnter() {
     navBar->Attach(this);
     navBar->AddAccept();
     int isHost = 0;
-    cBackend* game = lbl_806192E0->GetGame(0);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->GetGame(0);
+    cDatabaseTableManager* database = gDatabase;
     unsigned int awayTeam = game->mGame.GetState()->GetTeam(TEAM_AWAY)->GetTeamID();
     unsigned int homeTeam = game->mGame.GetState()->GetTeam(TEAM_HOME)->GetTeamID();
     unsigned int organization = database->GetLabelRowWord(0);
@@ -110,8 +110,8 @@ void cFEFResults::OnExit() {
 // Goes to the screen the selected button is named after. ADVANCE ends the game for the season
 // first and does what is left to do after it; in the manager mode there is no season, and it quits.
 bool cFEFResults::OnAccept(int pad) {
-    cBackend* game = lbl_806192E0->GetGame(0);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cBackend* game = gGameStore->GetGame(0);
+    cDatabaseTableManager* database = gDatabase;
     cSeason* season = cSeason::Get();
     cFEScreenName name;
     if (cFESettings::Get()->IsManagerMode()) {
@@ -210,7 +210,7 @@ bool cFEFResults::OnPointer(cFEElement* element, int cell, int row, int column) 
 // Writes the runs of both teams.
 void cFEFResults::ShowScore() {
     char text[16];
-    cBackend* game = lbl_806192E0->GetGame(0);
+    cBackend* game = gGameStore->GetGame(0);
     cFEText* home = GetPath("TEAMSCORE/HOMESCORE")->AsText();
     cFEText* away = GetPath("TEAMSCORE/AWAYSCORE")->AsText();
     home->SetVisible(true);
@@ -223,7 +223,7 @@ void cFEFResults::ShowScore() {
 
 // The pitcher of a team who won the game, lost it or got the save, or 0 when there is none.
 unsigned int cFEFResults::FindPitcher(int side, int decision) {
-    cInGameTeam* team = lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(side);
+    cInGameTeam* team = gGameStore->GetGame(0)->mGame.GetState()->GetTeam(side);
     int count = team->mPitchersUsedCount;
     for (int i = 0; i < count; i++) {
         unsigned int pitcher = team->GetPitcherUsed(i);
@@ -243,8 +243,8 @@ unsigned int cFEFResults::FindPitcher(int side, int decision) {
 
 // Whether a team won the game.
 int cFEFResults::DidWin(int side) {
-    int awayRuns = lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(TEAM_AWAY)->GetRuns();
-    int homeRuns = lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(TEAM_HOME)->GetRuns();
+    int awayRuns = gGameStore->GetGame(0)->mGame.GetState()->GetTeam(TEAM_AWAY)->GetRuns();
+    int homeRuns = gGameStore->GetGame(0)->mGame.GetState()->GetTeam(TEAM_HOME)->GetRuns();
     int hasAwayWon = awayRuns > homeRuns;
     if (side == TEAM_AWAY && hasAwayWon || side == TEAM_HOME && !hasAwayWon)
         return 1;
@@ -281,7 +281,7 @@ void cFEFResults::ShowPitchers(int side) {
     if (DidWin(side)) {
         decision->SetTextId(6576);
         pitcher = FindPitcher(side, DECISION_WIN);
-        if (mTeam == lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(side)->GetTeamID())
+        if (mTeam == gGameStore->GetGame(0)->mGame.GetState()->GetTeam(side)->GetTeamID())
             GetPath("TEAMSCORE/WINLOSS")->AsTextList()->SetTextId(6080);
         else
             GetPath("TEAMSCORE/WINLOSS")->AsTextList()->SetTextId(6017);
@@ -289,7 +289,7 @@ void cFEFResults::ShowPitchers(int side) {
         decision->SetTextId(6577);
         pitcher = FindPitcher(side, DECISION_LOSS);
     }
-    cInGameTeam* team = lbl_806192E0->GetGame(0)->mGame.GetState()->GetTeam(side);
+    cInGameTeam* team = gGameStore->GetGame(0)->mGame.GetState()->GetTeam(side);
     cSeason* season = cSeason::Get();
     int row = team->FindRosterIndex(pitcher, 1);
     int wins = team->GetSeasonPitchingStat(PITCHING_WINS, row);
@@ -325,7 +325,7 @@ void cFEFResults::ShowPitchers(int side) {
 // Shows the winning and the losing pitcher with their lines, and the score, and books the game for
 // the owner.
 void cFEFResults::ShowResult() {
-    cInGameState* game = lbl_806192E0->GetGame(0)->mGame.GetState();
+    cInGameState* game = gGameStore->GetGame(0)->mGame.GetState();
     cInGameTeam* home = game->GetTeam(TEAM_HOME);
     cInGameTeam* away = game->GetTeam(TEAM_AWAY);
     unsigned int homePitcher;
@@ -346,5 +346,5 @@ void cFEFResults::ShowResult() {
     ShowPitchers(TEAM_AWAY);
     ShowPitchers(TEAM_HOME);
     ShowScore();
-    lbl_8061930C->GetOwnerFinances()->RecordGame();
+    gDatabase->GetOwnerFinances()->RecordGame();
 }

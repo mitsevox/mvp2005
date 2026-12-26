@@ -45,14 +45,14 @@ void cFEUserProfiles::Init() {
     mCell->SetLayer(layer);
     mReplace->Get("MSG", true)->SetLayer(layer);
     mReplace->Get("FRAME", true)->SetLayer(layer);
-    USTR_sprintf(text, lbl_8061977C->GetText(16333), MAX_PROFILES);
+    USTR_sprintf(text, gLocale->GetText(16333), MAX_PROFILES);
     mReplace->Get("MSG", true)->AsText()->SetText(text);
     cFEScreenData* data = &cFESettings::Get()->mData;
     if (data->mUnk614) {
         int pad = data->mUnk618;
         data->mUnk614 = 0;
         if (data->mUnk4F0)
-            UseProfile(lbl_8061930C->GetSelectedStoredRow(), pad);
+            UseProfile(gDatabase->GetSelectedStoredRow(), pad);
     }
 }
 
@@ -64,19 +64,19 @@ void cFEUserProfiles::OnEnter() {
     navBar->Attach(this);
     navBar->AddBack(COMMAND_BACK);
     navBar->Add(0, 16, COMMAND_ACCEPT);
-    int profile = lbl_8061930C->GetSelectedStoredRow();
+    int profile = gDatabase->GetSelectedStoredRow();
     ShowProfile(profile, Get("INFO", true)->AsGroup());
     mActions->SetSelection(0, 0);
     mActions->SetHighlighted(true);
     if (profile != -1) {
-        unsigned int team = lbl_8061930C->GetRowWord(profile, 0);
+        unsigned int team = gDatabase->GetRowWord(profile, 0);
         mGradient = Get("TEAMGRADS", true)->AsGroup()->Get("GRADIENT", true)->AsShapeList();
         mGradient->SelectTeam(team, false);
         Get("TEAMGRADS", true)->SetVisible(true);
     } else {
         Get("TEAMGRADS", true)->SetVisible(false);
     }
-    if (lbl_8061930C->GetSelectedStoredRow() != -1 && lbl_8061930C->IsStoredRowDirty(profile)) {
+    if (gDatabase->GetSelectedStoredRow() != -1 && gDatabase->IsStoredRowDirty(profile)) {
         Get("PROFDIRTYTEXT", true)->SetVisible(true);
         Get("PROFDIRTY", true)->SetVisible(true);
     } else {
@@ -177,7 +177,7 @@ void cFEUserProfiles::OpenReplace() {
     mActions->SetEnabled(false);
     FrontendAudio::Get()->Play(157);
     cFEManager::Get()->FindScreen("NAVBAR")->SetEnabled(false);
-    cDatabaseTableManager* database = lbl_8061930C;
+    cDatabaseTableManager* database = gDatabase;
     for (unsigned int i = 0; i < database->GetStoredRowCount(); i++) {
         database->CopyRowLabel(i, label, 0);
         mCell->SetCellText(i, 0, label, FEELEMENT_TEXT_BUTTON);
@@ -210,24 +210,24 @@ void cFEUserProfiles::OnNavBar(int command, int pad) {
     case COMMAND_ACCEPT: {
         const char* action = mActions->GetSelectedCell()->GetType(FEELEMENT_FRAME, true)->AsFrame()->mName;
         if (!strcmp("CREATE", action) || !strcmp("LOAD", action)) {
-            if (lbl_8061930C->GetStoredRowCount() == MAX_PROFILES && mSlot == -1) {
+            if (gDatabase->GetStoredRowCount() == MAX_PROFILES && mSlot == -1) {
                 OpenReplace();
                 break;
             }
             int slot = mSlot;
             if (slot != -1)
-                lbl_8061930C->SetStoredReplacementRow(slot);
+                gDatabase->SetStoredReplacementRow(slot);
         }
         if (strcmp("SAVE", action)) {
             if (!strcmp("LOAD", action)) {
                 cFESettings::Get()->mData.SetUnk614(1, pad);
                 cFEScreenData* data = &cFESettings::Get()->mData;
                 data->SetUnk4C4(cFECardAccess::ACTION_LOAD, SECTION_PROFILE_HEADERS, 0,
-                                lbl_8061977C->GetText(1549));
+                                gLocale->GetText(1549));
             } else if (!strcmp("DELETE", action)) {
                 cFEScreenData* data = &cFESettings::Get()->mData;
                 data->SetUnk4C4(cFECardAccess::ACTION_DELETE, SECTION_PROFILE_HEADERS, 0,
-                                lbl_8061977C->GetText(1549));
+                                gLocale->GetText(1549));
             }
         }
         cFEScreenName name;

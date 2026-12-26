@@ -104,7 +104,7 @@ void PlayerNames::Load()
 void PlayerNames::FindPlayers()
 {
     int numTeams = NUM_TEAM_SIDES;
-    cInGameTeam* teams = lbl_806192E0->mGames[0]->mGame.mState->mTeams;
+    cInGameTeam* teams = gGameStore->mGames[0]->mGame.mState->mTeams;
     cInGameTeam* other = &teams[1];
     if (teams[0].GetTeamID() == other->GetTeamID()) {
         numTeams = 1;
@@ -225,7 +225,7 @@ void PlayerNames::LoadPbpTeams()
         HANDLE_def* handle;
         if (FILESYS_addbigsync(gPbpTeamHeaders, 0, 0, &handle)) {
             char name[16];
-            cInGameTeam* teams = lbl_806192E0->mGames[0]->mGame.mState->mTeams;
+            cInGameTeam* teams = gGameStore->mGames[0]->mGame.mState->mTeams;
             int first = teams[0].mTeamInfo.ReadInt(2, 0);
             int second = teams[1].mTeamInfo.ReadInt(2, 0);
             mNumPbpTeams = 0;
@@ -253,7 +253,7 @@ void PlayerNames::LoadPaTeams()
         HANDLE_def* handle;
         if (FILESYS_addbigsync(gPaTeamHeaders, 0, 0, &handle)) {
             char name[16];
-            cInGameTeam* teams = lbl_806192E0->mGames[0]->mGame.mState->mTeams;
+            cInGameTeam* teams = gGameStore->mGames[0]->mGame.mState->mTeams;
             int first = teams[0].mTeamInfo.ReadInt(2, 0);
             int second = teams[1].mTeamInfo.ReadInt(2, 0);
             mNumPaTeams = 0;
@@ -283,7 +283,7 @@ void PlayerNames::LoadPbpStadiums()
         if (FILESYS_addbigsync(gPbpStadiumHeaders, 0, 0, &handle)) {
             char name[16];
             int team;
-            cBackend* game = lbl_806192E0->mGames[0];
+            cBackend* game = gGameStore->mGames[0];
             int park = game->mConditions->mPark;
             if (park == PARK_OWNER) {
                 const int teams[16] = {
