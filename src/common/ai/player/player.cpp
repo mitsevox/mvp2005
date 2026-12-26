@@ -3970,8 +3970,8 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
     if (!ball)
         return 1;
     if (mThrowKind == kThrowFielder)
-        mScene->mUnk700->mFielderAI->RefreshPlayerFieldingRecords(this);
-    mScene->mUnk700->mFielderAI->ClearPlayerFieldingRecords();
+        mScene->mUnk700->mFielderAI->ReleaseThrow(this);
+    mScene->mUnk700->mFielderAI->ForgetBaseTimes();
     for (cPlayerAction* action = mActions; action; action = action->mNext) {
         if (action->mKind == 5 && ((cActionGoalUnk5*)action->mPayload)->GetUnk54() == 2) {
             RollDoublePlayThrowInjury();

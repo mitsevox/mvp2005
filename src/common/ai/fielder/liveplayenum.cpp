@@ -15,8 +15,6 @@
 #include "common/interface/fieldermarkers.h"
 
 extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
-extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
-                              float* time);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 extern "C" int ReportDebugMessage(const char* format, ...);
 
@@ -1891,7 +1889,7 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
 // The quicker estimate of when a fielder's throw to a point leaves their hand.
 float cLivePlayAI::ApproximateThrowRelease(cBallActor* ball, cPlayer* player, int base,
                                            const COORD3& target, int hurry, int kind,
-                                           COORD3* point, float* throwSpeed)
+                                           COORD3* point, float* throwSpeed, const COORD3*)
 {
     int animation = ChooseThrowAnimation(player, target, base, hurry, kind);
     return TabulateThrowRelease(ball, player, target, animation, point, throwSpeed, 0);
@@ -2290,7 +2288,7 @@ CoverageJobSpot cLivePlayAI::GetThrowSpot(cBallActor* ball, cPlayer* thrower, cP
     COORD3 basePoint = GetBasePosition(base);
     CoverageJobSpot result;
     float time = 0.0f;
-    COORD3 from = fn_801F2A44(this, ball, player, base, &time);
+    COORD3 from = PredictThrowOrigin(ball, player, base, &time);
     COORD3 way = Subtract(from, basePoint);
     COORD3 spot = basePoint;
     int steal = kind == 5 || kind == 6 || kind == 10;
