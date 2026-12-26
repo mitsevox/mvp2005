@@ -62,7 +62,7 @@ inline void SetCurveInterpolator(cCurveInterpolator* interpolator)
 
 extern int gAnimationEndEvent;
 extern int gDefaultActionState;
-extern const char* gActionStateNames;
+extern const char* gLibraryActionStateNames;
 
 // The event that tells of an animation's end, the library's default action state, and the names of
 // all the states in one string.
@@ -70,7 +70,7 @@ inline void SetActionStates(int endEvent, int defaultState, const char* names)
 {
     gAnimationEndEvent = endEvent;
     gDefaultActionState = defaultState;
-    gActionStateNames = names;
+    gLibraryActionStateNames = names;
 }
 
 extern int gDefaultTableCapacity;

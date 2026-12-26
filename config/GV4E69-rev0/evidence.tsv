@@ -69822,8 +69822,8 @@ name	0x8062427C	-	gAnimationEndEvent	inferred	-	-	T3 (E6). The number that cAnim
 data	0x8062427C	0x80624280	gAnimationEndEvent	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
 name	0x80624280	-	gDefaultActionState	inferred	-	-	T3 (E6). The action state that a node (0x8038115C) and a cState (0x803848B4) start with. The name is ours.
 data	0x80624280	0x80624284	gDefaultActionState	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
-name	0x80624284	-	gActionStateNames	inferred	-	-	T3 (E6). cState registers its action state as a choice from the names in this string (0x803849B8). The name is ours.
-data	0x80624284	0x80624288	gActionStateNames	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
+name	0x80624284	-	gLibraryActionStateNames	inferred	-	-	T3 (E6). cState registers its action state as a choice from the names in this string (0x803849B8). The name is ours.
+data	0x80624284	0x80624288	gLibraryActionStateNames	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
 name	0x80624288	-	gTuningMemberCapacity	inferred	-	-	T3 (E6). The count that AllocateTuningMembers and the tables' constructor get (0x8037C860, 0x8037CC10). The name is ours.
 data	0x80624288	0x8062428C	gTuningMemberCapacity	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
 name	0x8062428C	-	gDefaultTableCapacity	inferred	-	-	T3 (E6). The capacity LoadTable gets for the default table (0x8037C93C). The name is ours.

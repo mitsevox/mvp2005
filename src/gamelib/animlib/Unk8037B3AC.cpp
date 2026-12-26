@@ -49,7 +49,7 @@ cCurveInterpolator* gCurveInterpolator = 0;
 cAnimationProvider* gAnimationProvider = 0;
 int gAnimationEndEvent = 1;
 int gDefaultActionState = 0;
-const char* gActionStateNames = 0;
+const char* gLibraryActionStateNames = 0;
 
 // How many settings one tuning record can have, and how many records each table has room for.
 int gTuningMemberCapacity = 1000;
@@ -3515,7 +3515,7 @@ void cState::Register()
     AddParsable(lbl_80605CB8, lbl_80605CBC, this, 0);
     AddBool(lbl_80605CC8, &mAbsTrans, lbl_806059E8, lbl_806059EC);
     AddBool(lbl_80605CD4, &mSnapDefault, lbl_806059E8, lbl_806059EC);
-    AddEnum(lbl_80605CE0, &mActionState, gActionStateNames, 0);
+    AddEnum(lbl_80605CE0, &mActionState, gLibraryActionStateNames, 0);
 }
 
 // Releases the connection list with the record.
