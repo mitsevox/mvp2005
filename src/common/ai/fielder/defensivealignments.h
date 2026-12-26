@@ -181,7 +181,7 @@ struct FielderSpot {
 };
 
 // Every alignment's records, looked up once by name, for the fielders of one scene. The class
-// name is ours. In progress: GetJobSpot is not written yet.
+// name is ours.
 class cDefensiveAlignments {
 public:
     cTPScene* mAlignmentScene;                                     // 0x0
@@ -211,7 +211,8 @@ public:
     COORD3 GetInsideBaseCoords(int base);
     COORD3 GetCutoffSpot(int base, int slot, COORD3 point);
     COORD3 GetTrailSpot(int base, int slot, COORD3 point);
-    // The fixed spot for an infielder whose job is 2, or a worked-out one for other jobs.
+    // Where the infielder at position stands to cover the base next to them (kDutyCoverBase), or
+    // for any other job what the fielding AI works out for the job their coverage gives them.
     COORD3 GetJobSpot(int position, int job);
     // The fixed spot that replaces the alignment's in mode 2 when UsesFixedSpot says so.
     COORD3 GetFixedSpot(int position, int job, int infield, int override);

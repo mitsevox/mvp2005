@@ -21,4 +21,17 @@ public:
     int FindLeadingRunnerDestination(cPlayer** selected);
 };
 
+// The plays that liveplayenum.cpp is named for, as a list that grows. Nothing in the game makes one
+// any more: only its destructor and Clear are left. The name is ours, after the file. In progress:
+// what a play held is unknown.
+class LivePlayEnum {
+public:
+    virtual ~LivePlayEnum() { Clear(); }
+    void Clear();
+
+    int* mPlays;    // 0x00 the plays, 0 for none
+    int mCount;     // 0x04 cleared with them
+    int mUnk8[3];   // 0x08 unknown
+};
+
 #endif

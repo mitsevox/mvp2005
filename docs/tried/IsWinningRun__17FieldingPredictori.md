@@ -19,3 +19,7 @@ slot into r11 to look the player up, and the source into r0. `tools/match/trial.
 | `mPlayers[slot]` without the range test | 59 instructions, 47.2% alike |
 | No local for the scene | 66 instructions, 38.5% alike |
 | `home` worked out last | 63 instructions, 37.8% alike |
+
+On 2026-12-26 a script tried `const` on every local and the parameter, and 1,371 forms with the scene as a pointer, a
+reference or read again in each of four places, and the player as a pointer or a reference. None beat 96.9%. The slot
+goes into r11 only in forms that look the player up through `mScene` again, and those differ in other places.

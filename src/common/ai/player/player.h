@@ -680,8 +680,8 @@ public:
     // Starts watching for a misplay whose runners may be on their way already (0x8024F930).
     void WatchRunners(int misplay, int droppedStrike);
 
-    // Clears the watch; its argument is unused (0x8024FC74).
-    void EndRunnerWatch(int unused);
+    // Clears the watch when a runner is gone, whichever it is (0x8024FC74).
+    void EndRunnerWatch(cPlayer* runner);
 
     // Calls ChargeMisplay(mActive) on the first record in state 2 (reached), then clears the
     // watch (0x8024FC94).
@@ -963,7 +963,7 @@ public:
     cPlayer* mLateOutFielder; // 0x20 the fielder it is credited to
     int mCallBlown;         // 0x24 1 once a call on this runner is late: one a play
     int mInt5B4;            // 0x28 (player +0x5B4) unknown use: 26 after Reset
-    int mInt2C;             // 0x2C unknown use: -1 after Reset
+    int mInt2C;             // 0x2C what GetForceBase gave at the last SaveCurrentBase, -1 for none
     int mInt30;             // 0x30 unknown use: -1 after Reset
     int mTagUpBase;         // 0x34 the base the runner must touch before moving on, -1 for none
     int mTargetBase;        // 0x38 the base the runner watch passes to Watch; -1 after Reset

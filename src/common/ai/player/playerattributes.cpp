@@ -724,7 +724,7 @@ void cRunnerWatch::UpdateRunnerWatch(int stopped)
         mActive = 0;
 }
 
-void cRunnerWatch::EndRunnerWatch(int unused)
+void cRunnerWatch::EndRunnerWatch(cPlayer* runner)
 {
     Reset();
 }

@@ -460,12 +460,11 @@ void FieldingPredictor::PredictBall()
             float lowTime = ball->GetTimeUntilBelowSixFeet();
             if (lowTime > 0.0f && lowTime < ball->GetRemainingTime()) {
                 mPredictions.mLowCatchPoint = ball->GetPositionAfter(lowTime);
-                mPredictions.mLowCatchTime = mPredictions.mTime + lowTime;
             } else {
                 lowTime = ball->GetRemainingTime();
                 mPredictions.mLowCatchPoint = ball->GetPositionAfter(lowTime);
-                mPredictions.mLowCatchTime = mPredictions.mTime + lowTime;
             }
+            mPredictions.mLowCatchTime = mPredictions.mTime + lowTime;
         }
         float tenFeetTime = ball->GetTimeUntilBelowTenFeetAgain();
         if (tenFeetTime > 0.0f && tenFeetTime < ball->GetRemainingTime()) {
@@ -2395,6 +2394,16 @@ bool FielderSlotRules::IsHeadedFor(COORD3 from, COORD3 direction, COORD3 to, flo
         *cosine = along;
     const float limit = 0.258819f;
     return along > limit;
+}
+
+// Empties the list.
+void LivePlayEnum::Clear()
+{
+    if (mPlays) {
+        delete[] mPlays;
+        mPlays = 0;
+        mCount = 0;
+    }
 }
 
 // Estimates the fielder's arrival time when moving toward and facing the same point.

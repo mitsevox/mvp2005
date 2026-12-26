@@ -488,7 +488,7 @@ void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
 // Reassigns fielders after removing a runner and selects mode 8 when three outs end the half-inning.
 void cFielderAIPrivate::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 {
-    Unk801EA03C(runner, fielder, reason);
+    CreditOut(runner, fielder, reason);
     if (GetOutCount() > 2)
         mMode = 8;
 }
@@ -2084,16 +2084,17 @@ cPlayerAction* ThrowToPlayerAction(cTPScene* scene, cPlayer* fielder, cFielderCo
 // Command 26: throws to a point on the field.
 cPlayerAction* ThrowToPointAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
-    cPlayerAction* first = fielder->TakePooledActions(2);
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
     COORD3 point = command->GetCatchPoint();
-    cThrowGoal* throwGoal = first->StartThrow();
+    cThrowGoal* throwGoal = action->StartThrow();
     throwGoal->SetDestination(point);
     throwGoal->SelectAnimation(command->mAnimation);
     throwGoal->SetDirection(command->GetDirection());
     fielder->mThrowKind = kThrowFielder;
     fielder->mPos91C = point;
 
-    cPlayerAction* action = first->GetNext();
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     return first;
@@ -3163,7 +3164,7 @@ COORD3 cDefensiveAlignments::GetInsideBaseCoords(int base)
 // Where a fielder stands to relay a throw to a base: on the line between the base and the ball, 155
 // feet from the ball, or as near to that as the limits for the base and that part of the outfield
 // allow.
-COORD3 cDefensiveAlignments::GetCutoffSpot(int base, int slot, COORD3 point)
+COORD3 cDefensiveAlignments::GetCutoffSpot(int base, int slot, const COORD3 point)
 {
     cPlayer* fielder = mAlignmentScene->GetLineupPlayer(4, slot);
     float nearest = 0.0f;
@@ -3206,7 +3207,7 @@ COORD3 cDefensiveAlignments::GetCutoffSpot(int base, int slot, COORD3 point)
 
 // Where a second fielder stands in line with the one who relays a throw to a base: 130 feet from the
 // ball, within limits of its own.
-COORD3 cDefensiveAlignments::GetTrailSpot(int base, int slot, COORD3 point)
+COORD3 cDefensiveAlignments::GetTrailSpot(int base, int slot, const COORD3 point)
 {
     cPlayer* fielder = mAlignmentScene->GetLineupPlayer(4, slot);
     float nearest = 0.0f;
@@ -3244,6 +3245,18 @@ COORD3 cDefensiveAlignments::GetTrailSpot(int base, int slot, COORD3 point)
     return spot;
 }
 
+COORD3 cDefensiveAlignments::GetJobSpot(int position, int job)
+{
+    if (job == kDutyCoverBase)
+        return sCoverBaseSpots[position - INFIELD_FIRSTBASE];
+    cAIManager* ai = mAlignmentScene->mUnk700;
+    cBallActor* ball = mAlignmentScene->mBall;
+    cFielderAI* fielders = ai->mFielderAI;
+    cPlayer* fielder = mAlignmentScene->GetLineupPlayer(4, position);
+    int coverage = ai->mDefStrategy->GetCoverageJobIndex(position);
+    return fielders->GetCoverageJobSpot(ball, fielder, coverage, 4, 10);
+}
+
 COORD3 cDefensiveAlignments::GetFixedSpot(int position, int job, int infield, int override)
 {
     return sFixedSpots[position - INFIELD_FIRSTBASE];
@@ -3259,10 +3272,10 @@ int cDefensiveAlignments::PickCoverSide(int base, const COORD3& from, int side, 
     switch (base) {
     case BASE_FIRST:
     case BASE_THIRD: {
-        float x = base == BASE_FIRST ? -36.0f : 1116.0f;
-        float z = base == BASE_FIRST ? 1116.0f : -36.0f;
-        float alongX = base == BASE_FIRST ? x - from.x : from.x - x;
-        float alongZ = base == BASE_FIRST ? from.z - z : z - from.z;
+        const float x = base == BASE_FIRST ? -36.0f : 1116.0f;
+        const float z = base == BASE_FIRST ? 1116.0f : -36.0f;
+        const float alongX = base == BASE_FIRST ? x - from.x : from.x - x;
+        const float alongZ = base == BASE_FIRST ? from.z - z : z - from.z;
         if (alongX > 0.0f && alongZ > 0.0f) {
             picked = 1;
             margin = alongZ > alongX ? alongX : alongZ;
@@ -3274,9 +3287,9 @@ int cDefensiveAlignments::PickCoverSide(int base, const COORD3& from, int side, 
     }
     case BASE_SECOND:
     case BASE_HOME: {
-        float baseDepth = kBasePositions[base].x + kBasePositions[base].z;
-        float depth = from.x + from.z;
-        float past = base == BASE_SECOND ? depth - baseDepth : baseDepth - depth;
+        const float baseDepth = kBasePositions[base].x + kBasePositions[base].z;
+        const float depth = from.x + from.z;
+        const float past = base == BASE_SECOND ? depth - baseDepth : baseDepth - depth;
         if (past > 0.0f) {
             margin = past;
             picked = 1;
@@ -3288,7 +3301,7 @@ int cDefensiveAlignments::PickCoverSide(int base, const COORD3& from, int side, 
     }
     }
     if (onSide == 1 && picked != side) {
-        float keep = 48.0f;
+        const float keep = 48.0f;
         if (margin < keep)
             picked = side;
     }

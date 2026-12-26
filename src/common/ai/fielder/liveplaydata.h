@@ -517,12 +517,11 @@ struct LivePlayUnk20 {
     // The other of the two bases, or -1 when the base is neither.
     int GetOtherBase(int base)
     {
-        int other = -1;
         if (base == mEntries[0].mUnk8)
-            other = mEntries[1].mUnk8;
-        else if (base == mEntries[1].mUnk8)
-            other = mEntries[0].mUnk8;
-        return other;
+            return mEntries[1].mUnk8;
+        if (base == mEntries[1].mUnk8)
+            return mEntries[0].mUnk8;
+        return -1;
     }
 
     Entry mEntries[2];            // 0x00
