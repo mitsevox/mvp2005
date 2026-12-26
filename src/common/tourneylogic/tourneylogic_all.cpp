@@ -3923,10 +3923,10 @@ unsigned int cSeasonAwards::PickCyYoung(cPickList<int>* teams, int statLevel, fl
 }
 
 // Ranks the pitchers of some teams for the Cy Young award.
-void cSeasonAwards::RankCyYoung(cPickList<int>* teams, int statLevel, float share, int count,
-                                cAwardCandidate* candidates)
+int cSeasonAwards::RankCyYoung(cPickList<int>* teams, int statLevel, float share, int count,
+                               cAwardCandidate* candidates)
 {
-    Rank(AWARD_CY_YOUNG, teams, statLevel, count, candidates, share);
+    return Rank(AWARD_CY_YOUNG, teams, statLevel, count, candidates, share);
 }
 
 // The best relief pitcher of some teams.
@@ -3942,10 +3942,10 @@ unsigned int cSeasonAwards::PickMVP(cPickList<int>* teams, int statLevel, float*
 }
 
 // Ranks the players of some teams for the most valuable player award.
-void cSeasonAwards::RankMVP(cPickList<int>* teams, int statLevel, float share, int count,
-                            cAwardCandidate* candidates)
+int cSeasonAwards::RankMVP(cPickList<int>* teams, int statLevel, float share, int count,
+                           cAwardCandidate* candidates)
 {
-    Rank(AWARD_MVP, teams, statLevel, count, candidates, share);
+    return Rank(AWARD_MVP, teams, statLevel, count, candidates, share);
 }
 
 // The best rookie of some teams.

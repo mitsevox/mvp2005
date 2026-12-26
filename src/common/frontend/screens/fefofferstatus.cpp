@@ -14,6 +14,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/audio/audio.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/frontend/screens/feftopbar.h"
 #include "common/frontend/screens/fetbplayerinfo.h"
 #include "realcore/realstd/ustr.h"
@@ -121,7 +122,7 @@ void cFEFOfferStatus::ShowPlayer() {
     int row = mCell->GetRow();
     if (row >= 0) {
         unsigned int player = cSeason::Get()->mData.mOffers->GetPlayer(row);
-        mTbPlayerInfo->ShowPlayer(player, true, 2, true, false, 1, false);
+        mTbPlayerInfo->ShowPlayer(player, true, ALL_STAT_SPLITS, true, false, 1, false);
     }
 }
 

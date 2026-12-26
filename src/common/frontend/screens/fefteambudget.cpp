@@ -7,6 +7,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/draft.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/database/leagues.h"
 #include "common/database/playerlists.h"
 #include "common/database/season.h"
@@ -440,7 +441,7 @@ void cFEFTeamBudget::ShowMoney() {
 // Shows the selected player's details beside the list.
 void cFEFTeamBudget::ShowPlayer() {
     unsigned int player = mPlayers[mCell->GetRow()];
-    mTbPlayerInfo->ShowPlayer(player, true, 2, true, mList == LIST_ROOKIES, 0, 0);
+    mTbPlayerInfo->ShowPlayer(player, true, ALL_STAT_SPLITS, true, mList == LIST_ROOKIES, 0, 0);
 }
 
 // The selection in the list of players is lit only while the screen has the controller.

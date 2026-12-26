@@ -522,20 +522,21 @@ void cFELeaders::ShowLeaders(int column, bool reversed) {
 // Writes the leaders with all their batting statistics.
 void cFELeaders::ShowBatting() {
     cDatabaseTableManager* database = gDatabase;
+    int stat;
     bool isMinors = mLevel != kTeamLevelMajor;
     int columns = mFirstStatColumn;
-    for (int i = 0; i < NUM_BATTING_LEADERS; i++) {
-        if (!isMinors || sBattingInMinors[i])
+    for (stat = 0; stat < NUM_BATTING_LEADERS; stat++) {
+        if (!isMinors || sBattingInMinors[stat])
             columns++;
     }
     mGrid->SetColumnCount(columns, false);
     mGrid->Init();
     ShowHeadings();
-    int shown = 0;
-    for (int i = 0; i < NUM_BATTING_LEADERS; i++) {
-        if (!isMinors || sBattingInMinors[i])
-            mGrid->SetCellText(0, shown++ + mFirstStatColumn,
-                               gLocale->GetText(sBattingTitles[i]), FEELEMENT_TEXT);
+    int column = 0;
+    for (stat = 0; stat < NUM_BATTING_LEADERS; stat++) {
+        if (!isMinors || sBattingInMinors[stat])
+            mGrid->SetCellText(0, column++ + mFirstStatColumn,
+                               gLocale->GetText(sBattingTitles[stat]), FEELEMENT_TEXT);
     }
     for (int i = 0; i < mPlayerCount; i++) {
         char text[500];
@@ -543,7 +544,7 @@ void cFELeaders::ShowBatting() {
         float average;
         unsigned int player = mPlayers[i];
         int row = i + 1;
-        int column = 1;
+        column = 1;
         FormatPlayerName(name, player, FENAME_INITIAL);
         mGrid->SetCellText(row, column++, name, FEELEMENT_TEXT);
         unsigned int team = database->GetPlayerTeam(player);
@@ -562,21 +563,25 @@ void cFELeaders::ShowBatting() {
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_HOME_RUNS]) {
-            sprintf(text, "%d", database->GetBattingSplitStat(BATTING_HOME_RUNS, player, mStatSet,
-                                                              ALL_STAT_SPLITS));
+            stat =
+                database->GetBattingSplitStat(BATTING_HOME_RUNS, player, mStatSet, ALL_STAT_SPLITS);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_RUNS_BATTED_IN]) {
-            sprintf(text, "%d", database->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player,
-                                                              mStatSet, ALL_STAT_SPLITS));
+            stat = database->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, mStatSet,
+                                                 ALL_STAT_SPLITS);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_STEALS]) {
-            sprintf(text, "%d", database->GetBattingStat(BATTING_STEALS, player, mStatSet));
+            stat = database->GetBattingStat(BATTING_STEALS, player, mStatSet);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_RUNS]) {
-            sprintf(text, "%d", database->GetBattingStat(BATTING_RUNS, player, mStatSet));
+            stat = database->GetBattingStat(BATTING_RUNS, player, mStatSet);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_HITS]) {
@@ -585,18 +590,20 @@ void cFELeaders::ShowBatting() {
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_DOUBLES]) {
-            sprintf(text, "%d", database->GetBattingSplitStat(BATTING_DOUBLES, player, mStatSet,
-                                                              ALL_STAT_SPLITS));
+            stat =
+                database->GetBattingSplitStat(BATTING_DOUBLES, player, mStatSet, ALL_STAT_SPLITS);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_TRIPLES]) {
-            sprintf(text, "%d", database->GetBattingSplitStat(BATTING_TRIPLES, player, mStatSet,
-                                                              ALL_STAT_SPLITS));
+            stat =
+                database->GetBattingSplitStat(BATTING_TRIPLES, player, mStatSet, ALL_STAT_SPLITS);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_WALKS]) {
-            sprintf(text, "%d", database->GetBattingSplitStat(BATTING_WALKS, player, mStatSet,
-                                                              ALL_STAT_SPLITS));
+            stat = database->GetBattingSplitStat(BATTING_WALKS, player, mStatSet, ALL_STAT_SPLITS);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sBattingInMinors[LEADERS_ON_BASE]) {
@@ -624,20 +631,21 @@ void cFELeaders::ShowBatting() {
 // Writes the leaders with all their pitching statistics.
 void cFELeaders::ShowPitching() {
     cDatabaseTableManager* database = gDatabase;
+    int stat;
     bool isMinors = mLevel != kTeamLevelMajor;
     int columns = mFirstStatColumn;
-    for (int i = 0; i < NUM_PITCHING_LEADERS; i++) {
-        if (!isMinors || sPitchingInMinors[i])
+    for (stat = 0; stat < NUM_PITCHING_LEADERS; stat++) {
+        if (!isMinors || sPitchingInMinors[stat])
             columns++;
     }
     mGrid->SetColumnCount(columns, false);
     mGrid->Init();
     ShowHeadings();
-    int shown = 0;
-    for (int i = 0; i < NUM_PITCHING_LEADERS; i++) {
-        if (!isMinors || sPitchingInMinors[i])
-            mGrid->SetCellText(0, shown++ + mFirstStatColumn,
-                               gLocale->GetText(sPitchingTitles[i]), FEELEMENT_TEXT);
+    int column = 0;
+    for (stat = 0; stat < NUM_PITCHING_LEADERS; stat++) {
+        if (!isMinors || sPitchingInMinors[stat])
+            mGrid->SetCellText(0, column++ + mFirstStatColumn,
+                               gLocale->GetText(sPitchingTitles[stat]), FEELEMENT_TEXT);
     }
     for (int i = 0; i < mPlayerCount; i++) {
         char text[500];
@@ -645,7 +653,7 @@ void cFELeaders::ShowPitching() {
         float average;
         unsigned int player = mPlayers[i];
         int row = i + 1;
-        int column = 1;
+        column = 1;
         FormatPlayerName(name, player, FENAME_INITIAL);
         mGrid->SetCellText(row, column++, name, FEELEMENT_TEXT);
         unsigned int team = database->GetPlayerTeam(player);
@@ -663,11 +671,13 @@ void cFELeaders::ShowPitching() {
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_WINS]) {
-            sprintf(text, "%d", database->GetPitchingStat(PITCHING_WINS, player, mStatSet));
+            stat = database->GetPitchingStat(PITCHING_WINS, player, mStatSet);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_SAVES]) {
-            sprintf(text, "%d", database->GetPitchingStat(PITCHING_SAVES, player, mStatSet));
+            stat = database->GetPitchingStat(PITCHING_SAVES, player, mStatSet);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_OPPONENT_AVERAGE]) {
@@ -677,22 +687,25 @@ void cFELeaders::ShowPitching() {
             mGrid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_STRIKEOUTS]) {
-            sprintf(text, "%d", database->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player,
-                                                               mStatSet, ALL_STAT_SPLITS));
+            stat = database->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, mStatSet,
+                                                  ALL_STAT_SPLITS);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_WALKS_ALLOWED]) {
-            sprintf(text, "%d", database->GetPitchingSplitStat(PITCHING_WALKS, player, mStatSet,
-                                                               ALL_STAT_SPLITS));
+            stat =
+                database->GetPitchingSplitStat(PITCHING_WALKS, player, mStatSet, ALL_STAT_SPLITS);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_COMPLETE_GAMES]) {
-            sprintf(text, "%d",
-                    database->GetPitchingStat(PITCHING_COMPLETE_GAMES, player, mStatSet));
+            stat = database->GetPitchingStat(PITCHING_COMPLETE_GAMES, player, mStatSet);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_SHUTOUTS]) {
-            sprintf(text, "%d", database->GetPitchingStat(PITCHING_SHUTOUTS, player, mStatSet));
+            stat = database->GetPitchingStat(PITCHING_SHUTOUTS, player, mStatSet);
+            sprintf(text, "%d", stat);
             mGrid->SetCellText(row, column++, text, FEELEMENT_TEXT);
         }
         if (!isMinors || sPitchingInMinors[LEADERS_INNINGS]) {

@@ -6,6 +6,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/leagues.h"
+#include "common/database/playerlists.h"
 #include "common/database/playoffs.h"
 #include "common/database/season.h"
 #include "common/database/teamrecords.h"
@@ -23,6 +24,9 @@
 #include "common/frontend/screens/feftopbar.h"
 #include "realcore/realstd/ustr.h"
 
+#include <stdio.h>
+#include <string.h>
+
 // A column of the table.
 struct cStatColumn {
     int mTitle;
@@ -30,11 +34,18 @@ struct cStatColumn {
     int mInMinors;     // the statistic is kept below the majors too
 };
 
-// The columns of each kind of statistics. The first is the number of the player's shirt.
+// The columns of each kind of statistics. The first two are the player's name and position.
 extern const cStatColumn sBattingStatColumns[];
 extern const cStatColumn sPitchingStatColumns[];
 extern const cStatColumn sFieldingStatColumns[];
 extern const cStatColumn sBaserunningStatColumns[];
+
+enum {
+    NUM_BATTING_COLUMNS = 22,
+    NUM_PITCHING_COLUMNS = 37,
+    NUM_FIELDING_COLUMNS = 8,
+    NUM_BASERUNNING_COLUMNS = 5
+};
 
 // Starts with nothing looked up or chosen.
 cFEPlayerStats::cFEPlayerStats(const char* name, bool visible, bool enabled, int x, int y,
@@ -152,18 +163,6 @@ void cFEPlayerStats::OnEnter() {
     ShowSelectedPlayer();
 }
 
-// Has nothing of its own to put away.
-void cFEPlayerStats::OnExit() {
-    cFEMenuScreen::OnExit();
-}
-
-// Says which statistics of the player are shown and for which time.
-void cFEPlayerStats::UpdateTitle() {
-    unsigned short text[100];
-    FormatTitle(text, mKind, mStatsPage);
-    Get("STATSSTATE", true)->AsText()->SetText(text);
-}
-
 // Names the buttons. While the player information bar is up it can only be closed. The next page is
 // for the batters and the pitchers of the majors, and an empty list has nothing to sort or open.
 void cFEPlayerStats::UpdateNavBar() {
@@ -184,6 +183,11 @@ void cFEPlayerStats::UpdateNavBar() {
         mNavBar->Remove(3);
         mNavBar->Remove(0);
     }
+}
+
+// Has nothing of its own to put away.
+void cFEPlayerStats::OnExit() {
+    cFEMenuScreen::OnExit();
 }
 
 // Gives the teams of the chosen league to the choice of the team; once its playoffs are on, only
@@ -222,6 +226,13 @@ void cFEPlayerStats::OnLeagueChanged() {
     UpdateTitle();
 }
 
+// Says which statistics of the player are shown and for which time.
+void cFEPlayerStats::UpdateTitle() {
+    unsigned short text[100];
+    FormatTitle(text, mKind, mStatsPage);
+    Get("STATSSTATE", true)->AsText()->SetText(text);
+}
+
 // Lists the two clubs of every series of the first round.
 int cFEPlayerStats::ListPlayoffTeams(unsigned int* teams, int level) {
     int round = GetFirstPlayoffRound(level);
@@ -254,13 +265,636 @@ void cFEPlayerStats::OnTeamChanged() {
     UpdateNavBar();
 }
 
-// The place of a team in a list, or 0 if it is not there.
-int cFEPlayerStats::FindTeam(const unsigned int* teams, int count, unsigned int team) {
+// The place of a player in a list, or 0 for one who is not there.
+int cFEPlayerStats::FindPlayer(const unsigned int* players, int count, unsigned int player) {
     for (int i = 0; i < count; i++) {
-        if (teams[i] == team)
+        if (players[i] == player)
             return i;
     }
     return 0;
+}
+
+// Lists the players of the chosen team under the row of the titles, with the numbers of the page
+// that is shown: the pitchers alone for pitching, everyone for the other kinds. Below the majors
+// the columns that are not kept there are left out. A new list gets its size and starts in the
+// order of the roster; otherwise the players stay in the rows that they are sorted into. An empty
+// list can't be entered.
+void cFEPlayerStats::UpdateList(int isNewList) {
+    cPlayerList<40> players;
+    unsigned short name[32];
+    char text[500];
+    float average;
+    int position;
+    int stat;
+    int kind = mKind;
+    unsigned int team = mTeamLogos->GetTeamKey();
+    cFEGridGroup* grid = Get("CELL", true)->AsGridGroup();
+    cDatabaseTableManager* database = gDatabase;
+    unsigned int oldPlayers[MAX_ROWS];
+    int rowCount = grid->GetRowCount();
+    if (!isNewList) {
+        for (int i = 0; i < rowCount; ++i)
+            oldPlayers[i] = mPlayers[i];
+    }
+    int set = GetStatSet(mStatLevel, GetYear(mStatsPage));
+    bool isMajors = mStatLevel == kTeamLevelMajor;
+    bool isEnabled = grid->IsEnabled();
+    grid->SetHighlighted(false);
+    mPlayers[0] = 0;
+    mPlayers[1] = 0;
+    if (kind == KIND_BATTING) {
+        int split = GetSplit(mStatsPage);
+        ListTeamPlayers(&players, team);
+        players.Rewind();
+        if (isNewList == 1) {
+            int columns = 0;
+            for (stat = 0; stat < NUM_BATTING_COLUMNS; ++stat) {
+                if (sBattingStatColumns[stat].mInMinors || isMajors)
+                    ++columns;
+            }
+            grid->SetRowCount(players.GetCount() + 1, false);
+            grid->SetColumnCount(columns + 1, false);
+            grid->Init();
+            if (players.GetCount() == 0)
+                grid->SetEnabled(false);
+            else
+                grid->SetEnabled(true);
+        }
+        int title = 0;
+        for (stat = 0; stat < NUM_BATTING_COLUMNS; ++stat) {
+            if (sBattingStatColumns[stat].mInMinors || isMajors) {
+                grid->SetCellText(0, title + 1, gLocale->GetText(sBattingStatColumns[stat].mTitle),
+                                  FEELEMENT_TEXT);
+                ++title;
+            }
+        }
+        for (unsigned int i = 0; i < players.GetCount(); ++i, players.Step()) {
+            int index = 0;
+            int player = players.Get();
+            int row;
+            if (!isNewList)
+                row = FindPlayer(oldPlayers, rowCount, player);
+            else
+                row = i + 1;
+            mPlayers[row] = player;
+            sprintf(text, " ");
+            int column = 1;
+            grid->SetCellText(row, 0, text, FEELEMENT_TEXT);
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                FormatPlayerName(name, player, FENAME_INITIAL);
+                grid->SetCellText(row, column++, name, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                grid->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingStat(BATTING_GAMES, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingAverage(BATTING_AT_BATS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingAverage(BATTING_HITS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetBattingAverage(BATTING_AVERAGE, player, set, split);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_HOME_RUNS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingStat(BATTING_RUNS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_DOUBLES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_TRIPLES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingAverage(BATTING_TOTAL_BASES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_STRIKEOUTS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_WALKS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_INTENTIONAL_WALKS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_SACRIFICE_BUNTS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_SACRIFICE_FLIES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_HIT_BY_PITCH, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetBattingAverage(BATTING_ON_BASE, player, set, split);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetBattingAverage(BATTING_SLUGGING, player, set, split);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBattingStatColumns[index].mInMinors || isMajors) {
+                average =
+                    database->GetBattingAverage(BATTING_ON_BASE_PLUS_SLUGGING, player, set, split);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
+            }
+        }
+    } else if (kind == KIND_PITCHING) {
+        int split = GetSplit(mStatsPage);
+        ListPitchers(&players, team);
+        players.Rewind();
+        if (isNewList == 1) {
+            int columns = 0;
+            for (stat = 0; stat < NUM_PITCHING_COLUMNS; ++stat) {
+                if (sPitchingStatColumns[stat].mInMinors || isMajors)
+                    ++columns;
+            }
+            grid->SetRowCount(players.GetCount() + 1, false);
+            grid->SetColumnCount(columns + 1, false);
+            grid->Init();
+            if (players.GetCount() == 0)
+                grid->SetEnabled(false);
+            else
+                grid->SetEnabled(true);
+        }
+        int title = 0;
+        for (stat = 0; stat < NUM_PITCHING_COLUMNS; ++stat) {
+            if (sPitchingStatColumns[stat].mInMinors || isMajors) {
+                grid->SetCellText(0, title + 1, gLocale->GetText(sPitchingStatColumns[stat].mTitle),
+                                  FEELEMENT_TEXT);
+                ++title;
+            }
+        }
+        for (unsigned int i = 0; i < players.GetCount(); ++i, players.Step()) {
+            int index = 0;
+            int player = players.Get();
+            int row;
+            if (!isNewList)
+                row = FindPlayer(oldPlayers, rowCount, player);
+            else
+                row = i + 1;
+            mPlayers[row] = player;
+            sprintf(text, " ");
+            int column = 1;
+            grid->SetCellText(row, 0, text, FEELEMENT_TEXT);
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                FormatPlayerName(name, player, FENAME_INITIAL);
+                grid->SetCellText(row, column++, name, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                grid->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_GAMES, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingStat(PITCHING_INNINGS, player, set) +
+                          database->GetPitchingStat(PITCHING_OUTS, player, set) * 0.1f;
+                sprintf(text, "%.1f", average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set);
+                FormatEarnedRunAverage(text, average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_WINS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_LOSSES, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingAverage(PITCHING_WIN_PERCENTAGE, player, set);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_SAVES, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_BLOWN_SAVES, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_STARTS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_COMPLETE_GAMES, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_SHUTOUTS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_RUNS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_EARNED_RUNS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingAverage(PITCHING_STRIKEOUTS_PER_NINE, player, set);
+                sprintf(text, "%.2f", average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_WALKS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingAverage(PITCHING_WALKS_PER_NINE, player, set);
+                sprintf(text, "%.2f", average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat =
+                    database->GetPitchingSplitStat(PITCHING_INTENTIONAL_WALKS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_HIT_BATTERS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_SACRIFICE_BUNTS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_SACRIFICE_FLIES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingStat(PITCHING_PICKOFFS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingSplitAverage(PITCHING_HITS, player, set, split);
+                sprintf(text, "%d", (int)average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingAverage(PITCHING_HITS_PER_NINE, player, set);
+                sprintf(text, "%.2f", average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_DOUBLES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_TRIPLES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_HOME_RUNS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitAverage(PITCHING_TOTAL_BASES, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitAverage(PITCHING_AT_BATS, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingSplitAverage(PITCHING_OPPONENT_AVERAGE, player, set,
+                                                            split);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetPitchingSplitStat(PITCHING_BATTERS_FACED, player, set, split);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingSplitAverage(PITCHING_OPPONENT_ON_BASE, player, set,
+                                                            split);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingSplitAverage(PITCHING_OPPONENT_SLUGGING, player, set,
+                                                            split);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingSplitAverage(PITCHING_OPPONENT_ON_BASE_PLUS_SLUGGING,
+                                                            player, set, split);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, DropLeadingZero(text), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sPitchingStatColumns[index].mInMinors || isMajors) {
+                average = database->GetPitchingAverage(PITCHING_WALKS_HITS_PER_INNING, player, set);
+                sprintf(text, "%.2f", average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+        }
+    } else if (kind == KIND_FIELDING) {
+        ListTeamPlayers(&players, team);
+        players.Rewind();
+        if (isNewList == 1) {
+            int columns = 0;
+            for (stat = 0; stat < NUM_FIELDING_COLUMNS; ++stat) {
+                if (sFieldingStatColumns[stat].mInMinors || isMajors)
+                    ++columns;
+            }
+            grid->SetRowCount(players.GetCount() + 1, false);
+            grid->SetColumnCount(columns + 1, false);
+            grid->Init();
+            if (players.GetCount() == 0)
+                grid->SetEnabled(false);
+            else
+                grid->SetEnabled(true);
+        }
+        int title = 0;
+        for (stat = 0; stat < NUM_FIELDING_COLUMNS; ++stat) {
+            if (sFieldingStatColumns[stat].mInMinors || isMajors) {
+                grid->SetCellText(0, title + 1, gLocale->GetText(sFieldingStatColumns[stat].mTitle),
+                                  FEELEMENT_TEXT);
+                ++title;
+            }
+        }
+        for (unsigned int i = 0; i < players.GetCount(); ++i, players.Step()) {
+            int index = 0;
+            int player = players.Get();
+            int row;
+            if (!isNewList)
+                row = FindPlayer(oldPlayers, rowCount, player);
+            else
+                row = i + 1;
+            mPlayers[row] = player;
+            sprintf(text, " ");
+            int column = 1;
+            grid->SetCellText(row, 0, text, FEELEMENT_TEXT);
+            if (sFieldingStatColumns[index].mInMinors || isMajors) {
+                FormatPlayerName(name, player, FENAME_INITIAL);
+                grid->SetCellText(row, column++, name, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sFieldingStatColumns[index].mInMinors || isMajors) {
+                position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                grid->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sFieldingStatColumns[index].mInMinors || isMajors) {
+                stat = database->GetBattingStat(BATTING_GAMES, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sFieldingStatColumns[index].mInMinors || isMajors) {
+                average = database->ReadAuxiliarySlotFloatByKey(FIELDING_CHANCES, player, set);
+                sprintf(text, "%d", (int)average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sFieldingStatColumns[index].mInMinors || isMajors) {
+                stat = database->ReadAuxiliarySlotIntByKey(FIELDING_PUT_OUTS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sFieldingStatColumns[index].mInMinors || isMajors) {
+                stat = database->ReadAuxiliarySlotIntByKey(FIELDING_ASSISTS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sFieldingStatColumns[index].mInMinors || isMajors) {
+                stat = database->ReadAuxiliarySlotIntByKey(FIELDING_ERRORS, player, set);
+                sprintf(text, "%d", stat);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sFieldingStatColumns[index].mInMinors || isMajors) {
+                average = database->ReadAuxiliarySlotFloatByKey(FIELDING_PERCENTAGE, player, set);
+                FormatAverage(text, average);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+        }
+    } else if (kind == KIND_BASERUNNING) {
+        ListTeamPlayers(&players, team);
+        players.Rewind();
+        if (isNewList == 1) {
+            int columns = 0;
+            for (stat = 0; stat < NUM_BASERUNNING_COLUMNS; ++stat) {
+                if (sBaserunningStatColumns[stat].mInMinors || isMajors)
+                    ++columns;
+            }
+            grid->SetRowCount(players.GetCount() + 1, false);
+            grid->SetColumnCount(columns + 1, false);
+            grid->Init();
+            if (players.GetCount() == 0)
+                grid->SetEnabled(false);
+            else
+                grid->SetEnabled(true);
+        }
+        int title = 0;
+        for (stat = 0; stat < NUM_BASERUNNING_COLUMNS; ++stat) {
+            if (sBaserunningStatColumns[stat].mInMinors || isMajors) {
+                grid->SetCellText(0, title + 1,
+                                  gLocale->GetText(sBaserunningStatColumns[stat].mTitle),
+                                  FEELEMENT_TEXT);
+                ++title;
+            }
+        }
+        for (unsigned int i = 0; i < players.GetCount(); ++i, players.Step()) {
+            int index = 0;
+            int player = players.Get();
+            int row;
+            if (!isNewList)
+                row = FindPlayer(oldPlayers, rowCount, player);
+            else
+                row = i + 1;
+            mPlayers[row] = player;
+            sprintf(text, " ");
+            int column = 1;
+            grid->SetCellText(row, 0, text, FEELEMENT_TEXT);
+            if (sBaserunningStatColumns[index].mInMinors || isMajors) {
+                FormatPlayerName(name, player, FENAME_INITIAL);
+                grid->SetCellText(row, column++, name, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBaserunningStatColumns[index].mInMinors || isMajors) {
+                position = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+                grid->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
+            }
+            ++index;
+            int steals = database->GetBattingStat(BATTING_STEALS, player, set);
+            if (sBaserunningStatColumns[index].mInMinors || isMajors) {
+                sprintf(text, "%d", steals);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            int caught = database->GetBattingStat(BATTING_CAUGHT_STEALING, player, set);
+            if (sBaserunningStatColumns[index].mInMinors || isMajors) {
+                sprintf(text, "%d", caught);
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+            ++index;
+            if (sBaserunningStatColumns[index].mInMinors || isMajors) {
+                if (caught + steals == 0) {
+                    strcpy(text, "-");
+                } else {
+                    average = database->ReadAuxiliaryGroupFloatByKey(BATTING_STEAL_PERCENTAGE,
+                                                                     player, set);
+                    FormatAverage(text, average);
+                }
+                grid->SetCellText(row, column++, text, FEELEMENT_TEXT);
+            }
+        }
+    }
+    grid->SetCellText(0, 1, gLocale->GetText(6262), FEELEMENT_TEXT);
+    grid->SetHighlighted(true);
+    if (isEnabled == true)
+        grid->SetEnabled(mPlayers[1] != 0);
+    ShowSelectedPlayer();
 }
 
 // Runs the command that was picked on the navigation bar.
@@ -307,6 +941,21 @@ bool cFEPlayerStats::OnRightReleased(int pad) {
     if (!mPlayerInfoBar->mVisible)
         Get("CELL", true)->AsGridGroup()->OnRightReleased();
     return true;
+}
+
+// The list moved while the player information bar is up: the bar goes on to the player who is
+// selected now, or closes when the row has none.
+void cFEPlayerStats::Unk240() {
+    if (mCell->GetRowCount() > 0) {
+        unsigned int shown = mPlayerInfoBar->GetPlayer2();
+        unsigned int player = mPlayers[mCell->GetRow()];
+        if (shown != 0 && shown != player) {
+            if (player == 0)
+                TogglePlayerInfo();
+            else
+                mPlayerInfoBar->SetPlayer2(player);
+        }
+    }
 }
 
 // Moves up in the list of players.
@@ -399,26 +1048,6 @@ void cFEPlayerStats::OnSpin(cFESpinGroup* spin, bool next) {
     }
 }
 
-// Another player was selected: shows the panel.
-void cFEPlayerStats::OnGridMove(cFEGridGroup* grid) {
-    ShowSelectedPlayer();
-}
-
-// The list moved while the player information bar is up: the bar goes on to the player who is
-// selected now, or closes when the row has none.
-void cFEPlayerStats::Unk240() {
-    if (mCell->GetRowCount() > 0) {
-        unsigned int shown = mPlayerInfoBar->GetPlayer2();
-        unsigned int player = mPlayers[mCell->GetRow()];
-        if (shown != 0 && shown != player) {
-            if (player == 0)
-                TogglePlayerInfo();
-            else
-                mPlayerInfoBar->SetPlayer2(player);
-        }
-    }
-}
-
 // Sorts the players by a column, and those that are equal there by the first column. The same
 // column again turns the order around.
 void cFEPlayerStats::SortByColumn(int column) {
@@ -484,6 +1113,11 @@ bool cFEPlayerStats::OnPointer(cFEElement* element, int cell, int row, int colum
     return false;
 }
 
+// Another player was selected: shows the panel.
+void cFEPlayerStats::OnGridMove(cFEGridGroup* grid) {
+    ShowSelectedPlayer();
+}
+
 // Goes on from a page that there is not to the next one that there is.
 void cFEPlayerStats::SkipMissingPages() {
     if (mStatsPage >= NUM_PAGES) {
@@ -519,6 +1153,12 @@ void cFEPlayerStats::GoBack() {
     cFEManager::Get()->GoToScreen(name.mText, this);
 }
 
+// Sorts the players by the selected column.
+void cFEPlayerStats::SortBySelected() {
+    SortByColumn(Get("CELL", true)->AsGridGroup()->GetColumn());
+    FrontendAudio::Get()->Play(163);
+}
+
 // Opens the player information bar with the selected player, or closes it. The team can not be
 // changed while it is up.
 void cFEPlayerStats::TogglePlayerInfo() {
@@ -543,19 +1183,13 @@ void cFEPlayerStats::TogglePlayerInfo() {
     }
 }
 
-// Sorts the players by the selected column.
-void cFEPlayerStats::SortBySelected() {
-    SortByColumn(Get("CELL", true)->AsGridGroup()->GetColumn());
-    FrontendAudio::Get()->Play(163);
-}
-
 // Shows the next set of statistics.
 void cFEPlayerStats::ShowNextStats() {
     FrontendAudio::Get()->Play(163);
     mStatsPage++;
     SkipMissingPages();
     UpdateTitle();
-    UpdateList(0);
+    UpdateList(false);
 }
 
 // Writes the year of a page into a text.

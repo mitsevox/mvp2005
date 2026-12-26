@@ -98,6 +98,9 @@ enum BattingStat {
     NUM_BATTING_STATS
 };
 
+// What is worked out from them: the share of the steals that succeed.
+enum { BATTING_STEAL_PERCENTAGE = 0 };
+
 // Batting statistics kept apart for each pitching hand: whole numbers, then averages.
 enum BattingSplitStat {
     BATTING_HOME_RUNS = 0,
@@ -216,6 +219,12 @@ enum FieldingStat {
     FIELDING_ERRORS = 1,
     FIELDING_ASSISTS = 2,
     NUM_FIELDING_STATS
+};
+
+// What is worked out from them: the chances to make an out, and the share without an error.
+enum FieldingAverage {
+    FIELDING_CHANCES = 0,
+    FIELDING_PERCENTAGE = 1
 };
 
 // The share value is of total, or 0 without a total.
