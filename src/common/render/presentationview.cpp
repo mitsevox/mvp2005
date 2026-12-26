@@ -263,14 +263,14 @@ float cPresentationView::UseLetterbox()
 // is kept further from what is in front of it.
 float cPresentationView::GetNearPlane()
 {
-    if (!mViewport->mLowDetail) {
-        if (mScene->mReplay->IsActive() || mScene->GetLayerCamera(1)->IsBattingView())
-            return 20.0f;
-        if (mCameraView && mCameraView->GetProjectionScale() < 28.0f &&
-            !mScene->GetLayerCamera(1)->IsBattingView()) {
-            float scale = mCameraView->GetProjectionScale();
-            return 360.0f / (scale * 0.5f) + 30.0f;
-        }
+    if (mViewport->mLowDetail)
+        return 48.0f;
+    if (mScene->mReplay->IsActive() || mScene->GetLayerCamera(1)->IsBattingView())
+        return 20.0f;
+    if (mCameraView && mCameraView->GetProjectionScale() < 28.0f &&
+        !mScene->GetLayerCamera(1)->IsBattingView()) {
+        float scale = mCameraView->GetProjectionScale();
+        return 360.0f / (scale * 0.5f) + 30.0f;
     }
     return 48.0f;
 }

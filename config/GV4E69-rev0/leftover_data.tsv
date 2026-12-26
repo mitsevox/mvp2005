@@ -105,6 +105,38 @@ common/input/input_all.cpp	.rodata	leftover	0x805E45D0	0x805E4614	path string of
 common/input/input_all.cpp	.rodata	leftover	0x805E4614	0x805E4618	the text 0, the condition of the same assert
 common/input/input_all.cpp	.rodata	leftover	0x805E50DC	0x805E50E0	float 0 of a function the linker dropped
 common/input/input_all.cpp	.rodata	leftover	0x805E510C	0x805E511C	floats 0.159155 (1 / 2pi), 0.5, 2pi and 0.392699 (pi / 8) of a function the linker dropped: IsPadAngleWithinEighthTurn with half its angle
+common/render/render_all.cpp	.rodata	leftover	0x805E7894	0x805E78C4	path string of geomsphere.h, from an inline the game never uses
+common/render/render_all.cpp	.rodata	leftover	0x805E78C4	0x805E78F8	path string of geomspheremesh.h, from an inline the game never uses
+common/render/render_all.cpp	.rodata	leftover	0x805E78F8	0x805E7928	path string of geomskeleton.h, from an inline the game never uses
+common/render/render_all.cpp	.rodata	leftover	0x805E79C8	0x805E79E8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/render/render_all.cpp	.rodata	leftover	0x805E79E8	0x805E7A68	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+common/render/render_all.cpp	.rodata	leftover	0x805E7A8C	0x805E7AD0	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/render/render_all.cpp	.rodata	shared	0x805E7AD0	0x805E7AD4	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
+common/render/render_all.cpp	.rodata	leftover	0x805E7E7C	0x805E7E80	float 0 of a function the linker dropped, between PrintDebugText and the names of the camera settings
+common/render/render_all.cpp	.rodata	leftover	0x805E85EC	0x805E861C	12 floats, 720, 4560, -1200, -1200, 4560, 720 and 720, 4560, 4800, 4800, 4560, 720, behind the header texts and before the first constant of cActorRenderClient; no code reads them
+common/render/render_all.cpp	.rodata	leftover	0x805E86B8	0x805E86E4	11 floats (0, 0, 1, 1, 0.7, 0.6, 0.5, 1, 0, 24, 40) of a function the linker dropped, between two functions of cActorShadowRenderClient
+common/render/render_all.cpp	.rodata	filler	0x805E8788	0x805E8788	our object pads 4 bytes before the int-to-float double of cCrowdRender::Reset; with the leftovers in place it needs none
+common/render/render_all.cpp	.rodata	leftover	0x805E889C	0x805E88B0	floats 1, 0, 0, 0, 0 of a function the linker dropped, behind the last constant of the seats' models
+common/render/render_all.cpp	.rodata	leftover	0x805E88C4	0x805E88C8	the padding before the int-to-float double at 0x805E88C8, which our object needs only once the leftovers are in place
+common/render/render_all.cpp	.rodata	leftover	0x805E8C58	0x805E8C6C	floats 0, 0.5, 1, 0.5, 0 of a function the linker dropped, between LoadTexture and Register of cParticleEmitter
+common/render/render_all.cpp	.rodata	filler	0x805E8F30	0x805E8F30	our object pads 4 bytes before the unsigned-to-float double of cFxSystem::Start; with the leftovers in place it needs none
+common/render/render_all.cpp	.rodata	leftover	0x805E8FC0	0x805E8FCC	string rain_soak, a setting of mvp.ini, before rain_pattern; where and what for it was asked is not known, and no code reads it
+common/render/render_all.cpp	.rodata	leftover	0x805E9024	0x805E9028	the padding before the unsigned-to-float double at 0x805E9028, which our object needs only once the leftovers before are in place
+common/render/render_all.cpp	.rodata	leftover	0x805E9424	0x805E9428	the padding before the int-to-float double at 0x805E9428, which our object needs only once the leftovers are in place
+common/render/render_all.cpp	.rodata	leftover	0x805E99C8	0x805E99D0	an int-to-float double of a function the linker dropped, between the second DrawText and DrawColouredText
+common/render/render_all.cpp	.rodata	leftover	0x805E9A68	0x805E9A80	floats 0, 1, 0, 1, 0.1, 0.9 of a function the linker dropped, between DrawSwingNumbersBox and DrawTexture
+common/render/render_all.cpp	.rodata	leftover	0x805E9BA8	0x805E9BB0	floats 1 and 0.0174533 (pi / 180) of a function the linker dropped, between DrawLoadingProgress and BuildLookAt
+common/render/render_all.cpp	.rodata	leftover	0x805E9BB8	0x805E9BF4	string Uptime: %d:%02d:%02d and the constants behind it (an unsigned-to-float double, 1/3600, 0, 28, 0, 1/60, 0.76, 0.9) of a function the linker dropped: it showed how long the game has been running
+common/render/render_all.cpp	.rodata	leftover	0x805E9C3C	0x805E9C40	the padding before the int-to-float double at 0x805E9C40, which our object needs only once the leftovers are in place
+common/render/render_all.cpp	.rodata	leftover	0x805E9FB0	0x805E9FBC	floats 0.5, 1, 1 of a function the linker dropped, between SetUp and AddQuad of cSharedRenderClient
+common/render/render_all.cpp	.rodata	filler	0x805EA548	0x805EA548	our object pads 4 bytes before the int-to-float double of cTextureAnimRecord::SetFrame; with the leftovers in place it needs none
+common/render/render_all.cpp	.rodata	leftover	0x805EA57C	0x805EA58C	padding, an unsigned-to-float double and 1/60 of a function the linker dropped, between the texture animations and the geometry animations
+common/render/render_all.cpp	.rodata	leftover	0x805EA638	0x805EA650	floats 0, 0.25, 0, 0.25, 0, 0.25 of a function the linker dropped, of the transitions between two scenes
+common/render/render_all.cpp	.rodata	leftover	0x805EA680	0x805EA690	floats 0, 1, 200 and 0 of a function the linker dropped, the last can be padding, between the constructor of cMoviePlayer and SetUpDisplay
+common/render/render_all.cpp	.rodata	leftover	0x805EA7F0	0x805EA7F4	a zero word between the constants of GetLetterbox and ProjectToScreen, a constant of a function the linker dropped
+common/render/render_all.cpp	.rodata	leftover	0x805EA914	0x805EA930	seven floats (1.33333, 48, 250000, 45, 90, -45, -90) behind the constants of the start-up function, where GCC writes those of the inline functions of headers: the linker dropped them with the functions
+common/render/render_all.cpp	.rodata	filler	0x805EA930	0x805EA930	our object pads 4 bytes before kBasePositions; with the leftovers in place it needs none
+common/render/render_all.cpp	.rodata	leftover	0x805EA97C	0x805EA980	the padding before the next object, whose .rodata has a double and so starts at a multiple of 8
 eagl/dlopen.cpp	.rodata	leftover	0x8060D170	0x8060D190	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in eagl/model.cpp
 eagl/dlopen.cpp	.rodata	leftover	0x8060D69C	0x8060D6A4	string "Model", of a function the linker dropped between Resolve and Initialize
 eagl/dlopen.cpp	.rodata	leftover	0x8060D8F4	0x8060D914	string "DynamicLoader::AddPatchAddress", of a function the linker dropped after dlsym
