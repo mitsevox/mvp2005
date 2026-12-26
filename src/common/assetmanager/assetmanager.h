@@ -889,7 +889,7 @@ private:
     friend class cStadiumAssets;
     enum { kPictureCount = 1 };
 
-    // The old title goes when another takes its place.
+    // Frees the title it had, if it changes.
     void SetTitleTexture(EAGL::TAR* const& texture)
     {
         if (mTitleTexture != texture) {
@@ -897,7 +897,7 @@ private:
             mTitleTexture = texture;
         }
     }
-    void SetPicture(int index, EAGL::TAR* const& picture) { mPictures[index] = picture; }
+    void SetPicture(int index, EAGL::TAR* picture) { mPictures[index] = picture; }
 
     int mIsShown;
     float mUnk04; // Set to -1 and not used since.
@@ -1241,7 +1241,7 @@ public:
     virtual int GetRightEyeNodeIndex() { return gREyeNode; }
     virtual int GetHipsNodeIndex() { return gHipsNode; }
     virtual int GetTrajectoryNodeIndex() { return gTrajectoryNode; }
-    virtual int GetChooserRecordIndex() { return gNoNode; }
+    virtual int GetChooserRecordIndex() { return gNoNode; } // No bone.
     virtual int Unk802CB768() { return gHatNode; } // The Hat bone too.
     virtual int Unk802CB778() { return 15; }
     virtual int GetRightThumbNodeIndex() { return gRThumbNode; }
