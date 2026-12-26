@@ -5,7 +5,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/backend.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/render/debugtext.h"
 
 #include <cmath>

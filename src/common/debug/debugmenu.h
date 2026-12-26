@@ -557,8 +557,8 @@ private:
     int mAlwaysShown;  // 0x308 whether it is there from the start and cannot be taken away
 };
 
-extern cDebugMenuDisplay* lbl_8061B998;
-extern cDebugMenu* lbl_8061B99C;
+extern cDebugMenuDisplay* gDebugMenuDisplay;
+extern cDebugMenu* gDebugMenu;
 
 // The two controls that open a debug menu, either of them.
 extern int gDebugMenuFirstControl;

@@ -7,7 +7,7 @@
 #include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/season.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
 #include "common/ai/general/fieldpoints.h"
@@ -1186,7 +1186,7 @@ void cBackend::OnBall(cBallEvent* event)
 void cBackend::OnStrike()
 {
     mConditions->mPitchLog->SetPitchResult(PITCH_STRIKE);
-    if (mGame.GetState()->GetStrikes() == *lbl_8061B9C4)
+    if (mGame.GetState()->GetStrikes() == *gStrikesForOut)
         mConditions->mPitchLog->SetPlayResult(PLAY_STRIKEOUT);
     mConditions->mPitchLog->OnPitchDone();
     ++mGame.GetState()->mState.mStrikes;

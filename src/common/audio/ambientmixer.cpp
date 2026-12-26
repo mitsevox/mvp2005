@@ -649,7 +649,7 @@ void cAmbientAudioMixer::PlayStrike(int strikes, int swinging, int checkedSwing,
     bool said = false;
     if (Commentary::Get()->IsReady() == true && HasBothPlayers() == true) {
         if (mBattingSide == TEAM_HOME) {
-            if (strikes < *lbl_8061B9C4 && !mStealAttempted) {
+            if (strikes < *gStrikesForOut && !mStealAttempted) {
                 PlayShortRally();
             }
             if (strikes > 1 && !swinging && ChooseHeckle(HECKLE_HOME_BATTER_LOOKING_STRIKE) == true) {

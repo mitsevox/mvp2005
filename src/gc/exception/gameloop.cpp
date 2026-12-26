@@ -1,5 +1,5 @@
-// gameloop.cpp: the game loop (gameloop.h) and its clock. Built inside exception_all.cpp; the file
-// name is ours.
+// gameloop.cpp: the game loop (gameloop.h) and its clock, and the tuning record of the game's global
+// switches (beastglobals.h). Built inside exception_all.cpp; the file name is ours.
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/assetmanager/assetmanager.h"
@@ -24,10 +24,14 @@
 #include "common/render/debugtext.h"
 #include "common/render/movieplayer.h"
 #include "common/render/screeneffects.h"
+#include "common/spline.h"
 #include "common/script/scriptcommandcontext.h"
 #include "eagl/eaglanim.h"
 #include "eagl/rendercontext.h"
+#include "gc/exception/beastglobals.h"
 #include "gc/exception/builddate.h"
+#include "gc/exception/debugswitch.h"
+#include "gc/exception/gameglobals.h"
 #include "gc/exception/stadiumcapture.h"
 #include "realcore/realsystem/synctask.h"
 #include "common/render/native_render_api.h"
@@ -35,43 +39,18 @@
 #include "common/input/padinputmanager.h"
 #include "unk/platformruntime.h"
 #include "common/debug/debugsettings.h"
+#include <stdio.h>
 
-cFrameRates gFrameRates;
+// The settings of cBeastGlobals that other files define.
+extern bool gViewportTest;
+extern float gBatPlane;
+extern bool gFrameNumberOnPreview;
+extern bool gDisplayBoneEvents;
+extern float gParticleStartDelay;
+extern float gParticleEndDelay;
+extern float gParticleYOffset;
 
-extern MUTEX gControllerMutex;
-extern int gControllerMutexCreated;
-extern int gPendingInputUpdates;
-extern int gInputUpdatesStarted;
-extern int gInputUpdatesFinished;
-extern int gRunningGameUpdate;
-extern int gSceneTickCount;
-extern int gScriptTickCount;
 extern int gAudioStartDelay;
-
-// Frame statistics. Rates are averaged over a window that ends when enough time has passed. The
-// times are in sixtieths of a second.
-extern float gRenderWindowTime;
-extern float gTickWindowTime;
-extern int gTicksInWindow;
-extern int gFramesInWindow;
-extern int gTicksPerSecond;
-extern float gUnspentTime;
-extern int gFirstFrame;
-extern int gFrameTicks; // how many ticks this frame makes up for
-
-// Figures for programmers. Nothing sets the ones that are not on the debug pages.
-extern bool gDrawFPSCounter;
-extern int gCaptureFreeMemory;     // cFreeMemoryCapture works
-extern int gCaptureFrameRate;      // cFrameRateCapture works
-extern int gMostAnimationPoolUsed; // the most the animation library's pool has held, in bytes
-extern int gPrintMemoryUse;        // print what is allocated once, after this frame
-
-extern int gDemoCount;     // how many demonstration games have been shown
-extern int gDrawingScenes; // the scenes are being drawn
-
-extern unsigned int gIntervalStarts[INTERVAL_COUNT];
-extern unsigned int gIntervalEnds[INTERVAL_COUNT];
-extern float gCyclesPerTick;
 
 extern "C" {
 unsigned int CPU_detect();
@@ -81,7 +60,126 @@ void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
 }
 
-extern int lbl_8061B934;
+const char* cBeastGlobals::sClassName = "cBeastGlobals";
+
+int gFrameTicks = 1;
+float gMaxAITicksBetweenRenders = 5.0f; // a setting that nothing reads
+bool gDrawFPSCounter = true;
+bool gDrawStadium = true;
+bool gDrawPlayers = true;
+bool gPBCursorsVisible = true;
+bool gPBMetersVisible = true;
+
+// What mvp.ini could change about the skew. Nothing reads these.
+int gDisableSkew = 0;
+int gSkewLow = 35;
+int gSkewHigh = 40;
+int gUnk8061B8AC = 0; // nothing reads this one either
+
+// Figures for programmers. Only mvp.ini could set the first two.
+int gCaptureFreeMemory = 0; // cFreeMemoryCapture works
+int gCaptureFrameRate = 0;  // cFrameRateCapture works
+int gDemoCount = 0;
+int gBigFilesOverLimit = 0;
+
+cGameLoop* gFirstGameLoop = 0;
+int gInputUpdatesStarted = 0;
+bool gSmoothReplayAnims = false; // a setting that nothing reads
+int gUnk8061B8CC[5] = {0, 0, 0, 0, 0}; // nothing reads these
+int gPrintMemoryUse = 0; // print what is allocated once, after this frame. Nothing sets it
+int gUnk8061B8E4 = 0;    // nothing reads this one
+int gSceneTickCount = 0;
+int gScriptTickCount = 0;
+int gInputUpdatesFinished = 0;
+int gPendingInputUpdates = 0;
+int gRunningGameUpdate = 0;
+int gDrawingScenes = 0; // the scenes are being drawn
+int gControllerMutexCreated = 0;
+
+// Frame statistics. Rates are averaged over a window that ends when enough time has passed. The
+// times are in sixtieths of a second.
+float gRenderWindowTime = 0.0f;
+float gTickWindowTime = 0.0f;
+int gTicksInWindow = 0;
+int gFramesInWindow = 0;
+int gTicksPerSecond = 0;
+float gUnspentTime = 0.0f;
+int gFirstFrame = 1;
+int gUnk8061B920 = 0;           // nothing reads this one
+int gMostAnimationPoolUsed = 0; // the most the animation library's pool has held, in bytes
+
+int gIsShowdown = 0;
+int gIsPitcherShowdown = 0;
+int gIsHomeRunShowdown = 0;
+int gUnloadStartTime = 0; // when the last game's assets were let go of. Nothing reads it
+
+// The settings of cBeastGlobals that start off or at 0, each named after the text it is registered with.
+bool gHideIndicators;
+bool gHideBall;
+bool gDisplayNames;
+float gFEShapeAlpha;
+bool gDebugText;
+
+// The first and the last cycle of each measured interval, and the cycles in a sixtieth of a second.
+unsigned int gIntervalStarts[INTERVAL_COUNT];
+unsigned int gIntervalEnds[INTERVAL_COUNT];
+float gCyclesPerTick;
+int gUnk8068B5F8; // nothing reads this one
+MUTEX gControllerMutex;
+cGameLoop* gGameLoop;
+int gUnk8068B61C[56]; // nothing reads these
+
+// Set from the switch of the whole game when it starts.
+bool gDrawDebugText = gDebugEnabled;
+cSpline gPlayerRatingSpline;
+cFrameRates gFrameRates;
+
+// Files the record under its type id.
+cBeastGlobals::cBeastGlobals() : cTunables(0xA22DD41B) {}
+
+// Lists every setting. Some take their current value as the default.
+void cBeastGlobals::Register()
+{
+    char def[24];
+    SetTag("gbl");
+    AddBool("DebugText", &gDebugText, 0, 0);
+    AddBool("PBCursorsVisible", &gPBCursorsVisible, 0, 0);
+    AddBool("PBMetersVisible", &gPBMetersVisible, 0, 0);
+    AddFloat("gFEShapeAlpha", &gFEShapeAlpha, "0,1,.01", 0);
+    AddBool("ViewportTest", &gViewportTest, 0, 0);
+    AddBool("DisplayNames", &gDisplayNames, 0, 0);
+    BeginGroup("Batter");
+    AddFloat("BatPlane", &gBatPlane, "1.0,25.0,3", 0);
+    EndGroup("Batter");
+    AddBool("SmoothReplayAnims", &gSmoothReplayAnims, 0, 0);
+    sprintf(def, "%d", gFrameNumberOnPreview);
+    AddBool("FrameNumberOnPreview", &gFrameNumberOnPreview, "0,1", def);
+    sprintf(def, "%d", gDisplayBoneEvents);
+    AddBool("DisplayBoneEvents", &gDisplayBoneEvents, "0,1", def);
+    BeginGroup("Visibility");
+    AddBool("HideIndicators", &gHideIndicators, 0, 0);
+    AddBool("HideBall", &gHideBall, 0, 0);
+    EndGroup("Visibility");
+    AddFloat("MaxAITicksBetweenRenders", &gMaxAITicksBetweenRenders, "1,10,0", 0);
+    AddParsable("splinedata", "PlayerRatingSpline", &gPlayerRatingSpline, "Time,0,1,Percent,0,1");
+    BeginGroup("Global_Particles");
+    sprintf(def, "%.3f", gParticleStartDelay);
+    AddFloat("StartDelay", &gParticleStartDelay, "-1.0,1.0,3", def);
+    sprintf(def, "%.3f", gParticleEndDelay);
+    AddFloat("EndDelay", &gParticleEndDelay, "-1.0,1.0,3", def);
+    sprintf(def, "%.0f", gParticleYOffset);
+    AddFloat("Y_Offset", &gParticleYOffset, "0.0,24.0,0", def);
+    EndGroup("Global_Particles");
+}
+
+// Another record that lists the same globals.
+cTunables* cBeastGlobals::Create()
+{
+    return new (gMainHeap) cBeastGlobals;
+}
+
+// There is nothing of its own to put back.
+void cBeastGlobals::Slot8(unsigned int nameHash) {}
 
 // The loop starts with no scenes. The first one made is also the one the rest of the game asks for.
 cGameLoop::cGameLoop()
@@ -185,9 +283,44 @@ void CalibrateClock()
 }
 
 // Gets ready to run: not paused, no exit asked for, controllers allowed to rumble. The menu manager
-// is made here if nothing has asked for it yet.
+// is made here if nothing has asked for it yet. mvp.ini could turn off what is drawn, change the skew,
+// set up the two capture tools and show the ballpark alone.
 void cGameLoop::Init()
 {
+    if (gIniFile->GetInt("KillDebugText", 0))
+        gDrawDebugText = false;
+    if (gIniFile->GetInt("KillMeters", 0))
+        gPBMetersVisible = false;
+    if (gIniFile->GetInt("HideStadium", 0))
+        gDrawStadium = false;
+    if (gIniFile->GetInt("Hide3DCrowd", 0))
+        gDraw3DCrowd = false;
+    if (gIniFile->GetInt("HidePlayer", 0))
+        gDrawPlayers = false;
+    if (gIniFile->GetInt("DisableSkew", 0))
+        gDisableSkew = 1;
+    int skewLow = gIniFile->GetInt("SkewLow", 0);
+    if (skewLow)
+        gSkewLow = skewLow;
+    int skewHigh = gIniFile->GetInt("SkewHigh", 0);
+    if (skewHigh)
+        gSkewHigh = skewHigh;
+    int memoryFrame = gIniFile->GetInt("demo_mode_free_mem", 0);
+    if (memoryFrame) {
+        gCaptureFreeMemory = 1;
+        cFreeMemoryCapture::Get()->SetFrame(memoryFrame);
+    }
+    int interval = gIniFile->GetInt("capture_frame_rate", 0);
+    if (interval) {
+        gCaptureFrameRate = 1;
+        int samples = gIniFile->GetInt("capture_num_frames", 0);
+        int firstFrame = gIniFile->GetInt("first_capture_frame", 0);
+        int inGameOnly = gIniFile->GetInt("frame_rate_in_game_only", 0);
+        cFrameRateCapture::Get()->SetUp(interval, samples, firstFrame, inGameOnly);
+    }
+    if (gIniFile->GetInt("stadium_viewer", 0))
+        gStadiumViewer = true;
+
     mExitCode = 0;
     mPaused = 0;
     EnableControllerRumble();
@@ -330,7 +463,8 @@ void cGameLoop::RunFrame()
     float updateTime = ReadElapsedInterval(INTERVAL_UPDATE);
     float drawTime = frameTime - updateTime;
     float workTime = updateTime;
-    float elapsed = workTime + drawTime;
+    float elapsed = 0.0f;
+    elapsed = workTime + drawTime;
     gUnspentTime += elapsed;
     int ticks = (int)gUnspentTime;
     gUnspentTime -= ticks;
@@ -692,7 +826,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 void cGameLoop::UnloadGameAssets(cBackend* setup)
 {
     cOnDemandManager::Get()->ReleaseFinished();
-    lbl_8061B934 = TIMER_getticks();
+    gUnloadStartTime = TIMER_getticks();
     int sceneType = setup->mSettings->mSceneType;
     cAssetManager* assetManager = gAssetManager;
     gRenderManager->ReleaseTextureTarget();

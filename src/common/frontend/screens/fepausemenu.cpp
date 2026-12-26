@@ -15,7 +15,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
 #include "common/script/scriptcommandcontext.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 
 // The menu is found when the screen comes up.
 cFEPauseMenu::cFEPauseMenu(const char* name, bool visible, bool enabled, int x, int y, int width,

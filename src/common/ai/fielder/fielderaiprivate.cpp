@@ -19,6 +19,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/input/controllers.h"
 #include "common/interface/pitchmeter.h"
+#include "gc/exception/gameglobals.h"
 #include "gc/exception/positioniterator.h"
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
@@ -26,8 +27,6 @@ extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 
 // The debug menu's setting "Always Pickoff": every leading runner draws a pickoff.
 bool gAlwaysPickoff = false;
-// The strikes that put a batter out.
-extern const int* lbl_8061B9C4;
 
 // The base whose throw control is held, or -1.
 static inline int ReadBaseControl(int controller)
@@ -1358,7 +1357,7 @@ void cFielderAIPrivate::CoverSteals(cFielderCommandSet* commands)
             }
         }
         cInGameState* game = mScene->mBackend->mGame.mState;
-        if (game->GetBalls() > 2 && game->GetStrikes() >= *lbl_8061B9C4 - 1 && game->GetOuts() > 1)
+        if (game->GetBalls() > 2 && game->GetStrikes() >= *gStrikesForOut - 1 && game->GetOuts() > 1)
             return;
         for (base = BASE_FIRST; base < NUM_BASES; ++base) {
             if (stealing[base] == 1) {

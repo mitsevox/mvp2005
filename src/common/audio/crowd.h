@@ -4,6 +4,7 @@
 #define CROWD_H
 
 #include "common/audio/soundbank.h"
+#include "gc/exception/gameglobals.h"
 
 class cTPScene;
 
@@ -302,7 +303,6 @@ enum
 };
 
 static const CrowdReaction gNoCrowdReaction = {0, 0, 0, 0};
-extern const int* lbl_8061B9C4; // The strikes that make an out.
 
 // The tables of the crowd database, by the side at bat first.
 struct CrowdCountTable
@@ -311,7 +311,7 @@ struct CrowdCountTable
     {
         for (int side = 0; side < NUM_CROWD_SIDES; ++side) {
             for (int i = 0; i < 4; ++i) {
-                for (int j = 0; j < *lbl_8061B9C4; ++j) {
+                for (int j = 0; j < *gStrikesForOut; ++j) {
                     for (int k = 0; k < NUM_CROWD_SITUATIONS; ++k) {
                         mReactions[side][i][j][k] = gNoCrowdReaction;
                     }

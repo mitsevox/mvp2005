@@ -18,14 +18,12 @@
 #include "realcore/realfile/syncfile.h"
 #include "common/render/debugtext.h"
 #include "common/debug/debugsettings.h"
+#include "gc/exception/gameglobals.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
 const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
-
-// Whether the front end shows how long the demonstration has gone on.
-extern bool gDrawFPSCounter;
 
 enum { FRAMES_PER_SECOND = 60 };
 

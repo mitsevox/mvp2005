@@ -15,7 +15,7 @@
 #include "common/ai/team/offstrategymgr.h"
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/frontend/ingame/feshowdownscore.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/debug/debugpages.h"
 #include "common/render/debugtext.h"
 #include "common/debug/battingpages.h"

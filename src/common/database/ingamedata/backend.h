@@ -11,6 +11,7 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/animation/randomgenerator.h"
 #include "common/calendar.h"
+#include "gc/exception/gameglobals.h"
 
 class cBackend;
 class cPitchLog;
@@ -255,8 +256,5 @@ struct cStadiumChances {
 };
 enum { NUM_STADIUM_CHANCES = 90 };
 extern cStadiumChances gStadiumChances[NUM_STADIUM_CHANCES];
-
-// The strikes that make an out.
-extern const int* lbl_8061B9C4;
 
 #endif

@@ -246,8 +246,7 @@ extern "C" int ReleaseArchiveBuffer(void* bytes)
 #include "common/debug/stadiumpages.cpp"
 #include "common/curves.cpp"
 #include "common/stateregistry.cpp"
-
-extern bool gDrawFPSCounter;
+#include "gc/exception/gameglobals.h"
 
 // Samples both free-space measures and records a new low for either one.
 extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, unsigned int* largestBlock,
