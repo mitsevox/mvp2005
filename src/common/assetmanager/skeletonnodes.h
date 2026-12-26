@@ -53,4 +53,7 @@ extern signed char gLRingNode;
 extern signed char gRRingBNode;
 extern signed char gLRingBNode;
 
+// Stands where a bone number goes when no bone is meant.
+extern signed char gNoNode;
+
 #endif

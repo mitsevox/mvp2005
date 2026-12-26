@@ -1,4 +1,24 @@
 unit	section	kind	start	end	reason
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805DEDCC	0x805DEDFC	path string of geomsphere.h, from an inline this file never uses
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805DEDFC	0x805DEE30	path string of geomspheremesh.h, from an inline this file never uses
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805DEE30	0x805DEE60	path string of geomskeleton.h, from an inline this file never uses
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805DEF00	0x805DEF20	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC)
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805DEF20	0x805DEFA0	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805DEFF8	0x805DF03C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805DF03C	0x805DF040	the text 0, the condition of the same assert; no code of this file reads it
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805DFFD8	0x805DFFFC	texts [Version 0.03], [Bank] and [Directory] of a function the linker dropped, between cAssetManager::LoadStadium and LoadAnimationBankList: section names of an animation bank list
+common/assetmanager/assetmanager_all.cpp	.rodata	shared	0x805DFFFC	0x805E0004	the text [Files], which RegisterAnimationBank looks for too (0x802B0B80 on) and the dropped function had first
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E0150	0x805E015C	int-to-float double and float 1 of a function the linker dropped, between LoadLogoFile and GetShapeCoordinates
+common/assetmanager/assetmanager_all.cpp	.rodata	filler	0x805E02D0	0x805E02D0	our object pads 4 bytes before the int-to-float double of the constructor of cCameraFlashes; with the leftovers in place it needs none
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E0B70	0x805E0BA8	texts consume_entire_stadium_budget and stadium budget filler of a function the linker dropped, or of a part of cStadiumAssets::Load that the release build leaves out
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E0E70	0x805E0E78	text mat.big of a function the linker dropped, after cAssetManager::MountMiscModelArchive
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E0FA4	0x805E0FBC	floats 0, -1, 0, 1, 0.5, 0: a second set of the constants of ResourcePoller, which no code reads
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E12AC	0x805E12B8	floats 0.5, 1, 1 of a function the linker dropped, between BlendShadowColor and cShadowMap::IsInTriangle
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E12BC	0x805E12D0	float 1/255, int-to-float double, floats 1, 0 of a function the linker dropped, after cShadowMap::IsInTriangle
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E1718	0x805E1738	two int-to-float doubles, floats 1/255 and 1 of a function the linker dropped, between CopyIndexedPixels and BlendRgb5a3Pixels: the constants that the two blends have
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E1778	0x805E1790	two int-to-float doubles, floats 1/255 and 1 of a function the linker dropped, after BlendArgb8888Pixels
+common/assetmanager/assetmanager_all.cpp	.rodata	leftover	0x805E1B44	0x805E1B68	the constants [Version 0.03], [Bank] and [Directory] themselves, beside the [Files] of our file: only the dropped function read them
+common/assetmanager/assetmanager_all.cpp	.rodata	filler	0x805E2430	0x805E2430	our object pads 4 bytes at its end; with the leftovers in place it needs none
 common/audio/audio_all.cpp	.rodata	leftover	0x805A43A4	0x805A43D4	path string of geomsphere.h, from an inline the game never uses
 common/audio/audio_all.cpp	.rodata	leftover	0x805A43D4	0x805A4408	path string of geomspheremesh.h, from an inline the game never uses
 common/audio/audio_all.cpp	.rodata	leftover	0x805A4408	0x805A4438	path string of geomskeleton.h, from an inline the game never uses
@@ -265,6 +285,11 @@ common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAE50	0x805EAED0	six for
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF28	0x805EAF6C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF6C	0x805EAF70	the text 0, the condition of the same assert
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EBA5C	0x805EBA60	the padding before the int-to-float double at 0x805EBA60, which our object needs only once the leftovers are in place
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB49C	0x805CB4CC	path string of geomsphere.h, from an inline the game never uses
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB4CC	0x805CB500	path string of geomspheremesh.h, from an inline the game never uses
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB500	0x805CB530	path string of geomskeleton.h, from an inline the game never uses
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB5D0	0x805CB5F0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+unk/unk_80175810.cpp	.rodata	leftover	0x805CB5F0	0x805CB670	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
 common/ai/ai_all.cpp	.rodata	leftover	0x805CB71C	0x805CB74C	path string of geomsphere.h, from an inline the general AI code never uses
 common/ai/ai_all.cpp	.rodata	leftover	0x805CB74C	0x805CB780	path string of geomspheremesh.h, from an inline the general AI code never uses
 common/ai/ai_all.cpp	.rodata	leftover	0x805CB780	0x805CB7B0	path string of geomskeleton.h, from an inline the general AI code never uses

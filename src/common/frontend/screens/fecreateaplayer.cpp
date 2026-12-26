@@ -283,7 +283,7 @@ cFECreateaplayer::~cFECreateaplayer() {
     player->mNodes618[0]->mPose->PoseSlot9();
     ReleaseAnimations();
     ReleaseCreatePlayerBuffer();
-    lbl_8061E978->ReleaseTextureCaches();
+    gAssetManager->ReleaseTextureCaches();
     delete mScene;
     ReloadMenuLogos();
 }
@@ -300,7 +300,7 @@ void cFECreateaplayer::Init() {
     mPlayer = 0;
     ReleaseMenuLogos();
     LoadCreatePlayerBuffer();
-    lbl_8061E978->MountModelArchives();
+    gAssetManager->MountModelArchives();
     if (!mScene) {
         cBackend* game = lbl_806192E0->mGames[0];
         mScene = new ((cMemHeap*)0x100) cTPScene(game, 1, 10240, 0);
@@ -310,7 +310,7 @@ void cFECreateaplayer::Init() {
     player->SetFieldSlot(kSlotOnDeck);
     mScene->GetLayer(LAYER_PLAYER)->mCameraView->SetTrackedActor(player);
     mScene->GetLayerCamera(LAYER_PLAYER)->RequestNamedCamera(1, "FECreateAPlayer");
-    lbl_8061E978->SetActorLighting(0);
+    gAssetManager->SetActorLighting(0);
 
     mPages[PAGE_GENERAL] = Get("GENERAL", true)->AsGridGroup();
     mPages[PAGE_APPEARANCE] = Get("APPEARANCE", true)->AsGridGroup();
@@ -498,8 +498,8 @@ void cFECreateaplayer::OnExit() {
     gWearingHat = sOldWearingHat;
     cFEMenuScreen::OnExit();
     cTunablesList::Get()->ClearSecondary();
-    lbl_8061E978->ClearTextureCaches();
-    lbl_8061E978->UnmountModelArchives();
+    gAssetManager->ClearTextureCaches();
+    gAssetManager->UnmountModelArchives();
 }
 
 // Fills the lists, then shows the player that is edited, or a new one that is average in everything
@@ -519,7 +519,7 @@ void cFECreateaplayer::OnEnter() {
     mNavBar->AddAt(3, 4, 14535, COMMAND_SAVE);
     cFEManager::Get()->SetUnkC0(false);
     cMoviePlayer::Get()->Close();
-    lbl_8061E978->AllocateTextureCaches(1);
+    gAssetManager->AllocateTextureCaches(1);
     cTunablesList::Get()->LoadSecondary("script_createaplayer.txt");
     mKeyboard = (cFETKeyboard*)cFEManager::Get()->FindScreen("TKEYBOARD");
     mKeyboard->SetMaxLength(MAX_FIRST_NAME);
@@ -1095,8 +1095,8 @@ void cFECreateaplayer::OnEnter() {
     }
     TextureSetSource first(uniform, 0);
     TextureSetSource second(18, 1);
-    lbl_8061E978->BindFirstTextureSet(&first);
-    lbl_8061E978->BindSecondTextureSet(&second);
+    gAssetManager->BindFirstTextureSet(&first);
+    gAssetManager->BindSecondTextureSet(&second);
     mDeliveryBank = -1;
     mStanceBank = -1;
     LoadAnimations();
@@ -2298,7 +2298,7 @@ int cFECreateaplayer::HasNewAnimations() {
 // Loads the animations of the delivery and the batting stance that are picked, in place of those
 // that were.
 void cFECreateaplayer::LoadAnimations() {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     char name[64];
     if ((mKind == PLAYER_CREATED || IsPitcherWithPhoto() || IsPitcherWithoutPhoto()) &&
         mDeliveryBank != sDeliveries[mDelivery]) {
@@ -2327,7 +2327,7 @@ void cFECreateaplayer::LoadAnimations() {
 
 // Frees the animations of the delivery and the batting stance.
 void cFECreateaplayer::ReleaseAnimations() {
-    cAssetManager* assets = lbl_8061E978;
+    cAssetManager* assets = gAssetManager;
     char name[64];
     if (mDeliveryBank >= 0) {
         sprintf(name, "SIGP%04d", mDeliveryBank);
@@ -2742,8 +2742,8 @@ void cFECreateaplayer::SaveBody(int toDatabase, int player) {
 void cFECreateaplayer::ShowBody() {
     if (mKind == PLAYER_CREATED) {
         for (int i = 0; i < NUM_SCALED_BONES; i++) {
-            lbl_8061E978->SetBoneScaleY(1, i, mBoneScales[i]);
-            lbl_8061E978->SetBoneScaleZ(1, i, mBoneScales[i]);
+            gAssetManager->SetBoneScale(1, i, cAssetSkeletonCache::kScaleY, mBoneScales[i]);
+            gAssetManager->SetBoneScale(1, i, cAssetSkeletonCache::kScaleZ, mBoneScales[i]);
         }
     }
 }
@@ -2856,7 +2856,7 @@ void cFECreateaplayer::TransferMeter(int meter, int part, int transfer, int play
         } else {
             float old = 0.0f;
             if (transfer == METERS_FROM_BODY_TYPE)
-                old = GetBoneScale(lbl_8061E978->GetSkeletonCache()->GetBoneProfile(profile),
+                old = GetBoneScale(gAssetManager->GetSkeletonCache()->GetBoneProfile(profile),
                                    SCALED_L_COLLER_BONE);
             else
                 old = database->GetBankValue(profile, SCALED_L_COLLER_BONE);
@@ -2874,7 +2874,7 @@ void cFECreateaplayer::TransferMeter(int meter, int part, int transfer, int play
         } else {
             float old = 0.0f;
             if (transfer == METERS_FROM_BODY_TYPE)
-                old = GetBoneScale(lbl_8061E978->GetSkeletonCache()->GetBoneProfile(profile),
+                old = GetBoneScale(gAssetManager->GetSkeletonCache()->GetBoneProfile(profile),
                                    SCALED_HIPS);
             else
                 old = database->GetBankValue(profile, SCALED_HIPS);
@@ -2892,7 +2892,7 @@ void cFECreateaplayer::TransferMeter(int meter, int part, int transfer, int play
         } else {
             float old = 0.0f;
             if (transfer == METERS_FROM_BODY_TYPE)
-                old = GetBoneScale(lbl_8061E978->GetSkeletonCache()->GetBoneProfile(profile),
+                old = GetBoneScale(gAssetManager->GetSkeletonCache()->GetBoneProfile(profile),
                                    SCALED_L_ARM);
             else
                 old = database->GetBankValue(profile, SCALED_L_ARM);
@@ -2910,7 +2910,7 @@ void cFECreateaplayer::TransferMeter(int meter, int part, int transfer, int play
         } else {
             float old = 0.0f;
             if (transfer == METERS_FROM_BODY_TYPE)
-                old = GetBoneScale(lbl_8061E978->GetSkeletonCache()->GetBoneProfile(profile),
+                old = GetBoneScale(gAssetManager->GetSkeletonCache()->GetBoneProfile(profile),
                                    SCALED_R_ARM);
             else
                 old = database->GetBankValue(profile, SCALED_R_ARM);
@@ -2929,7 +2929,7 @@ void cFECreateaplayer::TransferMeter(int meter, int part, int transfer, int play
         } else {
             float old = 0.0f;
             if (transfer == METERS_FROM_BODY_TYPE)
-                old = GetBoneScale(lbl_8061E978->GetSkeletonCache()->GetBoneProfile(profile), bone);
+                old = GetBoneScale(gAssetManager->GetSkeletonCache()->GetBoneProfile(profile), bone);
             else
                 old = database->GetBankValue(profile, bone);
             ShowScale(meter, old);
@@ -3002,7 +3002,7 @@ int cFECreateaplayer::GetPartWeight(int part, int bodyType, float meter) {
 void cFECreateaplayer::ResetBody() {
     int bodyType = mBodyTypeList->GetIndex();
     cAssetSkeletonCache::BoneProfile* profile =
-        lbl_8061E978->GetSkeletonCache()->GetBoneProfile(sBodyTypeProfiles[bodyType]);
+        gAssetManager->GetSkeletonCache()->GetBoneProfile(sBodyTypeProfiles[bodyType]);
     TransferMeters(METERS_FROM_BODY_TYPE, 0);
     for (int i = 0; i < NUM_SCALED_BONES; i++)
         mBoneScales[i] = GetBoneScale(profile, i);
@@ -3192,7 +3192,7 @@ void cFECreateaplayer::OnNavBar(int command, int pad) {
     case COMMAND_RESET_PART: {
         int bodyType = mBodyTypeList->GetIndex();
         float scale = GetBoneScale(
-            lbl_8061E978->GetSkeletonCache()->GetBoneProfile(sBodyTypeProfiles[bodyType]), bone);
+            gAssetManager->GetSkeletonCache()->GetBoneProfile(sBodyTypeProfiles[bodyType]), bone);
         ShowScale(left, scale);
         if (row > BODYPART_LOWER_BODY)
             ShowScale(right, scale);

@@ -39,7 +39,7 @@ void cPresentationTransition::Start(int kind, int length, int replace)
     if (mKind == ttNone || replace) {
         mKind = (eTransition)kind;
         mLength = length;
-        mStartTick = lbl_8061E9F4;
+        mStartTick = gFrameCount;
         if (kind == ttCrossFade)
             cPictureCopier::Get()->Request();
     }
@@ -48,7 +48,7 @@ void cPresentationTransition::Start(int kind, int length, int replace)
 // Ends the transition when its time is up.
 void cPresentationTransition::ClientSlot5()
 {
-    if (mStartTick + mLength < lbl_8061E9F4) {
+    if (mStartTick + mLength < gFrameCount) {
         mKind = ttNone;
         cRenderManager::Get()->ReleaseBackBufferCopy();
     }
@@ -64,7 +64,7 @@ void cPresentationTransition::Update()
     cRenderManager* renderManager = cRenderManager::Get();
     if (mKind == ttNone)
         return;
-    int tick = lbl_8061E9F4;
+    int tick = gFrameCount;
     if (mStartTick + mLength < tick) {
         renderManager->ReleaseBackBufferCopy();
         return;
@@ -89,45 +89,45 @@ void cPresentationTransition::Update()
     case ttFadeToWhite:
         GetCorners(corners);
         GetTextureCorners(textureCorners);
-        renderManager->DrawStamp(lbl_8061E978->GetWhiteTexture(), corners, textureCorners, 2,
+        renderManager->DrawStamp(gAssetManager->GetWhiteTexture(), corners, textureCorners, 2,
                                  GetWhite(progress));
         break;
     case ttFadeToBlack:
         GetCorners(corners);
         GetTextureCorners(textureCorners);
-        renderManager->DrawStamp(lbl_8061E978->GetWhiteTexture(), corners, textureCorners, 2,
+        renderManager->DrawStamp(gAssetManager->GetWhiteTexture(), corners, textureCorners, 2,
                                  GetBlack(progress));
         break;
     case ttFadeFromWhite:
         GetCorners(corners);
         GetTextureCorners(textureCorners);
-        renderManager->DrawStamp(lbl_8061E978->GetWhiteTexture(), corners, textureCorners, 2,
+        renderManager->DrawStamp(gAssetManager->GetWhiteTexture(), corners, textureCorners, 2,
                                  GetWhite(1.0f - progress));
         break;
     case ttFadeFromBlack:
         GetCorners(corners);
         GetTextureCorners(textureCorners);
-        renderManager->DrawStamp(lbl_8061E978->GetWhiteTexture(), corners, textureCorners, 2,
+        renderManager->DrawStamp(gAssetManager->GetWhiteTexture(), corners, textureCorners, 2,
                                  GetBlack(1.0f - progress));
         break;
     case ttFadeToWhiteThenFadeBack:
         GetCorners(corners);
         GetTextureCorners(textureCorners);
         if (progress < 0.5f)
-            renderManager->DrawStamp(lbl_8061E978->GetWhiteTexture(), corners, textureCorners, 2,
+            renderManager->DrawStamp(gAssetManager->GetWhiteTexture(), corners, textureCorners, 2,
                                      GetWhite(progress * 2.0f));
         else
-            renderManager->DrawStamp(lbl_8061E978->GetWhiteTexture(), corners, textureCorners, 2,
+            renderManager->DrawStamp(gAssetManager->GetWhiteTexture(), corners, textureCorners, 2,
                                      GetWhite(2.0f - progress * 2.0f));
         break;
     case ttFadeToBlackThenFadeBack:
         GetCorners(corners);
         GetTextureCorners(textureCorners);
         if (progress < 0.5f)
-            renderManager->DrawStamp(lbl_8061E978->GetWhiteTexture(), corners, textureCorners, 2,
+            renderManager->DrawStamp(gAssetManager->GetWhiteTexture(), corners, textureCorners, 2,
                                      GetBlack(progress * 2.0f));
         else
-            renderManager->DrawStamp(lbl_8061E978->GetWhiteTexture(), corners, textureCorners, 2,
+            renderManager->DrawStamp(gAssetManager->GetWhiteTexture(), corners, textureCorners, 2,
                                      GetBlack(2.0f - progress * 2.0f));
         break;
     }
@@ -193,7 +193,7 @@ cFloatColor cPresentationTransition::GetBlack(float alpha)
 // The kinds that go there and back count until just past the middle.
 bool cPresentationTransition::IsFadingOut()
 {
-    int tick = lbl_8061E9F4;
+    int tick = gFrameCount;
     switch (mKind) {
     case ttNone:
         return false;

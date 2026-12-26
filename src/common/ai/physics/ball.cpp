@@ -393,7 +393,7 @@ void cBallActor::Update()
         area.w = 1.0f;
         cFloatColor color(1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
         gSharedRenderClient->mGroup = mOwnerSlot;
-        gRenderManager->GetDepthOfField().DrawQuad(lbl_8061E978->GetBallSpriteTexture(), area, a, b,
+        gRenderManager->GetDepthOfField().DrawQuad(gAssetManager->GetBallSpriteTexture(), area, a, b,
                                                  c, d, color);
     }
     COORD4 diffuse = GlobalDiffuse;
@@ -2406,7 +2406,7 @@ void cBallActor::DrawShadow()
     GetShadowCorners(position.y, shadow, a, b, c, d);
     const cFloatColor& tint = color;
     gSharedRenderClient->mGroup = mOwnerSlot;
-    effects.DrawQuad(lbl_8061E978->GetBallShadowTexture(), area, a, b, c, d, tint);
+    effects.DrawQuad(gAssetManager->GetBallShadowTexture(), area, a, b, c, d, tint);
 }
 
 // Where the shadow of a point falls, a little above whatever is under it.

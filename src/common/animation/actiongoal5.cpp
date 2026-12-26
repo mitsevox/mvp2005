@@ -262,10 +262,10 @@ void cActionGoalUnk5::SelectMovement(cPlayer* player, cChooseTarget* target, int
         flags = cAnimationNode::kLimitTime;
     }
     if (points) {
-        bool isGlove = selection[1] == lbl_8061EC9C[0];
+        bool isGlove = selection[1] == gNoNode;
         node->PlayAhead(target, animation, key, &left, pointCount, selection, points, 0, 0,
                         flags | cAnimationNode::kMoveState);
-        if (isGlove && selection[1] == lbl_8061EC9C[0]) {
+        if (isGlove && selection[1] == gNoNode) {
             points[0] = target->GetPoint();
             points[1] = gZeroCoord3;
             points[1].y = -1000.0f;

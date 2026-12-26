@@ -70,8 +70,6 @@ extern GXRenderModeObj GXNtsc480IntDf;
 // Whether the players' states are written on the screen, and how far down the next line goes.
 extern bool gDisplayLodStats;
 extern float gLodStatsY;
-// The picture's number since the game started.
-extern int lbl_8061E9F4;
 // The other name the models use for the picture on the stadium's big screen.
 const char* gScreenBufferTextureName = "ScreenBufferTar";
 
@@ -432,17 +430,17 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, "Weights") == 0)
         value = Weights;
     if (strcmp(name, "spectexture") == 0)
-        value = lbl_8061E978->GetSpecularTexture();
+        value = gAssetManager->GetSpecularTexture();
     if (strcmp(name, "EnvmapColour") == 0)
         value = &EnvmapColour;
     if (strcmp(name, "gShadowColour") == 0)
         value = &gShadowColour;
     if (strcmp(name, "texture_refl") == 0) {
-        SHAPE* shape = lbl_8061E978->FindStadiumShape("refl");
+        SHAPE* shape = gAssetManager->FindStadiumShape("refl");
         value = new EAGL::TAR(shape);
     }
     if (strcmp(name, "texture_fdtl") == 0) {
-        SHAPE* shape = lbl_8061E978->FindStadiumShape("fdtl");
+        SHAPE* shape = gAssetManager->FindStadiumShape("fdtl");
         value = new EAGL::TAR(shape);
     }
     if (strcmp(name, "ProjectiveTextureTAR") == 0)
@@ -454,7 +452,7 @@ void* FindRenderVariable(const char* name, bool& found)
         return &TextureProjectionMatrix;
     }
     if (strcmp(name, gScreenBufferTextureName) == 0 || strcmp(name, "JumbotronTAR") == 0)
-        value = lbl_8061E978->GetJumbotronTexture();
+        value = gAssetManager->GetJumbotronTexture();
     if (strcmp(name, "JumbotronTextureScaleFactors") == 0)
         value = &JumbotronTextureScaleFactors;
     if (strcmp(name, "eye_vector") == 0)
@@ -790,7 +788,7 @@ void cRenderManager::ReleaseTextureTarget()
 // Also reads three settings of mvp.ini, which this game never finds: all three are off.
 void cRenderManager::LoadReservedFont()
 {
-    lbl_8061E978->LoadFont(cAssetManager::kReservedFont);
+    gAssetManager->LoadFont(cAssetManager::kReservedFont);
     mDisableFog = lbl_80621580->GetInt("disable_fog", 0);
     gMirroringOff = lbl_80621580->GetInt("MirrorTest", 0);
     if (lbl_80621580->IsOn("show_xbox_safe_zone"))
@@ -855,7 +853,7 @@ void cRenderManager::EndPicture(int mode)
         if (gForceVSyncOff != gIsVSyncOff) {
             gIsVSyncOff = gForceVSyncOff;
             mpTargets->mpContext->SetSyncToVBL(!gForceVSyncOff);
-            ReportDebugMessage("%d Switching it\n", lbl_8061E9F4);
+            ReportDebugMessage("%d Switching it\n", gFrameCount);
         }
     }
 }
@@ -867,7 +865,7 @@ float cRenderManager::MeasureTextHeightFraction(const unsigned char* text) const
     float y = 0.0f;
     float width = 0.0f;
     float height = 0.0f;
-    FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
+    FONT_getrect8(gAssetManager->GetReservedFont(), text, &x, &y, &width, &height);
     return height / mRenderHeight;
 }
 
@@ -878,7 +876,7 @@ float cRenderManager::MeasureTextWidthFraction(const unsigned char* text) const
     float y = 0.0f;
     float width = 0.0f;
     float height = 0.0f;
-    FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
+    FONT_getrect8(gAssetManager->GetReservedFont(), text, &x, &y, &width, &height);
     return width / mRenderWidth;
 }
 
@@ -951,8 +949,8 @@ void cRenderManager::DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor colo
 void cRenderManager::DrawText(float x, float y, const unsigned short* text, int white, int fontIndex)
 {
     FONT* font = 0;
-    if (lbl_8061E978)
-        font = lbl_8061E978->GetFont(fontIndex);
+    if (gAssetManager)
+        font = gAssetManager->GetFont(fontIndex);
     if (!font)
         font = GetDebugFont();
     if (!white)
@@ -965,7 +963,7 @@ void cRenderManager::DrawText(float x, float y, const unsigned short* text, int 
 // Draws plain text, for the debug lines and the programmers' menus.
 void cRenderManager::DrawText(float x, float y, const char* text, int white, int fontIndex)
 {
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     if (!white)
         assetManager->GetFont(fontIndex)->states[0] = cFloatColor(0.71f, 0.675f, 0.585f, 1.0f, 1.0f).PackRgba();
     else
@@ -977,16 +975,16 @@ void cRenderManager::DrawText(float x, float y, const char* text, int white, int
 void cRenderManager::DrawColouredText(float x, float y, const char* text, unsigned int colour,
                                       int fontIndex)
 {
-    if (lbl_8061E978 && lbl_8061E978->GetFont(fontIndex)) {
-        lbl_8061E978->GetFont(fontIndex)->states[0] = colour;
-        FONT_drawtexta(lbl_8061E978->GetFont(fontIndex), x * mRenderWidth, y * mRenderHeight, text);
+    if (gAssetManager && gAssetManager->GetFont(fontIndex)) {
+        gAssetManager->GetFont(fontIndex)->states[0] = colour;
+        FONT_drawtexta(gAssetManager->GetFont(fontIndex), x * mRenderWidth, y * mRenderHeight, text);
     }
 }
 
 // Draws plain text at a place given in pixels, or nothing while the font is not loaded.
 void cRenderManager::DrawTextAtPixel(int x, int y, const char* text, int white, int fontIndex)
 {
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     if (assetManager && assetManager->GetFont(fontIndex)) {
         if (!white)
             assetManager->GetFont(fontIndex)->states[0] = 0x80B5AC95;
@@ -1020,19 +1018,19 @@ cPresentationView* cRenderManager::GetDefaultView()
 void cRenderManager::CaptureJumbotronPicture()
 {
     mUnk200 = 1;
-    EAGL::TAR* texture = lbl_8061E978->GetJumbotronTexture();
-    if (!lbl_8061E978->IsJumbotronPictureShown()) {
+    EAGL::TAR* texture = gAssetManager->GetJumbotronTexture();
+    if (!gAssetManager->IsJumbotronPictureShown()) {
         JumbotronTextureScaleFactors.x = 1279.0f;
         JumbotronTextureScaleFactors.y = 447.0f;
         JumbotronTextureScaleFactors.z = 1.0f;
         JumbotronTextureScaleFactors.w = 1.0f;
-        lbl_8061E978->CaptureJumbotronPicture();
+        gAssetManager->CaptureJumbotronPicture();
     } else {
         JumbotronTextureScaleFactors.x = 1.0f;
         JumbotronTextureScaleFactors.y = 1.0f;
         JumbotronTextureScaleFactors.z = 1.0f;
         JumbotronTextureScaleFactors.w = 1.0f;
-        lbl_8061E978->CaptureJumbotronPicture();
+        gAssetManager->CaptureJumbotronPicture();
     }
     texture->SetClampMode(EAGL::CM_CLAMP);
 }

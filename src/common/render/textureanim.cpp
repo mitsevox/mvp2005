@@ -4,7 +4,7 @@
 
 #include "common/ai/general/stadium.h"
 #include "common/ai/scenes/scene.h"
-#include "common/assetmanager/assetmanager_io.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/delimitedtext.h"
 
 #include <math.h>
@@ -38,7 +38,6 @@ const char* gStadiumAnimEventWords[] = {
 };
 // A line of the debug menu.
 bool gAnimateTextures = true;
-extern ResourcePoller* lbl_8061EAE4;
 
 // From inches a second, the unit of the wind, to miles an hour.
 static const float kMph = 17.6f;
@@ -187,16 +186,16 @@ void cTextureAnims::Update()
                 Show(record, time, 0);
             break;
         case saRAMPLEFT:
-            if (gAnimateTextures && lbl_8061EAE4)
-                lbl_8061EAE4->MoveRampTexture(saRAMPLEFT, record, time, this);
+            if (gAnimateTextures && gResourcePoller)
+                gResourcePoller->MoveRampTexture(saRAMPLEFT, record, time, this);
             break;
         case saRAMPCENTER:
-            if (gAnimateTextures && lbl_8061EAE4)
-                lbl_8061EAE4->MoveRampTexture(saRAMPCENTER, record, time, this);
+            if (gAnimateTextures && gResourcePoller)
+                gResourcePoller->MoveRampTexture(saRAMPCENTER, record, time, this);
             break;
         case saRAMPRIGHT:
-            if (gAnimateTextures && lbl_8061EAE4)
-                lbl_8061EAE4->MoveRampTexture(saRAMPRIGHT, record, time, this);
+            if (gAnimateTextures && gResourcePoller)
+                gResourcePoller->MoveRampTexture(saRAMPRIGHT, record, time, this);
             break;
         case saSKY4WAY:
             if (gAnimateTextures) {

@@ -43,7 +43,6 @@ extern bool gScriptDemoLoopOn;
 // Whether how big the game's end is comes from the word after it.
 extern bool gOverRideGameIntensity;
 extern int gGameIntensity;
-extern ResourceTagStore* lbl_8061EA68;
 
 // Keeps the big screen from showing scripts when set.
 bool gDisableJumbotronContent = true;
@@ -574,7 +573,7 @@ void cScriptManager::StartJumbotronScripts()
     cScriptRequestList list;
     StartQueuedScript(SCRIPT_JUMBOTRON_CAMERA_LOOP, &list, 0, 0, 0);
     view->mPlayback->Append(list);
-    lbl_8061E978->GetJumbotronPicture()->Stop();
+    gAssetManager->GetJumbotronPicture()->Stop();
 }
 
 // Starts the scripts that follow a play: a hit batter, a checked swing, celebrations and the play's
@@ -2020,7 +2019,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         samples.Append(id, now, -1, -1, 0.0f, 0);
         if (GAME_EVENT(cOverWallEvent, event, id)->mRuling == cOverWallEvent::RULING_HOME_RUN) {
             samples.Append(BALLEVENT_HOMERUN, now, -1, -1, 0.0f, 0);
-            lbl_8061E978->GetJumbotronPicture()->Start(0);
+            gAssetManager->GetJumbotronPicture()->Start(0);
             mHomeRunTime = scene->GetFrameTime() + 2.0f;
         }
         break;
@@ -2618,8 +2617,8 @@ void cScriptManager::StartHomeRun(int celebrate)
     list.Add("homerun_live_cut_01", 0, 1, 50, 0, kNoArguments, 0);
     list.Add("homerun_stop_saving_replay", 0, 1, 0, 0, kNoArguments, 0);
     if (celebrate) {
-        if (lbl_8061EA68->mIsOwnerBallpark) {
-            int level = lbl_8061EA68->mCelebrationLevel;
+        if (gResourceTags->mIsOwnerBallpark) {
+            int level = gResourceTags->mCelebrationLevel;
             ShowDebugText(2.0f, 0.25f, 0.4f, "HomeRun Celebration level %d\n", level + 1);
             switch (level) {
             case 1:

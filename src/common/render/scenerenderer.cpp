@@ -103,7 +103,7 @@ extern int gModelsPrepared; // the models made ready so far
 cStadiumShadow::cStadiumShadow(cTPScene* scene)
 {
     mScene = scene;
-    mShadowMap = lbl_8061E978->GetStadiumShadowMap();
+    mShadowMap = gAssetManager->GetStadiumShadowMap();
 }
 
 cStadiumShadow::~cStadiumShadow()
