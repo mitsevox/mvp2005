@@ -22,8 +22,6 @@ void ClearDatabaseLabelRow(DatabaseLabelRow* row);
 void ClearDatabaseLabelRows(DatabaseLabelRows* rows);
 void ClearDatabaseScalarStore(DatabaseScalarStore* store);
 void ClearDatabaseStoredSectionText(DatabaseStoredSectionText* row);
-void fn_8059AD30(DatabaseStoredRow* row);
-void fn_805A0000(DatabaseStoredRows* rows);
 }
 
 // In progress. Each entry transfers its prefix, text and packed attributes separately.
@@ -34,15 +32,16 @@ struct DatabaseStoredSectionText {
         unsigned int mWord;
         struct {
             unsigned int mYearOffset : 8;
-            unsigned int mField1 : 5;
-            unsigned int mField2 : 3;
-            unsigned int mField3 : 5;
+            unsigned int mPosition : 5;
+            unsigned int mLeague : 3;
+            unsigned int mDivision : 5;
             unsigned int : 11; // Remaining attribute bits are unresolved.
         } mFields;
     } mAttributes;
 
     DatabaseStoredSectionText() { ClearDatabaseStoredSectionText(this); }
     virtual ~DatabaseStoredSectionText() {}
+    void Set(int year, unsigned int team, unsigned int player);
 };
 
 // In progress. The shorter entry transfers a halfword and a word.
@@ -58,32 +57,323 @@ struct DatabaseStoredSectionWords {
         mFirstWord = 0;
         mSecondWord = 0;
     }
+    void Set(int year, unsigned int team)
+    {
+        mFirstWord = year;
+        mSecondWord = team;
+    }
+};
+
+// The numbers that a profile keeps about its user. The meaning of the first three is not known.
+enum eProfileColumn {
+    PROFILE_COLUMN_0,
+    PROFILE_COLUMN_1,
+    PROFILE_COLUMN_2, // only a larger number replaces it
+    PROFILE_NO_HITTERS,
+    PROFILE_SHUTOUTS,
+    PROFILE_PERFECT_GAMES,
+    PROFILE_PLAYOFF_GAMES,
+    PROFILE_PLAYOFF_WINS,
+    PROFILE_CREDITS,        // to spend on rewards
+    PROFILE_CREDITS_EARNED, // spent ones too
+    PROFILE_GAMES,
+    PROFILE_WINS,
+    PROFILE_COMPUTER_GAMES, // against the computer
+    PROFILE_COMPUTER_WINS
+};
+
+// The credits are kept in steps of this many.
+enum { CREDITS_STEP = 25 };
+
+// The numbers that a profile keeps of a player's honor.
+enum eHonorField {
+    HONOR_FIELD_YEAR,
+    HONOR_FIELD_POSITION, // of the player
+    HONOR_FIELD_LEAGUE,   // of the club
+    HONOR_FIELD_DIVISION  // of the club
+};
+
+// What a profile has unlocked, one bit for each reward.
+struct DatabaseRewards {
+    // The uniforms.
+    unsigned int mUniform0 : 1;
+    unsigned int mUniform1 : 1;
+    unsigned int mUniform2 : 1;
+    unsigned int mUniform3 : 1;
+    unsigned int mUniform4 : 1;
+    unsigned int mUniform5 : 1;
+    unsigned int mUniform6 : 1;
+    unsigned int mUniform7 : 1;
+    unsigned int mUniform8 : 1;
+    unsigned int mUniform9 : 1;
+    unsigned int mUniform10 : 1;
+    unsigned int mUniform11 : 1;
+    unsigned int mUniform12 : 1;
+    unsigned int mUniform13 : 1;
+    unsigned int mUniform14 : 1;
+    unsigned int mUniform15 : 1;
+    unsigned int mUniform16 : 1;
+    unsigned int mUniform17 : 1;
+    unsigned int mUniform18 : 1;
+    unsigned int mUniform19 : 1;
+    unsigned int mUniform20 : 1;
+    unsigned int mUniform21 : 1;
+    unsigned int mUniform22 : 1;
+    unsigned int mUniform23 : 1;
+    unsigned int mUniform24 : 1;
+    unsigned int mUniform25 : 1;
+    unsigned int mUniform26 : 1;
+    unsigned int mUniform27 : 1;
+    unsigned int mUniform28 : 1;
+    unsigned int mUniform29 : 1;
+    unsigned int mUniform30 : 1;
+    unsigned int mUniform31 : 1;
+    unsigned int mUniform32 : 1;
+    unsigned int mUniform33 : 1;
+    unsigned int mUniform34 : 1;
+    unsigned int mUniform35 : 1;
+    unsigned int mUniform36 : 1;
+    unsigned int mUniform37 : 1;
+    unsigned int mUniform38 : 1;
+    unsigned int mUniform39 : 1;
+    unsigned int mUniform40 : 1;
+    unsigned int mUniform41 : 1;
+    unsigned int mUniform42 : 1;
+    unsigned int mUniform43 : 1;
+    unsigned int mUniform44 : 1;
+    unsigned int mUniform45 : 1;
+    unsigned int mUniform46 : 1;
+    unsigned int mUniform47 : 1;
+    unsigned int mUniform48 : 1;
+    unsigned int mUniform49 : 1;
+    unsigned int mUniform50 : 1;
+    unsigned int mUniform51 : 1;
+    unsigned int mUniform52 : 1;
+    unsigned int mUniform53 : 1;
+    unsigned int mUniform54 : 1;
+    unsigned int mUniform55 : 1;
+    unsigned int mUniform56 : 1;
+    unsigned int mUniform57 : 1;
+    unsigned int mUniform58 : 1;
+    unsigned int mUniform59 : 1;
+    unsigned int mUniform60 : 1;
+    unsigned int mUniform61 : 1;
+    unsigned int mUniform62 : 1;
+    unsigned int mUniform63 : 1;
+    unsigned int mUniform64 : 1;
+    unsigned int mUniform65 : 1;
+    unsigned int mUniform66 : 1;
+    unsigned int mUniform67 : 1;
+    unsigned int mUniform68 : 1;
+    unsigned int mUniform69 : 1;
+    unsigned int mUniform70 : 1;
+    unsigned int mUniform71 : 1;
+    unsigned int mUniform72 : 1;
+    unsigned int mUniform73 : 1;
+    unsigned int mUniform74 : 1;
+    unsigned int mUniform75 : 1;
+    unsigned int mUniform76 : 1;
+    unsigned int mUniform77 : 1;
+    unsigned int mUniform78 : 1;
+    unsigned int mUniform79 : 1;
+    unsigned int mUniform80 : 1;
+    unsigned int mUniform81 : 1;
+    unsigned int mUniform82 : 1;
+    unsigned int mUniform83 : 1;
+    unsigned int mUniform84 : 1;
+    unsigned int mUniform85 : 1;
+    unsigned int mUniform86 : 1;
+    unsigned int mUniform87 : 1;
+    unsigned int mUniform88 : 1;
+    unsigned int mUniform89 : 1;
+    unsigned int mUniform90 : 1;
+    unsigned int mUniform91 : 1;
+    unsigned int mUniform92 : 1;
+    unsigned int mUniform93 : 1;
+    unsigned int mUniform94 : 1;
+    unsigned int mUniform95 : 1;
+    unsigned int mUniform96 : 1;
+    unsigned int mUniform97 : 1;
+    unsigned int mUniform98 : 1;
+    unsigned int mUniform99 : 1;
+    unsigned int mUniform100 : 1;
+    unsigned int mUniform101 : 1;
+    unsigned int mUniform102 : 1;
+    unsigned int mUniform103 : 1;
+    unsigned int mUniform104 : 1;
+    unsigned int mUniform105 : 1;
+    unsigned int mUniform106 : 1;
+    unsigned int mUniform107 : 1;
+    unsigned int mUniform108 : 1;
+    unsigned int mUniform109 : 1;
+    unsigned int mUniform110 : 1;
+    unsigned int mUniform111 : 1;
+    unsigned int mUniform112 : 1;
+    unsigned int mUniform113 : 1;
+    unsigned int mUniform114 : 1;
+    unsigned int mUniform115 : 1;
+    unsigned int mUniform116 : 1;
+    unsigned int mUniform117 : 1;
+    unsigned int mUniform118 : 1;
+    // The special uniform that UnlockUniform gives.
+    unsigned int mSpecialUniform : 1;
+    // The ballparks.
+    unsigned int mBallpark0 : 1;
+    unsigned int mBallpark1 : 1;
+    unsigned int mBallpark2 : 1;
+    unsigned int mBallpark3 : 1;
+    unsigned int mBallpark4 : 1;
+    unsigned int mBallpark5 : 1;
+    unsigned int mBallpark6 : 1;
+    unsigned int mBallpark7 : 1;
+    unsigned int mBallpark8 : 1;
+    unsigned int mBallpark9 : 1;
+    unsigned int mBallpark10 : 1;
+    unsigned int mBallpark11 : 1;
+    unsigned int mBallpark12 : 1;
+    unsigned int mBallpark13 : 1;
+    unsigned int mBallpark14 : 1;
+    // The legends: players of the past.
+    unsigned int mLegend0 : 1;
+    unsigned int mLegend1 : 1;
+    unsigned int mLegend2 : 1;
+    unsigned int mLegend3 : 1;
+    unsigned int mLegend4 : 1;
+    unsigned int mLegend5 : 1;
+    unsigned int mLegend6 : 1;
+    unsigned int mLegend7 : 1;
+    unsigned int mLegend8 : 1;
+    unsigned int mLegend9 : 1;
+    unsigned int mLegend10 : 1;
+    unsigned int mLegend11 : 1;
+    unsigned int mLegend12 : 1;
+    unsigned int mLegend13 : 1;
+    unsigned int mLegend14 : 1;
+    unsigned int mLegend15 : 1;
+    unsigned int mLegend16 : 1;
+    unsigned int mLegend17 : 1;
+    unsigned int mLegend18 : 1;
+    unsigned int mLegend19 : 1;
+    unsigned int mLegend20 : 1;
+    unsigned int mLegend21 : 1;
+    unsigned int mLegend22 : 1;
+    unsigned int mLegend23 : 1;
+    unsigned int mLegend24 : 1;
+    unsigned int mLegend25 : 1;
+    unsigned int mLegend26 : 1;
+    unsigned int mLegend27 : 1;
+    unsigned int mLegend28 : 1;
+    unsigned int mLegend29 : 1;
+    unsigned int mLegend30 : 1;
+    unsigned int mLegend31 : 1;
+    unsigned int mLegend32 : 1;
+    unsigned int mLegend33 : 1;
+    unsigned int mLegend34 : 1;
+    unsigned int mLegend35 : 1;
+    unsigned int mLegend36 : 1;
+    unsigned int mLegend37 : 1;
+    unsigned int mLegend38 : 1;
+    unsigned int mLegend39 : 1;
+    unsigned int mLegend40 : 1;
+    unsigned int mLegend41 : 1;
+    unsigned int mLegend42 : 1;
+    unsigned int mLegend43 : 1;
+    unsigned int mLegend44 : 1;
+    unsigned int mLegend45 : 1;
+    unsigned int mLegend46 : 1;
+    unsigned int mLegend47 : 1;
+    unsigned int mLegend48 : 1;
+    unsigned int mLegend49 : 1;
+    unsigned int mLegend50 : 1;
+    unsigned int mLegend51 : 1;
+    unsigned int mLegend52 : 1;
+    unsigned int mLegend53 : 1;
+    unsigned int mLegend54 : 1;
+    unsigned int mLegend55 : 1;
+    unsigned int mLegend56 : 1;
+    unsigned int mLegend57 : 1;
+    unsigned int mLegend58 : 1;
+    unsigned int mLegend59 : 1;
+    unsigned int mLegend60 : 1;
+    unsigned int mLegend61 : 1;
+    unsigned int mLegend62 : 1;
+    // The two teams of legends.
+    unsigned int mLegendTeam0 : 1;
+    unsigned int mLegendTeam1 : 1;
+    // The last reward: only the cheat that unlocks everything asks for it.
+    unsigned int mLastReward : 1;
 };
 
 // In progress. Stored fields and section records use a fixed 0x6EC-byte stride.
 struct DatabaseStoredRow {
     unsigned short mLabel[9];
     char mUnknown12[2]; // Unresolved bytes before the packed columns.
-    unsigned char mColumnStorage[0x20]; // Packed columns transferred as one span.
+    struct Statistics {
+        unsigned int mColumn0 : 3;
+        unsigned int mColumn1 : 1;
+        unsigned int mColumn2 : 10;
+        unsigned int mNoHitters : 14;
+        unsigned int : 4;
+        unsigned int mShutouts : 14;
+        unsigned int mPerfectGames : 14;
+        unsigned int : 4;
+        unsigned int mPlayoffGames : 15;
+        unsigned int mPlayoffWins : 12;
+        unsigned int : 5;
+        unsigned short mCredits;
+        unsigned short mCreditsEarned;
+        unsigned int mGames;
+        unsigned int mWins;
+        unsigned int mComputerGames;
+        unsigned int mComputerWins;
+    } mStatistics; // 0x14
     unsigned int mLabelWord;
     unsigned int mFlags; // 0x38. The high bit marks a changed row.
     unsigned short mSectionCounts[11];
     char mUnknown52[2]; // Bytes between the count and status groups are unresolved.
-    unsigned int mPrimaryWord54;
-    unsigned int mPrimaryWord58;
-    unsigned int mPrimaryWord5C;
-    unsigned int mStatusFlags;
-    unsigned int mSecondaryFlags;
-    unsigned int mExtendedFlags;
-    unsigned int mTailFlags;
+    DatabaseRewards mRewards; // 0x54
     int mBitWords[4];
     DatabaseStoredSectionText mTextEntries[6];
     DatabaseStoredSectionWords mWordEntries[4];
     cHighScores mPayload;
 
-    DatabaseStoredRow() { fn_8059AD30(this); }
+    DatabaseStoredRow() { Clear(); }
     ~DatabaseStoredRow() {}
+    void Clear();
+    void SetDirty() { mFlags |= 0x80000000U; }
     void ClearDirty() { mFlags &= 0x7FFFFFFFU; }
+    void CopyLabel(unsigned short* text, unsigned int capacity);
+
+    // The numbers of the profile (eProfileColumn).
+    unsigned int GetColumn(int column) const;
+    void SetColumn(int column, unsigned int value);
+    void RecordGame(int won, int againstComputer, int inPlayoffs);
+
+    // The honors that its clubs and players have won, by eHonorEntry.
+    void AddHonor(int kind, int year, unsigned int team, unsigned int player);
+    void SetHonorCount(int kind, unsigned int count);
+    unsigned int GetHonorField(int kind, int index, int field) const;
+    unsigned int GetHonorYear(int kind, int index) const;
+    unsigned int GetHonorTeam(int kind, int index) const;
+    int GetHonorStart(int kind) const;
+
+    // The rewards. Each Buy function returns whether the profile now has a new one.
+    void AddCredits(unsigned int amount);
+    void SpendCredits(unsigned int amount);
+    unsigned int GetCredits() const { return mStatistics.mCredits * CREDITS_STEP; }
+    int BuyUniform(int uniform, int isFree);
+    int BuyBallpark(int ballpark, int isFree);
+    int BuyPlayer(int player, int isFree);
+    int BuyTeam(int team, int isFree);
+    int BuyLastReward(int reward, int isFree);
+    unsigned int GetUniformPrice(int uniform) const;
+    unsigned int GetBallparkPrice(int ballpark) const;
+    unsigned int GetPlayerPrice(int player) const;
+    unsigned int GetTeamPrice(int team) const;
+    unsigned int GetLastRewardPrice(int reward) const;
+
+private:
+    void StoreHonor(int form, int start, int capacity, int count, int year, unsigned int team, unsigned int player);
 };
 
 enum { MAX_PROFILES = 4, NUM_CONTROLLERS = 4 };
@@ -96,7 +386,9 @@ struct DatabaseStoredRows {
     DatabaseStoredRow mRows[MAX_PROFILES];
     int mReplacementRow; // Negative one permits appending a row.
 
-    DatabaseStoredRows() { fn_805A0000(this); }
+    DatabaseStoredRows() { Clear(); }
+    void Clear();
+    void TransferProfile(char*& cursor, DatabaseBufferTransfer& transfer);
     int GetControllerProfile(int controller) const
     {
         if (controller == -1)
@@ -254,12 +546,10 @@ int TestDatabaseStoredRowBit(const DatabaseStoredRow* row, unsigned int bit);
 cHighScores* GetDatabaseStoredRowPayload(DatabaseStoredRow* row);
 int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsigned short* text, unsigned int word);
 void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned short* text, unsigned int capacity);
-void fn_805A0270(DatabaseStoredRows* rows, char*& cursor, DatabaseBufferTransfer& transfer);
 void TransferDatabaseStoredRows(DatabaseStoredRows* rows, char*& cursor, DatabaseBufferTransfer& transfer);
 void TransferDatabaseScalarStore(DatabaseScalarStore* store, char*& cursor, DatabaseBufferTransfer& transfer);
 void TransferDatabaseLabelRows(DatabaseLabelRows* rows, char*& cursor, DatabaseBufferTransfer& transfer);
 int AppendDatabaseLabelRow(DatabaseLabelRows* rows, const unsigned short* text);
-unsigned int fn_8059B988(const DatabaseStoredRow* row, int field);
 int ReadDatabaseStoredRowExtendedFlag(const DatabaseStoredRow* row, int field);
 int ReadDatabaseStoredRowPrimaryFlag(const DatabaseStoredRow* row, int field);
 }
@@ -298,6 +588,12 @@ struct DatabaseLinkCompanionRow {
         mSecondWord = 0;
         mTag = 0;
     }
+    void Set(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
+    {
+        mFirstWord = firstWord;
+        mSecondWord = secondWord;
+        mTag = tag;
+    }
 
     unsigned int mFirstWord;
     unsigned int mSecondWord;
@@ -309,6 +605,10 @@ struct DatabaseLinkCompanionRow {
 struct DatabaseLinkStore {
     DatabaseLinkStore();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    void Clear();
+    unsigned int AddLink(const DatabaseLinkRow* row);
+    unsigned int AddToFirstList(unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+    unsigned int AddToSecondList(unsigned int firstWord, unsigned int secondWord, unsigned short tag);
 
     DatabaseLinkRow mRows[30];
     unsigned int mLinkCount;       // 0x528
@@ -319,7 +619,6 @@ struct DatabaseLinkStore {
 };
 
 extern "C" {
-void fn_8059A580(DatabaseLinkStore* store);
 void ReadDatabaseLinkRowKeysAndTag(const DatabaseLinkStore* store, unsigned int row,
                                    unsigned int* firstWord, unsigned int* secondWord, unsigned short* tag);
 unsigned int CountDatabaseLinkRowSectionWords(const DatabaseLinkStore* store, unsigned int row,
@@ -345,6 +644,7 @@ struct DatabaseCompactRow {
     void Clear();
     void SetExpiry(int expiry);
     unsigned short GetDay() const { return mTiming.mDay; }
+    unsigned short GetExpiry() const { return mTiming.mExpiry; }
     void SetReply() { mFlags.mReply = 1; }
     int GetKind() const { return mFlags.mKind; }
     unsigned int GetFirstWord() const { return mFirstWord; }
@@ -406,6 +706,8 @@ struct DatabaseCompactRows {
 
     DatabaseCompactRows() { Clear(); }
     void Clear();
+    int Add(const DatabaseCompactRow* row);
+    void Remove(unsigned int row);
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     DatabaseCompactRow* GetRow(unsigned int index)
@@ -543,7 +845,7 @@ struct DatabasePayloadStore {
     explicit DatabasePayloadStore(unsigned int capacity);
     virtual ~DatabasePayloadStore();
     virtual void ClearRow(unsigned int row);
-    virtual void LoadFromText();
+    virtual void LoadFromText() {}
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     void ClearRows();

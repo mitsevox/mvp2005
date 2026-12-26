@@ -3,6 +3,7 @@
 // start and end are open. The random diagnostics use EA's source line numbers via #line.
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/frontend/screens/fefrightbar.h"
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/ai/general/gameevent.h"

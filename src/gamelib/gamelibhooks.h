@@ -32,60 +32,61 @@ public:
     virtual int GetCount() = 0;
 };
 
-extern cRenderManager* lbl_8062422C;
-extern Unk803579C0* lbl_80624230;
-extern void (*lbl_80624248)();
-extern cTuningArchiveAccess* lbl_8062426C;
-extern cCurveInterpolator* lbl_80624274;
+extern cRenderManager* gLibraryRenderManager;
+extern Unk803579C0* gUnk80624230;
+extern void (*gAllocationHook)();
+extern cTuningArchiveAccess* gTuningArchiveAccess;
+extern cCurveInterpolator* gCurveInterpolator;
 
-extern int lbl_80624234;
-extern int lbl_80624238;
-extern int lbl_8062423C;
-extern int lbl_80624240;
-extern int lbl_80624244;
+extern int gPoolMemoryTag;
+extern int gUnk80624238;
+extern int gUnk8062423C;
+extern int gUnk80624240;
+extern int gUnk80624244;
 
 // The numbers the library's memory allocations are tagged with. In progress: only the first is
 // read, by the pooled allocator.
 inline void SetMemoryTags(int pool, int unk38, int unk3C, int unk40, int unk44)
 {
-    lbl_80624234 = pool;
-    lbl_80624238 = unk38;
-    lbl_8062423C = unk3C;
-    lbl_80624240 = unk40;
-    lbl_80624244 = unk44;
+    gPoolMemoryTag = pool;
+    gUnk80624238 = unk38;
+    gUnk8062423C = unk3C;
+    gUnk80624240 = unk40;
+    gUnk80624244 = unk44;
 }
 
 inline void SetCurveInterpolator(cCurveInterpolator* interpolator)
 {
-    lbl_80624274 = interpolator;
+    gCurveInterpolator = interpolator;
 }
 
-extern int lbl_8062427C;
-extern int lbl_80624280;
-extern const char* lbl_80624284;
+extern int gAnimationEndEvent;
+extern int gDefaultActionState;
+extern const char* gLibraryActionStateNames;
 
-// The library's default action state, and the names of them all in one string.
-inline void SetActionStates(int unk7C, int defaultState, const char* names)
+// The event that tells of an animation's end, the library's default action state, and the names of
+// all the states in one string.
+inline void SetActionStates(int endEvent, int defaultState, const char* names)
 {
-    lbl_8062427C = unk7C;
-    lbl_80624280 = defaultState;
-    lbl_80624284 = names;
+    gAnimationEndEvent = endEvent;
+    gDefaultActionState = defaultState;
+    gLibraryActionStateNames = names;
 }
 
-extern int lbl_8062428C;
-extern int lbl_80624290;
-extern int lbl_80624294;
-extern int lbl_80624298;
-extern int lbl_8062429C;
+extern int gDefaultTableCapacity;
+extern int gPrimaryTableCapacity;
+extern int gSecondaryTableCapacity;
+extern int gFallbackTableCapacity;
+extern int gCompanionTableCapacity;
 
-// How many settings each of the tuning tables (tunables.h) has room for.
+// How many records each of the tuning tables (tunables.h) has room for.
 inline void SetTuningTableCapacities(int defaults, int primary, int secondary, int fallback, int companion)
 {
-    lbl_8062428C = defaults;
-    lbl_80624290 = primary;
-    lbl_80624294 = secondary;
-    lbl_80624298 = fallback;
-    lbl_8062429C = companion;
+    gDefaultTableCapacity = defaults;
+    gPrimaryTableCapacity = primary;
+    gSecondaryTableCapacity = secondary;
+    gFallbackTableCapacity = fallback;
+    gCompanionTableCapacity = companion;
 }
 
 #endif

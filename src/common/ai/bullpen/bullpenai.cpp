@@ -1,6 +1,10 @@
 // Bullpen play and its pitcher/catcher pairs. Retail calls to Random at 0x80177CEC and
 // 0x80177FA4 carry the bullpenai.cpp path. The 0x8065FCF0 role vtable also anchors this family
 // in ai_all. The edge with benchai.cpp remains provisional.
+#include "common/ai/general/gameplayheaders.h"
+#include "common/ai/general/basedirections.h"
+#include "common/ai/physics/bat.h"
+#include "common/ai/physics/ball.h"
 #include "common/ai/bullpen/bullpenai.h"
 
 #include "common/animation/actiongoal2.h"
@@ -9,10 +13,8 @@
 #include "common/animation/chooser.h"
 #include "common/animation/movegoal.h"
 #include "common/animation/sceneobject.h"
-#include "common/ai/general/basedirections.h"
 #include "common/ai/general/locationobject.h"
 #include "common/ai/general/stadium.h"
-#include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runattrib.h"
 #include "common/ai/scenes/scene.h"

@@ -21,4 +21,14 @@ DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4StorageRow* destin
                                                const DatabaseTable4Index::Row* source);
 }
 
+// Make up a person from a compact row.
+DatabaseTable1Index::Row* UnpackDatabaseTable1Row(DatabaseTable1Index::Row* destination,
+                                                 const DatabaseTable1StorageRow* source);
+DatabaseTable2Index::Row* UnpackDatabaseTable2Row(DatabaseTable2Index::Row* destination,
+                                                 const DatabaseTable2StorageRow* source);
+DatabaseTable3Index::Row* UnpackDatabaseTable3Row(DatabaseTable3Index::Row* destination,
+                                                 const DatabaseTable3StorageRow* source);
+DatabaseTable4Index::Row* UnpackDatabaseTable4Row(DatabaseTable4Index::Row* destination,
+                                                 const DatabaseTable4StorageRow* source);
+
 #endif

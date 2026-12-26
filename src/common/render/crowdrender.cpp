@@ -285,7 +285,7 @@ void cCrowdRender::ClientSlot5()
 {
     if (!mOwner)
         return;
-    float now = GetScene()->GetLiveTime();
+    float now = GetScene()->GetFrameTime();
     float step = gFrameStep * (1.0f / 60.0f);
     int animation = mPose.mAnimation;
     mPose.mNext = mWanted;
