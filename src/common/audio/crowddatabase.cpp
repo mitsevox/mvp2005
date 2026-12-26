@@ -18,6 +18,197 @@ extern "C" int ReadDelimitedUnsignedInRange(const char** cursor, unsigned int* r
                                             unsigned int* value, unsigned int min, unsigned int max,
                                             char separator);
 
+// The words of the tables, in the order of the numbers they stand for.
+const char* gCrowdYesName = "yes";
+const char* gCrowdNoName = "no";
+const char* gCrowdSituationNames[NUM_CROWD_SITUATIONS] = {
+    "earlyclose",
+    "lateclose",
+    "homebiglead",
+    "awaybiglead",
+};
+const char* gCrowdSideNames[NUM_CROWD_SIDES] = {
+    "home",
+    "away",
+};
+const char* gCrowdCombineNames[NUM_CROWD_COMBINES] = {
+    "and",
+    "or",
+    "none",
+};
+const char* gCrowdGameStateNames[NUM_CROWD_GAME_STATES] = {
+    "homebad",
+    "homeverybad",
+    "homegood",
+    "homeverygood",
+    "awaybad",
+    "awayverybad",
+    "awaygood",
+    "awayverygood",
+    "gameover",
+    "none",
+};
+const char* gCrowdDepthNames[NUM_CROWD_DEPTHS] = {
+    "infield",
+    "shallow",
+    "deep",
+};
+const char* gCrowdAreaNames[NUM_CROWD_AREAS] = {
+    "infield",
+    "shallow_bleacher",
+    "shallow_outfield",
+    "deep_bleacher",
+    "deep_outfield",
+};
+const char* gCrowdHitTypeNames[NUM_CROWD_HIT_TYPES] = {
+    "groundball",
+    "linedrive",
+    "flyball",
+    "popfly",
+    "bunt",
+};
+const char* gCrowdStrengthNames[NUM_CROWD_STRENGTHS] = {
+    "low",
+    "med",
+    "high",
+};
+const char* gCrowdKindNames[NUM_CROWD_KINDS] = {
+    "ohboo",
+    "ohcheer",
+    "ohapplause",
+    "oh",
+    "boo",
+    "cheerapls",
+    "cheershortapls",
+    "cheer",
+    "applause",
+    "angry",
+    "anticipation",
+    "none",
+};
+const char* gCrowdScoringPlayNames[NUM_CROWD_SCORING_PLAYS] = {
+    "hit",
+    "homerun",
+    "walk",
+    "error",
+    "hitbypitch",
+};
+const char* gCrowdRunCountNames[NUM_CROWD_RUN_COUNTS] = {
+    "none",
+    "one",
+    "multi",
+};
+const char* gCrowdBaseNames[NUM_CROWD_BASES] = {
+    "single",
+    "double",
+    "triple",
+};
+const char* gHeckleNames[NUM_HECKLES] = {
+    "UMP_BAD_CALL_GENERIC",
+    "PITCH_UMP_BAD_CALL",
+    "HOME_PITCHER_BALL_NEG",
+    "HOME_BATTER_BALL_POS",
+    "HOME_BATTER_WALK",
+    "ROAD_BATTER_WALK",
+    "HOME_BATTER_BEAN",
+    "ROAD_BATTER_BEAN",
+    "HOME_BATTER_NEARLY_BEAN",
+    "ROAD_BATTER_NEARLY_BEAN",
+    "HOME_HOMERUN",
+    "ROAD_PLAYER_INJURED",
+    "INTENTIONAL_BALL_GENERIC",
+    "HOME_BATTER_INTENTIONAL_BALL",
+    "HOME_BATTER_INTENTIONAL_WALK",
+    "ROAD_BATTER_INTENTIONAL_WALK",
+    "HOME_BATTER_LOOKING_STRIKE",
+    "HOME_BATTER_SWINGING_STRIKE",
+    "ROAD_BATTER_SWINGING_STRIKE",
+    "HOME_BATTER_LOOKING_STRIKEOUT",
+    "ROAD_BATTER_LOOKING_STRIKEOUT",
+    "ROAD_BATTER_SWINGING_STRIKEOUT",
+    "ROAD_BATTER_STRIKEOUT",
+    "HOME_SUBBED_STARTER",
+    "ROAD_SUBBED_STARTER",
+    "HOME_SUBBED_STARTER_NEG",
+    "HOME_SUBBED_RELIEF",
+    "ROAD_SUBBED_RELIEF",
+    "HOME_ATTEMPT_STEAL",
+    "ROAD_ATTEMPT_STEAL",
+    "HOME_RUN_SCORED",
+    "ROAD_RUN_SCORED",
+    "HOME_SPECTACULAR_CATCH",
+    "HOME_SPECTACULAR_THROW",
+    "HOME_TEAM_JEERING",
+    "HOME_REACHED_BASE_GENERAL",
+    "HOME_REACHED_BASE_SPECIFIC",
+    "ROAD_TEAM_GENERAL_OUT",
+    "ROAD_PLAYER_GENERAL_OUT",
+    "POOR_FIELDING",
+    "POOR_HITTER",
+    "POOR_PITCHER",
+    "POOR_RUNNER",
+    "THROW_ERROR",
+    "FIELDING_ERROR",
+    "END_OF_GAME_NEG_GENERIC",
+    "END_OF_GAME_POS_GENERIC",
+    "HOME_PLAYER_UMP_ARGUE",
+    "ROAD_PLAYER_UMP_ARGUE",
+    "WILD_PITCH_ROAD",
+    "WILD_PITCH_HOME",
+    "ROAD_BATTER_LOOKING_STRIKE",
+    "ROAD_HOME_RUN",
+    "HOME_PLAYER_INJURED",
+    "ROAD_BATTER_INTENTIONAL_BALL",
+    "MOUND_VISIT_HOME_NEG",
+    "MOUND_VISIT_HOME_POS",
+    "MOUND_VISIT_HOME_NEUTRAL",
+    "MOUND_VISIT_ROAD_NEG",
+    "MOUND_VISIT_ROAD_POS",
+    "MOUND_VISIT_ROAD_NEUTRAL",
+    "CHECK_SWING_HOME_POS",
+    "CHECK_SWING_HOME_NEG",
+    "CHECK_SWING_ROAD_POS",
+    "CHECK_SWING_ROAD_NEG",
+    "EJECTION_HOME",
+    "EJETCION_ROAD",
+    "WARNING_HOME",
+    "WARNING_ROAD",
+    "PICKOFF_ATTEMPT_HOME_BATTING",
+    "PICKOFF_ATTEMPT_ROAD_BATTING",
+    "DOUBLE_PLAY_HOME_BATTING",
+    "DOUBLE_PLAY_ROAD_BATTING",
+    0,
+};
+const char* gGeneralHeckleNames[NUM_GENERAL_HECKLES] = {
+    "HOME_BATTER_GENERAL",
+    "HOME_BATTER_SPECIFIC",
+    "HOME_PITCHER_GENERAL",
+    "HOME_PICTHER_SPECIFIC",
+    "ROAD_PLAYER_TAUNTING_SPECIFIC",
+};
+const char* gChantNames[NUM_CHANTS] = {
+    "HOME_TEAM_INTENSITY_1",
+    "HOME_TEAM_INTENSITY_2",
+    "HOME_PLAYER_TYPE_1_INTENSITY_1",
+    "HOME_PLAYER_TYPE_1_INTENSITY_2",
+    "HOME_PLAYER_TYPE_2_INTENSITY_1",
+    "HOME_PLAYER_TYPE_2_INTENSITY_2",
+    "HOME_PLAYER_MVP",
+    "ROAD_TEAM_GOODBYE",
+    "ROAD_PLAYER_OVERRATED",
+    "HOME_TEAM_ANA_RALLY_MONKEY_1_INTENSITY_1",
+    "HOME_TEAM_ANA_RALLY_MONKEY_1_INTENSITY_2",
+    "HOME_TEAM_ANA_RALLY_MONKEY_2_INTENSITY_1",
+    "HOME_TEAM_ANA_RALLY_MONKEY_2_INTENSITY_2",
+    "HOME_TEAM_ATL_TOMAHAWK",
+    "ROAD_PLAYER_NYM_LARRY_INTENSITY_1",
+    "ROAD_PLAYER_NYM_LARRY_INTENSITY_2",
+    "ROAD_TEAM_ANTI_LA_INTENSITY_1",
+    "ROAD_TEAM_ANTI_LA_INTENSITY_2",
+    "ROAD_TEAM_ANTI_ARI_INTENSITY_1",
+    "ROAD_TEAM_ANTI_ARI_INTENSITY_2",
+};
+
 // The reader keeps nothing but the last word it read.
 CrowdDatabaseReader::CrowdDatabaseReader()
 {

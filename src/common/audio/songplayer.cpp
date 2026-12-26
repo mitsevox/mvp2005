@@ -1,10 +1,17 @@
 // The songs of the menus and minigames. Nine of them play one after another in a shuffled order. The file's
 // name is ours.
 #include "common/ai/general/gameevent.h"
-#include "common/audio/audio.h"
+#include "common/audio/audiotables.h"
 
 extern "C" int SNDover(int handle);
 extern "C" int SNDstop(int handle);
+
+// What the menus know the songs by.
+static const int gSongIds[NUM_SONGS] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+
+SongPlayer* gSongPlayer = 0;
+// How StartLoop plays a loop: silent at first.
+SNDPLAYOPTS gLoopPlayOptions;
 
 // The songs start in a new order each time the game is switched on.
 SongPlayer::SongPlayer() : mVolume(127), mEnabled(false), mPosition(0)
@@ -185,12 +192,11 @@ void SongPlayer::StartLoop(int song)
         mLoopBank.Load(gSongFiles[song].mLoop, SoundBank::TYPE_SND, 0, 0);
     }
     if (mLoopBank.IsLoaded() == true) {
-        static SNDPLAYOPTS options;
         int bank = mLoopBank.GetHandle();
-        SNDplaysetdef(&options);
-        options.vol = 0;
+        SNDplaysetdef(&gLoopPlayOptions);
+        gLoopPlayOptions.vol = 0;
         SNDSYS_entercritical();
-        mSongs[song].mHandle = SNDBANK_play(bank, 0, &options);
+        mSongs[song].mHandle = SNDBANK_play(bank, 0, &gLoopPlayOptions);
         SNDSYS_leavecritical();
         if (mSongs[song].mHandle >= 0) {
             SNDSYS_entercritical();

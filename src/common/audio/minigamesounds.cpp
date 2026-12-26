@@ -19,6 +19,22 @@ enum
     HIGH_SCORE = 4000
 };
 
+// The crowd's reactions to a play of the side that it is against.
+static const int gOpposingCrowdKinds[NUM_CROWD_KINDS] = {
+    CROWD_CHEER_APPLAUSE, // CROWD_OH_BOO
+    CROWD_OH,             // CROWD_OH_CHEER
+    CROWD_OH,             // CROWD_OH_APPLAUSE
+    CROWD_CHEER_APPLAUSE, // CROWD_OH
+    CROWD_APPLAUSE,       // CROWD_BOO
+    CROWD_OH,             // CROWD_CHEER_APPLAUSE
+    CROWD_OH,             // CROWD_CHEER_SHORT_APPLAUSE
+    CROWD_OH,             // CROWD_CHEER
+    CROWD_OH,             // CROWD_APPLAUSE
+    CROWD_ANGRY,
+    CROWD_ANTICIPATION,
+    CROWD_NO_EVENT,
+};
+
 // The crowd of a minigame is for the player who has a controller. When the other side is at bat, it takes
 // everything the other way.
 int SceneSounds::GetCrowdKind(int scene, int kind)

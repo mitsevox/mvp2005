@@ -18,6 +18,10 @@ class cTunables {
     friend class cCameraHandheldSettings;
 
 public:
+    enum { kMaxTypes = 165 };
+    // One record of each class that has registered.
+    static cTunables* sTypes[kMaxTypes];
+
     cTunables(unsigned int typeId);
     // The same with the class name, which it hashes for the type id (0x8037B3AC).
     cTunables(const char* name);

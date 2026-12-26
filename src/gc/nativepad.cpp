@@ -41,6 +41,9 @@ static const float kRadialDeadZoneSquared = kRadialDeadZone * kRadialDeadZone;
 // Nothing reads this copy of the name.
 static const char* const kBackendName = gPadBackendName;
 
+PADStatus cNativePad::sLastStatus[PAD_MAX_CONTROLLERS];
+PADStatus cNativePad::sStatus[PAD_MAX_CONTROLLERS];
+
 // Sets the sampling interval and opens the requested controller ports.
 extern "C" int InitializeNativePadBackend(cPadInput** pads, int count)
 {
