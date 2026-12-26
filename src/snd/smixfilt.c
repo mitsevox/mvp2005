@@ -2,9 +2,6 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
-#include "snd/sndstream.h"
-
-#include <string.h>
 
 // Installs a custom filter in the selected software voice's chain.
 extern "C" void MIX_filteradd(int index, int channel, SNDFILTERDEF *filter) {

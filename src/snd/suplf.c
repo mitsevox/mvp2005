@@ -1,4 +1,3 @@
-// Both SN maps place the looping PCM unpacker in suplf.o.
 #include "snd/cmn/sndunpack.h"
 
 // Reports the current frame within the looping PCM source.

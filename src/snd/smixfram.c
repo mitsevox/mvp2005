@@ -2,9 +2,6 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
-#include "snd/sndstream.h"
-
-#include <string.h>
 
 // Returns the unpacker's current frame or -1 when the voice does not publish a cursor.
 extern "C" int MIX_getframe(int index) {

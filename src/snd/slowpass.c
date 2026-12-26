@@ -1,4 +1,4 @@
-// The original object name for this voice control remains unresolved.
+// The low-pass filter of a sound.
 #include "snd/cmn/sndcmn.h"
 
 // Apply a low-pass cutoff to every channel sharing the sound handle.

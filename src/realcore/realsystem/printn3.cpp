@@ -1,6 +1,5 @@
 // Prints messages through the system.
 #include "printstr.h"
-#include "inittmr.h"
 
 #include <dolphin/os.h>
 

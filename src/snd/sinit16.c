@@ -1,4 +1,3 @@
-// Both SN maps place the PCM unpacker registration in sinit16.o.
 #include "snd/cmn/sndunpack.h"
 
 // Installs the one-shot, looping and packetized 16-bit PCM unpackers.

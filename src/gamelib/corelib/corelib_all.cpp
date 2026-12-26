@@ -1,4 +1,4 @@
-// Allocation, string and quaternion helpers from the core library text span.
+// The core library: memory, text and quaternion helpers.
 #include "common/ai/player/player.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/chooser.h"

@@ -2,7 +2,6 @@
 #include "memalloc.h"
 #include "realcore/realsystem/printstr.h"
 
-#include <dolphin/os/OSAlloc.h>
 #include <stdio.h>
 
 const char* MEM_getblocktrailertext(const void* pointer);

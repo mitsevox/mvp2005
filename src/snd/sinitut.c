@@ -1,4 +1,3 @@
-// Both SN maps place the MT unpacker registration in sinitut.o.
 #include "snd/cmn/sndunpack.h"
 
 // Registers MT unpackers for the two stream-format groups using the decoder.

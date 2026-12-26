@@ -1,4 +1,3 @@
-// Both SN maps place the one-shot EA XA unpacker in supxaf.o.
 #include "snd/cmn/sndunpack.h"
 #include <string.h>
 

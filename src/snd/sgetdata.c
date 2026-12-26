@@ -1,4 +1,3 @@
-// Both SN maps place the integer reader in sgetdata.o. Its preceding unit remains provisional.
 #include "snd/cmn/sndtag.h"
 
 // Reads a signed big-endian value from up to four bytes of a tag payload.

@@ -1,4 +1,3 @@
-// Both SN maps place the stream storage queries in sstovrhd.o.
 #include "sndstream.h"
 #include "realcore/realfile/stream_overhead.h"
 

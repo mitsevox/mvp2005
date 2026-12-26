@@ -1,4 +1,3 @@
-// The UEFA map places the MAD adapter in librcmpdecoderz.a.
 #include "rcmp_mad_codec.h"
 #include "maddec.h"
 #include "streamdata.h"

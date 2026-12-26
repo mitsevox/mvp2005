@@ -1,4 +1,3 @@
-// Both SN maps place this status query in sststat.o. The following split remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 extern "C" unsigned int STREAM_gettable(STREAMHANDLE streamhandle);

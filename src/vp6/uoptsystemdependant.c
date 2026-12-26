@@ -1,6 +1,3 @@
-// The UEFA build places this setup routine in uoptsystemdependant.c.
-// The retail boundary with the following Duck allocation wrappers remains provisional.
-
 #include "criticalpath.h"
 #include "pb_globals.h"
 #include "vputil.h"

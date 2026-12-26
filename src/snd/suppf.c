@@ -1,4 +1,3 @@
-// Both SN maps place the packetized PCM unpacker in suppf.o.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/cmn/sndunpack.h"

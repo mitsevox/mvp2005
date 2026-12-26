@@ -1,4 +1,3 @@
-// Both SN maps put the high-water query in smemhigh.o. Its preceding unit remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 // Reports the greatest fraction of the sound heap used, as an integer percentage.

@@ -1,5 +1,3 @@
-// The FIFA 2005 and UEFA maps place the generated patch parser in sgparse.o.
-// The adjacent retail entry at 0x803B7FA8 has unresolved ownership.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/sndtag.h"
 

@@ -1,4 +1,3 @@
-// Both SN maps place the one-shot PCM unpacker in supf.o.
 #include "snd/cmn/sndunpack.h"
 #include <string.h>
 

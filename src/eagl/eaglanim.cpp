@@ -1,4 +1,5 @@
-// The EAGLAnim pool and animation-directory routines in the existing retail text range.
+// EAGL's animation library: the memory its objects come from, banks of animations, and the classes that
+// read a pose out of each kind of animation.
 #include "eagl/eaglanim.h"
 #include "eagl/quatblend.h"
 #include "eagl/scratchbuffer.h"

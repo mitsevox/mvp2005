@@ -1,4 +1,3 @@
-// Both SN maps place the chain updates in sfilter.o. The split end remains provisional.
 #include "snd/cmn/sndfilter.h"
 
 // Places a filter before the first stage of equal or greater priority.

@@ -4,8 +4,6 @@
 #include "libc/stdio.h"
 #include "libc/string.h"
 
-#include <dolphin/os/OSAlloc.h>
-
 // Installs a heap with boundary headers and one initial free block.
 extern "C" int MEMCLASS_create(int memoryClass, const char* name, void* address, int size,
                                int alignment, int specialAlignment, int blockOverhead,

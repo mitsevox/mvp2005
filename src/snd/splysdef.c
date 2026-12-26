@@ -1,4 +1,4 @@
-// Related builds name this routine. The original object name remains unresolved.
+// The settings a sound starts with.
 #include "snd/sndo.h"
 
 // Start a sound at full volume, with a centered bend, middle C and neutral rate multipliers.

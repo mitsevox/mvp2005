@@ -1,6 +1,5 @@
 // How much of a sound goes to an effect.
 #include "snd/cmn/sndcmn.h"
-#include "snd/satospkr.h"
 
 // Apply the selected effect send to every channel sharing the sound handle.
 int SNDfxlevel(int shandle, int bus, int level)

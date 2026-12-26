@@ -1,8 +1,6 @@
 // Starts and stops the speech library, and takes the memory it uses from the game.
 #include "spch.h"
 
-#include <stddef.h>
-
 // Gives the library the game's routines for allocating and releasing memory.
 void SPCH_SetMemoryCallbacks(SPCHAllocateCallback allocate, SPCHReleaseCallback release) {
     gSpchAllocate = allocate;

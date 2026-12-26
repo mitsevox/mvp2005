@@ -1,9 +1,6 @@
 // Checks a heap for damage.
 #include "memalloc.h"
 
-#include <dolphin/os.h>
-#include <dolphin/os/OSAlloc.h>
-
 // Reads a big-endian word from any address.
 inline unsigned int GetBigEndian32(const unsigned char* data) {
     return (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];

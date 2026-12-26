@@ -1,4 +1,3 @@
-// Both SN maps identify the AEMS stream players and input adapters in saemsstr.o.
 #include "snd/cmn/saemsi.h"
 
 // The kinds of input that a stream has. A player's bank says which kind each of its inputs is.

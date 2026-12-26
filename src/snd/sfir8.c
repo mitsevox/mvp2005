@@ -1,4 +1,3 @@
-// Both SN maps place the FIR routines in sfir8.o.
 #include "snd/cmn/sndfilter.h"
 
 // Clears the FIR history before the first sample enters the delay line.

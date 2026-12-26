@@ -2,9 +2,6 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
-#include "snd/sndstream.h"
-
-#include <string.h>
 
 // Updates the fixed-point source step, adding a resampler when needed.
 extern "C" void MIX_setpitch(int index, int pitch) {

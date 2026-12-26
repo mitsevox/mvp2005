@@ -1,4 +1,3 @@
-// Both SN maps place the floating resampler in sfrsf.o.
 #include "snd/cmn/sndfilter.h"
 
 // Sets the fixed-point source step for the next output block.

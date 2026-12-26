@@ -1,5 +1,3 @@
-// Both SN maps place the complete formatted text entry in fontdrawf.cpp.
-// The start of the object remains provisional at the preceding wrappers.
 #include "font.h"
 
 #include <stdarg.h>

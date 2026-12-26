@@ -1,5 +1,3 @@
-// The UEFA build places this decoder initializer in boolhuff.c.
-// The retail boundary with the preceding Duck allocation wrappers remains provisional.
 #include "boolhuff.h"
 
 // Seed the boolean decoder with the first four bytes of the compressed stream.

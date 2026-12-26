@@ -1,4 +1,4 @@
-// This checksum follows RealSystem's CRC-16 routine. Its original object is unresolved.
+// The CRC-32 checksum.
 
 // What each value of a byte adds to the checksum.
 unsigned int gCrc32Table[256] = {

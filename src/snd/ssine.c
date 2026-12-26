@@ -1,4 +1,3 @@
-// Both SN maps place the integer sine and its table in ssine.o. Its following unit remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 // A quarter wave in 256 steps, up to 65535.

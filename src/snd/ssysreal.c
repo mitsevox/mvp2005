@@ -1,4 +1,3 @@
-// Both SN maps place these REAL sound hooks in ssysreal.o. Neighboring ownership remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 extern "C" {

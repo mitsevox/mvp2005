@@ -1,4 +1,3 @@
-// The UEFA map places the VP6 adapter in librcmpdecoderz.a.
 #include "rcmp_vp6_codec.h"
 #include "streamdata.h"
 #include "realcore/realfile/stream_chunk.h"

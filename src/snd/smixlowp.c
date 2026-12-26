@@ -4,8 +4,6 @@
 #include "snd/sndmixer.h"
 #include "snd/sndstream.h"
 
-#include <string.h>
-
 // Updates the voice's low-pass cutoff, bypassing the filter at full bandwidth.
 extern "C" void MIX_setlowpass(int index, float factor) {
     SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];

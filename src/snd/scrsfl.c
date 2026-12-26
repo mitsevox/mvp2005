@@ -1,4 +1,3 @@
-// Both SN maps place the linear interpolator in scrsfl.o. The next unit's start is provisional.
 #include "snd/cmn/sndfilter.h"
 
 // Forms each mixer sample between its two source neighbors and carries fractional phase forward.

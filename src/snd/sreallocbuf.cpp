@@ -1,6 +1,5 @@
 // Makes a buffer larger and keeps what is in it.
 #include "snd/cmn/sndcmn.h"
-#include "snd/cmn/snddrv.h"
 
 // Grows a work buffer geometrically and carries its existing elements forward.
 void Snd::Util::ReallocBuf(void **buffer, int *curSize, int newMinSize, int sizeofDataType) {

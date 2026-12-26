@@ -1,5 +1,3 @@
-// The FIFA 2005 and UEFA maps place these interfaces in libcsisgcz.a(csis.o).
-// The first Set wrapper's ownership remains provisional.
 #include "csis_internal.h"
 
 #include <dolphin/os.h>

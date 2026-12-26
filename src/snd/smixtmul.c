@@ -2,9 +2,6 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
-#include "snd/sndstream.h"
-
-#include <string.h>
 
 // Changes the playback time ratio when the voice has a stretch filter.
 extern "C" void MIX_settimemult(int index, int multiplier) {

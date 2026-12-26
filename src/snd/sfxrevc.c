@@ -1,13 +1,10 @@
 // The buffers that the mixer's effects share.
 #include "snd/sndstream.h"
 #include "snd/sndmixer.h"
-#include "snd/cmn/sndarammem.h"
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
-#include "snd/satospkr.h"
 
 #include <string.h>
-#include <dolphin/ai.h>
 
 signed char gUnk80625C78[6][6][6][6] = {
     {

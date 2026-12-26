@@ -1,5 +1,3 @@
-// Both SN maps place this approximation in sndi_cos.o.
-
 // Approximates cosine for an angle in radians using terms through the twelfth power.
 float SNDI_cos(float angle) {
     const float turn = 6.2831855f;

@@ -1,6 +1,5 @@
 // The variables that the system library's files share: the functions that the timers call, the timers'
 // counts and what happens when the game aborts.
-#include "inittmr.h"
 #include "systemvars.h"
 
 // The functions that the variable timer calls.

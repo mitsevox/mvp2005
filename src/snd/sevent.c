@@ -1,4 +1,3 @@
-// Both SN maps place the AEMS 1 compatibility callbacks in sevent.o.
 #include "snd/cmn/sndevents.h"
 
 // The game's AEMS 1 classes, while they are hooked up.

@@ -1,7 +1,6 @@
 // Tasks that run now and then while the game waits.
 #include "synctask.h"
 #include "systemvars.h"
-#include "realsystem.h"
 
 // The tasks that SYNCTASK_run calls when they are due.
 SYNCTASK lbl_806B96D8[16];
@@ -9,7 +8,6 @@ SYNCTASK lbl_806B96D8[16];
 extern int lbl_806EEACC;
 
 extern unsigned int lbl_806EEAD0;
-
 
 // Reschedules a registered callback or publishes it in an available task slot.
 extern "C" void SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay) {

@@ -2,9 +2,6 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
-#include "snd/sndstream.h"
-
-#include <string.h>
 
 // Updates the voice's high-pass cutoff or removes the filter when the cutoff is disabled.
 extern "C" void MIX_sethighpass(int index, int cutoff) {

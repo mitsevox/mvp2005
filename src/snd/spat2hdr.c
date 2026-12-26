@@ -1,7 +1,6 @@
-// The comments of nfsmw's sndcmn.h name this file spat2hdr.c.
+// Reads what a bank says about one of its samples.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
-#include "snd/satospkr.h"
 #include "snd/cmn/sndtag.h"
 
 #include <string.h>

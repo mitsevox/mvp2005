@@ -1,7 +1,6 @@
 // Volume changes of a stream over time.
 #include "snd/sndstream.h"
 #include "realcore/realfile/stream.h"
-#include "snd/satospkr.h"
 
 #include <string.h>
 

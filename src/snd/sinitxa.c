@@ -1,4 +1,3 @@
-// Both SN maps place the EA XA unpacker registration in sinitxa.o.
 #include "snd/cmn/sndunpack.h"
 
 // Installs the one-shot, looping and packetized EA XA unpackers.

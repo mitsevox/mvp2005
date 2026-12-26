@@ -1,7 +1,6 @@
 // The volume of a sound.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
-#include "snd/sndmixer.h"
 #include "snd/sndstream.h"
 
 // Sets the volume of every channel of a playing sound and stops any fade on it.

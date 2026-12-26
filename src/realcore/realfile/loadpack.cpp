@@ -1,11 +1,10 @@
 // Loads a file and unpacks it.
 #include "hlsfile.h"
-#include "locatbig.h"
-#include "dolphin/os.h"
-#include "libc/string.h"
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realmem.h"
 #include "filesys.h"
+
+#include <dolphin/os.h>
 
 // Loads and unpacks a compressed file, flushing the unpacked bytes for device use.
 void* FILE_loadpackz(const char* filename, int flags) {

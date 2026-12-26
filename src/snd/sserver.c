@@ -1,4 +1,3 @@
-// Both SN maps identify the critical-section API in sserver.o.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 

@@ -1,7 +1,5 @@
 // The speed of a stream.
 #include "snd/cmn/sndcmn.h"
-#include "snd/sndstream.h"
-#include "snd/ssys.h"
 
 // Constrains the stream's playback time multiplier to one-half through twice normal speed.
 int SNDSTRM_timemult(int sndstreamhandle, int timemult) {

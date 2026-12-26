@@ -1,8 +1,6 @@
 // The speed of a sound.
-#include "snd/satospkr.h"
-#include "snd/sndstream.h"
+#include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
-#include "snd/cmn/sndtag.h"
 
 // Applies the bounded time scale to every voice started by this handle.
 int SNDCTRL_timemult(int shandle, int timemult) {

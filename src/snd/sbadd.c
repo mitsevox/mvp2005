@@ -1,4 +1,3 @@
-// Both SN maps place sample bank installation in sbadd.o.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 

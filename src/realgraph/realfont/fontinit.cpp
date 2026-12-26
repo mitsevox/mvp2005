@@ -1,5 +1,3 @@
-// The SN maps place both lifecycle functions in fontinit.cpp. The
-// neighboring objects' boundaries remain provisional.
 #include "font.h"
 
 extern "C" void REAL_addexit(void (*callback)());

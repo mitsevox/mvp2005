@@ -3,8 +3,6 @@
 #include "locatbig.h"
 #include "dolphin/os.h"
 #include "libc/string.h"
-#include "realcore/realcodec/refpack.h"
-#include "realcore/realmem.h"
 #include "filesys.h"
 
 #include <string.h>

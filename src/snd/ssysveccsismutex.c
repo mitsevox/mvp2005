@@ -1,4 +1,3 @@
-// Both SN maps place these mutex hooks in ssysveccsismutex.o. The following split remains provisional.
 #include "snd/cmn/sndcmn.h"
 #include "csis/csis.h"
 

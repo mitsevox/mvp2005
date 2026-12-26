@@ -3,11 +3,6 @@
 #include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
 #include "snd/sndstream.h"
-#include "snd/cmn/sndarammem.h"
-#include "snd/satospkr.h"
-
-#include <dolphin/ai.h>
-#include <string.h>
 
 enum {
     SNDDRV_MIX_RAMP_FRAMES = 320 // Two blocks of sound, the time from one update to the next.

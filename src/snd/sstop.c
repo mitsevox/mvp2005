@@ -1,4 +1,3 @@
-// Both SN maps place this voice stop in sstop.o. Neighboring ownership remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 // Stops every channel of a live voice. An invalid sound handle returns its lookup error.

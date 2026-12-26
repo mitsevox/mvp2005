@@ -3,8 +3,6 @@
 #include "realcore/realfile/stream.h"
 #include "snd/satospkr.h"
 
-#include <string.h>
-
 // Turns a source channel of a stream to an angle in degrees, or turns the whole sound by that angle.
 int SNDSTRM_setazimuth(int sndStrmHandle, Snd::Channel sourceChannel, float azimuth) {
     int i;

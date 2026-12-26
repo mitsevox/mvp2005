@@ -1,5 +1,4 @@
-// Realcore's CRC-16 routine. The related maps anchor the entry point at 0x80400520.
-// The split ends before 0x80400560, whose file ownership remains unresolved.
+// The CRC-16 checksum.
 #include "realcore/realmem.h"
 
 // What each value of a byte adds to the checksum.

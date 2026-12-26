@@ -1,5 +1,3 @@
-// Both SN maps place these routines in signals.cpp. The adjacent units at
-// 0x80400F54 and 0x80401010 remain unresolved.
 #include "realcore/realsystem/realsystem.h"
 
 // Initialize a signal with room for one pending notification.

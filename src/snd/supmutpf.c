@@ -1,4 +1,3 @@
-// Both SN maps place the packetized MT unpacker in supmutpf.o.
 #include "snd/cmn/sndunpack.h"
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"

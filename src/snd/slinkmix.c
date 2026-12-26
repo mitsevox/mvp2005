@@ -1,4 +1,3 @@
-// Both SN maps place this mixer registration in slinkmix.o. The preceding split remains provisional.
 #include "snd/cmn/sndcmn.h"
 #include "snd/sndmixer.h"
 

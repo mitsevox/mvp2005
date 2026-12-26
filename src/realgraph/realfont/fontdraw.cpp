@@ -1,6 +1,3 @@
-// The linker keeps the template copies apart, in the pool of weak functions. The edges here are
-// provisional at the case helper and the final text-rectangle wrapper, between fontcreate.cpp and
-// fontdrawf.cpp.
 #include "font.h"
 
 // Supplies the opposite case of a Latin-1 letter when a font lacks the original glyph.

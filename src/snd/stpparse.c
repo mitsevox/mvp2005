@@ -1,5 +1,4 @@
 // Reads the settings of a sound out of its patch.
-#include "snd/satospkr.h"
 #include "snd/sndstream.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/cmn/sndtag.h"

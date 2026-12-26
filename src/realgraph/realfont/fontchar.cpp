@@ -1,6 +1,3 @@
-// Both SN maps place this complete search in fontchar.cpp. The preceding
-// object's end remains provisional.
-
 // Searches a sorted glyph table with a caller-supplied record size.
 extern "C" const void* FONT_bsearch(int code, const void* table, int count, int stride) {
     const char* first = (const char*)table;

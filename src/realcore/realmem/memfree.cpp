@@ -1,8 +1,6 @@
 // Releases memory.
 #include "memalloc.h"
 
-#include <dolphin/os/OSAlloc.h>
-
 // Releases an allocation. The block joins any free neighbour, and if the allocated block before it
 // has unused room at its end, that room is joined in too. Releasing null succeeds.
 extern "C" int MEM_free(void* pointer) {

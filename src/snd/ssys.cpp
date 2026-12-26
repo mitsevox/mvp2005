@@ -3,9 +3,6 @@
 #include "snd/sndstream.h"
 #include "snd/ssys.h"
 #include "snd/cmn/snddrv.h"
-#include "snd/satospkr.h"
-
-#include <string.h>
 
 // The heap that the game gave to the sound system.
 void *gSoundHeap = 0;

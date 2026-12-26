@@ -2,7 +2,6 @@
 #include "snd/satospkr.h"
 #include "snd/sndstream.h"
 #include "snd/cmn/snddrv.h"
-#include "snd/cmn/sndtag.h"
 
 // The last key that was given to a patch.
 unsigned char gLastPatchKey = 0;
