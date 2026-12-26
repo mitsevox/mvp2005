@@ -7,7 +7,7 @@ The figures say how much of the instructions is like the target, with ours of th
   once, for the two zeros on the stack and for the argument in r9. Ours clears r0 for the first two
   and r9 on its own. `DrawDiamond` differs in the same way.
 - Tried without a change: the half of the size in a local, the address of the picture's part as
-  `gInsetPictureAreas + n`, and an int for the layer of `DrawStamp`.
+  `sPictureAreas + n`, and an int for the layer of `DrawStamp`.
 
 | C++ form | GV4E69-rev0 |
 | --- | --- |
