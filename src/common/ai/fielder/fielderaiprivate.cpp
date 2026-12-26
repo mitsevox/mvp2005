@@ -3178,9 +3178,9 @@ COORD3 cDefensiveAlignments::GetCutoffSpot(int base, int slot, COORD3 point)
         COORD3 first = { 90.0f, 1.0f, 65.0f };
         COORD3 second = { 65.0f, 1.0f, 90.0f };
         int third;
-        if (IsLeftOf(first, point))
+        if (GetSide(first, point) < 0.0f)
             third = 0;
-        else if (IsLeftOf(second, point))
+        else if (GetSide(second, point) < 0.0f)
             third = 1;
         else
             third = 2;
@@ -3221,9 +3221,9 @@ COORD3 cDefensiveAlignments::GetTrailSpot(int base, int slot, COORD3 point)
         COORD3 first = { 90.0f, 1.0f, 65.0f };
         COORD3 second = { 65.0f, 1.0f, 90.0f };
         int third;
-        if (IsLeftOf(first, point))
+        if (GetSide(first, point) < 0.0f)
             third = 0;
-        else if (IsLeftOf(second, point))
+        else if (GetSide(second, point) < 0.0f)
             third = 1;
         else
             third = 2;
@@ -3696,8 +3696,8 @@ bool cFielderAIPrivate::IsFieldingControl197Active()
     return mScene->GetLatchedControl(controller, 197) == 1;
 }
 
-// The selected-fielder task transition checks the defending side's latched control 197.
-bool cFielderAIPrivate::Unk801E914C()
+// Whether the user has pressed the button to cut off a throw, the same control 197.
+bool cFielderAIPrivate::IsCutoffPressed()
 {
     int controller = mScene->GetControllerSlot(4);
     return mScene->GetLatchedControl(controller, 197) == 1;

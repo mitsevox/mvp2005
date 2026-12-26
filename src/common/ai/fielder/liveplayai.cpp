@@ -28,17 +28,8 @@
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 extern "C" int fn_801F3DB4(cLivePlayAI* ai, cPlayer* fielder, cBallActor* ball);
-extern "C" void fn_8022C778(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
 int CompareAssignmentOptions(const void* left, const void* right);
 int CompareLivePlayScoresAndDistances(const void* left, const void* right);
-extern "C" void fn_80208C84(FieldingPredictor* predictor, int sliding, int option);
-
-// Which side of a line from home plate a point is on, by the sign. Points to the left, looking out
-// from there, are below zero.
-static inline float GetSide(COORD3 line, COORD3 point)
-{
-    return line.x * point.z - line.z * point.x;
-}
 
 // Brings the difference of two headings to within half a turn.
 static inline float WrapTurn(float difference)
@@ -726,7 +717,7 @@ bool cLivePlayAI::StartLivePlay(cFielderCommandSet*)
         StartLivePlay2();
         act = true;
         if (mScene->mUnk700->GetBatterRunning() != 0)
-            fn_80208C84(this, 0, 1);
+            PredictPickups(0, 1);
         break;
     case 4:
         StartLivePlay4();
@@ -981,7 +972,7 @@ void cLivePlayAI::UpdateTasks(cFielderCommandSet* commands)
                     UpdateTask47(it.GetPosition(), record);
                     break;
                 case 48:
-                    fn_8022C778(this, it.GetPosition(), record);
+                    UpdateTask48(it.GetPosition(), record);
                     break;
                 case 49:
                     UpdateTask49(it.GetPosition(), record);
@@ -1016,7 +1007,7 @@ void cLivePlayAI::PredictBattedBall()
 // Looks again at who can field the ball.
 void cLivePlayAI::PredictBallInPlay()
 {
-    fn_80208C84(this, 0, 0);
+    PredictPickups(0, 0);
 }
 
 // Clears the last play before live play of kind 2.
@@ -1043,7 +1034,7 @@ void cLivePlayAI::StartLivePlay4()
     ClearTasks();
     mPredictions.Reset();
     mSituation.mUnk0 = 2;
-    fn_80208C84(this, 0, 1);
+    PredictPickups(0, 1);
 }
 
 // Sends the fielders to their places for a play and reports its name. Every play but 1
@@ -1210,7 +1201,7 @@ int cLivePlayAI::ChaseLooseBall(int slot)
     mSituation.mUnk50 = 0;
     PredictBall();
     RollReactionDelays();
-    fn_80208C84(this, near, 0);
+    PredictPickups(near, 0);
     mPredictions.mPositions[slot].mUnk54 = 0.0f;
     int next = -1;
     for (int i = 0; i <= 8; i++) {
@@ -1402,7 +1393,7 @@ int cLivePlayAI::ChaseLooseBallAsUser(int slot)
             const float handicap = 0.25f;
             mPredictions.mPositions[slot].mUnk54 = handicap;
         }
-        fn_80208C84(this, near, 0);
+        PredictPickups(near, 0);
         mPredictions.mPositions[slot].mUnk54 = 0.0f;
         nearest = mPredictions.mUnk448[0].mSlot;
         if (slot == INFIELD_FIRSTBASE) {
@@ -2104,7 +2095,7 @@ void cLivePlayAI::SelectFielderCatchPoint(int slot)
         PredictCatches();
         RollReactionDelays();
         RankByNearestPoint();
-        fn_80208C84(this, 0, 0);
+        PredictPickups(0, 0);
         if (mPredictions.mPositions[slot].mUnk0 == 1) {
             mSituation.mUnk78 = mPredictions.mPositions[slot].mUnk18;
             mSituation.mUnk7C = mPredictions.mPositions[slot].mUnk8;
@@ -2949,7 +2940,8 @@ float cLivePlayAI::FindBallHolder(cPlayer** holder, COORD3* position, int slot)
         if (wait > 0.0f) {
             time += wait;
         } else {
-            float run = (*holder)->GetFieldingTime(point, &mSituation.mUnk7C, 3, 10, 0, 0);
+            float run =
+                (*holder)->GetFieldingTime(point, &mSituation.mUnk7C, kPaceSprint, 10, 0, 0);
             time += run;
         }
         time += 0.15f;
@@ -4280,7 +4272,7 @@ void FieldingAssignmentOptions::AddBuntOption(int slot)
     COORD3 middle = { 90.0f, 1.0f, 90.0f };
     float distance = Length(point);
     float limit = 0.0f;
-    if (IsLeftOf(middle, point)) {
+    if (GetSide(middle, point) < 0.0f) {
         const float left = FEET_SQUARED(12.0f);
         limit = left;
     } else {
@@ -4651,8 +4643,8 @@ AssignmentOption* FieldingAssignmentOptions::ChooseOption()
         return mSituation.mOptions.Get(0);
     if (first->mSlot == kSlotRightFielder) {
         if (second->mSlot != INFIELD_FIRSTBASE) {
-            COORD3 line = { -2.0f, 1.0f, 90.0f };
-            if (!IsLeftOf(line, point)) {
+            const COORD3 line = { -2.0f, 1.0f, 90.0f };
+            if (GetSide(line, point) >= 0.0f) {
                 if (IsOutsideFoulLines(point) == 1 && count > 2) {
                     AssignmentOption* third = mSituation.mOptions.Get(2);
                     AssignmentOption swap = *second;
@@ -4802,7 +4794,8 @@ void FieldingAssignmentOptions::AssignOthers(AssignmentOption* option)
                             || mPredictions.mPositions[slot].mUnk4C) {
                             cPlayer* chaser = GetDefender(slot);
                             point = mPredictions.mPositions[slot].mUnk38;
-                            float time = chaser->GetFieldingTime(point, &point, 4, 10, 0, 0);
+                            float time =
+                                chaser->GetFieldingTime(point, &point, kPaceAllOut, 10, 0, 0);
                             time += mScene->GetFrameTime();
                             float extra = 0.0f;
                             if (middle == true)
@@ -4832,7 +4825,8 @@ void FieldingAssignmentOptions::AssignOthers(AssignmentOption* option)
                     float ratio = chase.mDistance / bestDistance;
                     if (Abs(ratio - 1.0f) < near) {
                         COORD3 point = record.mPosition;
-                        float time = fielder->GetFieldingTime(point, &point, 4, 10, 0, 0);
+                        float time =
+                            fielder->GetFieldingTime(point, &point, kPaceAllOut, 10, 0, 0);
                         time += mScene->GetFrameTime();
                         float wait = time - bestTime;
                         float early = 0.2f;

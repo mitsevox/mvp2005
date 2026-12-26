@@ -72,7 +72,7 @@ void cFielderMarkers::Clear()
     mUnk28 = 0;
     mThrower = -1;
     mUnk34 = -1;
-    mCutoffThrower = -1;
+    mCutoffFielder = -1;
     mPicturesLoaded = 0;
     gNextUserFielder = -1;
     mMeterShown = 0;
@@ -486,18 +486,18 @@ void cFielderMarkers::ShowRelayMan()
     }
 }
 
-// Follows the fielder who may throw to the cutoff man, and shows that the user can.
+// Follows the fielder who can cut off the throw, and shows while the user can still ask for it.
 void cFielderMarkers::UpdateCutoffThrow()
 {
     if (!mScene->mUnk700->mUmpireAI->HasPlayEnded()) {
         if (mFielders.mFielderAI->HasLivePlayState() == 1) {
-            if (mCutoffThrower != -1) {
-                cPlayerRunnerWatch& watch = *mFielders.mPlayers[mCutoffThrower];
-                if (watch.mInt7C == 1)
+            if (mCutoffFielder != -1) {
+                cPlayerRunnerWatch& watch = *mFielders.mPlayers[mCutoffFielder];
+                if (watch.mCutoffOpen == 1)
                     ShowCutoffThrow();
-                if (watch.mInt78 == 0) {
-                    mCutoffThrower = -1;
-                    watch.SetFloat90(0.0f);
+                if (watch.mCanCutOff == 0) {
+                    mCutoffFielder = -1;
+                    watch.SetCutoffTime(0.0f);
                     HideCutoffThrow();
                 }
             } else {
@@ -506,9 +506,9 @@ void cFielderMarkers::UpdateCutoffThrow()
                     cPlayer* player = mFielders.mPlayers[i.GetPosition()];
                     if (player) {
                         cPlayerRunnerWatch& watch = *player;
-                        if (watch.mInt78 == 1) {
-                            mCutoffThrower = player->mInt460;
-                            if (watch.mInt7C == 1)
+                        if (watch.mCanCutOff == 1) {
+                            mCutoffFielder = player->mInt460;
+                            if (watch.mCutoffOpen == 1)
                                 ShowCutoffThrow();
                             else
                                 HideCutoffThrow();
