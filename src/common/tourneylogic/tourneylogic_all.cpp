@@ -484,7 +484,7 @@ cDataLookup::cDataLookup()
     }
 }
 
-// The headers that EA's next files read first.
+// More headers that are first read here.
 #include "common/ai/general/fieldpoints.h"
 #include "common/animation/randomgenerator.h"
 #include "common/database/databaseemail.h"
@@ -758,74 +758,78 @@ void DatabasePairedRowArray::Clear()
     MEM_clear(mRows, mCapacity * sizeof(DatabasePairedRow));
 }
 
-// The files with the schedules of each level of play. The second half of a list has the files of the first
-// half again, with the home teams and the visitors swapped.
-const char* kMajorSchedules[] = {
-    "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat", "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat",
-};
-extern const int kMajorScheduleSwapped[] = {
-    0, 0, 0, 1, 1, 1,
-};
-
-// Reads a schedule of the majors.
+// Reads a schedule of the majors. The second half of the list, here and for the other levels, has the files of
+// the first half again, with the home teams and the visitors swapped.
 void DatabasePairedRowArray::LoadMajorSchedule(int number)
 {
+    // The files,
+    static const char* kMajorSchedules[] = {
+        "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat", "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat",
+    };
+    // and whether the teams of each are swapped.
+    static const int kMajorScheduleSwapped[] = {
+        0, 0, 0, 1, 1, 1,
+    };
     Clear();
     LoadFromFile(kMajorSchedules[number], kMajorScheduleSwapped[number]);
 }
 
-const char* kTripleASchedules[] = {
-    "aaa144_1.dat", "aaa144_2.dat", "aaa144_1.dat", "aaa144_2.dat",
-};
-extern const int kTripleAScheduleSwapped[] = {
-    0, 0, 1, 1,
-};
-
 // Reads a schedule of Triple-A.
 void DatabasePairedRowArray::LoadTripleASchedule(int number)
 {
+    // The files,
+    static const char* kTripleASchedules[] = {
+        "aaa144_1.dat", "aaa144_2.dat", "aaa144_1.dat", "aaa144_2.dat",
+    };
+    // and whether the teams of each are swapped.
+    static const int kTripleAScheduleSwapped[] = {
+        0, 0, 1, 1,
+    };
     Clear();
     LoadFromFile(kTripleASchedules[number], kTripleAScheduleSwapped[number]);
 }
 
-const char* kDoubleASchedules[] = {
-    "aa140_1.dat", "aa140_2.dat", "aa140_1.dat", "aa140_2.dat",
-};
-extern const int kDoubleAScheduleSwapped[] = {
-    0, 0, 1, 1,
-};
-
 // Reads a schedule of Double-A.
 void DatabasePairedRowArray::LoadDoubleASchedule(int number)
 {
+    // The files,
+    static const char* kDoubleASchedules[] = {
+        "aa140_1.dat", "aa140_2.dat", "aa140_1.dat", "aa140_2.dat",
+    };
+    // and whether the teams of each are swapped.
+    static const int kDoubleAScheduleSwapped[] = {
+        0, 0, 1, 1,
+    };
     Clear();
     LoadFromFile(kDoubleASchedules[number], kDoubleAScheduleSwapped[number]);
 }
 
-const char* kSingleASchedules[] = {
-    "a140_1.dat", "a140_1.dat",
-};
-extern const int kSingleAScheduleSwapped[] = {
-    0, 1,
-};
-
 // Reads a schedule of Single-A.
 void DatabasePairedRowArray::LoadSingleASchedule(int number)
 {
+    // The files,
+    static const char* kSingleASchedules[] = {
+        "a140_1.dat", "a140_1.dat",
+    };
+    // and whether the teams of each are swapped.
+    static const int kSingleAScheduleSwapped[] = {
+        0, 1,
+    };
     Clear();
     LoadFromFile(kSingleASchedules[number], kSingleAScheduleSwapped[number]);
 }
 
-const char* kSpringSchedules[] = {
-    "mlbspr_1.dat", "mlbspr_1.dat",
-};
-extern const int kSpringScheduleSwapped[] = {
-    0, 1,
-};
-
 // Reads a schedule of spring training.
 void DatabasePairedRowArray::LoadSpringSchedule(int number)
 {
+    // The files,
+    static const char* kSpringSchedules[] = {
+        "mlbspr_1.dat", "mlbspr_1.dat",
+    };
+    // and whether the teams of each are swapped.
+    static const int kSpringScheduleSwapped[] = {
+        0, 1,
+    };
     Clear();
     LoadFromFile(kSpringSchedules[number], kSpringScheduleSwapped[number]);
 }
@@ -1368,9 +1372,9 @@ char* DatabaseTable1Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
-// What gives each of the numbers that are worked out from the columns: the height and the weight of the person, the
+// The functions that read the numbers worked out from the columns: the height and the weight of the person, the
 // month, the year and the day of the birthday, and the salary.
-static float (DatabaseTable1Index::*const kHittingCoachRates[6])(unsigned int) = {
+static float (DatabaseTable1Index::*const kHittingCoachReaders[6])(unsigned int) = {
     &DatabaseTable1Index::ReadHeight,
     &DatabaseTable1Index::ReadWeight,
     &DatabaseTable1Index::ReadDateMonth,
@@ -1382,7 +1386,7 @@ static float (DatabaseTable1Index::*const kHittingCoachRates[6])(unsigned int) =
 // Invokes the registered conversion for the selected floating-point column.
 float DatabaseTable1Index::ReadFloat(int field, unsigned int row)
 {
-    float value = (this->*kHittingCoachRates[field])(row);
+    float value = (this->*kHittingCoachReaders[field])(row);
     return value;
 }
 
@@ -3005,9 +3009,9 @@ char* DatabaseTable2Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
-// What gives each of the numbers that are worked out from the columns: the height and the weight of the person, the
+// The functions that read the numbers worked out from the columns: the height and the weight of the person, the
 // month, the year and the day of the birthday, and the salary.
-static float (DatabaseTable2Index::*const kPitchingCoachRates[6])(unsigned int) = {
+static float (DatabaseTable2Index::*const kPitchingCoachReaders[6])(unsigned int) = {
     &DatabaseTable2Index::ReadHeight,
     &DatabaseTable2Index::ReadWeight,
     &DatabaseTable2Index::ReadDateMonth,
@@ -3019,7 +3023,7 @@ static float (DatabaseTable2Index::*const kPitchingCoachRates[6])(unsigned int) 
 // Invokes the registered conversion for the selected floating-point column.
 float DatabaseTable2Index::ReadFloat(int field, unsigned int row)
 {
-    float value = (this->*kPitchingCoachRates[field])(row);
+    float value = (this->*kPitchingCoachReaders[field])(row);
     return value;
 }
 
@@ -5630,7 +5634,7 @@ void ListDraftPool(cPickList<int>* players)
 }
 
 // The numbers of the texts with the first names of the legends.
-static const int kLegendFirstNames[63] = {
+static const int kLegendFirstNames[NUM_LEGENDS] = {
     18019, 18018, 22154, 18020, 17993, 22161, 18021, 17996, 17995, 22153, 17994, 17997, 22155, 22162, 17999,
     22157, 18000, 18022, 18024, 22156, 18026, 17998, 18003, 18028, 22163, 18023, 18005, 18006, 18031, 22159,
     18025, 18034, 18030, 18002, 22158, 18027, 18029, 18033, 18008, 18036, 18037, 18001, 18009, 18032, 18007,
@@ -5639,7 +5643,7 @@ static const int kLegendFirstNames[63] = {
 };
 
 // The same for the last names.
-static const int kLegendLastNames[63] = {
+static const int kLegendLastNames[NUM_LEGENDS] = {
     18069, 18068, 22166, 18070, 18043, 22173, 18071, 18046, 18045, 22165, 18044, 18047, 22167, 22174, 18049,
     22169, 18050, 18072, 18074, 22168, 18076, 18048, 18053, 18078, 22175, 18073, 18055, 18056, 18081, 22171,
     18075, 18084, 18080, 18052, 22170, 18077, 18079, 18083, 18058, 18086, 18087, 18051, 18059, 18082, 18057,
@@ -5655,7 +5659,7 @@ void ListLegends(cPickList<int>* players)
     DatabaseLocaleResources* resources = gLocale;
     unsigned int i = 0;
     players->Clear();
-    for (; i < 63; ++i) {
+    for (; i < NUM_LEGENDS; ++i) {
         char firstName[100];
         char lastName[100];
         const unsigned short* first = resources->GetText(kLegendFirstNames[i]);
@@ -7177,9 +7181,9 @@ char* DatabaseTable3Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
-// What gives each of the numbers that are worked out from the columns: the height and the weight of the person, the
+// The functions that read the numbers worked out from the columns: the height and the weight of the person, the
 // month, the year and the day of the birthday, and the salary.
-static float (DatabaseTable3Index::*const kScoutRates[6])(unsigned int) = {
+static float (DatabaseTable3Index::*const kScoutReaders[6])(unsigned int) = {
     &DatabaseTable3Index::ReadHeight,
     &DatabaseTable3Index::ReadWeight,
     &DatabaseTable3Index::ReadDateMonth,
@@ -7191,7 +7195,7 @@ static float (DatabaseTable3Index::*const kScoutRates[6])(unsigned int) = {
 // Reads a floating field through its native accessor.
 float DatabaseTable3Index::ReadFloat(int field, unsigned int row)
 {
-    float value = (this->*kScoutRates[field])(row);
+    float value = (this->*kScoutReaders[field])(row);
     return value;
 }
 
@@ -10858,11 +10862,6 @@ void cFreeAgentOffers::StartRound(int round)
     mRound.mPlayers.Clear();
 }
 
-// How far down its list a club's choice of a free agent is: 1 to 10, where 0 would be the best player.
-extern const char kChoiceRanks[26] = {
-    1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10,
-};
-
 // Plays the next stage of the round. First the players answer. An offer from this round waits, an older
 // one is the likelier to get its answer the more rounds it has waited, and in the last round every one
 // does. Then the clubs of the computer each look at a player, five times. A club acts only on a player who
@@ -10870,6 +10869,10 @@ extern const char kChoiceRanks[26] = {
 // as its money goes. When it is over the club signs the player for the least he takes.
 void cFreeAgentOffers::Update()
 {
+    // How far down its list a club's choice of a free agent is: 1 to 10, where 0 would be the best player.
+    static const char kChoiceRanks[26] = {
+        1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10,
+    };
     cDatabaseTableManager* manager = gDatabase;
     cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
     int round = mRound.GetRound();
@@ -13298,7 +13301,7 @@ static float GetContractHappiness(unsigned int player)
 }
 
 // The happiness of the players is counted from 0 to this.
-extern const float kMostHappiness = 100.0f;
+const float kMostHappiness = 100.0f;
 
 // The four functions for the debug menu. This one reads how much a part counts for a personality.
 float GetHappinessWeight(int personality, int part)
@@ -18401,15 +18404,17 @@ struct cSalaryRange {
     float mHighest;
 };
 
-// The eleven bands.
-static const cRatingBand kRatingBands[11] = {
+enum { NUM_RATING_BANDS = 11 };
+
+// The bands, from the lowest ratings to the highest.
+static const cRatingBand kRatingBands[NUM_RATING_BANDS] = {
     { 0.0f, 39.0f }, { 40.0f, 49.0f }, { 50.0f, 59.0f }, { 60.0f, 64.0f },
     { 65.0f, 69.0f }, { 70.0f, 74.0f }, { 75.0f, 79.0f }, { 80.0f, 84.0f },
     { 85.0f, 89.0f }, { 90.0f, 94.0f }, { 95.0f, 99.0f },
 };
 
 // What each job (eStaffPosition) pays in each band.
-static const cSalaryRange kStaffSalaries[STAFF_POSITION_COUNT][11] = {
+static const cSalaryRange kStaffSalaries[STAFF_POSITION_COUNT][NUM_RATING_BANDS] = {
     {
         { 200000.0f, 400000.0f }, { 300000.0f, 600000.0f }, { 500000.0f, 800000.0f }, { 700000.0f, 1000000.0f },
         { 800000.0f, 1300000.0f }, { 1000000.0f, 1500000.0f }, { 1200000.0f, 2000000.0f }, { 1500000.0f, 2200000.0f },
@@ -18471,7 +18476,7 @@ void cStaffDemands::Ask(unsigned int organization, unsigned int staff, int posit
     int kind = GetStaffKind(position);
     float rating = manager->GetStaffRating(kind, staff);
     float current = manager->GetStaffSalary(GetStaffSalarySteps(kind, staff));
-    int band = 10;
+    int band = NUM_RATING_BANDS - 1;
     while (band >= 0 && rating < kRatingBands[band].mLowest)
         --band;
     mLowestSalary = kStaffSalaries[position][band].mLowest;
@@ -32321,8 +32326,8 @@ bool gUsesForcedAttendance = false;
 float gForcedAttendance[kNumSeatSections] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
 
 // The part of the seats of a section that is sold, by how many steps its price is above the lowest. The steps that a
-// section does not have are 0. Half of the second section is sold at 60 dollars, more than at 35: EA's slip, between
-// its neighbours a 0.05 would fit.
+// section does not have are 0. Half of the second section is sold at 60 dollars, as many seats as at 25: EA's slip,
+// between its neighbours a 0.05 would fit.
 static const PriceEffect kSeatDemand[kNumSeatSections][21] = {
     {
         { 0.04f, 0.95f, 0 }, { 0.04f, 0.9f, 0 }, { 0.05f, 0.85f, 0 }, { 0.05f, 0.8f, 0 },
@@ -32858,9 +32863,9 @@ char* DatabaseTable4Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
-// What gives each of the numbers that are worked out from the columns: the height and the weight of the person, the
+// The functions that read the numbers worked out from the columns: the height and the weight of the person, the
 // month, the year and the day of the birthday, and the salary.
-static float (DatabaseTable4Index::*const kTrainerRates[6])(unsigned int) = {
+static float (DatabaseTable4Index::*const kTrainerReaders[6])(unsigned int) = {
     &DatabaseTable4Index::ReadHeight,
     &DatabaseTable4Index::ReadWeight,
     &DatabaseTable4Index::ReadDateMonth,
@@ -32872,7 +32877,7 @@ static float (DatabaseTable4Index::*const kTrainerRates[6])(unsigned int) = {
 // Reads a floating field through its native accessor.
 float DatabaseTable4Index::ReadFloat(int field, unsigned int row)
 {
-    float value = (this->*kTrainerRates[field])(row);
+    float value = (this->*kTrainerReaders[field])(row);
     return value;
 }
 

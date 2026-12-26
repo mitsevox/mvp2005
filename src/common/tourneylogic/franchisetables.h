@@ -1,7 +1,5 @@
 // franchisetables.h: the tables that the franchise code goes by: what players want and how content they are, what the
-// fans and the owner expect, the rivals of the clubs, and the manager's rating. They stand together at the end of the
-// object's constants in another order than the functions that read them, so EA had them in a header. The path and the
-// names are ours.
+// fans and the owner expect, the rivals of the clubs, and the manager's rating. The path and the names are ours.
 #ifndef COMMON_TOURNEYLOGIC_FRANCHISETABLES_H
 #define COMMON_TOURNEYLOGIC_FRANCHISETABLES_H
 
@@ -17,9 +15,9 @@
 enum { MAX_MANAGER_RATING = 10, NUM_MANAGER_RATING_STEPS = 15 };
 
 namespace {
-// The role that a hitter wants (GetWantedRole): the curves over his stars and his age for clubs that pay little, less
-// and more than that. A curve is a polynomial of the fourth degree in the age, and another one that counts once for
-// every star. The last curves are for no tier.
+// The role that a hitter wants (GetWantedRole): the curves over his stars and his age for the third of the clubs that
+// pays the most, the sixth after it and the half that pays the least. A curve is a polynomial of the fourth degree in
+// the age, and another one that counts by his stars and one more, 1 to 5 times. The last curves are for no club.
 const float kHitterRoleCurves[4][10] = {
     {
         316.89096f, -46.861065f, 2.4747267f, -0.05554591f, 0.00044930697f, -53.549286f, 7.5879893f,

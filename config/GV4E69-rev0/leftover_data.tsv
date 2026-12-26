@@ -478,7 +478,6 @@ common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDB78	0x805FDC18	
 common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDC4C	0x805FDC50	4 zeros of alignment before the double of DatabaseQuantizedValues::Expand, which the leftovers before it move
 common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDDD4	0x805FDE18	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDE18	0x805FDE1C	the text 0, the condition of the same assert
-common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FDFBC	0x805FDFC4	table of the numbers 0 and 1, before the same table of DatabasePairedRow::LoadSingleASchedule
 common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FE9E8	0x805FE9EC	float 0, between the constants of RatingDistributionTable's and BuntRatingTable's PickBucket
 common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FE9F4	0x805FE9F8	4 zeros of alignment before the double of BuntRatingTable::LoadFromText, which the leftovers before it move
 common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x805FEA04	0x805FEA0C	two floats 0, between the constants of BuntRatingTable::LoadFromText and PlateDisciplineTable::Clear
