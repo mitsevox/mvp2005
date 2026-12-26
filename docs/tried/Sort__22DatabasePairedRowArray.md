@@ -19,5 +19,10 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | The copy of the row first | 85.1%, 114 instructions. |
 | `int i` | 98.2%, 114 instructions. |
 | `GetRow(i)` in the last loop too | 98.2%, 114 instructions. |
+| `GetRow(i)` through an inline that takes the address, `RowAt(mRows + i)` | 70.8%, 112 instructions. The offset comes first, as in the target, but `mRows` is read once where the target copies it for each use. |
+| The row walking in the inline, `row = Same(row + i)`, where `Same` is an inline that returns its argument | 74.6%, 114 instructions. |
+| An empty `do { } while (0)`, as a removed debug macro leaves one, before the key or before the second key | 89.5%, 114 instructions, and 82.8%, 113. |
 
-The first form is kept.
+GCC puts the offset first when the sum is the argument of an inline function, or `this`. It copies `mRows` when the
+row it is read into is changed afterwards. No form that has both was found: an iterator class with 4,160 forms of
+its members, 1,440 bodies of GetRow and 816 pairs of getters gave one or the other. The first form is kept.

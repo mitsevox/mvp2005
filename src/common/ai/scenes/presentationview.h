@@ -104,8 +104,8 @@ public:
     // Draws the layer with its middle at another place than its viewport's.
     void MoveTo(const COORD2& place)
     {
-        mMovedPlace = place;
         mMoved = 1;
+        mMovedPlace = place;
     }
     COORD2 GetMovedPlace() const { return mMovedPlace; }
     // Sets how far the clock moves each frame, in seconds.

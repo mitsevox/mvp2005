@@ -106,9 +106,23 @@ extern bool gEverybodyBreakBatCheatPlayer;
 // The debug menu's "Everybody Power Hitter Cheat Player": every player has the power hitter cheat.
 extern bool gEverybodyPowerHitterCheatPlayer;
 
-// A head's skin tone, and whether it is modelled as it was in the 2004 game.
-int GetHeadSkinTone(int head);
-int GetHeadFace2004Style(int head);
+// What goes with each head, for the menu's choice of one. The code is in debugpages.cpp.
+class cHeadLooks {
+public:
+    // The numbers of the players' heads go from 1 up to this.
+    enum { HIGHEST_HEAD = 900 };
+
+    // Looks everything up, from the players and staff who have a head.
+    static void Read();
+    // The skin tone of the players with a head.
+    static int GetSkinTone(int head);
+    // Whether the head is modelled as it was in the 2004 game.
+    static int GetFace2004Style(int head);
+
+private:
+    static int sSkinTones[HIGHEST_HEAD + 1];
+    static int sFace2004Styles[HIGHEST_HEAD + 1];
+};
 
 // How the player wears their trousers.
 enum eSocks {
@@ -1736,7 +1750,7 @@ public:
         if (gOverrideHead) {
             mAppearance.mFace = gOverrideHeadIndex;
             if (gDebugEnabled)
-                mAppearance.mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex);
+                mAppearance.mFace2004Style = cHeadLooks::GetFace2004Style(gOverrideHeadIndex);
         }
     }
 

@@ -6,24 +6,6 @@
 
 class cFloatColor;
 
-// A rectangle of values: the range the axes show, or the area of the screen the graph fills.
-struct cGraphArea {
-    cGraphArea() { Clear(); }
-
-    void Clear()
-    {
-        mLeft = 0.0f;
-        mBottom = 0.0f;
-        mRight = 0.0f;
-        mTop = 0.0f;
-    }
-
-    float mLeft;
-    float mBottom;
-    float mRight;
-    float mTop;
-};
-
 struct cGraphPoint {
     float mX;
     float mY;
@@ -46,6 +28,24 @@ struct cGraphSeries {
 
     cGraphPoint mPoints[MAX_POINTS];
     int mCount;
+};
+
+// A rectangle of values: the range the axes show, or the area of the screen the graph fills.
+struct cGraphArea {
+    cGraphArea() { Clear(); }
+
+    void Clear()
+    {
+        mLeft = 0.0f;
+        mBottom = 0.0f;
+        mRight = 0.0f;
+        mTop = 0.0f;
+    }
+
+    float mLeft;
+    float mBottom;
+    float mRight;
+    float mTop;
 };
 
 // A graph of up to four series of points. What it is drawn with is up to the class below.

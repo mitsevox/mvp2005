@@ -1298,14 +1298,15 @@ unsigned short* cFEPlayerStats::FormatYear(unsigned short* text, int year) {
 // Writes against whom the numbers are into a text: left-handed or right-handed batters for a
 // pitcher, pitchers for the others, or all of them.
 unsigned short* cFEPlayerStats::FormatSplit(unsigned short* text, int kind, int split) {
-    bool isPitching = kind == KIND_PITCHING;
+    bool isAgainstLeftBatters = IsPitching(kind);
+    bool isAgainstRightBatters = IsPitching(kind);
     int id = 8301;
     switch (split) {
     case SPLIT_LEFT:
-        id = isPitching ? 8302 : 8304;
+        id = isAgainstLeftBatters ? 8302 : 8304;
         break;
     case SPLIT_RIGHT:
-        id = isPitching ? 8303 : 8305;
+        id = isAgainstRightBatters ? 8303 : 8305;
         break;
     case ALL_STAT_SPLITS:
         id = 8301;

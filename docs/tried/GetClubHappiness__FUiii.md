@@ -21,7 +21,9 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | A return in the first branch | 91.1%, 119 instructions. |
 | An inline setter that takes an `int` or a `float`, or a `float` and the team | 92.4%, 122 instructions; 86.1%, 121; 72.0%, 120. |
 | A pointer to the global for both stores | 77.3%, 117 instructions. |
-| The pointer for the second store only | Identical, but nothing except the match gives it a reason. |
+| A `float* const` for one of the stores or for both, declared behind the first test | Identical, but nothing except the match gives it a reason. Declared at the top 95.3%, 117 instructions; without `const`, or as a reference, for both stores and the return 76.7%, 116. |
+| The three kept variables in a struct | 77.6%, 116 instructions. |
+| An inline setter that takes a pointer to the float and a float | 86.1%, 121 instructions, for both stores; 86.8%, 119, for one. |
 
 The first form is kept, with the 13 as a static of the function: the constant stands in front of the double of the
 conversion (0x805FF3A0), which the number itself does not give.

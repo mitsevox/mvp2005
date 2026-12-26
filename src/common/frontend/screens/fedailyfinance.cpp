@@ -327,11 +327,12 @@ int cFEDailyFinance::AddExpense(cFEGridGroup* grid, int* row, int account, int n
     USTR_decodehex(text, (const unsigned char*)"    ");
     AppendText(text, locale->GetText(nameId));
     grid->SetCellText(line, 0, text, FEELEMENT_TEXT_BUTTON);
+    if (showsItems)
+        mGrid->SetRowSelected(line, true);
     if (!showsItems) {
         FormatMoney(text, amount, 0, 0);
         grid->SetCellText(line, 4, text, FEELEMENT_TEXT_BUTTON);
     } else {
-        mGrid->SetRowSelected(line, true);
         grid->SetRowSelected(line, true);
     }
     ++line;

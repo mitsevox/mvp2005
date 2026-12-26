@@ -512,15 +512,6 @@ public:
     virtual ~cOwningMenuPages();
 };
 
-// The menu's pages for a game.
-class cDebugMenu : public cOwningMenuPages {
-public:
-    cDebugMenu() { AddPages(); }
-    virtual ~cDebugMenu() {}
-
-    void AddPages();
-};
-
 // Puts names in the order of the alphabet, and the values that belong to them in the same order.
 void SortNamedKeys(int* keys, const char** names, int count);
 
@@ -530,33 +521,8 @@ extern cMenuPages* gOpenMenuPage;
 // Reads what the controllers ask of the menu.
 eMenuButton ReadMenuButton();
 
-// Draws a debug menu over the game and passes the buttons to it.
-class cDebugMenuDisplay : public cAnimClient, public cMenuPages {
-public:
-    cDebugMenuDisplay(cMenuPages* menu, int alwaysShown);
-    virtual ~cDebugMenuDisplay() {}
-
-    // Reads the controllers.
-    virtual void UpdateFrame()
-    {
-        if (gCanOpenDebugMenu == 1)
-            HandleButton(ReadMenuButton());
-    }
-    // Draws the page that is open.
-    virtual void Update()
-    {
-        if (gIsDebugMenuUp)
-            gOpenMenuPage->Update();
-    }
-    // Opens that page again.
-    virtual void Enter() { gOpenMenuPage->Enter(); }
-    virtual void HandleButton(int button);
-
-private:
-    cMenuPages* mMenu; // 0x304
-    int mAlwaysShown;  // 0x308 whether it is there from the start and cannot be taken away
-};
-
+class cDebugMenu;
+class cDebugMenuDisplay;
 extern cDebugMenuDisplay* gDebugMenuDisplay;
 extern cDebugMenu* gDebugMenu;
 

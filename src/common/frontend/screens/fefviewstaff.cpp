@@ -237,6 +237,7 @@ void cFEFViewStaff::UpdateList() {
     unsigned short text[128];
     char mark[100];
     float salary = 0.0f;
+    int row = 0; // nothing reads it
     for (eStaffPosition position = STAFF_MLB_MANAGER; position < STAFF_POSITION_COUNT; ++position) {
         int field = GetStaffField(position);
         int kind = GetStaffKind(position);
@@ -264,6 +265,7 @@ void cFEFViewStaff::UpdateList() {
             USTR_decodehex(text, (const unsigned char*)"-");
             mCell->SetCellText(position, 3, text, FEELEMENT_TEXT);
         }
+        row++;
     }
     mCell->SetHighlighted(true);
     mCell->SetEnabled(true);

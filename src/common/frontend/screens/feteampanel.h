@@ -38,6 +38,9 @@ public:
     virtual void Refresh();
 
 private:
+    void AttachHome(cFEScreen* screen);
+    void AttachAway(cFEScreen* screen);
+    void AttachShared();
     void UpdateRatings();
     // Shows a club without the slide.
     void SelectTeam(unsigned int team);

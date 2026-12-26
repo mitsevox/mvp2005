@@ -69,11 +69,6 @@ void cFETbPlayerInfo::SetElementVisible(cFEElement* element, bool visible) {
         element->SetVisible(visible);
 }
 
-// Hides the panel.
-void cFETbPlayerInfo::Hide() {
-    SetVisible(false);
-}
-
 // Shows a player's name, club and happiness and, with the player's picture, the main statistics of
 // a season and the contract; without showsContract the ratings, as on the draft screen during a
 // draft or outside a franchise. The statistics are those of the level the player's club is at, or
@@ -249,4 +244,9 @@ void cFETbPlayerInfo::ShowPlayer(unsigned int player, bool isThisYear, int split
     }
     ::ShowHappiness(Get("HAPPINESS", true)->AsGroup(), player);
     SetVisible(true);
+}
+
+// Hides the panel.
+void cFETbPlayerInfo::Hide() {
+    SetVisible(false);
 }

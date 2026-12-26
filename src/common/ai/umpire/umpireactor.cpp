@@ -75,8 +75,8 @@ void cUmpire::FillTextureKey(AssetTextureKey* key, int slot) {
     key->mThirdVariant = 0;
     key->mSecondVariant = 2;
     if (gDebugEnabled && gOverrideHead) {
-        key->mSkinTone = GetHeadSkinTone(gOverrideHeadIndex);
-        key->mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex) == 1;
+        key->mSkinTone = cHeadLooks::GetSkinTone(gOverrideHeadIndex);
+        key->mFace2004Style = cHeadLooks::GetFace2004Style(gOverrideHeadIndex) == 1;
     } else {
         key->mSkinTone = GetGenericFaceSkinTone(key->mSeries - GENERIC_FACE);
     }

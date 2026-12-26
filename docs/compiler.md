@@ -40,7 +40,8 @@ says what was measured.
   start and the end of both pieces of code and the files to load them from again,
   `frontend_codeoverlay.bin` and `database_codeoverlay.bin`. Our script names the two objects
   (`EXCLUDE_FILE` in `ldscript.tpl`). dtk wants one order for all sections, so `tools/dol_split.py` hands
-  it the original with that code listed as a section of its own (`config.late_text` in `configure.py`), and
+  it the original with that code listed as a section of its own (`config.late_text` in `configure.py`, from
+  the first function on, so the 8 zero bytes in front of it stay behind the SDK's code), and
   `splits.txt` and `symbols.txt` keep the one `.text`. In dtk's own messages that section is `text`, without
   the dot.
 - All small data, `.sdata2` included, is reached through r13. r2 is loaded (0x807069C0) but never

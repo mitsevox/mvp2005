@@ -4,7 +4,6 @@
 #define FEGAMECALENDAR_H
 
 #include "common/frontend/screens/fecalendar.h"
-#include "common/frontend/screens/fecalendarcell.h"
 
 class cFENavBar;
 class cFENotifiedSimProg;
@@ -16,7 +15,7 @@ class cFETextList;
 class cFEGameCalendarCell : public cFECalendarCell {
 public:
     cFEGameCalendarCell() {}
-    virtual ~cFEGameCalendarCell() { sShowsPromotions = false; }
+    virtual ~cFEGameCalendarCell();
 
     virtual void OnSelected();
     virtual void OnDeselected();

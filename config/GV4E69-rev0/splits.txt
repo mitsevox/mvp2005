@@ -209,8 +209,9 @@ common/geomlib/geomlib_all.cpp:
 
 common/interface/interface_all.cpp:
 	.text       start:0x802F3ABC end:0x80303AC4
+	.ctordtor   start:0x805A2C2C end:0x805A2C30 align:4
 	.rodata     start:0x805E5940 end:0x805E7850
-	.data       start:0x8061F698 end:0x8061F940
+	.data       start:0x8061F698 end:0x8061F940 align:4
 	.bss        start:0x8068DFB4 end:0x8068E1C0
 	.bss        start:0x806E0DD8 end:0x806E0FA4 align:4 common
 
@@ -232,18 +233,19 @@ common/replay/timelinesamples.cpp:
 	.text       start:0x803249D4 end:0x80328234
 	.ctordtor   start:0x805A2C38 end:0x805A2C3C align:4
 	.rodata     start:0x805EACB8 end:0x805EBAC0
-	.data       start:0x80620290 end:0x806202A0
+	.data       start:0x80620290 end:0x8062029C
 	.bss        start:0x80691550 end:0x80691614
 
 common/debug/debug_all.cpp:
 	.text       start:0x80328234 end:0x803414A4
 	.rodata     start:0x805EBAC0 end:0x805F3568
-	.data       start:0x806202A0 end:0x806215B8
+	.data       start:0x806202A0 end:0x806215B8 align:4
 	.bss        start:0x80691614 end:0x80691DFC
 	.bss        start:0x806E2184 end:0x806E4678 align:4 common
 
 common/frontend/screens/screens_all.cpp:
-	.text       start:0x8043FDB8 end:0x8052A208
+	.text       start:0x8043FDC0 end:0x8052A208
+	.ctordtor   start:0x805A2C40 end:0x805A2C44 align:4
 	.rodata     start:0x805F3568 end:0x805FDA00
 	.data       start:0x806215B8 end:0x80622810
 	.bss        start:0x80691DFC end:0x80692668
