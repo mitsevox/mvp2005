@@ -24,6 +24,7 @@
 #include "common/database/playoffs.h"
 #include "common/database/rosters.h"
 #include "common/database/season.h"
+#include "common/frontend/beastfeteamgoals.h"
 #include "common/frontend/feingame.h"
 #include "common/deleteandclear.h"
 #include "common/delimitedtext.h"
@@ -55,6 +56,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/leagues.h"
 #include "common/database/staff.h"
+#include "common/database/zoneratings.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -73,10 +75,6 @@ inline float Min(float a, float b)
     return a > b ? b : a;
 }
 
-// contract.csv has been read.
-extern int gIsContractTableLoaded;
-extern ContractTable gContractTable;
-extern cRandomGenerator gDatabaseRandom;
 float GetRandomFraction();
 
 // The debug menu's "Injure Players Frequently": every play that can hurt a player does.
@@ -101,6 +99,84 @@ void ScaleDatabaseParts(int* first, int* second, int* third, int total);
 extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
+
+// The short names of the all-star clubs and of the four special teams. The hash of a name is the team's key.
+const char* gAmericanLeagueName = "AL";
+const char* gNationalLeagueName = "NL";
+const char* gLegendsName = "Leg";
+const char* gHeroesName = "Hro";
+const char* gFirstEATeamName = "Eaa";
+const char* gSecondEATeamName = "Eab";
+
+// How good a batter is in a part of the strike zone, for the debug menu.
+const char* gZoneRatingNames[] = {
+    "Cold", "Warm", "Hot", "Ball",
+};
+
+// The hands, the hair and the beards of a player. Nothing reads these three.
+const char* kHandNames[] = {
+    "None", "Right", "Left", "Switch", "Invalid",
+};
+const char* kHairNames[] = {
+    "", "mulet_s", "mulet_l", "shrta_s", "shrta_l", "shrtb_s", "shrtb_l", "shrtc_s", "shrtc_l", "cornr",
+};
+const char* kFacialHairNames[] = {
+    "", "beard_f", "musta_b", "musta_c", "musta_d", "gote_f", "gote_h", "soulp",
+};
+
+// How a game of the schedule and a whole schedule are written as text.
+const char* kScheduledTeamFormat = "%s %10u %3s %2u %2u %2u %2u %2u %2u %2u %2u %2u -- %2u %2u %2u\r\n";
+const char* kHomeLabel = "Home:";
+const char* kAwayLabel = "Away:";
+const char* kGameDateFormat = "Date: %5u - %02u/%02u/%04u\r\n";
+const char* kGameTimeFormat = "Time: %5u - %2u:%02u\r\n";
+const char* kSeasonHalfFormat = "SeasonHalf: %u\r\n";
+const char* kLastInningFormat = "LastInning: %02u\r\n";
+const char* kNumGamesFormat = "Games: %u\r\n";
+const char* kScheduleSeparator = "\r\n*****************\r\n*****************\r\n\r\n";
+
+// The files with the schedules of the majors, Triple-A, Double-A, Single-A and spring training.
+const char* kMajorSchedules[] = {
+    "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat", "mlb162_1.dat", "mlb162_2.dat", "mlb162_3.dat",
+};
+const char* kTripleASchedules[] = {
+    "aaa144_1.dat", "aaa144_2.dat", "aaa144_1.dat", "aaa144_2.dat",
+};
+const char* kDoubleASchedules[] = {
+    "aa140_1.dat", "aa140_2.dat", "aa140_1.dat", "aa140_2.dat",
+};
+const char* kSingleASchedules[] = {
+    "a140_1.dat", "a140_1.dat",
+};
+const char* kSpringSchedules[] = {
+    "mlbspr_1.dat", "mlbspr_1.dat",
+};
+
+// The fields of a hitting coach, an organization and a pitching coach, in the order of their enums in
+// databasecolumns.h. Nothing reads the tables of the coaches.
+const char* kHittingCoachFieldNames[] = {
+    "hittingcoach_birthday", "hittingcoach_height", "hittingcoach_weight", "hittingcoach_jerseynum",
+    "hittingcoach_face", "hittingcoach_hairstyle", "hittingcoach_haircolour", "hittingcoach_facialhair",
+    "hittingcoach_standard_nl", "hittingcoach_loadeddb_nl", "hittingcoach_reallife_nl", "hittingcoach_salary",
+    "hittingcoach_contractlen", "hittingcoach_power", "hittingcoach_contact", "hittingcoach_bunting",
+    "hittingcoach_discipline", "first_name", "last_name",
+};
+const char* kOrganizationFieldNames[] = {
+    "org_team_mlb", "org_team_aaa", "org_team_aa", "org_team_a", "org_mlb_manager", "org_minors_manager",
+    "org_mlb_hittingcoach_nl", "org_minors_hittingcoach_nl", "org_mlb_pitchingcoach_nl",
+    "org_minors_pitchingcoach_nl", "org_mlb_scout_nl", "org_minors_scout_nl", "org_amateur_scout_nl",
+    "org_trainer_nl", "org_is_franchise", "org_numyearsin", "org_tieratstart", "org_dailytrade",
+    "org_cpu_accepted_trades", "org_tradecount", "org_spring", "org_budget", "org_penalty1", "org_penalty2",
+    "org_penalty3", "org_penalty4", "org_frangoal1", "org_frangoal2", "org_frangoal3", "org_frangoal4",
+    "org_frangoal5", "org_frangoal6", "org_frangoal7", "org_frangoal8", "org_completekeygoals",
+};
+const char* kPitchingCoachFieldNames[] = {
+    "pitchingcoach_birthday", "pitchingcoach_standard_nl", "pitchingcoach_height", "pitchingcoach_weight",
+    "pitchingcoach_jerseynum", "pitchingcoach_face", "pitchingcoach_hairstyle", "pitchingcoach_haircolour",
+    "pitchingcoach_facialhair", "pitchingcoach_loadeddb_nl", "pitchingcoach_reallife_nl", "pitchingcoach_salary",
+    "pitchingcoach_contractlen", "pitchingcoach_control", "pitchingcoach_contact", "pitchingcoach_bunting",
+    "pitchingcoach_bunting", "pitchingcoach_bunting", "first_name", "last_name",
+};
 
 // The zones are zero and the percentages even, until hczone.csv is read.
 void HotColdZoneTable::Clear()
@@ -1364,6 +1440,9 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
     ReleaseResourceArchiveBuffer(text, 6);
 }
 
+// contract.csv has been read.
+int gIsContractTableLoaded = 0;
+
 // Reads contract.csv, the first time it is needed.
 void ContractTable::Load(const char* path)
 {
@@ -1682,12 +1761,6 @@ void DatabaseEmailSlot::Transfer(char*& cursor, DatabaseBufferTransfer& transfer
     transfer.TransferBytes(cursor, &mEmail, sizeof(mEmail));
 }
 
-// What an email's button opens, by action.
-const char* const kEmailActionNames[] = {
-    "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
-    "LEADERS", "UPGRADE", "CONCESSION", "STORE",    "PROMODAY",   "ATTRACTIONS",
-};
-
 // Every kind of email starts turned on, with nothing asked.
 DatabaseEmailKind::DatabaseEmailKind()
     : mBlocked(0)
@@ -1761,6 +1834,9 @@ int DatabaseEmailKind::HasAction(const DatabaseCompactRow& email) const
         return 0;
     return 1;
 }
+
+// What an email's button opens, by action.
+extern const char* kEmailActionNames[];
 
 // Gives the button's label and the name of what it opens.
 int DatabaseEmailKind::GetActionButton(const DatabaseCompactRow& email, int* textId, const char** name) const
@@ -2372,8 +2448,6 @@ unsigned int DatabaseEmailReader::GetPlayer() const
 }
 
 extern cSpline gPlayerRatingSpline;
-extern int lbl_80622DC4;
-extern int lbl_80622DC8;
 
 // Text with its own storage.
 template <int N> struct DatabaseTextBuffer {
@@ -2406,10 +2480,6 @@ int strcasecmp(const char* first, const char* second);
 static int RecoverStamina(int stamina, int fullStamina, int trainer);
 static void SignPicks(unsigned int organization, cPlayerDraft* draft, int turn);
 
-// What a free agent without an offer is said to have.
-extern int gNoOfferStatus;
-extern cContract gNoOfferContract;
-extern unsigned int gNoOfferTeam;
 // How far down its list a club's choice of a free agent is: 1 to 10, where 0 would be the best player.
 extern const char kChoiceRanks[26];
 
@@ -2425,14 +2495,9 @@ int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank
 int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned int team, float salary,
                        unsigned int years, int role, int isUser, int level);
 
-// EA's short names of the thirty clubs, twice.
-extern const char* kOrganizationNames[30];
-extern const char* kMajorLeagueNames[30];
 // The numbers of the texts with the names of the legends.
 extern int kLegendFirstNames[63];
 extern int kLegendLastNames[63];
-// What each place on a roster asks for in the fantasy draft (an eDraftNeed).
-extern const int kRosterNeeds[cDraftRoster::kNumPlaces];
 // The field of the organization that keeps each of its goals, and what picks each of them.
 extern const int kGoalFields[cTeamGoals::kNumGoals];
 // The ratings of the manager go from 0 to the highest one, and the table that gives them has a column for each step
@@ -2447,9 +2512,6 @@ struct cManagerRating {
     int mMoney;
 };
 extern const cManagerRating kManagerRatings[MAX_MANAGER_RATING + 1];
-// What counts for the happiness of the fans: winning, the ballpark and the stars.
-extern float gHappinessModifiers[3];
-extern int (*kGoalPickers[cTeamGoals::kNumGoals])(int tier, unsigned int seed, int isLong);
 
 // The player whom ChoosePlayer likes best so far.
 struct cDraftChoice {
@@ -2575,6 +2637,24 @@ void ListTopLevelPlayers(cPickList<int>* players, unsigned int organization)
     ListTeamPlayers(&teamPlayers, doubleA);
     players->AppendList(teamPlayers);
 }
+
+// EA's short names of the thirty clubs, twice.
+const char* kOrganizationNames[30] = {
+    "Ari", "KC",  "Sea", "Was", "Mil", "Tor", "Col", "TB",  "NYM", "Det", "Pit", "Cin", "Bal", "Cle", "Fla",
+    "CWS", "Phi", "SD",  "Tex", "ChC", "Oak", "SF",  "Min", "Ana", "Hou", "LA",  "Atl", "Bos", "NYY", "StL",
+};
+const char* kMajorLeagueNames[30] = {
+    "Ari", "KC",  "Sea", "Was", "Mil", "Tor", "Col", "TB",  "NYM", "Det", "Pit", "Cin", "Bal", "Cle", "Fla",
+    "CWS", "Phi", "SD",  "Tex", "ChC", "Oak", "SF",  "Min", "Ana", "Hou", "LA",  "Atl", "Bos", "NYY", "StL",
+};
+
+// The fields of a scout, in the order of eScoutAttrib. Nothing reads the table.
+const char* kScoutFieldNames[] = {
+    "scout_birthday",    "scout_height",      "scout_weight",    "scout_loadeddb_nl", "scout_reallife_nl",
+    "scout_contractlen", "scout_standard_nl", "scout_jerseynum", "scout_face",        "scout_salary",
+    "scout_hitting",     "scout_pitching",    "scout_baserunning", "scout_fielding",  "scout_potential",
+    "first_name",        "last_name",
+};
 
 // Lists the thirty organizations of the majors.
 void ListOrganizations(cPickList<int>* organizations)
@@ -4791,7 +4871,7 @@ int ChangeUserBudget()
 // without a rating.
 extern const int kBudgetChanges[6][11];
 // What the organizations that are not the user's get.
-extern int gComputerBudgetChange;
+int gComputerBudgetChange = 60;
 
 // The change is the user's by the manager's rating, and always the same for the others. A budget cannot get below
 // 0. Returns the change in steps.
@@ -4890,6 +4970,36 @@ unsigned int cDraftRoster::ChoosePlayer(int)
     ++mNumFilled;
     return best;
 }
+
+// What each place on a roster asks for in the fantasy draft. The first fourteen are the regulars: eight
+// hitters, five starters and a reliever.
+int kRosterNeeds[cDraftRoster::kNumPlaces] = {
+    DRAFT_NEED_CATCHER,
+    DRAFT_NEED_FIRST_BASE,
+    DRAFT_NEED_SECOND_BASE,
+    DRAFT_NEED_SHORTSTOP,
+    DRAFT_NEED_THIRD_BASE,
+    DRAFT_NEED_OUTFIELDER,
+    DRAFT_NEED_OUTFIELDER,
+    DRAFT_NEED_OUTFIELDER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_STARTER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_CATCHER,
+    DRAFT_NEED_CORNER_INFIELDER,
+    DRAFT_NEED_MIDDLE_INFIELDER,
+    DRAFT_NEED_OUTFIELDER,
+    DRAFT_NEED_HITTER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_RELIEVER,
+    DRAFT_NEED_PITCHER,
+    DRAFT_NEED_PITCHER,
+};
 
 // Whether a player fits a place of the roster.
 int cDraftRoster::IsFor(unsigned int player, int place)
@@ -5732,14 +5842,12 @@ int cTradeTeam::IsFairMatch(int index, int tier, float value, float above, float
     return 0;
 }
 
-// What is wrong with the trade that was checked last.
-static unsigned short sTradeProblem[1000];
-
 // Checks a trade against the rules of the league, and gives the text that says what is wrong with it. EA's mistakes:
 // the text for too many pitchers says 15, where the rule is 60, and for those of the first side it asks for the
 // organization of an organization.
 int CheckTrade(const DatabaseLinkRow* trade, int usesBudget, const unsigned short** message)
 {
+    static unsigned short problem[1000];
     char name[100];
     unsigned short team[100];
     unsigned short format[24];
@@ -5751,89 +5859,89 @@ int CheckTrade(const DatabaseLinkRow* trade, int usesBudget, const unsigned shor
     unsigned int firstOrganization = manager->GetOrganization(firstTeam);
     unsigned int secondOrganization = manager->GetOrganization(secondTeam);
     if (message)
-        *message = sTradeProblem;
+        *message = problem;
     switch (CheckTradeRules(trade, usesBudget == 0)) {
     case TRADE_ALLOWED:
         isAllowed = 1;
         break;
     case TRADE_EMPTY:
-        USTR_strcpy(sTradeProblem, lbl_8061977C->GetText(0x37C9));
+        USTR_strcpy(problem, lbl_8061977C->GetText(0x37C9));
         break;
     case TRADE_FIRST_GIVES_NOBODY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstTeam, name);
         USTR_frombytes(team, (const unsigned char*)name);
-        USTR_substitute(sTradeProblem, lbl_8061977C->GetText(0x37F4), team);
+        USTR_substitute(problem, lbl_8061977C->GetText(0x37F4), team);
         break;
     case TRADE_SECOND_GIVES_NOBODY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondTeam, name);
         USTR_frombytes(team, (const unsigned char*)name);
-        USTR_substitute(sTradeProblem, lbl_8061977C->GetText(0x37F4), team);
+        USTR_substitute(problem, lbl_8061977C->GetText(0x37F4), team);
         break;
     case TRADE_FIRST_HAS_TOO_MANY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, kMaxOrganizationPlayers);
-        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3F), team, number);
+        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A3F), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_MANY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, kMaxOrganizationPlayers);
-        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3F), team, number);
+        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A3F), team, number);
         break;
     case TRADE_FIRST_HAS_TOO_FEW:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 85);
-        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3E), team, number);
+        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A3E), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_FEW:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 85);
-        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A3E), team, number);
+        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A3E), team, number);
         break;
     case TRADE_FIRST_HAS_TOO_FEW_AT_POSITION:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 6);
-        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A40), team, number);
+        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A40), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_FEW_AT_POSITION:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 6);
-        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A40), team, number);
+        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A40), team, number);
         break;
     case TRADE_FIRST_HAS_TOO_MANY_PITCHERS:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, manager->GetOrganization(firstOrganization), name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 15);
-        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A41), team, number);
+        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A41), team, number);
         break;
     case TRADE_SECOND_HAS_TOO_MANY_PITCHERS:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
         USTR_frombytes(format, (const unsigned char*)"%d");
         USTR_sprintf(number, format, 15);
-        USTR_substitute2(sTradeProblem, lbl_8061977C->GetText(0x1A41), team, number);
+        USTR_substitute2(problem, lbl_8061977C->GetText(0x1A41), team, number);
         break;
     case TRADE_FIRST_CANNOT_PAY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, firstOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
-        USTR_substitute(sTradeProblem, lbl_8061977C->GetText(0x1A4A), team);
+        USTR_substitute(problem, lbl_8061977C->GetText(0x1A4A), team);
         break;
     case TRADE_SECOND_CANNOT_PAY:
         manager->ReadLookupTextByKey(TEAMTEXT_NAME, secondOrganization, name);
         USTR_frombytes(team, (const unsigned char*)name);
-        USTR_substitute(sTradeProblem, lbl_8061977C->GetText(0x1A4A), team);
+        USTR_substitute(problem, lbl_8061977C->GetText(0x1A4A), team);
         break;
     }
     return isAllowed;
@@ -6878,7 +6986,8 @@ const int& cFreeAgentOffers::GetPlayerStatus(unsigned int player) const
     int index = FindOffer(player);
     if (index != -1)
         return mOffers[index].GetStatus();
-    return gNoOfferStatus;
+    static int noStatus = 0;
+    return noStatus;
 }
 
 // The contract that a player is offered.
@@ -6887,7 +6996,8 @@ const cContract& cFreeAgentOffers::GetPlayerContract(unsigned int player) const
     int index = FindOffer(player);
     if (index != -1)
         return mOffers[index].GetContract();
-    return gNoOfferContract;
+    static cContract noContract;
+    return noContract;
 }
 
 // The team that has made a player's offer, or 0.
@@ -6896,7 +7006,8 @@ unsigned int cFreeAgentOffers::GetPlayerTeam(unsigned int player) const
     int index = FindOffer(player);
     if (index != -1)
         return mOffers[index].GetTeam();
-    return gNoOfferTeam;
+    static unsigned int noTeam = 0;
+    return noTeam;
 }
 
 // The team that has made an offer.
@@ -8171,6 +8282,13 @@ unsigned int cTeamGoals::GetTeam(int slot)
     return mManager->ReadPayloadIntByKey(field, mOrganization);
 }
 
+// The number that a goal asks for from a club of this tier.
+inline int cTeamGoals::GetTarget(int goal)
+{
+    cBEASTFETeamGoals* tunables = cBEASTFETeamGoals::Get(GetTier());
+    return tunables ? tunables->GetTarget(goal) : 0;
+}
+
 // What the team has done for a goal this season. For the goals that ask for a number it is that
 // number, with what has been counted before for some of them; for the others it is 1 when the team
 // has done it, or 100 for a pitcher who is up for the Cy Young award. The candidates for the two
@@ -8822,6 +8940,13 @@ int cTeamGoals::IsLong(int slot)
 {
     return slot < kNumLongGoals;
 }
+
+// What picks each of an organization's goals.
+int (*kGoalPickers[cTeamGoals::kNumGoals])(int tier, unsigned int seed, int isLong) = {
+    cTeamGoals::PickFromFirstGroup,  cTeamGoals::PickFromSecondGroup, cTeamGoals::PickFromThirdGroup,
+    cTeamGoals::PickFromSecondGroup, cTeamGoals::PickFromSecondGroup, cTeamGoals::PickFromFirstGroup,
+    cTeamGoals::PickFromSecondGroup, cTeamGoals::PickFromThirdGroup,
+};
 
 // The goal at one of the eight places. The goals are not kept: they are made again from the club and
 // the number of seasons played, all up to the one asked for, so that none comes twice. After 50
@@ -10783,13 +10908,13 @@ int GetNumLeagueSeries(int round)
 }
 
 // The series of a round, for each level.
-extern const int kNumDivisionSeries[4];
-extern const int kNumLeagueSeries[4];
-extern const int kNumFinalSeries[4];
+int kNumDivisionSeries[kTeamLevelCount] = { 4, 0, 0, 12 };
+int kNumLeagueSeries[kTeamLevelCount] = { 2, 4, 6, 6 };
+int kNumFinalSeries[kTeamLevelCount] = { 1, 2, 3, 3 };
 // The most games of a series of each round, for each league.
-extern const int kDivisionSeriesLengths[10];
-extern const int kLeagueSeriesLengths[10];
-extern const int kFinalSeriesLengths[10];
+int kDivisionSeriesLengths[LEAGUE_SPECIAL] = { 5, 5, 0, 0, 0, 0, 0, 3, 3, 3 };
+int kLeagueSeriesLengths[LEAGUE_SPECIAL] = { 7, 7, 5, 5, 5, 5, 5, 3, 3, 3 };
+int kFinalSeriesLengths[LEAGUE_SPECIAL] = { 7, 7, 5, 5, 5, 5, 7, 5, 5, 5 };
 
 // The series that all the clubs of a level play in a round.
 int GetNumPlayoffSeries(int round, int level)
@@ -11152,7 +11277,23 @@ struct cPitchSpeeds {
     signed char mSlowest;
     signed char mFastest;
 };
-extern const cPitchSpeeds kPitchSpeeds[PITCH_FASTBALL];
+cPitchSpeeds kPitchSpeeds[PITCH_FASTBALL] = {
+    { 77, 100 }, // PITCHTYPE_NONE, the fastball
+    { 70, 86 },  // PITCH_CHANGEUP
+    { 68, 84 },  // PITCH_CURVE
+    { 58, 73 },  // PITCH_KNUCKLE
+    { 75, 82 },  // PITCH_SCREWBALL
+    { 80, 95 },  // PITCH_SINKER
+    { 79, 93 },  // PITCH_SLIDER
+    { 78, 91 },  // PITCH_SPLITFINGER
+    { 86, 97 },  // PITCH_TWOSEAM
+    { 81, 96 },  // PITCH_CUTTER
+    { 69, 85 },  // PITCH_CIRCLECHANGE
+    { 75, 88 },  // PITCH_FORKBALL
+    { 63, 71 },  // PITCH_KNUCKLECURVE
+    { 65, 80 },  // PITCH_PALMBALL
+    { 73, 86 },  // PITCH_SLURVE
+};
 
 // Only the six slow kinds of pitch change, by twice the change the other way, so a pitcher whose fastball
 // gets faster throws them slower. Every pitch is then held to the limits of its kind, and all but the fastball to
@@ -14305,6 +14446,11 @@ cRole GetWantedRole(unsigned int player, int stars, int age, int tier)
         ++role;
     return role;
 }
+
+#include "common/testhash.h"
+
+// What contract.csv says.
+ContractTable gContractTable;
 
 // Starts without a player.
 cPlayerDemands::cPlayerDemands()
@@ -17568,7 +17714,7 @@ void cSimulatorRunners::PlayGroundOut()
 }
 
 // Everyone moves up a base, and the runner on third scores.
-void cSimulatorRunners::AdvanceOnBunt()
+void cSimulatorRunners::AdvanceOnBunt(int ball)
 {
     int side = mState->GetBattingSide();
     int runner = mThird->mRosterIndex;
@@ -18104,10 +18250,10 @@ void cSimulatorRunners::TryDoublePlay(int outBase, int fielder)
 }
 
 // The play that tells about a hit, by its length and the field it went to. A single that stays in the
-// infield has one of its own, and a ground rule double gets that one too.
+// infield has one of its own, and a ground ball that the batter beats out gets that one too.
 int GetHitPlay(int result, int ball)
 {
-    if (result == HIT_GROUND_RULE_DOUBLE)
+    if (result == kResultGroundBall)
         return kPlayInfieldSingle;
     int plays[5][4] = {
         {kPlaySingleToRight, kPlaySingleToCenter, kPlaySingleToLeft, kPlayInfieldSingle},
@@ -18127,9 +18273,12 @@ int GetHitPlay(int result, int ball)
     return plays[result - 1][field];
 }
 
+// Where the database's random numbers come from.
+cRandomGenerator gDatabaseRandom;
+
 // Every simulator starts the database's random numbers from a new place.
 cGameSimulator::cGameSimulator()
-    : mBall(0), mResult(HIT_NONE), mBackend(0), mState(0), mActive(0), mRunners(), mUnk114(0), mPlay(kPlayNone)
+    : mBall(0), mResult(kResultNone), mBackend(0), mState(0), mActive(0), mRunners(), mUnk114(0), mPlay(kPlayNone)
 {
     gDatabaseRandom.SetSeed(rand() % 0x7FFFFFFF);
 }
@@ -18144,6 +18293,1547 @@ float GetRandomFraction()
 {
     float fraction = gDatabaseRandom.Random(1000000, 0, 0) * 0.000001f;
     return fraction;
+}
+
+// Gets ready for a game that starts. Players can be hurt unless the settings rule it out, for all games or for
+// those of the minor leagues.
+void cGameSimulator::SetUp(cBackend* backend)
+{
+    mMatchup.Reset();
+    int canInjure = 1;
+    if (backend->mSettings->mInjuries == 0
+        || (backend->mSettings->mInjuries == 2 && backend->mConditions->mLevel != kTeamLevelMajor))
+        canInjure = 0;
+    mBackend = backend;
+    mState = backend->mGame.GetState();
+    mEvents.Connect(backend, canInjure);
+    mRunners.Setup(mBackend, &mEvents, &mMatchup, &mChances);
+    mActive = 1;
+}
+
+// Gets ready to go on with a game that has been played up to here. Players can always be hurt.
+void cGameSimulator::SetUpToGoOn(cBackend* backend)
+{
+    mBackend = backend;
+    mState = backend->mGame.GetState();
+    mEvents.Connect(backend, 1);
+    mMatchup.Update(backend);
+    mRunners.Setup(mBackend, &mEvents, &mMatchup, &mChances);
+    mActive = 1;
+}
+
+// The scorekeeper hears no more of the game.
+void cGameSimulator::Stop()
+{
+    mEvents.Disconnect();
+    mActive = 0;
+}
+
+// The first batter faces the first pitcher.
+void cGameSimulator::StartGame()
+{
+    mMatchup.Update(mBackend);
+    mEvents.StartGame();
+}
+
+// Plays until the game is over.
+void cGameSimulator::PlayGame()
+{
+    while (!PlayHalfInning())
+        ;
+}
+
+// Plays until the other club bats. From the last inning on, the game can end before that. Whether it is over.
+int cGameSimulator::PlayHalfInning()
+{
+    if (mBackend->IsGameOver() == 1)
+        return 1;
+    cSeason::Get()->mData.mIsSimulated = 1;
+    int isLastInning = mBackend->mGame.GetState()->GetInning() >= mBackend->mSettings->mInningLimit - 1;
+    int side = mBackend->mGame.GetState()->GetBattingSide();
+    if (isLastInning == 1) {
+        while (mMatchup.GetBattingSide() == side) {
+            if (mBackend->IsGameOver() == 1)
+                return 1;
+            PlayAtBat();
+        }
+    } else {
+        while (mMatchup.GetBattingSide() == side)
+            PlayAtBat();
+    }
+    return mBackend->IsGameOver();
+}
+
+// Plays one plate appearance as the user orders. userSide is the club the user manages, or 2 for both; the
+// other one is managed here. An order to steal is only that: the batter stays up. In the first inning nobody is
+// replaced before the plate appearance. Unlike the other PlayAtBat this one does not clear the chances, which is a
+// slip: once a pitcher of the club managed here could bunt, his chance of a sacrifice stays for the batters after
+// him, the user's too, until that club has another bunt situation. The chance of an intentional walk stays in the
+// same way while the user's club is in the field.
+void cGameSimulator::PlayAtBat(int offensePlay, int defensePlay, int userSide)
+{
+    if (userSide == TEAM_HOME || userSide == NUM_TEAM_SIDES)
+        mMatchup.mIsUserManaged[TEAM_HOME] = 1;
+    else
+        mMatchup.mIsUserManaged[TEAM_HOME] = 0;
+    if (userSide == TEAM_AWAY || userSide == NUM_TEAM_SIDES)
+        mMatchup.mIsUserManaged[TEAM_AWAY] = 1;
+    else
+        mMatchup.mIsUserManaged[TEAM_AWAY] = 0;
+    mPlay = kPlayNone;
+    mMatchup.UpdateSides(mBackend);
+    if (mBackend->mGame.GetState()->GetInning() != 0)
+        ReplacePlayers(1);
+    mMatchup.Update(mBackend);
+    mEvents.StartPlateAppearance();
+    if (offensePlay >= kOffenseStealSecond && offensePlay <= kOffenseStealAll) {
+        RunPlay(offensePlay, defensePlay);
+        CheckForThirdOut();
+        if (mBackend->IsGameOver())
+            mEvents.EndGame();
+        mPlay = kPlayNone;
+    } else {
+        mChances.Calculate(&mMatchup, mState, mBackend, 1);
+        if (offensePlay == kOffenseHitAndRun || offensePlay == kOffenseRunAndHit)
+            mChances.AdjustForHitAndRun();
+        PlayOrders(offensePlay, defensePlay);
+        int side = mMatchup.GetFieldingSide();
+        mEvents.InjureByChance(mState->GetTeam(side)->mLineup.mPositions[POSITION_PITCHER], side, kInjuryRiskLow);
+        mBackend->SendNextBatter();
+        if (ReplacePlayers(0) == 1)
+            mMatchup.Update(mBackend);
+        CheckForThirdOut();
+        if (mBackend->IsGameOver() == 1) {
+            mEvents.EndGame();
+        } else if (mBackend->mGame.GetState()->GetInning() != 0) {
+            ReplacePlayers(1);
+        }
+    }
+}
+
+// Plays one plate appearance with both clubs managed here.
+void cGameSimulator::PlayAtBat()
+{
+    mPlay = kPlayNone;
+    mMatchup.SetManaged(0, 0);
+    mMatchup.Update(mBackend);
+    mEvents.StartPlateAppearance();
+    mChances.Clear();
+    mChances.Calculate(&mMatchup, mState, mBackend, 0);
+    PlayResult();
+    TirePitcher();
+    int side = mMatchup.GetFieldingSide();
+    mEvents.InjureByChance(mState->GetTeam(side)->mLineup.mPositions[POSITION_PITCHER], side, kInjuryRiskLow);
+    mBackend->SendNextBatter();
+    if (ReplacePlayers(0) == 1)
+        mMatchup.Update(mBackend);
+    CheckForThirdOut();
+    if (mBackend->IsGameOver()) {
+        mEvents.EndGame();
+    } else if (mBackend->mGame.GetState()->GetInning() != 0) {
+        if (ReplacePlayers(1) == 1)
+            mMatchup.Update(mBackend);
+    }
+}
+
+// Ends the half-inning after three outs and starts the next one, unless the scorekeeper has ended the game.
+void cGameSimulator::CheckForThirdOut()
+{
+    if (mState->GetOuts() > 2) {
+        int inning = mBackend->mGame.GetState()->mState.mInning;
+        int side = mBackend->mGame.GetState()->mState.mBattingSide;
+        mEvents.EndHalfInning();
+        if (mBackend->mGame.GetState()->mState.mInning != inning
+            || mBackend->mGame.GetState()->mState.mBattingSide != side)
+            mEvents.StartHalfInning();
+        mMatchup.Update(mBackend);
+    }
+}
+
+// Picks how far and to which field a hit goes. A single is low as often as the share of the ground balls says, and
+// one from a bunt always; every other hit goes deep. A fly would go deep by the batter's power and contact, but
+// nobody asks for one. The flags are only added to those of mBall, which PlayResult clears first and
+// PlayBuntForHit and PlayRivalry do not: there the ball before this one still counts for the runners and the text.
+void cGameSimulator::PlaceBall(int result)
+{
+    float roll = GetRandomFraction();
+    float fieldRoll = GetRandomFraction();
+    if ((result == kResultSingle && roll < mMatchup.GetGroundBallShare()) || result == kResultGroundBall) {
+        mBall |= kBallLow;
+    } else if (result == kResultFlyBall) {
+        int side = mMatchup.GetBattingSide();
+        int split = mMatchup.mSplit;
+        unsigned char batter = mBackend->GetTeam(side)->GetCurrentBatterIndex();
+        float power = mBackend->GetTeam(side)->GetHandNormalized(LRATTRIB_POWER, batter, split);
+        float contact = mBackend->GetTeam(side)->GetHandNormalized(LRATTRIB_CONTACT, batter, split);
+        float rating = (power + contact) * 0.5f;
+        if (fieldRoll < rating)
+            mBall |= kBallDeep;
+    } else {
+        mBall |= kBallDeep;
+    }
+    float right = mMatchup.GetRightShare();
+    float center = mMatchup.GetCenterShare() + right;
+    if (fieldRoll < right)
+        mBall |= kBallToRight;
+    else if (fieldRoll < center)
+        mBall |= kBallToCenter;
+    else
+        mBall |= kBallToLeft;
+}
+
+// Picks one of the results by their chances and plays it. The runners may steal first.
+void cGameSimulator::PlayResult()
+{
+    if (!PlayRivalry()) {
+        mChances.FinishAdjusting();
+        float intentionalWalk = mChances.GetIntentionalWalk();
+        float hitByPitch = intentionalWalk + mChances.GetHitByPitch();
+        float walk = hitByPitch + mChances.GetWalks();
+        float single = walk + mChances.GetSingles();
+        float twoBases = single + mChances.GetDoubles();
+        float triple = twoBases + mChances.GetTriples();
+        float homeRun = triple + mChances.GetHomeRuns();
+        float bunt = homeRun + mChances.GetSacrificeBunt();
+        float strikeOut = bunt + mChances.GetStrikeOuts();
+        float groundOut = strikeOut + mChances.GetGroundOuts();
+        float roll = GetRandomFraction();
+        if ((!mMatchup.IsAwayManaged() && mMatchup.GetBattingSide() == TEAM_AWAY)
+            || (!mMatchup.IsHomeManaged() && mMatchup.GetBattingSide() == TEAM_HOME))
+            mRunners.TryToSteal();
+        mBall = 0;
+        mResult = kResultNone;
+        if (roll < intentionalWalk) {
+            PlayIntentionalWalk();
+        } else if (roll < hitByPitch) {
+            PlayHitByPitch();
+        } else if (roll < walk) {
+            PlayWalk();
+        } else if (roll < single) {
+            mResult = kResultSingle;
+            PlaySingle();
+        } else if (roll < twoBases) {
+            mResult = kResultDouble;
+            PlayDouble();
+        } else if (roll < triple) {
+            mResult = kResultTriple;
+            PlayTriple();
+        } else if (roll < homeRun) {
+            mResult = kResultHomeRun;
+            PlayHomeRun();
+        } else if (roll < bunt) {
+            mResult = kResultGroundBall;
+            PlaySacrifice(SACRIFICE_BUNT);
+        } else if (roll < strikeOut) {
+            PlayStrikeOut();
+        } else if (roll < groundOut) {
+            mResult = kResultGroundBall;
+            PlayGroundOut();
+        } else {
+            mResult = kResultFlyBall;
+            PlayFlyOut();
+        }
+    }
+}
+
+// A joke of EA's for a user called Murdoch: while the Yankees lead the Red Sox, every Yankee strikes out and
+// every Red Sox batter hits a home run. Whether that decided the plate appearance.
+int cGameSimulator::PlayRivalry()
+{
+    if (mBackend->mConditions->mHasRivalryJoke == 1) {
+        int yankees = HashTableKey("NYY");
+        int redSox = HashTableKey("Bos");
+        int fieldingSide = mMatchup.GetFieldingSide();
+        cInGameTeam* yankeesTeam = 0;
+        cInGameTeam* redSoxTeam = 0;
+        bool areRedSoxInField = false;
+        cInGameTeam* home = mBackend->GetTeam(TEAM_HOME);
+        cInGameTeam* away = mBackend->GetTeam(TEAM_AWAY);
+        if (yankees == mBackend->mGame.GetState()->GetHomeTeamID())
+            yankeesTeam = home;
+        else if (yankees == mBackend->mGame.GetState()->GetAwayTeamID())
+            yankeesTeam = away;
+        if (redSox == home->GetTeamID()) {
+            redSoxTeam = home;
+            if (fieldingSide == TEAM_HOME)
+                areRedSoxInField = true;
+        } else if (redSox == away->GetTeamID()) {
+            redSoxTeam = away;
+            if (fieldingSide == TEAM_AWAY)
+                areRedSoxInField = true;
+        }
+        if (yankeesTeam && redSoxTeam && yankeesTeam->GetRuns() > redSoxTeam->GetRuns()) {
+            if (areRedSoxInField) {
+                PlayStrikeOut();
+            } else {
+                mResult = kResultHomeRun;
+                PlayHomeRun();
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// The runners steal while the batter stays up.
+void cGameSimulator::RunPlay(int offensePlay, int defensePlay)
+{
+    mRunners.RunPlay(offensePlay, defensePlay);
+}
+
+// Plays what the two clubs are told to do. When the pitcher walks or hits the batter on purpose, the order of the
+// club at bat is not carried out, and the pitcher does not get tired. On a hit and run the batter swings at
+// everything, so a strikeout is a swinging one, and the runners go on it.
+void cGameSimulator::PlayOrders(int offensePlay, int defensePlay)
+{
+    if (!PlayRivalry()) {
+        switch (defensePlay) {
+        case kDefenseNormal:
+            break;
+        case kDefensePitchAround:
+            mChances.PitchAround();
+            break;
+        case kDefenseIntentionalWalk:
+            PlayIntentionalWalk();
+            return;
+        case kDefenseHitBatter:
+            PlayHitByPitch();
+            return;
+        }
+        switch (offensePlay) {
+        case kOffenseSacrificeBunt:
+            PlaySacrificeBunt();
+            break;
+        case kOffenseBuntForHit:
+            PlayBuntForHit();
+            break;
+        case kOffenseHitAndRun:
+        case kOffenseRunAndHit:
+            mRunners.StartHitAndRun();
+            PlayResult();
+            if (mPlay == kPlayStrikeOutLooking)
+                mPlay = kPlayStrikeOutSwinging;
+            if (mPlay == kPlayStrikeOutSwinging)
+                mRunners.StealOnStrikeOut();
+            break;
+        case kOffenseSwingAway:
+            PlayResult();
+            break;
+        }
+        TirePitcher();
+    }
+}
+
+// Bunts to move the runners. With nobody on the batter bunts for a hit instead. A strikeout and a walk stay as
+// likely as they were. Else it is a sacrifice, or with two outs an ordinary ground ball.
+void cGameSimulator::PlaySacrificeBunt()
+{
+    const cInGameBaseRunner* first = mState->GetBaseRunner(BASE_FIRST);
+    const cInGameBaseRunner* second = mState->GetBaseRunner(BASE_SECOND);
+    const cInGameBaseRunner* third = mState->GetBaseRunner(BASE_THIRD);
+    if (first->mRosterIndex == NO_ROSTER_INDEX && second->mRosterIndex == NO_ROSTER_INDEX
+        && third->mRosterIndex == NO_ROSTER_INDEX) {
+        PlayBuntForHit();
+    } else {
+        float strikeOuts = mChances.GetStrikeOuts();
+        float walks = mChances.GetWalks();
+        float roll = GetRandomFraction();
+        float strikeOut = strikeOuts;
+        float walk = strikeOut + walks;
+        if (roll < strikeOut) {
+            PlayStrikeOut();
+        } else if (roll < walk) {
+            PlayWalk();
+        } else if (mState->GetOuts() <= 1) {
+            PlaySacrifice(SACRIFICE_BUNT);
+        } else {
+            PlayGroundOut();
+            if (mPlay == kPlayGroundOutToSecond || mPlay == kPlayGroundOutToShort)
+                mPlay = kPlayGroundOutToPitcher;
+        }
+    }
+}
+
+// Bunts for a single, which the fast ones who bunt well get more often. When it fails with a runner on and fewer
+// than two outs, it is a sacrifice, else an ordinary ground ball.
+void cGameSimulator::PlayBuntForHit()
+{
+    float strikeOuts = mChances.GetStrikeOuts();
+    float walks = mChances.GetWalks();
+    cInGameTeam* batting = mState->GetTeam(mMatchup.GetBattingSide());
+    unsigned char batter = batting->GetCurrentBatterIndex();
+    float speed = batting->GetPlayerNormalized(PLAYERATTRIB_SPEED, batter);
+    float bunting = batting->GetPlayerNormalized(PLAYERATTRIB_BUNTING, batter);
+    float rating = speed * bunting * (1.0f - strikeOuts - walks);
+    float singles = rating * 0.2f;
+    float roll = GetRandomFraction();
+    float strikeOut = strikeOuts;
+    float walk = strikeOut + walks;
+    float single = walk + singles;
+    if (roll < strikeOut) {
+        PlayStrikeOut();
+    } else if (roll < walk) {
+        PlayWalk();
+    } else if (roll < single) {
+        mResult = kResultGroundBall;
+        PlaySingle();
+    } else {
+        const cInGameBaseRunner* first = mState->GetBaseRunner(BASE_FIRST);
+        const cInGameBaseRunner* second = mState->GetBaseRunner(BASE_SECOND);
+        const cInGameBaseRunner* third = mState->GetBaseRunner(BASE_THIRD);
+        if ((first->mRosterIndex != NO_ROSTER_INDEX || second->mRosterIndex != NO_ROSTER_INDEX
+             || third->mRosterIndex != NO_ROSTER_INDEX)
+            && mState->GetOuts() <= 1) {
+            PlaySacrifice(SACRIFICE_BUNT);
+        } else {
+            PlayGroundOut();
+            if (mPlay == kPlayGroundOutToSecond || mPlay == kPlayGroundOutToShort)
+                mPlay = kPlayGroundOutToPitcher;
+        }
+    }
+}
+
+// Replaces the players who are hurt or thrown out, in the clubs that are managed here or whose manager was sent
+// off. Before a plate appearance the pitcher may also leave for a pinch hitter or a new pitcher. Whether anyone
+// was replaced.
+int cGameSimulator::ReplacePlayers(int isBeforeAtBat)
+{
+    int isChanged = 0;
+    if (!mBackend->IsGameOver()) {
+        for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
+            if ((!mMatchup.IsAwayManaged() && side == TEAM_AWAY)
+                || (!mMatchup.IsHomeManaged() && side == TEAM_HOME)
+                || mBackend->GetTeam(side)->mManagerEjected == 1) {
+                cInGameTeam* team = mBackend->GetTeam(side);
+                unsigned char pitcher = team->mLineup.mPositions[POSITION_PITCHER];
+                if (team->GetPlayerStatus(pitcher) == ROSTER_INJURED
+                    || team->GetPlayerStatus(pitcher) == ROSTER_EJECTED || isBeforeAtBat == 1) {
+                    int isPitcherChanged;
+                    if (side == mMatchup.GetBattingSide())
+                        isPitcherChanged = ConsiderPinchHitter();
+                    else
+                        isPitcherChanged = ConsiderNewPitcher();
+                    if (isPitcherChanged == 1)
+                        isChanged = 1;
+                }
+                for (PlayerPosition position = POSITION_CATCHER; position < NUM_LINEUP_POSITIONS; ++position) {
+                    unsigned char player = team->mLineup.mPositions[position];
+                    if (player != NO_ROSTER_INDEX
+                        && (team->GetPlayerStatus(player) == ROSTER_INJURED
+                            || team->GetPlayerStatus(player) == ROSTER_EJECTED)) {
+                        if (ReplacePlayer(side, position) == 1)
+                            isChanged = 1;
+                    }
+                }
+            }
+        }
+    }
+    return isChanged;
+}
+
+// The batter hits the ball into the air and it is caught, unless the fielder errs. Half of the time the ball goes
+// to the outfield or foul to a corner infielder, and half of the time anywhere. Both draws leave out the last
+// kind, the foul to the catcher. A runner may move up after one to the outfield.
+void cGameSimulator::PlayFlyOut()
+{
+    int outs = mState->GetOuts();
+    int out = rand() % 5 + kFlyOutToRight;
+    if (GetRandomFraction() < 0.5f)
+        out = rand() % 11;
+    int fielder = POSITION_FIRST_BASE;
+    mBall = kBallLow;
+    switch (out) {
+    case kPopOutToFirst:
+        mPlay = kPlayPopOutToFirst;
+        fielder = POSITION_FIRST_BASE;
+        break;
+    case kPopOutToSecond:
+        mPlay = kPlayPopOutToSecond;
+        fielder = POSITION_SECOND_BASE;
+        break;
+    case kPopOutToThird:
+        mPlay = kPlayPopOutToThird;
+        fielder = POSITION_THIRD_BASE;
+        break;
+    case kPopOutToShort:
+        mPlay = kPlayPopOutToShort;
+        fielder = POSITION_SHORTSTOP;
+        break;
+    case kPopOutToCatcher:
+        mPlay = kPlayPopOutToCatcher;
+        fielder = POSITION_CATCHER;
+        break;
+    case kPopOutToPitcher:
+        mPlay = kPlayPopOutToPitcher;
+        fielder = POSITION_PITCHER;
+        break;
+    case kFoulOutToFirst:
+        mPlay = kPlayFoulOutToFirst;
+        fielder = POSITION_FIRST_BASE;
+        break;
+    case kFoulOutToThird:
+        mPlay = kPlayFoulOutToThird;
+        fielder = POSITION_THIRD_BASE;
+        break;
+    case kFoulOutToCatcher:
+        mPlay = kPlayFoulOutToCatcher;
+        fielder = POSITION_CATCHER;
+        break;
+    case kFlyOutToRight:
+        mPlay = kPlayFlyOutToRight;
+        mBall = kBallToRight | kBallDeep;
+        fielder = POSITION_RIGHT_FIELD;
+        break;
+    case kFlyOutToCenter:
+        mPlay = kPlayFlyOutToCenter;
+        mBall = kBallToCenter | kBallDeep;
+        fielder = POSITION_CENTER_FIELD;
+        break;
+    case kFlyOutToLeft:
+        mPlay = kPlayFlyOutToLeft;
+        mBall = kBallToLeft | kBallDeep;
+        fielder = POSITION_LEFT_FIELD;
+        break;
+    }
+    int third = mState->GetBaseRunner(BASE_THIRD)->mRosterIndex;
+    int second = mState->GetBaseRunner(BASE_SECOND)->mRosterIndex;
+    int first = mState->GetBaseRunner(BASE_FIRST)->mRosterIndex;
+    if (!mRunners.CheckError(fielder)) {
+        if ((third != NO_ROSTER_INDEX || second != NO_ROSTER_INDEX || first != NO_ROSTER_INDEX)
+            && (out == kFlyOutToRight || out == kFlyOutToCenter || out == kFlyOutToLeft) && outs <= 1)
+            PlaySacrifice(SACRIFICE_FLY);
+        mEvents.CatchFly(fielder);
+    } else {
+        mRunners.AdvanceOnError();
+        mState->SetBaseRunner(BASE_FIRST, mState->GetTeam(mMatchup.GetBattingSide())->GetCurrentBatterIndex(),
+                              mState->GetTeam(mMatchup.GetFieldingSide())->mLineup.mPositions[POSITION_PITCHER], 0);
+    }
+}
+
+// The infield plays a ground ball. The text tells who got to it, and whether the batter is safe because another
+// runner was put out.
+void cGameSimulator::PlayGroundOut()
+{
+    mRunners.PlayGroundOut();
+    if (mRunners.IsFieldersChoice() == 1) {
+        switch (mRunners.GetFielder()) {
+        case POSITION_FIRST_BASE:
+            mPlay = kPlayFieldersChoiceToFirst;
+            break;
+        case POSITION_SECOND_BASE:
+            mPlay = kPlayFieldersChoiceToSecond;
+            break;
+        case POSITION_THIRD_BASE:
+            mPlay = kPlayFieldersChoiceToThird;
+            break;
+        case POSITION_SHORTSTOP:
+            mPlay = kPlayFieldersChoiceToShort;
+            break;
+        case POSITION_CATCHER:
+            mPlay = kPlayFieldersChoiceToCatcher;
+            break;
+        case POSITION_PITCHER:
+            mPlay = kPlayFieldersChoiceToPitcher;
+            break;
+        }
+    } else {
+        switch (mRunners.GetFielder()) {
+        case POSITION_FIRST_BASE:
+            mPlay = kPlayGroundOutToFirst;
+            break;
+        case POSITION_SECOND_BASE:
+            mPlay = kPlayGroundOutToSecond;
+            break;
+        case POSITION_THIRD_BASE:
+            mPlay = kPlayGroundOutToThird;
+            break;
+        case POSITION_SHORTSTOP:
+            mPlay = kPlayGroundOutToShort;
+            break;
+        case POSITION_CATCHER:
+            mPlay = kPlayGroundOutToCatcher;
+            break;
+        case POSITION_PITCHER:
+            mPlay = kPlayGroundOutToPitcher;
+            break;
+        }
+    }
+}
+
+// The batter gets a base on balls.
+void cGameSimulator::PlayWalk()
+{
+    mPlay = kPlayWalk;
+    mEvents.Walk();
+    mRunners.AdvanceOnWalk();
+}
+
+// The pitch hits the batter. When the club has hit others in this game there may be a fight, which gets the
+// pitcher, the batter or both thrown out. That is likelier in the majors than below them and with few runners on.
+// A pitcher who has hit three is sure of it. He stays all the same when the club has no reliever left, and the
+// batter when his club has nobody on the bench or he is the pitcher.
+void cGameSimulator::PlayHitByPitch()
+{
+    static const float kFightChances[6][3] = {
+        {0.4f, 0.2f, 0.0f},
+        {0.36f, 0.18f, 0.0f},
+        {0.28f, 0.14f, 0.0f},
+        {0.2f, 0.1f, 0.0f},
+        {0.7f, 0.5f, 0.3f},
+        {1.0f, 1.0f, 1.0f}
+    };
+    mPlay = kPlayHitByPitch;
+    mEvents.HitBatter();
+    int battingSide;
+    int fieldingSide;
+    mMatchup.GetSides(battingSide, fieldingSide);
+    int pitchingSide = fieldingSide;
+    cInGameState* state = mBackend->mGame.GetState();
+    unsigned char batter = state->GetTeam(battingSide)->GetCurrentBatterIndex();
+    if (state->GetTeam(pitchingSide)->GetHitBatters() > 1) {
+        int row = 5;
+        unsigned char pitcher = state->GetTeam(pitchingSide)->mLineup.mPositions[POSITION_PITCHER];
+        int hitBatters = state->GetTeam(pitchingSide)->GetPitchingSplitStat(PITCHING_HIT_BATTERS, pitcher,
+                                                                            ALL_STAT_SPLITS, STATS_THIS_GAME);
+        if (hitBatters == 1) {
+            switch (mBackend->mConditions->mLevel) {
+            case kTeamLevelMajor:
+                row = 0;
+                break;
+            case kTeamLevelAAA:
+                row = 1;
+                break;
+            case kTeamLevelAA:
+                row = 2;
+                break;
+            default:
+                row = 3;
+                break;
+            }
+        } else if (hitBatters == 2) {
+            row = 4;
+        }
+        int runners = CountBaseRunners();
+        float chance = 0.0f;
+        if (runners <= 1)
+            chance = kFightChances[row][0];
+        else if (runners <= 2)
+            chance = kFightChances[row][1];
+        else
+            chance = kFightChances[row][2];
+        float roll = GetRandomFraction();
+        if (roll < chance) {
+            float whoRoll = GetRandomFraction();
+            int isBatterOut = 0;
+            int isPitcherOut = 0;
+            if (whoRoll < 0.6f) {
+                isPitcherOut = 1;
+            } else if (whoRoll < 0.8f) {
+                isBatterOut = 1;
+                if (hitBatters > 2)
+                    isPitcherOut = 1;
+            } else {
+                isPitcherOut = 1;
+                isBatterOut = 1;
+            }
+            if (isPitcherOut == 1 && state->GetTeam(pitchingSide)->HasReliever() == 1)
+                mEvents.Eject(pitcher, pitchingSide);
+            if (isBatterOut == 1) {
+                cInGameTeam* batting = state->GetTeam(battingSide);
+                if (batting->HasBenchPlayer() == 1 && batting->mLineup.mPositions[POSITION_PITCHER] != batter)
+                    mEvents.Eject(batter, battingSide);
+            }
+        }
+    }
+    mEvents.InjureByChance(batter, battingSide, kInjuryRiskHigh);
+    mRunners.AdvanceOnWalk();
+}
+
+// The club in the field lets the batter walk.
+void cGameSimulator::PlayIntentionalWalk()
+{
+    mPlay = kPlayIntentionalWalk;
+    mRunners.AdvanceOnWalk();
+    mEvents.WalkIntentionally();
+}
+
+// Moves the runners at the price of an out. A fly has its own out from the caller. A bunt with two outs is an
+// ordinary ground ball; else every runner moves up and the batter is out at first, always by the catcher's
+// throw, whoever the text says fielded the ball. An error lets the batter on.
+void cGameSimulator::PlaySacrifice(int kind)
+{
+    if (kind == SACRIFICE_FLY) {
+        mRunners.AdvanceOnFly(mBall);
+    } else if (mState->GetOuts() > 1) {
+        PlayGroundOut();
+    } else {
+        mBall |= kBallLow;
+        mEvents.Sacrifice(SACRIFICE_BUNT);
+        mRunners.AdvanceOnBunt(0);
+        float roll = GetRandomFraction();
+        int fielder = POSITION_CATCHER;
+        if (roll < 0.4f) {
+            mPlay = kPlayGroundOutToPitcher;
+            fielder = POSITION_PITCHER;
+        } else if (roll < 0.6f) {
+            mPlay = kPlayGroundOutToCatcher;
+        } else if (roll < 0.8f) {
+            mPlay = kPlayGroundOutToFirst;
+            fielder = POSITION_FIRST_BASE;
+        } else {
+            mPlay = kPlayGroundOutToThird;
+            fielder = POSITION_THIRD_BASE;
+        }
+        int isError = mRunners.CheckError(fielder);
+        int batter = mState->GetTeam(mMatchup.GetBattingSide())->GetCurrentBatterIndex();
+        if (isError)
+            mState->SetBaseRunner(BASE_FIRST, batter,
+                                  mState->GetTeam(mMatchup.GetFieldingSide())->mLineup.mPositions[POSITION_PITCHER], 0);
+        else
+            mEvents.PutOutRunner(BASE_FIRST, batter, POSITION_FIRST_BASE, POSITION_CATCHER, OUT_AT_BASE);
+    }
+}
+
+// Half of the strikeouts are swinging.
+void cGameSimulator::PlayStrikeOut()
+{
+    float roll = GetRandomFraction();
+    if (roll < 0.5f)
+        mPlay = kPlayStrikeOutSwinging;
+    else
+        mPlay = kPlayStrikeOutLooking;
+    mEvents.StrikeOut();
+    mRunners.AdvanceOnStrikeOut();
+}
+
+// The runners move first. When one of them makes the third out, the batter gets no hit.
+void cGameSimulator::PlaySingle()
+{
+    PlaceBall(mResult);
+    mPlay = GetHitPlay(mResult, mBall);
+    cInGameState* state = mBackend->mGame.GetState();
+    mRunners.AdvanceOnHit(BASE_FIRST, mBall);
+    if (state->GetOuts() <= 2) {
+        int battingSide = state->GetBattingSide();
+        int fieldingSide = cBackend::GetOtherTeam(battingSide);
+        int batter = state->GetTeam(battingSide)->GetCurrentBatterIndex();
+        int pitcher = state->GetTeam(fieldingSide)->mLineup.mPositions[POSITION_PITCHER];
+        mEvents.EndPlateAppearance(HIT_SINGLE);
+        mEvents.InjureByChance(batter, battingSide, kInjuryRiskLow);
+        state->SetBaseRunner(BASE_FIRST, batter, pitcher, 1);
+    }
+}
+
+// A runner who is still on second makes it a single.
+void cGameSimulator::PlayDouble()
+{
+    PlaceBall(mResult);
+    mPlay = GetHitPlay(mResult, mBall);
+    cInGameState* state = mBackend->mGame.GetState();
+    mRunners.AdvanceOnHit(BASE_SECOND, mBall);
+    if (state->GetOuts() <= 2) {
+        int battingSide = mMatchup.GetBattingSide();
+        int batter = state->GetTeam(battingSide)->GetCurrentBatterIndex();
+        int pitcher = state->GetTeam(mMatchup.GetFieldingSide())->mLineup.mPositions[POSITION_PITCHER];
+        if (state->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX) {
+            mEvents.EndPlateAppearance(HIT_DOUBLE);
+            mEvents.InjureByChance(batter, battingSide, kInjuryRiskLow);
+            state->SetBaseRunner(BASE_SECOND, batter, pitcher, 1);
+        } else {
+            mResult = kResultSingle;
+            if (mBall & kBallToLeft)
+                mPlay = kPlaySingleToLeft;
+            else if (mBall & kBallToCenter)
+                mPlay = kPlaySingleToCenter;
+            else
+                mPlay = kPlaySingleToRight;
+            mEvents.EndPlateAppearance(HIT_SINGLE);
+            state->SetBaseRunner(BASE_FIRST, batter, pitcher, 1);
+        }
+    }
+}
+
+// A runner who is still on third makes it a double, or a single when there is one on second too.
+void cGameSimulator::PlayTriple()
+{
+    PlaceBall(mResult);
+    mPlay = GetHitPlay(mResult, mBall);
+    cInGameState* state = mBackend->mGame.GetState();
+    mRunners.AdvanceOnHit(BASE_THIRD, mBall);
+    if (state->GetOuts() <= 2) {
+        int battingSide = mMatchup.GetBattingSide();
+        int batter = state->GetTeam(battingSide)->GetCurrentBatterIndex();
+        int pitcher = state->GetTeam(mMatchup.GetFieldingSide())->mLineup.mPositions[POSITION_PITCHER];
+        if (state->GetBaseRunner(BASE_THIRD)->mRosterIndex == NO_ROSTER_INDEX) {
+            mEvents.EndPlateAppearance(HIT_TRIPLE);
+            mEvents.InjureByChance(batter, battingSide, kInjuryRiskLow);
+            state->SetBaseRunner(BASE_THIRD, batter, pitcher, 1);
+        } else if (state->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX) {
+            mResult = kResultDouble;
+            if (mBall & kBallToLeft)
+                mPlay = kPlayDoubleToLeft;
+            else if (mBall & kBallToCenter)
+                mPlay = kPlayDoubleToCenter;
+            else
+                mPlay = kPlayDoubleToRight;
+            mEvents.EndPlateAppearance(HIT_DOUBLE);
+            state->SetBaseRunner(BASE_SECOND, batter, pitcher, 1);
+        } else {
+            mResult = kResultSingle;
+            if (mBall & kBallToLeft)
+                mPlay = kPlaySingleToLeft;
+            else if (mBall & kBallToCenter)
+                mPlay = kPlaySingleToCenter;
+            else
+                mPlay = kPlaySingleToRight;
+            mEvents.EndPlateAppearance(HIT_SINGLE);
+            state->SetBaseRunner(BASE_FIRST, batter, pitcher, 1);
+        }
+    }
+}
+
+// Every runner scores, and then the batter.
+void cGameSimulator::PlayHomeRun()
+{
+    PlaceBall(mResult);
+    mPlay = GetHitPlay(mResult, mBall);
+    cInGameState* state = mBackend->mGame.GetState();
+    mRunners.AdvanceOnHit(BASE_HOME, mBall);
+    if (state->GetOuts() <= 2) {
+        int side = mMatchup.GetBattingSide();
+        int batter = state->GetTeam(side)->GetCurrentBatterIndex();
+        mEvents.EndPlateAppearance(HIT_HOME_RUN);
+        mEvents.InjureByChance(batter, side, kInjuryRiskLow);
+        mEvents.ScoreRunner(batter);
+    }
+}
+
+// Brings in the best of the players who are left: one of the position's own, or one who can play it if he is
+// better. Without either it is the best of all who are no pitchers. The test for a designated hitter changes
+// nothing. When the replaced player is on base, the new one runs for him. Whether anyone came in.
+int cGameSimulator::ReplacePlayer(int side, int position)
+{
+    int isChanged = 0;
+    if (position != POSITION_PITCHER) {
+        cInGameTeam* team = mBackend->GetTeam(side);
+        float bestRating = 0.0f;
+        float bestPrimaryRating = 0.0f;
+        float bestAbleRating = 0.0f;
+        int best = 0;
+        int bestPrimary = 0;
+        int bestAble = 0;
+        unsigned char count = team->mRosterCount;
+        for (unsigned char i = 0; i < count; ++i) {
+            if (team->GetPlayerStatus(i) == ROSTER_AVAILABLE) {
+                int player = team->GetPlayerID(i);
+                float rating = GetPlayerOverall(player, 0);
+                int primary = team->GetPrimaryPosition(i);
+                int secondary = team->GetSecondaryPosition(i);
+                if (bestRating < rating && primary != POSITION_PITCHER && primary != POSITION_RELIEVER) {
+                    bestRating = rating;
+                    best = player;
+                }
+                if (primary == position && bestPrimaryRating < rating) {
+                    bestPrimaryRating = rating;
+                    bestPrimary = player;
+                }
+                if (CanPlayPosition(position, primary, secondary) && bestAbleRating < rating) {
+                    bestAbleRating = rating;
+                    bestAble = player;
+                }
+            }
+        }
+        if (best == 0 && bestPrimary == 0 && bestAble == 0)
+            return 0;
+        if (position != POSITION_DESIGNATED_HITTER || bestPrimary != 0 || bestAble != 0) {
+            if (bestPrimaryRating < bestAbleRating && bestAble != 0)
+                best = bestAble;
+            else if (bestPrimary != 0)
+                best = bestPrimary;
+        }
+        mEvents.EnterGame(best, side, position);
+        isChanged = 1;
+        int replaced = team->mLineup.mPositions[position];
+        int runnerBase = -1;
+        if (side == mState->GetBattingSide()) {
+            for (FieldBase base = BASE_FIRST; base <= BASE_HOME; ++base) {
+                if (mState->GetBaseRunner(base)->mRosterIndex == replaced) {
+                    runnerBase = base;
+                    break;
+                }
+            }
+        }
+        unsigned char index = team->FindRosterIndex(best, 1);
+        team->Substitute(index, position);
+        if (runnerBase != -1) {
+            cInGameBaseRunner* runner = mState->GetBaseRunner(FieldBase(runnerBase));
+            mState->SetBaseRunner(FieldBase(runnerBase), index, runner->mPitcherIndex, runner->mEarned);
+        }
+    }
+    return isChanged;
+}
+
+// Whether the club in the field changes its pitcher, by how tired he is, what he has given up and the score.
+// For someone else who stands on the mound it always looks for a pitcher, and says that it changed him even when
+// no pitcher was left to come in.
+int cGameSimulator::ConsiderNewPitcher()
+{
+    cInGameState* state = mBackend->mGame.GetState();
+    int battingSide = state->GetBattingSide();
+    int fieldingSide = cBackend::GetOtherTeam(battingSide);
+    cInGameTeam* batting = state->GetTeam(battingSide);
+    cInGameTeam* fielding = state->GetTeam(fieldingSide);
+    unsigned char pitcher = fielding->mLineup.mPositions[POSITION_PITCHER];
+    int mustLeave = fielding->GetPlayerStatus(pitcher) == ROSTER_INJURED
+                    || fielding->GetPlayerStatus(pitcher) == ROSTER_EJECTED;
+    int inning = mBackend->mGame.GetState()->GetInning();
+    int lead = fielding->GetRuns() - batting->GetRuns();
+    int hits = (int)fielding->GetPitchingSplitAverage(PITCHING_HITS, pitcher, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    int runs = fielding->GetPitchingStat(PITCHING_RUNS, pitcher, STATS_THIS_GAME);
+    int inningRuns = runs < batting->GetInningRuns(inning) ? runs : batting->GetInningRuns(inning);
+    int isStarter = fielding->mPitchersUsedCount == 1;
+    int position = fielding->GetPrimaryPosition(pitcher);
+    int isPitcher = position == POSITION_PITCHER || position == POSITION_RELIEVER;
+    if (!isPitcher) {
+        ChangePitcher();
+        return 1;
+    }
+    unsigned int i = 0;
+    float stamina = GetPitcherStamina();
+    int isSetupMan = 0;
+    int isCloser = 0;
+    unsigned int setupMen = fielding->GetSetupManCount();
+    unsigned int closers = fielding->GetCloserCount();
+    for (i = 0; i < setupMen; ++i) {
+        if (fielding->GetSetupMan(i) == pitcher) {
+            isSetupMan = 1;
+            break;
+        }
+    }
+    for (i = 0; i < closers; ++i) {
+        if (fielding->GetCloser(i) == pitcher) {
+            isCloser = 1;
+            break;
+        }
+    }
+    int isChanged = 0;
+    if ((isStarter == 1 && ShouldPullStarter(stamina, hits, runs, lead, inning, inningRuns) == 1)
+        || (isStarter == 0 && ShouldPullReliever(stamina, runs) == 1)
+        || ShouldBringInCloser(stamina, hits, runs, lead, mustLeave, inning, inningRuns, isStarter, isCloser,
+                               isSetupMan) == 1)
+        isChanged = ChangePitcher();
+    return isChanged;
+}
+
+// A starter with a lead and no hits against him stays. While no run has scored against him only his stamina
+// counts, and a big lead takes him out sooner. Else he leaves when he is tired or has given up too many runs, in
+// all or in this inning. In the first three innings the limits of the next two apply as well, so that only the
+// sixth run is a limit of their own.
+int cGameSimulator::ShouldPullStarter(float stamina, int hits, int runs, int lead, int inning, int inningRuns)
+{
+    if (hits == 0 && lead > 0)
+        return 0;
+    if (runs == 0) {
+        if ((lead > 4 && stamina < 0.4f) || (lead > 2 && stamina < 0.25f) || stamina < 0.15f)
+            return 1;
+        return 0;
+    }
+    if (inning <= 2 && (stamina < 0.2f || runs > 5 || inningRuns > 4))
+        return 1;
+    if (inning <= 4) {
+        if (stamina < 0.25f || runs > 6 || inningRuns > 3)
+            return 1;
+    } else {
+        if (runs > 3)
+            return 1;
+        if ((lead < 0 || lead > 4) && stamina < 0.4f)
+            return 1;
+        if ((lead == 0 && stamina < 0.3f) || stamina < 0.25f)
+            return 1;
+    }
+    return 0;
+}
+
+// A reliever leaves when he is tired, the sooner the more runs he has given up, and in any case after three.
+int cGameSimulator::ShouldPullReliever(float stamina, int runs)
+{
+    if (stamina < 0.2f || (runs == 1 && stamina < 0.4f) || (runs == 2 && stamina < 0.6f) || runs > 2)
+        return 1;
+    return 0;
+}
+
+// A pitcher who has to leave always goes. Else the eighth inning of a close game that the club leads is for a setup
+// man and the ninth for the closer, unless a starter is doing well. The innings after the ninth are left out, and
+// the runs of the inning are not looked at.
+int cGameSimulator::ShouldBringInCloser(float stamina, int hits, int runs, int lead, int mustLeave, int inning,
+                                        int inningRuns, int isStarter, int isCloser, int isSetupMan)
+{
+    if (mustLeave == 1)
+        return 1;
+    if (isStarter) {
+        if (hits == 0)
+            return 0;
+        if (runs == 0 && stamina > 0.15f)
+            return 0;
+        if (runs >= 1 && runs <= 3 && stamina > 0.25f)
+            return 0;
+    }
+    if (inning == 7 && lead > 0 && lead <= 3 && !isSetupMan && !isCloser)
+        return 1;
+    if (inning > 7 && lead > 0 && lead <= 3 && inning == 8 && !isCloser)
+        return 1;
+    return 0;
+}
+
+// When the pitcher's turn to bat comes, a hitter may take it, and the club then needs a new pitcher. That is not
+// done when he can bunt, or when more than one starter has pitched in the game or cannot play; a starter who is
+// pitching now counts as one. A pitcher who is hurt or thrown out has to go; one who does well stays; the others
+// leave when they are tired or when their club is not ahead late in the game. But nobody bats for any of them
+// unless a long reliever, a middle reliever or a setup man is fresh.
+// The hitter should bat from the other side than the pitcher throws, but EA looks that up in the wrong club: it
+// asks how the players at the same places of the other club's roster bat.
+int cGameSimulator::ConsiderPinchHitter()
+{
+    int side;
+    int otherSide;
+    mMatchup.GetSides(side, otherSide);
+    cInGameTeam* batting = mBackend->GetTeam(side);
+    cInGameTeam* fielding = mBackend->GetTeam(otherSide);
+    unsigned char pitcher = batting->mLineup.mPositions[POSITION_PITCHER];
+    unsigned char batter = batting->GetCurrentBatterIndex();
+    int position = batting->GetPrimaryPosition(pitcher);
+    int canBunt = mChances.IsBuntSituation(mBackend, side);
+    int startersOut = CountUnavailableStarters(side);
+    if (batter != pitcher || (position != POSITION_PITCHER && position != POSITION_RELIEVER) || canBunt == 1
+        || startersOut > 1)
+        return 0;
+    int inningsLeft = mBackend->GetInningLimit() - mBackend->mGame.GetState()->GetInning() - 1;
+    int runs = batting->GetRuns();
+    int otherRuns = fielding->GetRuns();
+    int mustLeave = batting->GetPlayerStatus(pitcher) == ROSTER_INJURED
+                    || batting->GetPlayerStatus(pitcher) == ROSTER_EJECTED;
+    float stamina = mMatchup.GetStaminaShare(side);
+    int isHitterNeeded = 0;
+    if (mustLeave == 1) {
+        isHitterNeeded = 1;
+    } else {
+        int isDoingWell = 0;
+        if (batting->mPitchersUsedCount == 1) {
+            if (inningsLeft > 0 && stamina > 0.1f && (otherRuns == 0 || (otherRuns == 1 && runs >= otherRuns)))
+                isDoingWell = 1;
+            else if (stamina > 0.0f && fielding->GetHits() <= 0)
+                isDoingWell = 1;
+        } else if (runs >= otherRuns) {
+            int outs = mBackend->mGame.GetState()->GetOuts();
+            int isEmpty = mBackend->mGame.GetState()->GetBaseRunner(BASE_FIRST)->mRosterIndex == NO_ROSTER_INDEX
+                          && mBackend->mGame.GetState()->GetBaseRunner(BASE_SECOND)->mRosterIndex == NO_ROSTER_INDEX
+                          && mBackend->mGame.GetState()->GetBaseRunner(BASE_THIRD)->mRosterIndex == NO_ROSTER_INDEX;
+            if (stamina > 0.5f && outs > 0 && isEmpty == 1 && inningsLeft < 0)
+                isDoingWell = 1;
+            else if (stamina > 0.3f && CountFreshRelievers(side) <= 2)
+                isDoingWell = 1;
+        }
+        if (!isDoingWell && (stamina < 0.3f || (inningsLeft <= 2 && runs <= otherRuns)))
+            isHitterNeeded = 1;
+    }
+    int isChanged = 0;
+    if (isHitterNeeded == 1) {
+        unsigned char hitterItems[15];
+        cPickListBase<unsigned char> hitters(hitterItems, 15);
+        int hand = HAND_LEFT;
+        if (fielding->GetThrowingHand(fielding->mLineup.mPositions[POSITION_PITCHER]) == HAND_LEFT)
+            hand = HAND_RIGHT;
+        unsigned char count = batting->mRosterCount;
+        unsigned char i;
+        for (i = 0; i < count; ++i) {
+            if (batting->GetPlayerStatus(i) == ROSTER_AVAILABLE && !batting->IsPitcher(i)) {
+                int bats = fielding->GetBattingHand(i);
+                if (bats == hand || bats == HAND_BOTH)
+                    hitters.Append(i);
+            }
+        }
+        if (hitters.GetCount() == 0) {
+            for (i = 0; i < count; ++i) {
+                if (batting->GetPlayerStatus(i) == ROSTER_AVAILABLE && !batting->IsPitcher(i))
+                    hitters.Append(i);
+            }
+        }
+        int pitcherItems[15];
+        cPickListBase<int> pitchers(pitcherItems, 15);
+        int hasPitcher = 0;
+        ListPitchers(kPitcherListLongRelievers, &pitchers, mMatchup.GetBattingSide(), 0);
+        if (pitchers.GetCount() == 0)
+            ListPitchers(kPitcherListMiddleRelievers, &pitchers, mMatchup.GetBattingSide(), 0);
+        if (pitchers.GetCount() == 0)
+            ListPitchers(kPitcherListSetupMen, &pitchers, mMatchup.GetBattingSide(), 0);
+        if (pitchers.GetCount() != 0)
+            hasPitcher = 1;
+        if (hitters.GetCount() != 0 && hasPitcher == 1) {
+            isChanged = 1;
+            unsigned char hitter = hitters[rand() % hitters.GetCount()];
+            mEvents.EnterGame(batting->GetPlayerID(hitter), side, POSITION_PITCHER);
+            batting->Substitute(hitter, POSITION_PITCHER);
+        }
+    }
+    return isChanged;
+}
+
+// Brings in a pitcher for the club in the field, at random from the ones who fit the inning and the score: the
+// closer or a setup man to keep a small lead at the end, a long reliever early on and else a middle reliever.
+// When none of them can come in, and the one on the mound is no pitcher, has nothing left or has to leave, all the
+// others are tried, at last the tired ones too. Whether there was one.
+int cGameSimulator::ChangePitcher()
+{
+    cInGameTeam* fielding = mBackend->GetTeam(mMatchup.GetFieldingSide());
+    cInGameTeam* batting = mBackend->GetTeam(mMatchup.GetBattingSide());
+    int items[8];
+    cPickListBase<int> pitchers(items, 8);
+    int inning = mBackend->mGame.GetState()->GetInning();
+    int lastInning = mBackend->GetInningLimit() - 1;
+    int inningsLeft = lastInning - inning;
+    int lead = fielding->GetRuns() - batting->GetRuns();
+    unsigned char pitcher = fielding->mLineup.mPositions[POSITION_PITCHER];
+    int position = fielding->GetPrimaryPosition(pitcher);
+    int isPitcher = position == POSITION_PITCHER || position == POSITION_RELIEVER;
+    if (inningsLeft <= 0 && lead > 0 && lead <= 3) {
+        ListPitchers(kPitcherListClosers, &pitchers, mMatchup.GetFieldingSide(), 0);
+    } else if (inningsLeft == 1 && lead > 0 && lead <= 3) {
+        ListPitchers(kPitcherListSetupMen, &pitchers, mMatchup.GetFieldingSide(), 0);
+    } else if (inningsLeft > 3) {
+        ListPitchers(kPitcherListLongRelievers, &pitchers, mMatchup.GetFieldingSide(), 0);
+        if (pitchers.GetCount() <= 1)
+            ListPitchers(kPitcherListMiddleRelievers, &pitchers, mMatchup.GetFieldingSide(), 0);
+    } else {
+        ListPitchers(kPitcherListMiddleRelievers, &pitchers, mMatchup.GetFieldingSide(), 0);
+        if (pitchers.GetCount() <= 1)
+            ListPitchers(kPitcherListSetupMen, &pitchers, mMatchup.GetFieldingSide(), 0);
+        if (pitchers.GetCount() == 0)
+            ListPitchers(kPitcherListLongRelievers, &pitchers, mMatchup.GetFieldingSide(), 0);
+    }
+    if (pitchers.GetCount() == 0) {
+        int mustLeave = 0;
+        if (!isPitcher || GetPitcherStamina() < 0.01f) {
+            mustLeave = 1;
+        } else {
+            int status = fielding->GetPlayerStatus(pitcher);
+            if (status == ROSTER_EJECTED || status == ROSTER_INJURED)
+                mustLeave = 1;
+        }
+        if (mustLeave == 1) {
+            int lists[kNumPitcherLists] = {kPitcherListLongRelievers, kPitcherListMiddleRelievers,
+                                           kPitcherListSetupMen, kPitcherListStarters, kPitcherListClosers};
+            if (inningsLeft <= 2) {
+                lists[3] = kPitcherListClosers;
+                lists[4] = kPitcherListStarters;
+            }
+            int i;
+            for (i = 0; pitchers.GetCount() == 0 && i < kNumPitcherLists; ++i)
+                ListPitchers(lists[i], &pitchers, mMatchup.GetFieldingSide(), 0);
+            for (i = 0; pitchers.GetCount() == 0 && i < kNumPitcherLists; ++i)
+                ListPitchers(lists[i], &pitchers, mMatchup.GetFieldingSide(), 1);
+        }
+    }
+    int isChanged = 0;
+    if (pitchers.GetCount() != 0) {
+        int player = pitchers[rand() % pitchers.GetCount()];
+        int runs = fielding->GetRuns();
+        int otherRuns = batting->GetRuns();
+        int runners = CountBaseRunners();
+        mEvents.EnterGame(player, mMatchup.GetFieldingSide(), POSITION_PITCHER);
+        fielding->ChangePitcher(player, runs, otherRuns, inning, runners);
+        isChanged = 1;
+    }
+    return isChanged;
+}
+
+// Adds the pitchers of one kind who can come in to a list. Of the starters it is only one, and only while no more
+// than one of them has pitched in the game or cannot play, the one who is pitching now included: the one whose
+// turn it is when he is fresh, else the one two turns before him, or the nearest one before that who can play.
+// The tired ones are kept apart, and are only added when the list stays empty and allowTired is set.
+void cGameSimulator::ListPitchers(int kind, cPickListBase<int>* list, int side, int allowTired)
+{
+    int tiredItems[10];
+    cPickListBase<int> tired(tiredItems, 10);
+    cInGameTeam* team = mBackend->GetTeam(side);
+    unsigned int count;
+    switch (kind) {
+    case kPitcherListStarters:
+        count = CountUnavailableStarters(side) <= 1;
+        break;
+    case kPitcherListLongRelievers:
+        count = team->GetLongRelieverCount();
+        break;
+    case kPitcherListMiddleRelievers:
+        count = team->GetMiddleRelieverCount();
+        break;
+    case kPitcherListSetupMen:
+        count = team->GetSetupManCount();
+        break;
+    default:
+        count = team->GetCloserCount();
+        break;
+    }
+    for (unsigned char i = 0; i < count; ++i) {
+        int pitcher = NO_ROSTER_INDEX;
+        switch (kind) {
+        case kPitcherListStarters: {
+            unsigned int current = team->mStaff.mStarters.mPosition;
+            unsigned char starter = team->GetStarter(current);
+            if (GetPitcherState(0.6f, side, starter) == kPitcherFresh) {
+                pitcher = starter;
+            } else {
+                unsigned int place = (current - 2 + team->mStaff.mStarters.GetCount())
+                                     % team->mStaff.mStarters.GetCount();
+                unsigned int tries = 0;
+                while (pitcher == NO_ROSTER_INDEX && tries < team->mStaff.mStarters.GetCount()) {
+                    starter = team->GetStarter((place - tries + team->mStaff.mStarters.GetCount())
+                                               % team->mStaff.mStarters.GetCount());
+                    if (GetPitcherState(0.6f, side, starter) != kPitcherUnavailable)
+                        pitcher = starter;
+                    else
+                        ++tries;
+                }
+                if (pitcher == NO_ROSTER_INDEX)
+                    pitcher = team->GetStarter(place);
+            }
+            break;
+        }
+        case kPitcherListLongRelievers:
+            pitcher = team->GetLongReliever(i);
+            break;
+        case kPitcherListMiddleRelievers:
+            pitcher = team->GetMiddleReliever(i);
+            break;
+        case kPitcherListSetupMen:
+            pitcher = team->GetSetupMan(i);
+            break;
+        default:
+            pitcher = team->GetCloser(i);
+            break;
+        }
+        int state = GetPitcherState(kind == kPitcherListStarters ? 0.6f : 0.85f, side, pitcher);
+        if (state == kPitcherFresh) {
+            if (!list->IsFull())
+                list->Append(team->GetPlayerID(pitcher));
+        } else if (state == kPitcherTired) {
+            if (!tired.IsFull())
+                tired.Append(team->GetPlayerID(pitcher));
+        }
+    }
+    if (list->GetCount() == 0 && allowTired == 1) {
+        unsigned int tiredCount = tired.GetCount();
+        for (unsigned int i = 0; i < tiredCount; ++i)
+            list->Append(tired[i]);
+    }
+}
+
+// Whether a pitcher could come in. He is tired when less than limit of his stamina is left.
+int cGameSimulator::GetPitcherState(float limit, int side, int pitcher)
+{
+    cInGameTeam* team = mBackend->GetTeam(side);
+    if (team->GetPlayerStatus(pitcher) == ROSTER_AVAILABLE) {
+        float most = team->mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_STAMINA, pitcher);
+        float left = team->mPlayers.mPitcherRatings.ReadInt(PITCHATTRIB_CURRENT_STAMINA_NL, pitcher);
+        float share = most > 0.0f ? left / most : 0.0f;
+        return share < limit ? kPitcherTired : kPitcherFresh;
+    }
+    return kPitcherUnavailable;
+}
+
+// The relievers of all four kinds with at least 85 percent of their stamina.
+int cGameSimulator::CountFreshRelievers(int side)
+{
+    cInGameTeam* team = mBackend->GetTeam(side);
+    int count = 0;
+    for (unsigned int i = 0; i < team->mStaff.mLongRelievers.GetCount(); ++i) {
+        if (GetPitcherState(0.85f, side, team->GetLongReliever(i)) == kPitcherFresh)
+            ++count;
+    }
+    for (unsigned int i = 0; i < team->mStaff.mMiddleRelievers.GetCount(); ++i) {
+        if (GetPitcherState(0.85f, side, team->GetMiddleReliever(i)) == kPitcherFresh)
+            ++count;
+    }
+    for (unsigned int i = 0; i < team->mStaff.mSetupMen.GetCount(); ++i) {
+        if (GetPitcherState(0.85f, side, team->GetSetupMan(i)) == kPitcherFresh)
+            ++count;
+    }
+    for (unsigned int i = 0; i < team->mStaff.mClosers.GetCount(); ++i) {
+        if (GetPitcherState(0.85f, side, team->GetCloser(i)) == kPitcherFresh)
+            ++count;
+    }
+    return count;
+}
+
+// The starters who are in the game, have left it or cannot play.
+int cGameSimulator::CountUnavailableStarters(int side)
+{
+    cInGameTeam* team = mBackend->GetTeam(side);
+    int count = 0;
+    for (unsigned int i = 0; i < team->mStaff.mStarters.GetCount(); ++i) {
+        if (GetPitcherState(0.0f, side, team->GetStarter(i)) == kPitcherUnavailable)
+            ++count;
+    }
+    return count;
+}
+
+// How much of his stamina the pitcher on the mound has left.
+float cGameSimulator::GetPitcherStamina()
+{
+    float stamina = mMatchup.GetStaminaShare(mMatchup.GetFieldingSide());
+    return stamina;
+}
+
+// Every plate appearance costs the pitcher from 1.562 to 2.562 of his stamina.
+void cGameSimulator::TirePitcher()
+{
+    int side = mMatchup.GetFieldingSide();
+    cInGameTeam* team = mState->GetTeam(side);
+    unsigned char pitcher = team->mLineup.mPositions[POSITION_PITCHER];
+    float stamina = mMatchup.GetStamina(side);
+    stamina -= GetRandomFraction() + 1.562f;
+    if (stamina < 0.0f)
+        stamina = 0.0f;
+    mMatchup.SetStamina(stamina, side);
+    team->SetPitcherRating(PITCHATTRIB_CURRENT_STAMINA_NL, pitcher, stamina);
+}
+
+// Forgets the players. The away club bats first.
+void cSimulatorMatchup::Reset()
+{
+    mBattingSide = TEAM_AWAY;
+    mSplit = SPLIT_RIGHT;
+    mFieldingSide = TEAM_HOME;
+    mBattingHand = HAND_RIGHT;
+    mThrowingHand = HAND_RIGHT;
+    for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY; ++side)
+        mPitchers[side].Clear();
+    mInfieldRating = 0.0f;
+    mOutfieldRating = 0.0f;
+    mOutfielderRatings[0] = 0.0f;
+    mOutfielderRatings[1] = 0.0f;
+    mOutfielderRatings[2] = 0.0f;
+    mFieldShares[0] = 0.0f;
+    mFieldShares[1] = 0.0f;
+    mFieldShares[2] = 0.0f;
+    mFlyBallShare = 0.0f;
+    mLineDriveShare = 0.0f;
+    mGroundBallShare = 0.0f;
+    mPitcherEnergy = 0.0f;
+}
+
+// Which club bats now.
+void cSimulatorMatchup::UpdateSides(cBackend* backend)
+{
+    mBattingSide = backend->GetBattingSide();
+    mFieldingSide = cBackend::GetOtherTeam(mBattingSide);
+}
+
+// Reads the ratings of the batter, of the defense and of a pitcher who is new. The energy is only worked out for a
+// new pitcher and after each plate appearance, so when the clubs change sides the pitcher starts with the other
+// one's. EA makes two slips in the shares of the batter's hits: the ground balls get the share of the line drives,
+// and the test before the division asks for the sum of the fields and not for that of the balls.
+// The home club always comes first, which is a slip too. When it is in the field, its defense is rated by where the
+// batter of the update before hits. When it is at bat, the batter's side of the plate and his shares go by the hand
+// of the pitcher of the update before. And a pitcher without any stamina has it divided by 0, since his maximum is
+// only raised to 1 after that.
+void cSimulatorMatchup::Update(cBackend* backend)
+{
+    UpdateSides(backend);
+    for (TeamSide side = TEAM_HOME; side <= TEAM_AWAY; ++side) {
+        cInGameTeam* team = backend->GetTeam(side);
+        unsigned char pitcher = team->mLineup.mPositions[POSITION_PITCHER];
+        int player = team->GetPlayerID(pitcher);
+        if (mPitchers[side].mPlayerID != player) {
+            int position = team->GetPrimaryPosition(pitcher);
+            if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
+                mPitchers[side].mControl = CalculateControl(team);
+                mPitchers[side].mPitchRating = CalculatePitchRating(team);
+                mPitchers[side].mBestPitchRating = FindBestPitchRating(team);
+                mPitchers[side].mMaxStamina = team->GetPitcherRating(PITCHATTRIB_STAMINA, pitcher);
+                int pitchingSide = side;
+                SetStamina(team->GetPitcherRating(PITCHATTRIB_CURRENT_STAMINA_NL, pitcher), pitchingSide);
+                if (mPitchers[side].mMaxStamina < 1.0f)
+                    mPitchers[side].mMaxStamina = 1.0f;
+                mPitchers[side].mPlayerID = player;
+            }
+        }
+        if (side == mFieldingSide) {
+            int hand = team->GetThrowingHand(pitcher);
+            mThrowingHand = hand;
+            mSplit = hand == HAND_RIGHT ? SPLIT_RIGHT : SPLIT_LEFT;
+            mInfieldRating = CalculateInfieldRating(team);
+            mOutfieldRating = CalculateOutfieldRating(team);
+        } else {
+            mBattingHand = ChooseBattingHand(team);
+            unsigned char batter = team->GetCurrentBatterIndex();
+            float left = team->GetHandRating(LRATTRIB_LF_PCT, batter, mSplit);
+            float center = team->GetHandRating(LRATTRIB_CF_PCT, batter, mSplit);
+            float right = team->GetHandRating(LRATTRIB_RF_PCT, batter, mSplit);
+            float fields = left + center + right;
+            if (fields > 0.0f) {
+                mFieldShares[0] = left / fields;
+                mFieldShares[1] = center / fields;
+                mFieldShares[2] = right / fields;
+            } else {
+                mFieldShares[0] = 0.318f;
+                mFieldShares[1] = 0.353f;
+                mFieldShares[2] = 0.329f;
+            }
+            float flyBalls = team->GetHandRating(LRATTRIB_FB_PCT, batter, mSplit);
+            float lineDrives = team->GetHandRating(LRATTRIB_LD_PCT, batter, mSplit);
+            float groundBalls = team->GetHandRating(LRATTRIB_GB_PCT, batter, mSplit);
+            float balls = flyBalls + lineDrives + groundBalls;
+            if (fields > 0.0f) {
+                mFlyBallShare = flyBalls / balls;
+                mLineDriveShare = lineDrives / balls;
+                mGroundBallShare = lineDrives / balls;
+            } else {
+                mFlyBallShare = 0.33f;
+                mLineDriveShare = 0.33f;
+                mGroundBallShare = 0.33f;
+            }
+        }
+    }
+}
+
+// How much of his stamina a club's pitcher has left.
+float cSimulatorMatchup::GetStaminaShare(int side)
+{
+    if (mPitchers[side].mMaxStamina > 0.0f) {
+        float share = mPitchers[side].mStamina / mPitchers[side].mMaxStamina;
+        return share;
+    }
+    return 0.0f;
+}
+
+// Notes what a pitcher has left. His ratings hold up well until about a third of it is left and then drop fast.
+void cSimulatorMatchup::SetStamina(float stamina, int side)
+{
+    mPitchers[side].mStamina = stamina;
+    float share = stamina / mPitchers[side].mMaxStamina;
+    float offset = share * 2.0f - 1.25f;
+    float energy = (offset * offset * offset + 1.9f) * 0.5f;
+    mPitcherEnergy = MAX(energy, 0.0f);
+}
+
+// The infielders by their fielding and, but for first base, a little by the accuracy of their throws. The two on
+// each side of the field and the two in its middle count by the shares of the fields; the pitcher and the
+// catcher are 15 percent.
+float cSimulatorMatchup::CalculateInfieldRating(cInGameTeam* team)
+{
+    const unsigned char* positions = team->mLineup.mPositions;
+    float pitcher = team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, positions[POSITION_PITCHER]);
+    float first = team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, positions[POSITION_FIRST_BASE]);
+    float catcher = team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, positions[POSITION_CATCHER]);
+    unsigned char player = positions[POSITION_SECOND_BASE];
+    float second = team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, player) * 0.8f
+                   + team->GetPlayerNormalized(PLAYERATTRIB_THROWACCURACY, player) * 0.2f;
+    player = positions[POSITION_SHORTSTOP];
+    float shortstop = team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, player) * 0.8f
+                      + team->GetPlayerNormalized(PLAYERATTRIB_THROWACCURACY, player) * 0.2f;
+    player = positions[POSITION_THIRD_BASE];
+    float third = team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, player) * 0.8f
+                  + team->GetPlayerNormalized(PLAYERATTRIB_THROWACCURACY, player) * 0.2f;
+    float rating = (mFieldShares[2] * (first * 0.5f + second * 0.5f)
+                    + mFieldShares[1] * (second * 0.5f + shortstop * 0.5f)
+                    + mFieldShares[0] * (third * 0.5f + shortstop * 0.5f)) * 0.85f
+                   + (catcher * 0.5f + pitcher * 0.5f) * 0.15f;
+    return rating;
+}
+
+// Each outfielder by his speed, fielding, range and arm, and then the three by the shares of the fields.
+// The weights add up to 1.4, so the rating can go past 1.
+float cSimulatorMatchup::CalculateOutfieldRating(cInGameTeam* team)
+{
+    const unsigned char* positions = team->mLineup.mPositions;
+    unsigned char player = positions[POSITION_CENTER_FIELD];
+    mOutfielderRatings[1] = team->GetPlayerNormalized(PLAYERATTRIB_SPEED, player) * 0.3f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, player) * 0.5f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_THROWACCURACY, player) * 0.2f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_THROWSTRENGTH, player) * 0.2f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_RANGE, player) * 0.2f;
+    player = positions[POSITION_LEFT_FIELD];
+    mOutfielderRatings[0] = team->GetPlayerNormalized(PLAYERATTRIB_SPEED, player) * 0.3f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, player) * 0.5f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_THROWACCURACY, player) * 0.2f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_THROWSTRENGTH, player) * 0.2f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_RANGE, player) * 0.2f;
+    player = positions[POSITION_RIGHT_FIELD];
+    mOutfielderRatings[2] = team->GetPlayerNormalized(PLAYERATTRIB_SPEED, player) * 0.3f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_FIELDING, player) * 0.5f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_THROWACCURACY, player) * 0.2f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_THROWSTRENGTH, player) * 0.2f
+                            + team->GetPlayerNormalized(PLAYERATTRIB_RANGE, player) * 0.2f;
+    float rating = mFieldShares[1] * mOutfielderRatings[1] + mFieldShares[0] * mOutfielderRatings[0]
+                   + mFieldShares[2] * mOutfielderRatings[2];
+    return rating;
+}
+
+// The pitcher's control of his pitches on average. The fastball counts with its score, where the others count with
+// their control.
+float cSimulatorMatchup::CalculateControl(cInGameTeam* team)
+{
+    int pitcher = team->mLineup.mPositions[POSITION_PITCHER];
+    float control = team->mPlayers.mPitcherRatings.ReadFloat(0, pitcher);
+    unsigned int i = 0;
+    int count = 1;
+    while (i < 4) {
+        if (team->GetPitcherRating(PITCHATTRIB_PITCH2_TYPE + i * 5, pitcher) != 0) {
+            control += team->GetPitcherNormalized(PITCHATTRIB_PITCH2_CONTROL + i * 5, pitcher);
+            ++count;
+        } else {
+            break;
+        }
+        ++i;
+    }
+    float average = control / count;
+    return average;
+}
+
+// The score of the pitcher's pitches on average.
+float cSimulatorMatchup::CalculatePitchRating(cInGameTeam* team)
+{
+    int pitcher = team->mLineup.mPositions[POSITION_PITCHER];
+    float score = team->mPlayers.mPitcherRatings.ReadFloat(0, pitcher);
+    unsigned int i = 0;
+    int count = 1;
+    while (i < 4) {
+        if (team->GetPitcherRating(PITCHATTRIB_PITCH2_TYPE + i * 5, pitcher) != 0) {
+            score += team->GetPitchScore(i + 1, pitcher);
+            ++count;
+        } else {
+            break;
+        }
+        ++i;
+    }
+    float average = score / count;
+    return average;
+}
+
+// The score of the pitcher's best pitch.
+float cSimulatorMatchup::FindBestPitchRating(cInGameTeam* team)
+{
+    int pitcher = team->mLineup.mPositions[POSITION_PITCHER];
+    float best = team->mPlayers.mPitcherRatings.ReadFloat(0, pitcher);
+    for (unsigned int i = 0; i < 4; ++i) {
+        if (team->GetPitcherRating(PITCHATTRIB_PITCH2_TYPE + i * 5, pitcher) != 0) {
+            float score = team->GetPitchScore(i + 1, pitcher);
+            if (score > best)
+                best = score;
+        } else {
+            break;
+        }
+    }
+    return best;
+}
+
+// The side of the plate the batter stands on. A switch hitter takes the one away from the pitcher's hand.
+int cSimulatorMatchup::ChooseBattingHand(cInGameTeam* team)
+{
+    int hand = team->GetBattingHand(team->GetCurrentBatterIndex());
+    if (hand == HAND_BOTH)
+        hand = mSplit == SPLIT_RIGHT ? HAND_LEFT : HAND_RIGHT;
+    return hand;
 }
 
 // The factors of the clubs' home parks (stadium.csv). Only the first two of each four are cleared; a
@@ -20359,6 +22049,17 @@ void DeleteGoals(cPointsGoal* const* goals)
         delete goals[i];
 }
 
+// The names of what an email's button opens.
+const char* kEmailActionNames[] = {
+    "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
+    "LEADERS", "UPGRADE", "CONCESSION", "STORE",    "PROMODAY",   "ATTRACTIONS",
+};
+
+// The debug menu's "Test Champion Mail": the mail about a title comes whether or not it has been won.
+int gTestChampionMail = 0;
+// The debug menu's "Increase Spam": the fan mail sends a letter every day.
+int gIncreaseSpam = 0;
+
 // Builds one of each kind.
 DatabaseEmailInbox::DatabaseEmailInbox()
 {
@@ -20465,7 +22166,7 @@ int DatabaseEmailInbox::Update(int event, int day)
     cSeason* season = cSeason::Get();
     if (event == kEmailEventGamePlayed) {
         PackedCalendarDate today = GetDayDate(season->GetCurrentDay());
-        if (today.month - 1 > 8 || lbl_80622DC4) {
+        if (today.month - 1 > 8 || gTestChampionMail) {
             int isDynasty = lbl_8061930C->GetGameMode() == GAMEMODE_DYNASTYMODE;
             if (mTeamNews.SendSeries(game->mGame.mState->GetTeam(0), game->mGame.mState->GetTeam(1), isDynasty))
                 mFanMail.SendTeamLetter();
@@ -20496,7 +22197,7 @@ int DatabaseEmailInbox::Update(int event, int day)
         break;
     case kEmailEventDay:
         mScoutingReport.SendGameReport(day, majorTeam, 0);
-        if (lbl_80622DC8)
+        if (gIncreaseSpam)
             mFanMail.SendLetter();
         UpdateKinds(day);
         break;
@@ -20845,7 +22546,7 @@ int DatabaseEmailTeamNews::WasSent(int code, int first, int second) const
 // Tells the player that his team won the championship, or lost its last series.
 int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, int isDynasty)
 {
-    if (cSeason::Get()->IsPlayoffs() || lbl_80622DC4) {
+    if (cSeason::Get()->IsPlayoffs() || gTestChampionMail) {
         unsigned int team = first->mRecord.mKey;
         cDatabaseTableManager* manager = lbl_8061930C;
         unsigned int otherTeam = second->mRecord.mKey;
@@ -20867,14 +22568,14 @@ int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, i
             winner = otherTeam;
             loser = team;
         }
-        if (winner || lbl_80622DC4) {
+        if (winner || gTestChampionMail) {
             manager->ReadPayloadIntByKey(0, organization);
             if (!IsAffiliate(organization, team)) {
                 if (!IsAffiliate(organization, otherTeam))
                     return 0;
                 team = otherTeam;
             }
-            if (team == winner || lbl_80622DC4) {
+            if (team == winner || gTestChampionMail) {
                 if (WasSent(3, 0, level))
                     return 0;
                 DatabasePackedCodesRow email(GetKind(), team, 0u, 0u, 0, (signed char)level, 0, 3, 0);
@@ -20882,7 +22583,7 @@ int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, i
                 if (level == 0)
                     return 1;
             }
-            if ((team == loser || lbl_80622DC4) && level == 0 && !WasSent(3, 1, level)) {
+            if ((team == loser || gTestChampionMail) && level == 0 && !WasSent(3, 1, level)) {
                 DatabasePackedCodesRow email(GetKind(), team, 0u, 0u, 1, (signed char)level, 0, 3, 0);
                 Send(&email, 0, 0, 0);
             }
@@ -23365,10 +25066,6 @@ int DatabaseEmailOwnerNews::GetCode(const DatabaseCompactRow& email) const
     return 0;
 }
 
-extern "C" {
-extern const int* lbl_80622DD0;
-}
-
 // What a new price does to the sales: a part that is always the same and a random one on top.
 struct PriceEffect {
     float mSpread;
@@ -23387,42 +25084,6 @@ extern const int lbl_80601C90[kNumSouvenirs];
 extern const PriceEffect lbl_80601CC8[8][2];
 // Which part of the seats a ticket price fills, by section and by how many steps it is above the lowest.
 extern const PriceEffect lbl_80601D88[kNumSeatSections][21];
-// Which part of the fans buys each good at its usual price.
-extern float lbl_806E0328[kNumConcessions];
-extern float lbl_806E035C[kNumSouvenirs];
-// How much stands, staff, stores and the stadium count in the rating of the ballpark.
-extern float lbl_806E03A0[4];
-// What a larger or a smaller payroll brings, as a part of the change.
-extern float lbl_806EF9B8;
-extern float lbl_806EF9BC;
-// How many fans come, by the club's record from bad to good,
-extern float lbl_806E02D8;
-extern float lbl_806E02DC;
-extern float lbl_806E02E0;
-extern float lbl_806E02E4;
-extern float lbl_806E02E8;
-extern float lbl_806E02EC;
-extern float lbl_806E02F0;
-extern float lbl_806E02F4;
-extern float lbl_806E02F8;
-// by how much the fans care,
-extern float lbl_806E02FC;
-extern float lbl_806E0300;
-extern float lbl_806E0304;
-extern float lbl_806E0308;
-extern float lbl_806E030C;
-extern float lbl_806E0310;
-// and by the strength of the visitors.
-extern float lbl_806E0314;
-extern float lbl_806E0318;
-extern float lbl_806E031C;
-extern float lbl_806E0320;
-extern float lbl_806E0324;
-// Values that replace the attendance and the fans' interest while the game is tested.
-extern int lbl_80622DD4;
-extern float lbl_80622DD8[kNumSeatSections];
-extern int lbl_80622DEC;
-extern int lbl_80622DF0;
 
 int fn_805986F8(unsigned int team);
 float fn_80598764();
@@ -23800,10 +25461,13 @@ cStadiumUpgradeBase::cStadiumUpgradeBase(cOwnerLedger* ledger, int account, floa
 {
 }
 
+// The same limit, as AddLevel reads it.
+const int& kMaxLevels = kMaxUpgradeLevels;
+
 // Adds a level that the owner can buy once.
 void cStadiumUpgradeBase::AddLevel(int name, int description, float price, float yearlyCost, int limit)
 {
-    if (mLevelCount < *lbl_80622DD0) {
+    if (mLevelCount < kMaxLevels) {
         const float million = 1000000.0f;
         price *= million;
         yearlyCost *= million;
@@ -24373,9 +26037,9 @@ void cOwnerFinances::UpdatePayrollRevenue(int isNewSeason)
             mPayroll = payroll;
         } else if (change > 4000000.0f || change < -4000000.0f) {
             if (change > 0.0f)
-                revenue = change * lbl_806EF9B8;
+                revenue = change * lbl_806EF9B8[0];
             else
-                revenue = change * lbl_806EF9BC;
+                revenue = change * lbl_806EF9B8[1];
             if (!mWasWarned && cSeason::Get()->GetCurrentDay() != calendar->GetFirstDay()) {
                 inbox->SendOwnerNews(10);
                 mWasWarned = 1;
@@ -26133,6 +27797,10 @@ void cOwnerNews::SendSeasonNews()
 // Starts without fans.
 cOwnerAttendance::cOwnerAttendance() {}
 
+// The debug menu's "Override Attendance", and the part of the seats of each section that is filled while it is on.
+int gUsesForcedAttendance = 0;
+float gForcedAttendance[kNumSeatSections] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.5f };
+
 // Decides how many fans come to the game that is set up, section by section. The ticket price fills
 // a part of the seats, and the club's record, the fans' interest, the visitors, a promotion and the
 // playoffs make it more or less. The all-star game does not depend on the clubs.
@@ -26179,8 +27847,8 @@ float cOwnerAttendance::Fill(int)
         }
         total += mSections[section];
         capacity += seats;
-        if (lbl_80622DD4)
-            mSections[section] = (int)(seats * lbl_80622DD8[section]);
+        if (gUsesForcedAttendance)
+            mSections[section] = (int)(seats * gForcedAttendance[section]);
     }
     filled = total / capacity;
     return filled;
@@ -26190,52 +27858,52 @@ float cOwnerAttendance::Fill(int)
 float cOwnerAttendance::GetWinningFactor(float percentage)
 {
     if (percentage <= 20.0)
-        return lbl_806E02D8;
+        return lbl_806E02D8[0];
     if (percentage <= 30.0f)
-        return lbl_806E02DC;
+        return lbl_806E02D8[1];
     if (percentage <= 44.0f)
-        return lbl_806E02E0;
+        return lbl_806E02D8[2];
     if (percentage <= 55.0f)
-        return lbl_806E02E4;
+        return lbl_806E02D8[3];
     if (percentage <= 65.0f)
-        return lbl_806E02E8;
+        return lbl_806E02D8[4];
     if (percentage <= 75.0f)
-        return lbl_806E02EC;
+        return lbl_806E02D8[5];
     if (percentage <= 85.0f)
-        return lbl_806E02F0;
+        return lbl_806E02D8[6];
     if (percentage <= 94.0f)
-        return lbl_806E02F4;
-    return lbl_806E02F8;
+        return lbl_806E02D8[7];
+    return lbl_806E02D8[8];
 }
 
 // More fans come when they care about the club.
 float cOwnerAttendance::GetInterestFactor(int fanInterest)
 {
     if (fanInterest <= 2)
-        return lbl_806E02FC;
+        return lbl_806E02FC[0];
     if (fanInterest <= 4)
-        return lbl_806E0300;
+        return lbl_806E02FC[1];
     if (fanInterest == 5)
-        return lbl_806E0304;
+        return lbl_806E02FC[2];
     if (fanInterest <= 8)
-        return lbl_806E0308;
+        return lbl_806E02FC[3];
     if (fanInterest <= 10)
-        return lbl_806E030C;
-    return lbl_806E0310;
+        return lbl_806E02FC[4];
+    return lbl_806E02FC[5];
 }
 
 // More fans come when the visitors are strong.
 float cOwnerAttendance::GetVisitorFactor(float strength)
 {
     if (strength <= 0.38f)
-        return lbl_806E0314;
+        return lbl_806E0314[0];
     if (strength <= 0.54f)
-        return lbl_806E0318;
+        return lbl_806E0314[1];
     if (strength <= 0.68f)
-        return lbl_806E031C;
+        return lbl_806E0314[2];
     if (strength <= 0.88f)
-        return lbl_806E0320;
-    return lbl_806E0324;
+        return lbl_806E0314[3];
+    return lbl_806E0314[4];
 }
 
 // Saves or loads the last home game's fans.
@@ -26278,28 +27946,40 @@ inline float Round(const float& value)
     return (float)(int)(value > 0.0f ? value + 0.5f : value - 0.5f);
 }
 
+// The debug menu's "Override OwnerRating", and the "Fake OwnerRating" that is used while it is on.
+int gUsesForcedOwnerRating = 0;
+int gForcedOwnerRating = 4;
+
 // Returns how much the fans care about a team, from 0 to 10. A club that owes more than 10 million
 // never gets above 4.
 int GetFanInterest(unsigned int team)
 {
     int interest;
-    if (!lbl_80622DEC) {
+    if (!gUsesForcedOwnerRating) {
         interest = fn_805986F8(team);
         float change = fn_80598764() + fn_8059889C(team);
         change = Round(change);
         interest += (int)change;
     } else {
-        interest = lbl_80622DF0;
+        interest = gForcedOwnerRating;
     }
     if (interest > 10)
         interest = 10;
     else if (interest < 0)
         interest = 0;
-    if (interest > 4 && !lbl_80622DEC
+    if (interest > 4 && !gUsesForcedOwnerRating
         && lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance() < -10000000.0f)
         interest = 4;
     return interest;
 }
+
+// The fields of a trainer, in the order of eTrainerAttrib. Nothing reads the table.
+const char* kTrainerFieldNames[] = {
+    "trainer_birthday",    "trainer_height",      "trainer_weight",      "trainer_jerseynum",
+    "trainer_face",        "trainer_standard_nl", "trainer_loadeddb_nl", "trainer_reallife_nl",
+    "trainer_salary",      "trainer_contractlen", "trainer_recovery",    "trainer_durability",
+    "trainer_armstrength", "trainer_legstrength", "first_name",          "last_name",
+};
 
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
@@ -26862,7 +28542,7 @@ void DatabasePayloadRowIndex::WriteValue(int field, unsigned int row, int value)
 // Supplies the database's empty text default in the caller's buffer.
 char* DatabasePayloadRowIndex::ReadText(int, unsigned int, char* output)
 {
-    strcpy(output, lbl_80619308);
+    strcpy(output, gEmptyText);
     return output;
 }
 
@@ -27452,7 +29132,7 @@ int DatabaseSecondaryPayloadRowIndex::ReadValue(int field, unsigned int row)
 // Supplies an empty result in the caller's text buffer.
 char* DatabaseSecondaryPayloadRowIndex::ReadText(int, unsigned int, char* output)
 {
-    strcpy(output, lbl_80619308);
+    strcpy(output, gEmptyText);
     return output;
 }
 

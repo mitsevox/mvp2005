@@ -9,7 +9,7 @@ static const unsigned int gLeftFootName = HashString("LeftFoot", 0);
 static const unsigned int gRightFootName = HashString("RightFoot", 0);
 static const unsigned int gRootBoneName = HashString("RootBone", 0);
 
-extern "C" const char lbl_805DBD58[];  // Shared "0" default for optional tuning switches.
+const char* cLimbLockWarp::sName = "cLimbLockWarp";
 
 // Limb locking starts enabled with no limb chosen or optional corrections enabled.
 cLimbLockWarp::cLimbLockWarp() : cAnimationWarp(TYPE_ID) {
@@ -24,9 +24,9 @@ cLimbLockWarp::cLimbLockWarp() : cAnimationWarp(TYPE_ID) {
 void cLimbLockWarp::Register() {
     AddBool("enabled", &mEnabled, 0, "1");
     AddHashEnum("limb", &mLimb, "_please_select_,RootBone,LeftFoot,RightFoot");
-    AddBool("use_current_start_end", &mUseCurrentStartEnd, 0, lbl_805DBD58);
-    AddBool("y_warp", &mYWarp, 0, lbl_805DBD58);
-    AddBool("heading_warp", &mHeadingWarp, 0, lbl_805DBD58);
+    AddBool("use_current_start_end", &mUseCurrentStartEnd, 0, "0");
+    AddBool("y_warp", &mYWarp, 0, "0");
+    AddBool("heading_warp", &mHeadingWarp, 0, "0");
 }
 
 // Releases the limb-lock record through the common warp destructor.
@@ -94,6 +94,8 @@ cTunables* cLimbLockWarp::Create() {
     return new (gMainHeap) cLimbLockWarp;
 }
 
+const char* cHeadingWarp::sName = "cHeadingWarp";
+
 // Heading adjustment starts enabled. Begin captures the starting pose from the player.
 cHeadingWarp::cHeadingWarp() : cAnimationWarp(TYPE_ID) {
     mEnabled = true;
@@ -144,6 +146,8 @@ void cHeadingWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* context, cWar
 cTunables* cHeadingWarp::Create() {
     return new (gMainHeap) cHeadingWarp;
 }
+
+const char* cTranslationWarp::sName = "cTranslationWarp";
 
 // Translation adjustment starts enabled. Begin captures the starting position from the player.
 cTranslationWarp::cTranslationWarp() : cAnimationWarp(TYPE_ID) {

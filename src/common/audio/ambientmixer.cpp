@@ -11,7 +11,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/fesettings.h"
-#include "common/audio/audio.h"
+#include "common/audio/audiotables.h"
 #include "common/audio/crowd.h"
 #include "common/audio/speechparms.h"
 
@@ -39,10 +39,72 @@ enum
     NUM_PLAYER_CHANTS = 68
 };
 
-extern const char* gAmbientTag;
-extern const int gBallparkTeams[NUM_BALLPARKS];
-extern const int gIsTeamChant[NUM_CHANTS];
-extern const PlayerChant gPlayerChants[NUM_PLAYER_CHANTS];
+static const char* gAmbientTag = "amb";
+// Whether a chant is for the whole team. One for a player ends when the player is out.
+static const int gIsTeamChant[NUM_CHANTS] = {
+    true, // CHANT_HOME_TEAM_INTENSITY_1
+    true, // CHANT_HOME_TEAM_INTENSITY_2
+    false, // CHANT_HOME_PLAYER_TYPE_1_INTENSITY_1
+    false, // CHANT_HOME_PLAYER_TYPE_1_INTENSITY_2
+    false, // CHANT_HOME_PLAYER_TYPE_2_INTENSITY_1
+    false, // CHANT_HOME_PLAYER_TYPE_2_INTENSITY_2
+    false, // CHANT_HOME_PLAYER_MVP
+    true, // CHANT_ROAD_TEAM_GOODBYE
+    false, // CHANT_ROAD_PLAYER_OVERRATED
+    true, // CHANT_HOME_TEAM_ANA_RALLY_MONKEY_1_INTENSITY_1
+    true, // CHANT_HOME_TEAM_ANA_RALLY_MONKEY_1_INTENSITY_2
+    true, // CHANT_HOME_TEAM_ANA_RALLY_MONKEY_2_INTENSITY_1
+    true, // CHANT_HOME_TEAM_ANA_RALLY_MONKEY_2_INTENSITY_2
+    true, // CHANT_HOME_TEAM_ATL_TOMAHAWK
+    false, // CHANT_ROAD_PLAYER_NYM_LARRY_INTENSITY_1
+    false, // CHANT_ROAD_PLAYER_NYM_LARRY_INTENSITY_2
+    true, // CHANT_ROAD_TEAM_ANTI_LA_INTENSITY_1
+    true, // CHANT_ROAD_TEAM_ANTI_LA_INTENSITY_2
+    true, // CHANT_ROAD_TEAM_ANTI_ARI_INTENSITY_1
+    true, // CHANT_ROAD_TEAM_ANTI_ARI_INTENSITY_2
+};
+
+// The players that the crowd has a chant for, by the numbers of their names in the recordings, and the type of it.
+static const PlayerChant gPlayerChants[NUM_PLAYER_CHANTS] = {
+    {92, 0}, {95, 0}, {96, 0}, {156, 1}, {230, 0}, {250, 1}, {298, 1}, {316, 1},
+    {333, 0}, {338, 0}, {404, 0}, {421, 0}, {438, 0}, {475, 0}, {503, 0}, {507, 1},
+    {538, 0}, {656, 0}, {724, 0}, {805, 0}, {808, 0}, {832, 0}, {875, 1}, {1239, 0},
+    {1263, 0}, {439, 0}, {4, 0}, {24, 0}, {46, 0}, {67, 0}, {79, 0}, {195, 0},
+    {215, 0}, {240, 0}, {289, 0}, {339, 0}, {367, 0}, {435, 0}, {482, 0}, {483, 0},
+    {510, 0}, {517, 0}, {636, 0}, {757, 0}, {761, 0}, {765, 0}, {867, 0}, {875, 0},
+    {879, 0}, {880, 0}, {940, 0}, {962, 0}, {1069, 0}, {2126, 0}, {2127, 0}, {2128, 0},
+    {2129, 0}, {2130, 0}, {2138, 0}, {2141, 0}, {2142, 0}, {2147, 0}, {2148, 0}, {2153, 0},
+    {2161, 0}, {2164, 0}, {1363, 0}, {304, 0},
+};
+
+cAmbientAudioMixer::ActionInfo cAmbientAudioMixer::sActions[NUM_AMBIENT_ACTIONS] = {
+    {AMBIENT_RETRY_CHANT, &cAmbientAudioMixer::RetryChant},
+    {AMBIENT_SING_CHANT, &cAmbientAudioMixer::SingChantAction},
+    {AMBIENT_CALL_FLY_BALL, &cAmbientAudioMixer::CallFlyBall},
+    {AMBIENT_FIELDER_CALLS, &cAmbientAudioMixer::CallFieldersAction},
+    {AMBIENT_WELCOME, &cAmbientAudioMixer::Welcome},
+    {AMBIENT_START_HALF_INNING, &cAmbientAudioMixer::PlayHalfInningMusic},
+    {AMBIENT_SEVENTH_INNING, &cAmbientAudioMixer::PlaySeventhInningMusic},
+    {AMBIENT_FINAL_SCORE, &cAmbientAudioMixer::AnnounceFinalScore},
+    {AMBIENT_WINNING_PITCHER, &cAmbientAudioMixer::AnnounceWinningPitcher},
+    {AMBIENT_LOSING_PITCHER, &cAmbientAudioMixer::AnnounceLosingPitcher},
+    {AMBIENT_SAVING_PITCHER, &cAmbientAudioMixer::AnnounceSavingPitcher},
+    {AMBIENT_GOODBYE, &cAmbientAudioMixer::SayGoodbye},
+    {AMBIENT_UNK_A, &cAmbientAudioMixer::AnnounceUnkA},
+    {AMBIENT_RESET, &cAmbientAudioMixer::ResetAction},
+    {AMBIENT_FOUL, &cAmbientAudioMixer::AnnounceFoul},
+    {AMBIENT_UNK_E, &cAmbientAudioMixer::AnnounceUnkE},
+    {AMBIENT_STRIKEOUT, &cAmbientAudioMixer::AnnounceStrikeout},
+    {AMBIENT_MOUND_VISIT, &cAmbientAudioMixer::AnnounceMoundVisit},
+    {AMBIENT_COLLISION, &cAmbientAudioMixer::AnnounceCollision},
+    {AMBIENT_RUN_SCORED, &cAmbientAudioMixer::AnnounceRunScored},
+    {AMBIENT_PICKOFFS, &cAmbientAudioMixer::AnnouncePickoffs},
+    {AMBIENT_ERROR, &cAmbientAudioMixer::AnnounceError},
+    {AMBIENT_HIT_BATTER, &cAmbientAudioMixer::AnnounceHitBatter},
+    {AMBIENT_GREAT_THROW, &cAmbientAudioMixer::AnnounceGreatThrow},
+    {AMBIENT_EJECTION, &cAmbientAudioMixer::PlayEjection},
+    {AMBIENT_INTRODUCE_BATTER, &cAmbientAudioMixer::IntroduceBatter},
+};
 
 // A roll of the dice, from 0 to 99.
 inline int RollPercent()

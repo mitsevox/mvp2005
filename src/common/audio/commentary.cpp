@@ -4,6 +4,7 @@
 #include "realcore/realmem.h"
 #include "spch/spch.h"
 #include "common/audio/audio.h"
+#include "common/audio/soundstream.h"
 #include "common/audio/speechparms.h"
 
 extern "C" int LoadArchiveBuffer(const char* path, void** bytes, unsigned int* length);

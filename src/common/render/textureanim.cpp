@@ -14,9 +14,30 @@
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 
 // The name of the clients made here, "TextureAnim".
-extern const char* lbl_8061FF88;
+const char* gTextureAnimName = "TextureAnim";
 // The words for eStadiumAnimEvent, in its order.
-extern const char* lbl_8061FF8C[];
+const char* gStadiumAnimEventWords[] = {
+    "ALWAYS", "DISABLED", "SKY", "HOME_HR_CELEBRATION", "DIRT_WEAR", "LITUP00", "LITUP01", "LITUP02",
+    "LITUP03", "LITUP04", "LITUP05", "LITUP06", "LITUP07", "LITUP08", "LITUP09", "LITUP10", "LITUP11",
+    "LITUP12", "LITUP13", "LITUP14", "LITUP15", "LITUP16", "LITUP17", "LITUP18", "LITUP19",
+    "SCOREBOARD_HOME_ERRORS", "SCOREBOARD_HOME_HITS_ONES", "SCOREBOARD_HOME_HITS_TENS",
+    "SCOREBOARD_HOME_SCORE_ONES", "SCOREBOARD_HOME_SCORE_TENS", "SCOREBOARD_VISIT_ERRORS",
+    "SCOREBOARD_VISIT_HITS_ONES", "SCOREBOARD_VISIT_HITS_TENS", "SCOREBOARD_VISIT_SCORE_ONES",
+    "SCOREBOARD_VISIT_SCORE_TENS", "SCOREBOARD_ABT", "SCOREBOARD_ABO", "SCOREBOARD_BALL",
+    "SCOREBOARD_STRK", "SCOREBOARD_OUT", "SCOREBOARD_INN", "SCOREBOARD_HRT", "SCOREBOARD_HRO",
+    "SCOREBOARD_HEO", "SCOREBOARD_HHT", "SCOREBOARD_HHO", "SCOREBOARD_VRT", "SCOREBOARD_VRO",
+    "SCOREBOARD_VEO", "SCOREBOARD_VHT", "SCOREBOARD_VHO", "SCOREBOARD_HI1", "SCOREBOARD_VI1",
+    "SCOREBOARD_HI2", "SCOREBOARD_VI2", "SCOREBOARD_HI3", "SCOREBOARD_VI3", "SCOREBOARD_HI4",
+    "SCOREBOARD_VI4", "SCOREBOARD_HI5", "SCOREBOARD_VI5", "SCOREBOARD_HI6", "SCOREBOARD_VI6",
+    "SCOREBOARD_HI7", "SCOREBOARD_VI7", "SCOREBOARD_HI8", "SCOREBOARD_VI8", "SCOREBOARD_HI9",
+    "SCOREBOARD_VI9", "WALL_COLOUR", "WALL_COLOUR2", "PRESS_BOX", "SEAT_COLOUR", "GRASS_COLOUR", "NAME00",
+    "NAME01", "NAME02", "NAME03", "NAME04", "NAME05", "NAME06", "NAME07", "NAME08", "NAME09", "NAME10",
+    "NAME11", "NAME12", "NAME13", "NAME14", "NAME15", "NAME16", "NAME17", "NAME18", "NAME19", "NAME20",
+    "SEAT_COLOUR1", "ROOF_CLOSE", "SKY4WAY", "RAMPRIGHT", "RAMPCENTER", "RAMPLEFT", "FIRSTBASE",
+    "SECONDBASE", "THIRDBASE", "HOMEBASE", "CUTOFF"
+};
+// A line of the debug menu.
+bool gAnimateTextures = true;
 extern ResourcePoller* lbl_8061EAE4;
 
 // From inches a second, the unit of the wind, to miles an hour.
@@ -28,7 +49,7 @@ static const float kSkyWindScale = 4600.0f;
 // Nothing is started yet.
 cTextureAnims::cTextureAnims(cTPScene* scene) : cAnimClient(13, scene), mRecords(0), mNumRecords(0)
 {
-    SetName(lbl_8061FF88);
+    SetName(gTextureAnimName);
 }
 
 // The records belong to the asset manager.
@@ -40,7 +61,7 @@ cTextureAnims::~cTextureAnims()
 static int FindStadiumAnimEvent(const char* name)
 {
     for (int i = 0; i <= saCUTOFF; ++i) {
-        if (strcmp(name, lbl_8061FF8C[i]) == 0)
+        if (strcmp(name, gStadiumAnimEventWords[i]) == 0)
             return i;
     }
     return -1;

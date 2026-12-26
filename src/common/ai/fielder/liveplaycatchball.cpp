@@ -361,7 +361,7 @@ void cLivePlayAI::FailToCatchBall()
     task->mUnk80 = task->mUnk84 + 5.0f / 60.0f;
     task->mUnk98 = 1;
     task->mUnk44 = point;
-    task->mUnk50 = Scale(mPredictions.mUnk55C, -1.0f);
+    task->mUnk50 = Scale(mPredictions.mDirection, -1.0f);
     task->mUnk94 = 1;
     QueueTask41();
 }
@@ -714,7 +714,7 @@ void LivePlayPredictions::Reset()
     mUnk0 = 0;
     mUnk4 = 0;
     mUnk8 = 0;
-    mUnk5B4 = 0.0f;
+    mSpeed = 0.0f;
     for (int slot = 0; slot < 9; slot++) {
         mPositions[slot].Reset();
         mAssignments[slot].Reset();
@@ -722,26 +722,26 @@ void LivePlayPredictions::Reset()
         mUnk3DC[slot].Reset();
         mUnk4B4[slot].Reset();
     }
-    mUnkC = -1.0f;
-    mUnk5B8 = -1.0f;
-    mUnk5BC = -1.0f;
+    mTime = -1.0f;
+    mHighCatchTime = -1.0f;
+    mLowCatchTime = -1.0f;
     mFiveFeetTime = -1.0f;
     mBallEventTime = -1.0f;
-    mUnk5C8 = -1.0f;
-    mUnk5DC = -1.0f;
+    mStopTime = -1.0f;
+    mPeakHeight = -1.0f;
     mOverWallTime = -1.0f;
-    mUnk5D8 = -1.0f;
-    mUnk5B0 = -1.0f;
-    mUnk520 = gZeroCoord3;
-    mUnk52C = gZeroCoord3;
+    mWaitTime = -1.0f;
+    mFlightTime = -1.0f;
+    mHighCatchPoint = gZeroCoord3;
+    mLowCatchPoint = gZeroCoord3;
     mFiveFeetPoint = gZeroCoord3;
-    mUnk550 = gZeroCoord3;
-    mUnk55C = gZeroCoord3;
-    mUnk568 = gZeroCoord3;
-    mUnk580 = gZeroCoord3;
+    mVelocity = gZeroCoord3;
+    mDirection = gZeroCoord3;
+    mStopPoint = gZeroCoord3;
+    mBallEventPoint = gZeroCoord3;
     mUnk58C = gZeroCoord3;
     mOverWallPoint = gZeroCoord3;
-    mUnk5A4 = gZeroCoord3;
+    mWaitPoint = gZeroCoord3;
     mAction.Reset();
 }
 
@@ -789,6 +789,60 @@ void FielderTask::Reset()
     mUnk74 = gNoCoords;
     mUnkD4 = 0;
 }
+
+// EA's names of the tasks, by FielderTask::mCode. Nothing in the game prints them.
+const char* gFielderTaskNames[NUM_FIELDER_TASKS] = {
+    "Not In Use",
+    "Manual",
+    "ThrowToFielder",
+    "DelayedThrow",
+    "ThrowToPitcher",
+    "CancelThrow",
+    "WaitForThrow",
+    "ThrowToTarget",
+    "FakeRundownThrow",
+    "CatchAHit",
+    "CatchAHitWall",
+    "CatchAHitWallJumping",
+    "CatchAThrowNew",
+    "CatchAThrow",
+    "ReturnToPosition",
+    "FinishThePlay",
+    "CoverBase",
+    "BackupBase",
+    "GotoRelayPosition",
+    "GotoCutoffPosition",
+    "ConsiderCutThrow",
+    "AvoidThrow",
+    "GiveUpBase",
+    "WatchThePlay",
+    "TagBase",
+    "TagRunnerAtBase",
+    "ChaseRunner",
+    "RunTo",
+    "CatchImpossibleBall",
+    "BackupCatch",
+    "ExitField",
+    "WaitForInfield",
+    "WaitForThrowPassive",
+    "LookRunnerBack",
+    "HoldThePlay",
+    "WaitForRelay",
+    "WaitForCutoff",
+    "PauseAndReflect",
+    "Sleep",
+    "StopAsSoonAsPossible",
+    "FielderInjury",
+    "EvaluateStatus",
+    "UserControlCatch",
+    "UserControlHeld",
+    "UserControlPickup",
+    "UserControlDive",
+    "UserControlTagBase",
+    "UserControlTagRunner",
+    "UserControlCutoff",
+    "UserControlPrecatch"
+};
 
 // Whether the active task takes precedence when the AI considers another assignment.
 bool FielderTask::HasPriorityAssignment()

@@ -245,4 +245,23 @@ public:
     virtual void RecordSales();
 };
 
+// The numbers of the owner mode that EA's finance page can tune (financetweaker.cpp fills them in).
+extern "C" {
+// How many fans come, by the club's record from bad to good,
+extern float lbl_806E02D8[9];
+// by how much the fans care,
+extern float lbl_806E02FC[6];
+// and by the strength of the visitors.
+extern float lbl_806E0314[5];
+// Which part of the fans buys each good at its usual price.
+extern float lbl_806E0328[kNumConcessions];
+extern float lbl_806E035C[kNumSouvenirs];
+// How much stands, staff, stores and the stadium count in the rating of the ballpark.
+extern float lbl_806E03A0[4];
+// What a larger and what a smaller payroll brings, as a part of the change.
+extern float lbl_806EF9B8[2];
+}
+// What counts for the happiness of the fans: winning, the ballpark and the stars.
+extern float gHappinessModifiers[3];
+
 #endif

@@ -1,7 +1,10 @@
 // The four channels of streamed sound: which of them each part of the game opens, and the memory they share.
 // The file's name is ours.
 #include "common/audio/audio.h"
+#include "common/audio/audiotables.h"
 #include "common/audio/soundstream.h"
+
+StreamPlayer* gStreamPlayer = 0;
 
 // No channel has memory until Start.
 StreamPlayer::StreamPlayer()
