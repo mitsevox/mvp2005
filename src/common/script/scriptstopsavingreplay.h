@@ -17,7 +17,7 @@ public:
     virtual unsigned int GetTypeId() { return 0xF5F663D8; }
     virtual cTunables* Create();
     // There is no command state to reset.
-    virtual void Slot8() {}
+    virtual void Slot8(unsigned int nameHash) {}
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
 };
 

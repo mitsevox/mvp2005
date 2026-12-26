@@ -61,7 +61,7 @@ void cBlendCameras::Register()
 }
 
 // Converts the configured state choices and drops the curve when blending is disabled.
-void cBlendCameras::Slot8()
+void cBlendCameras::Slot8(unsigned int nameHash)
 {
     ++mStartState;
     ++mEndState;

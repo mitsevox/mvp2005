@@ -15,7 +15,7 @@ public:
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
 };
 
 // Turns a player's rating into the number that the menus show.

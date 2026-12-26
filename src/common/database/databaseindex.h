@@ -24,15 +24,25 @@ private:
 // Copies a binary stream into the destination spans as its cursor advances.
 class DatabaseBufferReader : public DatabaseBufferTransfer {
 public:
-    virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size);
-    virtual int GetMode() const;
+    virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size)
+    {
+        if (!GetSkipCopy())
+            memcpy(bytes, cursor, size);
+        cursor += size;
+    }
+    virtual int GetMode() const { return 0; }
 };
 
 // Writes the supplied spans to a binary stream as its cursor advances.
 class DatabaseBufferWriter : public DatabaseBufferTransfer {
 public:
-    virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size);
-    virtual int GetMode() const;
+    virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size)
+    {
+        if (!GetSkipCopy())
+            memcpy(cursor, bytes, size);
+        cursor += size;
+    }
+    virtual int GetMode() const { return 1; }
 };
 
 // In progress. The index uses the descriptor's lookup table and dispatches typed row access.

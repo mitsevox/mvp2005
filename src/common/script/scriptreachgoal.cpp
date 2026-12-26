@@ -48,7 +48,7 @@ void cScriptReachGoal::Register()
 }
 
 // Moves the reach destination onto the field plane and converts the base selection.
-void cScriptReachGoal::Slot8()
+void cScriptReachGoal::Slot8(unsigned int nameHash)
 {
     --mBaseName;
     mDestination.y = 0.0f;

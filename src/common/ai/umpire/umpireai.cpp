@@ -2226,7 +2226,7 @@ unsigned int cBlownCallTunables::GetTypeId() {
 }
 
 // The optional tuning hook leaves the saved probabilities alone.
-void cBlownCallTunables::Slot8() {}
+void cBlownCallTunables::Slot8(unsigned int nameHash) {}
 
 // The phase saved with the umpire's last call.
 inline int cUmpireAI::GetDecisionPhase() {

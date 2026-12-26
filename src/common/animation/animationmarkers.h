@@ -603,7 +603,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual void Slot8();
+    virtual void Slot8(unsigned int nameHash);
     virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
     // Selects the hand animation notification.
     virtual int GetMarkerKind() { return MARKER_KIND; }
