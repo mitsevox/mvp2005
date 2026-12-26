@@ -18,12 +18,36 @@
 #include <stdio.h>
 #include <string.h>
 
-extern cExceptionHandler* gExceptionHandler;
-extern const char* gExceptionNames[17];
-extern char gUnknownExceptionName[];
-extern HANDLE_def* lbl_8068B6FC;
-extern int lbl_8068B700;
-extern int lbl_8068B704;
+char gUnknownExceptionName[] = "Unknown exception";
+
+// The names of the console's kinds of exception, in the order of its OS_ERROR numbers, with EA's
+// spelling.
+const char* gExceptionNames[17] = {
+    "OS_ERROR_SYSTEM_RESET",
+    "OS_ERROR_MACHINE_CHECK",
+    "OS_ERROR_DSI",
+    "OS_ERROR_ISI",
+    "OS_ERROR_EXTERNAL_INTERRUPT",
+    "OS_ERROR_ALIGNMENT",
+    "OS_ERROR_PROGRAM",
+    "OS_ERROR_FLOATING_POINT",
+    "OS_ERROR_DECREMENTER",
+    "OS_ERROR_SYSTEM_CALL",
+    "OS_ERROR_TRACE",
+    "OS_ERROR_PERFORMACE_MONITOR",
+    "OS_ERROR_BREAKPOINT",
+    "OS_ERROR_SYSTEM_INTERRUPT",
+    "OS_ERROR_THERMAL_INTERRUPT",
+    "OS_ERROR_PROTECTION",
+    "OS_ERROR_FPE"
+};
+
+cExceptionHandler* gExceptionHandler = 0;
+
+// The crash report's file, whether it can be written to, and how much is in it.
+HANDLE_def* gDiagnosticLog;
+int gIsDiagnosticLogOpen;
+int gDiagnosticLogSize;
 
 void OpenDiagnosticLog(const char* filename);
 void WriteDiagnosticLog(const char* text);
@@ -254,24 +278,24 @@ void cExceptionHandler::HandleException(OSError error, OSContext* context, unsig
 // Starts a synchronous diagnostic log at the beginning of the named file.
 void OpenDiagnosticLog(const char* filename)
 {
-    lbl_8068B700 = 1;
-    lbl_8068B704 = 0;
-    if (!FILESYS_opensync(filename, 6, 100, &lbl_8068B6FC)) {
-        lbl_8068B700 = 0;
+    gIsDiagnosticLogOpen = 1;
+    gDiagnosticLogSize = 0;
+    if (!FILESYS_opensync(filename, 6, 100, &gDiagnosticLog)) {
+        gIsDiagnosticLogOpen = 0;
     }
 }
 
 // Appends text to the log or disables writes when called with a null string.
 void WriteDiagnosticLog(const char* text)
 {
-    if (lbl_8068B700 != 0) {
+    if (gIsDiagnosticLogOpen != 0) {
         if (text == 0) {
-            lbl_8068B700 = 0;
+            gIsDiagnosticLogOpen = 0;
         } else {
-            HANDLE_def* file = lbl_8068B6FC;
-            int offset = lbl_8068B704;
+            HANDLE_def* file = gDiagnosticLog;
+            int offset = gDiagnosticLogSize;
             int length = strlen(text);
-            lbl_8068B704 += FILESYS_writesync(file, offset, const_cast<char*>(text), length, 100);
+            gDiagnosticLogSize += FILESYS_writesync(file, offset, const_cast<char*>(text), length, 100);
         }
     }
 }
@@ -279,9 +303,9 @@ void WriteDiagnosticLog(const char* text)
 // Closes the active log and clears its write gate on a failed close.
 void CloseDiagnosticLog()
 {
-    if (lbl_8068B700 != 0) {
-        if (!FILESYS_closesync(lbl_8068B6FC, 100)) {
-            lbl_8068B700 = 0;
+    if (gIsDiagnosticLogOpen != 0) {
+        if (!FILESYS_closesync(gDiagnosticLog, 100)) {
+            gIsDiagnosticLogOpen = 0;
         }
     }
 }

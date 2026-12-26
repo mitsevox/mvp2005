@@ -43,6 +43,8 @@
 #include "common/render/stadiumanims.h"
 #include "common/input/controllers.h"
 #include "common/debug/debugsettings.h"
+#include "gc/exception/gameglobals.h"
+#include "gc/exception/maingameloop.h"
 
 // The numbers of the players' heads go from 1 up to this.
 enum { kHighestHead = 900 };
@@ -102,21 +104,17 @@ extern bool gDisablePlayerCollisionVolumes;
 extern int gDisplayAnimationLists;
 extern bool gDisplayCollisionGeometry;
 extern bool gDisplayLodStats;
-extern bool gDisplayNames;
 extern bool gDisplayPlayerLOD;
 extern bool gDrawBallPath;
 extern bool gDrawCameraMen;
-extern bool gDrawFPSCounter;
 extern bool gDrawField;
 extern bool gDrawFocusRoleFuturePos;
 extern bool gDrawFocusRoleLookAtInfo;
 extern bool gDrawGameStatus;
 extern bool gDrawNet;
 extern bool gDrawPitchTypeSelection;
-extern bool gDrawPlayers;
 extern bool gDrawSelectedFielderIndicator;
 extern bool gDrawSky;
-extern bool gDrawStadium;
 extern bool gDrawVariableStrikeZone;
 extern int gDroppedCatches;
 extern bool gDropHitBallActive;
@@ -146,8 +144,6 @@ extern bool gOnlyPosedCollisionGeometry;
 extern bool gOrbitCamera;
 extern bool gOverrideHatDecision;
 extern bool gOverrideRightFielderUniform;
-extern bool gPBCursorsVisible;
-extern bool gPBMetersVisible;
 extern const char* gPitchRegionNames[11];
 extern int gPlayerLODMax;
 extern bool gReloadCurrentPlayOnRestart;
@@ -156,7 +152,6 @@ extern int gRoutineCatches;
 extern bool gShowCatchStats;
 extern bool gShowDefensiveStrategy;
 extern bool gShowDirtOnUniform;
-extern bool gStadiumViewer;
 extern bool gTaggingVisualizeOn;
 extern bool gTipNextBall;
 extern int gUnintentionalMisses;
@@ -185,7 +180,7 @@ void RestartFromDebugMenu()
 {
     cGameLoop* loop = gFirstGameLoop;
     loop->mExitCode = 3;
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     loop->mPaused = 0;
     EnableControllerRumble();
 }
@@ -195,7 +190,7 @@ void QuitFromDebugMenu()
 {
     cGameLoop* loop = gFirstGameLoop;
     loop->mExitCode = 1;
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     loop->mPaused = 0;
     EnableControllerRumble();
 }
@@ -2336,7 +2331,7 @@ int gFastForwardGranularity = 0;
 void FastForward()
 {
     cTPScene* scene = gGameLoop->GetScene(0);
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     if (scene) {
         if (gFastForwardMaxInning > 0)
             scene->mBackend->mSettings->mInningLimit = gFastForwardMaxInning;
@@ -2855,7 +2850,7 @@ void PlayAutoReplay()
     gFirstGameLoop->GetScene(0)->mScriptManager->StartReplay(4);
     gScriptStartedByMenu = 1;
     cGameLoop* loop = gFirstGameLoop;
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     loop->mPaused = 0;
     EnableControllerRumble();
 }
@@ -2885,7 +2880,7 @@ void PlayScript()
     playback->Append(list);
     gScriptStartedByMenu = 1;
     cGameLoop* loop = gFirstGameLoop;
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     loop->mPaused = 0;
     EnableControllerRumble();
 }

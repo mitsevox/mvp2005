@@ -42,7 +42,7 @@ private:
     float mFrontendSpeechVolumes[NUM_SPEECH_VOLUMES];
 };
 
-// The mixer record that the game uses.
-static const unsigned int kMixerNameHash = HashString("test", 0);
+// The mixer record that the game uses is the one named "test".
+#include "common/testhash.h"
 
 #endif

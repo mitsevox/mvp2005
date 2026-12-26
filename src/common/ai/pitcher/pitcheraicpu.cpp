@@ -564,7 +564,7 @@ bool cPitcherAIUnk440::ShouldPitchAround()
     cTPScene* scene = mScene;
     cBackend* game = scene->mBackend;
     if (onDeck && batter && game && onDeck->mInt460 != 0
-        && game->mGame.mState->GetStrikes() < *lbl_8061B9C4 - 1
+        && game->mGame.mState->GetStrikes() < *gStrikesForOut - 1
         && game->mGame.mState->GetOuts() > 0 && game->mGame.mState->GetInning() > 5
         && abs(game->mGame.mState->GetTeam(0)->GetRuns() - game->mGame.mState->GetTeam(1)->GetRuns()) <= 3) {
         bool first = scene->GetPlayer(kSlotRunnerFirst) != 0;

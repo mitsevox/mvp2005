@@ -2,12 +2,10 @@
 #include "common/frontend/fescreenanim.h"
 
 #include "common/frontend/femanager.h"
+#include "common/hermitecurve.h"
 #include "realcore/realmath.h"
 
 #include <math.h>
-
-float InterpolateCubicHermite(float left, float right, float leftTangent, float rightTangent,
-                              float t);
 
 // A step that has just ended is still played once, so that the screen gets to the end of it.
 bool cFEAnimKey::IsActive(float time) const

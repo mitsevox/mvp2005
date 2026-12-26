@@ -10,7 +10,6 @@
 class cTPScene;
 
 // Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
-// Read across the game code; declared here until its owner is known.
 extern int gFrameStep;
 
 // An object with a name, kept for debugging, that can also be known by the name's hash.

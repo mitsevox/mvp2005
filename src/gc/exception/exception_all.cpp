@@ -1,12 +1,23 @@
 // exception_all.cpp: the platform folder as EA built it, one translation unit that includes each of
 // its source files in turn: the game loop, debug tools, start-up, colours, base positions, the link
 // map reader and the crash handler. The name is ours. Of EA's files only ddtrap.cpp is known.
+#define TP_PATH "/mvp2004/source/common/main/tp.h"
+#include "common/main/tp.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/render/stadiumrender.h"
+#include "common/script/scriptrecord.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "gamelib/animlib/animgraph.h"
+#include "common/ai/general/emotionmixer.h"
+#include "gc/exception/beastglobals.h"
+#include "common/debug/debugpages.h"
 #include "common/ai/player/player.h"
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/clamp.h"
 #include "common/ai/general/fieldpoints.h"
-#include "common/audio/sndmixer.h"
+#include "common/testhash.h"
 #include "common/ai/general/zeropoints.h"
 #include "gc/exception/basepositions.h"
 #include "gc/exception/floatcolor.h"
@@ -19,20 +30,28 @@
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-#include "gc/exception/beastglobals.cpp"
 #include "gc/exception/gameloop.cpp"
 #include "gc/exception/bigfilesizes.cpp"
 #include "gc/exception/stadiumcapture.cpp"
 #include "gc/exception/framerategraph.cpp"
-#include "gc/exception/tuningrecords.cpp"
 #include "gc/exception/main.cpp"
 
-extern const unsigned int lbl_805C5F90[6];
+bool gDebugEnabled = false;
+
+static int sStrikesForOut = 3;
+const int* gStrikesForOut = &sStrikesForOut;
+
+int gFrameStep = 1;
+
+// What a random generator starts with.
+static const unsigned int kDefaultSeeds[6] = {
+    0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64
+};
 
 // Restores the default internal state and clears the previous draw.
 void cRandomGenerator::Reset()
 {
-    MEM_copy(mSeedWords, lbl_805C5F90, sizeof(mSeedWords));
+    MEM_copy(mSeedWords, kDefaultSeeds, sizeof(mSeedWords));
     mLastResult = 0;
 }
 
@@ -217,6 +236,26 @@ unsigned int cFloatColor::PackBgra() const
 
 #include "gc/exception/positioniterator.cpp"
 
+// What EA called things in its texts for programmers. The game reads only the two tables of the debug
+// menu's page that puts a player somewhere else (debugpages.h).
+extern const char* const gTeamSideNames[2] = {"HOME", "AWAY"};
+extern const char* const gInningHalfNames[2] = {"BOTTOM", "TOP"};
+
+// The slots of a scene's players (ePlayerSlot).
+const char* gTeleportPlayerNames[kSlotLast + 1] = {
+    "P",    "C",    "1B",   "2B",   "3B",  "SS",   "LF",   "CF",  "RF",  "Bttr", "R1st",
+    "R2nd", "R3rd", "Bnch", "Ump",  "PBpn", "CBpn", "Mgr", "Dbg", "Dbg2", "Dbg3", "Dbg4"
+};
+int gTeleportPlayers[kSlotLast + 1] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
+};
+
+const char* gBaseNames[5] = {"1st", "2nd", "3rd", "H2S", "NONE"};
+const char* gCallNames[3] = {"Invalid", "OUT", "SAFE"};
+const char* gUserNames[2] = {"CPU", "User"};
+const char* gDifficultyNames[4] = {"rookie", "pro", "allstar", "mvp"};
+extern const char* const gHandNames[4] = {"Right", "Left", "Switch", "Invalid"};
+
 // The runner slot for a base: 10, 11 and 12 for first, second and third, 18 for home and 9, the
 // batter, for no base.
 int BaseToRunnerSlot(int base)
@@ -324,6 +363,9 @@ int FindNearestBase(COORD3 position, float* distanceSquared)
         *distanceSquared = best;
     return nearest;
 }
+
+// What follows the number of a place, as in "1st". Nothing reads these.
+extern const char* const gOrdinalEndings[4] = {"st", "nd", "rd", "th"};
 
 // An empty reader has no DVD handle to close.
 cGCFileReader::cGCFileReader() : mIsOpen(false) {}

@@ -1,60 +1,85 @@
 // main.cpp: the program from start to end. It brings the console and the libraries up, then goes
 // round between the menus and a game until the console is switched off. Built inside
 // exception_all.cpp; the file name is ours.
-#include "common/ai/general/aimanager.h"
-#include "common/ai/general/moundinfeet.h"
+#include "gamelib/animlib/animinfo.h"
+#include "common/ai/physics/balltuning.h"
+#include "common/frontend/febeastmomentumlogic.h"
 #include "common/ai/general/skilltunables.h"
+#include "common/audio/sndmixer.h"
+#include "common/frontend/financetweaker.h"
+#include "common/audio/audioaimixer.h"
+#include "common/audio/ambientmixer.h"
+#include "common/frontend/beastfeteamgoals.h"
+#include "common/frontend/festate.h"
+#include "common/camera/camerasettings.h"
+#include "common/render/particles.h"
+#include "common/ai/batter/batteraicpu.h"
+#include "common/ai/fielder/defensivealignments.h"
+#include "common/ai/general/aimanager.h"
+#include "common/ai/general/emotionmixer.h"
+#include "common/ai/general/moundinfeet.h"
+#include "common/ai/pitcher/pitcheraicpu.h"
+#include "common/ai/player/player.h"
 #include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
+#include "common/ai/team/offstrategymgr.h"
+#include "common/ai/team/teamai.h"
+#include "common/animation/animationmarkers.h"
 #include "common/assetmanager/assetmanager.h"
-#include "common/camera/cameraprivate.h"
-#include "common/camera/camerasettings.h"
+#include "common/audio/audio.h"
+#include "common/audio/gamesounds.h"
 #include "common/camera/presentationcamera.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/season.h"
+#include "common/debug/battingpages.h"
+#include "common/debug/debugpages.h"
+#include "common/debug/debugsettings.h"
+#include "common/debug/unk_80329908.h"
 #include "common/deleteandclear.h"
 #include "common/frontend/fedebugmenu.h"
+#include "common/frontend/femanager.h"
 #include "common/frontend/femovieplayer.h"
-#include "common/frontend/ingame/overlaymanagerbmg.h"
-#include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "common/frontend/feoptionrow.h"
-#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festatemachine.h"
+#include "common/frontend/ingame/overlaymanagerbmg.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/geomlib/geomlib.h"
+#include "common/hermitecurve.h"
 #include "common/inifile.h"
-#include "common/frontend/femanager.h"
+#include "common/input/controllers.h"
+#include "common/input/padinputmanager.h"
+#include "common/interface/pitchmeter.h"
+#include "common/render/beastlight.h"
+#include "common/render/beastscalability.h"
+#include "common/render/debugtext.h"
+#include "common/render/gputimer.h"
+#include "common/render/movieplayer.h"
+#include "common/render/native_render_api.h"
+#include "common/render/native_render_model.h"
+#include "common/render/screeneffects.h"
+#include "common/render/stadiumrender.h"
+#include "common/script/depthoffieldparameters.h"
+#include "common/script/scriptmanager.h"
+#include "common/script/scriptrecord.h"
 #include "gamelib/animlib/tuningtable.h"
 #include "gamelib/gamelib.h"
 #include "gamelib/gamelibhooks.h"
 #include "gamelib/tunables.h"
+#include "gc/exception/beastglobals.h"
 #include "gc/exception/debugswitch.h"
 #include "gc/exception/exceptionreport.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/gameglobals.h"
+#include "gc/exception/maingameloop.h"
 #include "realcore/realfile/filesys.h"
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
-#include "common/audio/audio.h"
-#include "common/render/beastscalability.h"
-#include "common/debug/debugpages.h"
-#include "common/script/scriptmanager.h"
-#include "common/render/debugtext.h"
-#include "common/render/gputimer.h"
-#include "common/audio/gamesounds.h"
-#include "common/render/movieplayer.h"
-#include "common/render/native_render_api.h"
-#include "common/render/native_render_model.h"
-#include "common/input/controllers.h"
-#include "common/input/padinputmanager.h"
 #include "unk/platformruntime.h"
-#include "common/render/screeneffects.h"
-#include "common/debug/unk_80329908.h"
-#include "common/debug/battingpages.h"
-#include "common/debug/debugsettings.h"
 #include <dolphin/dvd.h>
 #include <dolphin/pad.h>
 #include <stdlib.h>
@@ -147,7 +172,6 @@ void RegisterScriptCommands();
 void RegisterAnimationEvents();
 void RegisterAnimationRecords();
 void ReadHeadLooks();
-void CreateTuningRecords();
 
 // Whether a file could be read, for all that reads files through the asset manager.
 ResourceReadStatus gResourceReadStatus;
@@ -156,23 +180,24 @@ static const int kMainHeapSize = 0x181BE0;
 
 extern char* lbl_806EF9C0;
 extern unsigned int g_nDvdDiscSize;
-extern unsigned char lbl_8068A3CC[0x1000];
-extern bool gDrawFPSCounter;
-extern const char* lbl_8061B9A8;
-extern int lbl_8061B988;
-extern int lbl_8061B9AC;
 extern int gDisableCheckSwings;
-extern unsigned int lbl_8061B9B0;
-extern char* lbl_8061B9B4;
-extern int lbl_8061B9A4;
-extern int gRandomSeed;
-extern int lbl_8061B990;
 extern int gReturnsToStart;
-extern cPad* lbl_8061B984;
-extern int lbl_8061B9B8;
 extern bool gReloadCurrentPlayOnRestart;
 extern bool gOrbitCamera;
 extern cGameLoop* gUnk80624270;
+
+cPad* gPad = 0;
+int gSkipFrontend = 0; // mvp.ini's "skip_fe". Nothing reads it
+bool gLogAudio = false;
+int gPitchingMinigameUnk50 = 2; // the setting mUnk50 of the last pitching minigame. Nothing reads it
+int gRandomSeed = 0;
+
+// The debug menu of a game, that of the front end, and what shows one of them.
+cDebugMenuDisplay* gDebugMenuDisplay = 0;
+cDebugMenu* gDebugMenu = 0;
+cFEDebugMenu* gFEDebugMenu = 0;
+
+int gIsFirstFrontend = 1; // no game has been played yet, so the menus start with the title screen
 
 // The processor's clock, which is as good as random by the time a player has pressed a button.
 inline unsigned int GetRandomSeed()
@@ -180,6 +205,46 @@ inline unsigned int GetRandomSeed()
     unsigned int ticks;
     asm volatile("mftb %0" : "=r"(ticks));
     return ticks * 12;
+}
+
+// Makes one record of each of these 33 classes. A record puts itself on gamelib's list when it is
+// made.
+void CreateTuningRecords()
+{
+    ConfigureTuningMemberCapacity(445);
+    static cBEASTFETeamGoals teamGoals;
+    static cFEBEASTMomentumLogic momentumLogic;
+    static cBall ball;
+    static cBallTunables ballTunables;
+    static cSkillTunables skillTunables;
+    static cSndMixer sndMixer;
+    static cFinanceTweaker financeTweaker;
+    static cEmotionMixer emotionMixer;
+    static cViewport viewport;
+    static cBeastGlobals beastGlobals;
+    static cBeastScalability scalability;
+    static cBeastLight light;
+    static cScript script;
+    static cAudioAIMixer audioAIMixer;
+    static cBeastIrradBlock irradBlock;
+    static cAmbientAudioMixer ambientAudioMixer;
+    static cBatterPitcher batterPitcher;
+    static cBatterTunable batterTunable;
+    static cBlownCallTunables blownCallTunables;
+    static cPitcherTunables pitcherTunables;
+    static cStealTunables stealTunables;
+    static cHitNRunTunables hitNRunTunables;
+    static cManagerArgumentTunables managerArgumentTunables;
+    static cInfieldStrategyCoords infieldStrategyCoords;
+    static cInfieldOverrideCoords infieldOverrideCoords;
+    static cOutfieldStrategyCoords outfieldStrategyCoords;
+    static BPPitchTypes pitchTypes;
+    static cBEASTBatterInterface batterInterface;
+    static cBEASTPitcherInterface pitcherInterface;
+    static cDepthOfFieldParameters depthOfFieldParameters;
+    static cParticleEmitter particleEmitter;
+    static cFxSystem fxSystem;
+    static cBeastStadiumRender stadiumRender;
 }
 
 // Makes the objects that last for the whole program: the database, the game loop, the asset manager
@@ -246,6 +311,7 @@ void CreateMainHeap()
 // the whole program needs behind the first loading picture.
 void InitializeSystem(int argc, char** argv)
 {
+    static unsigned char fileSystemStack[0x1000];
     bool drawFPSCounter = gDrawFPSCounter;
     gDrawFPSCounter = false;
     g_nDvdDiscSize = 0x80000000;
@@ -266,7 +332,8 @@ void InitializeSystem(int argc, char** argv)
     gTuningArchiveAccess = &tuningAccess;
     static cGameCurveInterpolator interpolator;
     SetCurveInterpolator(&interpolator);
-    SetActionStates(0, 0, lbl_8061B9A8);
+    static const char* actionStateNames = ACTION_STATE_NAMES;
+    SetActionStates(0, 0, actionStateNames);
     SetTuningTableCapacities(22000, 500, 500, 1100, 500);
 
     THREAD_init();
@@ -280,8 +347,8 @@ void InitializeSystem(int argc, char** argv)
     FILESYS_getopts(&options);
     options.malloc = MEM_alloc;
     options.free = (bool (*)(void*))MEM_free;
-    options.FileSysThreadStack = lbl_8068A3CC;
-    options.FileSysThreadStackSize = sizeof(lbl_8068A3CC);
+    options.FileSysThreadStack = fileSystemStack;
+    options.FileSysThreadStackSize = sizeof(fileSystemStack);
     FILESYS_setopts(&options);
     FILESYS_init(32, 0x800, 48);
     GetResourceMemoryPools();
@@ -305,17 +372,18 @@ void InitializeSystem(int argc, char** argv)
     }
     cIniFile* ini = new ((cMemHeap*)0) cIniFile(iniPath, "mvporide.ini");
     gIniFile = ini;
-    lbl_8061B988 = ini->GetInt("skip_fe", 0);
+    gSkipFrontend = ini->GetInt("skip_fe", 0);
     ini->GetInt("override_head", 0);
     ini->GetInt("override_head_index", 0);
     ini->GetInt("no_wait_for_vsync", 0);
 
     ReportDebugMessage("Init cPad object");
-    lbl_8061B984 = new ((cMemHeap*)0) cPad;
+    gPad = new ((cMemHeap*)0) cPad;
     int status = 0;
     QueryControllerManagerStatus(&status);
     UpdateControllers(0);
-    for (int i = 0; i < lbl_8061B9AC; ++i) {
+    static int controllerReads = 5;
+    for (int i = 0; i < controllerReads; ++i) {
         UpdateControllers(0);
         TIMER_setdeadline(1);
         TIMER_waitdeadline();
@@ -363,13 +431,17 @@ void InitializeNewGame()
     InitLibNodeLinks();
 }
 
+// What SaveMenuDatabase keeps of the database during a game.
+unsigned int gMenuDatabaseSize = 0;
+char* gMenuDatabase = 0;
+
 // Moves what a game has no use for out of the database into one block, and closes the database.
 void SaveMenuDatabase()
 {
-    lbl_8061B9B0 = gDatabase->GetTransferSize(MENU_SECTIONS);
-    lbl_8061B9B4 = new ((cMemHeap*)(GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x500)) char[lbl_8061B9B0];
+    gMenuDatabaseSize = gDatabase->GetTransferSize(MENU_SECTIONS);
+    gMenuDatabase = new ((cMemHeap*)(GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x500)) char[gMenuDatabaseSize];
     DatabaseBufferWriter writer;
-    gDatabase->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, writer);
+    gDatabase->TransferSections(gMenuDatabase, gMenuDatabaseSize, MENU_SECTIONS, 0, writer);
     cDatabaseTableManager::Destroy();
 }
 
@@ -378,10 +450,10 @@ void RestoreMenuDatabase()
 {
     cDatabaseTableManager::Create();
     DatabaseBufferReader reader;
-    gDatabase->TransferSections(lbl_8061B9B4, lbl_8061B9B0, MENU_SECTIONS, 0, reader);
+    gDatabase->TransferSections(gMenuDatabase, gMenuDatabaseSize, MENU_SECTIONS, 0, reader);
     cSeason::Get()->ResetCalendar();
-    delete[] lbl_8061B9B4;
-    lbl_8061B9B4 = 0;
+    delete[] gMenuDatabase;
+    gMenuDatabase = 0;
 }
 
 // The game is over: the menus and the whole database are used again.
@@ -463,7 +535,7 @@ void RunFrontend()
     if (gDebugEnabled)
         ReadHeadLooks();
 
-    if (lbl_8061B9A4) {
+    if (gIsFirstFrontend) {
         while (gBootScreenTime + 240 > TIMER_getticks()) {
         }
         cFEManager::Get()->Init(FE_GAMESTATE_TITLE);
@@ -517,7 +589,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypePitchingMinigame: {
-        lbl_8061B990 = setup->mSettings->mUnk50;
+        gPitchingMinigameUnk50 = setup->mSettings->mUnk50;
         ReportDebugMessage("TPGAMETYPE_PITCHINGMINIGAME!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 8, kReplayBufferSize, 0);
@@ -617,12 +689,12 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
 int StartGame()
 {
     cRenderManager* renderManager = gRenderManager;
-    lbl_8061B9A4 = 0;
+    gIsFirstFrontend = 0;
     UseRadialControllerDeadZone();
     cFEManager::Get()->Purge();
     SetDebugMenuControls(27, 28);
-    DELETE_AND_CLEAR(lbl_8061B998);
-    DELETE_AND_CLEAR(lbl_8061B9A0);
+    DELETE_AND_CLEAR(gDebugMenuDisplay);
+    DELETE_AND_CLEAR(gFEDebugMenu);
     cBackend* setup = gGameStore->mGames[0];
     setup->Unk8006A1F4();
     EnterGameMode();
@@ -640,8 +712,8 @@ int StartGame()
     gGameLoop->mPaused = 0;
     EnableControllerRumble();
     if (setup->mSettings->mSceneType != kSceneTypePreviewStadium) {
-        lbl_8061B99C = new ((cMemHeap*)0) cDebugMenu;
-        lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B99C, 0);
+        gDebugMenu = new ((cMemHeap*)0) cDebugMenu;
+        gDebugMenuDisplay = new ((cMemHeap*)0) cDebugMenuDisplay(gDebugMenu, 0);
     }
     ReadDebugSettings();
     renderManager->mLoadingBar = 0;
@@ -657,8 +729,8 @@ void EndGame()
     if (cPresentationTransition::Get())
         cPresentationTransition::Get()->Stop();
     cFEManager::Get()->Purge();
-    DELETE_AND_CLEAR(lbl_8061B99C);
-    DELETE_AND_CLEAR(lbl_8061B998);
+    DELETE_AND_CLEAR(gDebugMenu);
+    DELETE_AND_CLEAR(gDebugMenuDisplay);
     gAssetManager->ReleaseJumbotronTexture();
     gGameLoop->UnloadGameAssets(gGameStore->mGames[0]);
     renderManager->mDepthOfField.Release();
@@ -697,12 +769,14 @@ int main(int argc, char** argv)
     }
 }
 
+int gHasShutDown = 0;
+
 // Shuts everything down when the program exits. It can be called more than once.
 void ShutDown()
 {
-    if (lbl_8061B9B8)
+    if (gHasShutDown)
         return;
-    lbl_8061B9B8 = 1;
+    gHasShutDown = 1;
     DELETE_AND_CLEAR(gPictureCopier);
     gPictureCopier = 0;
     DELETE_AND_CLEAR(gPresentationTransition);
@@ -711,7 +785,7 @@ void ShutDown()
     if (gGeomLib)
         gGeomLib->Shutdown();
     ResetThrowErrorSpline();
-    DELETE_AND_CLEAR(lbl_8061B984);
+    DELETE_AND_CLEAR(gPad);
     DELETE_AND_CLEAR(gDebugLines);
     DELETE_AND_CLEAR(gDebugTextList);
     cMoviePlayer::Destroy();

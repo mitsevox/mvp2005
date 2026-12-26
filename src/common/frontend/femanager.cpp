@@ -26,7 +26,7 @@
 #include "common/frontend/festatemachine.h"
 #include "common/frontend/fetransitionactions.h"
 #include "common/frontend/feutil.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/audio/audio.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_model.h"
@@ -382,8 +382,8 @@ void cFEManager::Init(int gameState)
         gRenderManager->DrawLoadingProgress(4, 0.4f);
         cOnDemandManager::Get()->SetMode(cOnDemandManager::MODE_MENUS);
         gRenderManager->DrawLoadingProgress(4, 0.55f);
-        lbl_8061B9A0 = new ((cMemHeap*)0) cFEDebugMenu(0);
-        lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B9A0, 0);
+        gFEDebugMenu = new ((cMemHeap*)0) cFEDebugMenu(0);
+        gDebugMenuDisplay = new ((cMemHeap*)0) cDebugMenuDisplay(gFEDebugMenu, 0);
         SetDebugMenuControls(29, 30);
         break;
     case FE_GAMESTATE_INGAME: {

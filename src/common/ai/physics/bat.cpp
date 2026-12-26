@@ -10,9 +10,9 @@
 #include "gamelib/corelib/geometry.h"
 #include "gc/exception/floatcolor.h"
 #include "common/render/native_render_model.h"
+#include "gc/exception/gameglobals.h"
 
 extern const COORD3 gUnitX;
-extern bool gDrawPlayers;
 
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
 

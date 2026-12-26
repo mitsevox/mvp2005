@@ -93,7 +93,7 @@ private:
     cMenuAction mVerifyDatabase;             // 0x40DC
 };
 
-// The one menu of the front end.
-extern cFEDebugMenu* lbl_8061B9A0;
+// The debug menu of the front end (gc/exception/main.cpp).
+extern cFEDebugMenu* gFEDebugMenu;
 
 #endif

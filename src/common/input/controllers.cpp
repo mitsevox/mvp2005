@@ -23,7 +23,7 @@
 #include "gamelib/gamelib.h"
 #include "gamelib/corelib/geometry.h"
 #include "gamelib/corelib/libnode.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "realcore/realmath.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/synctask.h"
