@@ -1671,7 +1671,8 @@ float cSpeechDB::PlayWorldSeriesPenultimateInning(int trigger, int category, Pla
 float cSpeechDB::PlayCount(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int chance = (1 << (play->mBalls + play->mStrikes)) * 3.125f;
+    static const float kFirstPitchChance = 3.125f;
+    int chance = kFirstPitchChance * (1 << (play->mBalls + play->mStrikes));
     if (rand() % 100 < chance) {
         score = 100.0f;
     }

@@ -4,6 +4,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/presentationcamera.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"

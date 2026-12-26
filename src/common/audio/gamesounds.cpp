@@ -5,6 +5,9 @@
 #include "realcore/realmem.h"
 #include "common/audio/scenesounds.h"
 
+int gNoGameSoundsSlot = -1;
+GameSounds* gGameSounds = 0;
+
 // Starts with every slot free.
 GameSounds::GameSounds()
 {

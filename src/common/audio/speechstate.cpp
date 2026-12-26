@@ -8,6 +8,7 @@
 #include "common/ai/fielder/fielderai.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/clamp.h"
+#include "common/frontend/screens/fefrightbar.h"
 #include "common/interface/pitchmeter.h"
 #include "common/audio/speechparms.h"
 
@@ -21,11 +22,9 @@ struct TemperatureRange {
     float mHigh;
 };
 
-// Contact and power ratings that count as full marks, by level.
-extern const int gFullContact[4];
-extern const int gFullPower[4];
-
-extern const TemperatureRange gTemperatures[4][8];
+// Half of the contact and power ratings that count as full marks, by the level that the team plays at.
+static const int gFullContact[4] = {50, 45, 38, 43};
+static const int gFullPower[4] = {50, 45, 39, 38};
 
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 
@@ -584,6 +583,17 @@ int PlayState::GetMowPatternMask()
 // is one step colder now and then.
 int PlayState::GetTemperatureMask()
 {
+    // By climate, from February on.
+    static const TemperatureRange gTemperatures[4][8] = {
+        {{50.0f, 65.0f}, {55.0f, 70.0f}, {60.0f, 80.0f}, {80.0f, 100.0f},
+         {77.0f, 110.0f}, {80.0f, 100.0f}, {70.0f, 90.0f}, {60.0f, 75.0f}},
+        {{47.0f, 62.0f}, {52.0f, 67.0f}, {57.0f, 77.0f}, {77.0f, 97.0f},
+         {84.0f, 110.0f}, {77.0f, 97.0f}, {67.0f, 87.0f}, {57.0f, 72.0f}},
+        {{44.0f, 59.0f}, {49.0f, 64.0f}, {54.0f, 74.0f}, {74.0f, 94.0f},
+         {81.0f, 110.0f}, {74.0f, 90.0f}, {64.0f, 84.0f}, {54.0f, 69.0f}},
+        {{40.0f, 55.0f}, {45.0f, 60.0f}, {50.0f, 70.0f}, {70.0f, 90.0f},
+         {77.0f, 110.0f}, {70.0f, 90.0f}, {60.0f, 80.0f}, {50.0f, 65.0f}},
+    };
     const float chance = 0.15f;
     const cBackend* game = mPitcher->mScene->mBackend;
     PackedCalendarDate date = game->mConditions->mDate;
