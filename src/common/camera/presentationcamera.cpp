@@ -15,7 +15,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/screens/fefrightbar.h"
 #include "common/render/debugtext.h"
-#include "common/render/native_render_model.h"
+#include "common/render/viewport.h"
 #include "common/script/scriptcommandcontext.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gc/exception/gameloop.h"

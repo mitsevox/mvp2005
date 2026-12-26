@@ -1,6 +1,5 @@
 // rendermodelgroup.cpp: finds the parts of a model by their names, to draw them or leave them out. Built
 // inside render_all.cpp; the file name is ours.
-#include "native_render_model.h"
 #include "native_render_resources.h"
 
 int RenderModelGroupSlots::sNextSlots[RenderModelGroupSlots::kSlotCount];

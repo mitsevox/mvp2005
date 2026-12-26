@@ -9,7 +9,6 @@
 #include "common/database/season.h"
 #include "gc/exception/maingameloop.h"
 #include "common/render/native_render_api.h"
-#include "common/render/native_render_model.h"
 #include "common/ai/general/fieldpoints.h"
 
 // Builds the scorekeeper with a fresh game and default settings.

@@ -5,7 +5,7 @@
 
 #include "gamelib/tunables.h"
 
-// The names of the two viewport records the code asks for itself.
+// The name of the class, and the name of the record that fills the whole screen.
 extern const char* gViewportTypeName;
 extern const char* gFullScreenViewportName;
 

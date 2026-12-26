@@ -21,7 +21,6 @@
 #include "eagl/Unk803D7868.h"
 #include "eagl/rendercontext.h"
 #include "gamelib/gamelib.h"
-#include "native_render_model.h"
 #include "native_render_resources.h"
 #include "realcore/realmem.h"
 #include "realgraph/realfont/font.h"

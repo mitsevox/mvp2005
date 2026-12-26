@@ -8,13 +8,13 @@
 
 #include "eagl/viewport.h"
 #include "common/animation/animclientregistry.h"
+#include "common/render/viewport.h"
 
 class cAnimClient;
 class cCameraView;
 class cPresentationCamera;
 class cTPScene;
 class cScriptPlayback;
-class cViewport;
 
 // What the renderer asks of a layer.
 class cPresentationViewBase {

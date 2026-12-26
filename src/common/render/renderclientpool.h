@@ -108,6 +108,7 @@ private:
     float mColumn;                       // 0x160 the size of a pixel of a screen of 640 by 480
     float mRow;                          // 0x164
 
+    // A matrix that turns x round. The constructor fills it and nothing reads it.
     static MATRIX4 smFlip;
 };
 

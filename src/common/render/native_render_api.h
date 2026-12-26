@@ -9,7 +9,8 @@
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
 #include "common/render/loadingscreens.h"
-#include "common/render/native_render_model.h"
+#include "common/render/beastlight.h"
+#include "common/render/renderclientpool.h"
 #include "common/render/sharedrenderclient.h"
 
 namespace EAGL {

@@ -31,7 +31,7 @@
 #include "common/animation/animclientregistry.h"
 #include "common/render/debugtext.h"
 #include "common/render/native_render_api.h"
-#include "common/render/native_render_model.h"
+#include "common/render/beastlight.h"
 #include "common/render/particles.h"
 #include "common/interface/animationpreview.h"
 #include "common/interface/pitchmeter.h"

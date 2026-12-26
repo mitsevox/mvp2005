@@ -25,7 +25,7 @@
 #include "common/frontend/ingame/overlaymanager.h"
 #include "common/interface/pitchmeter.h"
 #include "common/render/native_render_api.h"
-#include "common/render/native_render_model.h"
+#include "common/render/renderclientpool.h"
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"

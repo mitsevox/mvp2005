@@ -29,7 +29,7 @@
 #include "gc/exception/maingameloop.h"
 #include "common/audio/audio.h"
 #include "common/render/native_render_api.h"
-#include "common/render/native_render_model.h"
+#include "common/render/renderclientpool.h"
 #include "common/input/controllers.h"
 #include "common/debug/debugsettings.h"
 
