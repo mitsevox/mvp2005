@@ -321,7 +321,8 @@ void cFELineupPanel::OnNavBar(int command, int pad)
         }
         if (mPicked >= NUM_BATTERS && selected >= NUM_BATTERS) {
             if (mPicked != selected) {
-                mList->SetRowSelected(GetRowOf(mPicked), false);
+                int row = GetRowOf(mPicked);
+                mList->SetRowSelected(row, false);
                 mPicked = -1;
                 FillList(0);
                 mPicked = selected;
@@ -339,16 +340,16 @@ void cFELineupPanel::OnNavBar(int command, int pad)
                 if (mPicked < NUM_BATTERS && selected < NUM_BATTERS) {
                     mGameTeam->SwapLineupSpots((unsigned char)selected, (unsigned char)mPicked);
                 } else if (mPicked < NUM_BATTERS || selected < NUM_BATTERS) {
-                    unsigned int player;
-                    int position;
+                    unsigned int player = 0;
+                    int position = 0;
                     if (mPicked < NUM_BATTERS) {
-                        player = mPlayers[mPicked];
                         position = mPositions[mPicked];
+                        player = mPlayers[mPicked];
                     } else {
-                        player = mPlayers[selected];
                         position = mPositions[selected];
+                        player = mPlayers[selected];
                     }
-                    mGameTeam->AssignPosition(mGameTeam->GetRosterIndex(player), position);
+                    mGameTeam->AssignPosition(mGameTeam->FindRosterIndex(player, 1), position);
                 }
                 if (mPicked < NUM_BATTERS && selected < NUM_BATTERS
                     || mPicked >= NUM_BATTERS && selected >= NUM_BATTERS) {
@@ -364,7 +365,8 @@ void cFELineupPanel::OnNavBar(int command, int pad)
                 }
             }
         }
-        mList->SetRowSelected(GetRowOf(mPicked), false);
+        int row = GetRowOf(mPicked);
+        mList->SetRowSelected(row, false);
         mPicked = -1;
         FillList(0);
         break;
@@ -382,24 +384,26 @@ void cFELineupPanel::OnNavBar(int command, int pad)
             break;
         }
         if (mPicked != selected) {
-            if (mPicked >= NUM_BATTERS || selected >= NUM_BATTERS) {
+            if (mPicked < NUM_BATTERS && selected < NUM_BATTERS) {
+                if (mPositions[mPicked] == POSITION_PITCHER
+                    || mPositions[selected] == POSITION_PITCHER) {
+                    ShowWarning(15346);
+                } else {
+                    int otherPosition = mPositions[selected];
+                    mPositions[selected] = mPositions[mPicked];
+                    mPositions[mPicked] = otherPosition;
+                    mGameTeam->PutAtPosition(mGameTeam->GetRosterIndex(mPlayers[selected]),
+                                             mPositions[selected]);
+                    mGameTeam->PutAtPosition(mGameTeam->GetRosterIndex(mPlayers[mPicked]),
+                                             mPositions[mPicked]);
+                }
+            } else {
                 OnNavBar(0, 0);
                 break;
             }
-            if (mPositions[mPicked] == POSITION_PITCHER
-                || mPositions[selected] == POSITION_PITCHER) {
-                ShowWarning(15346);
-            } else {
-                int otherPosition = mPositions[selected];
-                mPositions[selected] = mPositions[mPicked];
-                mPositions[mPicked] = otherPosition;
-                mGameTeam->mLineup.mPositions[mPositions[selected]] =
-                    mGameTeam->GetRosterIndex(mPlayers[selected]);
-                mGameTeam->mLineup.mPositions[mPositions[mPicked]] =
-                    mGameTeam->GetRosterIndex(mPlayers[mPicked]);
-            }
         }
-        mList->SetRowSelected(GetRowOf(mPicked), false);
+        int row = GetRowOf(mPicked);
+        mList->SetRowSelected(row, false);
         mPicked = -1;
         FillList(0);
         break;

@@ -38,64 +38,68 @@ cFETeamPanel::cFETeamPanel(const char* name, bool visible, bool enabled, int x, 
     mUnk190 = 0;
 }
 
-// Finds the parts of the side in the layout. A new game starts with a club the game picks.
-void cFETeamPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
+// Finds the parts that only the home side of the layout has. A new game starts with the club that the
+// game picks.
+inline void cFETeamPanel::AttachHome(cFEScreen* screen)
 {
-    cFEPanel::Attach(screen, isHome, team);
-    bool isFixed = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE);
-    mCanChangeTeam = !isFixed;
-    mEnterAnim = screen->FindAnim("ENTER");
-    if (isHome == 1) {
-        mSide = screen->Get("HOMETEAM", true)->AsGroup();
-        mPreviousAnim = screen->FindAnim("HOMEANIMPREV");
-        mNextAnim = screen->FindAnim("HOMEANIMNEXT");
-        if (screen->Find("HOMEANIM", true)) {
-            mArrows = screen->Get("HOMEANIM", true)->AsGroup();
-            mArrows->SetVisible(false);
-        } else {
-            mArrows = 0;
-        }
-        mRatings = mSide->GetPath("HOMEINFO/HOMERATINGS")->AsGroup();
-        mInfo = mSide->GetPath("HOMEINFO")->AsGroup();
-        mLogos = mSide->GetPath("HOMELOGOS")->AsGroup();
-        mOldColorBar = mLogos->Get("OLDHOMECB", true)->AsShapeList();
-        mLogo = mSide->GetPath("HOMELOGOS/SG/GR1/ANIMHOMELOGO/HOMELOGO")->AsShapeList();
-        mOldLogo = mSide->GetPath("HOMELOGOS/ANIMOLDHOMELOGO/OLDHOMELOGO")->AsShapeList();
-        if (!cFESettings::Get()->IsFranchise()
-            && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
-            if (cFESettings::Get()->IsHomeRunDerby() == 1
-                || cFESettings::Get()->IsPitcherShowdown() == 1
-                || cFESettings::Get()->IsBatterPitcherDuel() == 1)
-                mTeam = HashTableKey(gAmericanLeagueName);
-            else
-                mTeam = cFESettings::GetDefaultHomeTeamKey();
-        }
+    mSide = screen->Get("HOMETEAM", true)->AsGroup();
+    mPreviousAnim = screen->FindAnim("HOMEANIMPREV");
+    mNextAnim = screen->FindAnim("HOMEANIMNEXT");
+    if (screen->Find("HOMEANIM", true)) {
+        mArrows = screen->Get("HOMEANIM", true)->AsGroup();
+        mArrows->SetVisible(false);
     } else {
-        mSide = screen->Get("AWAYTEAM", true)->AsGroup();
-        mPreviousAnim = screen->FindAnim("AWAYANIMPREV");
-        mNextAnim = screen->FindAnim("AWAYANIMNEXT");
-        if (screen->Find("AWAYANIM", true)) {
-            mArrows = screen->Get("AWAYANIM", true)->AsGroup();
-            mArrows->SetVisible(false);
-        } else {
-            mArrows = 0;
-        }
-        mRatings = mSide->GetPath("AWAYINFO/AWAYRATINGS")->AsGroup();
-        mInfo = mSide->GetPath("AWAYINFO")->AsGroup();
-        mLogos = mSide->GetPath("AWAYLOGOS")->AsGroup();
-        mOldColorBar = mLogos->Get("OLDAWAYCB", true)->AsShapeList();
-        mLogo = mSide->GetPath("AWAYLOGOS/SG/GR1/ANIMAWAYLOGO/AWAYLOGO")->AsShapeList();
-        mOldLogo = mSide->GetPath("AWAYLOGOS/ANIMOLDAWAYLOGO/OLDAWAYLOGO")->AsShapeList();
-        if (!cFESettings::Get()->IsFranchise()
-            && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
-            if (cFESettings::Get()->IsHomeRunDerby() == 1
-                || cFESettings::Get()->IsPitcherShowdown() == 1
-                || cFESettings::Get()->IsBatterPitcherDuel() == 1)
-                mTeam = HashTableKey(gNationalLeagueName);
-            else
-                mTeam = cFESettings::GetDefaultAwayTeamKey();
-        }
+        mArrows = 0;
     }
+    mRatings = mSide->GetPath("HOMEINFO/HOMERATINGS")->AsGroup();
+    mInfo = mSide->GetPath("HOMEINFO")->AsGroup();
+    mLogos = mSide->GetPath("HOMELOGOS")->AsGroup();
+    mOldColorBar = mLogos->Get("OLDHOMECB", true)->AsShapeList();
+    mLogo = mSide->GetPath("HOMELOGOS/SG/GR1/ANIMHOMELOGO/HOMELOGO")->AsShapeList();
+    mOldLogo = mSide->GetPath("HOMELOGOS/ANIMOLDHOMELOGO/OLDHOMELOGO")->AsShapeList();
+    if (!cFESettings::Get()->IsFranchise()
+        && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
+        if (cFESettings::Get()->IsHomeRunDerby() == 1
+            || cFESettings::Get()->IsPitcherShowdown() == 1
+            || cFESettings::Get()->IsBatterPitcherDuel() == 1)
+            mTeam = HashTableKey(gAmericanLeagueName);
+        else
+            mTeam = cFESettings::GetDefaultHomeTeamKey();
+    }
+}
+
+// The same for the visitors.
+inline void cFETeamPanel::AttachAway(cFEScreen* screen)
+{
+    mSide = screen->Get("AWAYTEAM", true)->AsGroup();
+    mPreviousAnim = screen->FindAnim("AWAYANIMPREV");
+    mNextAnim = screen->FindAnim("AWAYANIMNEXT");
+    if (screen->Find("AWAYANIM", true)) {
+        mArrows = screen->Get("AWAYANIM", true)->AsGroup();
+        mArrows->SetVisible(false);
+    } else {
+        mArrows = 0;
+    }
+    mRatings = mSide->GetPath("AWAYINFO/AWAYRATINGS")->AsGroup();
+    mInfo = mSide->GetPath("AWAYINFO")->AsGroup();
+    mLogos = mSide->GetPath("AWAYLOGOS")->AsGroup();
+    mOldColorBar = mLogos->Get("OLDAWAYCB", true)->AsShapeList();
+    mLogo = mSide->GetPath("AWAYLOGOS/SG/GR1/ANIMAWAYLOGO/AWAYLOGO")->AsShapeList();
+    mOldLogo = mSide->GetPath("AWAYLOGOS/ANIMOLDAWAYLOGO/OLDAWAYLOGO")->AsShapeList();
+    if (!cFESettings::Get()->IsFranchise()
+        && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS)) {
+        if (cFESettings::Get()->IsHomeRunDerby() == 1
+            || cFESettings::Get()->IsPitcherShowdown() == 1
+            || cFESettings::Get()->IsBatterPitcherDuel() == 1)
+            mTeam = HashTableKey(gNationalLeagueName);
+        else
+            mTeam = cFESettings::GetDefaultAwayTeamKey();
+    }
+}
+
+// Finds the parts that have the same names on both sides.
+inline void cFETeamPanel::AttachShared()
+{
     mTeamSpin = mLogos->Get("SG", true)->AsSpinGroup();
     mLeagueSpin = mSide->GetPath("LEAGUESG")->AsSpinGroup();
     mNameGroup = mSide->GetPath("TEAMNAMEGR")->AsGroup();
@@ -113,6 +117,22 @@ void cFETeamPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
     mWordmark->SetUnk20(1);
     UpdateRatings();
     mIsAttached = 1;
+}
+
+// Finds the parts of the side in the layout.
+void cFETeamPanel::Attach(cFEScreen* screen, int isHome, unsigned int team)
+{
+    cFEPanel::Attach(screen, isHome, team);
+    bool isFixed = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_DISALLOW_TEAM_CHANGE);
+    mCanChangeTeam = !isFixed;
+    mEnterAnim = screen->FindAnim("ENTER");
+    if (isHome == 1) {
+        AttachHome(screen);
+        AttachShared();
+    } else {
+        AttachAway(screen);
+        AttachShared();
+    }
 }
 
 // Goes away for the panel before.

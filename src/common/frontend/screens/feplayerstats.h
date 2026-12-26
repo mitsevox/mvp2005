@@ -90,6 +90,8 @@ public:
     static int GetYear(int page);
     static unsigned short* FormatTitle(unsigned short* text, int kind, int page);
     static unsigned short* FormatYear(unsigned short* text, int year);
+    // Whether the statistics of this kind are a pitcher's.
+    static int IsPitching(int kind) { return kind == KIND_PITCHING; }
     static unsigned short* FormatSplit(unsigned short* text, int kind, int split);
 
 private:

@@ -281,6 +281,9 @@ void cFEFTeamBudget::OnSpin(cFESpinGroup* spin, bool next) {
     }
 }
 
+// The player of a row of the list.
+static inline const int& GetRowPlayer(const int* players, int row) { return players[row]; }
+
 // Fills the list with the players of a level, or of all, and what each earns or asks for. Players
 // whose contract is over are marked.
 void cFEFTeamBudget::ShowPlayers() {
@@ -361,22 +364,23 @@ void cFEFTeamBudget::ShowPlayers() {
         mCell->SetRowCount(count, false);
         mCell->Init();
         for (int row = 0; row < count; ++row) {
-            unsigned int player = mPlayers[row];
+            int column = 0;
+            unsigned int player = GetRowPlayer(mPlayers, row);
             if (mList == LIST_ROOKIES) {
-                mCell->SetCellText(row, COLUMN_EXPIRED, " ", FEELEMENT_TEXT);
+                mCell->SetCellText(row, column++, " ", FEELEMENT_TEXT);
             } else {
                 sprintf(text, "%s",
                         !tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player) ? "!"
                                                                                              : " ");
-                mCell->SetCellText(row, COLUMN_EXPIRED, text, FEELEMENT_TEXT);
+                mCell->SetCellText(row, column++, text, FEELEMENT_TEXT);
             }
             int position = tables->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
-            mCell->SetCellText(row, COLUMN_POSITION, GetPositionName(position), FEELEMENT_TEXT);
+            mCell->SetCellText(row, column++, GetPositionName(position), FEELEMENT_TEXT);
             FormatPlayerName(name, player, FENAME_INITIAL);
-            mCell->SetCellText(row, COLUMN_NAME, name, FEELEMENT_TEXT);
+            mCell->SetCellText(row, column++, name, FEELEMENT_TEXT);
             overall = GetOverallRating(GetPlayerOverall(player, 0));
             sprintf(text, "%f", overall);
-            mCell->SetCellText(row, COLUMN_OVERALL, text, FEELEMENT_TEXT);
+            mCell->SetCellText(row, column++, text, FEELEMENT_TEXT);
             float salary;
             unsigned int years;
             int role;
@@ -393,7 +397,7 @@ void cFEFTeamBudget::ShowPlayers() {
             unsigned short line[128];
             FormatMillions(money, salary);
             USTR_sprintf(line, gLocale->GetText(14493), years, money);
-            mCell->SetCellText(row, COLUMN_CONTRACT, line, FEELEMENT_TEXT);
+            mCell->SetCellText(row, column++, line, FEELEMENT_TEXT);
         }
         mCell->SetHighlighted(true);
         mCell->SetEnabled(true);

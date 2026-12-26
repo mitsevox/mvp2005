@@ -92,6 +92,8 @@ struct cInGameBaseRunner {
 
     void Clear();
     void Set(int rosterIndex, int pitcherIndex, int earned);
+    // The runner on the batting club, or NO_ROSTER_INDEX.
+    unsigned char GetRosterIndex() const { return mRosterIndex; }
 
     unsigned char mRosterIndex;   // 0x0 the runner on the batting club, or NO_ROSTER_INDEX
     unsigned char mPitcherIndex;  // 0x1 the pitcher who let him on, who is charged if he scores
