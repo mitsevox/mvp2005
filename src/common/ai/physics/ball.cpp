@@ -36,6 +36,7 @@
 #include "common/interface/animationpreview.h"
 #include "common/interface/pitchmeter.h"
 #include "common/render/scenerender.h"
+#include "gc/exception/gameglobals.h"
 #include "gc/exception/gameloop.h"
 #include <math.h>
 
@@ -220,10 +221,8 @@ float gShortThrowLimit = 96.0f;
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 extern float gBatPlane;
-extern bool gHideBall;
 // What the renderer multiplies a model's colours by.
 extern COORD4 GlobalDiffuse;
-extern bool gDrawPlayers;
 // How much of the way to its new place the ball in a hand is drawn, when it is smoothed.
 float gHeldBallSmoothing = 0.5f;
 

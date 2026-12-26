@@ -2,13 +2,11 @@
 #ifndef CAMERAPRIVATE_H
 #define CAMERAPRIVATE_H
 
+#include "common/hermitecurve.h"
 #include "realcore/realmath.h"
 #include <math.h>
 
 extern const COORD3 gUnitZ;
-
-float InterpolateCubicHermite(float left, float right, float leftTangent, float rightTangent,
-                              float t);
 
 // The range and the step of a setting that is an angle in radians.
 static const char* sAngleRange = "-3.1415,3.1415,.001";

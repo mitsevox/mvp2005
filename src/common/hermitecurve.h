@@ -8,6 +8,10 @@
 class cFloatColor;
 class cTPScene;
 
+// A height between two others at a fraction of the way, from the slope at each end.
+float InterpolateCubicHermite(float left, float right, float leftTangent, float rightTangent,
+                              float t);
+
 // A curve between two heights, from its slope at each end.
 class CubicHermiteSegment {
 public:

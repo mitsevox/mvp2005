@@ -47,7 +47,7 @@ void AddMvpPoints()
 {
     int row = gDatabase->GetSelectedStoredRow();
     if (row != -1)
-        gDatabase->AccumulateRowCounters(row, (int)lbl_8061B9A0->GetPoints());
+        gDatabase->AccumulateRowCounters(row, (int)gFEDebugMenu->GetPoints());
 }
 
 // Does nothing: the function of the season that it calls is empty.
@@ -274,7 +274,7 @@ void DumpDatabase()
 void ReloadLayouts()
 {
     cFEManager::Get()->GetScreenFactory()->ReloadLayouts();
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
 }
 
 // Skips the rest of the song that plays.

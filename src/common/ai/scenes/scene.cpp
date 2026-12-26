@@ -34,7 +34,7 @@
 #include "common/script/scriptmanager.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "gc/exception/positioniterator.h"
 #include "eagl/dlopen.h"
 #include "eagl/eaglanim.h"
@@ -2184,7 +2184,7 @@ const cSceneRules* cTPScene::GetRules()
 }
 
 // The shared input latches hold one full word per action.
-bool gViewportTest; // a tuning setting (beastglobals.cpp); nothing else reads it
+bool gViewportTest; // a tuning setting (cBeastGlobals::Register); nothing else reads it
 int gLatchedControls[265];
 
 // A control stays latched until the latches are cleared, so that a press in either half of a frame

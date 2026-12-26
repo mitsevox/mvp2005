@@ -36,9 +36,6 @@ void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector);
 
 float GetPitchSpeedFactor(float speed, int difficulty, cTPScene* scene, int side);
 
-// Stops the pitcher's update while set.
-extern bool gStadiumViewer;
-
 // By side: how many pitches its pitcher has thrown, read when the pitch countdown starts again.
 int gPitchSelectionPitchCounts[2] = {0, 0};
 // The ends GetPitchRatingScale moves between, for a rating of 1 and of 7.

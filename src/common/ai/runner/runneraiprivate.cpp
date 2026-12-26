@@ -1749,7 +1749,7 @@ inline bool cRunnerAIPrivate::IsRunningOnPitch(cPlayer* runner) {
     int strikes = game->GetStrikes();
     bool fullCount = false;
     if (outs == 2 && balls == 3)
-        fullCount = strikes == *lbl_8061B9C4 - 1;
+        fullCount = strikes == *gStrikesForOut - 1;
     return fullCount;
 }
 
