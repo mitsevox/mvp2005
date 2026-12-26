@@ -1399,12 +1399,12 @@ config.libs = [
         "libsn",
         cflags_libsn,
         [
-            # SN's debug stub, hand-written assembly in SN's library (docs/sdk.md): asm only.
-            Object(NonMatching, "libsn/crt0.s"),
-            Object(NonMatching, "libsn/ppcdown.c"),
-            Object(NonMatching, "libsn/fileserver.c"),
-            Object(NonMatching, "libsn/proview.c"),
-            Object(NonMatching, "libsn/tealeaf.c"),
+            # SN's start-up code and debug stub: hand-written assembly in SN's library (docs/sdk.md).
+            Object(Matching, "libsn/crt0.s"),
+            Object(Matching, "libsn/ppcdown.s"),
+            Object(Matching, "libsn/fileserver.s"),
+            Object(Matching, "libsn/proview.s"),
+            Object(Matching, "libsn/tealeaf.s"),
             Object(Matching, "libsn/FSasync.c"),
             Object(Matching, "libsn/sndvd.c"),
             Object(Matching, "libsn/dummy.c"),

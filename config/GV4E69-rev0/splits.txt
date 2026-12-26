@@ -1668,20 +1668,23 @@ libsn/crt0.s:
 	.init       start:0x80003100 end:0x800034A0
 	.data       start:0x8062EEE0 end:0x8062EF30 align:32
 
-libsn/ppcdown.c:
+libsn/ppcdown.s:
 	.text       start:0x80403E80 end:0x80405F00
 	.data       start:0x8062EF30 end:0x8062F0C0
+	.bss        start:0x806B9960 end:0x806C31C0 align:32
 
-libsn/fileserver.c:
+libsn/fileserver.s:
 	.text       start:0x80405F00 end:0x80406250
 	.data       start:0x8062F0C0 end:0x8062F1E0
 
-libsn/proview.c:
+libsn/proview.s:
 	.text       start:0x80406250 end:0x80406C74
 	.data       start:0x8062F1E0 end:0x8062F1F0
+	.bss        start:0x806C31C0 end:0x806C31E0
 
-libsn/tealeaf.c:
+libsn/tealeaf.s:
 	.text       start:0x80406C74 end:0x80406DCC
+	.rodata     start:0x8060E9D0 end:0x8060E9D8
 
 libsn/FSasync.c:
 	.text       start:0x80406DCC end:0x80407604
