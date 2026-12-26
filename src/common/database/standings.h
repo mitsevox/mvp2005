@@ -47,8 +47,8 @@ enum ePlayoffPlace {
     PLAYOFFS_DIVISION_WINNER,    // of the season or of a half of it
     PLAYOFFS_WILD_CARD,          // of its league
     PLAYOFFS_DIVISION_WILD_CARD, // of its division
-    // It is in, but not known as what. In the Eastern League the second club of a division stays so, and after a tie
-    // the first one too.
+    // It is in, but not known as what. In the Eastern League the second club of a division stays
+    // so, and after a tie the first one too.
     PLAYOFFS_PLACE_OPEN
 };
 
@@ -80,10 +80,13 @@ struct cDivisionStanding : public cWildCardStanding {
 };
 
 // Clubs in order, best first, with up to two that are left out of the count.
-template <class T, int N>
+template <class T>
 class cStandingList : public cPickListBase<T> {
 public:
-    inline cStandingList();
+    cStandingList(T* values, unsigned int capacity)
+        : cPickListBase<T>(values, capacity), mSkipped(mSkippedStorage, 2)
+    {
+    }
     virtual ~cStandingList() {}
 
     virtual void ClearSkipped() { mSkipped.Clear(); }
@@ -148,13 +151,24 @@ public:
 private:
     cPickListBase<int> mSkipped; // 0x14
     int mSkippedStorage[2];      // 0x28
-    T mStorage[N];               // 0x30
 };
 
-typedef cStandingList<cDivisionStanding, 8> cDivisionStandings;
+typedef cStandingList<cDivisionStanding> cDivisionStandings;
+typedef cStandingList<cWildCardStanding> cWildCardStandings;
+
+// Such a list with room for its clubs.
+template <class T, int N>
+struct cStandingStorage {
+    inline cStandingStorage();
+
+    cStandingList<T> mList;  // 0x00
+    T mClubs[N];             // 0x30
+};
+
 // The clubs that a wild card race lists.
 enum { kNumWildCardClubs = 4 };
-typedef cStandingList<cWildCardStanding, kNumWildCardClubs> cWildCardStandings;
+typedef cStandingStorage<cDivisionStanding, 8> cDivisionStorage;
+typedef cStandingStorage<cWildCardStanding, kNumWildCardClubs> cWildCardStorage;
 
 // The standings of one level of play. The functions are in tourneylogic_all.
 class cStandings {
@@ -174,8 +188,6 @@ public:
     virtual void Clear();
     // Works the standings out from the season's games.
     virtual void Update() = 0;
-    // The clubs of a division and of a league's wild card race, or 0 for a level without one. The numbers
-    // run on from level to level.
     virtual cDivisionStandings* GetDivision(int division) = 0;
     virtual cWildCardStandings* GetWildCardRace(int league) = 0;
     virtual void UpdateDivision(cPickList<int>* teams, int division);
@@ -199,13 +211,12 @@ public:
     int mLevel;                                         // 0x000
     cDatabaseTableManager* mManager;                    // 0x004
     cSeasonCalendar* mCalendar;                         // 0x008
-    cDivisionStandings mDivisions[NUM_DIVISIONS];       // 0x00C
-    cWildCardStandings mWildCards[NUM_WILD_CARD_RACES]; // 0xBDC
+    cDivisionStorage mDivisions[NUM_DIVISIONS];         // 0x00C
+    cWildCardStorage mWildCards[NUM_WILD_CARD_RACES];   // 0xBDC
 };
 
 template <class T, int N>
-inline cStandingList<T, N>::cStandingList()
-    : cPickListBase<T>(mStorage, N), mSkipped(mSkippedStorage, 2)
+inline cStandingStorage<T, N>::cStandingStorage() : mList(mClubs, N)
 {
 }
 
@@ -216,9 +227,10 @@ public:
         : cStandings(0, manager, calendar)
     {
     }
+    virtual ~cMajorLeagueStandings() {}
     virtual void Update();
-    virtual cDivisionStandings* GetDivision(int division) { return &mDivisions[division]; }
-    virtual cWildCardStandings* GetWildCardRace(int league) { return &mWildCards[league]; }
+    virtual cDivisionStandings* GetDivision(int division) { return &mDivisions[division].mList; }
+    virtual cWildCardStandings* GetWildCardRace(int league) { return &mWildCards[league].mList; }
 };
 
 // Triple-A, from division 6 and wild card race 2 on.
@@ -228,13 +240,18 @@ public:
         : cStandings(1, manager, calendar)
     {
     }
+    virtual ~cTripleAStandings() {}
     virtual void Update();
     virtual cDivisionStandings* GetDivision(int division)
     {
         int index = division - 6;
-        return &mDivisions[index];
+        return &mDivisions[index].mList;
     }
-    virtual cWildCardStandings* GetWildCardRace(int league) { return &mWildCards[league - 2]; }
+    virtual cWildCardStandings* GetWildCardRace(int league)
+    {
+        int index = league - 2;
+        return &mWildCards[index].mList;
+    }
 };
 
 // A level that plays its season in two halves, with standings for each of them. In one league of
@@ -246,10 +263,10 @@ public:
     {
         Clear();
     }
+    virtual ~cSplitSeasonStandings() {}
     virtual void Clear();
     virtual cDivisionStandings* GetDivision(int division) { return GetFirstHalf(division); }
     virtual void UpdateDivision(cPickList<int>* teams, int division);
-    // A division's clubs in each half of the season, and those that race for its wild card.
     virtual cDivisionStandings* GetFirstHalf(int division) = 0;
     virtual cDivisionStandings* GetSecondHalf(int division) = 0;
     virtual cDivisionStandings* GetWildCard(int division) = 0;
@@ -266,8 +283,8 @@ public:
     void FillHalf(cDivisionStandings* standings, cPickList<int>* teams, int division, int half);
     void SettleHalf(int league, int half, cDivisionStanding& first, cDivisionStanding& second);
 
-    cDivisionStandings mSecondHalf[NUM_DIVISIONS];        // 0x0DC0 the first half's are in mDivisions
-    cDivisionStandings mDivisionWildCards[NUM_DIVISIONS]; // 0x1990
+    cDivisionStorage mSecondHalf[NUM_DIVISIONS];          // 0x0DC0 the first half's are in mDivisions
+    cDivisionStorage mDivisionWildCards[NUM_DIVISIONS];   // 0x1990
 };
 
 // Double-A, from division 13 on. It has no wild card.
@@ -277,14 +294,19 @@ public:
         : cSplitSeasonStandings(2, manager, calendar)
     {
     }
+    virtual ~cDoubleAStandings() {}
     virtual void Update();
     virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
     virtual cDivisionStandings* GetFirstHalf(int division)
     {
         int index = division - 13;
-        return &mDivisions[index];
+        return &mDivisions[index].mList;
     }
-    virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 13]; }
+    virtual cDivisionStandings* GetSecondHalf(int division)
+    {
+        int index = division - 13;
+        return &mSecondHalf[index].mList;
+    }
     virtual cDivisionStandings* GetWildCard(int) { return 0; }
 };
 
@@ -295,15 +317,24 @@ public:
         : cSplitSeasonStandings(3, manager, calendar)
     {
     }
+    virtual ~cSingleAStandings() {}
     virtual void Update();
     virtual cWildCardStandings* GetWildCardRace(int) { return 0; }
     virtual cDivisionStandings* GetFirstHalf(int division)
     {
         int index = division - 19;
-        return &mDivisions[index];
+        return &mDivisions[index].mList;
     }
-    virtual cDivisionStandings* GetSecondHalf(int division) { return &mSecondHalf[division - 19]; }
-    virtual cDivisionStandings* GetWildCard(int division) { return &mDivisionWildCards[division - 19]; }
+    virtual cDivisionStandings* GetSecondHalf(int division)
+    {
+        int index = division - 19;
+        return &mSecondHalf[index].mList;
+    }
+    virtual cDivisionStandings* GetWildCard(int division)
+    {
+        int index = division - 19;
+        return &mDivisionWildCards[index].mList;
+    }
 };
 
 // The part of a normal distribution between its middle and a number of standard deviations from it.

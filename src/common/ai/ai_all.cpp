@@ -2,13 +2,13 @@
 // that includes each of its source files in turn. The name is ours: EA's name for it is not in the
 // binary. EA's files are known from their __FILE__ paths and follow here in .rodata order: bullpenai,
 // benchai, aimanager, stadium, ball, bat, scene, defsubstitutionmgr, offstrategymgr,
-// substitutionmgr, umpireai (docs/filemap.md "The gameplay objects"). Files not yet written in C
-// are left out, so the unit stays unlinked until every file is here.
+// substitutionmgr, umpireai (docs/filemap.md "The gameplay objects"). The names of the other files are
+// ours. The unit stays unlinked until every function is exact.
 // Extent: .text from 0x80176620 to 0x801C19B4, between two static-initializer ends.
-#include "common/geomlib/geomlib.h"
 #include "common/ai/bullpen/bullpenai.cpp"
 #include "common/ai/bench/benchai.cpp"
 #include "common/ai/general/aimanager.cpp"
+#include "common/ai/general/skilltunables.cpp"
 #include "common/ai/general/stadium.cpp"
 #include "common/ai/physics/ball.cpp"
 #include "common/ai/physics/bat.cpp"

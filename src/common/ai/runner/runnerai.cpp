@@ -2,6 +2,20 @@
 // "/mvp2004/source/common/ai/runner/runnerai.cpp" at 0x802587BC, 0x802588D4 and 0x8025900C.
 // The candidate text starts at the destructor at 0x80256F9C and reaches the runattrib.cpp
 // routines at 0x80259E3C. The internal file edges are still open.
+#include "common/main/tp.h"
+#include "common/assetmanager/resource_model_banks.h"
+#include "common/animation/animationmarkers.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/render/stadiumrender.h"
+#include "gamelib/animlib/animgraph.h"
+#include "common/script/scriptrequest.h"
+#include "common/script/scriptrecord.h"
+#include "common/ai/general/emotionmixer.h"
+
+// Nothing reads this.
+static int sUnk8061E4C8 = 1;
+
+#include "common/debug/debugpages.h"
 #include "common/ai/runner/runnerai.h"
 
 #include "common/ai/fielder/fielderai.h"

@@ -5,8 +5,9 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEPopup;
+
 // Tells the manager of a franchise that the job is lost, and whether another team offers a new one.
-// In progress.
 class cFEFTermination : public cFEMenuScreen {
 public:
     cFEFTermination(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -24,11 +25,12 @@ public:
     virtual void GetNextScreen(char* name);
 
     static void OnPopupClosed(int choice, cFEMenuScreen* screen);
-    static bool Unk804A334C(int choice, int screen);
+    // The message has to be closed with its button.
+    static bool MayNotLeave();
 
 private:
-    char mPad134[0x4]; // Not read yet.
-    bool mHasOffer;
+    cFEPopup* mPopup;
+    int mHasOffer;
 };
 
 #endif

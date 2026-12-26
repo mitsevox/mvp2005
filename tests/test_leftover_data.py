@@ -227,6 +227,7 @@ class Unfinished(unittest.TestCase):
              "gTable": [(BASE + 0x100, 8, False), (BASE + 0x200, 8, True)]}  # and another unit's static
     EXTENT = (BASE, BASE + 12)
     SHARED = [("shared", BASE, BASE + 4)]
+    SAME = b"abc\0"
 
     def places(self, obj):
         return leftover_data.Places(obj, {".text": [(self.READ, self.READ + 32)], ".rodata": [self.EXTENT]}, self.KNOWN)
@@ -295,6 +296,26 @@ class Unfinished(unittest.TestCase):
         self.assertIn("where main.dol does", self.fails(self.fill_text, text, [1], (*text, LIS_R9, ADDI_R4)))
         self.assertIn("where main.dol does", self.fails(self.fill_text, text, [1], (BLR,) * 5 + (LIS_R9, ADDI_R4)))
         self.assertIn("where main.dol does", self.fails(self.fill_text, text, [1], text, function="Unknown"))
+
+    def test_a_shared_text_that_a_table_without_a_name_points_to(self):
+        other = b"xyz\0"
+
+        def fill(first, second):
+            """Our section is the pointers to two texts and the texts; the game's has the shared one first."""
+            path = self.dir / "a.o"
+            elf(path, [(".text", 1, code(BLR)), (".rodata", 1, b"\0" * 8 + other + self.SAME)],
+                [("", 0, 0, 0, 3, 2)], {2: [(0, 1, 1, 12), (4, 1, 1, 8)]})
+            obj = Elf(path.read_bytes())
+            places = leftover_data.Places(obj, {".rodata": [(BASE, BASE + 16)]}, {})
+            game = dol(self.dir / "main.dol", code(BLR), self.SAME + struct.pack(">2I", first, second) + other)
+            leftover_data.fill(obj, ".rodata", self.SHARED, places.ranges, game, places)
+            leftover_data.check_ours(obj, ".rodata", self.SHARED, game, places)
+            return bytes(obj.contents[obj.index(".rodata")])
+
+        self.assertEqual(fill(BASE, BASE + 12), self.SAME + b"\0" * 8 + other)
+        # the original's table has the texts the other way round, or no pointer to the shared one
+        self.assertIn("points elsewhere", self.fails(fill, BASE + 12, BASE))
+        self.assertIn("where main.dol does", self.fails(fill, BASE + 12, BASE + 12))
 
 
 if __name__ == "__main__":

@@ -15,8 +15,6 @@
 #include "common/interface/fieldermarkers.h"
 
 extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
-extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
-                              float* time);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 extern "C" int ReportDebugMessage(const char* format, ...);
 
@@ -1398,13 +1396,15 @@ int FieldingPredictor::ChooseMode3Action()
     if (base == -1)
         base = 1;
 
-    if (mPredictions.mAction.mStealing != 1) {
-        const int choices[4] = {63, 64, 65, 1};
-        return choices[base];
+    int play;
+    if (mPredictions.mAction.mStealing == 1) {
+        const int plays[NUM_BASES] = { 1, 60, 61, 62 };
+        play = plays[base];
+    } else {
+        const int plays[NUM_BASES] = { 63, 64, 65, 1 };
+        play = plays[base];
     }
-
-    const int choices[4] = {1, 60, 61, 62};
-    return choices[base];
+    return play;
 }
 
 // How deep a batted ball is hit: 2 in the infield, 1 to the shallow outfield and 0 past it. With
@@ -1889,7 +1889,7 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
 // The quicker estimate of when a fielder's throw to a point leaves their hand.
 float cLivePlayAI::ApproximateThrowRelease(cBallActor* ball, cPlayer* player, int base,
                                            const COORD3& target, int hurry, int kind,
-                                           COORD3* point, float* throwSpeed)
+                                           COORD3* point, float* throwSpeed, const COORD3*)
 {
     int animation = ChooseThrowAnimation(player, target, base, hurry, kind);
     return TabulateThrowRelease(ball, player, target, animation, point, throwSpeed, 0);
@@ -1984,7 +1984,7 @@ float cLivePlayAI::EstimateBallTransferTime(cBallActor* ball, cPlayer* player,
 // Allows a second for a toss to a base, let go a foot in front of the fielder.
 float cLivePlayAI::GetBaseTossTime(cPlayer* player, int base, COORD3* point, float* throwSpeed)
 {
-    float time;
+    float time = 0.0f;
     const float release = 0.55f;
     const float flight = 0.45f;
     time = release + flight;
@@ -2152,6 +2152,7 @@ float gRunnerForBaseDistanceSquared = 48.0f * 48.0f;    // farther out, one for 
 float gRunnerNearThrowDistanceSquared = 180.0f * 180.0f; // farther out, a runner may not count
 float gRunnerInWayTurn = 3.0f;                          // degrees, for a runner on the line
 float gRunnerSideTurn = 30.0f;                          // degrees, for one to a side of it
+float gUnk8061D134 = 100.0f;                            // nothing reads this one
 
 // Finds the runner who is most in the way of a throw to a base. A runner counts within 15 feet of
 // the throw's line, bound for the base, or live and bound for the one before it. The one nearest
@@ -2287,7 +2288,7 @@ CoverageJobSpot cLivePlayAI::GetThrowSpot(cBallActor* ball, cPlayer* thrower, cP
     COORD3 basePoint = GetBasePosition(base);
     CoverageJobSpot result;
     float time = 0.0f;
-    COORD3 from = fn_801F2A44(this, ball, player, base, &time);
+    COORD3 from = PredictThrowOrigin(ball, player, base, &time);
     COORD3 way = Subtract(from, basePoint);
     COORD3 spot = basePoint;
     int steal = kind == 5 || kind == 6 || kind == 10;

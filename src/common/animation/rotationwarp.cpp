@@ -11,13 +11,13 @@ cGeneralRotationWarp::cGeneralRotationWarp() : cAnimationWarp(sTypeId) {
     mDirection = 0.0f;
 }
 
-// Tears down the direction tuning record.
-cGeneralRotationWarp::~cGeneralRotationWarp() {
-}
-
 // Exposes the heading adjustment to the tuning system.
 void cGeneralRotationWarp::Register() {
     AddFloat("Direction", &mDirection, "-6.29,6.29,3", 0);
+}
+
+// Tears down the direction tuning record.
+cGeneralRotationWarp::~cGeneralRotationWarp() {
 }
 
 // Looks the player up and leaves them as they are.
@@ -39,14 +39,14 @@ cSetPosRotWarp::cSetPosRotWarp() : cAnimationWarp(sTypeId) {
     mSetPosition = false;
 }
 
-// Tears down the saved-placement tuning record.
-cSetPosRotWarp::~cSetPosRotWarp() {
-}
-
 // Makes the saved heading and position independent options in the tuning data.
 void cSetPosRotWarp::Register() {
     AddBool("SetDir", &mSetDirection, 0, 0);
     AddBool("SetPos", &mSetPosition, 0, 0);
+}
+
+// Tears down the saved-placement tuning record.
+cSetPosRotWarp::~cSetPosRotWarp() {
 }
 
 // Puts the player at the place and the heading set for them, when the animation starts or starts over.
@@ -70,12 +70,10 @@ cTunables* cSetPosRotWarp::Create() {
     return new (gMainHeap) cSetPosRotWarp;
 }
 
+const char* cFudgePosRotWarp::sName = "cFudgePosRotWarp";
+
 // Registers this kind of event-driven warp with the tuning system.
 cFudgePosRotWarp::cFudgePosRotWarp() : cAnimationWarp(0x1B26D314) {
-}
-
-// Tears down the motion event tuning record.
-cFudgePosRotWarp::~cFudgePosRotWarp() {
 }
 
 // Registers which events start, end and enter the warp and which event carries its target.
@@ -86,6 +84,10 @@ void cFudgePosRotWarp::Register() {
     AddHashEnum("Target", &mTarget, "_target_event_,End,cReleaseBall,cCatchBall,cTouchBase,cEndWarp");
 }
 
+// Tears down the motion event tuning record.
+cFudgePosRotWarp::~cFudgePosRotWarp() {
+}
+
 // Fits the animations just chosen to the point the player is asked to reach.
 void cFudgePosRotWarp::Begin(cChoice* choice, cChooseContext* context) {
     cPlayer* player = context->GetPlayer();
@@ -94,14 +96,6 @@ void cFudgePosRotWarp::Begin(cChoice* choice, cChooseContext* context) {
     cAnimationNode* node = player->mNodes618[0];
     unsigned int kind = node->mKindId;
     Fit(target, choice, player, 1, kind, position, node->GetHeading());
-}
-
-// The same for a plan: fits its animations to the point it is to reach.
-void cFudgePosRotWarp::SetTarget(cChooseContext* context, cChooseTarget* target) {
-    COORD3 position = target->GetPosition();
-    float heading = target->GetHeading();
-    cPlayer* player = context->GetPlayer();
-    Fit(target->mPositionA4, &target->mChoice, player, 0, target->mKindId, position, heading);
 }
 
 // Works out how far to move the player over, along the way of the animation, for it to bring the
@@ -222,6 +216,14 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
             choice->mFit.mOffset.x = -choice->mFit.mOffset.x;
         choice->mFit.mHasOffset = 1;
     }
+}
+
+// The same for a plan: fits its animations to the point it is to reach.
+void cFudgePosRotWarp::SetTarget(cChooseContext* context, cChooseTarget* target) {
+    COORD3 position = target->GetPosition();
+    float heading = target->GetHeading();
+    cPlayer* player = context->GetPlayer();
+    Fit(target->mPositionA4, &target->mChoice, player, 0, target->mKindId, position, heading);
 }
 
 // Builds a fresh event-driven warp on the game's main heap.

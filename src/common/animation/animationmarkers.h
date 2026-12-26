@@ -2,6 +2,7 @@
 #define ANIMATIONMARKERS_H
 
 #include "common/animation/animationevent.h"
+#include "common/assetmanager/skeletonnodes.h"
 
 // The events an animation can carry: each marks a moment of the animation, such as the ball leaving
 // the hand, and is sent to the player as the animation reaches it.
@@ -89,11 +90,11 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual int GetTransformLimb();
-    // Uses the current transform of the selected limb.
-    virtual bool UseLimbTransform() { return true; }
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 26; }
+    virtual int GetTransformLimb() { return gLConstraintNode; }
+    // Uses the current transform of the selected limb.
+    virtual bool UseLimbTransform() { return true; }
 
     // Whether the bat goes back to the player's hands, not to where the marker is.
     bool IsBatInHand() const { return mBatInHand; }
@@ -115,7 +116,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual int GetTransformLimb();
+    virtual int GetTransformLimb() { return gRConstraintNode; }
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 9; }
 
@@ -232,7 +233,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual int GetTransformLimb();
+    virtual int GetTransformLimb() { return gLConstraintNode; }
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 10; }
     virtual void Dispatch(cWarpObject* source, cLibNode* listener, float time, float duration);
@@ -321,7 +322,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual int GetTransformLimb();
+    virtual int GetTransformLimb() { return gRHandNode; }
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 28; }
 
@@ -958,6 +959,15 @@ public:
 
     enum { TYPE_ID = 0x84CEBE2C };
 };
+
+// The action states, by number, as the tuning data names them.
+#define ACTION_STATE_NAMES \
+    "?,_dontcare_,_unchanged_,idle,idle_ready,pitch,walkback_pitcher,idle_pitcher,strafe,run," \
+    "run_sharpturn,run_rundown,start_run,stop_run,stop_slide,stop_overrun,lead_stand," \
+    "lead_advance,lead_retreat,lead_retreat_slide,catch_stand,catch_stand_strtch," \
+    "catch_stand_dive,catch_stand_jump,catch_run,catch_run_dive,catch_run_jump,catch_climb," \
+    "throw_stand,throw_run,tag_stand,tag_run,dbplay_ready,homeplate_collision," \
+    "homeplate_collision_drop,"
 
 // Supplies the requested action state to playback.
 class cChangeActionState : public cAnimationMarker {

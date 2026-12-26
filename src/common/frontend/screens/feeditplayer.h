@@ -41,14 +41,7 @@ public:
     void ShowLeague(int league);
 
 private:
-    // Turns the lists to a club and shows its players.
-    void ShowTeam(int league, unsigned int team) {
-        mLeagueNames->SetIndex(league);
-        mLeagues->Get("LOGO", true)->AsShapeList()->SetIndex(league);
-        mTeamNames->SelectTeam(team, false);
-        mTeamLogos->SelectTeam(team, false);
-        OnNavBar(EDIT_PLAYER_LEAGUE, 0);
-    }
+    void ShowTeam(int league, unsigned int team);
 
     cFESpinGroup* mLeagues;         // 0x10EC
     cFESpinGroup* mTeams;           // 0x10F0

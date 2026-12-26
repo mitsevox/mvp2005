@@ -13,7 +13,8 @@ enum eFEMovie {
     FE_MOVIE_GAME = 11, // the opening film of the game
     FE_MOVIE_DEMO = 13,
     FE_MOVIE_FIRST_CAMEO = 19, // the films with a player start here
-    NUM_FE_CAMEO_MOVIES = 38
+    NUM_FE_CAMEO_MOVIES = 38,
+    FE_NUM_MOVIES = 59
 };
 
 class cFEMoviePlayer {

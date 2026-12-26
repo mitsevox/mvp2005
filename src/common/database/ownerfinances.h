@@ -130,6 +130,8 @@ public:
     cTicketPrices* GetTicketPrices() { return mTicketPrices; }
     cConcessionPrices* GetConcessionPrices() { return mConcessionPrices; }
     cSouvenirPrices* GetSouvenirPrices() { return mSouvenirPrices; }
+    float GetStarPower() const { return mStarPower; }
+    void SetStarPower(float starPower) { mStarPower = starPower; }
     cUnkPrices* GetUnk20() { return mUnk20; }
 
 private:
@@ -150,7 +152,7 @@ private:
     float mPayrollRevenue;               // 0xAC what a day brings until then
     int mLastPayrollDay;                 // 0xB0
     int mWasWarned;                      // 0xB4 about the payroll
-    float mUnkB8;                        // 0xB8 only cleared and saved
+    float mStarPower;                    // 0xB8 of the club when it was first asked for, or 0
     float mPayroll;                      // 0xBC when it was last looked at
     int mHasStartingBalance;             // 0xC0
 

@@ -219,6 +219,16 @@ public:
     // unless the override is 4 or 5, and the third baseman (4) on a job other than 1 unless the
     // infield alignment is 9 or 12 to 14 or the override is 3 to 5.
     bool UsesFixedSpot(int position, int job, int infield, int override);
+
+    // By infielder, from first base.
+    static const COORD3 sCoverBaseSpots[];
+    static const COORD3 sFixedSpots[];
+    // By base.
+    static const COORD3 sCoverSpots[][2];
+    static const COORD3 sBaseCoords[];
+    static const COORD3 sTowardPrevious[];
+    static const COORD3 sTowardNext[];
+    static const COORD3 sInsideBaseCoords[];
 };
 
 #endif

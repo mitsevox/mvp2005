@@ -7,8 +7,8 @@
 #define SCENE_H
 
 #include "realcore/realmath.h"
-#include "common/ai/player/player.h"
 #include "common/ai/general/aibase.h"
+#include "common/ai/player/playerslots.h"
 #include "common/ai/general/aimanager.h"
 #include "common/ai/physics/collider.h"
 #include "common/ai/scenes/scenebase.h"
@@ -43,6 +43,7 @@ class cBatActor;
 class cUmpire;
 class cUmpireAI;
 class cSceneObject;
+class cAnimActor;
 class cGameEvent;
 class cPickoffThrowEvent;
 class cRunnerAI;
@@ -63,6 +64,17 @@ class cShadowMap;
 
 namespace EAGL { class Irradiance; }
 namespace EAGLUtil { class SphereMapManager; }
+
+// The programmers' own settings are not in the released game: only their names are left.
+inline int ReadDebugText(const char* name, char* text)
+{
+    return 0;
+}
+
+inline int ReadDebugNumber(const char* name)
+{
+    return 0;
+}
 
 // The ground that lies in the ballpark's shadow, as a scene uses it. Its code is in
 // scenerenderer.cpp.
@@ -268,7 +280,7 @@ private:
     void RecordRunnerBase(cPlayer* runner, FieldBase base);
     int ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPlayer* batter,
                       int eventDetail);
-    void SetUpScenarioStats(int fromStart);
+    void SetUpScenarioStats(int isDebug);
     void SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned int runs);
 
 public:
@@ -491,9 +503,6 @@ public:
         return mBackend->mGame.mState->mState.GetFieldingSide();
     }
 
-    // The time played so far in seconds, whatever moment a replay shows.
-    float GetLiveTime() const { return mFrameCount * (1.0f / 60.0f); }
-
     // The team side for an index: 0..2 stand for themselves, 3 is the side at bat and 4 the other.
     int GetSide(int index)
     {
@@ -672,5 +681,14 @@ private:
     // Called when a player has changed slots. Empty in this build.
     void OnSlotAssigned();
 };
+
+inline float cTPScene::RandomFloat(float top, const char* file, int line) {
+    return mRandom->Random(1000000, file, line) * top * 0.000001f;
+}
+
+inline int cTPScene::Random(int range, const char* file, int line)
+{
+    return mRandom->Random(range, file, line);
+}
 
 #endif

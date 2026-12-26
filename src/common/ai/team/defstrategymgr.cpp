@@ -19,7 +19,27 @@ extern unsigned int gForcedInfieldOverride;
 extern unsigned int gForcedInfieldJobs[4];
 extern unsigned int gForcedOutfieldAlignment;
 extern unsigned int gForcedOutfieldDepth;
-extern bool gShowDefensiveStrategy; // debug menu: the choices are shown when they are made
+bool gShowDefensiveStrategy = false; // debug menu: the choices are shown when they are made
+
+// What the ways to line up are called, in the order of their enums (defensivealignments.h).
+const char* gInfieldAlignmentNames[NUM_INFIELD_ALIGNMENTS] = {
+    "if_spray",         "if_spray",         "if_standard_rh",   "if_standard_lh",
+    "if_slaphitter_rh", "if_slaphitter_lh", "if_pullhitter_rh", "if_pullhitter_lh",
+    "if_spray",         "if_infieldin",     "if_doubleplay_rh", "if_doubleplay_lh",
+    "if_sacbunt1_rh",   "if_sacbunt1_lh",   "if_sacbunt2",      "if_extremeshift_rh",
+    "if_extremeshift_lh",
+};
+const char* gInfieldOverrideNames[NUM_INFIELD_OVERRIDES] = {
+    "ifo_none",        "ifo_none",          "ifo_none",
+    "ifo_basehitbunt", "ifo_guardlines_rh", "ifo_guardlines_lh",
+};
+const char* gInfieldJobNames[4] = { "ifd_none", "ifd_none", "ifd_coverbase", "ifd_onbase" };
+const char* gOutfieldAlignmentNames[NUM_OUTFIELD_ALIGNMENTS] = {
+    "of_spray_rh",      "of_spray_rh",      "of_standard_rh",     "of_standard_lh",
+    "of_slaphitter_rh", "of_slaphitter_lh", "of_pullhitter_rh",   "of_pullhitter_lh",
+    "of_spray_rh",      "of_spray_lh",      "of_sacbunt",         "of_outfieldin",
+    "of_extremeshift_rh", "of_extremeshift_lh",
+};
 
 // Convert the four infield positions to job indices, defaulting to index zero.
 unsigned int GetInfieldJobIndex(unsigned int position) {

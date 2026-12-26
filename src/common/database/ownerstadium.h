@@ -73,7 +73,8 @@ private:
     int mOptions[kMaxStadiumOptions]; // 0x14
 };
 
-const int kMaxUpgradeLevels = 6;
+// The most levels that an upgrade can have.
+enum { kMaxUpgradeLevels = 6 };
 
 // A part of the ballpark that is built up level by level. In progress: what the last four virtual
 // functions are for is unknown.
@@ -129,8 +130,15 @@ private:
 };
 
 const int kNumSeatSections = 5;
+enum eSeatSection {
+    SEATS_LOWER_DECK,
+    SEATS_UPPER_DECK,
+    SEATS_FIELD,
+    SEATS_OUTFIELD,
+    SEATS_LUXURY_BOXES
+};
 
-// The seats of the five sections: lower deck, upper deck, field, outfield and luxury boxes.
+// The seats of the five sections.
 class cSeatSections : public cOwnerItems {
 public:
     cSeatSections(cOwnerLedger* ledger, float resaleRate, int name);

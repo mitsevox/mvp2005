@@ -30,6 +30,7 @@
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fesmartoptions.h"
 #include "common/spline.h"
+#include "gc/exception/beastglobals.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realfile/locatbig.h"
 #include "realcore/realfile/syncfile.h"
@@ -48,7 +49,6 @@ extern "C" {
 char* BIG_entryname(const void* header, int index, char* destination);
 }
 
-extern cSpline gPlayerRatingSpline;
 extern ResourceTagStore* lbl_8061EA68;
 
 void LoadTemporaryArchiveBuffer();
@@ -58,121 +58,6 @@ void ReleaseTemporaryArchiveBuffer();
 enum { MIN_ORGANIZATION_PLAYERS = 85, MIN_ORGANIZATION_PITCHERS = 24 };
 
 void MeasureText(const unsigned short* text, FONT* font, float* left, float* width);
-
-static const int sMonthNameIds[12] = {
-    0x260F, 0x2610, 0x2611, 0x2612, 0x2613, 0x2614, 0x2615, 0x2616, 0x2617, 0x2618, 0x2619, 0x261A,
-};
-
-static const int sMonthAbbreviationIds[12] = {
-    0x1A68, 0x1A69, 0x1A6A, 0x1A6B, 0x1A6C, 0x1A6D, 0x1A6E, 0x1A6F, 0x1A70, 0x1A71, 0x1A72, 0x1A73,
-};
-
-static const int sWeekdayNameIds[7] = {
-    0x1A7A, 0x1A74, 0x1A75, 0x1A76, 0x1A77, 0x1A78, 0x1A79,
-};
-
-// The clubs' names in the language file, by club: three kinds of name, and the city.
-static const int sTeamName0Ids[124] = {
-    0x0802, 0x0811, 0x0806, 0x07F8, 0x07F9, 0x080B, 0x07FD, 0x080C, 0x07FE, 0x0812, 0x07FF, 0x0807,
-    0x080D, 0x0800, 0x0813, 0x080E, 0x0801, 0x0809, 0x07FA, 0x0803, 0x080A, 0x080F, 0x0814, 0x0815,
-    0x0804, 0x0810, 0x07FB, 0x0805, 0x07FC, 0x0808, 0x0816, 0x0817, 0x4EEC, 0x4EE2, 0x4EE8, 0x4EED,
-    0x4EDE, 0x4EE9, 0x4EF8, 0x4EDF, 0x4EEE, 0x4EF9, 0x4EE0, 0x4EF0, 0x4EF1, 0x4EF2, 0x4EEA, 0x4EF3,
-    0x4EEF, 0x4EE3, 0x4EE4, 0x4EF5, 0x4EEB, 0x4EE5, 0x4EF4, 0x4EFA, 0x4EF6, 0x4EE6, 0x4EE7, 0x4EF7,
-    0x4EE1, 0x4EFB, 0x4F02, 0x4F03, 0x4F16, 0x4EFC, 0x4F08, 0x4F04, 0x4F0D, 0x4F09, 0x4F14, 0x4F05,
-    0x4F17, 0x4F06, 0x4F0A, 0x4F0F, 0x4F13, 0x4F0E, 0x4F0B, 0x4F10, 0x4EFD, 0x4EFE, 0x4EFF, 0x4F00,
-    0x4F07, 0x4F15, 0x4F12, 0x4F11, 0x4F01, 0x4F18, 0x4F0C, 0x4F19, 0x597C, 0x597D, 0x597E, 0x597F,
-    0x5980, 0x5981, 0x5982, 0x5983, 0x5984, 0x5985, 0x5986, 0x5987, 0x5988, 0x5989, 0x598A, 0x598B,
-    0x598C, 0x598D, 0x598E, 0x598F, 0x5990, 0x5991, 0x5992, 0x5993, 0x5994, 0x5995, 0x5996, 0x5997,
-    0x5998, 0x5999, 0x46B3, 0x46B6,
-};
-
-static const int sTeamName1Ids[124] = {
-    0x07DA, 0x07E9, 0x07DE, 0x07D0, 0x07D1, 0x07E3, 0x07D5, 0x07E4, 0x07D6, 0x07EA, 0x07D7, 0x07DF,
-    0x07E5, 0x07D8, 0x07EB, 0x07E6, 0x07D9, 0x07E1, 0x07D2, 0x07DB, 0x07E2, 0x07E7, 0x07EC, 0x07ED,
-    0x07DC, 0x07E8, 0x07D3, 0x07DD, 0x07D4, 0x07E0, 0x07EE, 0x07EF, 0x3E98, 0x3E8E, 0x3E94, 0x3E99,
-    0x3E8A, 0x3E95, 0x3EA4, 0x3E8B, 0x3E9A, 0x3EA5, 0x3E8C, 0x3E9C, 0x3E9D, 0x3E9E, 0x3E96, 0x3E9F,
-    0x3E9B, 0x3E8F, 0x3E90, 0x3EA1, 0x3E97, 0x3E91, 0x3EA0, 0x3EA6, 0x3EA2, 0x3E92, 0x3E93, 0x3EA3,
-    0x3E8D, 0x3EA7, 0x3EAE, 0x3EAF, 0x3EC2, 0x3EA8, 0x3EB4, 0x3EB0, 0x3EB9, 0x3EB5, 0x3EC0, 0x3EB1,
-    0x3EC3, 0x3EB2, 0x3EB6, 0x3EBB, 0x3EBF, 0x3EBA, 0x3EB7, 0x3EBC, 0x3EA9, 0x3EAA, 0x3EAB, 0x3EAC,
-    0x3EB3, 0x3EC1, 0x3EBE, 0x3EBD, 0x3EAD, 0x3EC4, 0x3EB8, 0x3EC5, 0x599A, 0x599B, 0x599C, 0x599D,
-    0x599E, 0x599F, 0x59A0, 0x59A1, 0x59A2, 0x59A3, 0x59A4, 0x59A5, 0x59A6, 0x59A7, 0x59A8, 0x59A9,
-    0x59AA, 0x59AB, 0x59AC, 0x59AD, 0x59AE, 0x59AF, 0x59B0, 0x59B1, 0x59B2, 0x59B3, 0x59B4, 0x59B5,
-    0x59B6, 0x59B7, 0x46B4, 0x46B7,
-};
-
-static const int sTeamName2Ids[124] = {
-    0x1C2A, 0x1C39, 0x1C2E, 0x1C20, 0x1C21, 0x1C33, 0x1C25, 0x1C34, 0x1C26, 0x1C3A, 0x1C27, 0x1C2F,
-    0x1C35, 0x1C28, 0x1C3B, 0x1C36, 0x1C29, 0x1C31, 0x1C22, 0x1C2B, 0x1C32, 0x1C37, 0x1C3C, 0x1C3D,
-    0x1C2C, 0x1C38, 0x1C23, 0x1C2D, 0x1C24, 0x1C30, 0x1C3E, 0x1C3F, 0x3F5D, 0x3F53, 0x3F59, 0x3F5E,
-    0x3F4F, 0x3F5A, 0x3F69, 0x3F50, 0x3F5F, 0x3F6A, 0x3F51, 0x3F61, 0x3F62, 0x3F63, 0x3F5B, 0x3F64,
-    0x3F60, 0x3F54, 0x3F55, 0x3F66, 0x3F5C, 0x3F56, 0x3F65, 0x3F6B, 0x3F67, 0x3F57, 0x3F58, 0x3F68,
-    0x3F52, 0x3F6C, 0x3F73, 0x3F74, 0x3F87, 0x3F6D, 0x3F79, 0x3F75, 0x3F7E, 0x3F7A, 0x3F85, 0x3F76,
-    0x3F88, 0x3F77, 0x3F7B, 0x3F80, 0x3F84, 0x3F7F, 0x3F7C, 0x3F81, 0x3F6E, 0x3F6F, 0x3F70, 0x3F71,
-    0x3F78, 0x3F86, 0x3F83, 0x3F82, 0x3F72, 0x3F89, 0x3F7D, 0x3F8A, 0x59B8, 0x59B9, 0x59BA, 0x59BB,
-    0x59BC, 0x59BD, 0x59BE, 0x59BF, 0x59C0, 0x59C1, 0x59C2, 0x59C3, 0x59C4, 0x59C5, 0x59C6, 0x59C7,
-    0x59C8, 0x59C9, 0x59CA, 0x59CB, 0x59CC, 0x59CD, 0x59CE, 0x59CF, 0x59D0, 0x59D1, 0x59D2, 0x59D3,
-    0x59D4, 0x59D5, 0x46B5, 0x46B8,
-};
-
-static const int sTeamCityIds[124] = {
-    0x44D2, 0x44E0, 0x44EA, 0x44DB, 0x44DC, 0x44D6, 0x44D6, 0x44E5, 0x44D7, 0x44E1, 0x44D8, 0x44EB,
-    0x44E6, 0x44D9, 0x44E2, 0x44E7, 0x44DA, 0x44DD, 0x44DD, 0x44D3, 0x44ED, 0x44E8, 0x44E3, 0x44E4,
-    0x44D4, 0x44E9, 0x44DE, 0x44D5, 0x44DF, 0x44EC, 0x44EE, 0x44EF, 0x44FE, 0x44F4, 0x44FA, 0x44FF,
-    0x44F0, 0x44FB, 0x450A, 0x44F1, 0x4500, 0x450B, 0x44F2, 0x4502, 0x4503, 0x4504, 0x44FC, 0x4505,
-    0x4501, 0x44F5, 0x44F6, 0x4507, 0x44FD, 0x44F7, 0x4506, 0x450C, 0x4508, 0x44F8, 0x44F9, 0x4509,
-    0x44F3, 0x450D, 0x4513, 0x4514, 0x4527, 0x450E, 0x4519, 0x4515, 0x451E, 0x451A, 0x4525, 0x4516,
-    0x4528, 0x4517, 0x451B, 0x4520, 0x4524, 0x451F, 0x451C, 0x4521, 0x450F, 0x4510, 0x4511, 0x4507,
-    0x4518, 0x4526, 0x4523, 0x4522, 0x4512, 0x4529, 0x451D, 0x452A, 0x59D6, 0x59D7, 0x59D8, 0x59D9,
-    0x59DA, 0x59DB, 0x59DC, 0x59DD, 0x59DE, 0x59DF, 0x59E0, 0x59E1, 0x59E2, 0x59E3, 0x59E4, 0x59E5,
-    0x59E6, 0x59E7, 0x59E8, 0x59E9, 0x59EA, 0x59EB, 0x59EC, 0x59ED, 0x59EE, 0x59EF, 0x59F0, 0x59F1,
-    0x59F2, 0x59F3, 0x452B, 0x452B,
-};
-
-// The numbers of the clubs' pictures.
-static const int sTeamPictures[124] = {
-    0, 14, 25, 9, 10, 19, 4, 20, 5, 15, 6, 26, 21, 7, 16, 22,
-    8, 28, 11, 1, 29, 23, 17, 18, 2, 24, 12, 3, 13, 27, 30, 31,
-    46, 36, 42, 47, 32, 43, 58, 33, 48, 59, 34, 50, 51, 52, 44, 53,
-    49, 37, 38, 55, 45, 39, 54, 60, 56, 40, 41, 57, 35, 61, 68, 69,
-    88, 62, 74, 70, 79, 75, 86, 71, 89, 72, 76, 81, 85, 80, 77, 82,
-    63, 64, 65, 66, 73, 87, 84, 83, 67, 90, 78, 91, 92, 110, 116, 111,
-    117, 118, 102, 97, 98, 112, 106, 99, 119, 100, 103, 93, 107, 113, 104, 101,
-    108, 94, 120, 114, 95, 121, 115, 96, 105, 109, 122, 123,
-};
-
-// The stadiums' names in the language file.
-static const int sStadiumNameIds[56] = {
-    0x3519, 0x34FD, 0x34FE, 0x3517, 0x5761, 0x3507, 0x3506, 0x350B, 0x3501, 0x3504, 0x350D, 0x3505,
-    0x350A, 0x350C, 0x3509, 0x3511, 0x3500, 0x3514, 0x3513, 0x3508, 0x5A5F, 0x3515, 0x3516, 0x350F,
-    0x351A, 0x3518, 0x34FF, 0x3503, 0x3502, 0x3510, 0x4431, 0x5A5E, 0x5706, 0x442F, 0x5708, 0x442D,
-    0x442E, 0x39D4, 0x4432, 0x350E, 0x442B, 0x5705, 0x442C, 0x442A, 0x4430, 0x5704, 0x34F2, 0x34F3,
-    0x34F4, 0x34F5, 0x34F6, 0x34F7, 0x55F2, 0x575C, 0x575D, 0x571B,
-};
-
-// The clubs of each league in the order the menus list them.
-static const int sMajorTeams[32] = {
-    0, 12, 19, 28, 2, 15, 25, 5, 26, 1, 14, 23, 8, 24, 11, 17,
-    29, 3, 22, 20, 21, 27, 4, 7, 9, 13, 10, 16, 6, 18, 30, 31,
-};
-
-static const int sTripleATeams[30] = {
-    41, 42, 51, 33, 52, 37, 36, 40, 54, 38, 39, 32, 34, 49, 60, 59,
-    57, 50, 53, 43, 47, 55, 48, 61, 35, 58, 44, 56, 46, 45,
-};
-
-static const int sDoubleATeams[30] = {
-    62, 66, 78, 67, 79, 77, 86, 63, 90, 89, 81, 70, 69, 65, 85, 68,
-    82, 84, 80, 76, 72, 83, 71, 73, 87, 74, 75, 88, 64, 91,
-};
-
-static const int sSingleATeams[30] = {
-    100, 112, 92, 96, 120, 110, 109, 95, 118, 113, 101, 106, 102, 105, 98, 93,
-    99, 115, 97, 107, 119, 108, 116, 111, 114, 103, 94, 104, 121, 117,
-};
-
-static const int sAllStarTeams[2] = {
-    122, 123,
-};
 
 // Paints a band into a palette. position is where its middle is, from the end of the palette;
 // width is half the band's, and the last part of that, softness, fades into the background. keep
@@ -670,24 +555,13 @@ void RefillTextList(cFETextList* list)
     FillTextList(list, texts);
 }
 
-// Where the database keeps the pitches of a pitcher: what kind each is, which the fastball does
-// not need, and how good it is.
-struct cPitchColumnPair {
-    int mType;
-    int mRating;
-};
-
-static const cPitchColumnPair sPitchColumns[5] = {
-    { -1, 0 }, { 6, 1 }, { 11, 2 }, { 16, 3 }, { 21, 4 },
-};
-
 // What kind of pitch a pitcher has in one of the five places. 15 is the fastball.
 int GetPitchType(int pitch, unsigned int player)
 {
     cInGameTeam* teams = 0;
     int side = NO_TEAM_SIDE;
     FindPlayerTeam(&teams, &side, player);
-    const cPitchColumnPair& columns = sPitchColumns[pitch];
+    const cPitchColumnPair& columns = gPitchColumns[pitch];
     return columns.mType == -1 ? 15 : GetPitcherAttribute(teams, columns.mType, side, player);
 }
 
@@ -697,7 +571,7 @@ float GetPitchRating(int pitch, unsigned int player)
     cInGameTeam* teams = 0;
     int side = NO_TEAM_SIDE;
     FindPlayerTeam(&teams, &side, player);
-    const cPitchColumnPair& columns = sPitchColumns[pitch];
+    const cPitchColumnPair& columns = gPitchColumns[pitch];
     float rating = GetPitcherAttributeFloat(teams, columns.mRating, side, player);
     return rating;
 }
@@ -716,7 +590,7 @@ int GetPitchByRank(int rank, unsigned int player)
 
     int count = 0;
     for (int pitch = 0; pitch < 5; pitch++) {
-        const cPitchColumnPair& columns = sPitchColumns[pitch];
+        const cPitchColumnPair& columns = gPitchColumns[pitch];
         int type;
         if (pitch == 0)
             type = 15;
@@ -1062,11 +936,6 @@ int RatingToPoints(float rating)
     return points;
 }
 
-// The ratings that the database keeps in 16 steps, as the menus write them.
-static const int sRatingSteps[16] = {
-    0, 10, 20, 30, 40, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 99,
-};
-
 // What the menus write for an attribute of a player: some are kept in 16 steps.
 int GetShownPlayerAttribute(int attribute, unsigned int value)
 {
@@ -1088,11 +957,6 @@ int GetShownPitcherAttribute(int attribute, unsigned int value)
         return value < 16 ? sRatingSteps[value] : 0;
     return value;
 }
-
-static const int sTextIds35C[16] = {
-    0x35C, 0x35D, 0x35E, 0x35F, 0x360, 0x361, 0x362, 0x363,
-    0x364, 0x365, 0x366, 0x367, 0x368, 0x369, 0x36A, 0x36B,
-};
 
 // Unknown use: fills a list with sixteen texts and shows the sixth.
 void FillTextList35C(cFETextList* list)
@@ -1183,19 +1047,6 @@ void ShowHotZones(unsigned int player, cFEGroup* group, int split, cBackend* gam
     group->Get("LR", true)->AsShapeList()->SetIndex(zone);
 }
 
-// Puts a player's face on a screen: in the large picture if the screen has one, which hides the
-// small one, or else in the small one.
-static inline void ShowFace(cFEGroup* group, unsigned int player)
-{
-    cFEElement* large = group->Find("LARGEFACE", true);
-    if (large) {
-        cOnDemandManager::Get()->LoadFaceByKey(large->AsShape(), player);
-        group->Get("FACE", true)->SetVisible(false);
-    } else {
-        cOnDemandManager::Get()->LoadFaceByKey(group->Get("FACE", true)->AsShape(), player);
-    }
-}
-
 // Shows what a player is good at: a batter's ratings or a pitcher's, on a screen that has a table
 // for each. hands is which pitchers the batter's ratings are for: see ShowBatterRatings.
 void ShowPlayerRatings(cFEGroup* group, unsigned int player, int hands, int showFace,
@@ -1270,8 +1121,16 @@ void ShowBatterRatings(cFEGroup* group, unsigned int player, int hands, int show
         }
     }
 
-    if (showFace)
-        ShowFace(group, player);
+    if (showFace) {
+        // The large picture, if the screen has one, hides the small one.
+        cFEElement* large = group->Find("LARGEFACE", true);
+        if (large) {
+            cOnDemandManager::Get()->LoadFaceByKey(large->AsShape(), player);
+            group->Get("FACE", true)->SetVisible(false);
+        } else {
+            cOnDemandManager::Get()->LoadFaceByKey(group->Get("FACE", true)->AsShape(), player);
+        }
+    }
     cFEElement* element = group->Find("POSITION", true);
     if (element) {
         int position = GetPlayerAttribute(teams, PLAYERATTRIB_PRIMARY_POSITION, side, player);
@@ -1310,8 +1169,16 @@ void ShowPitcherRatings(cFEGroup* group, unsigned int player, int showFace, int 
     else
         sprintf(number, "%d", MIN(mostStamina, 99));
     grid->GetPath("STAMINA/SVALUE")->AsText()->SetText(number);
-    if (showFace)
-        ShowFace(group, player);
+    if (showFace) {
+        // The large picture, if the screen has one, hides the small one.
+        cFEElement* large = group->Find("LARGEFACE", true);
+        if (large) {
+            cOnDemandManager::Get()->LoadFaceByKey(large->AsShape(), player);
+            group->Get("FACE", true)->SetVisible(false);
+        } else {
+            cOnDemandManager::Get()->LoadFaceByKey(group->Get("FACE", true)->AsShape(), player);
+        }
+    }
 }
 
 // Lists a pitcher's pitches, the best first, with how good each is. firstRow is where they go in
@@ -1666,7 +1533,7 @@ void ShowProfile(int profile, cFEGroup* group)
         unsigned int teamKey = database->GetRowWord(profile, 0);
         FormatTeamAndLeague(teamKey, text);
         team->SetText(text);
-        sprintf(number, "%d", database->GetRowColumn(profile, 8));
+        sprintf(number, "%d", database->GetRowColumn(profile, PROFILE_CREDITS));
         credits->SetText(number);
         logos->SelectTeam(teamKey, false);
         logos->SetVisible(true);
@@ -2335,8 +2202,8 @@ static inline int GetSeasonStartFlags()
     int flags = cSeason::START_UNK2;
     if (cFESettings::Get()->mData.mUnk528 == 0)
         flags |= cSeason::START_NEW_LEGENDS;
-    if (cFESettings::Get()->mData.mUnk580 != 0) {
-        switch (cFESettings::Get()->mData.mUnk584) {
+    if (cFESettings::Get()->mData.mFantasyDraftMode != 0) {
+        switch (cFESettings::Get()->mData.mFantasyDraftOrder) {
         case DRAFT_ORDER_LISTED:
             flags |= cSeason::START_DRAFT_LISTED;
             break;
@@ -2365,8 +2232,8 @@ void StartNewSeason()
     else if (cFESettings::Get()->IsOwner() == true)
         kind = SEASON_OWNER;
     int flags = GetSeasonStartFlags();
-    int fantasyDraftMode = cFESettings::Get()->mData.mUnk580;
-    int staffDraftMode = cFESettings::Get()->mData.mUnk588;
+    int fantasyDraftMode = cFESettings::Get()->mData.mFantasyDraftMode;
+    int staffDraftMode = cFESettings::Get()->mData.mStaffDraftMode;
     int numGames = cFESettings::Get()->mData.mUnk520;
     cSeason::Get()->Start(kind, flags, fantasyDraftMode, staffDraftMode, numGames);
     cSeason::RankTeams(TEAMS_MAJORS, 1);
@@ -2388,8 +2255,8 @@ void StartNewSeason()
 void StartSeasonDrafts()
 {
     int flags = GetSeasonStartFlags();
-    int fantasyDraftMode = cFESettings::Get()->mData.mUnk580;
-    int staffDraftMode = cFESettings::Get()->mData.mUnk588;
+    int fantasyDraftMode = cFESettings::Get()->mData.mFantasyDraftMode;
+    int staffDraftMode = cFESettings::Get()->mData.mStaffDraftMode;
     cSeason::Get()->StartDrafts(flags, fantasyDraftMode, staffDraftMode);
 }
 

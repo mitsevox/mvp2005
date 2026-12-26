@@ -7,11 +7,13 @@
 #include "common/ai/general/stadium.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
+#include "common/ai/fielder/fieldersettings.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/team/teamai.h"
 #include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
+#include "common/animation/animationsettings.h"
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
@@ -73,7 +75,6 @@ TimelineEvent gScriptEvents[3] = { kNoEvent, kNoEvent, kNoEvent };
 extern bool gAllTaggingOn;
 extern bool gAlwaysMissBall;
 extern bool gAlwaysMissHitBall;
-extern bool gAlwaysPickoff;
 extern int gAlwaysPlaySide;
 extern bool gAlwaysTipBall;
 extern bool gAlwaysTipHitBall;
@@ -92,7 +93,6 @@ extern int gDebugCameraShown;
 extern bool gDifferentRandomWhenReloading;
 extern bool gDisableEndPlayTimer;
 extern bool gDisableHeadTracking;
-extern bool gDisableNewUserControlLocomotion;
 extern bool gDisablePlayerCollisionVolumes;
 extern int gDisplayAnimationLists;
 extern bool gDisplayCPULearning;
@@ -109,7 +109,6 @@ extern bool gDraw3DCrowdInPlays;
 extern bool gDraw3DCrowdStatistics;
 extern bool gDrawBallPath;
 extern bool gDrawCameraMen;
-extern bool gDrawCatchTagNets;
 extern bool gDrawFPSCounter;
 extern bool gDrawField;
 extern bool gDrawFocusRoleFuturePos;
@@ -146,17 +145,10 @@ extern bool gForceCooperstownBodyType;
 extern bool gForceLongSleeves;
 extern int gForcePMGScore;
 extern int gForceRunnerLeadoffLength;
-extern bool gForceThrowErrorBias;
-extern bool gForceThrowErrorSeverity;
 extern int gForcedOffensiveStrategy;
 extern int gGameIntensity;
 extern bool gGoalDebugOptionOne;
 extern bool gGoalDebugOptionTwo;
-extern float gGoalOptionFive;
-extern float gGoalOptionFour;
-extern float gGoalOptionOne;
-extern float gGoalOptionThree;
-extern float gGoalOptionTwo;
 extern int gHardCatches;
 extern int gHeadFace2004Styles[kHighestHead + 1];
 extern int gHeadSkinTones[kHighestHead + 1];
@@ -207,8 +199,6 @@ extern int gTeamUniformChanged;
 extern int gTeamUniformForced;
 extern int gTeamUniformNum;
 extern int gTeamUniformTicks;
-extern int gThrowErrorBias;
-extern int gThrowErrorSeverity;
 extern bool gTipNextBall;
 extern int gUnintentionalMisses;
 extern bool gUseAutoReplayTransitions;
@@ -2322,7 +2312,7 @@ void cScenarioPage::ResetSituation()
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     if (scene->mMode == 0 && scene->UsesDebugScenario()) {
         cLineupSnapshot snapshot(scene);
-        snapshot.Clear();
+        snapshot.ReadDebugScenario();
         snapshot.Restore();
         mCPUOffensiveStrategy.SetValue(gForcedOffensiveStrategy);
     }

@@ -1,11 +1,12 @@
 // The AI manager coordinates the role AIs and holds the shared state for play events.
 // Retail calls to Random at 0x8017CDB4 and 0x8017D444 carry the aimanager.cpp path.
 // The event helpers' placement in the original source is provisional.
+#include "common/debug/debugpages.h"
+#include "common/camera/camerasettings.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/general/aimanager.h"
 #include "common/ai/general/emotionmixer.h"
-#include "common/ai/general/skilltunables.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/bench/benchai.h"
 #include "common/ai/bullpen/bullpenai.h"
@@ -34,12 +35,11 @@
 #include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
 #include "common/animation/animclientregistry.h"
-#include "common/debug/debugpages.h"
 #include "common/render/debugtext.h"
 #include <stdlib.h>
 
 
-extern bool gReloadCurrentPlayOnRestart;  // debug menu: a restart goes back to the last play
+bool gReloadCurrentPlayOnRestart = false; // debug menu: a restart goes back to the last play
 extern bool gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
 
 // What became of the catches that the fielders have tried, and how hard those catches were.
@@ -133,8 +133,11 @@ static void DrawGameStateText(cTPScene* scene)
 static void DrawCatchStatsText(cTPScene* scene)
 {
     static bool isStarted = false;
-    if (!isStarted)
+    if (!isStarted) {
         isStarted = true;
+        if (ReadDebugNumber("display_catch_errors"))
+            gShowCatchStats = true;
+    }
 
     if (gShowCatchStats == true) {
         float x = 0.75f;
@@ -919,15 +922,15 @@ void cAIManager::SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned 
     }
 }
 
-// Gives both pitchers their statistics, from the score or from nothing.
-void cAIManager::SetUpScenarioStats(int fromStart)
+// Gives both pitchers their statistics, from the score, or from the programmers' settings.
+void cAIManager::SetUpScenarioStats(int isDebug)
 {
     cBackend* setup = mScene->mBackend;
     unsigned int firstRuns;
     unsigned int secondRuns;
-    if (fromStart) {
-        firstRuns = 0;
-        secondRuns = 0;
+    if (isDebug) {
+        firstRuns = ReadDebugNumber("debug_home_score");
+        secondRuns = ReadDebugNumber("debug_away_score");
     } else {
         firstRuns = setup->mGame.mState->mTeams[0].GetRuns();
         secondRuns = setup->mGame.mState->mTeams[1].GetRuns();
@@ -1832,6 +1835,8 @@ void cAIInjuryState::Shutdown(cTPScene*)
 {
 }
 
+int gUnk8061C694 = 0; // nothing reads this
+
 // The game events that change the intensity.
 cAIEmotionState::EventHandler cAIEmotionState::sEventHandlers[10] = {
     { BALLEVENT_BALL, &cAIEmotionState::OnCalledBall },
@@ -2228,24 +2233,24 @@ cLineupSnapshot::~cLineupSnapshot()
 {
 }
 
-// Clears the saved players and count and resets the first inning's score.
-void cLineupSnapshot::Clear()
+// Takes the situation from the programmers' settings, with all the runs in the first inning.
+void cLineupSnapshot::ReadDebugScenario()
 {
-    mRunnerIDs[0] = 0;
-    mRunnerIDs[1] = 0;
-    mRunnerIDs[2] = 0;
-    mRunnerIDs[3] = 0;
-    mPitchers[0].mRosterID = 0;
-    mPitchers[0].mStaminaPercent = 0;
-    mPitchers[1].mRosterID = 0;
-    mPitchers[1].mStaminaPercent = 0;
-    mRunsByInning[0][0] = 0;
-    mRunsByInning[1][0] = 0;
-    mInning = 0;
-    mHalfInning = 0;
-    mOuts = 0;
-    mBalls = 0;
-    mStrikes = 0;
+    mRunnerIDs[0] = ReadDebugNumber("debug_batter");
+    mRunnerIDs[1] = ReadDebugNumber("debug_runner_on_first");
+    mRunnerIDs[2] = ReadDebugNumber("debug_runner_on_second");
+    mRunnerIDs[3] = ReadDebugNumber("debug_runner_on_third");
+    mPitchers[0].mRosterID = ReadDebugNumber("debug_pitcher_home");
+    mPitchers[0].mStaminaPercent = ReadDebugNumber("debug_pitcher_energy_home");
+    mPitchers[1].mRosterID = ReadDebugNumber("debug_pitcher_away");
+    mPitchers[1].mStaminaPercent = ReadDebugNumber("debug_pitcher_energy_away");
+    mRunsByInning[0][0] = ReadDebugNumber("debug_home_score");
+    mRunsByInning[1][0] = ReadDebugNumber("debug_away_score");
+    mInning = ReadDebugNumber("debug_inning");
+    mHalfInning = ReadDebugNumber("debug_half_inning");
+    mOuts = ReadDebugNumber("debug_outs");
+    mBalls = ReadDebugNumber("debug_balls");
+    mStrikes = ReadDebugNumber("debug_strikes");
 }
 
 // Totals the saved runs for one side.
@@ -2480,93 +2485,4 @@ cPlayer* RestoreBatter(cTPScene* scene, int playerID)
     movement.SaveCurrentBase(false);
     batter->SetModelNoPose(0);
     return batter;
-}
-
-// Difficulty modifiers and the switches that control each modifier.
-void cSkillTunables::Register()
-{
-    SetTag("skt");
-    AddFloat("PitchSpeedApplyMin", &PitchSpeedApplyMin, "0, 150, 1", "80");
-    AddBool("UsePitchSpeedApplyMin", &UsePitchSpeedApplyMin, "0,1", "0");
-    AddFloat("PitchSpeedFactorMin", &PitchSpeedFactorMin, "0, 2, 0.01", "0.6");
-    AddBool("UsePitchSpeedFactorMin", &UsePitchSpeedFactorMin, "0,1", "0");
-    AddFloat("PitchSpeedApplyMax", &PitchSpeedApplyMax, "0, 150, 1", "100");
-    AddBool("UsePitchSpeedApplyMax", &UsePitchSpeedApplyMax, "0,1", "0");
-    AddFloat("PitchSpeedFactorMax", &PitchSpeedFactorMax, "0, 2, 0.01", "0.75");
-    AddBool("UsePitchSpeedFactorMax", &UsePitchSpeedFactorMax, "0,1", "0");
-
-    BeginGroup("Fielders");
-    AddFloat("WildThrow", &WildThrow, "0, 5, 0.0001", "1");
-    AddBool("UseWildThrow", &UseWildThrow, "0,1", "0");
-    AddFloat("UserAssistTime", &UserAssistTime, "0, 2, 0.0001", "1");
-    AddBool("UseUserAssistTime", &UseUserAssistTime, "0,1", "0");
-    AddFloat("UserCatchAssist", &UserCatchAssist, "0, 2, 0.0001", "1");
-    AddBool("UseUserCatchAssist", &UseUserCatchAssist, "0,1", "0");
-    AddFloat("CPUFielderThrowAccuracy", &CPUFielderThrowAccuracy, "0, 5, 0.0001", "1");
-    AddBool("UseCPUFielderThrowAccuracy", &UseCPUFielderThrowAccuracy, "0,1", "0");
-    AddFloat("CPUFielderThrowPower", &CPUFielderThrowPower, "0, 5, 0.0001", "1");
-    AddBool("UseCPUFielderThrowPower", &UseCPUFielderThrowPower, "0,1", "0");
-    AddFloat("CPUFielderCatchAccuracy", &CPUFielderCatchAccuracy, "0, 5, 0.0001", "1");
-    AddBool("UseCPUFielderCatchAccuracy", &UseCPUFielderCatchAccuracy, "0,1", "0");
-    EndGroup("Fielders");
-
-    BeginGroup("Batter");
-    AddFloat("PowerRandomness", &PowerRandomness, "0, 2, 0.01", "0.3");
-    AddBool("UsePowerRandomness", &UsePowerRandomness, "0,1", "0");
-    AddFloat("VertContactZone", &VertContactZone, "1, 80, 0.1", "4");
-    AddBool("UseVertContactZone", &UseVertContactZone, "0,1", "0");
-    AddFloat("VertBuntContactZone", &VertBuntContactZone, "1, 80, 0.1", "6");
-    AddBool("UseVertBuntContactZone", &UseVertBuntContactZone, "0,1", "0");
-    AddFloat("HorzContactZone", &HorzContactZone, "1, 80, 0.1", "34");
-    AddBool("UseHorzContactZone", &UseHorzContactZone, "0,1", "0");
-    AddFloat("HorzBuntContactZone", &HorzBuntContactZone, "1, 80, 0.1", "30");
-    AddBool("UseHorzBuntContactZone", &UseHorzBuntContactZone, "0,1", "0");
-
-    BeginGroup("Timing");
-    AddFloat("BallTimeWindowMin", &BallTimeWindowMin, "0.01, 3.0, 0.001", "0.04");
-    AddBool("UseBallTimeWindowMin", &UseBallTimeWindowMin, "0,1", "0");
-    AddFloat("BallTimeWindowMax", &BallTimeWindowMax, "0.01, 3.0, 0.001", "0.12");
-    AddBool("UseBallTimeWindowMax", &UseBallTimeWindowMax, "0,1", "0");
-    EndGroup("Timing");
-    EndGroup("Batter");
-}
-
-// Enrolls the record under the skill tuning type.
-cSkillTunables::cSkillTunables() : cTunables(0x6F618F85)
-{
-}
-
-// The base handles destruction through the tuning interface.
-cSkillTunables::~cSkillTunables()
-{
-}
-
-// Looks up the skill settings registered for the given name.
-cSkillTunables* cSkillTunables::Find(const char* name)
-{
-    return (cSkillTunables*)cTunablesList::Get()->Find(0x6F618F85, name);
-}
-
-// Supplies a skill record to the tuning system from the main game heap.
-cTunables* cSkillTunables::Create()
-{
-    return new (gMainHeap) cSkillTunables;
-}
-
-static const char* gSkillProfileNames[4] = { "rookie", "pro", "allstar", "mvp" };
-static const char* gBaseSkillProfileName = "skillbase";
-static cSkillTunables* gCachedSkillProfiles[5];
-
-// Keeps the four difficulty profiles and the base settings available to the players' AI.
-void cSkillTunables::CacheProfiles()
-{
-    for (int i = 0; i < 4; ++i)
-        gCachedSkillProfiles[i] = Find(gSkillProfileNames[i]);
-    gCachedSkillProfiles[4] = Find(gBaseSkillProfileName);
-}
-
-// Selects the already resolved difficulty profile, with index 4 selecting the base settings.
-cSkillTunables* cSkillTunables::GetProfile(int profile)
-{
-    return gCachedSkillProfiles[profile];
 }

@@ -172,13 +172,13 @@ public:
     const COORD3& GetVelocity() const { return mVelocity; }
     const COORD3& GetSpin() const { return mSpin; }
     int IsNearWalls() const { return mNearWalls; }
-    // Called right after the velocity and the spin are set. Both are empty in this build.
-    void OnSetVelocity();
-    void OnSetSpin();
     void SetPosition(const COORD3& position) { mPose.mPosition = position; }
     void SetOrientation(const cQuat& orientation) { mPose.mOrientation = orientation; }
     void SetVelocity(const COORD3& velocity) { mVelocity = velocity; OnSetVelocity(); }
     void SetSpin(const COORD3& spin) { mSpin = spin; OnSetSpin(); }
+    // Called right after the velocity and the spin are set. Both are empty in this build.
+    void OnSetVelocity() {}
+    void OnSetSpin() {}
     // 0 once mFinished is set; otherwise sets it when the ball has stopped, and returns 1.
     int IsRunning();
     const cBallFlightEntry* FindNextEvent(float time);
@@ -446,6 +446,8 @@ public:
     void SetMeasured(int measured) { mFlagBits.mMeasured = measured; }
     // The time along the current prediction, in seconds.
     float GetFlightTime() { return mFlightTime; }
+    // How long a throw still takes, in seconds.
+    float GetThrowTimeLeft() { return mThrowTime - mFlightTime; }
     // How far into its frame the bat met the ball, in seconds.
     float GetContactOffset() { return mContactOffset; }
 

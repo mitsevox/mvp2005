@@ -10,6 +10,9 @@
 class cFETextList;
 class cGameSettings;
 
+// How fresh a starter still is in each inning, from 0 to 100, before a part of chance.
+static const int sStamina[] = {90, 80, 70, 60, 50, 40, 30, 20, 10, 0};
+
 // The situation that a game of the scenario mode starts from: the inning, the score, the count
 // and the players who are on the field. The player can also have one made up.
 class cFEScenarioOptions : public cFESmartOptions {

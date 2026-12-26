@@ -16,6 +16,12 @@ static const unsigned int gHitNRunName = HashString("hitnrun", 0);
 // Debug switch: the play to use on every pitch, or -1.
 extern int gForcedOffensiveStrategy;
 
+// What the plays are called, from eOffensiveStrategy's first, -1, on.
+const char* gOffensiveStrategyNames[8] = {
+    "Uncalculated", "NONE", "STEAL_SECOND", "STEAL_THIRD", "HITNRUN", "BUNT", "INTENDSACFLY",
+    "INTENDRIGHTSIDE",
+};
+
 inline void AddInRange(int* total, float low, float high, float value, int points) {
     if (value >= low && value <= high)
         *total += points;
@@ -614,6 +620,8 @@ void cOffStrategyMgr::OnBallPutInPlay()
         mStrategy = kStrategyNone;
 }
 
+const char* cStealTunables::sClassName = "cStealTunables";
+
 // Registers this class with the CPU steal tuning type.
 cStealTunables::cStealTunables() : cTunables(0xE608C67F) {}
 
@@ -722,6 +730,8 @@ cStealTunables* cStealTunables::Get()
 {
     return (cStealTunables*)cTunablesList::Get()->Find(0xE608C67F, gStealTuneName, 0);
 }
+
+const char* cHitNRunTunables::sClassName = "cHitNRunTunables";
 
 // Registers this class with the CPU hit-and-run tuning type.
 cHitNRunTunables::cHitNRunTunables() : cTunables(0xEA9F4BCE) {}

@@ -12,8 +12,6 @@ public:
     cEventChooser();
     virtual ~cEventChooser();
     virtual void Register();
-    virtual const char* GetName() { return sName; }
-    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     // Chooses again for event d with 2 as the first number.
     virtual int ChooserSlot12(cChoice* choice, cChooseContext* context, int d) {
@@ -23,6 +21,8 @@ public:
     virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) {
         return Choose(choice, context, 3, 0, 0, 0);
     }
+    virtual const char* GetName() { return sName; }
+    virtual unsigned int GetTypeId() { return sTypeId; }
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
     // "cEventChooser".

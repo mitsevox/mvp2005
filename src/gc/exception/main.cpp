@@ -2,6 +2,7 @@
 // round between the menus and a game until the console is switched off. Built inside
 // exception_all.cpp; the file name is ours.
 #include "common/ai/general/aimanager.h"
+#include "common/ai/general/moundinfeet.h"
 #include "common/ai/general/skilltunables.h"
 #include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
@@ -16,6 +17,7 @@
 #include "common/database/gamesettings.h"
 #include "common/database/season.h"
 #include "common/deleteandclear.h"
+#include "common/frontend/fedebugmenu.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/ingame/overlaymanagerbmg.h"
 #include "common/frontend/ingame/overlaymanagerpmg.h"
@@ -30,6 +32,7 @@
 #include "gamelib/gamelib.h"
 #include "gamelib/gamelibhooks.h"
 #include "gamelib/tunables.h"
+#include "gc/exception/debugswitch.h"
 #include "gc/exception/exceptionreport.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realfile/filesys.h"
@@ -139,17 +142,20 @@ void InitializePlatformMemory();
 void CheckBootProgressiveMode();
 void RefreshHeapFreeSpaceSamples();
 void RegisterFrontEndStates();
-void fn_8014B514();
-void RegisterScriptCommands();
 void StartResetPolling();
 void REAL_addexit(void (*callback)());
 void Unk8032D36C();
 void EnsureRenderClientPool(int alternate);
 }
 
+void RegisterScriptCommands();
 void RegisterAnimationEvents();
 void RegisterAnimationRecords();
 void ReadHeadLooks();
+void CreateTuningRecords();
+
+// Whether a file could be read, for all that reads files through the asset manager.
+ResourceReadStatus gResourceReadStatus;
 
 static const int kMainHeapSize = 0x181BE0;
 
@@ -171,13 +177,12 @@ extern int lbl_8061B9A4;
 extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int gReturnsToStart;
-extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
 extern cPad* lbl_8061B984;
 extern int lbl_8061B9B8;
 extern bool gReloadCurrentPlayOnRestart;
 extern bool gOrbitCamera;
-extern cGameLoop* lbl_80624270;
+extern cGameLoop* gUnk80624270;
 
 // The processor's clock, which is as good as random by the time a player has pressed a button.
 inline unsigned int GetRandomSeed()
@@ -261,14 +266,14 @@ void InitializeSystem(int argc, char** argv)
     ReportDebugMessage("IOP initialized.\n");
     InitializePlatformMemory();
     ReportDebugMessage("SKU Mem Initialized.\n");
-    lbl_80624248 = RefreshHeapFreeSpaceSamples;
+    gAllocationHook = RefreshHeapFreeSpaceSamples;
     GetArchiveMemoryClass();
 
     static Unk8065D448 table;
-    lbl_80624230 = &table;
+    gUnk80624230 = &table;
     InitHeapPools();
     static cGameTuningArchiveAccess tuningAccess;
-    lbl_8062426C = &tuningAccess;
+    gTuningArchiveAccess = &tuningAccess;
     static cGameCurveInterpolator interpolator;
     SetCurveInterpolator(&interpolator);
     SetActionStates(0, 0, lbl_8061B9A8);
@@ -298,7 +303,7 @@ void InitializeSystem(int argc, char** argv)
 
     new ((cMemHeap*)0) cRenderManager;
     gRenderManager->Init();
-    lbl_8062422C = gRenderManager;
+    gLibraryRenderManager = gRenderManager;
     CreateDebugFont();
 
     const char* iniPath = "mvp.ini";
@@ -344,7 +349,7 @@ void InitializeSystem(int argc, char** argv)
     gRenderManager->SetLoadingBarArea(0.323f, 0.838f, 0.358f, 0.022f);
     gRenderManager->DrawLoadingProgress(2, 0.02f);
     GameSounds::Create();
-    fn_8014B514();
+    CreateTuningRecords();
     RegisterCameras();
     RegisterAnimationEvents();
     RegisterAnimationRecords();
@@ -418,8 +423,8 @@ void StartUp(int argc, char** argv)
     cTunablesList::Get()->LoadDefaultTables();
     gRenderManager->DrawLoadingProgress(2, 8.2f / 20.5f);
     CreateGameSystems();
-    lbl_80624270 = gGameLoop;
-    lbl_80624278 = lbl_8061E978;
+    gUnk80624270 = gGameLoop;
+    gAnimationProvider = lbl_8061E978;
     const cVolumeSettings* volumes = &lbl_8061930C->GetSavedGameOptions()->mVolumes;
     FrontendAudio* audio = FrontendAudio::Get();
     audio->SetGroupVolume(0, volumes->GetVolume(0) / 255.0f, true);

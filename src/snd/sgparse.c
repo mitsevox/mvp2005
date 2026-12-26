@@ -2,21 +2,16 @@
 // The adjacent retail entry at 0x803B7FA8 has unresolved ownership.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/sndtag.h"
-#include "snd/sndo.h"
 
 #include <string.h>
-
-namespace Sndgendef {
-struct GENTAGGEDPATCH;
-}
 
 // Applies defaults and reads tagged overrides for a generated sample.
 void SNDI_patchtohdrgen(void *, Sndgendef::GENTAGGEDPATCH *patch, SNDSAMPLEFORMAT *format,
                        SNDSAMPLEATTR *attributes, SNDSAMPLEDESC *description) {
-    int values[43];
-    unsigned char *payloads[43];
-    int generatedValues[46];
-    unsigned char *generatedPayloads[46];
+    int values[SNDTAG_COMMON_COUNT];
+    unsigned char *payloads[SNDTAG_COMMON_COUNT];
+    int generatedValues[SNDTAG_PLATFORM_COUNT];
+    unsigned char *generatedPayloads[SNDTAG_PLATFORM_COUNT];
     SNDTAGINFO tag;
     int userData = 0;
 
@@ -27,43 +22,43 @@ void SNDI_patchtohdrgen(void *, Sndgendef::GENTAGGEDPATCH *patch, SNDSAMPLEFORMA
     tag.cursor = (unsigned char *)patch + 8;
 
     int i;
-    for (i = 0; i < 43; ++i) {
+    for (i = 0; i < SNDTAG_COMMON_COUNT; ++i) {
         payloads[i] = 0;
     }
-    for (i = 0; i < 46; ++i) {
+    for (i = 0; i < SNDTAG_PLATFORM_COUNT; ++i) {
         generatedPayloads[i] = 0;
     }
-    generatedValues[0x82 - 0x80] = 1;
-    generatedValues[0x84 - 0x80] = 48000;
-    generatedValues[0x85 - 0x80] = 0;
-    generatedValues[0xA0 - 0x80] = 10;
+    generatedValues[SNDTAG_CHANNELS - SNDTAG_PLATFORM_FIRST] = 1;
+    generatedValues[SNDTAG_SAMPLERATE - SNDTAG_PLATFORM_FIRST] = 48000;
+    generatedValues[SNDTAG_TOTALFRAMES - SNDTAG_PLATFORM_FIRST] = 0;
+    generatedValues[SNDTAG_SAMPLEREP - SNDTAG_PLATFORM_FIRST] = SND_SR_EAXA_BLK;
 
     while (SNDI_gettag(&tag)) {
-        if (tag.tag <= 0x2A) {
+        if (tag.tag < SNDTAG_COMMON_COUNT) {
             values[tag.tag] = tag.value;
             payloads[tag.tag] = tag.payload;
-            if (tag.tag == 0x14) {
+            if (tag.tag == SNDTAG_USERDATA) {
                 attributes->puserdata[userData] = tag.payload;
                 attributes->userdatasize[userData] = tag.size;
                 ++userData;
             }
         } else {
-            if (tag.tag < 0x80 || tag.tag > 0xAD) {
-                if (tag.tag != 0xFE) {
+            if (tag.tag < SNDTAG_PLATFORM_FIRST || tag.tag > SNDTAG_PLATFORM_LAST) {
+                if (tag.tag != SNDTAG_NEXTSOUND) {
                     continue;
                 }
                 break;
             } else {
-                generatedValues[tag.tag - 0x80] = tag.value;
-                generatedPayloads[tag.tag - 0x80] = tag.payload;
+                generatedValues[tag.tag - SNDTAG_PLATFORM_FIRST] = tag.value;
+                generatedPayloads[tag.tag - SNDTAG_PLATFORM_FIRST] = tag.payload;
             }
         }
     }
 
-    format->channels = generatedValues[0x82 - 0x80];
-    format->samplerep = generatedValues[0xA0 - 0x80];
-    format->samplerate = generatedValues[0x84 - 0x80];
-    description->totalframes = generatedValues[0x85 - 0x80];
+    format->channels = generatedValues[SNDTAG_CHANNELS - SNDTAG_PLATFORM_FIRST];
+    format->samplerep = generatedValues[SNDTAG_SAMPLEREP - SNDTAG_PLATFORM_FIRST];
+    format->samplerate = generatedValues[SNDTAG_SAMPLERATE - SNDTAG_PLATFORM_FIRST];
+    description->totalframes = generatedValues[SNDTAG_TOTALFRAMES - SNDTAG_PLATFORM_FIRST];
     attributes->rendermode = SND_PLAYLOC_MAINCPU;
     attributes->platformver = 3;
     for (i = 0; i < format->channels; ++i) {

@@ -24,6 +24,19 @@
 #include <stdio.h>
 #include <string.h>
 
+// The names of the pictures of the ballparks, by the numbers of the ballparks' files.
+const char* gStadiumPictureNames[NUM_STADIUM_ASSETS] = {
+    "tex", "ari", "stl", "det", "cws", "col", "cros", "la", "ana", "bos",
+    "forb", "cin", "giff", "cle", "kc", "mil", "hou", "oak", "bal", "sf",
+    "sd", "cit", "pit", "polo", "fla", "sea", "nym", "shib", "tor", "sprt",
+    "atl", "chc", "nyy", "1a01", "ven", "1a02", "1a03", "mi14", "mi24", "fenw",
+    "rfk", "texn", "arin", "stln", "detn", "cwsn", "coln", "lan", "anan", "bosn",
+    "cinn", "clen", "kcn", "miln", "houn", "oakn", "baln", "sfn", "sdn", "citn",
+    "pitn", "flan", "sean", "nymn", "torn", "tigr", "atln", "chcn", "nyyn", "astr",
+    "min", "olym", "tb", "vete", "qual", "clev", "metr", "hira", "aaa1", "aaa2",
+    "aaa3", "aa01", "aa02", "aa03", "rfkn", "venn", "cine",
+};
+
 // The picture of each ballpark's field.
 static const char* sFieldNames[] = {
     "arlF", "banF", "stlF", "comF", "uscF", "corF", "croF", "dodF", "anaF", "fenF",
@@ -99,7 +112,7 @@ static const char* sArchivePaths[] = {
 static int sUnk8061ABD4 = 0;
 
 // Set in the build for the disc of a magazine.
-int gOdmTest = 0;
+bool gOdmTest = false;
 
 // The one manager and the one fader.
 cOnDemandManager* cOnDemandManager::sManager = 0;

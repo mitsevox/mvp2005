@@ -75,6 +75,9 @@ void cPlayerPitcher::Unk80252A90()
 {
 }
 
+// The short names of the roles on the pitching staff, in ePitcherRole's order. Nothing reads them.
+extern const char* const gPitcherRoleNames[] = { "SP", "MRP", "LRP", "SU", "CP", "NON PITCHER" };
+
 // Marks the pitcher as pitching, or not, and rolls how well they are throwing today: the more
 // stamina they have, the likelier sharp is and the less likely off.
 void cPlayerPitcher::SetPitching(int pitching)

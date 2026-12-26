@@ -1,7 +1,7 @@
 #ifndef STATE_REGISTRY_H
 #define STATE_REGISTRY_H
 
-#include "common/ai/player/player.h"
+#include "gamelib/corelib/libnode.h"
 
 class cStateRegistry;
 

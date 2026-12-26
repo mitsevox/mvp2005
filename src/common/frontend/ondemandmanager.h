@@ -326,7 +326,10 @@ private:
     bool mFaded;          // 0x3C
 };
 
+// The names of the pictures of the ballparks, by the numbers of the ballparks' files (stadium.h).
+extern const char* gStadiumPictureNames[];
+
 // Set in the build for the disc of a magazine.
-extern int gOdmTest;
+extern bool gOdmTest;
 
 #endif

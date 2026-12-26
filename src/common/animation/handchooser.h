@@ -13,10 +13,10 @@ public:
     cHandChooser();
     virtual ~cHandChooser();
     virtual void Register();
+    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) { return 0; }
     virtual const char* GetName() { return sName; }
     virtual unsigned int GetTypeId() { return 0xC8316BB6; }
     virtual cTunables* Create();
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) { return 0; }
     // Chooses again with 1 as the first number.
     virtual int ChooserSlot14(cChoice* choice, cChooseContext* context);
     // The number of listed animations.

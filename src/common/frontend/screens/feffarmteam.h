@@ -12,7 +12,7 @@ class cFENavBar;
 class cFEShapeList;
 
 // The franchise's farm teams: moves players between the active list and the inactive list of a
-// team. In progress.
+// team.
 class cFEFFarmTeam : public cFEMenuScreen {
 public:
     cFEFFarmTeam(const char* name, bool visible, bool enabled, int x, int y, int width, int height,

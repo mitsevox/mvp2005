@@ -56,49 +56,11 @@ struct CrowdModelLoop {
     float mEnd;
 };
 
-// The films. Each table has a last entry for a film that doesn't exist, "Invalid Entry", but the one with
-// the textures.
-const char* gCrowdFilmTextures[NUM_CROWD_FILMS] = {"x000", "x000", "w000", "v000"};
-const char* gCrowdTextureName = "v000"; // the texture in the seats' model that a film's takes the place of
-const char* gCrowdFilmNames[NUM_CROWD_FILMS + 1] = {
-    "Idle", "Clap", "Mild Cheer", "Extreme Cheer", "Invalid Entry"
-};
-int gCrowdFilmFrameCounts[NUM_CROWD_FILMS + 1] = {4, 4, 4, 4, 0};
-int gCrowdFilmStances[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
-int gCrowdFilmLoopStarts[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
-int gCrowdFilmLoopEnds[NUM_CROWD_FILMS + 1] = {3, 3, 3, 3, 0};
-int gCrowdFilmIsPingPong[NUM_CROWD_FILMS + 1] = {1, 1, 1, 1, 1};
-int gCrowdFilmIsTransition[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
-int gCrowdFilmRiseFrames[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
-int gCrowdFilmSitFrames[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
-float gCrowdFilmSpeeds[NUM_CROWD_FILMS + 1] = {1.5200001f, 1.5200001f, 1.5200001f, 1.5200001f, 0.0f};
-
-// The parts of the models' animation: their frames, the frame where the loop starts, how they go on and
-// how many frames they show a second. The tables have a last entry that belongs to no part.
-unsigned int gCrowdModelFirstFrames[NUM_CROWD_MODEL_ANIMS + 1] = {0, 2, 21, 21, 38, 59, 80, 100};
-unsigned int gCrowdModelLastFrames[NUM_CROWD_MODEL_ANIMS + 1] = {0, 19, 37, 37, 58, 79, 100, 100};
-unsigned int gCrowdModelLoopStarts[NUM_CROWD_MODEL_ANIMS + 1] = {0, 2, 21, 21, 48, 73, 90, 100};
-unsigned int gCrowdModelLoopEnds[NUM_CROWD_MODEL_ANIMS + 1] = {0, 19, 37, 37, 58, 79, 100, 100};
-int gCrowdModelLoopKinds[NUM_CROWD_MODEL_ANIMS + 1] = {
-    CROWD_PING_PONG, CROWD_PING_PONG, CROWD_PING_PONG, CROWD_LOOP, CROWD_LOOP, CROWD_LOOP, CROWD_LOOP,
-    CROWD_PING_PONG
-};
-float gCrowdModelFrameRates[NUM_CROWD_MODEL_ANIMS + 1] = {1.0f, 15.0f, 12.0f, 12.0f, 30.0f, 16.0f, 22.0f, 1.0f};
-// The name of the animation, which nothing reads.
-const char* gCrowdAnimationName = "CrowdAnimation";
-
 // Has the size of a loop for each part. Nothing reads it.
 CrowdModelLoop gUnusedCrowdModelLoops[NUM_CROWD_MODEL_ANIMS];
 // Worked out of them by Reset.
 CrowdModelLoop gCrowdModelLoops[NUM_CROWD_MODEL_ANIMS];
 float gCrowdModelLengths[NUM_CROWD_MODEL_ANIMS]; // from the first frame to the last
-
-// Where a picture for the clothes is in the models' texture, which has four by two of them.
-COORD4 gCrowdPictureOffsets[8] = {
-    {0.0f, 0.0f, 0.0f, 0.0f}, {0.25f, 0.0f, 0.0f, 0.0f}, {0.5f, 0.0f, 0.0f, 0.0f},
-    {0.75f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f, 0.0f}, {0.25f, 0.5f, 0.0f, 0.0f},
-    {0.5f, 0.5f, 0.0f, 0.0f}, {0.75f, 0.5f, 0.0f, 0.0f}
-};
 
 extern bool gDraw3DCrowd;
 extern bool gDraw3DCrowdInPlays;
@@ -182,6 +144,35 @@ cCrowdAnimation::cCrowdAnimation(const char* texture, const char* name, int fram
 cCrowdAnimation::~cCrowdAnimation()
 {
 }
+
+// The films. Each table has a last entry for a film that doesn't exist, "Invalid Entry", but the one with
+// the textures.
+const char* gCrowdFilmTextures[NUM_CROWD_FILMS] = {"x000", "x000", "w000", "v000"};
+const char* gCrowdTextureName = "v000"; // the texture in the seats' model that a film's takes the place of
+const char* gCrowdFilmNames[NUM_CROWD_FILMS + 1] = {
+    "Idle", "Clap", "Mild Cheer", "Extreme Cheer", "Invalid Entry"
+};
+int gCrowdFilmFrameCounts[NUM_CROWD_FILMS + 1] = {4, 4, 4, 4, 0};
+int gCrowdFilmStances[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+int gCrowdFilmLoopStarts[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+int gCrowdFilmLoopEnds[NUM_CROWD_FILMS + 1] = {3, 3, 3, 3, 0};
+int gCrowdFilmIsPingPong[NUM_CROWD_FILMS + 1] = {1, 1, 1, 1, 1};
+int gCrowdFilmIsTransition[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+int gCrowdFilmRiseFrames[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+int gCrowdFilmSitFrames[NUM_CROWD_FILMS + 1] = {0, 0, 0, 0, 0};
+float gCrowdFilmSpeeds[NUM_CROWD_FILMS + 1] = {1.5200001f, 1.5200001f, 1.5200001f, 1.5200001f, 0.0f};
+
+// The parts of the models' animation: their frames, the frame where the loop starts, how they go on and
+// how many frames they show a second. The tables have a last entry that belongs to no part.
+unsigned int gCrowdModelFirstFrames[NUM_CROWD_MODEL_ANIMS + 1] = {0, 2, 21, 21, 38, 59, 80, 100};
+unsigned int gCrowdModelLastFrames[NUM_CROWD_MODEL_ANIMS + 1] = {0, 19, 37, 37, 58, 79, 100, 100};
+unsigned int gCrowdModelLoopStarts[NUM_CROWD_MODEL_ANIMS + 1] = {0, 2, 21, 21, 48, 73, 90, 100};
+unsigned int gCrowdModelLoopEnds[NUM_CROWD_MODEL_ANIMS + 1] = {0, 19, 37, 37, 58, 79, 100, 100};
+int gCrowdModelLoopKinds[NUM_CROWD_MODEL_ANIMS + 1] = {
+    CROWD_PING_PONG, CROWD_PING_PONG, CROWD_PING_PONG, CROWD_LOOP, CROWD_LOOP, CROWD_LOOP, CROWD_LOOP,
+    CROWD_PING_PONG
+};
+float gCrowdModelFrameRates[NUM_CROWD_MODEL_ANIMS + 1] = {1.0f, 15.0f, 12.0f, 12.0f, 30.0f, 16.0f, 22.0f, 1.0f};
 
 // Takes the ballpark's seats with their pictures, and starts again from the beginning.
 void cCrowdRender::SetModel(CrowdModelBinding* model)
@@ -294,7 +285,7 @@ void cCrowdRender::ClientSlot5()
 {
     if (!mOwner)
         return;
-    float now = GetScene()->GetLiveTime();
+    float now = GetScene()->GetFrameTime();
     float step = gFrameStep * (1.0f / 60.0f);
     int animation = mPose.mAnimation;
     mPose.mNext = mWanted;
@@ -683,6 +674,9 @@ void cCrowdRender::ClearTrack(int track)
     mShown = mPose;
 }
 
+// The name of the animation, which nothing reads.
+const char* gCrowdAnimationName = "CrowdAnimation";
+
 // Saves what the crowd does.
 int cCrowdRender::SavePose(unsigned int** stream)
 {
@@ -805,6 +799,13 @@ void cCrowdRender::ApplyTrack(int track)
         }
     }
 }
+
+// Where a picture for the clothes is in the models' texture, which has four by two of them.
+COORD4 gCrowdPictureOffsets[8] = {
+    {0.0f, 0.0f, 0.0f, 0.0f}, {0.25f, 0.0f, 0.0f, 0.0f}, {0.5f, 0.0f, 0.0f, 0.0f},
+    {0.75f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f, 0.0f}, {0.25f, 0.5f, 0.0f, 0.0f},
+    {0.5f, 0.5f, 0.0f, 0.0f}, {0.75f, 0.5f, 0.0f, 0.0f}
+};
 
 // Adds a spectator to the block. The showdowns hide some of them. In a home run showdown the blocks on the
 // positive side show one of each four, and the others three. In a pitcher showdown the blocks on the

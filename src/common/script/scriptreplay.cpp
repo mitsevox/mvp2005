@@ -52,7 +52,7 @@ void cScriptReplay::Begin(cScriptCommandContext* context, int, float, float, flo
     cPresentationView* view = context->mPresentationView;
     const cTimelineSamples& samples = scene->mSamples;
     if (mSeek) {
-        float time = scene->GetLiveTime();
+        float time = scene->GetFrameTime();
         if (mUseEvent) {
             view->SetReplay(1);
             TimelineEvent event = kNoEvent;
@@ -89,7 +89,7 @@ void cScriptReplay::Begin(cScriptCommandContext* context, int, float, float, flo
         PoseAnimOwner(GetRegisteredAnimOwnerIndex(scene), -1, 0);
     } else {
         view->SetReplay(0);
-        view->SetTime(scene->GetLiveTime() + 0.5f);
+        view->SetTime(scene->GetFrameTime() + 0.5f);
         view->SetRate(1.0f / 60.0f);
     }
 }

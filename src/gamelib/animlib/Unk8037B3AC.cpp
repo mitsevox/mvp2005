@@ -24,15 +24,66 @@
 
 extern "C" {
 float floorf(float x);
-extern const char* lbl_806242C0;
-extern const char* lbl_806242A8;
 }
+
+class cGameLoop;
+
+// Called after a block that the library takes straight from a heap. A block for a heap that has a
+// slot in the registry comes without the call.
+void (*gAllocationHook)() = 0;
+const char* gUnk8062424C = " #@ "; // nothing reads it
+
+// The types of tuning record, and the settings of the one that is being registered.
+int gTuningTypeCount = 0;
+cTuningMemberRegistration* gTuningMembers = 0;
+int gRegisteringTuningMembers = 0;
+int gTuningTypeCacheStale = 1;
+cTunablesList* gTunablesList = 0;
+int gParsedTypeCount = 0; // how many record types the tables' files had
+const char* gUnk80624268 = "Transform"; // nothing reads it
+
+// What the game gives the library when it starts (gamelibhooks.h).
+cTuningArchiveAccess* gTuningArchiveAccess = 0;
+cGameLoop* gUnk80624270 = 0;
+cCurveInterpolator* gCurveInterpolator = 0;
+cAnimationProvider* gAnimationProvider = 0;
+int gAnimationEndEvent = 1;
+int gDefaultActionState = 0;
+const char* gLibraryActionStateNames = 0;
+
+// How many settings one tuning record can have, and how many records each table has room for.
+int gTuningMemberCapacity = 1000;
+int gDefaultTableCapacity = 0;
+int gPrimaryTableCapacity = 0;
+int gSecondaryTableCapacity = 0;
+int gFallbackTableCapacity = 0;
+int gCompanionTableCapacity = 0;
+
+int lbl_806242A0 = 0;
+bool gFrameNumberOnPreview = false;
+const char* gStateGraphListName = "stategraph";
+int gReleasingAlternateBank = 0;
+// The events of an animation's start, its end and its exit.
+unsigned int lbl_806242B0 = 0;
+unsigned int lbl_806242B4 = 0;
+unsigned int lbl_806242B8 = 0;
+int gNodePlaceCount = 0; // how many of the noted places are in use
+const char* gPairListDefaultToken = "*";
+
+// Switches of the debug menu that show the still pose of all or a part of a player.
+bool gForceBindPoseAll = false;
+bool gForceBindPoseBody = false;
+bool gForceBindPoseFace = false;
+bool gForceBindPoseHands = false;
+
+// The work poses of the two layers, and the hands' bones for both.
+float* gWorkPoses[3] = {0, 0, 0};
 
 // What the records are listed under: the hashes of their class names. The rest of the library's
 // variables that are filled in at startup are with them.
 unsigned int lbl_8069593C = HashString("cAnimInfo", 0);
 COORD3 lbl_80695940 = gZeroCoord3;
-int lbl_8069594C = HashString(lbl_806242A8, 0);
+int lbl_8069594C = HashString(gStateGraphListName, 0);
 cChooseCache gChooseCache;
 unsigned int lbl_8069595C = HashString("cConnection", 0);
 unsigned int lbl_80695960 = HashString("cConduit", 0);
@@ -67,26 +118,10 @@ EAGLAnim::BoneMask lbl_80699B14[4];
 unsigned int ParsePairs(char* text, int size, cHashTable** map, int keyedPairs,
                         const char* listType, const char* defaultToken);
 
-extern unsigned int lbl_806242B0, lbl_806242B4, lbl_806242B8;
-extern int lbl_806242AC;
-extern int lbl_80624288;
-extern int lbl_80624250;
-extern int lbl_80624290;
-extern int lbl_80624294;
-extern cTunables* lbl_806E9684[165];
-extern cTuningMemberRegistration* lbl_80624254;
+cTunables* cTunables::sTypes[kMaxTypes];
 extern int lbl_806EFC10;
 extern unsigned int lbl_806EFC14;
-extern int lbl_80624264;
 extern const char* lbl_806EFC18;
-extern int lbl_806242BC;
-extern int lbl_80624258;
-extern int lbl_8062425C;
-extern cTunablesList* lbl_80624260;
-extern cTuningArchiveAccess* lbl_8062426C;
-extern int lbl_8062428C;
-extern int lbl_80624298;
-extern int lbl_8062429C;
 extern const char lbl_806057C4[];
 extern const char lbl_806057E0[];
 extern const char lbl_806057F8[];
@@ -106,19 +141,9 @@ extern const float lbl_80605BFC;
 extern const char lbl_80605C50[], lbl_80605C5C[], lbl_80605C6C[], lbl_80605C7C[];
 extern const char lbl_80605CAC[], lbl_80605CB8[], lbl_80605CBC[];
 extern const char lbl_80605CC8[], lbl_80605CD4[], lbl_80605CE0[];
-extern const char* lbl_80624284;
-// The work poses of the two layers, and the hands' bones for both.
-extern float* lbl_806242D4[3];
-extern int lbl_806242A0;
-// Switches of the debug menu that show the still pose of all or a part of a player.
-extern bool gForceBindPoseAll;
-extern bool gForceBindPoseBody;
-extern bool gForceBindPoseFace;
-extern bool gForceBindPoseHands;
 
-// The still turns of the left eye and of the hat.
-extern COORD4 lbl_806E9918;
-extern COORD4 lbl_806E9928;
+COORD4 cWarpObject::sLeftEyeTurn;
+COORD4 cWarpObject::sHatTurn;
 // How many numbers a pose has, and how many groups of four they make.
 extern int lbl_806EFC1C;
 extern int lbl_806EFC20;
@@ -421,45 +446,45 @@ void cTunables::AddColor(const char* name, COORD3* color)
 // Reserves descriptors for the largest tuning record loaded this session.
 void AllocateTuningMembers(int capacity)
 {
-    lbl_80624254 = new ((cMemHeap*)0) cTuningMemberRegistration[capacity];
+    gTuningMembers = new ((cMemHeap*)0) cTuningMemberRegistration[capacity];
 }
 
 // Releases the reusable member descriptors at tuning shutdown.
 void FreeTuningMembers()
 {
-    if (lbl_80624254) {
-        delete[] lbl_80624254;
-        lbl_80624254 = 0;
+    if (gTuningMembers) {
+        delete[] gTuningMembers;
+        gTuningMembers = 0;
     }
 }
 
 // Registers a type name once, leaving existing registration slots in place.
 void RegisterTuningType(cTunables* record, const char* name)
 {
-    if (!lbl_80624250) {
-        for (int i = 0; i < 165; ++i) {
-            lbl_806E9684[i] = 0;
+    if (!gTuningTypeCount) {
+        for (int i = 0; i < cTunables::kMaxTypes; ++i) {
+            cTunables::sTypes[i] = 0;
             lbl_806EFC10 = 0;
         }
     }
-    if (lbl_80624250 < 165 && LookupTuningType(HashString(name, 0)) == -1) {
-        lbl_806E9684[lbl_80624250] = record;
-        ++lbl_80624250;
+    if (gTuningTypeCount < cTunables::kMaxTypes && LookupTuningType(HashString(name, 0)) == -1) {
+        cTunables::sTypes[gTuningTypeCount] = record;
+        ++gTuningTypeCount;
     }
 }
 
 // Registers a type when the caller already has its class hash.
 void RegisterTuningType(cTunables* record, unsigned int typeId)
 {
-    if (!lbl_80624250) {
-        for (int i = 0; i < 165; ++i) {
-            lbl_806E9684[i] = 0;
+    if (!gTuningTypeCount) {
+        for (int i = 0; i < cTunables::kMaxTypes; ++i) {
+            cTunables::sTypes[i] = 0;
             lbl_806EFC10 = 0;
         }
     }
-    if (lbl_80624250 < 165 && LookupTuningType(typeId) == -1) {
-        lbl_806E9684[lbl_80624250] = record;
-        ++lbl_80624250;
+    if (gTuningTypeCount < cTunables::kMaxTypes && LookupTuningType(typeId) == -1) {
+        cTunables::sTypes[gTuningTypeCount] = record;
+        ++gTuningTypeCount;
     }
 }
 
@@ -472,11 +497,11 @@ int PrepareTuningMembers(unsigned int typeId)
             return 0;
         }
         lbl_806EFC14 = typeId;
-        cTunables* record = lbl_806E9684[slot];
+        cTunables* record = cTunables::sTypes[slot];
         lbl_806EFC10 = 0;
-        lbl_80624258 = 1;
+        gRegisteringTuningMembers = 1;
         record->Register();
-        lbl_80624258 = 0;
+        gRegisteringTuningMembers = 0;
     }
     return 1;
 }
@@ -485,16 +510,16 @@ int PrepareTuningMembers(unsigned int typeId)
 void ListSelectableTuningTypes(char* destination, int* remaining)
 {
     int first = 1;
-    for (int index = 0; index < lbl_80624250; ++index) {
-        if (lbl_806E9684[index]->Slot10()) {
+    for (int index = 0; index < gTuningTypeCount; ++index) {
+        if (cTunables::sTypes[index]->Slot10()) {
             if (!first) {
                 *destination++ = ',';
                 --*remaining;
             } else {
                 first = 0;
             }
-            int length = strlen(lbl_806E9684[index]->GetName());
-            strncpy(destination, lbl_806E9684[index]->GetName(), length);
+            int length = strlen(cTunables::sTypes[index]->GetName());
+            strncpy(destination, cTunables::sTypes[index]->GetName(), length);
             destination += length;
             *remaining -= length;
         }
@@ -506,34 +531,34 @@ void ListSelectableTuningTypes(char* destination, int* remaining)
 void RecordTuningMember(const char*, int type, const char*, const char* name,
                         void* value, const char* options, const char*, int length)
 {
-    lbl_80624254[lbl_806EFC10].mType = type;
-    strncpy(lbl_80624254[lbl_806EFC10].mName, name, sizeof(lbl_80624254[lbl_806EFC10].mName) - 1);
-    lbl_80624254[lbl_806EFC10].mName[sizeof(lbl_80624254[lbl_806EFC10].mName) - 1] = '\0';
-    lbl_80624254[lbl_806EFC10].mValue = value;
-    lbl_80624254[lbl_806EFC10].mOptions = options;
-    lbl_80624254[lbl_806EFC10].mLength = length;
+    gTuningMembers[lbl_806EFC10].mType = type;
+    strncpy(gTuningMembers[lbl_806EFC10].mName, name, sizeof(gTuningMembers[lbl_806EFC10].mName) - 1);
+    gTuningMembers[lbl_806EFC10].mName[sizeof(gTuningMembers[lbl_806EFC10].mName) - 1] = '\0';
+    gTuningMembers[lbl_806EFC10].mValue = value;
+    gTuningMembers[lbl_806EFC10].mOptions = options;
+    gTuningMembers[lbl_806EFC10].mLength = length;
     ++lbl_806EFC10;
 }
 
 // Starts a group in the registration workspace without binding a value.
 void RecordTuningGroupStart(const char*, const char* group)
 {
-    lbl_80624254[lbl_806EFC10].mType = kTuningGroupStart;
-    strcpy(lbl_80624254[lbl_806EFC10].mName, group);
-    lbl_80624254[lbl_806EFC10].mValue = 0;
-    lbl_80624254[lbl_806EFC10].mOptions = 0;
-    lbl_80624254[lbl_806EFC10].mLength = 0;
+    gTuningMembers[lbl_806EFC10].mType = kTuningGroupStart;
+    strcpy(gTuningMembers[lbl_806EFC10].mName, group);
+    gTuningMembers[lbl_806EFC10].mValue = 0;
+    gTuningMembers[lbl_806EFC10].mOptions = 0;
+    gTuningMembers[lbl_806EFC10].mLength = 0;
     ++lbl_806EFC10;
 }
 
 // Marks the end of a named group in the registration workspace.
 void RecordTuningGroupEnd(const char*, const char* group)
 {
-    lbl_80624254[lbl_806EFC10].mType = kTuningGroupEnd;
-    strcpy(lbl_80624254[lbl_806EFC10].mName, group);
-    lbl_80624254[lbl_806EFC10].mValue = 0;
-    lbl_80624254[lbl_806EFC10].mOptions = 0;
-    lbl_80624254[lbl_806EFC10].mLength = 0;
+    gTuningMembers[lbl_806EFC10].mType = kTuningGroupEnd;
+    strcpy(gTuningMembers[lbl_806EFC10].mName, group);
+    gTuningMembers[lbl_806EFC10].mValue = 0;
+    gTuningMembers[lbl_806EFC10].mOptions = 0;
+    gTuningMembers[lbl_806EFC10].mLength = 0;
     ++lbl_806EFC10;
 }
 
@@ -547,8 +572,8 @@ cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash,
         int found = 0;
         int registered = LookupTuningType(typeId);
         if (registered != -1) {
-            if (lbl_806E9684[registered]) {
-                lbl_806E9684[registered]->Slot6();
+            if (cTunables::sTypes[registered]) {
+                cTunables::sTypes[registered]->Slot6();
             }
             cTunables* current = table->Find(typeId, nameHash);
             if (current) {
@@ -556,11 +581,11 @@ cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash,
                 found = 1;
             }
         }
-        while (!found && index != lbl_80624250) {
-            cTunables* record = lbl_806E9684[index];
+        while (!found && index != gTuningTypeCount) {
+            cTunables* record = cTunables::sTypes[index];
             if (record && typeId == record->GetTypeId()) {
                 found = 1;
-                result = lbl_806E9684[index]->Create();
+                result = cTunables::sTypes[index]->Create();
             }
             ++index;
         }
@@ -575,7 +600,7 @@ int FindTuningMemberIndex(unsigned int typeId, const char* name)
     int index = 0;
     if (PrepareTuningMembers(typeId)) {
         while (!found && index != lbl_806EFC10) {
-            if (strcmp(lbl_80624254[index].mName, name) == 0) {
+            if (strcmp(gTuningMembers[index].mName, name) == 0) {
                 found = 1;
             } else {
                 ++index;
@@ -593,29 +618,29 @@ int FindTuningMemberIndex(unsigned int typeId, const char* name)
 void SetTuningMember(unsigned int typeId, int index, const char* text)
 {
     if (PrepareTuningMembers(typeId) && index >= 0) {
-        void* value = lbl_80624254[index].mValue;
+        void* value = gTuningMembers[index].mValue;
         if (value) {
-            switch (lbl_80624254[index].mType) {
+            switch (gTuningMembers[index].mType) {
             case kTuningInt:
             case kTuningEnum:
-                *(int*)lbl_80624254[index].mValue = atoi(text);
+                *(int*)gTuningMembers[index].mValue = atoi(text);
                 break;
             case kTuningByte:
             case kTuningByteEnum:
-                *(char*)lbl_80624254[index].mValue = atoi(text);
+                *(char*)gTuningMembers[index].mValue = atoi(text);
                 break;
             case kTuningShort:
-                *(short*)lbl_80624254[index].mValue = atoi(text);
+                *(short*)gTuningMembers[index].mValue = atoi(text);
                 break;
             case kTuningBool:
-                *(bool*)lbl_80624254[index].mValue = atoi(text) ? true : false;
+                *(bool*)gTuningMembers[index].mValue = atoi(text) ? true : false;
                 break;
             case kTuningFloat:
-                *(float*)lbl_80624254[index].mValue = atof(text);
+                *(float*)gTuningMembers[index].mValue = atof(text);
                 break;
             case kTuningString: {
                 char* string = (char*)value;
-                int length = lbl_80624254[index].mLength;
+                int length = gTuningMembers[index].mLength;
                 if (length) {
                     --length;
                     strncpy(string, text, length);
@@ -628,10 +653,10 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
             case kTuningHash:
             case kTuningHashEnum:
             case kTuningReference:
-                *(unsigned int*)lbl_80624254[index].mValue = HashString(text, 0);
+                *(unsigned int*)gTuningMembers[index].mValue = HashString(text, 0);
                 break;
             case kTuningNamedEnum: {
-                const char* choices = lbl_80624254[index].mOptions;
+                const char* choices = gTuningMembers[index].mOptions;
                 int choice = 0;
                 int length = strlen(text);
                 for (;;) {
@@ -645,7 +670,7 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                     ++choice;
                     choices += choiceLength + 1;
                 }
-                *(int*)lbl_80624254[index].mValue = choice;
+                *(int*)gTuningMembers[index].mValue = choice;
                 break;
             }
             case kTuningParsable:
@@ -656,9 +681,9 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                 int second = 0;
                 int third = 0;
                 sscanf(text, lbl_806057C4, &first, &second, &third);
-                ((int*)lbl_80624254[index].mValue)[0] = first;
-                ((int*)lbl_80624254[index].mValue)[1] = second;
-                ((int*)lbl_80624254[index].mValue)[2] = third;
+                ((int*)gTuningMembers[index].mValue)[0] = first;
+                ((int*)gTuningMembers[index].mValue)[1] = second;
+                ((int*)gTuningMembers[index].mValue)[2] = third;
                 break;
             }
             case kTuningColor: {
@@ -667,18 +692,18 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                 int green = 0;
                 int blue = 0;
                 sscanf(text, lbl_806057C4, &red, &green, &blue);
-                ((float*)lbl_80624254[index].mValue)[0] = red * scale;
-                ((float*)lbl_80624254[index].mValue)[1] = green * scale;
-                ((float*)lbl_80624254[index].mValue)[2] = blue * scale;
+                ((float*)gTuningMembers[index].mValue)[0] = red * scale;
+                ((float*)gTuningMembers[index].mValue)[1] = green * scale;
+                ((float*)gTuningMembers[index].mValue)[2] = blue * scale;
                 break;
             }
             case kTuningBit: {
                 int set = atoi(text);
-                int mask = atoi(lbl_80624254[index].mOptions);
+                int mask = atoi(gTuningMembers[index].mOptions);
                 if (set > 0)
-                    *(int*)lbl_80624254[index].mValue |= mask;
+                    *(int*)gTuningMembers[index].mValue |= mask;
                 else // Clears the whole word: the mask is negated with ! and not with ~.
-                    *(int*)lbl_80624254[index].mValue &= !mask;
+                    *(int*)gTuningMembers[index].mValue &= !mask;
                 break;
             }
             }
@@ -691,15 +716,15 @@ void FinishTuningRecord(unsigned int typeId, unsigned int nameHash, int loaded, 
 // Clears registered pointers while preserving the number of assigned slots.
 void ClearTuningRegistrationSlots()
 {
-    for (int index = 0; index < lbl_80624250; ++index)
-        lbl_806E9684[index] = 0;
+    for (int index = 0; index < gTuningTypeCount; ++index)
+        cTunables::sTypes[index] = 0;
 }
 
 // Finds the registration slot by asking each occupied record for its class ID.
 int FindRegisteredTuningType(unsigned int typeId)
 {
-    for (int index = 0; index < lbl_80624250; ++index) {
-        cTunables* record = lbl_806E9684[index];
+    for (int index = 0; index < gTuningTypeCount; ++index) {
+        cTunables* record = cTunables::sTypes[index];
         if (record && typeId == record->GetTypeId()) {
             return index;
         }
@@ -713,8 +738,8 @@ int LookupTuningType(unsigned int typeId)
     static int indices[512];
     static unsigned int hashes[512];
     unsigned int bucket = (typeId + ((int)typeId >> 15)) & 0xff;
-    if (lbl_8062425C) {
-        lbl_8062425C = 0;
+    if (gTuningTypeCacheStale) {
+        gTuningTypeCacheStale = 0;
         for (int i = 0; i < 512; ++i) {
             indices[i] = -1;
         }
@@ -767,29 +792,29 @@ void cTunablesList::Shutdown()
     delete mDefault;
     mDefault = 0;
     ClearTuningRegistrations();
-    delete lbl_80624260;
-    lbl_80624260 = 0;
+    delete gTunablesList;
+    gTunablesList = 0;
 }
 
 // Initializes the tuning list and its member workspace on first access.
 cTunablesList* cTunablesList::Get()
 {
-    if (!lbl_80624260) {
-        lbl_80624260 = new ((cMemHeap*)0) cTunablesList;
-        lbl_80624260->OpenArchive(lbl_806057E0);
-        int membersAllocated = lbl_80624254 ? 1 : 0;
+    if (!gTunablesList) {
+        gTunablesList = new ((cMemHeap*)0) cTunablesList;
+        gTunablesList->OpenArchive(lbl_806057E0);
+        int membersAllocated = gTuningMembers ? 1 : 0;
         if (!membersAllocated) {
-            AllocateTuningMembers(lbl_80624288);
+            AllocateTuningMembers(gTuningMemberCapacity);
         }
     }
-    return lbl_80624260;
+    return gTunablesList;
 }
 
 // Opens an archive only when the tuning file provider can find it.
 void cTunablesList::OpenArchive(const char* name)
 {
     mArchive = 0;
-    if (lbl_8062426C->FileExists(name)) {
+    if (gTuningArchiveAccess->FileExists(name)) {
         FILESYS_addbigsync(name, 0, 0, &mArchive);
     }
 }
@@ -804,9 +829,9 @@ void cTunablesList::CloseArchive()
 // Loads the base file first and reads the companion table only after it succeeds.
 int cTunablesList::LoadDefaultTables()
 {
-    int status = LoadTable(lbl_806057F8, mDefault, lbl_8062428C);
+    int status = LoadTable(lbl_806057F8, mDefault, gDefaultTableCapacity);
     if (status) {
-        status = LoadTable(lbl_80605808, mDefault, lbl_8062429C);
+        status = LoadTable(lbl_80605808, mDefault, gCompanionTableCapacity);
     }
     return status;
 }
@@ -818,7 +843,7 @@ int cTunablesList::LoadFallback()
     if (!mFallback) {
         cMemHeap* previousHeap = gMainHeap;
         gMainHeap = gMenuHeap;
-        status = LoadTable(lbl_80605814, mFallback, lbl_80624298);
+        status = LoadTable(lbl_80605814, mFallback, gFallbackTableCapacity);
         gMainHeap = previousHeap;
     }
     return status;
@@ -827,13 +852,13 @@ int cTunablesList::LoadFallback()
 // Loads records into the first override table, using its own capacity.
 int cTunablesList::LoadPrimary(const char* name)
 {
-    return LoadTable(name, mPrimary, lbl_80624290);
+    return LoadTable(name, mPrimary, gPrimaryTableCapacity);
 }
 
 // Loads records into the second override table, using its own capacity.
 int cTunablesList::LoadSecondary(const char* name)
 {
-    return LoadTable(name, mSecondary, lbl_80624294);
+    return LoadTable(name, mSecondary, gSecondaryTableCapacity);
 }
 
 // Loads the text of a named tuning table and allocates its index on demand.
@@ -845,7 +870,7 @@ int cTunablesList::LoadTable(const char* name, Table*& table, int capacity)
     }
     strcat(path, name);
     int size;
-    char* source = lbl_8062426C->ReadFile(path, 0x100, &size);
+    char* source = gTuningArchiveAccess->ReadFile(path, 0x100, &size);
     if (source) {
         char* text = source;
         int length = size;
@@ -875,7 +900,7 @@ void cTunablesList::ReplaceTable(Table*& table, int capacity)
         delete table;
         table = 0;
     }
-    table = new ((cMemHeap*)0) Table(capacity, lbl_80624288);
+    table = new ((cMemHeap*)0) Table(capacity, gTuningMemberCapacity);
 }
 
 // Removes the fallback table if one was opened.
@@ -907,7 +932,7 @@ void cTunablesList::ResetSecondary()
     if (mSecondary)
         delete mSecondary;
     mSecondary = 0;
-    ReplaceTable(mSecondary, lbl_80624294);
+    ReplaceTable(mSecondary, gSecondaryTableCapacity);
 }
 
 // Clears the three tables that can override the default records.
@@ -1018,7 +1043,7 @@ void ClearTuningRegistrations()
 // Looks up a named record after verifying that the requested class is registered.
 cTunables* cTunablesList::Table::Find(unsigned int typeId, unsigned int nameHash)
 {
-    const unsigned int typeCapacity = 165;
+    const unsigned int typeCapacity = cTunables::kMaxTypes;
     if ((unsigned int)LookupTuningType(typeId) < typeCapacity) {
         int first, second;
         if (mEntries->FindValues(first, second, nameHash))
@@ -1070,7 +1095,7 @@ void cTunablesList::Table::Parse(const char* text, int length)
                 cursor += copied + 1;
                 mNameIndices[i] = index;
             }
-            ++lbl_80624264;
+            ++gParsedTypeCount;
             for (int i = 0; i < recordCount; ++i) {
                 bool known = true;
                 SplitToken(&cursor, &remaining, ' ', &token, &tokenLength);
@@ -1254,7 +1279,7 @@ void cSceneObject::BlendRotation(const unsigned int** from, const unsigned int**
 // Sets the per-record workspace capacity before loading any tables.
 void ConfigureTuningMemberCapacity(int capacity)
 {
-    lbl_80624288 = capacity;
+    gTuningMemberCapacity = capacity;
     AllocateTuningMembers(capacity);
 }
 
@@ -1317,7 +1342,7 @@ void cAnimationEventList::Parse(const char* text, int size)
 void cAnimationEventList::DispatchEvents(cWarpObject* target, const int* indices, int count,
                                          cNodeSource* nodes, cLibNode* listener)
 {
-    int boundary = lbl_8062427C;
+    int boundary = gAnimationEndEvent;
     for (int i = 0; i < count; ++i) {
         if (indices[i] == kEnded) {
             listener->HandleEvent(boundary, 0, 0);
@@ -1563,10 +1588,10 @@ void cAnimationNode::ReleaseAnimations()
 {
     mPose->Begin(0);
     mPose->Finish(0);
-    lbl_806242AC = 1;
+    gReleasingAlternateBank = 1;
     mPose->Begin(cWarpObject::kAlternateBank);
     mPose->Finish(cWarpObject::kAlternateBank);
-    lbl_806242AC = 0;
+    gReleasingAlternateBank = 0;
 }
 
 // An empty slot plays nothing, so it does not bend anything either.
@@ -1595,7 +1620,7 @@ void cAnimationNode::UpdateBlend(float* weights)
     if (fraction >= 1.0f)
         weight = mBlend.mTo;
     else
-        weight = lbl_80624274->Interpolate(mBlend.mFrom, mBlend.mTo, mBlend.mFromSlope,
+        weight = gCurveInterpolator->Interpolate(mBlend.mFrom, mBlend.mTo, mBlend.mFromSlope,
                                            mBlend.mToSlope, fraction);
     weights[1] = weight;
     weights[0] = 1.0f - weight;
@@ -2140,7 +2165,7 @@ void cAnimationNode::StartSlot(float offset, unsigned int state, int mode, unsig
     if (record)
         SetAnimationCode(record->mActionState);
     else
-        SetAnimationCode(lbl_80624280);
+        SetAnimationCode(gDefaultActionState);
     mKindId = state;
     mPlaybackIndex = -1;
     mLockedState = 0;
@@ -2257,7 +2282,7 @@ float FindTransition(cTunables** connections, int count, cAnimInfo* info, unsign
         unsigned int type;
         float timeEnd;
         if (frames < 0.0f) {
-            frames = lbl_80624278->QueryAnimationDuration(animName) - 1.0f;
+            frames = gAnimationProvider->QueryAnimationDuration(animName) - 1.0f;
             start = last * frames;
             end = fraction * frames;
         }
@@ -2314,7 +2339,7 @@ cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* in
             transition = connection->GetTransition(events.GetEventType(i));
             if (!transition || transition->GetBlendStart() > cTransition::kAtEvent) {
                 if (frames < 0.0f) {
-                    frames = lbl_80624278->QueryAnimationDuration(animName);
+                    frames = gAnimationProvider->QueryAnimationDuration(animName);
                     start = last * frames;
                     end = fraction * frames;
                 }
@@ -2646,7 +2671,7 @@ void cAnimationNode::HandleEvent(int event, void* payload, int value)
 {
     if (mTransitionDue)
         return;
-    if (event == lbl_8062427C) {
+    if (event == gAnimationEndEvent) {
         mTransition = 0;
         if (mConnection && mConnection->HasTransitionNames())
             mTransition = mConnection->GetTransition(lbl_806242B4);
@@ -2691,7 +2716,7 @@ float cAnimationNode::GetTimeToEvent(unsigned int event, int ignoreRate)
             infos[i - first] = mPlaybacks.mEntries[i].mInfo;
             weights[i - first] = mPlaybacks.mEntries[i].mMoveWeight;
             lengths[i - first] =
-                lbl_80624278->QueryAnimationDuration(mPlaybacks.mEntries[i].mAnimName) - 1.0f;
+                gAnimationProvider->QueryAnimationDuration(mPlaybacks.mEntries[i].mAnimName) - 1.0f;
             cAnimationEventList& events = infos[i - first]->GetEvents();
             int index = events.FindEventType(event);
             if (index < 0)
@@ -2735,7 +2760,7 @@ int cAnimationNode::UpdateEvents(cWarpPlayback* playbacks, int count, int* last,
             infos[i - first] = playbacks[i].mInfo;
             weights[i - first] = playbacks[i].mMoveWeight;
             lengths[i - first] =
-                lbl_80624278->QueryAnimationDuration(playbacks[i].mAnimName) - 1.0f;
+                gAnimationProvider->QueryAnimationDuration(playbacks[i].mAnimName) - 1.0f;
         }
     }
 
@@ -3331,7 +3356,7 @@ int cAnimation::GetFrameCount()
     if (!mConnectionsResolved)
         ResolveConnections();
     if (!mFrameCount)
-        mFrameCount = (int)lbl_80624278->QueryAnimationDuration(GetAnimName());
+        mFrameCount = (int)gAnimationProvider->QueryAnimationDuration(GetAnimName());
     return mFrameCount;
 }
 
@@ -3396,7 +3421,7 @@ int cAnimation::GetNodePositions(cChooseContext* context, int count, int* nodes,
     if (count) {
         if (!found) {
             int mirrored = 0;
-            place = &lbl_8069596C[lbl_806242BC];
+            place = &lbl_8069596C[gNodePlaceCount];
             ResolveConnections();
             if (mAnimInfo->IsMirrored() || context->Unk80256EBC())
                 mirrored = 1;
@@ -3431,17 +3456,17 @@ int cAnimation::GetNodePositions(cChooseContext* context, int count, int* nodes,
                 }
                 short frame = (short)(time + 0.0001f);
                 if (Abs(time - frame) < 0.0001f && count == 1 && !(option & 2) &&
-                    lbl_806242BC + 1 < cNodePlace::kCount) {
-                    if (!lbl_806242BC) {
+                    gNodePlaceCount + 1 < cNodePlace::kCount) {
+                    if (!gNodePlaceCount) {
                         for (int i = 0; i < cNodePlace::kCount; ++i)
                             lbl_8069596C[i].mNode = -1;
                     }
-                    index = lbl_806242BC;
+                    index = gNodePlaceCount;
                     place->mNext = *link;
                     *link = index;
                     place->mNode = nodes[0];
                     place->mFrame = frame;
-                    ++lbl_806242BC;
+                    ++gNodePlaceCount;
                 }
             }
         } else {
@@ -3474,7 +3499,7 @@ cState::cState() : cAnimRecord(lbl_80699B0C)
 {
     mWarpCount = 0;
     mConnectionsResolved = 0;
-    mActionState = lbl_80624280;
+    mActionState = gDefaultActionState;
     mAbsTrans = false;
     mSnapDefault = false;
     mIsGameState = false;
@@ -3490,7 +3515,7 @@ void cState::Register()
     AddParsable(lbl_80605CB8, lbl_80605CBC, this, 0);
     AddBool(lbl_80605CC8, &mAbsTrans, lbl_806059E8, lbl_806059EC);
     AddBool(lbl_80605CD4, &mSnapDefault, lbl_806059E8, lbl_806059EC);
-    AddEnum(lbl_80605CE0, &mActionState, lbl_80624284, 0);
+    AddEnum(lbl_80605CE0, &mActionState, gLibraryActionStateNames, 0);
 }
 
 // Releases the connection list with the record.
@@ -3657,7 +3682,7 @@ cAnimPairList::~cAnimPairList()
 // Reads the keyed paths and retains the default by name until resolution.
 void cAnimPairList::Parse(const char* text, int size)
 {
-    mDefaultName = ParsePairs(const_cast<char*>(text), size, &mMap, 1, "cPathList", lbl_806242C0);
+    mDefaultName = ParsePairs(const_cast<char*>(text), size, &mMap, 1, "cPathList", gPairListDefaultToken);
 }
 
 // Uses the stored name hash before it is resolved to an animation record.
@@ -4233,47 +4258,47 @@ cWarpObject::cWarpObject(cChooseContext* context, EAGLAnim::Skeleton* skeleton, 
     lbl_806EFC1C = boneCount * 12;
     lbl_806EFC20 = (lbl_806EFC1C + 3) / 4;
     mBoneCount = boneCount;
-    int faceCount = lbl_80624278->Unk802CB778();
-    int rightCount = lbl_80624278->Unk802CB790();
-    int leftCount = lbl_80624278->Unk802CB7A8();
+    int faceCount = gAnimationProvider->Unk802CB778();
+    int rightCount = gAnimationProvider->Unk802CB790();
+    int leftCount = gAnimationProvider->Unk802CB7A8();
     int i;
-    if (!lbl_806242D4[0]) {
-        lbl_806242D4[0] = new ((cMemHeap*)0x400) float[lbl_806EFC1C];
-        lbl_806242D4[1] = new ((cMemHeap*)0x400) float[lbl_806EFC1C];
-        lbl_806242D4[2] = new ((cMemHeap*)0x400) float[(leftCount + rightCount) * 12];
-        skeleton->GetStillPose(lbl_806242D4[0], 0);
-        skeleton->GetStillPose(lbl_806242D4[1], 0);
-        MEM_copy(lbl_806242D4[2],
-                 &lbl_806242D4[0][lbl_80624278->GetRightThumbNodeIndex() * 12],
+    if (!gWorkPoses[0]) {
+        gWorkPoses[0] = new ((cMemHeap*)0x400) float[lbl_806EFC1C];
+        gWorkPoses[1] = new ((cMemHeap*)0x400) float[lbl_806EFC1C];
+        gWorkPoses[2] = new ((cMemHeap*)0x400) float[(leftCount + rightCount) * 12];
+        skeleton->GetStillPose(gWorkPoses[0], 0);
+        skeleton->GetStillPose(gWorkPoses[1], 0);
+        MEM_copy(gWorkPoses[2],
+                 &gWorkPoses[0][gAnimationProvider->GetRightThumbNodeIndex() * 12],
                  rightCount * 12 * sizeof(float));
-        MEM_copy(&lbl_806242D4[2][rightCount * 12],
-                 &lbl_806242D4[0][lbl_80624278->GetLeftThumbNodeIndex() * 12],
+        MEM_copy(&gWorkPoses[2][rightCount * 12],
+                 &gWorkPoses[0][gAnimationProvider->GetLeftThumbNodeIndex() * 12],
                  leftCount * 12 * sizeof(float));
-        GetBoneRotation(lbl_806242D4[0], lbl_80624278->GetLeftEyeNodeIndex(), &lbl_806E9918);
-        if (lbl_80624278->GetHatNodeIndex() != -1)
-            GetBoneRotation(lbl_806242D4[0], lbl_80624278->GetHatNodeIndex(), &lbl_806E9928);
+        GetBoneRotation(gWorkPoses[0], gAnimationProvider->GetLeftEyeNodeIndex(), &sLeftEyeTurn);
+        if (gAnimationProvider->GetHatNodeIndex() != -1)
+            GetBoneRotation(gWorkPoses[0], gAnimationProvider->GetHatNodeIndex(), &sHatTurn);
         lbl_80699B14[kBody].SetAll(true);
-        for (i = lbl_80624278->Unk802CB768(); i < lbl_80624278->Unk802CB768() + faceCount; ++i) {
+        for (i = gAnimationProvider->Unk802CB768(); i < gAnimationProvider->Unk802CB768() + faceCount; ++i) {
             lbl_80699B14[kFace].SetBone(i, true);
             lbl_80699B14[kBody].SetBone(i, false);
         }
-        for (i = lbl_80624278->GetRightThumbNodeIndex();
-             i < lbl_80624278->GetRightThumbNodeIndex() + rightCount; ++i) {
+        for (i = gAnimationProvider->GetRightThumbNodeIndex();
+             i < gAnimationProvider->GetRightThumbNodeIndex() + rightCount; ++i) {
             lbl_80699B14[kHands].SetBone(i, true);
             lbl_80699B14[kBody].SetBone(i, false);
         }
-        for (i = lbl_80624278->GetLeftThumbNodeIndex();
-             i < lbl_80624278->GetLeftThumbNodeIndex() + leftCount; ++i) {
+        for (i = gAnimationProvider->GetLeftThumbNodeIndex();
+             i < gAnimationProvider->GetLeftThumbNodeIndex() + leftCount; ++i) {
             lbl_80699B14[kHands].SetBone(i, true);
             lbl_80699B14[kBody].SetBone(i, false);
         }
-        lbl_80699B14[kHipsAndPath].SetBone(lbl_80624278->GetTrajectoryNodeIndex(), true);
-        lbl_80699B14[kHipsAndPath].SetBone(lbl_80624278->GetHipsNodeIndex(), true);
+        lbl_80699B14[kHipsAndPath].SetBone(gAnimationProvider->GetTrajectoryNodeIndex(), true);
+        lbl_80699B14[kHipsAndPath].SetBone(gAnimationProvider->GetHipsNodeIndex(), true);
     }
     mPose = new ((cMemHeap*)0x400) float[lbl_806EFC1C];
-    MEM_copy(mPose, lbl_806242D4[0], lbl_806EFC1C * sizeof(float));
+    MEM_copy(mPose, gWorkPoses[0], lbl_806EFC1C * sizeof(float));
     mShownPose = new ((cMemHeap*)0x400) float[lbl_806EFC1C];
-    MEM_copy(mShownPose, lbl_806242D4[0], lbl_806EFC1C * sizeof(float));
+    MEM_copy(mShownPose, gWorkPoses[0], lbl_806EFC1C * sizeof(float));
     for (i = 0; i < kSlotCount; ++i) {
         mSlots[i].mKey = 0;
         mSlots[i].mAnimation = 0;
@@ -4289,8 +4314,8 @@ cWarpObject::cWarpObject(cChooseContext* context, EAGLAnim::Skeleton* skeleton, 
 // All poses, this player's and the shared ones, start as the bare skeleton stands.
 void cWarpObject::ResetPose()
 {
-    mSkeleton->GetStillPose(lbl_806242D4[0], 0);
-    mSkeleton->GetStillPose(lbl_806242D4[1], 0);
+    mSkeleton->GetStillPose(gWorkPoses[0], 0);
+    mSkeleton->GetStillPose(gWorkPoses[1], 0);
     mSkeleton->GetStillPose(mPose, 0);
     mSkeleton->GetStillPose(mShownPose, 0);
 }
@@ -4316,12 +4341,12 @@ cWarpObject::~cWarpObject()
         delete[] mShownPose;
         mShownPose = 0;
     }
-    delete[] lbl_806242D4[0];
-    delete[] lbl_806242D4[1];
-    delete[] lbl_806242D4[2];
-    lbl_806242D4[0] = 0;
-    lbl_806242D4[1] = 0;
-    lbl_806242D4[2] = 0;
+    delete[] gWorkPoses[0];
+    delete[] gWorkPoses[1];
+    delete[] gWorkPoses[2];
+    gWorkPoses[0] = 0;
+    gWorkPoses[1] = 0;
+    gWorkPoses[2] = 0;
     ReleaseAll();
 }
 
@@ -4343,7 +4368,7 @@ void cWarpObject::ReleaseUnmarked(int flags)
     Slot* slots = (flags & kAlternateBank) ? mAlternateSlots : mSlots;
     for (int i = 0; i < kSlotCount; ++i) {
         if (!slots[i].mMarked && slots[i].mKey) {
-            lbl_80624278->ReleaseAnimationResource(slots[i].mKey, slots[i].mAnimation,
+            gAnimationProvider->ReleaseAnimationResource(slots[i].mKey, slots[i].mAnimation,
                                                    slots[i].mAuxiliary);
             slots[i].mKey = 0;
             slots[i].mAnimation = 0;
@@ -4365,7 +4390,7 @@ int cWarpObject::TakeSlot(int flags)
     }
     for (i = 0; i < kSlotCount; ++i) {
         if (!slots[i].mMarked) {
-            lbl_80624278->ReleaseAnimationResource(slots[i].mKey, slots[i].mAnimation,
+            gAnimationProvider->ReleaseAnimationResource(slots[i].mKey, slots[i].mAnimation,
                                                    slots[i].mAuxiliary);
             slots[i].mMarked = 1;
             slots[i].mKey = 0;
@@ -4406,19 +4431,19 @@ void cWarpObject::Finish(int flags)
 {
     ReleaseUnmarked(flags);
     if ((flags & kAlternateBank) && mPosedParts) {
-        int rightCount = lbl_80624278->Unk802CB790();
-        int leftCount = lbl_80624278->Unk802CB7A8();
+        int rightCount = gAnimationProvider->Unk802CB790();
+        int leftCount = gAnimationProvider->Unk802CB7A8();
         if (mPosedParts & 1) {
-            MEM_copy(&lbl_806242D4[0][lbl_80624278->GetRightThumbNodeIndex() * 12], lbl_806242D4[2],
+            MEM_copy(&gWorkPoses[0][gAnimationProvider->GetRightThumbNodeIndex() * 12], gWorkPoses[2],
                      rightCount * 12 * sizeof(float));
-            MEM_copy(&lbl_806242D4[0][lbl_80624278->GetLeftThumbNodeIndex() * 12],
-                     &lbl_806242D4[2][rightCount * 12], leftCount * 12 * sizeof(float));
+            MEM_copy(&gWorkPoses[0][gAnimationProvider->GetLeftThumbNodeIndex() * 12],
+                     &gWorkPoses[2][rightCount * 12], leftCount * 12 * sizeof(float));
         }
         if (mPosedParts & 2) {
-            MEM_copy(&lbl_806242D4[1][lbl_80624278->GetRightThumbNodeIndex() * 12], lbl_806242D4[2],
+            MEM_copy(&gWorkPoses[1][gAnimationProvider->GetRightThumbNodeIndex() * 12], gWorkPoses[2],
                      rightCount * 12 * sizeof(float));
-            MEM_copy(&lbl_806242D4[1][lbl_80624278->GetLeftThumbNodeIndex() * 12],
-                     &lbl_806242D4[2][rightCount * 12], leftCount * 12 * sizeof(float));
+            MEM_copy(&gWorkPoses[1][gAnimationProvider->GetLeftThumbNodeIndex() * 12],
+                     &gWorkPoses[2][rightCount * 12], leftCount * 12 * sizeof(float));
         }
     }
 }
@@ -4434,10 +4459,10 @@ void cWarpObject::PlaceFace(int level)
         context->GetChoicePoint1(&right);
         ScaleBy(left, 4.235f);
         ScaleBy(right, 4.235f);
-        SetBonePosition(mShownPose, lbl_80624278->GetLeftEyeNodeIndex(), left);
-        SetBonePosition(mShownPose, lbl_80624278->GetRightEyeNodeIndex(), right);
+        SetBonePosition(mShownPose, gAnimationProvider->GetLeftEyeNodeIndex(), left);
+        SetBonePosition(mShownPose, gAnimationProvider->GetRightEyeNodeIndex(), right);
     }
-    int hat = lbl_80624278->GetHatNodeIndex();
+    int hat = gAnimationProvider->GetHatNodeIndex();
     if (hat != -1) {
         COORD3 scale;
         context->GetChoicePoint2(&scale);
@@ -4447,7 +4472,7 @@ void cWarpObject::PlaceFace(int level)
             context->GetChoicePoint3(&position);
             ScaleBy(position, 4.235f);
             SetBonePosition(mShownPose, hat, position);
-            SetBoneRotation(mShownPose, hat, lbl_806E9928);
+            SetBoneRotation(mShownPose, hat, sHatTurn);
         }
     }
 }
@@ -4479,7 +4504,7 @@ int cWarpObject::LoadAnimations(int flags, cWarpPlayback* playbacks, int count, 
                 bank[slot].mDuration = 0.0f;
                 bank[slot].mAnimation = 0;
                 bank[slot].mAuxiliary = 0;
-                lbl_80624278->AcquireAnimationResource(playbacks[i].mAnimName,
+                gAnimationProvider->AcquireAnimationResource(playbacks[i].mAnimName,
                                                        &bank[slot].mDuration,
                                                        &bank[slot].mAnimation,
                                                        &bank[slot].mAuxiliary);
@@ -4540,7 +4565,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
         if (i == count - 1 && part == kBody) {
             workPose = pose;
         } else {
-            workPose = lbl_806242D4[work];
+            workPose = gWorkPoses[work];
             if (part == kHands)
                 mPosedParts |= 1 << work;
         }
@@ -4562,12 +4587,12 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
         if (mContext->Unk80256EBC())
             mirror = !mirror;
         if (mirror)
-            mSkeleton->MirrorPose(0, lbl_80624278->GetTrajectoryNodeIndex(), workPose, workPose,
+            mSkeleton->MirrorPose(0, gAnimationProvider->GetTrajectoryNodeIndex(), workPose, workPose,
                                   true);
         if (part == kBody) {
             if (!playbacks[i].mStarted) {
                 COORD4 rotation;
-                GetBoneRotation(workPose, lbl_80624278->GetTrajectoryNodeIndex(), &rotation);
+                GetBoneRotation(workPose, gAnimationProvider->GetTrajectoryNodeIndex(), &rotation);
                 playbacks[i].mPathHeading = QuaternionRoll(AsQuat(rotation));
                 if (mirrored)
                     playbacks[i].mPathHeading = -playbacks[i].mPathHeading;
@@ -4600,7 +4625,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
                     playbacks[i].mLastFraction >= playbacks[i].mFit.mOffsetStart &&
                     playbacks[i].mFraction <= playbacks[i].mFit.mOffsetEnd) {
                     COORD3 position;
-                    GetBonePosition(pose, lbl_80624278->GetHipsNodeIndex(), &position);
+                    GetBonePosition(pose, gAnimationProvider->GetHipsNodeIndex(), &position);
                     float share = 0.0f;
                     if (playbacks[i].mFit.mOffsetEnd == playbacks[i].mFit.mOffsetStart) {
                         if (playbacks[i].mFraction >= playbacks[i].mFit.mOffsetEnd)
@@ -4622,7 +4647,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
                     } else {
                         AddTo(position, Scale(playbacks[i].mFit.mOffset, share));
                     }
-                    SetBonePosition(pose, lbl_80624278->GetHipsNodeIndex(), position);
+                    SetBonePosition(pose, gAnimationProvider->GetHipsNodeIndex(), position);
                 }
                 PlaceHips(heading, heading, workPose, mContext->GetModelScale(), offset, mirrored);
             }
@@ -4638,7 +4663,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
             float share = 1.0f;
             if (total != 0.0f)
                 share = weight / total;
-            BlendPose(workPose, lbl_806242D4[(work + 1) % 2], share, part);
+            BlendPose(workPose, gWorkPoses[(work + 1) % 2], share, part);
         }
         ++work;
         work %= 2;
@@ -4647,23 +4672,23 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
     if (part == kFace) {
         if (gForceBindPoseFace || gForceBindPoseAll)
             mSkeleton->GetStillPose(workPose, 0);
-        MEM_copy(&pose[lbl_80624278->Unk802CB768() * 12],
-                 &workPose[lbl_80624278->Unk802CB768() * 12],
-                 lbl_80624278->Unk802CB778() * 12 * sizeof(float));
+        MEM_copy(&pose[gAnimationProvider->Unk802CB768() * 12],
+                 &workPose[gAnimationProvider->Unk802CB768() * 12],
+                 gAnimationProvider->Unk802CB778() * 12 * sizeof(float));
     } else if (part == kHands) {
         // Each hand is copied with the other one's count of bones; both have eight.
         if (gForceBindPoseHands || gForceBindPoseAll)
             mSkeleton->GetStillPose(workPose, 0);
-        MEM_copy(&pose[lbl_80624278->GetRightThumbNodeIndex() * 12],
-                 &workPose[lbl_80624278->GetRightThumbNodeIndex() * 12],
-                 lbl_80624278->Unk802CB7A8() * 12 * sizeof(float));
-        MEM_copy(&pose[lbl_80624278->GetLeftThumbNodeIndex() * 12],
-                 &workPose[lbl_80624278->GetLeftThumbNodeIndex() * 12],
-                 lbl_80624278->Unk802CB790() * 12 * sizeof(float));
+        MEM_copy(&pose[gAnimationProvider->GetRightThumbNodeIndex() * 12],
+                 &workPose[gAnimationProvider->GetRightThumbNodeIndex() * 12],
+                 gAnimationProvider->Unk802CB7A8() * 12 * sizeof(float));
+        MEM_copy(&pose[gAnimationProvider->GetLeftThumbNodeIndex() * 12],
+                 &workPose[gAnimationProvider->GetLeftThumbNodeIndex() * 12],
+                 gAnimationProvider->Unk802CB790() * 12 * sizeof(float));
     } else if (part == kBody) {
         if (flags & kMoving) {
             COORD4 rotation;
-            GetBoneRotation(pose, lbl_80624278->GetTrajectoryNodeIndex(), &rotation);
+            GetBoneRotation(pose, gAnimationProvider->GetTrajectoryNodeIndex(), &rotation);
             float heading = QuaternionRoll(AsQuat(rotation));
             if (mirrored)
                 heading = -heading;
@@ -4678,7 +4703,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
             CenterHips(pose, 1);
         } else {
             COORD3 position = gZeroCoord3;
-            GetBonePosition(pose, lbl_80624278->GetHipsNodeIndex(), &position);
+            GetBonePosition(pose, gAnimationProvider->GetHipsNodeIndex(), &position);
             position.y = mContext->GetModelPosition().y;
             lbl_80695940 = position;
             CenterHips(pose, 1);
@@ -4723,8 +4748,8 @@ void cWarpObject::PlaceHips(float heading, float turn, float* pose, COORD3 scale
                             int mirrored)
 {
     offset.y = 0.0f;
-    int hips = lbl_80624278->GetHipsNodeIndex();
-    int trajectory = lbl_80624278->GetTrajectoryNodeIndex();
+    int hips = gAnimationProvider->GetHipsNodeIndex();
+    int trajectory = gAnimationProvider->GetTrajectoryNodeIndex();
     COORD3 placed;
     COORD3 position;
     COORD4 rotation;
@@ -4763,7 +4788,7 @@ void cWarpObject::EvalAnimation(EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* a
                                 float from, float to, float start, float length, float* pose,
                                 int mask, int absTrans, int withHands)
 {
-    int hips = lbl_80624278->GetHipsNodeIndex();
+    int hips = gAnimationProvider->GetHipsNodeIndex();
     if (!animation) {
         if (!mask)
             mSkeleton->GetStillPose(pose, 0);
@@ -4849,7 +4874,7 @@ void cWarpObject::BlendPose(float* pose, const float* other, float weight, int m
 void cWarpObject::ReportHips(float* pose)
 {
     COORD3 position;
-    GetBonePosition(pose, lbl_80624278->GetHipsNodeIndex(), &position);
+    GetBonePosition(pose, gAnimationProvider->GetHipsNodeIndex(), &position);
     mContext->Unk80256CB4(position.y);
     position.y = mContext->GetModelPosition().y;
     mContext->SetChooserPosition(position);
@@ -4923,10 +4948,10 @@ void cWarpObject::ReleaseAll()
 {
     for (int i = 0; i < kSlotCount; ++i) {
         if (mSlots[i].mAnimation)
-            lbl_80624278->ReleaseAnimationResource(mSlots[i].mKey, mSlots[i].mAnimation,
+            gAnimationProvider->ReleaseAnimationResource(mSlots[i].mKey, mSlots[i].mAnimation,
                                                    mSlots[i].mAuxiliary);
         if (mAlternateSlots[i].mAnimation)
-            lbl_80624278->ReleaseAnimationResource(mAlternateSlots[i].mKey,
+            gAnimationProvider->ReleaseAnimationResource(mAlternateSlots[i].mKey,
                                                    mAlternateSlots[i].mAnimation,
                                                    mAlternateSlots[i].mAuxiliary);
         mSlots[i].mKey = 0;
@@ -4942,7 +4967,7 @@ void cWarpObject::ReleaseAll()
 void cWarpObject::CenterHips(float* pose, int unscale)
 {
     COORD3 position;
-    int hips = lbl_80624278->GetHipsNodeIndex();
+    int hips = gAnimationProvider->GetHipsNodeIndex();
     GetBonePosition(pose, hips, &position);
     position.x = 0.0f;
     position.z = 0.0f;
@@ -4957,10 +4982,10 @@ int cWarpObject::SampleNodes(unsigned int animName, int count, int* nodes, float
                              COORD3* positions, COORD4* quats, float* unused, MATRIX3* rotations,
                              float* length, float step, int times)
 {
-    cAnimationProvider* provider = lbl_80624278;
+    cAnimationProvider* provider = gAnimationProvider;
     int record = provider->GetChooserRecordIndex();
-    int hips = lbl_80624278->GetHipsNodeIndex();
-    int trajectory = lbl_80624278->GetTrajectoryNodeIndex();
+    int hips = gAnimationProvider->GetHipsNodeIndex();
+    int trajectory = gAnimationProvider->GetTrajectoryNodeIndex();
     EAGLAnim::FnAnim* animation;
     EAGLAnim::FnAnim* auxiliary;
     float duration;
@@ -4982,12 +5007,12 @@ int cWarpObject::SampleNodes(unsigned int animName, int count, int* nodes, float
         }
         EAGL::Transform* transforms = EAGLAnimationBuffer;
         for (int t = 0; t < times; ++t) {
-            animation->EvalSQT(time, lbl_806242D4[0], 0);
+            animation->EvalSQT(time, gWorkPoses[0], 0);
             if (needsAuxiliary)
-                auxiliary->EvalSQT(time, lbl_806242D4[0], 0);
+                auxiliary->EvalSQT(time, gWorkPoses[0], 0);
             if (mirrored)
-                mSkeleton->MirrorPose(0, trajectory, lbl_806242D4[0], lbl_806242D4[0], true);
-            mSkeleton->PoseSQTToGlobal(lbl_806242D4[0], transforms, 0);
+                mSkeleton->MirrorPose(0, trajectory, gWorkPoses[0], gWorkPoses[0], true);
+            mSkeleton->PoseSQTToGlobal(gWorkPoses[0], transforms, 0);
             for (i = 0; i < count; ++i) {
                 int node = nodes[i];
                 if (node == record)
@@ -5033,7 +5058,7 @@ float SplitTurn(int gradual, float weight, const COORD3& from, const COORD3& to,
 {
     float cosine = DotProduct(from, to);
     float angle;
-    float share = lbl_80624274->Interpolate(0.0f, 1.0f, 0.0f, 0.0f, weight);
+    float share = gCurveInterpolator->Interpolate(0.0f, 1.0f, 0.0f, 0.0f, weight);
     if (cosine >= 0.999f) {
         angle = 0.0f; // Not used on this path.
         eyesTurn->x = eyesTurn->y = eyesTurn->z = 0.0f;
@@ -5045,7 +5070,7 @@ float SplitTurn(int gradual, float weight, const COORD3& from, const COORD3& to,
             angle = 3.14159265f / 2.0f;
         float rest;
         if (weight < 0.5f)
-            rest = lbl_80624274->Interpolate(0.0f, 1.0f, 0.0f, 0.0f, weight * 2.0f) - share * 0.8f;
+            rest = gCurveInterpolator->Interpolate(0.0f, 1.0f, 0.0f, 0.0f, weight * 2.0f) - share * 0.8f;
         else
             rest = 1.0f - share * 0.8f;
         float eyesAngle = angle * rest;
@@ -5064,8 +5089,8 @@ float SplitTurn(int gradual, float weight, const COORD3& from, const COORD3& to,
 // them to the new turn.
 void cWarpObject::LookAt(float weight, const COORD3& target, int hasLast, COORD3* lastTarget)
 {
-    int neck = lbl_80624278->GetNeckNodeIndex();
-    int head = lbl_80624278->GetHeadNodeIndex();
+    int neck = gAnimationProvider->GetNeckNodeIndex();
+    int head = gAnimationProvider->GetHeadNodeIndex();
     COORD4 neckTurn;
     COORD4 headTurn;
     COORD4 eyeTurn;
@@ -5104,7 +5129,7 @@ void cWarpObject::LookAt(float weight, const COORD3& target, int hasLast, COORD3
         SplitTurn(1, weight, last, look, &nextEyesPart, &nextNeckPart);
         MultiplyTurns(lastNeckPart, nextNeckPart, &newHead);
         newNeck = newHead;
-        MultiplyTurns(lbl_806E9918, lastEyesPart, &eyesPart);
+        MultiplyTurns(sLeftEyeTurn, lastEyesPart, &eyesPart);
         MultiplyTurns(eyesPart, nextEyesPart, &eyes);
     } else {
         COORD4 neckPart;
@@ -5116,7 +5141,7 @@ void cWarpObject::LookAt(float weight, const COORD3& target, int hasLast, COORD3
         } else {
             newHead = neckPart;
             newNeck = neckPart;
-            MultiplyTurns(lbl_806E9918, eyesPart, &eyes);
+            MultiplyTurns(sLeftEyeTurn, eyesPart, &eyes);
         }
     }
     SetBoneRotation(mShownPose, head, newHead);

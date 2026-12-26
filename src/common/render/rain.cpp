@@ -90,7 +90,7 @@ void cRain::Initialize(cStadium* stadium)
         if (choice <= RAIN_LONG_SHOWER)
             pattern = choice;
     }
-    SetPattern((eRainPattern)pattern, 0);
+    SetPattern((eRainPattern)pattern, lbl_80621580->GetInt("rain_quick", 0));
     gRainPattern = (eRainPattern)pattern;
 
     mSize.x = 7500.0f;

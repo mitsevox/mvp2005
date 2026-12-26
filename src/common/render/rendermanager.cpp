@@ -1,13 +1,16 @@
 // rendermanager.cpp: starting and ending a picture, what is drawn over it, the loading screens, and the
 // variables that the game shares with its loaded models. Built inside render_all.cpp; the file name is ours.
 #include "common/ai/scenes/presentationview.h"
+#include "common/ai/scenes/scene.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/audio/sndmixer.h"
 #include "common/camera/cameraview.h"
+#include "common/frontend/screens/fefrightbar.h"
+#include "common/inifile.h"
 #include "common/render/actorrenderclient.h"
 #include "common/render/debugtext.h"
 #include "common/render/native_render_api.h"
 #include "common/render/stadiumrender.h"
-#include "common/testhash.h"
 #include "eagl/device.h"
 #include "eagl/dlopen.h"
 #include "eagl/eaglanim.h"
@@ -27,6 +30,7 @@
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realmath.h"
 #include "realcore/realsystem/inittmr.h"
+#include "realgraph/realfont/font.h"
 #include "realgraph/realshape/shape.h"
 #include "unk/platformruntime.h"
 #include <stdio.h>
@@ -293,11 +297,11 @@ cRenderManager::cRenderManager()
 {
     gStadiumIrradiance.Clear();
     mShapeDraw = 0;
-    mUnk1F8 = 0;
+    mDisableFog = 0;
     mUnk1FC = 0;
     if (!gRenderManager)
         gRenderManager = this;
-    mPiPFrameDraw = 0;
+    mPiPDraw = 0;
     mBackBufferCopy = 0;
     mLoadingBar = 0;
     mLoadingBarTexture = 0;
@@ -688,9 +692,9 @@ void cRenderManager::SetFog(int enable)
 cRenderManager::~cRenderManager()
 {
     RestoreScreenClear();
-    if (mPiPFrameDraw) {
-        delete mPiPFrameDraw;
-        mPiPFrameDraw = 0;
+    if (mPiPDraw) {
+        delete mPiPDraw;
+        mPiPDraw = 0;
     }
     EAGLAnim::Initializer::CleanupInternal();
     FONT_restore();
@@ -744,7 +748,7 @@ void cRenderManager::Init()
     mWideAspectOverride = 0;
     SetUpScreen(640, 448, 24, 32, true);
     RegisterRenderStates();
-    EAGLAnim::Initializer::InitInternal(0x43238, false);
+    EAGLAnim::Initializer::InitInternal(ANIMATION_POOL_SIZE, false);
     mpTargets->mpDefaultView = new ((cMemHeap*)0) cPresentationView(0, 0, cPresentationView::kScreenView, 0);
     FONT_installdriver(&EAGL::EAGLdriver);
     FONT_installdriverextensions(&EAGL::EAGLdriverext);
@@ -754,16 +758,16 @@ void cRenderManager::Init()
     AllocateResourceTagStore();
     cCameraView* camera = new ((cMemHeap*)0) cCameraView(0);
     GetDefaultView()->mCameraView = camera;
-    mPiPFrameDraw = new EAGL::DrawGouraud;
-    mPiPFrameDraw->Init();
-    EAGL::GeoPrimState* state = mPiPFrameDraw->GetState();
+    mPiPDraw = new EAGL::DrawGouraud;
+    mPiPDraw->Init();
+    EAGL::GeoPrimState* state = mPiPDraw->GetState();
     state->SetAlphaTestEnable(true);
     state->SetAlphaTestMethod(EAGL::ATM_ALWAYS);
     state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
     state->SetAlphaBlendMode(EAGL::ABM_BLEND);
     state->SetTransparencyMethod(EAGL::TM_ALPHA);
     state->EXTENSION_OBJ.SetZWritesEnable(true);
-    mPiPFrameDraw->SetState(*state);
+    mPiPDraw->SetState(*state);
     gFullScreenDraw = new EAGL::DrawTextured;
     gFullScreenDraw->Init();
     gFullScreenView = mpTargets->mpContext->NewViewPort();
@@ -783,12 +787,14 @@ void cRenderManager::ReleaseTextureTarget()
     mpTargets->mTextureTargets[0].Release();
 }
 
-// Also turns the mirroring of left-handed players back on.
+// Also reads three settings of mvp.ini, which this game never finds: all three are off.
 void cRenderManager::LoadReservedFont()
 {
     lbl_8061E978->LoadFont(cAssetManager::kReservedFont);
-    mUnk1F8 = 0;
-    gMirroringOff = 0;
+    mDisableFog = lbl_80621580->GetInt("disable_fog", 0);
+    gMirroringOff = lbl_80621580->GetInt("MirrorTest", 0);
+    if (lbl_80621580->IsOn("show_xbox_safe_zone"))
+        gDrawXboxSafeZone = true;
 }
 
 // Finds a loaded file's model, gives it its textures, and hands over the file's skeleton, if it has
@@ -1061,9 +1067,9 @@ void DrawTextureAtPixel(EAGL::TAR* texture, int x, int y, int width, int height,
     gFullScreenDraw->Begin(EAGL::PT_QUADLIST);
     COORD3 corner;
     COORD2 textureCorner;
+    corner.z = -10.0f;
     corner.x = x;
     corner.y = y;
-    corner.z = -10.0f;
     textureCorner.x = 0.0f;
     textureCorner.y = 0.0f;
     gFullScreenDraw->AddVertex(corner, colour, textureCorner);
@@ -1091,6 +1097,42 @@ void cRenderManager::ReleaseBackBufferCopy()
     }
 }
 
+// Tells the ballpark's texture animations where a model keeps the offsets of its textures. The name of such a
+// variable of the model ends in UVOffset, and the name of its texture stands between the first "::" and "~".
+void cRenderManager::SetUpMovingTextures(EAGL::Model* model, cStadiumScoreboard*, cTPScene* scene)
+{
+    EAGL::Model::Variable_iterator end = model->Variable_end();
+    for (EAGL::Model::Variable_iterator i = model->Variable_begin(); i.mVariable != end.mVariable; ++i.mVariable) {
+        const char* name = i.mVariable->mName;
+        cTextureAnims* anims = scene->mTextureAnims;
+        char text[128];
+        char* texture = text;
+        strcpy(text, name);
+        int j;
+        int length = strlen(texture);
+        for (j = 0; j < length; ++j) {
+            if (texture[j] == ':' && j < length - 1 && texture[j + 1] == ':') {
+                texture = texture + j + 2;
+                break;
+            }
+        }
+        length = strlen(texture);
+        for (j = 0; j < length; ++j) {
+            if (texture[j] == '~') {
+                texture[j] = 0;
+                break;
+            }
+        }
+        length = strlen(name);
+        int suffixLength = strlen("UVOffset");
+        if (length > suffixLength && strcasecmp(&name[length - suffixLength], "UVOffset") == 0) {
+            void* offset = 0;
+            i.mVariable->GetModifiableValue(offset);
+            anims->SetOffset(texture, (COORD2*)offset);
+        }
+    }
+}
+
 // Takes over the colour of the players' shadows.
 void cRenderManager::SetShadowColour(const cBeastLight* light)
 {
@@ -1108,6 +1150,156 @@ void cRenderManager::SetReferenceHeight(float height)
 // Nothing is left of what it did with the model.
 void LightModel(EAGL::Model*)
 {
+}
+
+// Gives a small picture the shape of a diamond. The four corners are drawn first, clear but right in front of
+// the camera, so nothing drawn later shows there. Then all of the rest is filled with a dark green. The
+// width is not used.
+void cRenderManager::DrawPiPDiamond(float, float nearPlane, float farPlane)
+{
+    cFloatColor tint(255, 255, 255, 0);
+    EAGL::Colour colour;
+    colour = tint.PackRgba();
+    float halfHeight = 1.0f;
+    float halfWidth = 1.0f;
+    float distance = 0.5f;
+    float z = -(nearPlane + distance);
+    // From the bottom left corner to the top right one, without the middle.
+    COORD4 points[8];
+    float columns[3];
+    columns[0] = -halfWidth;
+    columns[1] = halfWidth;
+    columns[2] = 0.0f;
+    points[0].x = columns[0];
+    points[0].y = -halfHeight;
+    points[0].z = z;
+    points[0].w = 1.0f;
+    points[1].x = columns[2];
+    points[1].y = -halfHeight;
+    points[1].z = z;
+    points[1].w = 1.0f;
+    points[2].x = columns[1];
+    points[2].y = -halfHeight;
+    points[2].z = z;
+    points[2].w = 1.0f;
+    points[3].x = columns[0];
+    points[3].y = 0.0f;
+    points[3].z = z;
+    points[3].w = 1.0f;
+    points[4].x = columns[1];
+    points[4].y = 0.0f;
+    points[4].z = z;
+    points[4].w = 1.0f;
+    points[5].x = columns[0];
+    points[5].y = halfHeight;
+    points[5].z = z;
+    points[5].w = 1.0f;
+    points[6].x = columns[2];
+    points[6].y = halfHeight;
+    points[6].z = z;
+    points[6].w = 1.0f;
+    points[7].x = columns[1];
+    points[7].y = halfHeight;
+    points[7].z = z;
+    points[7].w = 1.0f;
+    // A little more to the left and at the top.
+    points[0].x -= 0.01f;
+    points[3].x -= 0.01f;
+    points[5].x -= 0.01f;
+    points[5].y += 0.01f;
+    points[6].y += 0.01f;
+    points[7].y += 0.01f;
+    EAGL::Transform identity;
+    identity.BuildIdentity();
+    mPiPDraw->SetModelMatrix(identity.m);
+    mPiPDraw->Begin(EAGL::PT_TRIANGLELIST);
+    mPiPDraw->AddVertex(points[0], colour);
+    mPiPDraw->AddVertex(points[1], colour);
+    mPiPDraw->AddVertex(points[3], colour);
+    mPiPDraw->AddVertex(points[1], colour);
+    mPiPDraw->AddVertex(points[2], colour);
+    mPiPDraw->AddVertex(points[4], colour);
+    mPiPDraw->AddVertex(points[4], colour);
+    mPiPDraw->AddVertex(points[7], colour);
+    mPiPDraw->AddVertex(points[6], colour);
+    mPiPDraw->AddVertex(points[6], colour);
+    mPiPDraw->AddVertex(points[5], colour);
+    mPiPDraw->AddVertex(points[3], colour);
+    mPiPDraw->End();
+    mPiPDraw->Flush();
+    EAGL::GeoPrimState* state = mPiPDraw->GetState();
+    float backZ = 1.0f - farPlane;
+    state->SetDepthTestMethod(EAGL::DTM_LESS);
+    mPiPDraw->SetState(*state);
+    mPiPDraw->Begin(EAGL::PT_TRIANGLELIST);
+    cFloatColor backTint(94, 111, 62, 255);
+    EAGL::Colour backColour;
+    backColour = backTint.PackRgba();
+    points[5].z = backZ;
+    points[0].z = backZ;
+    points[2].z = backZ;
+    points[7].z = backZ;
+    mPiPDraw->AddVertex(points[5], backColour);
+    mPiPDraw->AddVertex(points[0], backColour);
+    mPiPDraw->AddVertex(points[2], backColour);
+    mPiPDraw->AddVertex(points[2], backColour);
+    mPiPDraw->AddVertex(points[7], backColour);
+    mPiPDraw->AddVertex(points[5], backColour);
+    mPiPDraw->End();
+    mPiPDraw->Flush();
+    state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
+    mPiPDraw->SetState(*state);
+}
+
+// Shows the part of the picture that an Xbox game may count on being seen: a frame that leaves out 7.5 or, on a
+// screen of 720 lines, 5 percent on each side.
+void cRenderManager::DrawXboxSafeZone()
+{
+    EAGL::DrawGouraud frame;
+    frame.Init();
+    const unsigned int width = gRenderManager->GetTargetWidth();
+    const unsigned int height = gRenderManager->GetTargetHeight();
+    float left = width * 0.075f;
+    float right = width * 0.925f;
+    float top = height * 0.075f;
+    float bottom = height * 0.925f;
+    if (height == 720) {
+        left = width * 0.05f;
+        right = width * 0.95f;
+        top = height * 0.05f;
+        bottom = height * 0.95f;
+    }
+    cFloatColor tint(255, 255, 255, 255);
+    COORD4 corner;
+    EAGL::Colour colour = tint.PackRgba();
+    frame.Begin(EAGL::PT_LINESTRIP);
+    corner.x = left;
+    corner.y = top;
+    corner.z = 0.0f;
+    corner.w = 1.0f;
+    frame.AddVertex(corner, colour);
+    corner.x = right;
+    corner.y = top;
+    corner.z = 0.0f;
+    corner.w = 1.0f;
+    frame.AddVertex(corner, colour);
+    corner.x = right;
+    corner.y = bottom;
+    corner.z = 0.0f;
+    corner.w = 1.0f;
+    frame.AddVertex(corner, colour);
+    corner.x = left;
+    corner.y = bottom;
+    corner.z = 0.0f;
+    corner.w = 1.0f;
+    frame.AddVertex(corner, colour);
+    corner.x = left;
+    corner.y = top;
+    corner.z = 0.0f;
+    corner.w = 1.0f;
+    frame.AddVertex(corner, colour);
+    frame.End();
+    frame.Flush();
 }
 
 // Draws the dark box that the numbers of a swing are written on.
@@ -1497,6 +1689,56 @@ void cRenderManager::SetLoadingBarArea(float left, float top, float width, float
     mLoadingBarTop = top;
     mLoadingBarWidth = width;
     mLoadingBarHeight = height;
+}
+
+// Makes the view of a camera that stands at a point and looks at another. The third is up for the camera.
+void BuildLookAt(MATRIX4* view, const COORD3* from, const COORD3* at, const COORD3* upwards)
+{
+    float length;
+    COORD3 up = *upwards;
+    COORD3 side;
+    COORD3 newUp;
+    COORD3 forward;
+    EAGL::Transform translation;
+    EAGL::Transform rotation;
+    EAGL::Transform result;
+    translation.BuildTranslate(-from->x, -from->y, -from->z);
+    forward.x = from->x - at->x;
+    forward.y = from->y - at->y;
+    forward.z = from->z - at->z;
+    length = sqrtf(forward.x * forward.x + forward.y * forward.y + forward.z * forward.z);
+    forward.x /= length;
+    forward.y /= length;
+    forward.z /= length;
+    side = CrossProduct(*upwards, forward);
+    length = sqrtf(side.x * side.x + side.y * side.y + side.z * side.z);
+    side.x /= length;
+    side.y /= length;
+    side.z /= length;
+    newUp = CrossProduct(forward, side);
+    length = sqrtf(newUp.x * newUp.x + newUp.y * newUp.y + newUp.z * newUp.z);
+    newUp.x /= length;
+    newUp.y /= length;
+    newUp.z /= length;
+    up = newUp; // nothing reads the copy
+    rotation.m.m44[0][0] = side.x;
+    rotation.m.m44[1][0] = side.y;
+    rotation.m.m44[2][0] = side.z;
+    rotation.m.m44[3][0] = 0.0f;
+    rotation.m.m44[0][1] = newUp.x;
+    rotation.m.m44[1][1] = newUp.y;
+    rotation.m.m44[2][1] = newUp.z;
+    rotation.m.m44[3][1] = 0.0f;
+    rotation.m.m44[0][2] = forward.x;
+    rotation.m.m44[1][2] = forward.y;
+    rotation.m.m44[2][2] = forward.z;
+    rotation.m.m44[3][2] = 0.0f;
+    rotation.m.m44[0][3] = 0.0f;
+    rotation.m.m44[1][3] = 0.0f;
+    rotation.m.m44[2][3] = 0.0f;
+    rotation.m.m44[3][3] = 1.0f;
+    EAGL::Transform::PreMult(rotation, translation, result);
+    *view = result.m;
 }
 
 // Nothing is done as a loading bar comes and goes.

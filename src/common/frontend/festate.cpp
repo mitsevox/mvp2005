@@ -2,6 +2,7 @@
 #include "common/frontend/festate.h"
 
 #include "common/frontend/festatemachine.h"
+#include "common/frontend/festatetransition.h"
 #include "gamelib/gamelib.h"
 
 static const char* sGameStateChoices = "TITLE,FRONTEND_START,FRONTEND,INGAME,QUIT,RESTART,APT,";

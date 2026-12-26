@@ -9,11 +9,12 @@
 
 #include <string.h>
 
-// The controller that moves the replay's clock with its stick, or -1.
+// The controller that moves the replay's clock with its triggers, or -1.
 extern int lbl_80620418;
-// The range its stick positions are held to.
-extern float lbl_8061CA1C;
-extern float lbl_8061CA20;
+// How far a trigger is pressed before it counts, and where it counts in full.
+static float gScrubTriggerStart = 0.15f;
+static float gScrubTriggerEnd = 1.0f;
+int gUnk8061CA24 = 0; // nothing reads this
 // Whether the main layer's clock is under the replay's control.
 extern int gReplayActive;
 
@@ -48,12 +49,12 @@ void cSceneBase::ResetForNewScene()
 
 void cSceneBase::Reset()
 {
-    mUnk55C = 0;
+    mTicksLeft = 0;
     mLastFrame = 0;
     mFrameCount = 0;
     mDrawnLayer = 0;
     mDrawnTrack = 0;
-    mIsHidden = 0;
+    mIsDisabled = 0;
 }
 
 cPresentationView* cSceneBase::GetLayer(int layer)
@@ -61,7 +62,7 @@ cPresentationView* cSceneBase::GetLayer(int layer)
     return mLayers[layer];
 }
 
-// Up on the stick moves forward and down moves back, faster the further it is pushed. The time
+// The right trigger moves forward and the left one back, faster the further it is pressed. The time
 // never goes below the oldest frame still recorded.
 float cSceneBase::ScrubReplayTime(cPresentationView* layer)
 {
@@ -72,10 +73,11 @@ float cSceneBase::ScrubReplayTime(cPresentationView* layer)
         float step = 0.0f;
         float back = ReadControllerValue(controller, 0x2E);
         float forward = ReadControllerValue(controller, 0x2F);
-        back = InterpolateSceneValue(lbl_8061CA1C, CLAMP(back, lbl_8061CA1C, lbl_8061CA20),
-                                     lbl_8061CA20);
-        forward = InterpolateSceneValue(lbl_8061CA1C, CLAMP(forward, lbl_8061CA1C, lbl_8061CA20),
-                                        lbl_8061CA20);
+        back = InterpolateSceneValue(gScrubTriggerStart, CLAMP(back, gScrubTriggerStart, gScrubTriggerEnd),
+                                     gScrubTriggerEnd);
+        forward = InterpolateSceneValue(gScrubTriggerStart,
+                                        CLAMP(forward, gScrubTriggerStart, gScrubTriggerEnd),
+                                        gScrubTriggerEnd);
         back *= back;
         forward *= forward;
         step = speed * (forward - back);

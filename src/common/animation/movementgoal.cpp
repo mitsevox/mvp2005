@@ -1,9 +1,11 @@
 // Movement goals share the layout set by the retail action initializer at 0x8027A84C.
 // The grouping and original file edges in animation_all are provisional.
 #include "common/animation/movementgoal.h"
+#include "common/animation/animationsettings.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/catchgoal.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/animation/matrixchooser.h"
@@ -14,26 +16,30 @@
 
 extern "C" cPlayer* GetMovementRequestOwner(const cMovementRequest* request);
 extern unsigned int lbl_806242B8;
+
+// Whether each set of the run list's animations has had its speeds measured, and the speeds.
+int gRunSpeedsMeasured[2] = { 0, 0 };
+extern float gRunSpeeds[2][5];
+// Not 0 to draw a runner's path, for debugging.
+int gDrawRunPath = 0;
 // 1 to fit the turn animation to its point every frame, not only as it starts, and how much faster
 // than its own speed it may play for a player short of time.
-extern int gFitTurnAlways;
-extern float gMaxTurnRate;
+int gFitTurnAlways = 1;
+float gMaxTurnRate = 3.0f;
 // The same for a turn on the spot.
-extern float gMaxFaceRate;
-// The part of the run rate a player moves at in the mode for a jog and in the one for a step.
-extern float gJogSpeedPart;
-extern float gStepSpeedPart;
-// Not 0 to have a plan start with the animation asked for last, for a player in code 10.
-extern int gPlanCode10;
-// Not 0 to draw a runner's path, for debugging.
-extern int gDrawRunPath;
+float gMaxFaceRate = 3.0f;
 // How many frames before a runner's foot comes down it counts as landing.
-extern float gStrideFrames;
-// How a fielder keeps clear of a teammate: how far ahead they look, in inches squared, how close the
-// way may come to the teammate, in feet, and how far to the side they go, in inches.
-extern float gAvoidRangeSquared;
-extern float gAvoidWidth;
-extern float gAvoidOffset;
+float gStrideFrames = 1.0f;
+// The part of the run rate a player moves at in the mode for a jog and in the one for a step.
+float gJogSpeedPart = 0.9f;
+float gStepSpeedPart = 0.75f;
+// How a fielder keeps clear of a teammate: how far ahead they look, squared, how close the way may
+// come to the teammate, in feet, and how far to the side they go, in inches.
+float gAvoidRangeSquared = FEET_SQUARED(10.0f);
+float gAvoidWidth = 1.5f;
+float gAvoidOffset = 36.0f;
+// Not 0 to have a plan start with the animation asked for last, for a player in code 10.
+int gPlanCode10 = 1;
 
 // Colours that nothing uses.
 static const cFloatColor kPlanColor1(100, 0, 200, 255);
@@ -41,10 +47,6 @@ static const cFloatColor kPlanColor2(200, 0, 100, 255);
 
 // Marks a point on the field for debugging; empty in this build.
 static inline void DrawMarker(COORD3 point, const cFloatColor& color, float size) {}
-
-// The speeds of the run list's animations, and whether each set of them has been measured.
-extern int gRunSpeedsMeasured[2];
-extern float gRunSpeeds[2][5];
 
 
 // Clears the base target and options when an action starts using movement kind 4.
@@ -281,7 +283,7 @@ bool cGoalMovement::IsFinished(cPlayer* player, cChooseTarget* target) {
     if (mUnk0C > 2)
         return false;
     if (mUseUnk74) {
-        float now = player->mScene->GetLiveTime();
+        float now = player->mScene->GetFrameTime();
         if (now < mUnk74)
             return false;
     }
@@ -622,11 +624,16 @@ int cGoalMovement::StopNearEnd(cPlayer* player) {
     return 0;
 }
 
+// Evaluates the inner movement request against the current player.
+int cGoalMovement::Update(cPlayer* player) {
+    return SelectMovementForPlayer(player);
+}
+
 // Moves the player along for one frame. Returns 1 while the movement goes on; otherwise gives up the
 // detour round a teammate, or the movement itself once that is done.
 int cGoalMovement::SelectMovementForPlayer(cPlayer* player) {
     cTPScene* scene = player->mScene;
-    float now = scene->GetLiveTime();
+    float now = scene->GetFrameTime();
     RaiseUnk0C(1);
     if (mUnk0C <= 1) {
         mStartTime = now;
@@ -729,11 +736,6 @@ int cGoalMovement::SelectMovementForPlayer(cPlayer* player) {
     return result;
 }
 
-// Evaluates the inner movement request against the current player.
-int cGoalMovement::Update(cPlayer* player) {
-    return SelectMovementForPlayer(player);
-}
-
 // Works out when a fielder who is to arrive at a set time must start to move, from a plan of the way
 // at a middling speed.
 void cGoalMovement::SetStartTime(cPlayer* player) {
@@ -742,7 +744,7 @@ void cGoalMovement::SetStartTime(cPlayer* player) {
     if (mSetOffTime == 0.0f
         && (IsAnimationCode3_4_7Or16(player, 0) || IsAnimationCode20(player, 0)
             || IsAnimationCode28(player, 0))) {
-        float now = player->mScene->GetLiveTime();
+        float now = player->mScene->GetFrameTime();
         float speed = mUnk78;
         mUnk78 = (player->mFloat728 + player->mFloat724) * 0.5f;
         cChooseTarget target(player);
@@ -771,7 +773,7 @@ int cGoalMovement::SelectMovementForCurrentAnimation(cPlayer* player) {
 // animation is still short of the point and of the way to face is shared over its frames.
 int cGoalMovement::UpdateTurn(cPlayer* player) {
     cAnimationNode* node = player->mNodes618[0];
-    float now = GetMovementRequestScene(this)->GetLiveTime();
+    float now = GetMovementRequestScene(this)->GetFrameTime();
     COORD3 position;
     float heading;
     unsigned int kind;
@@ -1097,6 +1099,181 @@ int cGoalMovement::UpdateRun(cPlayer* player) {
     return 1;
 }
 
+// Runs the movement evaluation used when the selected request mode is 64.
+int cGoalMovement::UpdateMode64(cPlayer* player) {
+    return EvaluateMode64(player);
+}
+
+// Moves the player in mode 64, facing another way than they go.
+int cGoalMovement::EvaluateMode64(cPlayer* player) {
+    cAnimationNode* node = player->mNodes618[0];
+    if (mUnk0C <= 2) {
+        // Not used for anything.
+        unsigned int previous = node->GetPreviousAnimationKind();
+    }
+    COORD3 position;
+    float heading;
+    unsigned int kind;
+    GetStart(player, 0, &position, &heading, 0, 0, &kind, 0);
+    float range = player->GetMovementRange(GetMovementAllowance(), 0);
+    float speed = LimitSpeed(player, -1.0f, 0);
+    COORD3 way = Subtract(GetMovementDestination(), position);
+    float distance = Length(way);
+    float wayHeading = GetHeading(way);
+    float finalHeading = GetFinalHeading(player, 0, wayHeading);
+    if (!IsAnimationCode28Or29(player, 0) && !IsAnimationCode30(player, 0)
+        && !IsAnimationCode20To27(player, 0) && distance < range) {
+        if (TurnAtEnd(player))
+            return 2;
+        return 1;
+    }
+    if (mUnk0C <= 1) {
+        if (StopWrongStart(player))
+            return 1;
+        int start = GetStartKind(mMode, player, 0);
+        if (start == kStartShortTurn) {
+            mStartKind = kStartShortTurn;
+            return 1;
+        }
+    }
+    if (StopNearEnd(player))
+        return 1;
+    unsigned int animation = GetAnimationForMode(mMode, kind);
+    float startRate = -1.0f;
+    if (mUnk0C <= 2) {
+        float startHeading = GetHeadingToDestination(player, 0);
+        startRate = SetRunValues(player, heading, startHeading, finalHeading, wayHeading, speed,
+                                 -1.0f);
+    }
+    node->SetState(animation, false, 0);
+    kind = node->mKindId;
+    if (kind != animation) {
+        if (kind == 0xECC40882 || kind == 0x858075AA || kind == 0x3453C76B
+            || kind == 0x44D39191 || kind == 0xA713FF5B || kind == 0xCA0C5FC1) {
+            if (mUnk0C <= 2)
+                player->mRecord734.SetValue(kValue09, startRate);
+            RaiseUnk0C(3);
+        } else if (kind == 0x193EE819) {
+            player->mRecord734.SetValue(kValue09, -1.0f);
+        }
+        return 1;
+    }
+    mStartKind = kStartNone;
+    if (mUnk0C <= 3) {
+        mStartKind = GetStartKind(mMode, player, 0);
+        if (mStartKind == kStartTurn || mStartKind == kStartStop) {
+            mUnk0C = 0;
+            return 1;
+        }
+    }
+    if (mUnk0C <= 3 || mAnimationSpeed == 0.0f) {
+        float time = 0.0f;
+        COORD3 end;
+        MeasureFromStart(player, animation, lbl_806242B4, &time, &end, 0, 0);
+        end.y = 0.0f;
+        mAnimationSpeed = Length(end) / time;
+    }
+    float rate = speed / mAnimationSpeed;
+    player->mRecord734.SetValue(kValue09, rate);
+    player->mRecord734.SetValue(kValue01, speed);
+    player->Unk80244858(wayHeading);
+    player->mRecord734.SetValue(kValue00, 0.0f);
+    mUnk0C = 4;
+    return 1;
+}
+
+// Turns the player on the spot: to the way asked for or, before a step (kStartFace), to the way
+// there. What the animation is short of the turn is shared over its frames.
+void cGoalMovement::TurnToFace(cPlayer* player) {
+    float heading = player->mNodes618[0]->GetHeading();
+    cAnimationNode* node = player->mNodes618[0];
+    COORD3 position = player->GetGroundPosition();
+    float facing = 0.0f;
+    if (mStartKind == kStartFace) {
+        float wayHeading = GetHeading(Subtract(GetMovementDestination(), position));
+        facing = wayHeading;
+        if (node->mKindId == 0xB4F5C907) {
+            float turn = AngleBetween(facing, heading);
+            // The absolute value is taken of the comparison: any turn to the other side passes.
+            if (Abs(turn < 22.5f * (3.141593f / 180.0f))) {
+                mStartKind = kStartNone;
+                return;
+            }
+        }
+    } else {
+        if (!HasMovementDirection()) {
+            mStartKind = kStartNone;
+            return;
+        }
+        facing = GetHeading(GetMovementDirection());
+    }
+    if (mUnk0C <= 1)
+        player->TurnBy(0.0f, 0);
+    float turn = AngleBetween(heading, facing);
+    if (!mUnkFlag14 && Abs(turn) < 15.0f * (3.141593f / 180.0f)) {
+        SetFallbackMovementAnimation(player);
+        player->Unk80244858(heading - turn * 0.333f);
+        return;
+    }
+    if (node->mKindId == 0xB4F5C907 && node->GetAnimationTime(0) >= 0.99f) {
+        mUnkFlag14 = 0;
+        SetFallbackMovementAnimation(player);
+        mStartKind = kStartNone;
+        return;
+    }
+    if (!mUnkFlag14) {
+        player->mRecord734.SetValue(kValue16, turn);
+        if (GetMovementSetup() <= kPaceRun || mUnk34 == kPaceJog)
+            player->mRecord734.SetValue(kValue17, 0.0f);
+        else
+            player->mRecord734.SetValue(kValue17, 1.0f);
+        if (GetMovementSetup() != kPaceWalk && GetMovementSetup() != kPaceJog
+            && player->mScene->mBall->mAttachedPlayer == player)
+            player->mRecord734.SetInUse(kValue15, 1);
+        else
+            player->mRecord734.SetInUse(kValue15, 0);
+    }
+    player->ClearPos948();
+    if (IsRunner(player)) {
+        float distance = 0.0f;
+        int base = player->GetNearestBase(&distance);
+        if (distance < 24.0f * 24.0f)
+            player->SetPos948(kBasePositions[base]);
+    }
+    node->SetState(0xB4F5C907, false, 0);
+    if (node->mKindId == 0xB4F5C907 && !mUnkFlag14 && node->GetPreviousAnimationKind() == 0) {
+        mUnkFlag14 = 1;
+        cChooseTarget target(player);
+        float time;
+        COORD3 endAngles;
+        int answer = node->PlayAhead(&target, 0xB4F5C907, lbl_806242B4, &time, 0, &endAngles, 0,
+                                     cAnimationNode::kMoveState);
+        if (answer & cAnimationNode::kReached) {
+            if (mUseUnk74) {
+                float now = player->mScene->GetFrameTime();
+                float rate = gMaxFaceRate;
+                float left = mUnk74 - now;
+                if (left > 0.0f) {
+                    rate = time / (mUnk74 - now);
+                    rate = CLAMP(rate, 1.0f, gMaxFaceRate);
+                }
+                player->mRecord734.SetValue(kValue09, rate);
+            } else if (GetMovementSetup() == kPaceAllOut) {
+                player->mRecord734.SetValue(kValue09, 2.5f);
+            } else if (GetMovementSetup() == kPaceSprint) {
+                player->mRecord734.SetValue(kValue09, 1.5f);
+            } else {
+                player->mRecord734.SetValue(kValue09, -1.0f);
+            }
+            int frames = (int)(float)floor(time * 60.0f / gFrameStep + 0.5f);
+            if (frames > 0) {
+                float rest = AngleBetween(facing, endAngles.y);
+                player->TurnBy(rest / frames, frames);
+            }
+        }
+    }
+}
+
 // Runs the player along a curve that leaves the place they are at and meets the destination the ways
 // they are to face at each end: mode 32, for runners. One sent off the field (mFlag13) goes round
 // the infield, not across it. Their strides are stretched to fit what is left of the path.
@@ -1336,181 +1513,6 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
     return 1;
 }
 
-// Runs the movement evaluation used when the selected request mode is 64.
-int cGoalMovement::UpdateMode64(cPlayer* player) {
-    return EvaluateMode64(player);
-}
-
-// Moves the player in mode 64, facing another way than they go.
-int cGoalMovement::EvaluateMode64(cPlayer* player) {
-    cAnimationNode* node = player->mNodes618[0];
-    if (mUnk0C <= 2) {
-        // Not used for anything.
-        unsigned int previous = node->GetPreviousAnimationKind();
-    }
-    COORD3 position;
-    float heading;
-    unsigned int kind;
-    GetStart(player, 0, &position, &heading, 0, 0, &kind, 0);
-    float range = player->GetMovementRange(GetMovementAllowance(), 0);
-    float speed = LimitSpeed(player, -1.0f, 0);
-    COORD3 way = Subtract(GetMovementDestination(), position);
-    float distance = Length(way);
-    float wayHeading = GetHeading(way);
-    float finalHeading = GetFinalHeading(player, 0, wayHeading);
-    if (!IsAnimationCode28Or29(player, 0) && !IsAnimationCode30(player, 0)
-        && !IsAnimationCode20To27(player, 0) && distance < range) {
-        if (TurnAtEnd(player))
-            return 2;
-        return 1;
-    }
-    if (mUnk0C <= 1) {
-        if (StopWrongStart(player))
-            return 1;
-        int start = GetStartKind(mMode, player, 0);
-        if (start == kStartShortTurn) {
-            mStartKind = kStartShortTurn;
-            return 1;
-        }
-    }
-    if (StopNearEnd(player))
-        return 1;
-    unsigned int animation = GetAnimationForMode(mMode, kind);
-    float startRate = -1.0f;
-    if (mUnk0C <= 2) {
-        float startHeading = GetHeadingToDestination(player, 0);
-        startRate = SetRunValues(player, heading, startHeading, finalHeading, wayHeading, speed,
-                                 -1.0f);
-    }
-    node->SetState(animation, false, 0);
-    kind = node->mKindId;
-    if (kind != animation) {
-        if (kind == 0xECC40882 || kind == 0x858075AA || kind == 0x3453C76B
-            || kind == 0x44D39191 || kind == 0xA713FF5B || kind == 0xCA0C5FC1) {
-            if (mUnk0C <= 2)
-                player->mRecord734.SetValue(kValue09, startRate);
-            RaiseUnk0C(3);
-        } else if (kind == 0x193EE819) {
-            player->mRecord734.SetValue(kValue09, -1.0f);
-        }
-        return 1;
-    }
-    mStartKind = kStartNone;
-    if (mUnk0C <= 3) {
-        mStartKind = GetStartKind(mMode, player, 0);
-        if (mStartKind == kStartTurn || mStartKind == kStartStop) {
-            mUnk0C = 0;
-            return 1;
-        }
-    }
-    if (mUnk0C <= 3 || mAnimationSpeed == 0.0f) {
-        float time = 0.0f;
-        COORD3 end;
-        MeasureFromStart(player, animation, lbl_806242B4, &time, &end, 0, 0);
-        end.y = 0.0f;
-        mAnimationSpeed = Length(end) / time;
-    }
-    float rate = speed / mAnimationSpeed;
-    player->mRecord734.SetValue(kValue09, rate);
-    player->mRecord734.SetValue(kValue01, speed);
-    player->Unk80244858(wayHeading);
-    player->mRecord734.SetValue(kValue00, 0.0f);
-    mUnk0C = 4;
-    return 1;
-}
-
-// Turns the player on the spot: to the way asked for or, before a step (kStartFace), to the way there.
-// What the animation is short of the turn is shared over its frames.
-void cGoalMovement::TurnToFace(cPlayer* player) {
-    float heading = player->mNodes618[0]->GetHeading();
-    cAnimationNode* node = player->mNodes618[0];
-    COORD3 position = player->GetGroundPosition();
-    float facing = 0.0f;
-    if (mStartKind == kStartFace) {
-        float wayHeading = GetHeading(Subtract(GetMovementDestination(), position));
-        facing = wayHeading;
-        if (node->mKindId == 0xB4F5C907) {
-            float turn = AngleBetween(facing, heading);
-            // The absolute value is taken of the comparison: any turn to the other side passes.
-            if (Abs(turn < 22.5f * (3.141593f / 180.0f))) {
-                mStartKind = kStartNone;
-                return;
-            }
-        }
-    } else {
-        if (!HasMovementDirection()) {
-            mStartKind = kStartNone;
-            return;
-        }
-        facing = GetHeading(GetMovementDirection());
-    }
-    if (mUnk0C <= 1)
-        player->TurnBy(0.0f, 0);
-    float turn = AngleBetween(heading, facing);
-    if (!mUnkFlag14 && Abs(turn) < 15.0f * (3.141593f / 180.0f)) {
-        SetFallbackMovementAnimation(player);
-        player->Unk80244858(heading - turn * 0.333f);
-        return;
-    }
-    if (node->mKindId == 0xB4F5C907 && node->GetAnimationTime(0) >= 0.99f) {
-        mUnkFlag14 = 0;
-        SetFallbackMovementAnimation(player);
-        mStartKind = kStartNone;
-        return;
-    }
-    if (!mUnkFlag14) {
-        player->mRecord734.SetValue(kValue16, turn);
-        if (GetMovementSetup() <= kPaceRun || mUnk34 == kPaceJog)
-            player->mRecord734.SetValue(kValue17, 0.0f);
-        else
-            player->mRecord734.SetValue(kValue17, 1.0f);
-        if (GetMovementSetup() != kPaceWalk && GetMovementSetup() != kPaceJog
-            && player->mScene->mBall->mAttachedPlayer == player)
-            player->mRecord734.SetInUse(kValue15, 1);
-        else
-            player->mRecord734.SetInUse(kValue15, 0);
-    }
-    player->ClearPos948();
-    if (IsRunner(player)) {
-        float distance = 0.0f;
-        int base = player->GetNearestBase(&distance);
-        if (distance < 24.0f * 24.0f)
-            player->SetPos948(kBasePositions[base]);
-    }
-    node->SetState(0xB4F5C907, false, 0);
-    if (node->mKindId == 0xB4F5C907 && !mUnkFlag14 && node->GetPreviousAnimationKind() == 0) {
-        mUnkFlag14 = 1;
-        cChooseTarget target(player);
-        float time;
-        COORD3 endAngles;
-        int answer = node->PlayAhead(&target, 0xB4F5C907, lbl_806242B4, &time, 0, &endAngles, 0,
-                                     cAnimationNode::kMoveState);
-        if (answer & cAnimationNode::kReached) {
-            if (mUseUnk74) {
-                float now = player->mScene->GetLiveTime();
-                float rate = gMaxFaceRate;
-                float left = mUnk74 - now;
-                if (left > 0.0f) {
-                    rate = time / (mUnk74 - now);
-                    rate = CLAMP(rate, 1.0f, gMaxFaceRate);
-                }
-                player->mRecord734.SetValue(kValue09, rate);
-            } else if (GetMovementSetup() == kPaceAllOut) {
-                player->mRecord734.SetValue(kValue09, 2.5f);
-            } else if (GetMovementSetup() == kPaceSprint) {
-                player->mRecord734.SetValue(kValue09, 1.5f);
-            } else {
-                player->mRecord734.SetValue(kValue09, -1.0f);
-            }
-            int frames = (int)(float)floor(time * 60.0f / gFrameStep + 0.5f);
-            if (frames > 0) {
-                float rest = AngleBetween(facing, endAngles.y);
-                player->TurnBy(rest / frames, frames);
-            }
-        }
-    }
-}
-
 // Plays what has to come before the move itself: a turn, a step or a stop, by mStartKind. Returns 1 while
 // it plays and -1 once the move can begin.
 int cGoalMovement::PlayStart(cPlayer* player) {
@@ -1733,7 +1735,7 @@ float cGoalMovement::CalculateMovementSpeed(cPlayer* player, cChooseTarget* targ
         bool hasStart = false;
         float startTime = 0.0f;
         float startLength = 0.0f;
-        float now = GetMovementRequestScene(this)->GetLiveTime();
+        float now = GetMovementRequestScene(this)->GetFrameTime();
         if (target)
             now += target->mPlanTime;
         float left = mUnk74 - now;
@@ -1927,7 +1929,7 @@ float cGoalMovement::GetTurnLimit(cPlayer* player) {
         cCatchGoal* goal = mGoal->mAction->GetCatch();
         if (goal && mUseUnk74 && mHasDestination) {
             COORD3 position = player->GetGroundPosition();
-            float now = player->mScene->GetLiveTime();
+            float now = player->mScene->GetFrameTime();
             float left = mUnk74 - now;
             if (left > 0.5f) {
                 float distance = Length(Subtract(GetDestination(), position));
