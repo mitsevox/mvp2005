@@ -43,6 +43,9 @@ enum COLUMN {
     COLUMN_UNK5 // OnNavBar asks for it, but the list has no such column.
 };
 
+// The player of a row of the list.
+static inline const int& GetRowPlayer(const int* players, int row) { return players[row]; }
+
 // Has no state of its own.
 cFEFTeamBudget::cFEFTeamBudget(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
@@ -206,7 +209,7 @@ void cFEFTeamBudget::OnNavBar(int command, int pad) {
         cFEManager::Get()->GoToScreen(screen.mText, this);
         break;
     case COMMAND_CONTRACT: {
-        unsigned int player = mPlayers[mCell->GetRow()];
+        unsigned int player = GetRowPlayer(mPlayers, mCell->GetRow());
         cFESettings::Get()->mData.mContractPlayer = player;
         screen = "PLAYERCONTRACT";
         cFEManager::Get()->GoToScreen(screen.mText, this);
@@ -216,7 +219,7 @@ void cFEFTeamBudget::OnNavBar(int command, int pad) {
         int statSet = 1;
         mCell->SetHighlighted(true);
         bool isRookie = mList == LIST_ROOKIES;
-        unsigned int player = mPlayers[mCell->GetRow()];
+        unsigned int player = GetRowPlayer(mPlayers, mCell->GetRow());
         unsigned int team = gDatabase->GetPlayerTeam(player);
         if (team)
             statSet = GetLevelStatSet(gDatabase->GetTeamLevel(team), 1);
@@ -280,9 +283,6 @@ void cFEFTeamBudget::OnSpin(cFESpinGroup* spin, bool next) {
         mCell->SetColumn(column);
     }
 }
-
-// The player of a row of the list.
-static inline const int& GetRowPlayer(const int* players, int row) { return players[row]; }
 
 // Fills the list with the players of a level, or of all, and what each earns or asks for. Players
 // whose contract is over are marked.
@@ -444,7 +444,7 @@ void cFEFTeamBudget::ShowMoney() {
 
 // Shows the selected player's details beside the list.
 void cFEFTeamBudget::ShowPlayer() {
-    unsigned int player = mPlayers[mCell->GetRow()];
+    unsigned int player = GetRowPlayer(mPlayers, mCell->GetRow());
     mTbPlayerInfo->ShowPlayer(player, true, ALL_STAT_SPLITS, true, mList == LIST_ROOKIES, 0, 0);
 }
 

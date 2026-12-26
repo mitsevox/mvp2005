@@ -408,11 +408,13 @@ void Commentary::FreeEvents(int stream)
 // and where its samples are in the other. A stream that lacks a file is not used any more.
 int Commentary::LoadBanks(int stream)
 {
-    unsigned int headerLength = 0;
-    unsigned int sampleLength = 0;
-    void* samples = 0;
-    void* headers = 0;
     int length = 0;
+    int end = 0;
+    int i = 0;
+    void* samples = 0;
+    unsigned int sampleLength = 0;
+    void* headers = 0;
+    unsigned int headerLength = 0;
     int result = AUDIO_STATE_LOADED;
     if (mStreams[stream].mUsable) {
         if (LoadArchiveBuffer(gStreamInfo[stream].mSampleList, &samples, &sampleLength)) {
@@ -463,14 +465,12 @@ int Commentary::LoadBanks(int stream)
             }
         }
         if (result == AUDIO_STATE_LOADED && mStreams[stream].mUsable == true) {
+            const char* sampleCursor = (const char*)samples;
             const char* headerCursor = (const char*)headers;
             int headerOffset = 0;
-            int size = 0;
-            const char* sampleCursor = (const char*)samples;
             int sampleOffset = 0;
-            int first = mStreams[stream].mFirstBank;
-            int end = first + mStreams[stream].mBankCount;
-            for (int i = first; i < end; i++) {
+            int size = 0;
+            for (i = mStreams[stream].mFirstBank, end = i + mStreams[stream].mBankCount; i < end; i++) {
                 ReadDelimitedIntInRange(&headerCursor, &headerLength, &headerOffset, 0, kMaxListValue, ',');
                 char* header = mStreams[stream].mBankHeaders + headerOffset;
                 ReadDelimitedIntInRange(&headerCursor, &headerLength, &size, 0, kMaxListValue, ',');

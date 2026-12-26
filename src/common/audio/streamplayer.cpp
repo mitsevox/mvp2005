@@ -171,12 +171,13 @@ int StreamPlayer::EnterMode(int mode)
 // is left.
 void StreamPlayer::LeaveMode(int mode)
 {
-    int j;
+    int i = 0;
+    int j = 0;
     bool crowdOpened = false;
     if (mEnabled == true && mModeStates[mode] >= AUDIO_STATE_PARTIAL) {
         mModeStates[mode] = AUDIO_STATE_NONE;
         mState = AUDIO_STATE_NONE;
-        for (int i = 0; i < NUM_STREAM_CHANNELS; i++) {
+        for (i = 0; i < NUM_STREAM_CHANNELS; i++) {
             if (mChannels[i].mpStream) {
                 if (gAudioModeInfo[mode].mStreamChannels[i] == true) {
                     mChannels[i].mpStream->Close();

@@ -216,13 +216,13 @@ cPitchMeter::cPitchMeter(cTPScene* scene) : cAnimClient(scene)
     Clear();
 }
 
+cPitchMeter::~cPitchMeter()
+{
+}
+
 void cPitchMeter::Reset()
 {
     Clear();
-}
-
-cPitchMeter::~cPitchMeter()
-{
 }
 
 // Hides everything. The second scene draws in groups of its own.
@@ -750,7 +750,7 @@ void cPitchMeter::DrawStrikeZone()
                     cFloatColor color;
                     GetCell(i, &bottomRight, &topLeft, &color);
                     if (color.GetAlpha() > 0.0f)
-                        color.SetAlpha(alpha);
+                        color.SetClampedAlpha(ClampToUnit(alpha));
                     if (alpha > 0.0f) {
                         COORD2 center = GetCellCenter(bottomRight, topLeft);
                         corners.Place(center, gUnitX2, gUnitY2, mZoneCenter, sZoneNormal,
@@ -1556,7 +1556,7 @@ void cPitchMeter::PaintMeter(int shown, int state, float line, float power, floa
                 part = (float)(first + trail - i) / trail;
             inner[i] = powerBase * part + tail * (1.0f - part);
         }
-        PaintPaletteBand(fatigueStart, fatigueEnd, inner, 1.0f, powerWidth, powerEdge,
+        PaintPaletteBand(1.0f, powerWidth, powerEdge, fatigueStart, fatigueEnd, inner,
                          sFatigueBGBlend);
         float visible = sAccuracyZoneVisible;
         if (state > METER_POWER_SET || line > visible) {
@@ -1565,19 +1565,19 @@ void cPitchMeter::PaintMeter(int shown, int state, float line, float power, floa
                 part = (line - visible) / (1.0f - visible);
             cFloatColor good = powerBase + (imperfect - powerBase) * part;
             if (GetAccuracyWidth() > 0.0f)
-                PaintPaletteBand(good, background, inner, sAccuracyPosition, GetAccuracyWidth(),
-                                 sAccuracyEdge, 0.0f);
+                PaintPaletteBand(sAccuracyPosition, GetAccuracyWidth(), sAccuracyEdge, good,
+                                 background, inner, 0.0f);
             cFloatColor best = powerBase + (perfect - powerBase) * part;
             if (GetPerfectWidth() > 0.0f)
-                PaintPaletteBand(best, background, inner, sAccuracyPosition, GetPerfectWidth(),
-                                 sAccuracyEdge, 0.0f);
+                PaintPaletteBand(sAccuracyPosition, GetPerfectWidth(), sAccuracyEdge, best,
+                                 background, inner, 0.0f);
         }
         if (state > METER_RISING || line > visible) {
             cFloatColor powerLine(sPowerLine[0], sPowerLine[1], sPowerLine[2], 255);
             cFloatColor meterLine(sMeterPosLine[0], sMeterPosLine[1], sMeterPosLine[2], 255);
-            PaintPaletteBand(powerLine, background, inner, filled, sLineWidth, sLineEdgeWidth,
+            PaintPaletteBand(filled, sLineWidth, sLineEdgeWidth, powerLine, background, inner,
                              0.0f);
-            PaintPaletteBand(meterLine, background, inner, line, sLineWidth, sLineEdgeWidth,
+            PaintPaletteBand(line, sLineWidth, sLineEdgeWidth, meterLine, background, inner,
                              0.0f);
         }
         display->SetPitchColors(1, 255, outer + 1, inner + 1);

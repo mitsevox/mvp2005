@@ -23,12 +23,6 @@ struct PackedCalendarDate {
     }
 };
 
-// A date from its three parts.
-inline PackedCalendarDate MakeDate(int day, int month, unsigned short year)
-{
-    return PackedCalendarDate(day, month, year);
-}
-
 // The three parts of the day that a game can start in.
 enum { TIME_DAY, TIME_EVENING, TIME_NIGHT, NUM_TIMES };
 

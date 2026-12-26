@@ -535,7 +535,7 @@ int cPlayerRunner::CanBeChased()
 
 // Marks the player as running or not. When it is the batter, the club's record of who is on first
 // is brought up to date with them and the pitcher they face.
-void cPlayerRunner::SetRunningFlag(int enabled)
+void cPlayerRunner::SetRunningFlag(bool enabled)
 {
     if (RunnerSlotToBase(mPlayer->mSlot) >= 0 && enabled != mFlag04_0) {
         cTPScene* scene = mPlayer->mScene;
@@ -545,7 +545,7 @@ void cPlayerRunner::SetRunningFlag(int enabled)
             if (pitcher) {
                 cInGameState* game = scene->mBackend->mGame.mState;
                 if (game && mPlayer->mSlot == 9) {
-                    int earned = enabled ? 1 : 0;
+                    int earned = enabled != 0;
                     int pitcherIndex = pitcher->mByte70C;
                     game->SetBaseRunner((FieldBase)RunnerSlotToBase(9), mPlayer->mByte70C,
                                         pitcherIndex, earned);

@@ -35,8 +35,8 @@ private:
 
     // A record of the file with the credits.
     cFECreditsRecord* GetRecord(int index) {
-        static const int kFirstRecord = 0;
-        return mFile->GetRecord(kFirstRecord + index);
+        static const int kUnk = 0; // nothing reads it
+        return mFile->GetRecord(index);
     }
     void ShowCategory(cFECreditsRecord* record);
     void ShowPeople(cFECreditsRecord* record);

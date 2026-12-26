@@ -634,15 +634,10 @@ bool cMenuChoice::HaveSamePrefix(int first, int second) const
 {
     int firstLength = strlen(mNames[first]);
     int secondLength = strlen(mNames[second]);
-    int length;
-    if (firstLength > secondLength)
-        length = secondLength;
-    else
-        length = firstLength;
+    int length = Min(firstLength, secondLength);
     if (length < mPrefixLength && firstLength != secondLength)
         return false;
-    if (length > mPrefixLength)
-        length = mPrefixLength;
+    length = Min(length, mPrefixLength);
     return strncmp(mNames[first], mNames[second], length) == 0;
 }
 

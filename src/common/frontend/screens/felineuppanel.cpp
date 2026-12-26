@@ -392,9 +392,9 @@ void cFELineupPanel::OnNavBar(int command, int pad)
                     int otherPosition = mPositions[selected];
                     mPositions[selected] = mPositions[mPicked];
                     mPositions[mPicked] = otherPosition;
-                    mGameTeam->PutAtPosition(mGameTeam->GetRosterIndex(mPlayers[selected]),
+                    mGameTeam->PutAtPosition(mGameTeam->FindRosterIndex(mPlayers[selected], 1),
                                              mPositions[selected]);
-                    mGameTeam->PutAtPosition(mGameTeam->GetRosterIndex(mPlayers[mPicked]),
+                    mGameTeam->PutAtPosition(mGameTeam->FindRosterIndex(mPlayers[mPicked], 1),
                                              mPositions[mPicked]);
                 }
             } else {

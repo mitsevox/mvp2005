@@ -56,8 +56,8 @@ void MeasureText(const unsigned short* text, FONT* font, float* left, float* wid
 // Paints a band into a palette. position is where its middle is, from the end of the palette;
 // width is half the band's, and the last part of that, softness, fades into the background. keep
 // is how much of the palette's own colour stays: with it the background is not used.
-void PaintPaletteBand(cFloatColor color, cFloatColor background, cFloatColor* palette,
-                      float position, float width, float softness, float keep)
+void PaintPaletteBand(float position, float width, float softness, cFloatColor color,
+                      cFloatColor background, cFloatColor* palette, float keep)
 {
     int middle = (int)(ClampToUnit(1.0f - position) * 255.0f);
     int reach = (int)(ClampToUnit(width) * 255.0f);

@@ -1100,8 +1100,8 @@ int Commentator::SayDoubleSteal(int entry, PlayState* play)
         cPlayer* second;
         cPlayer* third;
         if (lastBase == BASE_SECOND && firstBase == BASE_THIRD) {
-            third = firstRunner;
             second = lastRunner;
+            third = firstRunner;
         } else if (lastBase == BASE_THIRD && firstBase == BASE_SECOND) {
             third = lastRunner;
             second = firstRunner;
@@ -2177,8 +2177,8 @@ void Commentator::RecapTaggedOut(int entry, PlayState* play)
             int why = 0;
             if (FindPrevious(entry, SITUATION_PITCHOUT) >= 0) {
                 int thrown = FindNext(mPlayStart, SITUATION_THROW);
-                if (thrown != -1) {
-                    why = mEvents[thrown].mDetails.mThrow.mThrower->mInt460 != POSITION_CATCHER ? 2 : 0;
+                if (thrown != -1 && mEvents[thrown].mDetails.mThrow.mThrower->mInt460 == POSITION_CATCHER) {
+                    why = 2;
                 }
             }
             if (FindPrevious(entry, SITUATION_HIT) >= 0) {
@@ -2634,7 +2634,11 @@ void Commentator::OnSingle(int entry, PlayState* play)
                 bool isForce = false;
                 cPlayer* runner = play->mPlayOuts[play->mOuts - 1].mRunner;
                 int kind = play->mPlayOuts[play->mOuts - 1].mKind;
-                if ((runner->HasNoController() && kind == OUT_TAGGED) || kind == OUT_AT_BASE) {
+                if (runner->HasNoController()) {
+                    if (kind == OUT_TAGGED || kind == OUT_AT_BASE) {
+                        isForce = true;
+                    }
+                } else if (kind == OUT_AT_BASE) {
                     isForce = true;
                 }
                 if (isForce == true && FindPrevious(entry, SITUATION_COLLISION) == -1) {
@@ -3661,8 +3665,10 @@ void Commentator::OnOnDeckScene(int entry, PlayState* play)
     int today = 0;
     // The reasons that cScriptManager::StartOnDeckBatter gives its seven scenes.
     switch (mEvents[entry].mDetails.mUnk00) {
-    case 13: // They bat as the tying run, or as the one that takes the lead.
-    case 14:
+    case 13: // They bat as the tying run.
+        today = 0;
+        break;
+    case 14: // They bat as the run that takes the lead.
         break;
     case 15: // They hit much better than the batter, or very badly.
         rating = 4;
