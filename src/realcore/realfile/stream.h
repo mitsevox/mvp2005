@@ -36,6 +36,13 @@ struct StreamFilter {
 
 struct STREAMHEADERtag;
 
+// What the reader of a stream does. A full stream reads on when its user has released enough of the buffer.
+enum {
+    STREAM_IDLE = 0,
+    STREAM_READING = 1,
+    STREAM_FULL = 2
+};
+
 // In progress. The pointer and index form the handle record for one consumer.
 struct TAPSTRUCTtag {
     STREAMHEADERtag* stream;

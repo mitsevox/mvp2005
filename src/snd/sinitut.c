@@ -3,10 +3,16 @@
 
 // Registers MT unpackers for the two stream-format groups using the decoder.
 extern "C" void MIXI_initunpackmt() {
-    lbl_806AA2D4.unpackInit[9] = lbl_806AA2D4.unpackInit[6] = SFILTER_unpackmtfinit;
-    lbl_806AA2D4.unpackStateSize[9] = lbl_806AA2D4.unpackStateSize[6] = 0x2C;
-    lbl_806AA2D4.unpackInit[11] = lbl_806AA2D4.unpackInit[8] = SFILTER_unpackmtpfinit;
-    lbl_806AA2D4.unpackStateSize[11] = lbl_806AA2D4.unpackStateSize[8] = 0x3C;
-    lbl_806AA2D4.unpackInit[10] = lbl_806AA2D4.unpackInit[7] = SFILTER_unpackmtlfinit;
-    lbl_806AA2D4.unpackStateSize[10] = lbl_806AA2D4.unpackStateSize[7] = 0x30;
+    lbl_806AA2D4.unpackInit[MIX_FORMAT_MT5][MIX_UNPACK_ONCE] =
+        lbl_806AA2D4.unpackInit[MIX_FORMAT_MT10][MIX_UNPACK_ONCE] = SFILTER_unpackmtfinit;
+    lbl_806AA2D4.unpackStateSize[MIX_FORMAT_MT5][MIX_UNPACK_ONCE] =
+        lbl_806AA2D4.unpackStateSize[MIX_FORMAT_MT10][MIX_UNPACK_ONCE] = 0x2C;
+    lbl_806AA2D4.unpackInit[MIX_FORMAT_MT5][MIX_UNPACK_PACKETS] =
+        lbl_806AA2D4.unpackInit[MIX_FORMAT_MT10][MIX_UNPACK_PACKETS] = SFILTER_unpackmtpfinit;
+    lbl_806AA2D4.unpackStateSize[MIX_FORMAT_MT5][MIX_UNPACK_PACKETS] =
+        lbl_806AA2D4.unpackStateSize[MIX_FORMAT_MT10][MIX_UNPACK_PACKETS] = 0x3C;
+    lbl_806AA2D4.unpackInit[MIX_FORMAT_MT5][MIX_UNPACK_LOOP] =
+        lbl_806AA2D4.unpackInit[MIX_FORMAT_MT10][MIX_UNPACK_LOOP] = SFILTER_unpackmtlfinit;
+    lbl_806AA2D4.unpackStateSize[MIX_FORMAT_MT5][MIX_UNPACK_LOOP] =
+        lbl_806AA2D4.unpackStateSize[MIX_FORMAT_MT10][MIX_UNPACK_LOOP] = 0x30;
 }

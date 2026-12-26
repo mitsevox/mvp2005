@@ -1,5 +1,7 @@
 // Both SN maps place the packet-player API in spktplay.o.
 #include "snd/cmn/sndcmn.h"
+#include "snd/cmn/snddrv.h"
+#include "snd/satospkr.h"
 
 SNDPACKETSTATE sndpps;
 
@@ -54,6 +56,122 @@ int SNDPKTPLAY_create(void (*release)(void *, void *), void (*frames)(int, int, 
     sndpps.ppc[handle] = channel;
     SNDSYS_leavecritical();
     return handle;
+}
+
+// Takes voices for a packet player's channels and starts the driver on them. Tries the next way of playing when
+// the driver refuses one. Returns the sound's handle.
+int SNDPKTPLAY_start(int packetinstancehandle, SNDSAMPLEFORMAT *format, SNDSAMPLEATTR *attributes, SNDPLAYOPTS *options) {
+    SNDIPATCHHEADER header;
+    int minVoice;
+    int maxVoice;
+    int handle;
+    int renderIndex = 0;
+    int done = 0;
+    int renderMode;
+    int i;
+
+    SNDI_checkplayopts(options);
+    SNDPACKETCHAN *channel = sndpps.ppc[packetinstancehandle];
+    int channels = format->channels;
+    header.numchan = format->channels;
+    header.rendermode = attributes->rendermode;
+    renderIndex = 0;
+    channel->sampleformat = *format;
+    channel->lastpackethandle = 0;
+    channel->outstandingframes = 0;
+    channel->outstandingplatformframes = 0;
+    channel->masterCurrentPacket = 0;
+    channel->masterReleasePacket = 0;
+    channel->submitpacket = 0;
+    channel->releasepacket = 0;
+    for (i = 0; i < channel->sampleformat.channels; ++i) {
+        channel->numPacketsProcessed[i] = 0;
+        channel->outstandingpackets[i] = 0;
+        channel->playpacket[i] = 0;
+        channel->ptsdata[i] = attributes->ptsdata[i];
+    }
+
+    // Nothing ever sets done.
+    while (!done && (renderMode = SNDI_validrendermode(&renderIndex, &header)) != 0) {
+        SNDPLATFORM_getvoicerange(renderMode, &minVoice, &maxVoice);
+        int voice = SNDVOICEI_alloc(channels, SNDDRV_PRIORITY_MAX, &handle, minVoice, maxVoice);
+        if (voice < 0) {
+            channel->shandle = SNDERR_ALLOCATE;
+            continue;
+        }
+        channel->shandle = handle;
+        channel->masterpacketchan = SNDPKTPLAYI_gethighchannel(voice, format->channels);
+
+        CHANPUB *master = &sndgs.chan[voice];
+        master->sustainend = -1;
+        master->frames = 0;
+        master->samplerate = format->samplerate;
+        master->samplerep = format->samplerep;
+        master->numchan = format->channels;
+        if (format->channels == 1) {
+            master->azimuth = options->azimuth;
+        } else {
+            Snd::Util::SetDefaultAzimuths(master);
+        }
+        master->bhandle = -1;
+        master->builtinazimuth = 0;
+        master->initialdetune = attributes->detune;
+        master->progpitch = options->pitchmult;
+        master->pitchbend = options->bend;
+        master->progfxlevel = options->fxlevel0;
+        master->pFxVolume->fxLevel = options->fxlevel0 * (1.0f / 127.0f);
+        master->bendrange = attributes->bendrange * 100;
+        master->patchkey = 0;
+        master->ismaster = 0;
+        master->pbendtable = 0;
+        master->ppitchlfo = 0;
+        master->programmedVol = options->vol * (1.0f / 127.0f);
+        for (i = 0; i < format->channels; ++i) {
+            master->azimuthOffsets[i] = attributes->azimuth[i] - sndgs.srcchancfg3d[format->channels - 1][i];
+            CHANPUB *source = &sndgs.chan[master->voices[i]];
+            source->rendermode = renderMode;
+            source->drylevel = options->drylevel;
+            source->builtinvol = attributes->vol;
+            source->programmedVol = master->programmedVol;
+            source->pvoltable = 0;
+            source->numenvelopes = 1;
+            source->releaseenvelope = 0;
+            source->curenvelope = 0;
+            source->fadePer100Hz = 0.0f;
+            source->envvol = 127 << 16;
+            source->envduration = 0x7FFFFFFF;
+            source->envpertick = 0;
+            source->paenvelope = 0;
+            source->pvollfo = 0;
+            Snd::Util::FastVol(source);
+            if (i == Snd::CHANNEL_LFE) {
+                source->isLfe = 1;
+            } else {
+                source->isLfe = 0;
+            }
+            source->elevation = 0;
+        }
+        if (format->channels == 1) {
+            master->elevation = options->elevation;
+        }
+        for (i = 0; i < format->channels; ++i) {
+            CHANPUB *source = &sndgs.chan[master->voices[i]];
+            source->azimuth += master->azimuthOffsets[i];
+        }
+        master->detunepitch = 0;
+        iSNDcalcpitch(voice);
+        int result = SNDPLATFORM_packetplay(packetinstancehandle, voice, options->timemult, options->lowpasscutoff,
+                                            options->highpasscutoff, format, attributes);
+        if (result < 0) {
+            for (i = 0; i < channels; ++i) {
+                SNDVOICEI_free(sndgs.chan[voice].voices[i]);
+            }
+            channel->shandle = result;
+        } else {
+            break;
+        }
+    }
+    return channel->shandle;
 }
 
 // Queues the submitted samples across all source channels and returns their packet handle.
@@ -127,6 +245,64 @@ int SNDPKTPLAY_destroy(int packetinstancehandle) {
     sndpps.ppc[packetinstancehandle] = 0;
     SNDSYS_leavecritical();
     return 0;
+}
+
+// Hands the driver the next packet of one source channel. A packet that every channel has finished with is given
+// back to its owner. Returns -1 for a packet without samples and 0 when the queue is empty.
+void *SNDPKTPLAYI_get(int packetinstancehandle, int chan, int *pframes, int *pcontinuation) {
+    SNDPACKETCHAN *channel = sndpps.ppc[packetinstancehandle];
+    int release = 1;
+    int current = 1;
+    int i;
+    for (i = 0; i < channel->sampleformat.channels; ++i) {
+        if (channel->numPacketsProcessed[i] <= channel->masterReleasePacket) {
+            release = 0;
+        }
+    }
+    if (release) {
+        SNDPACKETENTRY *finished = &channel->pe[channel->releasepacket];
+        if (channel->preleasefunc) {
+            SNDIPACKETCALLBACK *callback = &sndpps.spcb[sndpps.callbackindex];
+            callback->type = 1;
+            callback->chan = packetinstancehandle;
+            callback->u.psamples = finished->psamples[0];
+            ++sndpps.callbackindex;
+        }
+        ++channel->releasepacket;
+        ++channel->masterReleasePacket;
+        if (channel->releasepacket >= channel->maxpackets) {
+            channel->releasepacket = 0;
+        }
+    }
+    if (channel->outstandingpackets[chan] == 0) {
+        return 0;
+    }
+    SNDPACKETENTRY *entry = &channel->pe[channel->playpacket[chan]];
+    *pframes = entry->numframes;
+    *pcontinuation = entry->continuation;
+    ++channel->playpacket[chan];
+    ++channel->numPacketsProcessed[chan];
+    i = 0;
+    do {
+        if (channel->numPacketsProcessed[i] <= channel->masterCurrentPacket) {
+            current = 0;
+        }
+        ++i;
+    } while (current == 1 && i < channel->sampleformat.channels);
+    if (current) {
+        ++channel->masterCurrentPacket;
+        channel->outstandingframes -= entry->numframes;
+        channel->outstandingplatformframes += entry->numframes;
+    }
+    if (channel->playpacket[chan] >= channel->maxpackets) {
+        channel->playpacket[chan] = 0;
+    }
+    --channel->outstandingpackets[chan];
+    void *samples = (void *)-1;
+    if (entry->psamples[chan]) {
+        samples = entry->psamples[chan];
+    }
+    return samples;
 }
 
 // Only the master channel advances frame accounting and notifies the packet client.
