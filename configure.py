@@ -1415,6 +1415,7 @@ config.libs = [
         "libc",
         cflags_libc,
         [
+            Object(Matching, "libc/ctype_.c"),
             SnObject(Matching, "libc/fclose.c"),
             SnObject(Matching, "libc/fflush.c"),
             SnObject(Matching, "libc/fopen.c"),
@@ -1440,6 +1441,7 @@ config.libs = [
             SnObject(Matching, "libc/mbtowc_r.c"),
             SnObject(Matching, "libc/qsort.c"),
             SnObject(Matching, "libc/rand.c"),
+            Object(Matching, "libc/sn_buf.c"),
             SnObject(Matching, "libc/sn_malloc.c"),
             SnObject(Matching, "libc/strtod2.c"),
             SnObject(Matching, "libc/strtoul.c"),

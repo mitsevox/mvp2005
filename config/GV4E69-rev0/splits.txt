@@ -1708,10 +1708,17 @@ libsn/sndvd.c:
 	.data       start:0x8062F200 end:0x8062F208
 	.bss        start:0x806C3220 end:0x806C3280
 
+libc/ctype_.c:
+	.rodata     start:0x8060E9F0 end:0x8060EAF4
+
 libc/impure.c:
 	.rodata     start:0x8060EAF4 end:0x8060EAF8
 	.data       start:0x8062F208 end:0x8062F50C
 	.sdata      start:0x806EEB20 end:0x806EEB24
+
+libc/sn_buf.c:
+	.data       start:0x8062F50C end:0x8062F55C
+	.sdata      start:0x806EEB28 end:0x806EEB2C align:4
 
 libc/fclose.c:
 	.text       start:0x80407C64 end:0x80407D1C
@@ -1793,6 +1800,7 @@ libc/rand.c:
 libc/sn_malloc.c:
 	.text       start:0x8040ABC4 end:0x8040AC00
 	.rodata     start:0x8060EB8C end:0x8060ED88
+	.sdata      start:0x806EEB30 end:0x806EEB38 align:4
 
 libc/strtod2.c:
 	.text       start:0x8040AC00 end:0x8040AF30
