@@ -461,7 +461,6 @@ symbol	Unk801DDF04__17cFielderAIPrivate	0x801DDF04
 symbol	Unk801DE028__17cFielderAIPrivate	0x801DE028
 symbol	Slot8__23cOutfieldStrategyCoordsUi	0x801E68F0
 symbol	Unk801E85D0__17cFielderAIPrivateiG6COORD3P6COORD3PfPi	0x801E85D0
-symbol	Unk801E914C__17cFielderAIPrivate	0x801E914C
 symbol	SetUnkBC__11cLivePlayAI	0x801E9BFC
 symbol	Unk801EA03C__11cLivePlayAIP7cPlayerT1i	0x801EA03C
 symbol	Unk801EA36C__11cLivePlayAIP10cBallActorP7cPlayer	0x801EA36C
@@ -978,7 +977,6 @@ symbol	_21cPlayerFieldingTuning.sUnkD5A8	0x8061D5A8
 symbol	_21cPlayerFieldingTuning.sUnkD5B4	0x8061D5B4
 symbol	_21cPlayerFieldingTuning.sUnkD5C8	0x8061D5C8
 symbol	_21cPlayerFieldingTuning.sUnkD5CC	0x8061D5CC
-symbol	_21cPlayerFieldingTuning.sUnkD5E8	0x8061D5E8
 symbol	_21cPlayerFieldingTuning.sUnkD5F0	0x8061D5F0
 symbol	_19cThrowMeterTunables.sUnkD608	0x8061D608
 symbol	_19cThrowMeterTunables.sUnkD60C	0x8061D60C

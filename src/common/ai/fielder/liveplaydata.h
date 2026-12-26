@@ -27,13 +27,13 @@ struct FielderPositionRecord {
     float mArrivalTime;           // 0x2C scene time when it is there, or -1
     float mUnk30;                 // 0x30 how near that is, or -1
     int mUnk34;                   // 0x34 their place in the order of nearness, from 0, or -1
-    COORD3 mUnk38;                // 0x38 where they get the ball when they do not catch it
+    COORD3 mUnk38;                // 0x38 where they can first get to the ball
     float mUnk44;                 // 0x44 scene time when they do, or -1
-    int mUnk48;                   // 0x48 -1 when unset
-    int mUnk4C;                   // 0x4C cleared when starting a prediction
+    int mUnk48;                   // 0x48 their place in that order, from 0, or -1
+    int mUnk4C;                   // 0x4C 1 if the ball is still in the air there
     float mUnk50;                 // 0x50 seconds of extra delay, 0.05 to 0.15
     float mUnk54;                 // 0x54 seconds they take to react to the ball
-    int mUnk58;                   // 0x58 starts in state 3
+    int mUnk58;                   // 0x58 the ePace they go there with, kPaceAllOut for a dive
 };
 
 // Two indices and two flags consulted when reevaluating the fielder's assignments.
@@ -82,11 +82,84 @@ struct LivePlayEstimates {
     RunnerForecast mRunners[4];  // 0x2B4 for field slots 9 through 12
 };
 
-// The tasks a fielder can have, by FielderTask::mCode, and the plays the fielders cover, by
-// cLivePlayData::mPlay.
+// The tasks a fielder can have, by FielderTask::mCode.
 enum {
-    NUM_FIELDER_TASKS = 50,
-    NUM_PLAYS = 70
+    NUM_FIELDER_TASKS = 50
+};
+
+// The plays the fielders cover, by cLivePlayData::mPlay, after EA's names for them (gPlayNames).
+enum ePlay {
+    PLAY_DEFAULT = 0,
+    PLAY_STANDARD_PITCH,
+    PLAY_SINGLE_LEFT_EMPTY,
+    PLAY_SINGLE_LEFT_FIRST,
+    PLAY_SINGLE_LEFT_SECOND_OR_LOADED,
+    PLAY_SINGLE_LEFT_SECOND_THIRD,
+    PLAY_FOUL_SINGLE_LEFT,
+    PLAY_SINGLE_CENTER_EMPTY,
+    PLAY_SINGLE_CENTER_FIRST,
+    PLAY_SINGLE_CENTER_FIRST_THIRD,
+    PLAY_SINGLE_CENTER_SECOND_OR_LOADED,
+    PLAY_SINGLE_RIGHT_EMPTY,
+    PLAY_SINGLE_RIGHT_FIRST,
+    PLAY_SINGLE_RIGHT_SECOND_OR_LOADED,
+    PLAY_SINGLE_RIGHT_THIRD,
+    PLAY_SINGLE_RIGHT_FIRST_THIRD,
+    PLAY_FOUL_SINGLE_RIGHT,
+    PLAY_SINGLE_RIGHT_LOADED,
+    PLAY_DOUBLE_LEFT_EMPTY,
+    PLAY_DOUBLE_LEFT_FIRST,
+    PLAY_DOUBLE_LEFT_SECOND,
+    PLAY_DOUBLE_LEFT_THIRD,
+    PLAY_DOUBLE_LEFT_SECOND_THIRD,
+    PLAY_DOUBLE_LEFT_RUNNERS,
+    PLAY_DOUBLE_LEFT_LINE_EMPTY,
+    PLAY_DOUBLE_LEFT_LINE_RUNNERS,
+    PLAY_FOUL_DOUBLE_LEFT,
+    PLAY_DOUBLE_RIGHT_EMPTY,
+    PLAY_DOUBLE_RIGHT_RUNNERS,
+    PLAY_DOUBLE_RIGHT_LINE_EMPTY,
+    PLAY_DOUBLE_RIGHT_LINE_RUNNERS,
+    PLAY_FOUL_DOUBLE_RIGHT,
+    PLAY_FLY_LEFT_EMPTY,
+    PLAY_FLY_LEFT_FIRST,
+    PLAY_FLY_LEFT_SECOND,
+    PLAY_FLY_LEFT_THIRD,
+    PLAY_FLY_LEFT_SECOND_THIRD,
+    PLAY_FLY_RIGHT_EMPTY,
+    PLAY_FLY_RIGHT_FIRST,
+    PLAY_FLY_RIGHT_SECOND,
+    PLAY_FLY_RIGHT_THIRD,
+    PLAY_FLY_RIGHT_FIRST_THIRD,
+    PLAY_FLY_RIGHT_SECOND_THIRD,
+    PLAY_POP_LEFT_EMPTY,
+    PLAY_POP_LEFT,
+    PLAY_POP_LEFT_THIRD,
+    PLAY_POP_CENTER,
+    PLAY_POP_CENTER_THIRD,
+    PLAY_POP_RIGHT_EMPTY,
+    PLAY_POP_RIGHT,
+    PLAY_POP_RIGHT_THIRD,
+    PLAY_OVER_WALL_LEFT,
+    PLAY_OVER_WALL_RIGHT,
+    PLAY_BUNT_FIRST,
+    PLAY_BUNT_SECOND_TO_FIRST,
+    PLAY_BUNT_SECOND_TO_THIRD,
+    PLAY_BUNT_THIRD,
+    PLAY_STEAL_SECOND_CATCHER,
+    PLAY_STEAL_THIRD_CATCHER,
+    PLAY_STEAL_HOME_CATCHER,
+    PLAY_STEAL_SECOND_PITCHER,
+    PLAY_STEAL_THIRD_PITCHER,
+    PLAY_STEAL_HOME_PITCHER,
+    PLAY_PICKOFF_FIRST,
+    PLAY_PICKOFF_SECOND,
+    PLAY_PICKOFF_THIRD,
+    PLAY_WILD_PITCH,
+    PLAY_WILD_DROPPED_THIRD_STRIKE,
+    PLAY_DROPPED_THIRD_STRIKE_LOOSE,
+    PLAY_FIELDING_MINIGAME,
+    NUM_PLAYS
 };
 
 // One entry on a fielder's live-play task list. In progress: most of its members have unknown roles.
@@ -310,7 +383,7 @@ struct LivePlayPredictions {
     }
 
     int mUnk0;                     // 0x000 cleared on reset
-    int mUnk4;                     // 0x004 set once a fielder's position says so
+    int mUnk4;                     // 0x004 set once a fielder can get to the ball in the air
     int mUnk8;                     // 0x008 cleared on reset
     float mTime;                   // 0x00C scene time they were made at, or -1
     FielderPositionRecord mPositions[9];    // 0x010 indexed by defensive slot
@@ -327,7 +400,7 @@ struct LivePlayPredictions {
     COORD3 mStopPoint;             // 0x568 where the ball stops
     COORD3 mGroundPoint;           // 0x574 where it comes down, or else mStopPoint
     COORD3 mBallEventPoint;        // 0x580 where it hits something in the ballpark
-    COORD3 mUnk58C;                // 0x58C
+    COORD3 mUnk58C;                // 0x58C where the first of those fielders does
     COORD3 mOverWallPoint;         // 0x598 where the ball goes over the wall
     COORD3 mWaitPoint;             // 0x5A4 where a fielder waits for a high ball
     float mFlightTime;             // 0x5B0 the ball's own time then, or -1
@@ -441,6 +514,17 @@ struct LivePlayUnk20 {
         mUnk18 = 0;
     }
 
+    // The other of the two bases, or -1 when the base is neither.
+    int GetOtherBase(int base)
+    {
+        int other = -1;
+        if (base == mEntries[0].mUnk8)
+            other = mEntries[1].mUnk8;
+        else if (base == mEntries[1].mUnk8)
+            other = mEntries[0].mUnk8;
+        return other;
+    }
+
     Entry mEntries[2];            // 0x00
     cPlayer* mUnk18;              // 0x18 cleared on reset
 };
@@ -473,7 +557,7 @@ struct LivePlaySituation {
     int mUnk44;                   // 0x044 cleared on reset
     int mUnk48;                   // 0x048 cleared on reset
     int mUnk4C;                   // 0x04C cleared on reset
-    int mUnk50;                   // 0x050 cleared when the ball holder takes the primary assignment
+    int mUnk50;                   // 0x050 1 when infielders run at a ball they can't cut off
     float mUnk54;                 // 0x054 role unknown
     int mUnk58;                   // 0x058 cleared on reset
     cPlayer* mHurtFielder;        // 0x05C the fielder the batted ball hurt, or 0
