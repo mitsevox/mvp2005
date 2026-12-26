@@ -4,7 +4,7 @@
 
 #include <string.h>
 
-extern unsigned int lbl_806EF478;
+static unsigned int sGeneration; // The number in the latest request token, above the slot byte.
 
 // A stream file's words are little-endian.
 static inline unsigned int ChunkWord(const unsigned char* word) {
@@ -70,11 +70,11 @@ static REQUESTSTRUCTtag* getfreerequest(STREAMHEADERtag* stream) {
     if (stream->freeRequests) {
         request = stream->freeRequests;
         stream->freeRequests = request->next;
-        lbl_806EF478 += 0x100;
-        if (!lbl_806EF478) {
-            lbl_806EF478 = 0x100;
+        sGeneration += 0x100;
+        if (!sGeneration) {
+            sGeneration = 0x100;
         }
-        request->token.value = request->token.fields.slot | lbl_806EF478;
+        request->token.value = request->token.fields.slot | sGeneration;
     }
     MUTEX_unlock(&stream->mutex);
     return request;

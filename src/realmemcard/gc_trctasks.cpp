@@ -4,10 +4,6 @@
 
 #include <string.h>
 
-extern const unsigned short lbl_806EEA58[2];
-
-extern const unsigned short lbl_806EEA5C[2];
-
 namespace Realmc {
 
 enum {
@@ -1497,9 +1493,9 @@ void GCInterface::UpdateTaskTrcCheckSpace() {
 // A card prompt uses the slot's single-letter label in its localized message.
 const unsigned short* GCMessage::GetSlotLetter(int channel) {
     if (channel == 1) {
-        return lbl_806EEA5C;
+        return sSlotLetterB;
     }
-    return lbl_806EEA58;
+    return sSlotLetterA;
 }
 
 // Resolves the offered buttons and formats the card prompt and button text.

@@ -7,6 +7,10 @@ CARDStat gFindStat;
 
 namespace Realmc {
 
+int GCDriver::MEMCARD_SECTOR_SIZE = 0x2000;
+bool GCDriver::mMounted = false;
+bool GCDriver::mIsCardPresent = false;
+
 enum { SportsBioCard = 1 };
 
 // Room for one title line in the card menu.
@@ -16,9 +20,9 @@ enum { kMenuLineSize = 32 };
 // remembers the disc's game and company codes, which mark the game's own saves on a card.
 GCDriver::GCDriver(const SystemInterface& system) {
     mAllocator = system.mAllocator;
-    mSectorSize = lbl_806EEA80;
-    lbl_806EEA84 = 0;
-    lbl_806EEA88 = 0;
+    mSectorSize = MEMCARD_SECTOR_SIZE;
+    mMounted = false;
+    mIsCardPresent = false;
     mMountWorkArea = mAllocator->Alloc(CARD_WORKAREA_SIZE,
                                        EA::TagValuePair(EA::Allocator::ATT_NAME, "Memcard Work Area") +
                                            EA::TagValuePair(EA::Allocator::ATT_ALIGNMENT, 32));
@@ -86,7 +90,7 @@ CardResult GCDriver::CardExists(const CardID& card) {
         gWorkerThread->Yield(1);
     } while (cardResult == CARD_RESULT_BUSY);
     CardResult result = ConvertCardResult(cardResult);
-    if (result == CardReady && sectorSize != lbl_806EEA80) {
+    if (result == CardReady && sectorSize != MEMCARD_SECTOR_SIZE) {
         result = CardWrongDevice;
     }
     return result;
@@ -111,7 +115,7 @@ unsigned int GCDriver::GetSectorSize(const CardID& card) {
     CardID previousCard = mMountedCard;
     int switchedCard = 0;
     int temporaryMount = 0;
-    if (lbl_806EEA84) {
+    if (mMounted) {
         if (card.mChannel != mMountedCard.mChannel) {
             Unmount(mMountedCard);
             switchedCard = 1;
@@ -132,7 +136,7 @@ unsigned int GCDriver::GetSectorSize(const CardID& card) {
     CardResult result = ConvertCardResult(sdkResult);
     if (result != CardReady) {
         if (result == CardNotPresent) {
-            sectorSize = lbl_806EEA80;
+            sectorSize = MEMCARD_SECTOR_SIZE;
         }
     }
 
@@ -147,12 +151,12 @@ unsigned int GCDriver::GetSectorSize(const CardID& card) {
 
 // Invalidates the card-presence latch when the SDK signals physical removal.
 void CardDetachCallback(s32, s32) {
-    lbl_806EEA88 = 0;
+    GCDriver::mIsCardPresent = false;
 }
 
 // Checks the mounted card and records the slot for subsequent file operations.
 CardResult GCDriver::Mount(const CardID& card) {
-    lbl_806EEA84 = 0;
+    mMounted = false;
     s32 memorySize = 0;
     s32 sectorSize = 0;
     int sdkResult;
@@ -186,13 +190,13 @@ CardResult GCDriver::Mount(const CardID& card) {
     case CardReady:
     case CardBroken:
     case CardEncoding:
-        lbl_806EEA84 = 1;
+        mMounted = true;
         break;
     }
     if (result != CardNotPresent) {
-        lbl_806EEA88 = 1;
+        mIsCardPresent = true;
     }
-    if (lbl_806EEA84) {
+    if (mMounted) {
         mMountedCard = card;
     }
     return result;
@@ -200,9 +204,9 @@ CardResult GCDriver::Mount(const CardID& card) {
 
 // Drops the software mount before waiting for the SDK to release the slot.
 CardResult GCDriver::Unmount(const CardID& card) {
-    if (lbl_806EEA84) {
-        lbl_806EEA84 = 0;
-        lbl_806EEA88 = 0;
+    if (mMounted) {
+        mMounted = false;
+        mIsCardPresent = false;
         int result;
         do {
             result = CARDUnmount(card.mChannel);
@@ -663,8 +667,8 @@ CardResult GCDriver::FormatCard(const CardID& card) {
 }
 
 // Reports the last mounted-card presence state maintained by the removal callback.
-int GCDriver::IsCardPresent() {
-    return lbl_806EEA88;
+bool GCDriver::IsCardPresent() {
+    return mIsCardPresent;
 }
 
 // Checks both fixed-length disk identifiers before a file appears in the game list.
@@ -889,11 +893,11 @@ int GCDriver::NGCSportsBioCreate(GcFileDescriptor* file) {
 // Checks the signed-byte sum of the header against the trailing stored checksum.
 CardResult GCDriver::VerifyHeaderChecksum(GcFileDescriptor* file) {
     CardResult result = CardFatalError;
-    int blockSize = lbl_806EEA80;
+    int blockSize = MEMCARD_SECTOR_SIZE;
     int checksum = 0;
     int remaining = file->mHeaderSize - sizeof(int);
     while (remaining > 0) {
-        if (remaining < lbl_806EEA80) {
+        if (remaining < MEMCARD_SECTOR_SIZE) {
             blockSize = remaining;
         }
         result = ReadFile(file, 0, blockSize, 0);

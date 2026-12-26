@@ -6,9 +6,7 @@ inline unsigned int GetBigEndian32(const unsigned char* data) {
     return (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
 }
 
-extern int lbl_806EEA00;
-
-extern int lbl_806EEA00;
+static int sHeapError = 0; // What the last failed check found wrong. Nothing reads it.
 
 // Checks that a free-list link points to a block or sentinel in memory.
 int checkfreeblock(MEMBLOCK* block) {
@@ -17,7 +15,7 @@ int checkfreeblock(MEMBLOCK* block) {
         (block->tag == 0x4246 || block->tag == 0x4253)) {
         valid = 1;
     } else {
-        lbl_806EEA00 = 1;
+        sHeapError = 1;
     }
     return valid;
 }
@@ -29,7 +27,7 @@ int checksentinel(MEMBLOCK* block) {
         if (block->classFlags & 0x8000) {
             valid = 1;
         } else {
-            lbl_806EEA00 = 2;
+            sHeapError = 2;
         }
     } else if (block->tag == 0x4246) {
         if (block->classFlags & 0x4000) {
@@ -44,13 +42,13 @@ int checksentinel(MEMBLOCK* block) {
             if (GetBigEndian32((unsigned char*)(block + 1) + block->size) == 0x42454E44) {
                 valid = 1;
             } else {
-                lbl_806EEA00 = 3;
+                sHeapError = 3;
             }
         } else {
             valid = 1;
         }
     } else {
-        lbl_806EEA00 = 4;
+        sHeapError = 4;
     }
     return valid;
 }
@@ -63,7 +61,7 @@ int checkblocklinks(MEMBLOCK* block) {
             if (block->classFlags & 0x8000) {
                 valid = 1;
             } else {
-                lbl_806EEA00 = 2;
+                sHeapError = 2;
             }
         } else if (block->tag == 0x4246) {
             if (block->classFlags & 0x4000) {
@@ -71,17 +69,17 @@ int checkblocklinks(MEMBLOCK* block) {
                 valid = freeBlock->nextFree && freeBlock->nextFree->previousFree == freeBlock &&
                         freeBlock->previousFree && freeBlock->previousFree->nextFree == freeBlock;
                 if (!valid) {
-                    lbl_806EEA00 = 5;
+                    sHeapError = 5;
                 }
             }
         } else if (block->tag == 0x424D) {
             valid = block->next && block->next->previous == block &&
                     block->previous && block->previous->next == block;
             if (!valid) {
-                lbl_806EEA00 = 5;
+                sHeapError = 5;
             }
         } else {
-            lbl_806EEA00 = 4;
+            sHeapError = 4;
         }
     }
     return valid;
@@ -103,7 +101,7 @@ int checkfreelist(MEMFREE* block) {
         }
     }
     if (!valid) {
-        lbl_806EEA00 = 6;
+        sHeapError = 6;
     }
     return valid;
 }

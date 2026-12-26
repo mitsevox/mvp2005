@@ -106,7 +106,7 @@ unsigned short* GCInterface::GetCardName(const CardID& card) {
 
 // Formats the selected slot's localized name for the caller's buffer.
 unsigned short* GCInterface::GetCardName(const CardID& card, unsigned short* buffer, int length) {
-    lbl_806EEA60->mpMutex->Lock();
+    gInterface->mpMutex->Lock();
     memset(buffer, 0, length * sizeof(unsigned short));
 
     unsigned short slot[2] = {0};
@@ -118,7 +118,7 @@ unsigned short* GCInterface::GetCardName(const CardID& card, unsigned short* buf
         bytes = length;
     }
     memcpy(buffer, text, bytes);
-    lbl_806EEA60->mpMutex->Unlock();
+    gInterface->mpMutex->Unlock();
     return buffer;
 }
 

@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+static int sUnk806EEA18 = 0; // Nothing reads it.
 char* kAnyFile = "*";
 bool gReadFailed = false;
 bool gWriteFailed = false;
@@ -54,12 +55,12 @@ namespace Realmc {
 // Installs the game services and shares one card interface among its callers.
 BaseInterface* Interface::CreateInstance(const SystemInterface& system) {
     SetMemAllocator(system.mAllocator);
-    if (!lbl_806EEA60) {
-        lbl_806EEA60 = new GCInterface(system);
+    if (!gInterface) {
+        gInterface = new GCInterface(system);
     } else {
-        lbl_806EEA60->AddRef();
+        gInterface->AddRef();
     }
-    return lbl_806EEA60;
+    return gInterface;
 }
 
 // Clears the shared card state, then starts the worker thread that serves the requests.

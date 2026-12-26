@@ -3,11 +3,10 @@
 #include "systemvars.h"
 
 // The tasks that SYNCTASK_run calls when they are due.
-SYNCTASK lbl_806B96D8[16];
+static SYNCTASK sTasks[16];
 
-extern int lbl_806EEACC;
-
-extern unsigned int lbl_806EEAD0;
+static int sAddDepth = 0; // How many SYNCTASK_add calls are running.
+static unsigned int sRunTick = 0; // The tick of the last SYNCTASK_run call. Nothing reads it.
 
 // Reschedules a registered callback or publishes it in an available task slot.
 extern "C" void SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay) {
@@ -17,10 +16,10 @@ extern "C" void SYNCTASK_add(int (*task)(int, int), int interval, int initialDel
     else if (interval == 0)
         interval = 1;
 
-    int skip = lbl_806EEACC;
-    ++lbl_806EEACC;
+    int skip = sAddDepth;
+    ++sAddDepth;
     for (int i = 0; i < 16; ++i) {
-        int (*registered)(int, int) = lbl_806B96D8[i].task;
+        int (*registered)(int, int) = sTasks[i].task;
         if (registered == task)
             slot = i;
         else if (!registered && slot == -1) {
@@ -32,28 +31,28 @@ extern "C" void SYNCTASK_add(int (*task)(int, int), int interval, int initialDel
     }
 
     if (slot != -1) {
-        lbl_806B96D8[slot].task = task;
-        lbl_806B96D8[slot].interval = interval;
-        lbl_806B96D8[slot].due = libticks + initialDelay;
-        lbl_806B96D8[slot].running = 0;
+        sTasks[slot].task = task;
+        sTasks[slot].interval = interval;
+        sTasks[slot].due = libticks + initialDelay;
+        sTasks[slot].running = 0;
     }
-    --lbl_806EEACC;
+    --sAddDepth;
 }
 
 // Runs due callbacks and combines their result flags without reentering a running task.
 int SYNCTASK_run(void* context) {
     int result = 0;
-    lbl_806EEAD0 = libticks;
+    sRunTick = libticks;
     for (int i = 0; i < 16; ++i) {
-        int (*task)(int, int) = lbl_806B96D8[i].task;
-        if (task && (int)libticks >= lbl_806B96D8[i].due &&
-            !lbl_806B96D8[i].running) {
+        int (*task)(int, int) = sTasks[i].task;
+        if (task && (int)libticks >= sTasks[i].due &&
+            !sTasks[i].running) {
             unsigned int tick = libticks;
-            lbl_806B96D8[i].running = 1;
-            result |= task((int)context, tick - lbl_806B96D8[i].due);
-            int interval = lbl_806B96D8[i].interval;
-            lbl_806B96D8[i].running = 0;
-            lbl_806B96D8[i].due = libticks + interval;
+            sTasks[i].running = 1;
+            result |= task((int)context, tick - sTasks[i].due);
+            int interval = sTasks[i].interval;
+            sTasks[i].running = 0;
+            sTasks[i].due = libticks + interval;
         }
     }
     return result;

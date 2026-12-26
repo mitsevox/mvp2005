@@ -5,6 +5,10 @@
 
 #include "gc_interface.h"
 
+// The letters of the two card slots, as they stand in a dialog. Every file has its own copy.
+static unsigned short sSlotLetterA[2] = {'A', 0};
+static unsigned short sSlotLetterB[2] = {'B', 0};
+
 namespace Realmc {
 
 inline void GCMessage::LC_SetMessage(int message, int options, int taskID) {

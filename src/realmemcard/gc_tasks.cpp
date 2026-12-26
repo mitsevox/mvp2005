@@ -5,6 +5,8 @@
 
 int WildCardCompare(char* pattern, char* name);
 
+static int sUnk806EEA54 = 0; // Nothing reads it.
+
 namespace Realmc {
 
 // Tells the caller whether a usable card is in the slot.

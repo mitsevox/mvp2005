@@ -5,18 +5,15 @@
 using HlaFile::REQUESTQUEUE;
 using HlaFile::REQUESTSTRUCTtag;
 
-extern "C" {
-// Guards the request queues.
-MUTEX lbl_806ADEA0;
-extern REQUESTSTRUCTtag* lbl_806EEA98;
-extern int lbl_806EF468;
-extern REQUESTQUEUE lbl_806EF46C;
-extern unsigned int lbl_806EF474;
-}
+static MUTEX sQueueMutex;                // Guards the request queues.
+static REQUESTSTRUCTtag* sRequests = 0;  // The pool. Zero until ASYNCFILE_init.
+static int sRequestCount;
+static REQUESTQUEUE sFreeRequests;
+static unsigned int sGeneration;         // The number in the latest token, above the slot byte.
 
 // Adds a request to the back of a queue while holding the shared request lock.
 void queueadd(REQUESTQUEUE* queue, REQUESTSTRUCTtag* request) {
-    MUTEX_lock(&lbl_806ADEA0);
+    MUTEX_lock(&sQueueMutex);
     if (!queue->head) {
         queue->head = request;
     } else {
@@ -24,37 +21,37 @@ void queueadd(REQUESTQUEUE* queue, REQUESTSTRUCTtag* request) {
     }
     queue->tail = request;
     request->next = 0;
-    MUTEX_unlock(&lbl_806ADEA0);
+    MUTEX_unlock(&sQueueMutex);
 }
 
 // Removes the oldest request, or returns zero when the queue is empty.
 REQUESTSTRUCTtag* queuefetch(REQUESTQUEUE* queue) {
     REQUESTSTRUCTtag* request = 0;
-    MUTEX_lock(&lbl_806ADEA0);
+    MUTEX_lock(&sQueueMutex);
     if (queue->head) {
         request = queue->head;
         queue->head = request->next;
     }
-    MUTEX_unlock(&lbl_806ADEA0);
+    MUTEX_unlock(&sQueueMutex);
     return request;
 }
 
 // Advances the generation so a token from an earlier use cannot select this slot.
 void newrequestid(REQUESTSTRUCTtag* request) {
-    lbl_806EF474 += 0x100;
-    if (!lbl_806EF474) {
-        lbl_806EF474 = 0x100;
+    sGeneration += 0x100;
+    if (!sGeneration) {
+        sGeneration = 0x100;
     }
-    request->token.value = request->token.fields.slot | lbl_806EF474;
+    request->token.value = request->token.fields.slot | sGeneration;
 }
 
 // Resolves a request token only while its slot and generation are still current.
 REQUESTSTRUCTtag* locaterequest(int requestId) {
     int slot = (unsigned char)requestId;
-    if (requestId <= 0xFF || slot >= lbl_806EF468) {
+    if (requestId <= 0xFF || slot >= sRequestCount) {
         return 0;
     }
-    REQUESTSTRUCTtag* request = &lbl_806EEA98[slot];
+    REQUESTSTRUCTtag* request = &sRequests[slot];
     if (request->token.value != requestId) {
         return 0;
     }
@@ -68,17 +65,17 @@ void releaserequest(REQUESTSTRUCTtag* request) {
     }
     request->operation = 0;
     request->token.value = request->token.fields.slot;
-    queueadd(&lbl_806EF46C, request);
+    queueadd(&sFreeRequests, request);
 }
 
 // Publishes completion before notifying the client or reclaiming a canceled request.
 void finishrequest(REQUESTSTRUCTtag* request) {
-    MUTEX_lock(&lbl_806ADEA0);
+    MUTEX_lock(&sQueueMutex);
     int canceled = request->canceled;
     void (*callback)(int) = request->callback;
     int releasing = request->releasing;
     request->operation = 0;
-    MUTEX_unlock(&lbl_806ADEA0);
+    MUTEX_unlock(&sQueueMutex);
 
     if (canceled) {
         if (!releasing) {
@@ -178,37 +175,37 @@ void loadfileopencallback(int, int, void* data) {
 
 // Creates the pool once and links its records so a load can reserve a free slot.
 void ASYNCFILE_init(int requestCount, int allocationFlags) {
-    if (!lbl_806EEA98 && requestCount <= 256) {
-        lbl_806EF468 = requestCount;
+    if (!sRequests && requestCount <= 256) {
+        sRequestCount = requestCount;
         REQUESTSTRUCTtag* requests = (REQUESTSTRUCTtag*)gFileSysOpts.malloc(
             "ASYNCFILE", requestCount * sizeof(REQUESTSTRUCTtag), allocationFlags);
-        lbl_806EF46C.tail = &requests[requestCount - 1];
-        lbl_806EF46C.head = requests;
-        lbl_806EEA98 = requests;
-        MUTEX_create(&lbl_806ADEA0);
+        sFreeRequests.tail = &requests[requestCount - 1];
+        sFreeRequests.head = requests;
+        sRequests = requests;
+        MUTEX_create(&sQueueMutex);
 
         for (int i = 0; i < requestCount; ++i) {
-            lbl_806EEA98[i].token.value = i;
-            lbl_806EEA98[i].next = &lbl_806EEA98[i + 1];
-            lbl_806EEA98[i].operation = 0;
+            sRequests[i].token.value = i;
+            sRequests[i].next = &sRequests[i + 1];
+            sRequests[i].operation = 0;
         }
-        lbl_806EEA98[requestCount - 1].next = 0;
+        sRequests[requestCount - 1].next = 0;
     }
 }
 
 // Cancels all requests and waits for the last operation before destroying the async pool.
 void ASYNCFILE_shutdown() {
     int index;
-    if (lbl_806EEA98) {
-        for (index = 0; index < lbl_806EF468; ++index) {
-            ASYNCFILE_cancel(lbl_806EEA98[index].token.value);
+    if (sRequests) {
+        for (index = 0; index < sRequestCount; ++index) {
+            ASYNCFILE_cancel(sRequests[index].token.value);
         }
 
         int busy;
         do {
             busy = 0;
-            for (index = 0; index < lbl_806EF468; ++index) {
-                if (lbl_806EEA98[index].operation) {
+            for (index = 0; index < sRequestCount; ++index) {
+                if (sRequests[index].operation) {
                     busy = 1;
                 }
             }
@@ -220,15 +217,15 @@ void ASYNCFILE_shutdown() {
             }
         } while (busy);
 
-        gFileSysOpts.free(lbl_806EEA98);
-        MUTEX_destroy(&lbl_806ADEA0);
-        lbl_806EEA98 = 0;
+        gFileSysOpts.free(sRequests);
+        MUTEX_destroy(&sQueueMutex);
+        sRequests = 0;
     }
 }
 
 // Starts a whole-file request whose destination is allocated after the size is known.
 int ASYNCFILE_load(const char* filename, int allocationFlags) {
-    REQUESTSTRUCTtag* request = queuefetch(&lbl_806EF46C);
+    REQUESTSTRUCTtag* request = queuefetch(&sFreeRequests);
     if (!request) {
         return 0;
     }
@@ -252,7 +249,7 @@ int ASYNCFILE_load(const char* filename, int allocationFlags) {
 
 // Starts a file read into caller-owned storage.
 int ASYNCFILE_loadat(const char* filename, void* buffer, int length) {
-    REQUESTSTRUCTtag* request = queuefetch(&lbl_806EF46C);
+    REQUESTSTRUCTtag* request = queuefetch(&sFreeRequests);
     if (!request) {
         return 0;
     }
@@ -276,7 +273,7 @@ int ASYNCFILE_loadat(const char* filename, void* buffer, int length) {
 
 // Returns -1 for a stale token, 0 for a pending request and 1 after its operation clears.
 int ASYNCFILE_getstatus(int requestId) {
-    MUTEX_lock(&lbl_806ADEA0);
+    MUTEX_lock(&sQueueMutex);
     REQUESTSTRUCTtag* request = locaterequest(requestId);
     int status;
     if (!request) {
@@ -284,14 +281,14 @@ int ASYNCFILE_getstatus(int requestId) {
     } else {
         status = !request->operation;
     }
-    MUTEX_unlock(&lbl_806ADEA0);
+    MUTEX_unlock(&sQueueMutex);
     return status;
 }
 
 // Waits for the request, hands any result to its caller and returns the slot to the pool.
 int ASYNCFILE_release(int requestId, void** buffer, int* length) {
     int canceled = 0;
-    MUTEX_lock(&lbl_806ADEA0);
+    MUTEX_lock(&sQueueMutex);
     REQUESTSTRUCTtag* request = locaterequest(requestId);
     if (request) {
         canceled = request->canceled;
@@ -299,7 +296,7 @@ int ASYNCFILE_release(int requestId, void** buffer, int* length) {
             request->releasing = 1;
         }
     }
-    MUTEX_unlock(&lbl_806ADEA0);
+    MUTEX_unlock(&sQueueMutex);
 
     if (!request || canceled) {
         return -1;
@@ -332,7 +329,7 @@ int ASYNCFILE_cancel(int requestId) {
     FILEOP operation = 0;
     int canceled = 0;
     int releasing = 0;
-    MUTEX_lock(&lbl_806ADEA0);
+    MUTEX_lock(&sQueueMutex);
     REQUESTSTRUCTtag* request = locaterequest(requestId);
     if (request) {
         operation = request->operation;
@@ -342,7 +339,7 @@ int ASYNCFILE_cancel(int requestId) {
             request->canceled = 1;
         }
     }
-    MUTEX_unlock(&lbl_806ADEA0);
+    MUTEX_unlock(&sQueueMutex);
 
     if (!request || canceled || !request->canceled) {
         return -1;

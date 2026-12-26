@@ -7,13 +7,13 @@
 #include "realcore/realmem.h"
 
 // Default queue priority for the blocking high-level file operations.
-extern int lbl_806EEAA0;
+static int sDefaultPriority = 100;
 
 using HlsFile::FileLoadArgs;
 
 // Checks for a file at the default priority without leaving a file handle open.
 bool FILE_exists(const char* filename) {
-    return FILESYS_existssync(filename, lbl_806EEAA0);
+    return FILESYS_existssync(filename, sDefaultPriority);
 }
 
 // Opens the file only long enough to obtain its byte count.
@@ -34,7 +34,7 @@ int FILE_size(const char* filename) {
     FileLoadArgs args;
     args.filename = filename;
     args.mUnk0C = 1;
-    return FILESYS_atomic(filesizeatom, 0, lbl_806EEAA0, &args);
+    return FILESYS_atomic(filesizeatom, 0, sDefaultPriority, &args);
 }
 
 // Reads the entire file into an allocated buffer, rounding the length for sector reads.
@@ -68,7 +68,7 @@ void* FILE_load(const char* filename, int flags) {
     args.filename = filename;
     args.flags = flags;
     args.mUnk0C = 1;
-    return (void*)FILESYS_atomic(loadfileatom, 0, lbl_806EEAA0, &args);
+    return (void*)FILESYS_atomic(loadfileatom, 0, sDefaultPriority, &args);
 }
 
 // Reads a file and preserves its logical size even if the transfer is sector-rounded.
@@ -105,7 +105,7 @@ void* FILE_loadsizez(const char* filename, int* size, int flags) {
     args.filename = filename;
     args.flags = flags;
     args.mUnk0C = 0;
-    void* buffer = (void*)FILESYS_atomic(loadfilesizeatom, 0, lbl_806EEAA0, &args);
+    void* buffer = (void*)FILESYS_atomic(loadfilesizeatom, 0, sDefaultPriority, &args);
     if (size) {
         *size = args.size;
     }
@@ -137,7 +137,7 @@ int FILE_loadat(const char* filename, void* buffer, int size) {
     args.buffer = buffer;
     args.mUnk0C = 1;
     args.flags = 0;
-    return FILESYS_atomic(loadfileatatom, 0, lbl_806EEAA0, &args);
+    return FILESYS_atomic(loadfileatatom, 0, sDefaultPriority, &args);
 }
 
 // Loads file bytes into a caller-owned buffer through the alternate load entry point.
@@ -148,7 +148,7 @@ int FILE_loadatz(const char* filename, void* buffer, int size) {
     args.buffer = buffer;
     args.mUnk0C = 0;
     args.flags = 0;
-    return FILESYS_atomic(loadfileatatom, 0, lbl_806EEAA0, &args);
+    return FILESYS_atomic(loadfileatatom, 0, sDefaultPriority, &args);
 }
 
 // Reads enough of the archive to identify its header, then loads the rest of that header.
@@ -194,7 +194,7 @@ void* FILE_loadbigheader(const char* filename, int flags) {
     args.filename = filename;
     args.size = flags;
     args.mUnk0C = 1;
-    return (void*)FILESYS_atomic(loadbigheaderatom, 0, lbl_806EEAA0, &args);
+    return (void*)FILESYS_atomic(loadbigheaderatom, 0, sDefaultPriority, &args);
 }
 
 // Writes the entire caller buffer and checks the final byte count.
@@ -217,7 +217,7 @@ bool FILE_save(const char* filename, void* buffer, int size) {
     args.size = size;
     args.buffer = buffer;
     args.mUnk0C = 1;
-    return FILESYS_atomic(savefileatom, 0, lbl_806EEAA0, &args) == 1;
+    return FILESYS_atomic(savefileatom, 0, sDefaultPriority, &args) == 1;
 }
 
 // Reads the packed prefix needed to query the size of its unpacked contents.

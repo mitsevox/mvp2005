@@ -369,6 +369,21 @@ def StaticInitObject(status: bool, unit: str) -> Object:
     )
 
 
+# The small data of these library files starts on an 8-byte edge in the original, and both SN maps
+# (docs/reference-builds) round its size up to 8 bytes, although no variable in it needs more than 4.
+# What made EA's object that way is not known, so the edge is set on ours after compiling. Only the
+# place of the section depends on it, not one of its bytes.
+def SmallDataEdgeObject(status: bool, unit: str) -> Object:
+    binutils = config.binutils_path or config.build_dir / "binutils"
+    objcopy = binutils / f"powerpc-eabi-objcopy{'.exe' if sys.platform == 'win32' else ''}"
+    return Object(
+        status,
+        unit,
+        post_build=[f"{objcopy} --set-section-alignment .sdata=8 {{out}}"],
+        post_build_implicit=[binutils],
+    )
+
+
 def SndLib(objects: List[Object], lib_name: str = "snd", includes: List[str] = []) -> Dict[str, Any]:
     return {
         "lib": lib_name,
@@ -856,11 +871,13 @@ config.libs = [
             Object(Matching, "realgraph/realshape/swizzlesize.cpp"),
             Object(Matching, "realgraph/realshape/cluttype.cpp"),
             Object(Matching, "realgraph/realshape/getoffset.cpp"),
+            Object(Matching, "realgraph/realshape/shpmemalloc.cpp"),
         ],
     ),
     RealcoreLib(
         "realmem",
         [
+            Object(Matching, "realcore/realmem/aramalloc.cpp"),
             Object(Matching, "realcore/realmem/memblock.cpp"),
             Object(Matching, "realcore/realmem/memunused.cpp"),
             StaticInitObject(Matching, "realcore/realmem/memalloc.cpp"),
@@ -873,32 +890,32 @@ config.libs = [
             Object(Matching, "realcore/realmem/memprint.cpp"),
             Object(Matching, "realcore/realmem/memstd.cpp"),
             Object(Matching, "realcore/realmem/memvalid.cpp"),
-            Object(Matching, "realcore/realmem/osheap.cpp"),
+            SmallDataEdgeObject(Matching, "realcore/realmem/osheap.cpp"),
         ],
     ),
     RealcoreLib(
         "realfile",
         [
-            Object(Matching, "realcore/realfile/filesys.cpp"),
+            SmallDataEdgeObject(Matching, "realcore/realfile/filesys.cpp"),
             StaticInitObject(Matching, "realcore/realfile/filesysopts.cpp"),
-            Object(Matching, "realcore/realfile/hlafile.cpp"),
-            Object(Matching, "realcore/realfile/hlsfile.cpp"),
+            SmallDataEdgeObject(Matching, "realcore/realfile/hlafile.cpp"),
+            SmallDataEdgeObject(Matching, "realcore/realfile/hlsfile.cpp"),
             Object(Matching, "realcore/realfile/loadpack.cpp"),
             Object(NonMatching, "realcore/realfile/stream.cpp"),
             Object(Matching, "realcore/realfile/syncfile.cpp"),
-            Object(Matching, "realcore/realfile/filedev.cpp"),
+            SmallDataEdgeObject(Matching, "realcore/realfile/filedev.cpp"),
             Object(Matching, "realcore/realfile/locatbig.cpp"),
         ],
     ),
     RealcoreLib(
         "realsystem",
         [
-            Object(Matching, "realcore/realsystem/inittmr.cpp"),
+            SmallDataEdgeObject(Matching, "realcore/realsystem/inittmr.cpp"),
             Object(Matching, "realcore/realsystem/memcopy.cpp"),
             Object(Matching, "realcore/realsystem/memfill.cpp"),
             Object(Matching, "realcore/realsystem/threads.cpp"),
-            Object(Matching, "realcore/realsystem/timerthread.cpp"),
-            Object(Matching, "realcore/realsystem/abortmsg.cpp"),
+            SmallDataEdgeObject(Matching, "realcore/realsystem/timerthread.cpp"),
+            SmallDataEdgeObject(Matching, "realcore/realsystem/abortmsg.cpp"),
             Object(Matching, "realcore/realsystem/cpudetect.cpp"),
             Object(Matching, "realcore/realsystem/crc.cpp"),
             Object(Matching, "realcore/realsystem/debugger.cpp"),

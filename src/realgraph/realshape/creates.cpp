@@ -152,7 +152,7 @@ extern "C" SHAPE* SHAPE_create(int width, int height, int bpp, int clutbpp, int 
     if (size) {
         char name[16];
         sprintf(name, "SHP%dx%dx%d", width, height, bpp);
-        shape = (SHAPE*)SHAPE_memalloc(name, size, 0, 16, memtype);
+        shape = (SHAPE*)SHAPE_memallocalign(name, size, 0, 16, memtype);
         if (shape) {
             SHAPE_createat(shape, width, height, bpp, clutbpp, mipmaps, commentSize, metalSize);
         }

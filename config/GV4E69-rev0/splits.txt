@@ -1370,6 +1370,12 @@ realgraph/realfont/fontnull.cpp:
 	.data       start:0x8062C76C end:0x8062C7A0
 	.sdata      start:0x806EE9D8 end:0x806EE9E0
 
+realgraph/realshape/shpmemalloc.cpp:
+	.sdata      start:0x806EE9E0 end:0x806EE9EC
+
+realcore/realmem/aramalloc.cpp:
+	.sdata      start:0x806EE9EC end:0x806EE9F0 align:4
+
 realcore/realmem/mbdefault.cpp:
 	.sdata      start:0x806EE9F0 end:0x806EE9F4
 
@@ -1480,9 +1486,11 @@ realcore/realmem/memunused.cpp:
 
 realcore/realmem/memvalid.cpp:
 	.text       start:0x803EE450 end:0x803EE81C
+	.sdata      start:0x806EEA00 end:0x806EEA04
 
 realcore/realmem/osheap.cpp:
 	.text       start:0x803EE81C end:0x803EE8F8
+	.sdata      start:0x806EEA08 end:0x806EEA10
 
 realmemcard/gc_interface.cpp:
 	.text       start:0x803EE8F8 end:0x803F00FC
@@ -1490,27 +1498,31 @@ realmemcard/gc_interface.cpp:
 	.rodata     start:0x8060E0A8 end:0x8060E388
 	.bss        start:0x806AACF4 end:0x806AB558 align:4
 	.bss        start:0x806EE950 end:0x806EE9B0 align:4 common
-	.sdata      start:0x806EEA1C end:0x806EEA44 align:4
+	.sdata      start:0x806EEA10 end:0x806EEA44
 	.sbss       start:0x806EF45C end:0x806EF464 align:4
 
 realmemcard/gc_public.cpp:
 	.text       start:0x803F00FC end:0x803F13A0
 	.rodata     start:0x8060E388 end:0x8060E3AC
 	.bss        start:0x806AB558 end:0x806AB5B8
+	.sdata      start:0x806EEA44 end:0x806EEA4C align:4
 
 realmemcard/gc_tasks.cpp:
 	.text       start:0x803F13A0 end:0x803F24E8
 	.rodata     start:0x8060E3AC end:0x8060E3D0
 	.bss        start:0x806AB5B8 end:0x806AB5D4
+	.sdata      start:0x806EEA4C end:0x806EEA58 align:4
 	.sbss       start:0x806EF464 end:0x806EF468
 
 realmemcard/gc_trctasks.cpp:
 	.text       start:0x803F24E8 end:0x803F6754
 	.rodata     start:0x8060E3D0 end:0x8060E3F8
+	.sdata      start:0x806EEA58 end:0x806EEA60
 
 realmemcard/interfaceimp.cpp:
 	.text       start:0x803F6754 end:0x803F6AD8
 	.rodata     start:0x8060E3F8 end:0x8060E5E0
+	.sdata      start:0x806EEA60 end:0x806EEA6C
 
 realmemcard/locale.cpp:
 	.text       start:0x803F6AD8 end:0x803F6F48
@@ -1529,11 +1541,13 @@ realmemcard/gc_driver.cpp:
 	.text       start:0x803F713C end:0x803F93F4
 	.rodata     start:0x8060E640 end:0x8060E700
 	.bss        start:0x806ADDE0 end:0x806ADE4C
+	.sdata      start:0x806EEA78 end:0x806EEA8C
 
 realcore/realfile/filesys.cpp:
 	.text       start:0x803F93F4 end:0x803FACFC
 	.rodata     start:0x8060E700 end:0x8060E7B8
 	.bss        start:0x806ADE4C end:0x806ADE8C
+	.sdata      start:0x806EEA90 end:0x806EEA92
 
 realcore/realfile/filesysopts.cpp:
 	.text       start:0x803FACFC end:0x803FAE94
@@ -1544,9 +1558,12 @@ realcore/realfile/hlafile.cpp:
 	.text       start:0x803FAE94 end:0x803FB954
 	.rodata     start:0x8060E7B8 end:0x8060E7D4
 	.bss        start:0x806ADEA0 end:0x806ADEC0
+	.sdata      start:0x806EEA98 end:0x806EEA9C
+	.sbss       start:0x806EF468 end:0x806EF478
 
 realcore/realfile/hlsfile.cpp:
 	.text       start:0x803FB954 end:0x803FC064
+	.sdata      start:0x806EEAA0 end:0x806EEAA4
 
 realcore/realfile/loadpack.cpp:
 	.text       start:0x803FC064 end:0x803FC300
@@ -1556,6 +1573,7 @@ realcore/realfile/locatbig.cpp:
 
 realcore/realfile/stream.cpp:
 	.text       start:0x803FCCCC end:0x803FEA38
+	.sbss       start:0x806EF478 end:0x806EF47C
 
 realcore/realfile/syncfile.cpp:
 	.text       start:0x803FEA38 end:0x803FEE70
@@ -1570,6 +1588,7 @@ realcore/realsystem/inittmr.cpp:
 	.text       start:0x803FF850 end:0x803FFA60
 	.rodata     start:0x8060E818 end:0x8060E830
 	.bss        start:0x806B82E0 end:0x806B8308
+	.sdata      start:0x806EEAB0 end:0x806EEAB2
 
 realcore/realsystem/memcopy.cpp:
 	.text       start:0x803FFA60 end:0x803FFC58
@@ -1579,6 +1598,7 @@ realcore/realsystem/memfill.cpp:
 
 realcore/realsystem/threads.cpp:
 	.text       start:0x803FFD9C end:0x8040015C
+	.sbss       start:0x806EF47C end:0x806EF480 align:4
 
 realcore/realsystem/timerthread.cpp:
 	.text       start:0x8040015C end:0x804002BC
@@ -1588,6 +1608,7 @@ realcore/realsystem/timerthread.cpp:
 realcore/realsystem/abortmsg.cpp:
 	.text       start:0x804002BC end:0x80400498
 	.rodata     start:0x8060E830 end:0x8060E854
+	.sdata      start:0x806EEAC0 end:0x806EEAC8
 
 realcore/realsystem/removetimer.cpp:
 	.text       start:0x80400498 end:0x804004D0
@@ -1626,17 +1647,20 @@ realcore/realsystem/printstr.cpp:
 	.text       start:0x80400870 end:0x80400C1C
 	.rodata     start:0x8060E868 end:0x8060E8E8
 	.data       start:0x8062EC20 end:0x8062EE20
+	.sdata      start:0x806EEAC8 end:0x806EEACC
+
+realcore/realsystem/systask.cpp:
+	.text       start:0x80400C1C end:0x80400DA4
+	.bss        start:0x806B96D8 end:0x806B97D8
+	.sdata      start:0x806EEACC end:0x806EEAD4 align:4
 
 realcore/realsystem/systemvars.cpp:
 	.data       start:0x8062EE20 end:0x8062EE60
 	.sdata      start:0x806EEAD4 end:0x806EEAF0
 
-realcore/realsystem/systask.cpp:
-	.text       start:0x80400C1C end:0x80400DA4
-	.bss        start:0x806B96D8 end:0x806B97D8
-
 realcore/realsystem/timer.cpp:
 	.text       start:0x80400DA4 end:0x80400E8C
+	.sdata      start:0x806EEAF0 end:0x806EEAF8
 
 realcore/realsystem/validadr.cpp:
 	.text       start:0x80400E8C end:0x80400EF8
@@ -1654,6 +1678,7 @@ realcore/realsystem/signals.cpp:
 
 realcore/realcodec/refencode.cpp:
 	.text       start:0x80401010 end:0x80401644
+	.sdata      start:0x806EEB08 end:0x806EEB20
 
 realcore/realcodec/refsize.cpp:
 	.text       start:0x80401644 end:0x80401710
