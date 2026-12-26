@@ -10,7 +10,7 @@ using namespace EAGL;
 // The timer's ticks since it was started. EAGL counts them unsigned, the game's header signed.
 extern "C" unsigned int TIMER_getticks();
 // The timer's ticks per second, set by TIMER_init.
-extern int lbl_806EEADC;
+extern int TIMERhz;
 
 // The slot of every region's history that the current frame writes.
 unsigned int ProfilerRegion::gBufferHead = 0;
@@ -114,7 +114,7 @@ void ProfilerRegion::DrawRegions() {
     gViewport->EndView();
 
     if (gAutoCycleHighlight) {
-        if (TIMER_getticks() - gTimerTicks >= lbl_806EEADC) {
+        if (TIMER_getticks() - gTimerTicks >= TIMERhz) {
             gTimerTicks = TIMER_getticks();
             gHighlightPos++;
         }
@@ -183,7 +183,7 @@ void ProfilerRegion::DrawRegion(float x, float y, unsigned int index, int pass, 
     }
     if (mFlash) {
         unsigned int ticks = TIMER_getticks();
-        if (ticks - mFlash >= lbl_806EEADC)
+        if (ticks - mFlash >= TIMERhz)
             mFlash = 0;
         else if (ticks & 8)
             colour = 0xAA0000FF;

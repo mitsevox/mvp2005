@@ -5,7 +5,7 @@
 #include "snd/cmn/sndcmn.h"
 
 // The stream slots and the number of effects buses are shared with the rest of SND.
-extern SNDSTREAMSTATE lbl_8069CADC;
+extern SNDSTREAMSTATE sndss;
 extern int gFxBusCount;
 
 // What a sound stream does. When the next request has another format, the stream first plays out what it has.

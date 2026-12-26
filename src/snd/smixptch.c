@@ -5,7 +5,7 @@
 
 // Updates the fixed-point source step, adding a resampler when needed.
 extern "C" void MIX_setpitch(int index, int pitch) {
-    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+    SNDMIXVOICE *voice = &sndmix.voices[index];
     int quality = 0;
     if (pitch > 0x40000) {
         pitch = 0x40000;
@@ -13,7 +13,7 @@ extern "C" void MIX_setpitch(int index, int pitch) {
     RSFSTATE *resample = voice->resample;
     if (!resample) {
         voice->resample = (RSFSTATE *)SNDMEMI_allocz(sizeof(RSFSTATE));
-        if (lbl_806AA2D4.resampleQuality > 49) {
+        if (sndmix.resampleQuality > 49) {
             quality = 1;
         }
         voice->resample->link.restore = 0;

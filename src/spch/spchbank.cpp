@@ -6,27 +6,27 @@
 
 // Starts with no banks loaded.
 void iSPCH_InitBankTable(void) {
-    gSpchBanks = 0;
-    gSpchBankCapacity = 0;
-    gSpchBankCount = 0;
-    gSpchNextBankHandle = 0;
+    gVoxBanks = 0;
+    gNumBanks = 0;
+    gBankCount = 0;
+    gUniqueBankHandle = 0;
 }
 
 // Forgets the bank table when the library shuts down.
 void iSPCH_ResetBankTable(void) {
-    gSpchBanks = 0;
-    gSpchBankCapacity = 0;
-    gSpchBankCount = 0;
-    gSpchNextBankHandle = 0;
+    gVoxBanks = 0;
+    gNumBanks = 0;
+    gBankCount = 0;
+    gUniqueBankHandle = 0;
 }
 
 // Starts a new cycle: every bank that takes turns makes only this cycle's group of samples available.
 void SPCH_SetCycle(unsigned int cycle) {
-    if (gSpchInitialized) {
-        gSpchCycle = cycle;
-        if (gSpchBanks) {
-            for (int i = 0; i < gSpchBankCapacity; i++) {
-                VOXBANKHDR* header = gSpchBanks[i].header;
+    if (gSPCH_Initialized) {
+        gGameNum = cycle;
+        if (gVoxBanks) {
+            for (int i = 0; i < gNumBanks; i++) {
+                VOXBANKHDR* header = gVoxBanks[i].header;
                 if (header && (header->parameterWidth & 0x80)) {
                     iSPCH_ClearCycleBits(header);
                     iSPCH_SetCycleBits(header);
@@ -43,12 +43,12 @@ unsigned int SPCH_GetBankMemorySize(unsigned int count) {
 
 // Takes the host's memory for the bank table and empties every entry.
 void SPCH_InitBankMem(int count, char* memory) {
-    gSpchBankCapacity = count;
-    gSpchBanks = (SPCHBankEntry*)memory;
+    gNumBanks = count;
+    gVoxBanks = (SPCHBankEntry*)memory;
     if (memory) {
         for (int i = 0; i < count; i++) {
-            gSpchBanks[i].handle = 0;
-            gSpchBanks[i].header = 0;
+            gVoxBanks[i].handle = 0;
+            gVoxBanks[i].header = 0;
         }
     }
 }
@@ -57,29 +57,29 @@ void SPCH_InitBankMem(int count, char* memory) {
 // already loaded has no place.
 short iSPCH_FindInsertPosition(VOXBANKHDR* header) {
     int first = 0;
-    int last = gSpchBankCount - 1;
-    if (gSpchBankCount == 0) {
+    int last = gBankCount - 1;
+    if (gBankCount == 0) {
         return 0;
     }
     while (first <= last) {
         int middle = (first + last) / 2;
-        if (header->bank == gSpchBanks[middle].header->bank && header->subBank == gSpchBanks[middle].header->subBank) {
+        if (header->bank == gVoxBanks[middle].header->bank && header->subBank == gVoxBanks[middle].header->subBank) {
             break;
         }
         if ((middle == 0 &&
-             ((header->bank == gSpchBanks[0].header->bank && header->subBank < gSpchBanks[0].header->subBank) ||
-              header->bank < gSpchBanks[0].header->bank)) ||
-            (((header->bank == gSpchBanks[middle].header->bank && header->subBank < gSpchBanks[middle].header->subBank) ||
-              header->bank < gSpchBanks[middle].header->bank) &&
-             ((header->bank == gSpchBanks[middle - 1].header->bank &&
-               header->subBank > gSpchBanks[middle - 1].header->subBank) ||
-              header->bank > gSpchBanks[middle - 1].header->bank))) {
+             ((header->bank == gVoxBanks[0].header->bank && header->subBank < gVoxBanks[0].header->subBank) ||
+              header->bank < gVoxBanks[0].header->bank)) ||
+            (((header->bank == gVoxBanks[middle].header->bank && header->subBank < gVoxBanks[middle].header->subBank) ||
+              header->bank < gVoxBanks[middle].header->bank) &&
+             ((header->bank == gVoxBanks[middle - 1].header->bank &&
+               header->subBank > gVoxBanks[middle - 1].header->subBank) ||
+              header->bank > gVoxBanks[middle - 1].header->bank))) {
             return middle;
         }
-        if (header->bank > gSpchBanks[middle].header->bank ||
-            (header->bank == gSpchBanks[middle].header->bank && header->subBank > gSpchBanks[middle].header->subBank)) {
+        if (header->bank > gVoxBanks[middle].header->bank ||
+            (header->bank == gVoxBanks[middle].header->bank && header->subBank > gVoxBanks[middle].header->subBank)) {
             first = middle + 1;
-            if (gSpchBanks[first].header == 0) {
+            if (gVoxBanks[first].header == 0) {
                 return first;
             }
         } else {
@@ -92,13 +92,13 @@ short iSPCH_FindInsertPosition(VOXBANKHDR* header) {
 // Finds a loaded bank by its number, whatever its subbank. Returns its place in the table, or -1.
 short iSPCH_FindBank(unsigned short bank, int& handle) {
     int first = 0;
-    int last = gSpchBankCount - 1;
-    if (gSpchBanks != 0 && gSpchBankCount != 0) {
+    int last = gBankCount - 1;
+    if (gVoxBanks != 0 && gBankCount != 0) {
         while (first <= last) {
             int middle = (first + last) / 2;
-            unsigned short entryBank = gSpchBanks[middle].header->bank;
+            unsigned short entryBank = gVoxBanks[middle].header->bank;
             if (bank == entryBank) {
-                handle = gSpchBanks[middle].handle;
+                handle = gVoxBanks[middle].handle;
                 return middle;
             }
             if (bank > entryBank) {
@@ -114,17 +114,17 @@ short iSPCH_FindBank(unsigned short bank, int& handle) {
 // Finds a loaded bank by its number and subbank. Returns its place in the table, or -1.
 short iSPCH_FindSubBank(unsigned short bank, unsigned short subBank, int& handle) {
     int first = 0;
-    int last = gSpchBankCount - 1;
-    if (gSpchBanks != 0 && gSpchBankCount != 0) {
+    int last = gBankCount - 1;
+    if (gVoxBanks != 0 && gBankCount != 0) {
         while (first <= last) {
             int middle = (first + last) / 2;
-            VOXBANKHDR* header = gSpchBanks[middle].header;
+            VOXBANKHDR* header = gVoxBanks[middle].header;
             if (bank == header->bank && subBank == header->subBank) {
-                handle = gSpchBanks[middle].handle;
+                handle = gVoxBanks[middle].handle;
                 return middle;
             }
-            if (bank > gSpchBanks[middle].header->bank ||
-                (bank == gSpchBanks[middle].header->bank && subBank > gSpchBanks[middle].header->subBank)) {
+            if (bank > gVoxBanks[middle].header->bank ||
+                (bank == gVoxBanks[middle].header->bank && subBank > gVoxBanks[middle].header->subBank)) {
                 first = middle + 1;
             } else {
                 last = middle - 1;
@@ -137,8 +137,8 @@ short iSPCH_FindSubBank(unsigned short bank, unsigned short subBank, int& handle
 // Tells whether a number selects one of the bank's templates.
 int iSPCH_TestSubBankBounds(int bank, unsigned int sample) {
     int inBounds = 0;
-    if (gSpchBanks != 0 && bank >= 0) {
-        unsigned short bound = gSpchBanks[bank].header->sampleBound;
+    if (gVoxBanks != 0 && bank >= 0) {
+        unsigned short bound = gVoxBanks[bank].header->sampleBound;
         if (bound != 0xFFFF) {
             inBounds = sample < bound;
         }
@@ -148,8 +148,8 @@ int iSPCH_TestSubBankBounds(int bank, unsigned int sample) {
 
 // Turns a bank's handle back into its place in the table.
 int iSPCH_FindBankIndexFromHandle(int handle) {
-    for (int i = 0; i < gSpchBankCount; i++) {
-        if (gSpchBanks[i].handle == handle) {
+    for (int i = 0; i < gBankCount; i++) {
+        if (gVoxBanks[i].handle == handle) {
             return i;
         }
     }
@@ -158,19 +158,19 @@ int iSPCH_FindBankIndexFromHandle(int handle) {
 
 // Forgets a bank before its memory is released, closing the gap it leaves in the table.
 void SPCH_RemoveBank(int handle) {
-    if (gSpchBanks) {
+    if (gVoxBanks) {
         int index = iSPCH_FindBankIndexFromHandle(handle);
         if (index >= 0) {
-            for (; index < gSpchBankCount; index++) {
-                if (index == gSpchBankCount - 1) {
-                    gSpchBanks[index].handle = 0;
-                    gSpchBanks[index].header = 0;
+            for (; index < gBankCount; index++) {
+                if (index == gBankCount - 1) {
+                    gVoxBanks[index].handle = 0;
+                    gVoxBanks[index].header = 0;
                 } else {
-                    gSpchBanks[index].handle = gSpchBanks[index + 1].handle;
+                    gVoxBanks[index].handle = gVoxBanks[index + 1].handle;
                 }
-                gSpchBanks[index].header = gSpchBanks[index + 1].header;
+                gVoxBanks[index].header = gVoxBanks[index + 1].header;
             }
-            gSpchBankCount--;
+            gBankCount--;
         }
     }
 }
@@ -281,7 +281,7 @@ void iSPCH_SetCycleBits(VOXBANKHDR* header) {
         + 4 * fieldCount;
     int groupCount = cycles[0];
     if (groupCount > 0) {
-        unsigned int group = gSpchCycle % groupCount;
+        unsigned int group = gGameNum % groupCount;
         unsigned int start = iSPCH_CycleBoundary(group, sampleCount, groupCount);
         int count = iSPCH_CycleBoundary(group + 1, sampleCount, groupCount) - start;
         int index = start / 8 + 1;
@@ -300,20 +300,20 @@ void iSPCH_SetCycleBits(VOXBANKHDR* header) {
 int SPCH_AddBank(char* data) {
     VOXBANKHDR* header = (VOXBANKHDR*)data;
     int handle = -1;
-    if (gSpchBanks) {
+    if (gVoxBanks) {
         int position = iSPCH_FindInsertPosition(header);
-        if (position < gSpchBankCapacity && position >= 0) {
+        if (position < gNumBanks && position >= 0) {
             if (header->parameterWidth & 0x80) {
                 iSPCH_SetCycleBits(header);
             }
-            for (int i = gSpchBankCount; i > position; i--) {
-                gSpchBanks[i] = gSpchBanks[i - 1];
+            for (int i = gBankCount; i > position; i--) {
+                gVoxBanks[i] = gVoxBanks[i - 1];
             }
-            handle = gSpchNextBankHandle;
-            gSpchBanks[position].header = header;
-            gSpchBanks[position].handle = handle;
-            gSpchNextBankHandle++;
-            gSpchBankCount++;
+            handle = gUniqueBankHandle;
+            gVoxBanks[position].header = header;
+            gVoxBanks[position].handle = handle;
+            gUniqueBankHandle++;
+            gBankCount++;
         }
     }
     return handle;

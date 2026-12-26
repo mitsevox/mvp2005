@@ -31,17 +31,17 @@ void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int 
     lbl_806EF44C = chromaScale;
     lbl_806EF450 = legacyScale;
     for (i = 0; i < 64; ++i)
-        lbl_8069C6A8[i] = legacyScale[i];
+        DeringModifierV1[i] = legacyScale[i];
 
     if (version > 5) {
-        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion6;
-        lbl_806EF454 = DeblockLimitsVersion6;
+        LoopFilterLimitValuesV2 = LoopFilterLimitValuesVp6;
+        lbl_806EF454 = DeblockLimitValuesVp6;
     } else if (version > 4) {
-        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion5;
-        lbl_806EF454 = DeblockLimitsVersion5;
+        LoopFilterLimitValuesV2 = LoopFilterLimitValuesVp5;
+        lbl_806EF454 = DeblockLimitValuesVp5;
     } else {
-        LoopFilterLimitValuesV2 = LoopFilterLimitsVersion4;
-        lbl_806EF454 = DeblockLimitsVersion4;
+        LoopFilterLimitValuesV2 = LoopFilterLimitValuesVp4;
+        lbl_806EF454 = DeblockLimitValuesVp4;
     }
     PostProcMachineSpecificConfig(version);
 }

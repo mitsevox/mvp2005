@@ -14,7 +14,7 @@ int SNDPLATFORM_setfxlevel(int voice, int bus) {
             if (i == Snd::CHANNEL_LFE) {
                 gain = 0.0f;
             }
-            SNDDRV_DSPMixerSetAuxBus(lbl_8069E200.voices[channel->voices[i]].axvoice, (int)(gain * 32767.0f), 1);
+            SNDDRV_DSPMixerSetAuxBus(snddrv.voices[channel->voices[i]].axvoice, (int)(gain * 32767.0f), 1);
         }
     } else if (channel->rendermode & SND_PLAYLOC_MAINCPU) {
         float gain = channel->finalvol * channel->pFxVolume[bus].fxLevel;

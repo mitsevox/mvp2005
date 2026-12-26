@@ -4,7 +4,7 @@
 // Both SN maps place this pitch conversion in sclcptch.o. The following split remains provisional.
 
 // An octave in 256 steps: the frequency ratio of each, less one, in 256ths.
-unsigned char gPitchScaleTable[256] = {
+unsigned char sndcents[256] = {
     0, 1, 2, 2, 3, 4, 4, 5, 6, 7, 7, 8, 9, 9, 10, 11,
     12, 12, 13, 14, 14, 15, 16, 17, 17, 18, 19, 20, 20, 21, 22, 23,
     23, 24, 25, 26, 26, 27, 28, 29, 30, 30, 31, 32, 33, 33, 34, 35,
@@ -39,9 +39,9 @@ int iSNDdetunetolinear(int detune) {
         step = -255;
     }
     if (step < 0) {
-        factor = (factor * (256 + gPitchScaleTable[256 + step])) >> 9;
+        factor = (factor * (256 + sndcents[256 + step])) >> 9;
     } else {
-        factor = (factor * (256 + gPitchScaleTable[step])) >> 8;
+        factor = (factor * (256 + sndcents[step])) >> 8;
     }
     return factor;
 }

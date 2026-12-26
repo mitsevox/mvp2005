@@ -17,8 +17,8 @@ void SNDI_spkrconfig();
 void SNDI_precalcaztospkrvol();
 void SNDI_freespkrtable();
 
-extern unsigned char *lbl_806AA4E4;
-extern unsigned char *lbl_806AA4E8[6];
+extern unsigned char *sndaztospkr_buf;
+extern unsigned char *sndaztospkr[6];
 
 // The angle of each speaker, and how many speakers there are with the bass one.
 extern float lbl_8069CBA8[5];

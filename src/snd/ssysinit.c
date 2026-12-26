@@ -67,7 +67,7 @@ int SNDSYSI_init(void *heap, int heapSize, int) {
 
     // The text with the author and version of the library starts with an S already. The store changes nothing, and
     // probably keeps the text in the program.
-    gSoundVersion[0] = 'S';
+    sndlibauthor[0] = 'S';
     if (sndgs.installed) {
         return SND_OK;
     }

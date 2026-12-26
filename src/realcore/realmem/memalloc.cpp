@@ -1,10 +1,10 @@
 // Allocates memory.
 #include "memalloc.h"
 
-MEMHOOKS gMemHooks;
+MEMHOOKS Realmem::gAllocFreeCallbacks;
 
 // Called when an allocation fails. Returning 1 asks for another try.
-int (*gMemAllocFailed)(int, int size, int memoryClass) = 0;
+int (*MEM_allocfailcallback)(int, int size, int memoryClass) = 0;
 
 // Returns the extra bytes included in a block request for the selected heap.
 int MEM_getblockoverhead(const void*, int memoryClass) {
@@ -29,10 +29,10 @@ void* MEM_allocaligna(const char* name, int size, int alignment, int offset, int
     if (!heap) {
         return 0;
     }
-    if (gMemHooks.beforeAlloc) {
+    if (Realmem::gAllocFreeCallbacks.beforeAlloc) {
         SetHookInfo(&info, name, 0, 0, alignment, offset, memoryClass, 0, size);
         event = &info;
-        gMemHooks.beforeAlloc(event);
+        Realmem::gAllocFreeCallbacks.beforeAlloc(event);
     }
 
     MEMBLOCK* block;
@@ -123,15 +123,15 @@ void* MEM_allocaligna(const char* name, int size, int alignment, int offset, int
             }
             MEM_initblock((MEMBLOCK*)payload - 1, 0, size, heap->blockOverhead, 0x424D, memoryClass,
                           block->previous, block->next);
-        } else if (gMemAllocFailed) {
-            retry = gMemAllocFailed(0, size, memoryClass);
+        } else if (MEM_allocfailcallback) {
+            retry = MEM_allocfailcallback(0, size, memoryClass);
         }
         if (heap->useMutex) {
             MUTEX_unlock(&heap->mutex);
         }
     } while (retry == 1);
 
-    if (gMemHooks.afterAlloc) {
+    if (Realmem::gAllocFreeCallbacks.afterAlloc) {
         if (block) {
             int usedSize = (char*)block->next - (char*)block;
             if (!event) {
@@ -147,7 +147,7 @@ void* MEM_allocaligna(const char* name, int size, int alignment, int offset, int
             SetHookInfo(&info, name, 0, 0, alignment, offset, memoryClass, 0, size);
             event = &info;
         }
-        gMemHooks.afterAlloc(event);
+        Realmem::gAllocFreeCallbacks.afterAlloc(event);
     }
     return payload;
 }

@@ -9,9 +9,9 @@ typedef void (*DEBLOCK_BAND)(POSTPROC_INSTANCE *postProc, const unsigned char *s
                              unsigned int firstFragment, const int *scale);
 
 // How strongly each quantizer level is deblocked, by the version of the stream.
-extern int DeblockLimitsVersion4[64];
-extern int DeblockLimitsVersion5[64];
-extern int DeblockLimitsVersion6[64];
+extern int DeblockLimitValuesVp4[64];
+extern int DeblockLimitValuesVp5[64];
+extern int DeblockLimitValuesVp6[64];
 
 extern DEBLOCK_BAND lbl_806EF3E4;
 extern DEBLOCK_BAND lbl_806EF3E8;

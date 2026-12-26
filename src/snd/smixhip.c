@@ -5,7 +5,7 @@
 
 // Updates the voice's high-pass cutoff or removes the filter when the cutoff is disabled.
 extern "C" void MIX_sethighpass(int index, int cutoff) {
-    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+    SNDMIXVOICE *voice = &sndmix.voices[index];
     if (cutoff > 0) {
         if (!voice->highpass) {
             voice->highpass = (HPFSTATE *)SNDMEMI_allocz(sizeof(HPFSTATE));

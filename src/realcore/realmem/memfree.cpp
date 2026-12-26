@@ -16,12 +16,12 @@ extern "C" int MEM_free(void* pointer) {
 
         MEMHOOKINFO info;
         MEMHOOKINFO* event = 0;
-        if (gMemHooks.beforeFree) {
+        if (Realmem::gAllocFreeCallbacks.beforeFree) {
             int usedSize = (char*)block->next - (char*)block;
             SetHookInfo(&info, MEM_getblockname(pointer), block, usedSize, 0, 0, block->classFlags,
                         pointer, block->size);
             event = &info;
-            gMemHooks.beforeFree(event);
+            Realmem::gAllocFreeCallbacks.beforeFree(event);
         }
 
         MEMBLOCK* before = block->previous;
@@ -55,12 +55,12 @@ extern "C" int MEM_free(void* pointer) {
         }
         FREE_add(heap, block);
 
-        if (gMemHooks.afterFree) {
+        if (Realmem::gAllocFreeCallbacks.afterFree) {
             if (!event) {
                 SetHookInfo(&info, 0, 0, 0, 0, 0, 0, pointer, 0);
                 event = &info;
             }
-            gMemHooks.afterFree(event);
+            Realmem::gAllocFreeCallbacks.afterFree(event);
         }
         if (heap->useMutex) {
             MUTEX_unlock(&heap->mutex);

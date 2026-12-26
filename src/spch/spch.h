@@ -242,31 +242,31 @@ typedef int (*SPCHAddEventCallback)(int event, int parmCount, ...);
 
 extern SPCHAllocateCallback gSpchAllocate;
 extern SPCHReleaseCallback gSpchRelease;
-extern SPCHHostCallbacks gSpchHost;
-extern int gSpchInitialized;
-extern SPCHBankEntry* gSpchBanks;
-extern int gSpchNextBankHandle;
-extern int gSpchBankCapacity;
-extern int gSpchBankCount;
-extern int gSpchUseCycles;
+extern SPCHHostCallbacks gExtVecs;
+extern int gSPCH_Initialized;
+extern SPCHBankEntry* gVoxBanks;
+extern int gUniqueBankHandle;
+extern int gNumBanks;
+extern int gBankCount;
+extern int gClearCycle;
 extern int gSpchAddingEvent;
 extern int gSpchPlaying;
 extern int gSpchPickWeightScales[8];
-extern unsigned int gSpchRandomState[6];
-extern int gSpchRandomHistoryHead;
-extern char gSpchVersion[];
-extern SPCHCallbacks gSpchCallbacks;
-extern EventDatInfo gSpchEventDats[SPCH_CHANNELS];
-extern SPCHEventQueue gSpchQueue;
-extern SPCHChannelHistory gSpchHistory[SPCH_CHANNELS];
-extern unsigned int gSpchCycle;
-extern int gSpchBytesPerSecond;
-extern int gSpchChannelFilters[SPCH_CHANNELS];
-extern unsigned int gSpchQueueLookahead;
-extern unsigned int gSpchLastEventTick;
-extern unsigned short gSpchLastEventSequence;
+extern unsigned int seedX[6];
+extern int gRandArrayIndex;
+extern char spchlibauthor[];
+extern SPCHCallbacks gCallbacks;
+extern EventDatInfo gEventDats[SPCH_CHANNELS];
+extern SPCHEventQueue gVoxEvents;
+extern SPCHChannelHistory gVoxInGame[SPCH_CHANNELS];
+extern unsigned int gGameNum;
+extern int gDataRate;
+extern int gFilterSetting[SPCH_CHANNELS];
+extern unsigned int gPreLoadTicks;
+extern unsigned int gLastTick;
+extern unsigned short gLastSubTick;
 extern SPCHSentenceChoice gSpchChoices[SPCH_CHANNELS];
-extern SPCHRandomPick gSpchRandomHistory[32];
+extern SPCHRandomPick gRandArray[32];
 
 // Returns the stored match values of a database, which follow its event offsets.
 inline unsigned char* iSPCH_GetGlobalMatchParms(VoxData* data) {
@@ -377,7 +377,7 @@ inline void iSPCH_ResetSentenceChoice(unsigned int channel) {
     }
 }
 
-extern SPCHAddEventCallback SPCH_AddEvent;
+extern SPCHAddEventCallback gSPCH_AddEvent;
 
 int SPCHEXT_gettick(void);
 void* iSPCH_MemAlloc(unsigned int size);

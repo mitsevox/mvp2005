@@ -34,7 +34,7 @@ int iSPCH_GetRuleID(VoxEvent* event, int index) {
 
 // Tells the game which of the event's rules the chosen sentence just used, and with what values.
 void iSPCH_RuleSet(EventSpec* spec, VoxEvent* event, int sentence, unsigned int* parameters) {
-    if (gSpchCallbacks.setRule != 0) {
+    if (gCallbacks.setRule != 0) {
         unsigned int dataId;
         VoxSentence* chosen;
         unsigned char* rules;
@@ -54,7 +54,7 @@ void iSPCH_RuleSet(EventSpec* spec, VoxEvent* event, int sentence, unsigned int*
             case 0:
             case 3:
                 if (iSPCH_SentenceUsesParm(chosen, parm)) {
-                    gSpchCallbacks.setRule(spec, id, parameters[parm], dataId);
+                    gCallbacks.setRule(spec, id, parameters[parm], dataId);
                 }
                 break;
             case 1:
@@ -90,8 +90,8 @@ unsigned int iSPCH_GetRuleSettings(EventSpec* spec, VoxEvent* event, unsigned in
             int answer;
             unsigned int value = parameters[parm];
             unsigned int bit = 1 << (31 - i);
-            if (gSpchCallbacks.testRule != 0) {
-                answer = gSpchCallbacks.testRule(spec, rule.id, value, dataId);
+            if (gCallbacks.testRule != 0) {
+                answer = gCallbacks.testRule(spec, rule.id, value, dataId);
             } else {
                 answer = -1;
             }
@@ -115,8 +115,8 @@ unsigned int iSPCH_GetRuleSettings(EventSpec* spec, VoxEvent* event, unsigned in
         if (parm == 0) {
             int answer;
             unsigned int bit = 1 << (31 - i);
-            if (gSpchCallbacks.testRule != 0) {
-                answer = gSpchCallbacks.testRule(spec, rule.id, 0, dataId);
+            if (gCallbacks.testRule != 0) {
+                answer = gCallbacks.testRule(spec, rule.id, 0, dataId);
             } else {
                 answer = -1;
             }

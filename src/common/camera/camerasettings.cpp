@@ -24,7 +24,7 @@
 extern "C" void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
 cQuat QuatBetween(const COORD3& from, const COORD3& to);
 extern bool gOrbitCamera;
-extern int lbl_806EEADC; // how often the timer ticks in a second
+extern int TIMERhz; // how often the timer ticks in a second
 
 // What the controls of the controller do for the debug camera and for a pole that is turned by
 // hand.
@@ -516,7 +516,7 @@ COORD3 cDebugCameraManual::Move(COORD3 position, cCameraView* view) {
     COORD3 axisX;
     view->CopyViewAxes(&axisZ, &axisY, &axisX);
     int controller = gDebugMenuController;
-    float speed = 200.0f / lbl_806EEADC;
+    float speed = 200.0f / TIMERhz;
     speed *= 1.0f - ReadControllerValue(controller, kControlSlower);
     float forward = 0.0f;
     float sideways = 0.0f;

@@ -24,11 +24,11 @@ PRINTCHANNEL gPrintChannels[64] = {
     {"capture", 0, 1},
 };
 
-extern int lbl_806EEAC8;
+extern int PRINTinitialized;
 
 // Updates the selected device flag without changing the other flag bits.
 void PRINT_setdeviceflag(int device, int enabled) {
-    gPrintDevices[device].enabled = enabled;
+    PRINTdevicelist[device].enabled = enabled;
 }
 
 // Channel 0 selects every channel, and channel 1 selects the configured set.
@@ -48,15 +48,15 @@ void PRINT_setchannels(int channel, int enabled) {
 
 // Clears unused entries and enables the default channel and print console once.
 void PRINT_init() {
-    if (!lbl_806EEAC8) {
-        lbl_806EEAC8 = 1;
+    if (!PRINTinitialized) {
+        PRINTinitialized = 1;
         for (int i = 0; i < 8; ++i)
-            gPrintDevices[i].enabled = 0;
+            PRINTdevicelist[i].enabled = 0;
         for (int i = 0; i < 64; ++i)
             gPrintChannels[i].enabled = 0;
         for (int i = 4; i < 8; ++i) {
-            gPrintDevices[i].name = 0;
-            gPrintDevices[i].print = 0;
+            PRINTdevicelist[i].name = 0;
+            PRINTdevicelist[i].print = 0;
         }
         for (int i = 14; i < 64; ++i) {
             gPrintChannels[i].name = 0;
@@ -69,14 +69,14 @@ void PRINT_init() {
 
 // Formats enabled messages once for all active output devices.
 void PRINT_vprintf(int channel, const char* format, va_list args) {
-    if (!lbl_806EEAC8)
+    if (!PRINTinitialized)
         PRINT_init();
     if (gPrintChannels[channel].enabled) {
         char message[8192];
         vsprintf(message, format, args);
         for (int i = 0; i < 8; ++i) {
-            if (gPrintDevices[i].enabled && gPrintDevices[i].print)
-                gPrintDevices[i].print(channel, message);
+            if (PRINTdevicelist[i].enabled && PRINTdevicelist[i].print)
+                PRINTdevicelist[i].print(channel, message);
         }
     }
 }
@@ -91,8 +91,8 @@ void PRINT_printf(int channel, const char* format, ...) {
 
 // Enables or disables a device with an installed print callback.
 void PRINT_setdevicestate(int device, int enabled) {
-    if (gPrintDevices[device].print) {
-        if (!lbl_806EEAC8)
+    if (PRINTdevicelist[device].print) {
+        if (!PRINTinitialized)
             PRINT_init();
         PRINT_setdeviceflag(device, enabled);
     }
@@ -100,7 +100,7 @@ void PRINT_setdevicestate(int device, int enabled) {
 
 // Updates the channel gates after the diagnostic tables are ready.
 void PRINT_setchannelstate(int channel, int enabled) {
-    if (!lbl_806EEAC8)
+    if (!PRINTinitialized)
         PRINT_init();
     PRINT_setchannels(channel, enabled);
 }

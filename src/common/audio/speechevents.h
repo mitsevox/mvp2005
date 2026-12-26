@@ -489,6 +489,6 @@ void RecordSpeechEvent(int event);
 extern "C" unsigned int iSPCH_PackEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event);
 
 // Queues an event with its parameters. The speech library installs it when it starts up.
-extern "C" int (*SPCH_AddEvent)(int eventSpec, int parmCount, ...);
+extern "C" int (*gSPCH_AddEvent)(int eventSpec, int parmCount, ...);
 
 #endif

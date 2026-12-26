@@ -14,27 +14,27 @@ add_relocations:
 # and back, and the address between belongs to the disc file code.
 - source: .text:0x803AEC8C
   type: ha
-  target: lbl_8069E200
+  target: snddrv
   addend: 0x10000
 - source: .text:0x803AEC94
   type: l
-  target: lbl_8069E200
+  target: snddrv
   addend: 0x10000
 - source: .text:0x803AEF20
   type: ha
-  target: lbl_8069E200
+  target: snddrv
   addend: 0x10000
 - source: .text:0x803AEF24
   type: l
-  target: lbl_8069E200
+  target: snddrv
   addend: 0x10000
 - source: .text:0x803B1214
   type: ha
-  target: lbl_8069E200
+  target: snddrv
   addend: 0x10000
 - source: .text:0x803B121C
   type: l
-  target: lbl_8069E200
+  target: snddrv
   addend: 0x10000
 # The angles of a sound's channels, by speaker arrangement and channel count: the count starts at 1, so the
 # code's addresses stand one row before the table.

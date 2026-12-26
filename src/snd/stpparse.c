@@ -4,7 +4,7 @@
 #include "snd/cmn/sndtag.h"
 
 // The envelope of a sound that brings none: full volume for the longest time there is.
-ENVELOPE gDefaultEnvelope = {0x7FFFFFFF, 127};
+ENVELOPE snddefaultenvelope = {0x7FFFFFFF, 127};
 
 // Reads one sound of a patch: starts from the default settings, then takes each setting the patch's tags give.
 // Returns 1 when another sound follows in the patch.
@@ -54,7 +54,7 @@ int SNDI_parsetimbre(void **ptimbre, SNDIPATCHHEADER *header) {
     values[SNDTAG_FXLEVEL0] = 0;
     header->numuserdata = 0;
     values[SNDTAG_BENDTABLE] = 0;
-    values[SNDTAG_ENVELOPE] = (int)&gDefaultEnvelope;
+    values[SNDTAG_ENVELOPE] = (int)&snddefaultenvelope;
     values[SNDTAG_LOOPOFFSET0] = 0;
     values[SNDTAG_LOOPOFFSET1] = 0;
     values[SNDTAG_LOOPOFFSET2] = 0;

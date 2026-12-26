@@ -5,7 +5,7 @@
 #include "snd/cmn/snddrv.h"
 
 // The heap that the game gave to the sound system.
-void *gSoundHeap = 0;
+void *Snd::pheap = 0;
 
 // The output mode the sound system starts in.
 Snd::OutputMode gOutputMode = Snd::OUTPUTMODE_PROLOGIC2;
@@ -121,7 +121,7 @@ Snd::Result Snd::System::Init(const int headerversion) {
     sndgs.logcallbackfn = 0;
     SNDPLATFORM_ModeSetUp(&options, gOutputMode);
     SNDI_setopts(&options);
-    SNDSYSI_init(gSoundHeap, lbl_8069CBA4, headerversion);
+    SNDSYSI_init(Snd::pheap, lbl_8069CBA4, headerversion);
     return RESULT_OK;
 }
 
@@ -133,7 +133,7 @@ bool Snd::System::IsInited() {
 // Restores the sound system and releases its reference to the caller's heap.
 Snd::Result Snd::System::Restore() {
     SNDSYS_restore();
-    gSoundHeap = 0;
+    Snd::pheap = 0;
     return RESULT_OK;
 }
 
@@ -141,7 +141,7 @@ Snd::Result Snd::System::Restore() {
 Snd::Result Snd::Memory::SetHeap(Device device, void *address, int size) {
     switch (device) {
     case DEVICE_MAIN:
-        gSoundHeap = address;
+        Snd::pheap = address;
         lbl_8069CBA4 = size;
         break;
     case DEVICE_HARDWARE: {

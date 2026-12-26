@@ -74,15 +74,15 @@ struct MIXFXBUFFERS {
 
 extern MIXFXNODE **lbl_806AA2C0;
 extern MIXFXBUFFERS lbl_806AA2C4;
-extern int gEffectsReady;
+extern int SNDMIXfxv2inited;
 
 // The driver calls the software mixer through these, so a game without it does not link it.
-extern void (*lbl_806AA4C8)(MIXCREATEOPTS *);
-extern void (*lbl_806AA4CC)();
-extern void (*lbl_806AA4D0)(void **, int);
-extern void (*lbl_806AA4D4)(int, int, int, void *, void *, void *, int, int, int, int, int, int, int, int);
-extern void (*lbl_806AA4D8)(int);
-extern void (*lbl_806AA4DC)(int);
-extern void (*lbl_806AA4E0)(int, int);
+extern void (*MIXinitfn)(MIXCREATEOPTS *);
+extern void (*MIXrestorefn)();
+extern void (*MIXaudioslicefn)(void **, int);
+extern void (*MIXplayinitfn)(int, int, int, void *, void *, void *, int, int, int, int, int, int, int, int);
+extern void (*MIXplayfn)(int);
+extern void (*MIXstopfn)(int);
+extern void (*MIXsetpitchfn)(int, int);
 
 #endif

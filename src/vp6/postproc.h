@@ -64,7 +64,7 @@ extern const int *lbl_806EF454;
 extern const int *lbl_806EF448;
 extern const int *lbl_806EF44C;
 extern const int *lbl_806EF450;
-extern int lbl_8069C6A8[64];
+extern int DeringModifierV1[64];
 extern int *(*lbl_806EF3F0)(POSTPROC_INSTANCE *postProc, int limit);
 extern int *(*lbl_806EF3F4)(POSTPROC_INSTANCE *postProc, int limit);
 extern void (*lbl_806EF400)(const POSTPROC_INSTANCE *postProc, int black, int white, unsigned char *dest,

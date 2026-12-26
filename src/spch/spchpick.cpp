@@ -227,7 +227,7 @@ int iSPCH_ChooseSamples(SentencePickInfo* picks, VoxSentence* sentence, PhrasePi
                         unsigned int* parameters) {
     int count = 0;
     int postsParm = iSPCH_HasMatchParmToPost(phrase);
-    VOXBANKHDR* header = gSpchBanks[pick->bankIndex].header;
+    VOXBANKHDR* header = gVoxBanks[pick->bankIndex].header;
     int oldestTime = 0;
     int oldestSample = -1;
     int sampleCount = header->sampleCount;
@@ -273,8 +273,8 @@ int iSPCH_ChooseSamples(SentencePickInfo* picks, VoxSentence* sentence, PhrasePi
 // Returns how long a number of bytes of speech plays, in hundredths of a second.
 int iSPCH_BytesToCentiseconds(int bytes) {
     int time = 0;
-    if (gSpchBytesPerSecond != 0) {
-        time = bytes * 100 / gSpchBytesPerSecond;
+    if (gDataRate != 0) {
+        time = bytes * 100 / gDataRate;
     }
     return time;
 }
@@ -290,7 +290,7 @@ int iSPCH_SentenceLength(VoxSentence* sentence, SentencePickInfo* picks) {
             unsigned int size;
             PhrasePickInfo* pick = &picks->phrases[i];
             int sample = picks->candidates[pick->choice];
-            if (iSPCH_GetSampleSizeData(gSpchBanks[pick->bankIndex].header, sample, &offset, &size)) {
+            if (iSPCH_GetSampleSizeData(gVoxBanks[pick->bankIndex].header, sample, &offset, &size)) {
                 bytes += size;
             }
             i++;
@@ -345,10 +345,10 @@ void iSPCH_RandomizeSentences(VoxEvent* event, unsigned char* order) {
 // Tells whether the event may be spoken once more in a row on the channel. A limit of 0 is none.
 int iSPCH_RepeatEvent(VoxEvent* event, unsigned int channel) {
     int repeat = 1;
-    if (event->eventId == gSpchHistory[channel].event.event) {
+    if (event->eventId == gVoxInGame[channel].event.event) {
         int repeatLimit = event->repeatControl & 15;
         if (repeatLimit > 0) {
-            repeat = gSpchHistory[channel].repeats < repeatLimit;
+            repeat = gVoxInGame[channel].repeats < repeatLimit;
         }
     }
     return repeat;
@@ -419,7 +419,7 @@ int iSPCH_TestMatchParms(SentencePickInfo* picks, VoxSentence* sentence) {
                 picks->phrases[i].done = 1;
                 VoxPhrase* phrase = iSPCH_GetPhrase(sentence, i);
                 int parmCount = phrase->parmCount;
-                values = iSPCH_GetSampleParmAddr(gSpchBanks[picks->phrases[i].bankIndex].header,
+                values = iSPCH_GetSampleParmAddr(gVoxBanks[picks->phrases[i].bankIndex].header,
                                                  picks->candidates[picks->phrases[i].choice]);
                 if (values == 0) {
                     matches = 0;
@@ -581,7 +581,7 @@ void iSPCH_PostGlobalMatchParms(EventSpec* spec, SentencePickInfo* picks, VoxSen
                 VoxMatchParm* parm = iSPCH_GetMatchParm(phrase, j);
                 if (parm->source == VOXMATCH_OUTPUT) {
                     if ((parm->slot & SPCH_SENTENCE_PARM) == 0) {
-                        unsigned char* values = iSPCH_GetSampleParmAddr(gSpchBanks[picks->phrases[i].bankIndex].header,
+                        unsigned char* values = iSPCH_GetSampleParmAddr(gVoxBanks[picks->phrases[i].bankIndex].header,
                                                                         picks->candidates[picks->phrases[i].choice]);
                         if (values != 0) {
                             globals[parm->slot] = values[j];
@@ -622,7 +622,7 @@ done:
 
 // Tells the game's rules about the values of the samples that are about to play.
 void iSPCH_ConstantRuleSet(EventSpec* spec, VoxEvent* event, VoxSentence* sentence) {
-    if (gSpchCallbacks.setRule != 0) {
+    if (gCallbacks.setRule != 0) {
         EventDatInfo* info;
         if (iSPCH_FindEventDatInfo(spec, &info)) {
             int phraseCount = sentence->phraseCountAndRule >> 2;
@@ -636,11 +636,11 @@ void iSPCH_ConstantRuleSet(EventSpec* spec, VoxEvent* event, VoxSentence* senten
                     if (rule != 0xFF) {
                         int id = iSPCH_GetRuleID(event, rule);
                         unsigned char* values = iSPCH_GetSampleParmAddr(
-                            gSpchBanks[gSpchChoices[channel].phrases[i].bankIndex].header,
+                            gVoxBanks[gSpchChoices[channel].phrases[i].bankIndex].header,
                             gSpchChoices[channel].phrases[i].sample);
                         if (values != 0) {
                             unsigned int value = 1 << values[j];
-                            gSpchCallbacks.setRule(spec, id, value, dataId);
+                            gCallbacks.setRule(spec, id, value, dataId);
                         }
                     }
                 }
@@ -655,7 +655,7 @@ int iSPCH_MakeSampleRequests(VoxEvent* event, VoxSentence* sentence, EventSpec* 
     int bytes = 0;
     int length = 0;
     EventDatInfo* info;
-    if (gSpchCallbacks.requestSample != 0 && iSPCH_FindEventDatInfo(spec, &info)) {
+    if (gCallbacks.requestSample != 0 && iSPCH_FindEventDatInfo(spec, &info)) {
         int phraseCount = sentence->phraseCountAndRule >> 2;
         unsigned int channel = info->channel;
         unsigned int dataId = info->data->dataId;
@@ -666,7 +666,7 @@ int iSPCH_MakeSampleRequests(VoxEvent* event, VoxSentence* sentence, EventSpec* 
             choice = &gSpchChoices[channel].phrases[i];
             int handle = choice->handle;
             bankIndex = choice->bankIndex;
-            if (gSpchBanks[bankIndex].handle != handle) {
+            if (gVoxBanks[bankIndex].handle != handle) {
                 choice->bankIndex = iSPCH_FindBankIndexFromHandle(handle);
                 if (choice->bankIndex < 0) {
                     goto done;
@@ -681,8 +681,8 @@ int iSPCH_MakeSampleRequests(VoxEvent* event, VoxSentence* sentence, EventSpec* 
             int handle = choice->handle;
             int sample = choice->sample;
             bankIndex = choice->bankIndex;
-            VOXBANKHDR* header = gSpchBanks[bankIndex].header;
-            if ((header->parameterWidth & 0x80) && gSpchUseCycles) {
+            VOXBANKHDR* header = gVoxBanks[bankIndex].header;
+            if ((header->parameterWidth & 0x80) && gClearCycle) {
                 iSPCH_ClearCycleBit(header, sample);
             }
             if (iSPCH_GetSampleSizeData(header, sample, &offset, &size)) {
@@ -704,7 +704,7 @@ int iSPCH_MakeSampleRequests(VoxEvent* event, VoxSentence* sentence, EventSpec* 
                 } else {
                     request.interrupt = 0;
                 }
-                gSpchCallbacks.requestSample(&request);
+                gCallbacks.requestSample(&request);
                 iSPCHBank_AddToQueue(header, sample);
             }
         }
@@ -783,11 +783,11 @@ int iSPCH_PlayChosen(unsigned int channel) {
         iSPCH_ConstantRuleSet(&event, gSpchChoices[channel].event, gSpchChoices[channel].sentence);
         iSPCH_MakeSampleRequests(gSpchChoices[channel].event, gSpchChoices[channel].sentence, &event);
         phraseCount = gSpchChoices[channel].sentence->phraseCountAndRule >> 2;
-        if (event.event == gSpchHistory[channel].event.event) {
-            gSpchHistory[channel].repeats++;
+        if (event.event == gVoxInGame[channel].event.event) {
+            gVoxInGame[channel].repeats++;
         } else {
-            gSpchHistory[channel].event = event;
-            gSpchHistory[channel].repeats = 1;
+            gVoxInGame[channel].event = event;
+            gVoxInGame[channel].repeats = 1;
         }
     }
     iSPCH_ClearSentenceChoiceChannel(channel);
@@ -855,7 +855,7 @@ int iSPCH_ChooseSentence(unsigned int* parameters) {
         unsigned int rules;
         int sentenceCount;
         int checksParms;
-        int filter = gSpchChannelFilters[channel];
+        int filter = gFilterSetting[channel];
         if (filter == 1) {
             if ((event->flags & VOXEVENT_FILTERED) == 0) {
                 filter = 0;
@@ -908,14 +908,14 @@ done:
 // and have it tried again.
 int iSPCH_ChooseSingleSentence(int slot) {
     int chosen = 0;
-    unsigned int* parameters = gSpchQueue.events[slot].parameters;
+    unsigned int* parameters = gVoxEvents.events[slot].parameters;
     if (parameters != 0) {
         chosen = iSPCH_ChooseSentence(parameters);
-        if (chosen == 0 && gSpchCallbacks.retryEvent != 0) {
+        if (chosen == 0 && gCallbacks.retryEvent != 0) {
             int attempt = 0;
             int retry;
             do {
-                retry = gSpchCallbacks.retryEvent(attempt, parameters);
+                retry = gCallbacks.retryEvent(attempt, parameters);
                 if (retry >= 0) {
                     chosen = iSPCH_ChooseSentence(parameters);
                 }
@@ -931,5 +931,5 @@ int iSPCH_ChooseSingleSentence(int slot) {
 
 // Sets how far ahead of the clock the queue looks when it decides whether an event has expired.
 void SPCH_SetQueueLookahead(unsigned int ticks) {
-    gSpchQueueLookahead = ticks;
+    gPreLoadTicks = ticks;
 }

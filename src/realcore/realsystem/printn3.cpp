@@ -9,7 +9,7 @@ void PRINT_osreport(int, const char* message) {
 }
 
 // Where printed messages can go.
-PRINTDEVICE gPrintDevices[8] = {
+PRINTDEVICE PRINTdevicelist[8] = {
     {"", 0, 0},
     {"print console", PRINT_osreport, 0},
     {"debugger", PRINT_osreport, 0},

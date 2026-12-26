@@ -401,11 +401,11 @@ void VP6_DecodeBlock(PB_INSTANCE *pbi, unsigned int row, unsigned int column, un
     pbi->blockAbove->referenceFrame = pbi->blockLeft->referenceFrame = lbl_806093B8[pbi->blockMode];
 
     if (limit <= 1) {
-        lbl_8069C4A0[1](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
+        idct[1](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
                         pbi->residual);
         pbi->fragmentScratch[block * 64] = 0;
     } else if (limit <= 10) {
-        lbl_8069C4A0[9](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
+        idct[9](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
                         pbi->residual);
         memset(&pbi->fragmentScratch[block * 64], 0, 8 * sizeof(short));
         memset(&pbi->fragmentScratch[block * 64 + 8], 0, 4 * sizeof(short));
@@ -413,7 +413,7 @@ void VP6_DecodeBlock(PB_INSTANCE *pbi, unsigned int row, unsigned int column, un
         memset(&pbi->fragmentScratch[block * 64 + 24], 0, 4 * sizeof(short));
         pbi->fragmentScratch[block * 64 + 32] = 0;
     } else {
-        lbl_8069C4A0[63](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
+        idct[63](&pbi->fragmentScratch[block * 64], pbi->quantizer->dequant[lbl_806EFC40[block]],
                          pbi->residual);
         memset(&pbi->fragmentScratch[block * 64], 0, 64 * sizeof(short));
     }
@@ -868,7 +868,7 @@ void VP6_ReconstructBlock(PB_INSTANCE *pbi, unsigned int block)
     if (mode == 0) {
         lbl_806EF418(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
                      pbi->lastFrame + pbi->reconstructionOffset, pbi->residual, pbi->blockPitch);
-    } else if (ModeUsesMC[mode] != 0) {
+    } else if (VP6_ModeUsesMC[mode] != 0) {
         VP6_PredictFilteredBlock(pbi, pbi->prediction, block);
         lbl_806EF428(pbi->prediction, pbi->residual,
                      pbi->currentFrame + pbi->reconstructionOffset, pbi->blockPitch);

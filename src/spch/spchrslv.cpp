@@ -4,9 +4,9 @@
 // Marks every stored match value of a channel's databases as not set.
 void SPCH_ClearMatchParmSettings(unsigned long channel) {
     for (int i = 0; i < SPCH_CHANNELS; i++) {
-        if (gSpchEventDats[i].data != 0 && gSpchEventDats[i].channel == channel) {
-            unsigned char* values = iSPCH_GetGlobalMatchParms(gSpchEventDats[i].data);
-            for (int j = 0; j < gSpchEventDats[i].data->globalParmCount; j++) {
+        if (gEventDats[i].data != 0 && gEventDats[i].channel == channel) {
+            unsigned char* values = iSPCH_GetGlobalMatchParms(gEventDats[i].data);
+            for (int j = 0; j < gEventDats[i].data->globalParmCount; j++) {
                 values[j] = 0xFF;
             }
         }
@@ -24,15 +24,15 @@ int iSPCH_BindData(char* data, unsigned int channel) {
         int i;
         iSPCH_GetDataKeys(newData, &bankKey, &dataId);
         for (i = 0; i < SPCH_CHANNELS; i++) {
-            if (gSpchEventDats[i].data != 0 && gSpchEventDats[i].data->dataId == dataId &&
-                gSpchEventDats[i].data->bankKey == bankKey) {
+            if (gEventDats[i].data != 0 && gEventDats[i].data->dataId == dataId &&
+                gEventDats[i].data->bankKey == bankKey) {
                 goto done;
             }
         }
         for (i = 0; i < SPCH_CHANNELS; i++) {
-            if (gSpchEventDats[i].data == 0) {
-                gSpchEventDats[i].data = newData;
-                gSpchEventDats[i].channel = channel;
+            if (gEventDats[i].data == 0) {
+                gEventDats[i].data = newData;
+                gEventDats[i].channel = channel;
                 bound = 1;
                 break;
             }

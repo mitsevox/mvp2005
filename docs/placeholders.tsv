@@ -1040,10 +1040,10 @@ symbol	gUnk80624268	0x80624268
 symbol	gUnk80624270	0x80624270
 symbol	gUnk806251EC	0x806251EC
 symbol	gUnk80625C74	0x80625C74
-symbol	gUnk80625C78	0x80625C78
-symbol	gUnk80626188	0x80626188
-symbol	gUnk80626260	0x80626260
-symbol	gUnk80626288	0x80626288
+symbol	tablecopyto	0x80625C78
+symbol	mapchannel	0x80626188
+symbol	filtersizetable	0x80626260
+symbol	filtermodsizetable	0x80626288
 symbol	gUnk806263F4	0x806263F4
 symbol	gUnk80626E14	0x80626E14
 symbol	gUnk80627284	0x80627284

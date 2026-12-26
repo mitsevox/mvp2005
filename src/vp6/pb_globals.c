@@ -90,7 +90,7 @@ PB_INSTANCE *VP6_CreatePBInstance(void)
         return 0;
     }
     pbi->cpuFree = 70;
-    pbi->inverseTransform = lbl_8069C4A0;
+    pbi->inverseTransform = idct;
     memset(pbi->dcProbability, 0, sizeof(pbi->dcProbability));
     memset(pbi->acProbability, 0, sizeof(pbi->acProbability));
     return pbi;

@@ -3,11 +3,11 @@
 
 // Connects the sound driver to the main CPU mixer.
 extern "C" void SNDSYS_linkmaincpumixer() {
-    lbl_806AA4C8 = MIX_create;
-    lbl_806AA4CC = MIX_destroy;
-    lbl_806AA4D0 = MIX_audioslice;
-    lbl_806AA4D4 = MIX_playinit;
-    lbl_806AA4D8 = MIX_play;
-    lbl_806AA4DC = MIX_stop;
-    lbl_806AA4E0 = MIX_setpitch;
+    MIXinitfn = MIX_create;
+    MIXrestorefn = MIX_destroy;
+    MIXaudioslicefn = MIX_audioslice;
+    MIXplayinitfn = MIX_playinit;
+    MIXplayfn = MIX_play;
+    MIXstopfn = MIX_stop;
+    MIXsetpitchfn = MIX_setpitch;
 }

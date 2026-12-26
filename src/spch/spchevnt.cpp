@@ -59,10 +59,10 @@ VoxEvent* iSPCH_SearchEventDat(VoxData* data, int event) {
 int iSPCH_FindEventDatInfo(EventSpec* event, EventDatInfo** info) {
     int found = 0;
     for (int i = 0; i < SPCH_CHANNELS; i++) {
-        if (gSpchEventDats[i].data != 0 && gSpchEventDats[i].data->dataId == event->dataId &&
-            gSpchEventDats[i].data->bankKey == event->bankKey) {
+        if (gEventDats[i].data != 0 && gEventDats[i].data->dataId == event->dataId &&
+            gEventDats[i].data->bankKey == event->bankKey) {
             found = 1;
-            *info = &gSpchEventDats[i];
+            *info = &gEventDats[i];
             break;
         }
     }
@@ -115,8 +115,8 @@ int iSPCH_GetGlobalMatchParmsArray(EventSpec* event, unsigned char** parameters)
 // Empties every database slot before any speech data is bound.
 void iSPCH_InitEventDat(void) {
     for (int i = 0; i < SPCH_CHANNELS; i++) {
-        gSpchEventDats[i].data = 0;
-        gSpchEventDats[i].channel = 0;
+        gEventDats[i].data = 0;
+        gEventDats[i].channel = 0;
     }
 }
 
@@ -134,22 +134,22 @@ int iSPCH_GetFilterLength(EventSpec* event) {
 void iSPCH_InitEventQueue(void) {
     int i;
     for (i = 0; i < SPCH_CHANNELS; i++) {
-        gSpchQueue.counts[i] = 0;
-        gSpchQueue.lastSlots[i] = -1;
+        gVoxEvents.counts[i] = 0;
+        gVoxEvents.lastSlots[i] = -1;
     }
     for (i = 0; i < SPCH_QUEUE_SIZE; i++) {
-        gSpchQueue.events[i].active = 0;
-        gSpchQueue.events[i].sequence = 0;
-        gSpchQueue.events[i].tick = 0;
-        gSpchQueue.events[i].data = 0;
-        gSpchQueue.events[i].channel = 0xFF;
-        if (gSpchQueue.events[i].parameters != 0) {
-            iSPCH_MemFree(gSpchQueue.events[i].parameters);
+        gVoxEvents.events[i].active = 0;
+        gVoxEvents.events[i].sequence = 0;
+        gVoxEvents.events[i].tick = 0;
+        gVoxEvents.events[i].data = 0;
+        gVoxEvents.events[i].channel = 0xFF;
+        if (gVoxEvents.events[i].parameters != 0) {
+            iSPCH_MemFree(gVoxEvents.events[i].parameters);
         }
-        gSpchQueue.events[i].parameters = 0;
+        gVoxEvents.events[i].parameters = 0;
     }
-    gSpchLastEventTick = 0;
-    gSpchLastEventSequence = 0;
+    gLastTick = 0;
+    gLastSubTick = 0;
 }
 
 // Picks the slot for a new event: a free one, else one whose event has waited too long, else one
@@ -160,26 +160,26 @@ int iSPCH_FindEventSlot(unsigned int priority, unsigned int channel) {
     int i;
     unsigned int tick;
     for (i = 0; i < SPCH_QUEUE_SIZE; i++) {
-        if (gSpchQueue.events[i].active == 0) {
+        if (gVoxEvents.events[i].active == 0) {
             slot = i;
             goto done;
         }
     }
     tick = SPCHEXT_gettick();
     for (i = 0; i < SPCH_QUEUE_SIZE; i++) {
-        unsigned int lifetime = gSpchQueue.events[i].data->lifetime;
-        if (lifetime != 0 && tick - gSpchQueue.events[i].tick > lifetime && keep != i) {
+        unsigned int lifetime = gVoxEvents.events[i].data->lifetime;
+        if (lifetime != 0 && tick - gVoxEvents.events[i].tick > lifetime && keep != i) {
             iSPCH_ClearEvent(i);
             slot = i;
             goto done;
         }
     }
     for (i = 0; i < SPCH_QUEUE_SIZE; i++) {
-        int eventChannel = gSpchQueue.events[i].channel;
-        if (gSpchQueue.events[i].data->priority <= priority && eventChannel == channel) {
+        int eventChannel = gVoxEvents.events[i].channel;
+        if (gVoxEvents.events[i].data->priority <= priority && eventChannel == channel) {
             slot = i;
-            gSpchQueue.events[i].active = 0;
-            gSpchQueue.counts[eventChannel]--;
+            gVoxEvents.events[i].active = 0;
+            gVoxEvents.counts[eventChannel]--;
             break;
         }
     }
@@ -189,7 +189,7 @@ done:
 
 // Tells whether the event added last on a channel is still waiting.
 int iSPCH_HasLastEvent(unsigned int channel) {
-    return (unsigned int)gSpchQueue.lastSlots[channel] < SPCH_QUEUE_SIZE;
+    return (unsigned int)gVoxEvents.lastSlots[channel] < SPCH_QUEUE_SIZE;
 }
 
 // Queues an event for its database's channel. Returns 0 when the event is unknown, loses its dice
@@ -209,23 +209,23 @@ int iSPCH_AddEvent(unsigned int* parameters) {
                         int slot = iSPCH_FindEventSlot(data->priority, channel);
                         if (slot >= 0) {
                             int tick = SPCHEXT_gettick();
-                            if (tick == gSpchLastEventTick) {
-                                gSpchLastEventSequence++;
+                            if (tick == gLastTick) {
+                                gLastSubTick++;
                             } else {
-                                gSpchLastEventSequence = 0;
+                                gLastSubTick = 0;
                             }
-                            gSpchLastEventTick = tick;
-                            gSpchQueue.events[slot].data = data;
-                            gSpchQueue.events[slot].channel = channel;
-                            gSpchQueue.events[slot].sequence = gSpchLastEventSequence;
-                            gSpchQueue.events[slot].tick = tick;
-                            if (gSpchQueue.events[slot].parameters != 0) {
-                                iSPCH_MemFree(gSpchQueue.events[slot].parameters);
+                            gLastTick = tick;
+                            gVoxEvents.events[slot].data = data;
+                            gVoxEvents.events[slot].channel = channel;
+                            gVoxEvents.events[slot].sequence = gLastSubTick;
+                            gVoxEvents.events[slot].tick = tick;
+                            if (gVoxEvents.events[slot].parameters != 0) {
+                                iSPCH_MemFree(gVoxEvents.events[slot].parameters);
                             }
-                            gSpchQueue.events[slot].parameters = parameters;
-                            gSpchQueue.counts[channel]++;
-                            gSpchQueue.events[slot].active = 1;
-                            gSpchQueue.lastSlots[channel] = slot;
+                            gVoxEvents.events[slot].parameters = parameters;
+                            gVoxEvents.counts[channel]++;
+                            gVoxEvents.events[slot].active = 1;
+                            gVoxEvents.lastSlots[channel] = slot;
                             if (data->flags & VOXEVENT_PLAY_NOW) {
                                 SPCH_PlayLastEvent(channel);
                             }
@@ -287,10 +287,10 @@ int iSPCH_ChooseEventSearch(SPCHType_FollowData* followData, unsigned int channe
     int bestPriority = 0;
     int bestAge = -1;
     unsigned int bestSequence = 0;
-    unsigned int now = SPCHEXT_gettick() + gSpchQueueLookahead;
+    unsigned int now = SPCHEXT_gettick() + gPreLoadTicks;
     for (int i = 0; i < SPCH_QUEUE_SIZE; i++) {
-        if (gSpchQueue.events[i].active != 0 && gSpchQueue.events[i].channel == channel) {
-            VoxEvent* data = gSpchQueue.events[i].data;
+        if (gVoxEvents.events[i].active != 0 && gVoxEvents.events[i].channel == channel) {
+            VoxEvent* data = gVoxEvents.events[i].data;
             int expired = 0;
             int filtered = 0;
             int follows = 1;
@@ -298,12 +298,12 @@ int iSPCH_ChooseEventSearch(SPCHType_FollowData* followData, unsigned int channe
             if (followData != 0) {
                 follows = iSPCH_EventInFollowGroup(data->eventId, followData);
             }
-            age = now - gSpchQueue.events[i].tick;
+            age = now - gVoxEvents.events[i].tick;
             if (data->lifetime != 0 && age > data->lifetime) {
                 expired = 1;
             }
-            if (gSpchChannelFilters[channel] == 1 && (data->flags & VOXEVENT_FILTER_QUEUE)) {
-                filtered = iSPCH_FilterDropsEvent(*(EventSpec*)gSpchQueue.events[i].parameters, data);
+            if (gFilterSetting[channel] == 1 && (data->flags & VOXEVENT_FILTER_QUEUE)) {
+                filtered = iSPCH_FilterDropsEvent(*(EventSpec*)gVoxEvents.events[i].parameters, data);
             }
             if (expired) {
                 iSPCH_ClearEvent(i);
@@ -312,13 +312,13 @@ int iSPCH_ChooseEventSearch(SPCHType_FollowData* followData, unsigned int channe
                     slot = i;
                     bestAge = age;
                     bestPriority = data->priority;
-                    bestSequence = gSpchQueue.events[slot].sequence;
+                    bestSequence = gVoxEvents.events[slot].sequence;
                 } else if (data->priority == bestPriority &&
                            (age < bestAge ||
-                            (age == bestAge && gSpchQueue.events[i].sequence > bestSequence))) {
+                            (age == bestAge && gVoxEvents.events[i].sequence > bestSequence))) {
                     slot = i;
                     bestAge = age;
-                    bestSequence = gSpchQueue.events[slot].sequence;
+                    bestSequence = gVoxEvents.events[slot].sequence;
                 }
             }
         }
@@ -332,8 +332,8 @@ int iSPCH_ChooseEvent(unsigned int channel) {
     SPCHType_FollowData followData;
     int slot;
     iSPCH_InitFollowData(&followData);
-    if (gSpchHistory[channel].event.event != 0xFFFF) {
-        VoxEvent* event = iSPCH_FindEvent(&gSpchHistory[channel].event);
+    if (gVoxInGame[channel].event.event != 0xFFFF) {
+        VoxEvent* event = iSPCH_FindEvent(&gVoxInGame[channel].event);
         if (event != 0) {
             hasFollowData = iSPCH_GetFollowData(event, &followData);
         }
@@ -353,19 +353,19 @@ int iSPCH_ChooseEvent(unsigned int channel) {
 void SPCH_ClearEventQueue(void) {
     int i;
     for (i = 0; i < SPCH_QUEUE_SIZE; i++) {
-        if (gSpchQueue.events[i].active != 0) {
-            gSpchQueue.events[i].active = 0;
-            if (gSpchQueue.events[i].parameters != 0) {
-                iSPCH_MemFree(gSpchQueue.events[i].parameters);
-                gSpchQueue.events[i].parameters = 0;
+        if (gVoxEvents.events[i].active != 0) {
+            gVoxEvents.events[i].active = 0;
+            if (gVoxEvents.events[i].parameters != 0) {
+                iSPCH_MemFree(gVoxEvents.events[i].parameters);
+                gVoxEvents.events[i].parameters = 0;
             }
-            gSpchQueue.counts[gSpchQueue.events[i].channel]--;
+            gVoxEvents.counts[gVoxEvents.events[i].channel]--;
         }
     }
     for (i = 0; i < SPCH_CHANNELS; i++) {
-        gSpchQueue.lastSlots[i] = -1;
-        if (gSpchQueue.counts[i] != 0) {
-            gSpchQueue.counts[i] = 0;
+        gVoxEvents.lastSlots[i] = -1;
+        if (gVoxEvents.counts[i] != 0) {
+            gVoxEvents.counts[i] = 0;
         }
     }
     iSPCH_InitInGame();
@@ -373,40 +373,40 @@ void SPCH_ClearEventQueue(void) {
 
 // Returns how many events are waiting on a channel.
 int iSPCH_GetQueuedEventCount(unsigned int channel) {
-    return gSpchQueue.counts[channel];
+    return gVoxEvents.counts[channel];
 }
 
 // Frees a queued event and drops the channel's reference to it as the last one added.
 void iSPCH_ClearEvent(int slot) {
     if ((unsigned int)slot < SPCH_QUEUE_SIZE) {
         unsigned int channel;
-        if (gSpchQueue.events[slot].parameters != 0) {
-            iSPCH_MemFree(gSpchQueue.events[slot].parameters);
-            gSpchQueue.events[slot].parameters = 0;
+        if (gVoxEvents.events[slot].parameters != 0) {
+            iSPCH_MemFree(gVoxEvents.events[slot].parameters);
+            gVoxEvents.events[slot].parameters = 0;
         }
-        gSpchQueue.events[slot].active = 0;
-        channel = gSpchQueue.events[slot].channel;
-        if (slot == gSpchQueue.lastSlots[channel]) {
-            gSpchQueue.lastSlots[channel] = -1;
+        gVoxEvents.events[slot].active = 0;
+        channel = gVoxEvents.events[slot].channel;
+        if (slot == gVoxEvents.lastSlots[channel]) {
+            gVoxEvents.lastSlots[channel] = -1;
         }
-        gSpchQueue.counts[channel]--;
-        if (gSpchQueue.counts[channel] < 0) {
-            gSpchQueue.counts[channel] = 0;
+        gVoxEvents.counts[channel]--;
+        if (gVoxEvents.counts[channel] < 0) {
+            gVoxEvents.counts[channel] = 0;
         }
     }
 }
 
 // Clears the channel's events that were queued before the chosen one, except those marked to stay.
 void iSPCH_ClearOldEvents(int slot) {
-    unsigned int sequence = gSpchQueue.events[slot].sequence;
-    int channel = gSpchQueue.events[slot].channel;
-    int tick = gSpchQueue.events[slot].tick;
+    unsigned int sequence = gVoxEvents.events[slot].sequence;
+    int channel = gVoxEvents.events[slot].channel;
+    int tick = gVoxEvents.events[slot].tick;
     for (int i = 0; i < SPCH_QUEUE_SIZE; i++) {
-        if (i != slot && gSpchQueue.events[i].active != 0 && gSpchQueue.events[i].channel == channel) {
-            unsigned int eventTick = gSpchQueue.events[i].tick;
-            unsigned int eventSequence = gSpchQueue.events[i].sequence;
+        if (i != slot && gVoxEvents.events[i].active != 0 && gVoxEvents.events[i].channel == channel) {
+            unsigned int eventTick = gVoxEvents.events[i].tick;
+            unsigned int eventSequence = gVoxEvents.events[i].sequence;
             if ((eventTick < tick || (eventTick == tick && eventSequence < sequence)) &&
-                !(gSpchQueue.events[i].data->flags & VOXEVENT_KEEP)) {
+                !(gVoxEvents.events[i].data->flags & VOXEVENT_KEEP)) {
                 iSPCH_ClearEvent(i);
             }
         }
@@ -416,8 +416,8 @@ void iSPCH_ClearOldEvents(int slot) {
 // Asks the game's filter, if it has set one, whether the event may be spoken.
 int iSPCH_AllowEvent(EventSpec* event) {
     int allowed = 1;
-    if (gSpchCallbacks.filterEvent) {
-        allowed = gSpchCallbacks.filterEvent(event);
+    if (gCallbacks.filterEvent) {
+        allowed = gCallbacks.filterEvent(event);
     }
     return allowed;
 }
@@ -427,7 +427,7 @@ void SPCH_PlayLastEvent(unsigned int channel) {
     if (!gSpchPlaying) {
         gSpchPlaying = 1;
         if (channel < SPCH_CHANNELS && iSPCH_HasLastEvent(channel)) {
-            int slot = gSpchQueue.lastSlots[channel];
+            int slot = gVoxEvents.lastSlots[channel];
             int chosen;
             iSPCH_ClearSentenceChoiceChannel(channel);
             chosen = iSPCH_ChooseSingleSentence(slot);
@@ -458,7 +458,7 @@ int SPCH_Play(unsigned int channel) {
 // are dropped on the way.
 int SPCH_Choose(unsigned int channel) {
     int chosen = 0;
-    if (channel < SPCH_CHANNELS && gSpchQueue.counts[channel] != 0) {
+    if (channel < SPCH_CHANNELS && gVoxEvents.counts[channel] != 0) {
         int slot;
         do {
             EventSpec event;
@@ -466,7 +466,7 @@ int SPCH_Choose(unsigned int channel) {
             if (slot < 0) {
                 return chosen;
             }
-            event = *(EventSpec*)gSpchQueue.events[slot].parameters;
+            event = *(EventSpec*)gVoxEvents.events[slot].parameters;
             if (iSPCH_AllowEvent(&event) == 1) {
                 iSPCH_ClearSentenceChoiceChannel(channel);
                 chosen = iSPCH_ChooseSingleSentence(slot);

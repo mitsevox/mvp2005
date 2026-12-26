@@ -1,37 +1,37 @@
 // Draws random numbers that avoid the ones drawn lately, so that lines do not repeat too soon.
 #include "spch.h"
 
-unsigned int gSpchRandomState[6] = {0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64};
+unsigned int seedX[6] = {0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64};
 
-int gSpchRandomHistoryHead = 0;
+int gRandArrayIndex = 0;
 
-SPCHRandomPick gSpchRandomHistory[32];
+SPCHRandomPick gRandArray[32];
 
 // Draws the next number from the speech library's own additive generator.
 unsigned int iSPCH_EACrandom(void) {
     unsigned int carry = 0;
-    unsigned int sum = gSpchRandomState[5] + gSpchRandomState[4];
-    if (sum < gSpchRandomState[5] || sum < gSpchRandomState[4]) {
+    unsigned int sum = seedX[5] + seedX[4];
+    if (sum < seedX[5] || sum < seedX[4]) {
         carry = 1;
     }
-    gSpchRandomState[4] = sum;
-    sum = sum + gSpchRandomState[3] + carry;
-    carry = sum < gSpchRandomState[3];
-    gSpchRandomState[3] = sum;
-    sum = sum + gSpchRandomState[2] + carry;
-    carry = sum < gSpchRandomState[2];
-    gSpchRandomState[2] = sum;
-    sum = sum + gSpchRandomState[1] + carry;
-    carry = sum < gSpchRandomState[1];
-    gSpchRandomState[1] = sum;
-    sum = sum + gSpchRandomState[0] + carry;
-    gSpchRandomState[0] = sum;
-    if (++gSpchRandomState[5] == 0) {
-        if (++gSpchRandomState[4] == 0) {
-            if (++gSpchRandomState[3] == 0) {
-                if (++gSpchRandomState[2] == 0) {
-                    if (++gSpchRandomState[1] == 0) {
-                        sum = ++gSpchRandomState[0];
+    seedX[4] = sum;
+    sum = sum + seedX[3] + carry;
+    carry = sum < seedX[3];
+    seedX[3] = sum;
+    sum = sum + seedX[2] + carry;
+    carry = sum < seedX[2];
+    seedX[2] = sum;
+    sum = sum + seedX[1] + carry;
+    carry = sum < seedX[1];
+    seedX[1] = sum;
+    sum = sum + seedX[0] + carry;
+    seedX[0] = sum;
+    if (++seedX[5] == 0) {
+        if (++seedX[4] == 0) {
+            if (++seedX[3] == 0) {
+                if (++seedX[2] == 0) {
+                    if (++seedX[1] == 0) {
+                        sum = ++seedX[0];
                     }
                 }
             }
@@ -42,12 +42,12 @@ unsigned int iSPCH_EACrandom(void) {
 
 // Starts the speech random generator from one number.
 void iSPCH_EACseedrandom(unsigned int seed) {
-    gSpchRandomState[0] = seed + 0xf22d0e56U;
-    gSpchRandomState[1] = gSpchRandomState[0] + 0x96041893U;
-    gSpchRandomState[2] = gSpchRandomState[1] + 0x3df3b646U;
-    gSpchRandomState[3] = gSpchRandomState[2] + 0x40dde76dU;
-    gSpchRandomState[4] = gSpchRandomState[3] + 0x97327ae1U;
-    gSpchRandomState[5] = gSpchRandomState[4] + 0xd1a9fbe7U;
+    seedX[0] = seed + 0xf22d0e56U;
+    seedX[1] = seedX[0] + 0x96041893U;
+    seedX[2] = seedX[1] + 0x3df3b646U;
+    seedX[3] = seedX[2] + 0x40dde76dU;
+    seedX[4] = seedX[3] + 0x97327ae1U;
+    seedX[5] = seedX[4] + 0xd1a9fbe7U;
 }
 
 // Looks for a value among the latest picks of its group. Returns how many of that group's picks came
@@ -61,15 +61,15 @@ int iSPCH_FindRandInQueue(unsigned short value, int historyLength, unsigned shor
     if (historyLength > 32) {
         historyLength = 32;
     }
-    slot = gSpchRandomHistoryHead;
+    slot = gRandArrayIndex;
     seen = 0;
     checked = 0;
     done = 0;
     do {
         if (seen < historyLength) {
-            if (gSpchRandomHistory[slot].group == group) {
+            if (gRandArray[slot].group == group) {
                 seen++;
-                if (gSpchRandomHistory[slot].value == value) {
+                if (gRandArray[slot].value == value) {
                     done = 1;
                     age = seen - 1;
                 }
@@ -89,11 +89,11 @@ int iSPCH_FindRandInQueue(unsigned short value, int historyLength, unsigned shor
 
 // Remembers a pick in the ring of the latest 32.
 void iSPCH_AddRandToQueue(unsigned short value, unsigned short group) {
-    if (++gSpchRandomHistoryHead >= 32) {
-        gSpchRandomHistoryHead = 0;
+    if (++gRandArrayIndex >= 32) {
+        gRandArrayIndex = 0;
     }
-    gSpchRandomHistory[gSpchRandomHistoryHead].value = value;
-    gSpchRandomHistory[gSpchRandomHistoryHead].group = group;
+    gRandArray[gRandArrayIndex].value = value;
+    gRandArray[gRandArrayIndex].group = group;
 }
 
 // Forgets the previous picks, seeds the generator and throws away its first few numbers.
@@ -101,10 +101,10 @@ void iSPCH_InitRandom(unsigned int seed) {
     int i;
     int discard;
     for (i = 0; i < 32; i++) {
-        gSpchRandomHistory[i].value = 0xFFFF;
-        gSpchRandomHistory[i].group = 0xFFFF;
+        gRandArray[i].value = 0xFFFF;
+        gRandArray[i].group = 0xFFFF;
     }
-    gSpchRandomHistoryHead = 0;
+    gRandArrayIndex = 0;
     seed += seed << 16;
     iSPCH_EACseedrandom(seed);
     discard = 32 - (int)seed % 32;

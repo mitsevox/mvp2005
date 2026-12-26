@@ -6,7 +6,7 @@
 
 #include <string.h>
 
-signed char gUnk80625C78[6][6][6][6] = {
+signed char tablecopyto[6][6][6][6] = {
     {
         {{-1, -1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1, -1},
          {-1, -1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1, -1}, {-1, -1, -1, -1, -1, -1}},
@@ -93,7 +93,7 @@ signed char gUnk80625C78[6][6][6][6] = {
     },
 };
 
-signed char gUnk80626188[6][6][6] = {
+signed char mapchannel[6][6][6] = {
     {{1, 0, 0, 0, 0, 0}, {1, 0, 0, 0, 0, 0}, {1, 0, 0, 0, 0, 0}, {1, 0, 0, 0, 0, 0}, {1, 0, 0, 0, 0, 0}, {1, 0, 0, 0, 0, 0}},
     {{0, 0, 0, 0, 0, 0}, {1, 2, 0, 0, 0, 0}, {1, 3, 0, 0, 0, 0}, {1, 3, 0, 0, 0, 0}, {1, 4, 0, 0, 0, 0}, {1, 4, 0, 0, 0, 0}},
     {{0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {1, 2, 3, 0, 0, 0}, {1, 0, 3, 0, 0, 0}, {2, 1, 4, 0, 0, 0}, {2, 1, 4, 0, 0, 0}},
@@ -102,12 +102,12 @@ signed char gUnk80626188[6][6][6] = {
     {{0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0}, {1, 2, 3, 4, 5, 6}},
 };
 
-int gUnk80626260[10] = {32, 40, 88, 88, 88, 64, 32, 52, 36, 40};
+int filtersizetable[10] = {32, 40, 88, 88, 88, 64, 32, 52, 36, 40};
 
-int gUnk80626288[10] = {4, 8, 4, 4, 8, 8, 4, 8, 4, 4};
+int filtermodsizetable[10] = {4, 8, 4, 4, 8, 8, 4, 8, 4, 4};
 
 // Whether the effects buffers are there.
-int gEffectsReady = 0;
+int SNDMIXfxv2inited = 0;
 
 // The effects of each bus and the memory their buffers share.
 MIXFXNODE **lbl_806AA2C0;
@@ -124,17 +124,17 @@ extern "C" void MIX_createFxglobals() {
     int bytes = gFxBusCount * sizeof(float *) + gFxBusCount * sizeof(void *) + gFxBusCount * sizeof(float);
     void **lists = (void **)SNDMEMI_allocz(bytes);
     lbl_806AA2C4.inputs = (float **)lists;
-    lbl_806AA2D4.fx = lists + gFxBusCount;
-    lbl_806AA2D4.wetHistory = (float *)(lbl_806AA2D4.fx + gFxBusCount);
+    sndmix.fx = lists + gFxBusCount;
+    sndmix.wetHistory = (float *)(sndmix.fx + gFxBusCount);
     memset(lists, 0, bytes);
     lbl_806AA2C0 = (MIXFXNODE **)SNDMEMI_allocz(gFxBusCount * sizeof(MIXFXNODE *));
     memset(lbl_806AA2C0, 0, gFxBusCount * sizeof(MIXFXNODE *));
-    gEffectsReady = 1;
+    SNDMIXfxv2inited = 1;
 }
 
 // Releases the mixer effects lists and their shared gain allocation.
 extern "C" void MIX_destroyFxglobals() {
-    if (gEffectsReady) {
+    if (SNDMIXfxv2inited) {
         SNDMEMI_free(lbl_806AA2C4.inputs);
         for (int i = 0; i < gFxBusCount; ++i) {
             MIXFXNODE *node = lbl_806AA2C0[i];
@@ -148,6 +148,6 @@ extern "C" void MIX_destroyFxglobals() {
             }
         }
         SNDMEMI_free(lbl_806AA2C0);
-        gEffectsReady = 0;
+        SNDMIXfxv2inited = 0;
     }
 }

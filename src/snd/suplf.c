@@ -19,7 +19,7 @@ int SFILTER_unpacklf(void *state, int count, void *, void *output, int) {
             }
             if (unpack->unpack) {
                 const unsigned char *samples = (const unsigned char *)unpack->samples;
-                lbl_806AA2D4.decode16(available, (const short *)(samples + (frame << 1)), dest);
+                sndmix.decode16(available, (const short *)(samples + (frame << 1)), dest);
             }
             dest += available;
             unpack->frame += available;

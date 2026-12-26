@@ -6,38 +6,38 @@ SPCHAllocateCallback gSpchAllocate = 0;
 
 SPCHReleaseCallback gSpchRelease = 0;
 
-SPCHHostCallbacks gSpchHost = {0};
+SPCHHostCallbacks gExtVecs = {0};
 
-int gSpchInitialized = 0;
+int gSPCH_Initialized = 0;
 
-SPCHBankEntry* gSpchBanks = 0; // Sorted by bank and subbank.
+SPCHBankEntry* gVoxBanks = 0; // Sorted by bank and subbank.
 
-int gSpchNextBankHandle = 0;
+int gUniqueBankHandle = 0;
 
-int gSpchBankCapacity = 0;
+int gNumBanks = 0;
 
-int gSpchBankCount = 0;
+int gBankCount = 0;
 
-SPCHAddEventCallback SPCH_AddEvent = 0;
+SPCHAddEventCallback gSPCH_AddEvent = 0;
 
-int gSpchUseCycles = 1; // Every sample of a bank with cycles plays once before any plays again.
+int gClearCycle = 1; // Every sample of a bank with cycles plays once before any plays again.
 
-SPCHCallbacks gSpchCallbacks;
+SPCHCallbacks gCallbacks;
 
-EventDatInfo gSpchEventDats[SPCH_CHANNELS];
+EventDatInfo gEventDats[SPCH_CHANNELS];
 
-SPCHEventQueue gSpchQueue;
+SPCHEventQueue gVoxEvents;
 
-SPCHChannelHistory gSpchHistory[SPCH_CHANNELS];
+SPCHChannelHistory gVoxInGame[SPCH_CHANNELS];
 
-unsigned int gSpchCycle;
+unsigned int gGameNum;
 
-int gSpchBytesPerSecond;
+int gDataRate;
 
-int gSpchChannelFilters[SPCH_CHANNELS]; // 1 while a channel speaks only what its databases' filters allow.
+int gFilterSetting[SPCH_CHANNELS]; // 1 while a channel speaks only what its databases' filters allow.
 
-unsigned int gSpchQueueLookahead;
+unsigned int gPreLoadTicks;
 
-unsigned int gSpchLastEventTick;
+unsigned int gLastTick;
 
-unsigned short gSpchLastEventSequence;
+unsigned short gLastSubTick;

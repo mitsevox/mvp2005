@@ -125,7 +125,7 @@ void SNDAEMSI_streamdrylevel(int handle, int value) {
 void SNDAEMSI_streaminputstub(int, int) {}
 
 // What each kind of input of a stream player changes.
-AemsDef::PLAYERINTERFACEFN *gStreamInterfaceFns[12] = {
+AemsDef::PLAYERINTERFACEFN *SNDAEMSstreaminputfn[12] = {
     SNDAEMSI_streampitchmult,
     SNDAEMSI_streamtimemult,
     SNDAEMSI_streamvol,
@@ -168,7 +168,7 @@ AemsDef::PLAYERHANDLE SNDAEMSI_playerplaystream(AemsDef::PLAYERSTATE *player, Ae
         }
         for (i = 0; i <= STREAMINPUT_DRYLEVEL; ++i) {
             if (stream->input[i] != values[i]) {
-                gStreamInterfaceFns[i](stream->sndstrmhandle, values[i]);
+                SNDAEMSstreaminputfn[i](stream->sndstrmhandle, values[i]);
                 stream->input[i] = values[i];
             }
         }
@@ -234,7 +234,7 @@ int SNDAEMSI_playerupdatestream(AemsDef::PLAYERSTATE *player) {
     AemsDef::PLAYERINPUTSTATE *input = reinterpret_cast<AemsDef::PLAYERINPUTSTATE *>(player + 1);
     for (int i = 0; i < player->settings.numinputs; ++i, ++input) {
         if (stream->input[input->settings.type] != input->value) {
-            gStreamInterfaceFns[input->settings.type](stream->sndstrmhandle, input->value);
+            SNDAEMSstreaminputfn[input->settings.type](stream->sndstrmhandle, input->value);
             stream->input[input->settings.type] = input->value;
         }
     }

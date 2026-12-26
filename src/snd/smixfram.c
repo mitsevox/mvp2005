@@ -5,7 +5,7 @@
 
 // Returns the unpacker's current frame or -1 when the voice does not publish a cursor.
 extern "C" int MIX_getframe(int index) {
-    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+    SNDMIXVOICE *voice = &sndmix.voices[index];
     if (voice->getFrame) {
         return voice->getFrame(voice->unpack);
     }

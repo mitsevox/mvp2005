@@ -6,7 +6,7 @@
 
 // Updates the voice's low-pass cutoff, bypassing the filter at full bandwidth.
 extern "C" void MIX_setlowpass(int index, float factor) {
-    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+    SNDMIXVOICE *voice = &sndmix.voices[index];
     if (factor < 1.0f) {
         if (!voice->lowpass) {
             voice->lowpass = (LPFRCSTATE *)SNDMEMI_allocz(sizeof(LPFRCSTATE));

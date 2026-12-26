@@ -64,7 +64,9 @@ struct MEMHOOKS {
     }
 };
 
-extern MEMHOOKS gMemHooks;
+namespace Realmem {
+extern MEMHOOKS gAllocFreeCallbacks;
+}
 extern MEMCLASS* memclass[64];
 extern int mb_default;
 

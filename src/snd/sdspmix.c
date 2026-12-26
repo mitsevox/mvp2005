@@ -29,7 +29,7 @@ enum {
 
 // How loud a sound is in the four speakers (front left, front right, back left, back right), by its
 // angle in 256 steps.
-unsigned short gPanVolumes[256][4] = {
+unsigned short SNDDRV_dolbypl2balances[256][4] = {
     {23170, 23170, 0, 0}, {22719, 23612, 0, 0}, {22259, 24047, 0, 0}, {21789, 24473, 0, 0},
     {21310, 24891, 0, 0}, {20820, 25302, 0, 0}, {20320, 25706, 0, 0}, {19807, 26103, 0, 0},
     {19283, 26493, 0, 0}, {18745, 26876, 0, 0}, {18194, 27252, 0, 0}, {17628, 27621, 0, 0},
@@ -119,10 +119,10 @@ void SNDDRV_DSPMixerSetPan(_AXVPB *voice, float *levels, unsigned short azimuth,
     if (lbl_8069E1C4 == 4) {
         int angle = azimuth >> 8;
         if (!isLfe) {
-            channel->newRight = gPanVolumes[angle][1];
-            channel->newAuxBRight = gPanVolumes[angle][3];
-            channel->newAuxBLeft = gPanVolumes[angle][2];
-            channel->newLeft = gPanVolumes[angle][0];
+            channel->newRight = SNDDRV_dolbypl2balances[angle][1];
+            channel->newAuxBRight = SNDDRV_dolbypl2balances[angle][3];
+            channel->newAuxBLeft = SNDDRV_dolbypl2balances[angle][2];
+            channel->newLeft = SNDDRV_dolbypl2balances[angle][0];
         } else {
             channel->newRight = channel->newAuxBRight = channel->newAuxBLeft = channel->newLeft = 0;
         }

@@ -14,19 +14,19 @@ void UtilMachineSpecificConfig(void)
 
     for (scanLimit = 0; scanLimit < 65; ++scanLimit) {
         if (scanLimit <= 1)
-            lbl_8069C4A0[scanLimit] = IDct1_GC;
+            idct[scanLimit] = IDct1_GC;
         else if (scanLimit <= 10)
-            lbl_8069C4A0[scanLimit] = IDct10_GC;
+            idct[scanLimit] = IDct10_GC;
         else
-            lbl_8069C4A0[scanLimit] = IDctSlow_GC;
+            idct[scanLimit] = IDctSlow_GC;
     }
     for (scanLimit = 0; scanLimit < 65; ++scanLimit) {
         if (scanLimit <= 1)
-            lbl_8069C5A4[scanLimit] = IDct1_GC;
+            idctc[scanLimit] = IDct1_GC;
         else if (scanLimit <= 10)
-            lbl_8069C5A4[scanLimit] = IDct10_GC;
+            idctc[scanLimit] = IDct10_GC;
         else
-            lbl_8069C5A4[scanLimit] = IDctSlow_GC;
+            idctc[scanLimit] = IDctSlow_GC;
     }
 
     lbl_806EF424 = ClearSysState_C;

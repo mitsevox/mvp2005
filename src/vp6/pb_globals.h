@@ -23,8 +23,8 @@ typedef struct {
     short y;
 } MOTION_VECTOR;
 
-extern VP6_IDCT lbl_8069C4A0[65];
-extern VP6_IDCT lbl_8069C5A4[65];
+extern VP6_IDCT idct[65];
+extern VP6_IDCT idctc[65];
 
 // The frame-header reader loads big-endian words from an unaligned stream.
 typedef struct {

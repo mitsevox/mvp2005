@@ -1,14 +1,15 @@
 #include "snd/cmn/sndunpack.h"
 
+namespace Snd {
 
 // How much of the last two samples each of the four predictors carries over.
-float gXaPredictors[2][4] = {
+float xafilterf[2][4] = {
     {0.0f, 0.9375f, 1.796875f, 1.53125f},
     {0.0f, 0.0f, -0.8125f, -0.859375f},
 };
 
 // The step of each nibble at each scale.
-float gXaNibbleTable[16][16] = {
+float xatablef[16][16] = {
     {0.0f, 4096.0f, 8192.0f, 12288.0f, 16384.0f, 20480.0f, 24576.0f, 28672.0f, -32768.0f, -28672.0f, -24576.0f, -20480.0f, -16384.0f, -12288.0f, -8192.0f, -4096.0f},
     {0.0f, 2048.0f, 4096.0f, 6144.0f, 8192.0f, 10240.0f, 12288.0f, 14336.0f, -16384.0f, -14336.0f, -12288.0f, -10240.0f, -8192.0f, -6144.0f, -4096.0f, -2048.0f},
     {0.0f, 1024.0f, 2048.0f, 3072.0f, 4096.0f, 5120.0f, 6144.0f, 7168.0f, -8192.0f, -7168.0f, -6144.0f, -5120.0f, -4096.0f, -3072.0f, -2048.0f, -1024.0f},
@@ -26,6 +27,8 @@ float gXaNibbleTable[16][16] = {
     {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
 };
+
+}
 
 namespace Snd {
 
@@ -67,9 +70,9 @@ void decodexac(MXAPACKETF *packet) {
         } else {
             unsigned char header = *packet->samples;
             packet->frames -= 28;
-            float previous = gXaPredictors[0][header >> 4];
-            float older = gXaPredictors[1][header >> 4];
-            float *codebook = gXaNibbleTable[header & 15];
+            float previous = Snd::xafilterf[0][header >> 4];
+            float older = Snd::xafilterf[1][header >> 4];
+            float *codebook = Snd::xatablef[header & 15];
             ++packet->samples;
             for (int i = 0; i < 14; ++i) {
                 unsigned char codes = packet->samples[i];
@@ -86,12 +89,12 @@ void decodexac(MXAPACKETF *packet) {
 
 // Allocates XA decoder storage through the sound library's allocator.
 void *CEAXABLKDecf::operator new(unsigned int size) {
-    return lbl_806AA884(size);
+    return Snd::CODANew(size);
 }
 
 // Returns XA decoder storage through the sound library's allocator.
 void CEAXABLKDecf::operator delete(void *decoder) {
-    lbl_806AA888(decoder);
+    Snd::CODADelete(decoder);
 }
 
 // Starts with no packet, no decoded samples waiting and a clear predictor history.

@@ -16,7 +16,7 @@ signed char gStreamSpeakers[6][6] = {
     {1, 0, 2, 3, 4, 5},
 };
 
-SNDSTREAMSTATE lbl_8069CADC;
+SNDSTREAMSTATE sndss;
 
 namespace Snd {
 
@@ -109,12 +109,12 @@ SNDSTREAMCHANNEL *SNDSTRMI_getstreamptr(int handle) {
     if (handle >= sndgs.sso.set.maxstreams || handle < 0) {
         return 0;
     }
-    return lbl_8069CADC.pssc[handle];
+    return sndss.pssc[handle];
 }
 
 // Recycles a finished request and detaches it from the parser if it was active.
 void SNDSTRMI_removerequest(int handle) {
-    SNDSTREAMCHANNEL *stream = lbl_8069CADC.pssc[handle & 0xFF];
+    SNDSTREAMCHANNEL *stream = sndss.pssc[handle & 0xFF];
     Snd::SNDSTREAMREQUEST *request = SNDSTRMI_getrequestptr(handle);
     SNDLINKI_remove(&stream->allocatedrequests, &request->node);
     SNDLINKI_push(&stream->freerequests, &request->node);
@@ -126,7 +126,7 @@ void SNDSTRMI_removerequest(int handle) {
 // Return an externally backed packet's chunk to its owning stream.
 void SNDSTRMI_releasecallback(void *packet, void *) {
     STREAMCHUNKHDR *header = ((STREAMCHUNKHDR **)packet)[-1];
-    STREAM_release(lbl_8069CADC.pssc[header->tag[3]]->streamhandle, header);
+    STREAM_release(sndss.pssc[header->tag[3]]->streamhandle, header);
 }
 
 // Accounts for consumed frames and retires requests whose last frame has played.
@@ -157,7 +157,7 @@ void SNDSTRMI_framescallback(int, int frames, void *client) {
 
 // Reads the format of the next sound. Playback starts at once, or when the sound before it, of another format, is over.
 int SNDSTRMI_parseheader(int handle, STREAMCHUNKHDR *chunk) {
-    SNDSTREAMCHANNEL *stream = lbl_8069CADC.pssc[handle];
+    SNDSTREAMCHANNEL *stream = sndss.pssc[handle];
     SNDSAMPLEDESC description;
     int entry = 0;
 
@@ -246,7 +246,7 @@ int SNDSTRMI_parsechunk(int handle, STREAMCHUNKHDR *chunk) {
     enum { DATA_TAG = 0x5343446C, HEADER_TAG = 0x5343486C };
     unsigned int tag;
     memcpy(&tag, chunk->tag, sizeof(tag));
-    SNDSTREAMCHANNEL *stream = lbl_8069CADC.pssc[handle];
+    SNDSTREAMCHANNEL *stream = sndss.pssc[handle];
     if (tag == DATA_TAG) {
         SNDSTRMI_parsedata(stream, chunk);
     } else if (tag == HEADER_TAG) {
@@ -288,7 +288,7 @@ bool SNDSTRMI_isheld(SNDSTREAMCHANNEL *stream) {
 int SNDSTRMI_numcreated() {
     int streams = 0;
     for (int handle = 0; handle < sndgs.sso.set.maxstreams; ++handle) {
-        if (lbl_8069CADC.pssc[handle]) {
+        if (sndss.pssc[handle]) {
             ++streams;
         }
     }
@@ -299,7 +299,7 @@ int SNDSTRMI_numcreated() {
 void SNDSTRMI_service() {
     SNDSYS_entercritical();
     for (int handle = 0; handle < sndgs.sso.set.maxstreams; ++handle) {
-        SNDSTREAMCHANNEL *stream = lbl_8069CADC.pssc[handle];
+        SNDSTREAMCHANNEL *stream = sndss.pssc[handle];
         if (!stream || !stream->allocatedrequests.items) {
             continue;
         }
@@ -379,7 +379,7 @@ int SNDSTRMI_create(SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pme
 
     SNDSYS_entercritical();
     for (i = 0; i < sndgs.sso.set.maxstreams; ++i) {
-        if (!lbl_8069CADC.pssc[i]) {
+        if (!sndss.pssc[i]) {
             goto success;
         }
     }
@@ -447,7 +447,7 @@ success:
         iSNDserveraddclient(SNDSTRMI_service);
         sndgs.streamrestore = SNDSTRMI_destroyall;
     }
-    lbl_8069CADC.pssc[handle] = stream;
+    sndss.pssc[handle] = stream;
     if (!fromtap) {
         SNDSTRM_setgreedylevel(handle, STREAM_buffersize(stream->streamhandle) / 3);
     }
@@ -479,7 +479,7 @@ int SNDSTRM_destroy(int sndstreamhandle) {
     SNDPKTPLAY_destroy(stream->packetinstancehandle);
     STREAMHANDLE streamhandle = stream->streamhandle;
     int fromtap = stream->fromtap;
-    lbl_8069CADC.pssc[sndstreamhandle] = 0;
+    sndss.pssc[sndstreamhandle] = 0;
     SNDSYS_leavecritical();
     if (!fromtap) {
         STREAM_destroy(streamhandle);

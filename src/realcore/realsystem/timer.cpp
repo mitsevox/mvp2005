@@ -9,7 +9,7 @@ extern unsigned int lbl_806EEAF4;
 
 // Reads the counter advanced by the periodic timer alarm.
 extern "C" int TIMER_getticks() {
-    return lbl_806EEAE0;
+    return ticks;
 }
 
 // Returns the unsigned tick difference since the previous call and updates the saved counter.
@@ -41,5 +41,5 @@ extern "C" int TIMER_deadlinepassed() {
 
 // Returns the configured frequency of the regular timer.
 extern "C" int TIMER_getfrequency() {
-    return lbl_806EEADC;
+    return TIMERhz;
 }
