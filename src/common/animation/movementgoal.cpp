@@ -53,8 +53,8 @@ static inline void DrawMarker(COORD3 point, const cFloatColor& color, float size
 void cRunGoal::Reset() {
     mEvent = 2;
     mBase = -1;
-    mFlag13 = mHasUnk54 = mUseUnk4C = 0;
-    mUnk5C = -1.0f;
+    mFlag13 = mHasSpeedScale = mHasTimeToArrive = 0;
+    mTimeLimit = -1.0f;
 }
 
 // Sets the movement point on the field plane in both requests.
@@ -100,31 +100,32 @@ cRunGoal* cRunGoal::SetDirection(COORD3 direction) {
     return this;
 }
 
-// Carries a positive motion override and the owning player's reference value into movement selection.
+// Has the player be there at a scene time, and no slower than their usual run. 0 or less leaves the
+// time to the player.
 cRunGoal* cRunGoal::SetTimeToArrive(float value) {
     if (value > 0.0f) {
-        mUnk4C = value;
-        mUseUnk4C = 1;
+        mTimeToArrive = value;
+        mHasTimeToArrive = 1;
     } else {
-        mUseUnk4C = 0;
+        mHasTimeToArrive = 0;
     }
     mMovement->SetTimeToArrive(value);
     mMovement->SetUnk78(GetMovementRequestOwner(this)->mFloat724);
     return this;
 }
 
-// Marks the payload's extra motion value as present and forwards it to the inner goal.
+// Sets what the player's running speed is multiplied by.
 cRunGoal* cRunGoal::SetSpeedScale(float value) {
-    mHasUnk54 = 1;
-    mUnk54 = value;
+    mHasSpeedScale = 1;
+    mSpeedScale = value;
     mMovement->SetSpeedScale(value);
     return this;
 }
 
-// Updates the motion value used to compare movement requests.
+// Gives the run a number of seconds, after which it ends.
 cRunGoal* cRunGoal::SetTimeLimit(float value) {
-    mUnk5C = value;
-    mMovement->SetUnk84(value);
+    mTimeLimit = value;
+    mMovement->SetTimeLimit(value);
     return this;
 }
 
@@ -194,7 +195,7 @@ float GetRunAnimationSpeed(cPlayer* player, int run, int) {
 
 // Initializes the inner movement selection and its optional values for a new animation action.
 void cGoalMovement::Reset() {
-    mFlag13 = mUseUnk7C = mUnkFlag17 = mUnkFlag15 = mUnkFlag14 = mUseUnk80 = mUseUnk74 = 0;
+    mFlag13 = mUseUnk7C = mUnkFlag17 = mUnkFlag15 = mUnkFlag14 = mHasSpeedScale = mHasTimeToArrive = 0;
     mEvent = 2;
     mMode = 0;
     mStartKind = -1;
@@ -204,7 +205,7 @@ void cGoalMovement::Reset() {
     mLean = 0.0f;
     mAnimationSpeed = 0.0f;
     mSetOffTime = -1.0f;
-    mUnk84 = -1.0f;
+    mTimeLimit = -1.0f;
     mUnk78 = -1.0f;
     mUnk7C = -1.0f;
     mStrideLength = 0.0f;
@@ -253,27 +254,27 @@ cGoalMovement* cGoalMovement::SetDirection(COORD3 direction) {
     return this;
 }
 
-// Enables a positive motion override. A nonpositive value restores ordinary selection.
+// Has the player be there at a scene time. 0 or less leaves the time to the player.
 cGoalMovement* cGoalMovement::SetTimeToArrive(float value) {
     if (value > 0.0f) {
-        mUnk74 = value;
-        mUseUnk74 = 1;
+        mTimeToArrive = value;
+        mHasTimeToArrive = 1;
     } else {
-        mUseUnk74 = 0;
+        mHasTimeToArrive = 0;
     }
     return this;
 }
 
-// Enables the override supplied by the action's extra motion value.
+// Sets what the player's running speed is multiplied by.
 cGoalMovement* cGoalMovement::SetSpeedScale(float value) {
-    mUnk80 = value;
-    mUseUnk80 = 1;
+    mSpeedScale = value;
+    mHasSpeedScale = 1;
     return this;
 }
 
-// Stores the motion value later used when comparing movement requests.
-cGoalMovement* cGoalMovement::SetUnk84(float value) {
-    mUnk84 = value;
+// Gives the movement a number of seconds, after which it ends.
+cGoalMovement* cGoalMovement::SetTimeLimit(float value) {
+    mTimeLimit = value;
     return this;
 }
 
@@ -282,9 +283,9 @@ cGoalMovement* cGoalMovement::SetUnk84(float value) {
 bool cGoalMovement::IsFinished(cPlayer* player, cChooseTarget* target) {
     if (mUnk0C > 2)
         return false;
-    if (mUseUnk74) {
+    if (mHasTimeToArrive) {
         float now = player->mScene->GetFrameTime();
-        if (now < mUnk74)
+        if (now < mTimeToArrive)
             return false;
     }
     unsigned int kind = 0;
@@ -389,7 +390,7 @@ int cGoalMovement::ChooseMode(cPlayer* player, cChooseTarget* target) {
     if (kind == 0xB4F5C907)
         range = 24.0f * 24.0f;
     bool hurry = true;
-    if (!mUseUnk74) {
+    if (!mHasTimeToArrive) {
         float rate = player->GetRunRate(GetMovementSetup());
         // A metre a second over a jog.
         hurry = rate >= player->mFloat724 + 39.37008f;
@@ -687,7 +688,7 @@ int cGoalMovement::SelectMovementForPlayer(cPlayer* player) {
             return 1;
         }
     }
-    if (mUnk0C > 1 && mUnk84 > 0.0f && now - mStartTime > mUnk84)
+    if (mUnk0C > 1 && mTimeLimit > 0.0f && now - mStartTime > mTimeLimit)
         return ClearAlternateMovement();
     if (TagRunner(player, mRunnerToTag))
         return 3;
@@ -751,7 +752,7 @@ void cGoalMovement::SetStartTime(cPlayer* player) {
         SelectMovement(player, &target, 1, -1.0f, 0, 0, 0);
         mUnk78 = speed;
         float needed = target.mPlanTime;
-        float left = mUnk74 - now;
+        float left = mTimeToArrive - now;
         float spare = left - needed;
         mSetOffTime = now + spare;
     }
@@ -838,11 +839,11 @@ int cGoalMovement::UpdateTurn(cPlayer* player) {
         int answer = node->PlayAhead(&target, 0x58A2B20F, lbl_806242B4, &time, &end, &endAngles, 0,
                                      cAnimationNode::kMoveState);
         if (answer & cAnimationNode::kReached) {
-            if (mUseUnk74) {
+            if (mHasTimeToArrive) {
                 float rate = gMaxTurnRate;
-                float left = mUnk74 - now;
+                float left = mTimeToArrive - now;
                 if (left > 0.0f) {
-                    rate = time / (mUnk74 - now);
+                    rate = time / (mTimeToArrive - now);
                     rate = CLAMP(rate, 1.0f, gMaxTurnRate);
                 }
                 player->mChooserValues.SetValue(kValue09, rate);
@@ -1249,12 +1250,12 @@ void cGoalMovement::TurnToFace(cPlayer* player) {
         int answer = node->PlayAhead(&target, 0xB4F5C907, lbl_806242B4, &time, 0, &endAngles, 0,
                                      cAnimationNode::kMoveState);
         if (answer & cAnimationNode::kReached) {
-            if (mUseUnk74) {
+            if (mHasTimeToArrive) {
                 float now = player->mScene->GetFrameTime();
                 float rate = gMaxFaceRate;
-                float left = mUnk74 - now;
+                float left = mTimeToArrive - now;
                 if (left > 0.0f) {
-                    rate = time / (mUnk74 - now);
+                    rate = time / (mTimeToArrive - now);
                     rate = CLAMP(rate, 1.0f, gMaxFaceRate);
                 }
                 player->mChooserValues.SetValue(kValue09, rate);
@@ -1686,8 +1687,8 @@ int cGoalMovement::TurnAtEnd(cPlayer* player) {
 // Uses the requested run-speed scale when present, otherwise calculates the movement speed.
 float cGoalMovement::GetMovementSpeed(cPlayer* player, cChooseTarget* target) {
     float speed = -1.0f;
-    if (mUseUnk80)
-        speed = player->GetScaledRunSpeed(mUnk80);
+    if (mHasSpeedScale)
+        speed = player->GetScaledRunSpeed(mSpeedScale);
     else
         speed = CalculateMovementSpeed(player, target, -1, 0);
     return speed;
@@ -1727,7 +1728,7 @@ float cGoalMovement::CalculateMovementSpeed(cPlayer* player, cChooseTarget* targ
     float speed = 0.0f;
     if (measure)
         *measure = -1.0f;
-    if (mUseUnk74) {
+    if (mHasTimeToArrive) {
         COORD3 position;
         float heading;
         unsigned int kind;
@@ -1738,7 +1739,7 @@ float cGoalMovement::CalculateMovementSpeed(cPlayer* player, cChooseTarget* targ
         float now = GetMovementRequestScene(this)->GetFrameTime();
         if (target)
             now += target->mPlanTime;
-        float left = mUnk74 - now;
+        float left = mTimeToArrive - now;
         float distance = Length(Subtract(GetMovementDestination(), player->GetGroundPosition()));
         if (!IsAnimationCode9Or11(player, target)) {
             if (mMode == 0) {
@@ -1841,7 +1842,7 @@ float cGoalMovement::SetRunValues(cPlayer* player, float heading, float startHea
     float turn = AngleBetween(finalHeading, wayHeading);
     player->mChooserValues.SetValue(kValueMedDistDirection, turn);
     float rate = -1.0f;
-    if (mUseUnk74) {
+    if (mHasTimeToArrive) {
         float slow = (player->mFloat720 + player->mFloat724) * 0.5f;
         float run = player->mFloat728;
         rate = 1.0f;
@@ -1927,10 +1928,10 @@ float cGoalMovement::GetTurnLimit(cPlayer* player) {
             }
         }
         cCatchGoal* goal = mGoal->mAction->GetCatch();
-        if (goal && mUseUnk74 && mHasDestination) {
+        if (goal && mHasTimeToArrive && mHasDestination) {
             COORD3 position = player->GetGroundPosition();
             float now = player->mScene->GetFrameTime();
-            float left = mUnk74 - now;
+            float left = mTimeToArrive - now;
             if (left > 0.5f) {
                 float distance = Length(Subtract(GetDestination(), position));
                 float needed = distance / left;
@@ -2036,7 +2037,7 @@ void cGoalMovement::AvoidTeammate(cPlayer* player, cTPScene* scene) {
     if (mAlternateMovement || mMode == kModeFacing || IsRunner(player))
         return;
     int slot = player->mSlot;
-    if (slot > kSlotRunnerThird || mRunnerToTag || mUseUnk74 || IsAnimationCode12(player, 0))
+    if (slot > kSlotRunnerThird || mRunnerToTag || mHasTimeToArrive || IsAnimationCode12(player, 0))
         return;
     cMoveGoal* move = mGoal->mAction->GetMoveGoal();
     if (move && (move->GetMode() == 2 || move->GetMode() == 22 || move->GetMode() == 23))
@@ -2387,7 +2388,7 @@ bool cGoalMovement::HasSameMovement(cGoalMovement* other, cPlayer* player, cChoo
     if (!other)
         return false;
     if (mMode == kModeBaseRun) {
-        if (Abs(mUnk84 - other->mUnk84) > 0.05f)
+        if (Abs(mTimeLimit - other->mTimeLimit) > 0.05f)
             return false;
         if (mUnk38 != other->mGoal->mUnk38)
             return false;
@@ -2410,9 +2411,9 @@ bool cGoalMovement::HasSameMovement(cGoalMovement* other, cPlayer* player, cChoo
             return false;
         if (FlatLengthSquared(Subtract(GetDestination(), other->GetDestination())) > range)
             return false;
-        if (mUseUnk80 && other->mUseUnk80 && Abs(mUnk80 - other->GetUnk80()) > 0.05f)
+        if (mHasSpeedScale && other->mHasSpeedScale && Abs(mSpeedScale - other->GetSpeedScale()) > 0.05f)
             return false;
-        if (mUseUnk74 && other->mUseUnk74 && Abs(mUnk74 - other->GetUnk74()) > 0.15f)
+        if (mHasTimeToArrive && other->mHasTimeToArrive && Abs(mTimeToArrive - other->GetTimeToArrive()) > 0.15f)
             return false;
         return true;
     }

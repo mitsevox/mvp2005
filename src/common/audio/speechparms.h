@@ -122,7 +122,7 @@ int DoubleSwitchSpotToBit(int spot);
 int SpeedToMask(float speed);
 int BatterSpeedToMask(float rating);
 int BatsToMask(int value);
-int BatContactToMask(int unknown, float quality);
+int BatContactToMask(int isBroken, float quality);
 void SaveInfielderAngles(cTPScene* scene);
 int InningsLeftToMask(unsigned int inning, unsigned int inningLimit);
 int HasRecordedNameToMask(int recorded);

@@ -284,7 +284,7 @@ public:
     void FinishRunnerAssignmentUpdate();
     bool HasRunnerPastSlotBase();
     float GetScaledRunnerSpeed(cPlayer* runner, float scale);
-    int ChooseLeadTuning(int lead, int runners, int situation);
+    int ChooseLeadTuning(int base, int steps, int situation);
     int GetRunnerMoveIdForFielder();
     int WillFlyBallBeCaught();
     int GetBaseNearBall();

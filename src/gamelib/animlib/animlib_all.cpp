@@ -4448,15 +4448,15 @@ void cWarpObject::Finish(int flags)
     }
 }
 
-// The eyes come from the first two of the player's points, the hat from the other two.
+// Puts the eyes and the hat where the player's model has them.
 void cWarpObject::PlaceFace(int level)
 {
     cChooseContext* context = mContext;
     if (level == 0) {
         COORD3 left;
         COORD3 right;
-        context->GetChoicePoint0(&left);
-        context->GetChoicePoint1(&right);
+        context->GetLeftEyePoint(&left);
+        context->GetRightEyePoint(&right);
         ScaleBy(left, 4.235f);
         ScaleBy(right, 4.235f);
         SetBonePosition(mShownPose, gAnimationProvider->GetLeftEyeNodeIndex(), left);
@@ -4465,11 +4465,11 @@ void cWarpObject::PlaceFace(int level)
     int hat = gAnimationProvider->GetHatNodeIndex();
     if (hat != -1) {
         COORD3 scale;
-        context->GetChoicePoint2(&scale);
+        context->GetHatScale(&scale);
         SetBoneScale(mShownPose, hat, scale);
         if (!context->IsUnk71CPositive()) {
             COORD3 position;
-            context->GetChoicePoint3(&position);
+            context->GetHatPoint(&position);
             ScaleBy(position, 4.235f);
             SetBonePosition(mShownPose, hat, position);
             SetBoneRotation(mShownPose, hat, sHatTurn);

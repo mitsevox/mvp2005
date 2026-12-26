@@ -2244,9 +2244,9 @@ bool cCatchGoal::HasSameGoal(const cCatchGoal* other)
         COORD3 offset = Subtract(point, otherPoint);
         if (DotProduct(offset, offset) < 144.0f
             && Abs(mTime - other->GetCombinedTime()) <= 0.35f) {
-            if (mMovement->mUseUnk74) {
+            if (mMovement->mHasTimeToArrive) {
                 float change = mTime - other->GetCombinedTime();
-                mMovement->SetTimeToArrive(mMovement->GetUnk74() - change);
+                mMovement->SetTimeToArrive(mMovement->GetTimeToArrive() - change);
             }
             mTime = other->GetCombinedTime();
             return 1;

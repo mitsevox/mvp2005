@@ -1212,7 +1212,7 @@ void cAmbientAudioMixer::PlayVendor()
         int roll = RollPercent();
         if (GetStadiumBallpark(mScene->mBackend->mConditions->mStadium) == PARK_OWNER) {
             int count;
-            const int* items = mScene->mBackend->mConditions->GetParkItems(&count);
+            const int* items = mScene->mBackend->mConditions->GetStandGoods(&count);
             if (count > 0) {
                 SoundBankManager::Get()->Play(SOUND_vendor_create_ballpark,
                                               items[count > 0 ? rand() % count : 0] + 101, 0, 0, 0);

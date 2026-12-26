@@ -164,8 +164,8 @@ void cFENotifiedSimProg::PlayToYearEnd(int withDates, int value2, int value3) {
     Start(withDates, value2, title, value3);
 }
 
-// Plays the next day behind the scenes: the popup stays hidden.
-void cFENotifiedSimProg::PlayNextDayHidden(int value) {
+// Does what the day that is on begins with, before its games. The popup stays hidden.
+void cFENotifiedSimProg::DoStartDayTasksHidden(int value) {
     cSeason* season = cSeason::Get();
     mValue = value;
     mUnk338 = 1;

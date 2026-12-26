@@ -713,7 +713,7 @@ void cPlayer::Init()
     mInt914 = 0;
     mCatchGoal910 = 0;
     mFloat90C = 0.0f;
-    mPlayer918 = 0;
+    mThrowReceiver = 0;
     mPos91C = gNoCoords;
     mTagRunner = 0;
     mHitBodyPart = BODYPART_NONE;
@@ -1239,8 +1239,9 @@ void cPlayer::RefreshHandedness()
     mLeftHanded = leftHanded;
 }
 
-// Gives the chooser a point from the best occupied slot, or zero without a scene or choice.
-void cPlayer::GetChoicePoint(int index, COORD3* point)
+// Where one of the eyes or the hat is on the head of the player's nearest model. Zero without a
+// scene or a model.
+void cPlayer::GetHeadPoint(int index, COORD3* point)
 {
     cTPScene* scene = mScene;
     point->x = point->y = point->z = 0.0f;
@@ -1250,14 +1251,14 @@ void cPlayer::GetChoicePoint(int index, COORD3* point)
     int priority = 4;
     cPlayerModel* best = 0;
     for (int slot = 0; slot < 6; ++slot) {
-        cPlayerModel* choice = mModels[slot];
-        if (choice && choice->mPriority < priority) {
-            priority = choice->mPriority;
-            best = choice;
+        cPlayerModel* model = mModels[slot];
+        if (model && model->mPriority < priority) {
+            priority = model->mPriority;
+            best = model;
         }
     }
     if (best)
-        *point = best->mPoints[index];
+        *point = best->mHeadPoints[index];
 }
 
 // More of the debug menu's switches.
@@ -1415,11 +1416,11 @@ bool cPlayer::HasOwnFace()
     return mAppearance.mFace < GENERIC_FACE;
 }
 
-// Whether the player is good enough for the best moves: true but for a bench player, and for one
-// with a poor record in the field.
+// Whether the player is a star, for the scripts: by their star power, or with more than two hits or two
+// runs batted in in this game. Never someone on the bench.
 int cPlayer::IsStar()
 {
-    if (mSlot == 17)
+    if (mSlot == kSlotBench)
         return 0;
     int starPower = Get(PLAYERATTRIB_STARPOWER);
     if (starPower == 3 || starPower == 4)
@@ -1667,9 +1668,9 @@ void cPlayer::Update()
                 isHidden = 1;
         }
         COORD3 centre = shown->mPosition;
-        cPlayerModel* choice = mModels[track];
+        cPlayerModel* model = mModels[track];
         centre.y += 42.0f;
-        if (choice && !isHidden && choice->mLastShown[track] == gFrameCount
+        if (model && !isHidden && model->mLastShown[track] == gFrameCount
             && view->mViewPort->IsSphereInView(centre, 42.0f)) {
             float time = view->GetTime();
             if (mPosedTime != time) {
@@ -1709,7 +1710,7 @@ void cPlayer::Update()
                         layers |= (mShownAppearance.mIsMinorLeague || mShownAppearance.mOldUniform)
                             << 12;
                     }
-                    if (choice->mTextureId.mFields.mLayerOverride != layers)
+                    if (model->mTextureId.mFields.mLayerOverride != layers)
                         MarkModelChanged(track);
                 }
             }
@@ -1719,37 +1720,37 @@ void cPlayer::Update()
             int isBallShown = mShownBall != 0;
             int hasBat = bat && bat->mDrawnPlayer == this;
             int hasSecondBat = secondBat && secondBat->mDrawnPlayer == this;
-            if (choice) {
-                int isFar = choice->mPriority == 3;
+            if (model) {
+                int isFar = model->mPriority == 3;
                 if (gDisplayLodStats) {
                     switch (track) {
                     case cSceneBase::kJumboLayer:
                         PrintDebugText(0.1f, gLodStatsY, "JUMBO: %s[%d],%d", mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     case cSceneBase::kMainLayer:
                         PrintDebugText(0.1f, gLodStatsY, "MAIN: %s[%d],%d", mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     case cSceneBase::kFirstPiPLayer:
                     case cSceneBase::kFirstPiPLayer + 1:
                     case cSceneBase::kLastPiPLayer:
                         PrintDebugText(0.1f, gLodStatsY, "PIP[%d]: %s[%d],%d", track - 1,
                                        mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     case cSceneBase::kInsetLayer:
                         PrintDebugText(0.1f, gLodStatsY, "SCRIPT: %s[%d],%d", mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     default:
                         PrintDebugText(0.1f, gLodStatsY, "UNKNOWN: %s[%d],%d", mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     }
                     gLodStatsY += 0.025f;
                 }
-                int isAnimated = IsAnimatedThisFrame(choice->mPriority);
+                int isAnimated = IsAnimatedThisFrame(model->mPriority);
                 if (mLookedTime != time || gFirstGameLoop->IsPaused()) {
                     if (isAnimated) {
                         for (int i = 0; i < 3; ++i)
@@ -1760,7 +1761,7 @@ void cPlayer::Update()
                     }
                     mLookedTime = time;
                 }
-                mNodeAB8->PlaceFace(choice->mPriority);
+                mNodeAB8->PlaceFace(model->mPriority);
                 if (mNodes618[0]->IsPlaying()) {
                     EAGL::TevStage::SetPS2StyleOverBright(true, false);
                     if (hasBat)
@@ -1768,25 +1769,25 @@ void cPlayer::Update()
                     if (hasSecondBat)
                         secondBat->Draw();
                     cActorRenderClient* body = GetBodyPart();
-                    body->SetModel(choice->mBody);
+                    body->SetModel(model->mBody);
                     cActorRenderClient* head = GetHeadPart();
-                    head->SetModel(*choice->mSelected);
+                    head->SetModel(*model->mSelected);
                     cActorRenderClient* shadow = GetShadowPart();
                     int isBelowGround = shown->mPosition.y < -2.0f;
                     if (track == cSceneBase::kJumboLayer || isBelowGround || !mHasShadow[track])
                         shadow->ClearModel();
                     else {
-                        shadow->SetModel(*choice->mShadowModel);
+                        shadow->SetModel(*model->mShadowModel);
                         if (WearsGlove(slot))
-                            choice->mShadowModel->GetGroupSlots()->Enable(15);
+                            model->mShadowModel->GetGroupSlots()->Enable(15);
                         else
-                            choice->mShadowModel->GetGroupSlots()->Disable(15);
+                            model->mShadowModel->GetGroupSlots()->Disable(15);
                     }
                     int isRight = 1;
                     if (shown->mFrame == 9)
                         isRight = IsTrackLeftHanded(track) == 0;
                     cBeastLight* light = cBeastLight::Get();
-                    unsigned int area = mArea[choice->mPriority];
+                    unsigned int area = mArea[model->mPriority];
                     if (area >= NUM_LIGHT_AREAS)
                         area = LIGHT_AREA_FIELD;
                     if (!mIsNearMound)
@@ -1794,9 +1795,9 @@ void cPlayer::Update()
                     COORD4 colour = head->GetLight();
                     body->SetDiffuse(body->GetModel(), colour);
                     light->LightPlayer(body, head, area, isRight, view, track, 0, 0.0f);
-                    mDrawnLevel = choice->mPriority;
+                    mDrawnLevel = model->mPriority;
                     cAnimActor::Update();
-                    choice->mLastDrawn = gFrameCount;
+                    model->mLastDrawn = gFrameCount;
                     mFaceTextures->mLastUsed = gFrameCount;
                     if (mIsNearMound == 1 && view->mKind == cPresentationView::kScreenView)
                         DrawMoundShadow();
@@ -1855,28 +1856,28 @@ void cPlayer::RefreshClient()
     RefreshGroundHeight();
 }
 
-// Records where the model for the choice's detail level stands. The catcher is always on the
+// Records where the model of the detail level stands. The catcher is always on the
 // field; the dugouts are below ground, one on each side of the diamond.
-void cPlayer::RefreshArea(int slot, const cAnimTrack* track, cPlayerModel* choice)
+void cPlayer::RefreshArea(int slot, const cAnimTrack* track, cPlayerModel* model)
 {
     int belowGround = track->mPosition.y < -2.0f;
     int leftSide = track->mPosition.x <= 0.0f;
     switch (slot) {
     case 1:
-        mArea[choice->mPriority] = LIGHT_AREA_FIELD;
+        mArea[model->mPriority] = LIGHT_AREA_FIELD;
         break;
     case 15:
     case 16:
-        mArea[choice->mPriority] = LIGHT_AREA_BULLPEN;
+        mArea[model->mPriority] = LIGHT_AREA_BULLPEN;
         break;
     default:
         if (belowGround) {
             if (leftSide)
-                mArea[choice->mPriority] = LIGHT_AREA_LEFT_DUGOUT;
+                mArea[model->mPriority] = LIGHT_AREA_LEFT_DUGOUT;
             else
-                mArea[choice->mPriority] = LIGHT_AREA_RIGHT_DUGOUT;
+                mArea[model->mPriority] = LIGHT_AREA_RIGHT_DUGOUT;
         } else {
-            mArea[choice->mPriority] = LIGHT_AREA_FIELD;
+            mArea[model->mPriority] = LIGHT_AREA_FIELD;
         }
         break;
     }
@@ -1948,13 +1949,13 @@ void cPlayer::PrepareModel(int track)
                 mShownLevel = GetShownLevel(current);
                 if (mShownLevel != 4) {
                     ++gModelsPrepared;
-                    cPlayerModel* choice = mModels[current];
+                    cPlayerModel* playerModel = mModels[current];
                     static AssetTextureKey key;
                     FillTextureKey(&key, slot);
                     if (!gKeepModelTextures)
                         gAssetManager->GetTextureCache()->BindModelTextures(
-                            choice->mBody.mModel, mFaceTextures, choice->mPriority, &key);
-                    HideModelParts(choice);
+                            playerModel->mBody.mModel, mFaceTextures, playerModel->mPriority, &key);
+                    HideModelParts(playerModel);
 
                     int hideLegs = 0;
                     if (slot == 1) {
@@ -1970,16 +1971,16 @@ void cPlayer::PrepareModel(int track)
                                 hideLegs = 1;
                         }
                     }
-                    ShowUniform(choice, hideLegs, slot, &key);
-                    ShowHat(choice, slot, &key);
-                    ShowHands(choice, isBallShown, hasBat, slot, &key);
+                    ShowUniform(playerModel, hideLegs, slot, &key);
+                    ShowHat(playerModel, slot, &key);
+                    ShowHands(playerModel, isBallShown, hasBat, slot, &key);
                     if (slot == 1 || slot == 16)
-                        ShowCatcherGear(choice, hideLegs, slot, &key);
+                        ShowCatcherGear(playerModel, hideLegs, slot, &key);
 
                     // The camera's view is copied here, but nothing uses the copy.
                     EAGL::Transform transform;
                     view->mCameraView->CopyViewTransform(&transform);
-                    RefreshArea(slot, shown, choice);
+                    RefreshArea(slot, shown, playerModel);
                     cBeastLight* light = cBeastLight::Get();
                     if (gDrawReflections) {
                         EAGLUtil::SphereMapManager* maps = scene->mSphereMaps;
@@ -1987,7 +1988,7 @@ void cPlayer::PrepareModel(int track)
 
                         // Where GetValue fails it has cleared values already; both places clear it again.
                         float* values = 0;
-                        const EAGL::Model* model = choice->mSelected->mModel;
+                        const EAGL::Model* model = playerModel->mSelected->mModel;
                         EAGL::Model::VariableTable::iterator variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
                         if (variable != model->GetVariableTable().end()) {
@@ -1999,7 +2000,7 @@ void cPlayer::PrepareModel(int track)
                             maps->GetUVOffset(0, values[2], values[3]);
                         }
 
-                        model = choice->mBody.mModel;
+                        model = playerModel->mBody.mModel;
                         variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
                         if (variable != model->GetVariableTable().end()) {
@@ -2025,32 +2026,32 @@ void cPlayer::PrepareModel(int track)
     }
 }
 
-// Releases this choice from every slot and clears its applied texture.
-void cPlayer::ClearAnimationChoice(cPlayerModel* choice)
+// Takes a model from every slot that shows it, and the face from the model.
+void cPlayer::ClearModel(cPlayerModel* model)
 {
     for (int slot = 0; slot < 6; ++slot) {
-        if (mModels[slot] == choice) {
+        if (mModels[slot] == model) {
             mModels[slot] = 0;
-            --choice->mRefCount;
+            --model->mRefCount;
         }
     }
-    choice->SetFaceTexture(0);
+    model->SetFaceTexture(0);
 }
 
-// Releases every occupied choice slot when clearing its recorded owner.
-void cPlayer::ClearAnimationChoicesForOwner(AssetTextureCacheRecord* owner)
+// Lets go of every model when their textures are given to another player.
+void cPlayer::ClearModelsWithTextures(AssetTextureCacheRecord* textures)
 {
     int slot = 0;
-    if (mFaceTextures != owner)
+    if (mFaceTextures != textures)
         return;
 
     mFaceTextures = 0;
     for (; slot < 6; ++slot) {
-        cPlayerModel* choice = mModels[slot];
-        if (choice) {
-            choice->SetFaceTexture(0);
+        cPlayerModel* model = mModels[slot];
+        if (model) {
+            model->SetFaceTexture(0);
             mModels[slot] = 0;
-            --choice->mRefCount;
+            --model->mRefCount;
         }
     }
 }
@@ -2110,7 +2111,7 @@ void cPlayer::ShowModel(int track, int level)
                         FaceTextureId id(wanted);
                         if (!id.IsSamePlayer(mFaceTextures->mId) || track == 1) {
                             needsModel = 1;
-                            ClearAnimationChoicesForOwner(mFaceTextures);
+                            ClearModelsWithTextures(mFaceTextures);
                             mFaceTextures = textures;
                         }
                     } else {
@@ -2120,22 +2121,22 @@ void cPlayer::ShowModel(int track, int level)
                 changed = 1;
             }
             if (needsModel) {
-                cPlayerModel* choice = gAssetManager->GetPackedAssetCache()->GetPlayerModel(this, level, &key);
-                if (mModels[track] != choice) {
+                cPlayerModel* model = gAssetManager->GetPackedAssetCache()->GetPlayerModel(this, level, &key);
+                if (mModels[track] != model) {
                     if (mModels[track]) {
                         if (mModels[track]->mRefCount == 1)
-                            ClearAnimationChoice(mModels[track]);
+                            ClearModel(mModels[track]);
                         else
                             --mModels[track]->mRefCount;
                     }
-                    if (choice) {
-                        ++choice->mRefCount;
-                        choice->mOwner = this;
-                        mShownLevels[track].mShown = choice->mPriority;
+                    if (model) {
+                        ++model->mRefCount;
+                        model->mOwner = this;
+                        mShownLevels[track].mShown = model->mPriority;
                     } else {
                         mShownLevels[track].mShown = 4;
                     }
-                    mModels[track] = choice;
+                    mModels[track] = model;
                 }
                 changed = 1;
             }
@@ -2162,14 +2163,14 @@ void cPlayer::ShowModel(int track, int level)
     }
 }
 
-// The detail level of the choice a track showed this frame, 4 when it showed none.
+// The detail level of the model a track showed this frame, 4 when it showed none.
 int cPlayer::GetShownLevel(int track)
 {
     if (track != -1) {
-        cPlayerModel* choice = mModels[track];
+        cPlayerModel* model = mModels[track];
         int level = 4;
-        if (choice && choice->mLastShown[track] == gFrameCount)
-            level = choice->mPriority;
+        if (model && model->mLastShown[track] == gFrameCount)
+            level = model->mPriority;
         return level;
     }
     return mShownLevel;
@@ -2182,13 +2183,13 @@ int cPlayer::GetDrawnLevel() const
 }
 
 // Finds the best priority across the occupied slots, stopping at priority zero.
-int cPlayer::GetBestChoicePriority()
+int cPlayer::GetBestModelPriority()
 {
     int priority = 4;
     for (int slot = 0; slot < 6; ++slot) {
-        cPlayerModel* choice = mModels[slot];
-        if (choice && choice->mPriority < priority) {
-            priority = choice->mPriority;
+        cPlayerModel* model = mModels[slot];
+        if (model && model->mPriority < priority) {
+            priority = model->mPriority;
             if (priority == 0)
                 break;
         }
@@ -2368,11 +2369,11 @@ void cPlayer::DrawMoundShadow()
     }
 }
 
-// Hides every piece of the model a choice shows, before the ones this player wears are shown.
-void cPlayer::HideModelParts(cPlayerModel* choice)
+// Hides every piece of a model, before the ones this player wears are shown.
+void cPlayer::HideModelParts(cPlayerModel* model)
 {
-    HideModelParts(choice->mBody.GetGroupSlots());
-    HideModelParts(choice->mShadowModel->GetGroupSlots());
+    HideModelParts(model->mBody.GetGroupSlots());
+    HideModelParts(model->mShadowModel->GetGroupSlots());
 }
 
 void cPlayer::HideModelParts(RenderModelGroupSlots* parts)
@@ -2382,12 +2383,12 @@ void cPlayer::HideModelParts(RenderModelGroupSlots* parts)
         parts->Disable(i);
 }
 
-// Shows the uniform on the choice's body and on the model of its shadow.
-void cPlayer::ShowUniform(cPlayerModel* choice, int hideLegs, int slot,
+// Shows the uniform on the model's body and on the one of its shadow.
+void cPlayer::ShowUniform(cPlayerModel* model, int hideLegs, int slot,
                           const AssetTextureKey* key)
 {
-    ShowUniform(choice->mBody.GetGroupSlots(), hideLegs, slot, key);
-    ShowUniform(choice->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
+    ShowUniform(model->mBody.GetGroupSlots(), hideLegs, slot, key);
+    ShowUniform(model->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
 }
 
 // The maker's mark for the sleeve of the jacket or shirt the player has on, on their throwing arm's
@@ -2457,12 +2458,12 @@ void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
     }
 }
 
-// Shows the hands, gloves and guards on the choice's body and on the model of its shadow.
-void cPlayer::ShowHands(cPlayerModel* choice, int unused, int holdingBat, int slot,
+// Shows the hands, gloves and guards on the model's body and on the one of its shadow.
+void cPlayer::ShowHands(cPlayerModel* model, int unused, int holdingBat, int slot,
                         const AssetTextureKey* key)
 {
-    ShowHands(choice->mBody.GetGroupSlots(), unused, holdingBat, slot, 0, key);
-    ShowHands(choice->mShadowModel->GetGroupSlots(), unused, holdingBat, slot, 1, key);
+    ShowHands(model->mBody.GetGroupSlots(), unused, holdingBat, slot, 0, key);
+    ShowHands(model->mShadowModel->GetGroupSlots(), unused, holdingBat, slot, 1, key);
 }
 
 // Shows the player's hands, with a glove on the left one in the field, then the batter's shin and
@@ -2555,13 +2556,13 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
 // Shows what is on the player's head: a helmet for the batter, the runners and the player on deck,
 // once there were helmets; a mask for the umpire behind the plate; a cap for everybody else. With
 // nothing on it, the head's hair shows. The catchers' headgear is part of their gear.
-void cPlayer::ShowHat(cPlayerModel* choice, int slot, const AssetTextureKey* key)
+void cPlayer::ShowHat(cPlayerModel* model, int slot, const AssetTextureKey* key)
 {
     if (slot == 1 || slot == 16)
         return;
 
-    RenderModelGroupSlots* parts = choice->mBody.GetGroupSlots();
-    RenderModelGroupSlots* head = choice->mSelected->GetGroupSlots();
+    RenderModelGroupSlots* parts = model->mBody.GetGroupSlots();
+    RenderModelGroupSlots* head = model->mSelected->GetGroupSlots();
     int wearingHat = 1;
     if (gOverrideHatDecision)
         wearingHat = gWearingHat;
@@ -2600,15 +2601,15 @@ void cPlayer::ShowHat(cPlayerModel* choice, int slot, const AssetTextureKey* key
     }
 }
 
-// Shows the catcher's gear on the choice's body and on the model of its shadow. The helmet with a
+// Shows the catcher's gear on the model's body and on the one of its shadow. The helmet with a
 // cage leaves the hair showing.
-void cPlayer::ShowCatcherGear(cPlayerModel* choice, int hideLegs, int slot,
+void cPlayer::ShowCatcherGear(cPlayerModel* model, int hideLegs, int slot,
                               const AssetTextureKey* key)
 {
-    ShowCatcherGear(choice->mBody.GetGroupSlots(), hideLegs, slot, key);
+    ShowCatcherGear(model->mBody.GetGroupSlots(), hideLegs, slot, key);
     if (mAppearance.mCatcherMask)
-        choice->mSelected->GetGroupSlots()->Enable(HEAD_PART_HAIR);
-    ShowCatcherGear(choice->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
+        model->mSelected->GetGroupSlots()->Enable(HEAD_PART_HAIR);
+    ShowCatcherGear(model->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
 }
 
 // Shows the mask or helmet, the chest protector and the shin guards.
@@ -3983,7 +3984,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
     COORD3 target = gNoCoords;
     float distance = 0.0f;
     int isAimed = 1;
-    cPlayer* receiver = mPlayer918;
+    cPlayer* receiver = mThrowReceiver;
     if (receiver) {
         target = receiver->mPos8F8;
         distance = Length(Subtract(hand, target));
@@ -5551,10 +5552,10 @@ int cPlayer::HasNoController()
     return mScene->GetControllerSlot(mInt708) == -1;
 }
 
-// Starts with an unset position when recording the player selected by the chooser.
+// Says who the next throw goes to. Where it goes is not known yet.
 void cPlayer::SetThrowReceiver(cPlayer* player)
 {
-    mPlayer918 = player;
+    mThrowReceiver = player;
     mPos91C = gNoCoords;
 }
 
@@ -5597,7 +5598,7 @@ int cPlayer::IsMovingWithPlayer()
         if (pickup && pickup->GetRunner())
             return 1;
         cMoveGoal* move = (cMoveGoal*)GetAction10Data();
-        if (move && move->GetUnk78())
+        if (move && move->GetRunnerToTag())
             return 1;
     }
     return 0;

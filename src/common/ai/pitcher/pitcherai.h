@@ -509,15 +509,17 @@ class cPitcherAIState {
 public:
     cTPScene* mScene;           // 0x000
     cPitcherAI* mAI;            // 0x004
-    int mUnk8;                  // 0x008 0 on reset; other pitcherai.cpp code sets it
-    int mUnkC;                  // 0x00C
+    // 0x008 how far the next pitch has come: 0 everyone gets into place, 1 it is chosen and aimed,
+    // 2 the windup, 3 the ball has been thrown, 4 the batter is walked on purpose.
+    int mPhase;
+    int mPitch;                 // 0x00C the chosen pitch, or 0
     float mEffectiveness;       // 0x010 the pitch's effectiveness
     float mAccuracy;            // 0x014 the pitch's accuracy; signed, and readers use its size
-    int mUnk18;                 // 0x018 0 on reset
-    int mUnk1C;                 // 0x01C
-    COORD2 mUnk20;              // 0x020
+    int mHasControl;            // 0x018 the pitcher does the pitching, and the fielders leave them alone
+    int mHasReleased;           // 0x01C the ball has left the hand
+    COORD2 mChosenAim;          // 0x020 where the user or the CPU aims
     COORD2 mTarget;             // 0x028 where the pitch goes
-    COORD2 mAim;                // 0x030 +0x20 copied in; the pitch checks compare it with mTarget
+    COORD2 mAim;                // 0x030 mChosenAim copied in; the pitch checks compare it with mTarget
     cPitchTables mPitchTables;  // 0x038
     int mPitchout;              // 0x430 this pitch is a pitchout
     int mThrowAtBatter;         // 0x434 this pitch is thrown at the batter
@@ -529,7 +531,7 @@ public:
     cPitcherAIState(cPitcherAI* ai, cTPScene* scene);
     void Clear();
     void Reset();
-    void SetPhase(int value);
+    void SetPhase(int phase);
     cBallActor* GetBall();
     bool HasReleasedPitch();
     void InitiatePitch();

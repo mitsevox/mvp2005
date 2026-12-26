@@ -157,12 +157,12 @@ public:
         mUnk8C = direction;
         mUnkFlag11 = 1;
     }
-    // The value given, or -1 without one.
-    float GetUnk74() const { return mUseUnk74 ? mUnk74 : -1.0f; }
+    // What was asked for, or -1 when nothing was.
+    float GetTimeToArrive() const { return mHasTimeToArrive ? mTimeToArrive : -1.0f; }
     cGoalMovement* SetSpeedScale(float value);
-    float GetUnk80() const { return mUseUnk80 ? mUnk80 : -1.0f; }
+    float GetSpeedScale() const { return mHasSpeedScale ? mSpeedScale : -1.0f; }
     void SetFlag13(int value) { mFlag13 = value; }
-    cGoalMovement* SetUnk84(float value);
+    cGoalMovement* SetTimeLimit(float value);
     bool IsFinished(cPlayer* player, cChooseTarget* target);
     bool HasUnkNodeKind();
     bool HasSameMovement(cGoalMovement* other, cPlayer* player, cChooseTarget* target);
@@ -193,11 +193,11 @@ public:
     char mPad60[0xC];    // 0x60: remaining movement state
     float mStartTime;    // 0x6C: when the movement started, in seconds
     float mSetOffTime;   // 0x70: when to set off to be there on time, -1 when not asked for
-    float mUnk74;        // 0x74: positive override used in request comparison
+    float mTimeToArrive; // 0x74: the scene time to be there, used while mHasTimeToArrive is set
     float mUnk78;        // 0x78: movement measure copied from the owning player
     float mUnk7C;        // 0x7C: initially -1
-    float mUnk80;        // 0x80: value propagated from a goal that supplies the override
-    float mUnk84;        // 0x84: movement measure used in request comparison
+    float mSpeedScale;   // 0x80: what the running speed is multiplied by, with mHasSpeedScale
+    float mTimeLimit;    // 0x84: the seconds the movement may take, -1 for no limit
     float mAnimationSpeed; // 0x88: how fast the mode's animation moves by itself, in inches a second
     COORD3 mUnk8C;       // 0x8C: a direction, used while mUnkFlag11 is set
     cPlayer* mRunnerToTag; // 0x98: the runner a fielder tags on the way, or 0
@@ -218,8 +218,8 @@ public:
     unsigned int mSuppressAlternateMovement : 1;
     unsigned int mHasAlternateDirection : 1;
     unsigned int mUnkFlag11 : 1;
-    unsigned int mUseUnk74 : 1;
-    unsigned int mUseUnk80 : 1;
+    unsigned int mHasTimeToArrive : 1;
+    unsigned int mHasSpeedScale : 1;
     unsigned int mUnkFlag14 : 1;
     unsigned int mUnkFlag15 : 1;
     unsigned int mUnkFlag17 : 1;
@@ -515,11 +515,11 @@ public:
 
 private:
     int mBase;            // 0x48: requested base, -1 when absent
-    float mUnk4C;        // 0x4C: positive motion override
-    int mUseUnk4C;       // 0x50: whether the override is active
-    float mUnk54;        // 0x54: movement value forwarded to the inner request
-    int mHasUnk54;       // 0x58: whether that value was supplied
-    float mUnk5C;        // 0x5C: movement value forwarded to the inner request, default -1
+    float mTimeToArrive; // 0x4C: the scene time to be there
+    int mHasTimeToArrive; // 0x50: whether one was given
+    float mSpeedScale;   // 0x54: what the running speed is multiplied by
+    int mHasSpeedScale;  // 0x58: whether that was given
+    float mTimeLimit;    // 0x5C: the seconds the run may take, -1 for no limit
     int mFlag13;          // 0x60: 1 when inner movement flag 13 is set
 };
 

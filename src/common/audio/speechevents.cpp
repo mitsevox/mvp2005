@@ -2839,7 +2839,7 @@ int Speech_stadium_fly_in(int parm1)
 }
 
 // Databases 1 to 7. Their events have no number in the table and are not recorded; the names
-// here carry the event id.
+// here say who asks for them.
 
 int Speech_HomeRunShow(int parm1, int parm2)
 {

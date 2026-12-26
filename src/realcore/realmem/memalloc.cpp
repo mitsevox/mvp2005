@@ -7,7 +7,7 @@ MEMHOOKS Realmem::gAllocFreeCallbacks;
 int (*MEM_allocfailcallback)(int, int size, int memoryClass) = 0;
 
 // Returns the extra bytes included in a block request for the selected heap.
-int MEM_tailsize(const void*, int memoryClass) {
+int MEM_tailsize(char*, int memoryClass) {
     return memclass[memoryClass & 63]->blockOverhead;
 }
 

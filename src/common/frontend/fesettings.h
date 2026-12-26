@@ -145,14 +145,14 @@ public:
     }
     void SetPitcherHand(int hand) { mPitcherHand = hand; }
 
-    int mCalendarMonth;
-    int mCalendarSquare;
-    int mCalendarMonthIndex;
+    int mCalendarMonth;           // 0x000 where the calendar was left: the month,
+    int mCalendarSquare;          // the square that was lit up,
+    int mCalendarMonthIndex;      // and the month's place in the list of months
     PackedCalendarDate mDate;     // 0x00C
-    int mRightBarPage;
-    int mPlayoffRound;
-    int mPlayoffPlace;
-    int mPlayoffLeague;
+    int mRightBarPage;            // 0x010 the page that FRIGHTBAR opens on
+    int mPlayoffRound;            // 0x014 the series that is lit up in the playoff tree: its round,
+    int mPlayoffPlace;            // its place in the round
+    int mPlayoffLeague;           // and its league
     int mTickerX;     // 0x020 where the line of FTICKER was, and what it told
     int mTickerTopic;
     unsigned int mContractPlayer; // who FPLAYERCONTRACT makes an offer
@@ -165,25 +165,25 @@ public:
     int mEmailFolder;          // the folder it was opened from, an eFEEmailFolder
     int mEmailPlace;           // and its place in that folder
     int mDeletesEmail;         // the user asked to delete it: the inbox does that
-    int mIsInboxRead;
-    int mInboxReadDay;
+    int mIsInboxRead;          // 0x064 the user has been to the inbox since its newest message
+    int mInboxReadDay;         // and the day of that message
     int mUnk06C;
-    int mEmailPlayer;
-    int mPlayerInfoPage;
+    int mEmailPlayer;          // 0x070 the player an email is about
+    int mPlayerInfoPage;       // 0x074 the page that the bar with a player's information opens on
     int mUnk078;
-    int mLeagueNewsTopic;
-    int mLeagueNewsTeam;
-    int mLeadersAreBatters;
-    int mLeadersStat;
+    int mLeagueNewsTopic;      // 0x07C what the league news open on: a topic
+    int mLeagueNewsTeam;       // and a team
+    int mLeadersAreBatters;    // 0x084 what the league leaders open on: batters or pitchers,
+    int mLeadersStat;          // and one of their statistics
     DatabaseLinkRow mLinkRow;     // 0x08C
     int mOfferedTeam; // 0x0B8 the club that offers the manager a job
     int mIsFired;     // the manager lost the job
     cPickListOf<int, 250> mPickList; // 0x0C0
     int mUnk4C0;
-    int mCardAction;
-    int mCardSections;
+    int mCardAction;              // 0x4C4 what SAVESYS does, one of cFECardAccess's
+    int mCardSections;            // with which parts of the database
     int mUnk4CC;
-    const unsigned short* mCardFileName;
+    const unsigned short* mCardFileName; // 0x4D0 and which file
     int mSaveAction;              // 0x4D4 what SAVELEAGUE does, one of cFECardAccess's
     int mSaveSections;            // 0x4D8 with which parts of the database
     const unsigned short* mSaveFileName;
@@ -237,13 +237,13 @@ public:
     int mUnk594;
     int mUnk598Count;             // 0x598
     int mUnk59C[25];
-    int mTeamLevel;
+    int mTeamLevel;               // 0x600 which of the user's clubs is shown, from the major leagues down
     int mUnk604;
     int mUnk608;
     int mUnk60C;
     int mUnk610;
-    int mReturnsToProfiles;
-    int mProfilesPad;
+    int mReturnsToProfiles;       // 0x614 the user has gone to load a profile: USERPROFILES uses it
+    int mProfilesPad;             // when it is back, for this controller
     int mMoundVisit;              // 0x61C what the overlay of a mound visit tells, an eMoundVisit
     int mPlayerToReplace;         // 0x620 on LINEUPPINCHHITTER, or 0
     int mIsStealOrdered;          // 0x624 FSIMPERATBAT: the user has told a runner to steal
@@ -255,13 +255,13 @@ public:
     int mIsRetirement;  // 0x638 the screen of the players who retire is up
     int mGamesToPlay;   // 0x63C how many games of the day are still to be played or simulated
     int mDay;                     // 0x640 day of the season to show
-    int mDecisionDay;
+    int mDecisionDay;             // 0x644 the day that the franchise menu showed last
     int mShowsGameStats;          // 0x648 players are shown with their game that is set up or simulated
     int mStadiumUpgrade;          // 0x64C the part of the ballpark to build up
     int mPromotionGame;           // 0x650 the home game that CSPROMOTIONS plans for,
     int mPromotionSecondGame;     // 0x654 and the second one of that day or -1
     int mUnk658;
-    int mPitcherHand;
+    int mPitcherHand;             // 0x65C which hand the pitchers of the batting game throw with
     int mUnk660;
     int mExpiredLevel;            // 0x664 the level of the club in the list of ended contracts
     int mPayrollLevel;            // 0x668 the same in the list of all contracts

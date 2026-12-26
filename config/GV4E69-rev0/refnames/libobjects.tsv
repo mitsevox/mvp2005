@@ -1,0 +1,1073 @@
+library	object	kind	name	uefa_size	fifa05_size	mvp_address
+libcsisgcz	csis.o	section		0x10D8	0x10D8	
+libcsisgcz	csis.o	section		0x4	0x4	
+libcsisgcz	csis.o	section		0x4	0x4	
+libcsisgcz	csis.o	section		0x18	0x18	
+libcsisgcz	csis.o	section		0x8	0x8	
+libcsisgcz	csis.o	section		0x8	0x8	
+libcsisgcz	csis.o	symbol	Csis::System::Lock(void)	0x2C	0x2C	0x803B9DDC
+libcsisgcz	csis.o	symbol	Csis::System::Unlock(void)	0x2C	0x2C	0x803B9E08
+libcsisgcz	csis.o	symbol	Csis::Class::CreateInstance(Csis::ClassHandle *, void *, Csis::Class **)	0x50	0x50	0x803BA240
+libcsisgcz	csis.o	symbol	Csis::ClassHandle::Set(Csis::InterfaceId *)	0x48	0x48	0x803B99E8
+libcsisgcz	csis.o	symbol	Csis::Class::Release(void)	0x40	0x40	0x803BA378
+libcsisgcz	csis.o	symbol	Csis::System::Subscribe(void *)	0x174	0x174	0x803B9E34
+libcsisgcz	csis.o	symbol	Csis::GlobalVariable::Set(Csis::GlobalVariableHandle *, void *)	0x48	0x48	0x803BA7C4
+libcsisgcz	csis.o	symbol	Csis::GlobalVariableHandle::Set(Csis::InterfaceId *)	0x48	0x48	
+libcsisgcz	csis.o	symbol	Csis::System::Unsubscribe(void *)	0xE4	0xE4	0x803B9FBC
+libcsisgcz	csis.o	symbol	Csis::System::Init(void)	0x3C	0x3C	0x803B9D84
+libcsisgcz	csis.o	symbol	Csis::System::Restore(void)	0x10	0x10	0x803B9DC8
+libcsisgcz	csis.o	symbol	Csis::ClassHandle::ClassHandle(void)	0xC	0xC	
+libcsisgcz	csis.o	symbol	Csis::GlobalVariableHandle::GlobalVariableHandle(void)	0xC	0xC	
+libcsisgcz	csis.o	symbol	Csis::System::SetAllocator(EA::Allocator::IAllocator *)	0xC	0xC	0x803B9D50
+libcsisgcz	csis.o	symbol	Csis::System::GetAllocator(EA::Allocator::IAllocator **)	0x20	0x20	0x803B9D60
+libcsisgcz	csis.o	symbol	Csis::FunctionHandle::Set(Csis::InterfaceId *)	0x48	0x48	0x803B9858
+libcsisgcz	csis.o	symbol	Csis::FunctionHandle::SetFast(Csis::InterfaceId *)	0xE8	0xE8	0x803B98A0
+libcsisgcz	csis.o	symbol	Csis::FunctionHandle::Valid(void)	0x50	0x50	0x803B998C
+libcsisgcz	csis.o	symbol	Csis::ClassHandle::SetFast(Csis::InterfaceId *)	0xE8	0xE8	0x803B9A30
+libcsisgcz	csis.o	symbol	Csis::ClassHandle::Valid(void)	0x50	0x50	0x803B9B1C
+libcsisgcz	csis.o	symbol	Csis::GlobalVariableHandle::SetFast(Csis::InterfaceId *)	0xE8	0xE8	
+libcsisgcz	csis.o	symbol	Csis::GlobalVariableHandle::Valid(void)	0x50	0x50	0x803B9CAC
+libcsisgcz	csis.o	symbol	Csis::ClassData::SendParameters(Csis::Parameter *)	0x54	0x54	0x803B9CFC
+libcsisgcz	csis.o	symbol	Csis::Function::CallFast(Csis::FunctionHandle *, void *)	0x74	0x74	0x803BA0A4
+libcsisgcz	csis.o	symbol	Csis::Function::Subscribe(Csis::FunctionHandle *, Csis::FunctionClient *)	0x48	0x48	0x803BA118
+libcsisgcz	csis.o	symbol	Csis::Function::SubscribeFast(Csis::FunctionHandle *, Csis::FunctionClient *)	0x64	0x64	0x803BA160
+libcsisgcz	csis.o	symbol	Csis::Function::UnsubscribeFast(Csis::FunctionHandle *, Csis::FunctionClient *)	0x7C	0x7C	0x803BA1C4
+libcsisgcz	csis.o	symbol	Csis::Class::CreateInstanceFast(Csis::ClassHandle *, void *, Csis::Class **)	0xD8	0xD8	0x803BA290
+libcsisgcz	csis.o	symbol	Csis::Class::ReleaseFast(void)	0x8C	0x8C	0x803BA3B8
+libcsisgcz	csis.o	symbol	Csis::Class::GetRefCount(int *)	0x10	0x10	0x803BA44C
+libcsisgcz	csis.o	symbol	Csis::Class::AddRef(void)	0x18	0x18	0x803BA45C
+libcsisgcz	csis.o	symbol	Csis::Class::DecRef(void)	0x54	0x54	0x803BA474
+libcsisgcz	csis.o	symbol	Csis::Class::SetMemberDataFast(void *)	0x24	0x24	0x803BA518
+libcsisgcz	csis.o	symbol	Csis::Class::SubscribeConstructorFast(Csis::ClassHandle *, Csis::ClassConstructorClient *)	0x64	0x64	0x803BA53C
+libcsisgcz	csis.o	symbol	Csis::Class::UnsubscribeConstructorFast(Csis::ClassHandle *, Csis::ClassConstructorClient *)	0x7C	0x7C	0x803BA5A0
+libcsisgcz	csis.o	symbol	Csis::Class::SubscribeDestructorFast(Csis::ClassDestructorClient *)	0x3C	0x3C	0x803BA61C
+libcsisgcz	csis.o	symbol	Csis::Class::UnsubscribeDestructorFast(Csis::ClassDestructorClient *)	0x94	0x94	0x803BA658
+libcsisgcz	csis.o	symbol	Csis::Class::SubscribeMemberDataFast(Csis::FunctionClient *)	0x3C	0x3C	0x803BA6F0
+libcsisgcz	csis.o	symbol	Csis::Class::UnsubscribeMemberDataFast(Csis::FunctionClient *)	0x94	0x94	0x803BA72C
+libcsisgcz	csis.o	symbol	Csis::GlobalVariable::SetFast(Csis::GlobalVariableHandle *, void *)	0x88	0x88	0x803BA80C
+libcsisgcz	csis.o	symbol	Csis::GlobalVariable::SubscribeFast(Csis::GlobalVariableHandle *, Csis::FunctionClient *)	0x78	0x78	0x803BA894
+libcsisgcz	csis.o	symbol	Csis::GlobalVariable::UnsubscribeFast(Csis::GlobalVariableHandle *, Csis::FunctionClient *)	0x7C	0x7C	0x803BA90C
+libcsisgcz	csis.o	symbol	Csis::gMutexHandle	0x18	0x18	0x806AA8A4
+libcsisgcz	csis.o	symbol	Csis::gIsInited	0x4	0x4	0x80626DC0
+libcsisgcz	csis.o	symbol	Csis::gSystems	0x0	0x0	0x806AA89C
+libcsisgcz	csis.o	symbol	Csis::gpAllocator	0x0	0x0	0x806AA8A0
+libeaglSNz	SkinGeneratePosMatrices.o	section		0xB4	0xB4	
+libeaglSNz	SkinGeneratePosMatrices.o	symbol	SkinGeneratePosMatrices	0x0	0x0	0x803EA338
+libeaglSNz	SkinGeneratePosNormalAndNormTexMapMatrices.o	section		0x114	0x114	
+libeaglSNz	SkinGeneratePosNormalAndNormTexMapMatrices.o	symbol	SkinGeneratePosNormalAndNormTexMapMatrices	0x0	0x0	0x803EA3EC
+librcmpz	rcmp2real.o	section			0x24	
+librcmpz	rcmp2real.o	section			0x4	
+librcmpz	rcmp2real.o	symbol	RCMP::RCMP_SYSTEM::SetREALDefaults(void)		0x24	
+librealfilez	filedev.cpp	section		0x9E4	0x9E4	
+librealfilez	filedev.cpp	section		0x44	0x44	
+librealfilez	filedev.cpp	section		0xA420	0xA420	
+librealfilez	filedev.cpp	section		0x8	0x8	
+librealfilez	filedev.cpp	symbol	initfiledev(void)	0x78	0x78	0x803FEE70
+librealfilez	filedev.cpp	symbol	openfile(char *, unsigned int, HANDLE_def *)	0x168	0x168	0x803FF058
+librealfilez	filedev.cpp	symbol	closefile(HANDLE_def *)	0x54	0x54	0x803FF1BC
+librealfilez	filedev.cpp	symbol	getfilesize(HANDLE_def *)	0x84	0x84	0x803FF7C4
+librealfilez	filedev.cpp	symbol	readfile(HANDLE_def *, void *, int, int)	0x4C	0x4C	0x803FF714
+librealfilez	filedev.cpp	symbol	writefile(HANDLE_def *, void *, int, int)	0x64	0x64	0x803FF760
+librealfilez	filedev.cpp	symbol	deletefile(char *)	0x8	0x8	0x803FF848
+librealfilez	filedev.cpp	symbol	ReadFileThreadMsgQ	0x20	0x20	0x806B8238
+librealfilez	filedev.cpp	symbol	ReadFileThreadMsgData	0x80	0x80	0x806B8258
+librealfilez	filedev.cpp	symbol	gCurRead	0x8060	0x8060	0x806ADEC0
+librealfilez	filedev.cpp	symbol	ReadFileThreadStack	0x4	0x4	0x806B6238
+librealfilez	filedev.cpp	symbol	ReadFileThreadStackSize	0x4	0x4	
+librealfilez	loadpack.cpp	section		0x12C	0x12C	
+librealfilez	loadpack.cpp	symbol	FILE_loadpackz	0x12C	0x12C	0x803FC064
+librealfilez	locatbig.cpp	section		0x944	0x944	
+librealfilez	locatbig.cpp	symbol	BIG_locate	0x40	0x40	0x803FC410
+librealfilez	locatbig.cpp	symbol	BIG_locateentryz	0x440	0x440	0x803FC798
+librealfilez	locatbig.cpp	symbol	BIG_locatez	0x40	0x40	0x803FC3E8
+librealfilez	locatbig.cpp	symbol	BIG_count	0x88	0x88	0x803FC4C0
+librealfilez	locatbig.cpp	symbol	BIG_locateentry	0x20	0x20	0x803FCCAC
+librealfilez	locatbig.cpp	symbol	BIG_locateoffsetz	0x40	0x40	
+librealfilez	locatbig.cpp	symbol	BIG_name	0x60	0x60	0x803FC548
+librealfilez	locatbig.cpp	symbol	BIG_pointer	0x50	0x50	0x803FC480
+librealfilez	locatbig.cpp	symbol	BIG_typeofheader	0x84	0x84	0x803FC300
+librealfilez	locatbig.cpp	symbol	BIG_sizeofheader	0x8C	0x8C	0x803FC360
+librealfilez	locatbig.cpp	symbol	BIG_locateoffset	0x40	0x40	0x803FC438
+librealfontz	fontheight.cpp	section		0x8	0x8	
+librealfontz	fontheight.cpp	symbol	FONT_getheight	0x8	0x8	0x803EB558
+librealfontz	fontnull.cpp	section		0x4	0x4	
+librealfontz	fontnull.cpp	section		0x14	0x14	
+librealfontz	fontnull.cpp	symbol	FONTnulldriver	0x14	0x14	0x8062C788
+librealmathz	mathvars.cpp	section		0x40	0x40	
+librealmathz	mathvars.cpp	symbol	identitymatrix4	0x40	0x40	
+librealmemcardz	gc_tasks.cpp	section		0x11A8		
+librealmemcardz	gc_tasks.cpp	section		0x1C		
+librealmemcardz	gc_tasks.cpp	section		0x20		
+librealmemcardz	gc_tasks.cpp	section		0x4		
+librealmemcardz	gc_tasks.cpp	section				
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskCardExists(void)	0x10C	0x10C	0x803F13A0
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskGetCardInfo(void)	0xD0	0xD0	0x803F149C
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskMount(void)	0x12C	0x12C	0x803F1568
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskUnmount(void)	0xE4	0xE4	0x803F16A0
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskOpen(void)	0x140	0x140	0x803F1760
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskClose(void)	0xF4	0xF4	0x803F1874
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskRead(void)	0x170	0x170	0x803F1924
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskWrite(void)	0x164	0x164	0x803F1AAC
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskSeek(void)	0xE0	0xE0	0x803F1C34
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskFlush(void)	0xC0	0xC0	0x803F1D04
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskDelete(void)	0x17C	0x17C	0x803F1DB0
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskSetAttribute(void)	0x124	0x124	0x803F1F08
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskFindFile(void)	0x264	0x264	0x803F2000
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::Find(Realmc::CardID &, char *, bool)	0x1B0	0x1B0	0x803F2240
+librealmemcardz	gc_tasks.cpp	symbol	Realmc::FindInfoStruct::Clear(void)	0x60	0x60	0x803EFBA4
+librealmemcardz	gc_tasks.cpp	symbol	<default>		0x0	
+librealmemcardz	gc_tasks.cpp	symbol	.ctors		0x404	
+librealmemcardz	gc_tasks.cpp	symbol	.ctors		0x404	
+librealmemcardz	gc_trctasks.cpp	section		0x4680	0x44D4	
+librealmemcardz	gc_trctasks.cpp	section		0x1C	0x1C	
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcStartGame(void)	0x7D4	0x810	0x803F24E8
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcCardExists(void)	0x238	0x224	0x803F28A4
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcGetCardInfo(void)	0x29C	0x284	0x803F2A70
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcSaveCheck(void)	0x7B4	0x714	
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcSaveFile(void)	0xB9C	0xB80	0x803F391C
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcLoadFile(void)	0xC70	0xC00	0x803F2CA8
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcDeleteFile(void)	0x6EC	0x6D0	0x803F4448
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcListFiles(void)	0x4C0	0x478	0x803F4B50
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcMount(void)	0x214	0x2C8	
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcFormat(void)	0x4A8	0x480	
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskShowCardStatusMessage(void)	0x34C	0x288	
+librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcCheckSpace(void)	0x464	0x470	0x803F5C90
+librealmemd	mbdefault.cpp	section		0x4		
+librealmemd	mbdefault.cpp	symbol	mb_default	0x4		0x806EE9F0
+librealmemd	memalloc.cpp	section		0xC44		
+librealmemd	memalloc.cpp	section		0x4		
+librealmemd	memalloc.cpp	section		0x188		
+librealmemd	memalloc.cpp	section		0x1C		
+librealmemd	memalloc.cpp	section		0x4		
+librealmemd	memalloc.cpp	symbol	MEM_alloc	0x60		0x803ED604
+librealmemd	memalloc.cpp	symbol	MEM_allocalign	0x68		0x803ED5E0
+librealmemd	memalloc.cpp	symbol	MEM_setAllocFreeCallbacks	0x68		
+librealmemd	memalloc.cpp	symbol	MEM_allocsize	0x58		0x803ED664
+librealmemd	memalloc.cpp	symbol	MEM_allocz	0x60		0x803ED634
+librealmemd	memalloc.cpp	symbol	MEM_tailsize(char *, int)	0xA8		0x803ED170
+librealmemd	memalloc.cpp	symbol	InitBlockInfo(MemBlockInfo_t *, char *, void *, int, int, int, int, void *, int)	0x50		
+librealmemd	memalloc.cpp	symbol	Realmem::AllocFreeCallbacks::AllocFreeCallbacks(void)	0x48		
+librealmemd	memalloc.cpp	symbol	Realmem::FillValues::FillValues(void)	0x40		
+librealmemd	memalloc.cpp	symbol	Realmem::gFillValues	0xC		
+librealmemd	memalloc.cpp	symbol	Realmem::gAllocFreeCallbacks	0x10		0x806AABE4
+librealmemd	memalloc.cpp	symbol	MEM_allocfailcallback	0x4		0x806EE9F4
+librealmemd	memclass.cpp	section		0x4F8		
+librealmemd	memclass.cpp	section		0x118		
+librealmemd	memclass.cpp	symbol	MEMCLASS_getfree	0xB0		
+librealmemd	memclass.cpp	symbol	MEMCLASS_create	0x380		0x803ED720
+librealmemd	memclass.cpp	symbol	MEMCLASS_remove	0xC8		0x803ED8EC
+librealmemd	memfree.cpp	section		0x590		
+librealmemd	memfree.cpp	section		0xA0		
+librealmemd	memfree.cpp	symbol	MEM_free	0x490		0x803EDA0C
+librealmemd	meminitadr.cpp	section		0xA0		
+librealmemd	meminitadr.cpp	section		0x4C		
+librealmemd	meminitadr.cpp	symbol	MEM_initadr	0xA0		0x803EDC98
+librealmemd	memprint.cpp	section		0x2C		
+librealmemd	memstd.cpp	section		0x1F0		
+librealmemd	memstd.cpp	section		0x84		
+librealmemd	memstd.cpp	symbol	MEM_name	0xCC		0x803EE318
+librealmemd	memstd.cpp	symbol	MEM_size	0xA8		0x803EE310
+librealmemd	memstd.cpp	symbol	MEM_assertblock(void *)	0x7C		
+librealmemd	memvalid.cpp	section		0xAE0		
+librealmemd	memvalid.cpp	section		0x23C		
+librealmemd	memvalid.cpp	section		0x4		
+librealmemd	memvalid.cpp	symbol	MEM_validate	0xA8		
+librealmemd	memvalid.cpp	symbol	checksentinel(MEMBLOCK *)	0x188		0x803EE4B8
+librealmemd	memvars.cpp	section		0x100		
+librealmemd	memvars.cpp	symbol	memclass	0x100		0x806AABF4
+librealshapez	shpdepth.cpp	section		0x2C	0x2C	
+librealshapez	shpdepth.cpp	section		0x80	0x80	
+librealshapez	shpdepth.cpp	symbol	SHAPE_depth	0x18	0x18	0x803EC03C
+librealshapez	shpdepth.cpp	symbol	SHAPE_depth(int)	0x14	0x14	0x803EC03C
+librealshapez	shpdepth.cpp	symbol	shapetypetobpp	0x80	0x80	0x8062E4A0
+librealstdz	ustrspf.cpp	section		0xB7C	0xB7C	
+librealstdz	ustrspf.cpp	section		0x28	0x28	
+librealstdz	ustrspf.cpp	symbol	USTR_sprintf	0x94	0x94	0x80403DE4
+librealstdz	ustrspf.cpp	symbol	USTR_vsprintf	0x8B0	0x8B0	0x80403534
+librealsystemz	abortmsg.cpp	section		0x1DC	0x1DC	
+librealsystemz	abortmsg.cpp	section		0x24	0x24	
+librealsystemz	abortmsg.cpp	section		0x8	0x8	
+librealsystemz	abortmsg.cpp	symbol	REAL_abortmessage	0xDC	0xDC	0x804002BC
+librealsystemz	abortmsg.cpp	symbol	SYSTEM_abortmessage	0x100	0x100	0x80400398
+librealsystemz	abortmsg.cpp	symbol	REALabortfilename	0x4	0x4	0x806EEAC0
+librealsystemz	abortmsg.cpp	symbol	REALabortlinenum	0x4	0x4	0x806EEAC4
+librealsystemz	initvblt.cpp	section		0x128	0x128	
+librealsystemz	initvblt.cpp	section		0x8	0x8	
+librealsystemz	initvblt.cpp	symbol	VBLTIMER_init	0x54	0x54	
+librealsystemz	initvblt.cpp	symbol	VBLTIMER_restore	0x3C	0x3C	
+librealsystemz	initvblt.cpp	symbol	ttDoVTimerMsg(void)	0x60	0x60	0x80400EF8
+librealsystemz	printn3.cpp	section		0x2C	0x2C	
+librealsystemz	printn3.cpp	section		0x24	0x24	
+librealsystemz	printn3.cpp	section		0x60	0x60	
+librealsystemz	printn3.cpp	symbol	PRINTdevicelist	0x60	0x60	0x8062EE60
+librealsystemz	printstr.cpp	section		0x484	0x484	
+librealsystemz	printstr.cpp	section		0x80	0x80	
+librealsystemz	printstr.cpp	section		0x200	0x200	
+librealsystemz	printstr.cpp	section		0x4	0x4	
+librealsystemz	printstr.cpp	symbol	PRINT_string(char *,...)	0xA0	0xA0	0x80400ADC
+librealsystemz	printstr.cpp	symbol	PRINT_string	0x94	0x94	0x80400ADC
+librealsystemz	printstr.cpp	symbol	PRINT_init	0x100	0x100	0x80400948
+librealsystemz	printstr.cpp	symbol	PRINT_setchannelstate	0x48	0x48	0x80400BD4
+librealsystemz	printstr.cpp	symbol	PRINT_setdevicestate	0x64	0x64	0x80400B70
+librealsystemz	printstr.cpp	symbol	PRINT_vstring	0xBC	0xBC	0x80400A30
+librealsystemz	printstr.cpp	symbol	PRINTinitialized	0x4	0x4	0x806EEAC8
+librealsystemz	systask.cpp	section		0x1E4	0x1E4	
+librealsystemz	systask.cpp	section		0x100	0x100	
+librealsystemz	systask.cpp	section		0x8	0x8	
+librealsystemz	systask.cpp	symbol	SYNCTASK_run	0xBC	0xBC	0x80400CE4
+librealsystemz	systask.cpp	symbol	SYNCTASK_add	0xC4	0xC4	0x80400C1C
+librealsystemz	systask.cpp	symbol	SYNCTASK_del	0x64	0x64	
+librealsystemz	systemvars.cpp	section		0x40	0x40	
+librealsystemz	systemvars.cpp	section		0x1C	0x18	
+librealsystemz	systemvars.cpp	symbol	tmrsub	0x20	0x20	0x8062EE40
+librealsystemz	systemvars.cpp	symbol	vbltmrsub	0x20	0x20	0x8062EE20
+librealsystemz	systemvars.cpp	symbol	TIMERhz	0x4	0x4	0x806EEADC
+librealsystemz	systemvars.cpp	symbol	REALabortflag	0x4		0x806EEAE8
+librealsystemz	systemvars.cpp	symbol	ticks	0x4	0x4	0x806EEAE0
+librealsystemz	systemvars.cpp	symbol	libticks	0x4	0x4	0x806EEAE4
+librealsystemz	systemvars.cpp	symbol	vblticks	0x4	0x4	0x806EEAD4
+librealsystemz	systemvars.cpp	symbol	REALabortmessage	0x4	0x4	0x806EEAEC
+librealsystemz	systemvars.cpp	symbol	debugexit	0x4	0x4	0x806EEAD8
+librealsystemz	timer.cpp	section		0x98	0x98	
+librealsystemz	timer.cpp	section		0x4	0x4	
+librealsystemz	timer.cpp	symbol	TIMER_gettick	0x8	0x8	0x80400DA4
+librealsystemz	timer.cpp	symbol	TIMER_waitticks	0x50	0x50	
+librealsystemz	timer.cpp	symbol	TIMER_getfrequency	0x8	0x8	0x80400E84
+librealsystemz	timer.cpp	symbol	TIMER_elapsedticks	0x38	0x38	0x80400DAC
+librealsystemz	timerthread.cpp	section		0x160	0x160	
+librealsystemz	timerthread.cpp	section		0x13B8	0x13B8	
+librealsystemz	timerthread.cpp	section		0x8	0x8	
+librealsystemz	timerthread.cpp	symbol	ttInit(void)	0x88	0x88	0x8040015C
+librealsystemz	timerthread.cpp	symbol	ttKill(void)	0x38	0x38	0x804001E4
+librealsystemz	timerthread.cpp	symbol	ttMsg(TIMERMSG)	0x30	0x30	0x8040021C
+librealsystemz	timerthread.cpp	symbol	TimerThread	0x318	0x318	0x806B83A8
+librealsystemz	timerthread.cpp	symbol	TimerThreadStack	0x1000	0x1000	0x806B86C0
+librealsystemz	timerthread.cpp	symbol	TimerThreadMsgQ	0x20	0x20	0x806B8308
+librealsystemz	timerthread.cpp	symbol	TimerThreadMsgData	0x80	0x80	0x806B8328
+librealsystemz	timerthread.cpp	symbol	TimesInited	0x4	0x4	0x806EEAB8
+libsndgcz	author.o	section		0x3C	0x3C	
+libsndgcz	author.o	symbol	sndlibauthor	0x3C	0x3C	0x806262B4
+libsndgcz	coda.o	section		0x18	0x18	
+libsndgcz	coda.o	section		0x8	0x8	
+libsndgcz	coda.o	symbol	Snd::CODASetNew(void *(*)(unsigned int))	0xC	0xC	0x803B5A00
+libsndgcz	coda.o	symbol	Snd::CODASetDelete(void (*)(void *))	0xC	0xC	0x803B5A0C
+libsndgcz	coda.o	symbol	Snd::CODANew	0x4	0x4	0x806AA884
+libsndgcz	coda.o	symbol	Snd::CODADelete	0x4	0x4	0x806AA888
+libsndgcz	eaxadecf.o	section		0x4FC	0x4FC	
+libsndgcz	eaxadecf.o	section		0x10	0x10	
+libsndgcz	eaxadecf.o	section		0x420	0x420	
+libsndgcz	eaxadecf.o	symbol	Snd::CEAXABLKDecf::Decode(float **, int)	0x1B8	0x1B8	0x803B82D0
+libsndgcz	eaxadecf.o	symbol	Snd::CEAXABLKDecf::operator delete(void *)	0x2C	0x2C	
+libsndgcz	eaxadecf.o	symbol	Snd::CEAXABLKDecf::operator new(unsigned int)	0x2C	0x2C	
+libsndgcz	eaxadecf.o	symbol	Snd::CEAXABLKDecf::CEAXABLKDecf(void)	0x28	0x28	
+libsndgcz	eaxadecf.o	symbol	Snd::CEAXABLKDecf::Feed(void *, int, int)	0x3C	0x3C	0x803B8294
+libsndgcz	eaxadecf.o	symbol	Snd::CEAXABLKDecf::GetState(void)	0x30	0x30	0x803B8488
+libsndgcz	eaxadecf.o	symbol	Snd::CEAXABLKDecf::SetState(Snd::XAFSTATE *)	0x14	0x14	0x803B84B8
+libsndgcz	eaxadecf.o	symbol	Snd::process_raw_block(Snd::MXAPACKETF *)	0xF4	0xF4	0x803B7FA8
+libsndgcz	eaxadecf.o	symbol	Snd::decodexac(Snd::MXAPACKETF *)	0x150	0x150	0x803B80C4
+libsndgcz	eaxadecf.o	symbol	Snd::xafilterf	0x20	0x20	0x80626520
+libsndgcz	eaxadecf.o	symbol	Snd::xatablef	0x400	0x400	0x80626540
+libsndgcz	saemsstr.o	section		0xD94	0xD94	
+libsndgcz	saemsstr.o	section		0x20	0x20	
+libsndgcz	saemsstr.o	section		0x30	0x30	
+libsndgcz	saemsstr.o	symbol	SNDAEMS_streaminit	0x1B8	0x1B8	0x803A7924
+libsndgcz	saemsstr.o	symbol	SNDAEMS_streamrestore	0x94	0x94	
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamgethandle(int)	0x110	0x110	0x803A6D80
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streampitchmult(int, int)	0x48	0x48	0x803A6E90
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamtimemult(int, int)	0x48	0x48	0x803A6ED8
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamvol(int, int)	0x40	0x40	0x803A6F14
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamazimuth(int, int)	0x40	0x40	0x803A6F84
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamfxwet0(int, int)	0x44	0x44	0x803A6FF4
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamlowpass(int, int)	0x48	0x48	0x803A7038
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamhighpass(int, int)	0x48	0x48	0x803A7080
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamdrylevel(int, int)	0x40	0x40	0x803A70C8
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamstub(int, int)	0x4	0x4	
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_playerplaystream(AemsDef::PLAYERSTATE *, AemsDef::SAMPLEENTRY *)	0x174	0x174	0x803A710C
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_playerstopstream(AemsDef::PLAYERSTATE *)	0xDC	0xDC	0x803A7280
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_playerunpausestream(AemsDef::PLAYERSTATE *)	0xBC	0xBC	0x803A73D4
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_playerpausestream(AemsDef::PLAYERHANDLE)	0x70	0x70	0x803A735C
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_playerupdatestream(AemsDef::PLAYERSTATE *)	0x318	0x318	0x803A7490
+libsndgcz	saemsstr.o	symbol	SNDAEMSI_streamsystemtask(void)	0x17C	0x17C	0x803A77A8
+libsndgcz	saemsstr.o	symbol	SNDAEMSstreaminputfn	0x30	0x30	0x806251B0
+libsndgcz	satospkr.o	section		0x5C0	0x5C0	
+libsndgcz	satospkr.o	section		0x30	0x30	
+libsndgcz	satospkr.o	section		0x1C	0x1C	
+libsndgcz	satospkr.o	symbol	SNDI_aztospkrvol(int, float *)	0x84	0x84	0x803B3908
+libsndgcz	satospkr.o	symbol	SNDI_precalcaztospkrvol(void)	0x414	0x414	0x803B3500
+libsndgcz	satospkr.o	symbol	SNDI_freespkrtable(void)	0x40	0x40	0x803B39A4
+libsndgcz	satospkr.o	symbol	SNDI_equalpower(SNDGAINPAIR *, int, int, int)	0xE8	0xE8	0x803B3494
+libsndgcz	satospkr.o	symbol	sndaztospkr_buf	0x4	0x4	0x806AA4E4
+libsndgcz	satospkr.o	symbol	sndaztospkr	0x18	0x18	0x806AA4E8
+libsndgcz	sbremove.o	section		0x190	0x190	
+libsndgcz	sbremove.o	symbol	SNDbankremove	0x190	0x190	0x803A8648
+libsndgcz	sclcptch.o	section		0x160	0x160	
+libsndgcz	sclcptch.o	section		0x100	0x100	
+libsndgcz	sclcptch.o	symbol	iSNDcalcpitch(int)	0xD4	0xD4	0x803B3C24
+libsndgcz	sclcptch.o	symbol	iSNDdetunetolinear(int)	0x8C	0x8C	0x803B3B98
+libsndgcz	sclcptch.o	symbol	sndcents	0x100	0x100	0x806262F4
+libsndgcz	sctlfilt.o	section		0x68	0x68	
+libsndgcz	sctlfilt.o	symbol	SNDCTRL_filteradd	0x68	0x68	0x803B3CF8
+libsndgcz	sdfx.o	section		0x24C	0x24C	
+libsndgcz	sdfx.o	section		0x10	0x10	
+libsndgcz	sdfx.o	symbol	SNDPLATFORM_setfxlevel(int, int)	0x1A4	0x1A4	0x803ADBA8
+libsndgcz	sdfx.o	symbol	SNDDRV_setfx(int)	0x4C	0x4C	
+libsndgcz	sdfx.o	symbol	SNDPLATFORM_fxinit(int, int)	0x5C	0x5C	
+libsndgcz	sdownmix.o	section		0x1CC	0x1CC	
+libsndgcz	sdownmix.o	section		0x98	0x98	
+libsndgcz	sdownmix.o	symbol	SNDDOWNMIX_inittables(void)	0x1CC	0x1CC	
+libsndgcz	sdownmix.o	symbol	snddownmixdefault	0x18	0x18	
+libsndgcz	sdownmix.o	symbol	snddownmix51to50	0x18	0x18	
+libsndgcz	sdownmix.o	symbol	snddownmix51to40	0x18	0x18	
+libsndgcz	sdownmix.o	symbol	snddownmix51to20	0x18	0x18	
+libsndgcz	sdownmix.o	symbol	snddownmix51to10	0x18	0x18	
+libsndgcz	sdownmix.o	symbol	snddownmix40to20	0x10	0x10	
+libsndgcz	sdownmix.o	symbol	snddownmix40to10	0x10	0x10	
+libsndgcz	sdspmix.o	section		0x840	0x840	
+libsndgcz	sdspmix.o	section		0x4	0x4	
+libsndgcz	sdspmix.o	section		0x800	0x800	
+libsndgcz	sdspmix.o	section		0x1304	0x1304	
+libsndgcz	sdspmix.o	symbol	SNDDRV_DSPMixerSetAuxBus(_AXVPB *, unsigned short, int)	0x74	0x74	0x803ADE24
+libsndgcz	sdspmix.o	symbol	SNDDRV_DSPMixerResetChannel(SNDDRVMIXCHANNEL *)	0x3C	0x3C	0x803ADD08
+libsndgcz	sdspmix.o	symbol	SNDDRV_DSPMixerSetPan(_AXVPB *, float *, unsigned short, int)	0xD8	0xD8	0x803ADD4C
+libsndgcz	sdspmix.o	symbol	SNDDRV_DSPMixerInit(int)	0x54	0x54	0x803ADE98
+libsndgcz	sdspmix.o	symbol	SNDDRV_DSPMixerInitChannel(_AXVPB *, unsigned long, int, unsigned short, unsigned short, float *, unsigned short, int)	0x1F4	0x1F4	0x803ADEEC
+libsndgcz	sdspmix.o	symbol	SNDDRV_DSPMixerReleaseChannel(_AXVPB *)	0x1C	0x1C	0x803AE0E0
+libsndgcz	sdspmix.o	symbol	SNDDRV_DSPMixerSetVol(_AXVPB *, int)	0x28	0x28	0x803AE0FC
+libsndgcz	sdspmix.o	symbol	SNDDRV_DSPMixerUpdate(void)	0x42C	0x42C	0x803AE124
+libsndgcz	sdspmix.o	symbol	SNDDRV_dolbypl2balances	0x800	0x800	0x80625468
+libsndgcz	sexithndl.o	section		0x20	0x20	
+libsndgcz	sexithndl.o	symbol	SNDREAL_exithandler(void)	0x20	0x20	0x803B3E88
+libsndgcz	sfxlevel.o	section		0x94	0x94	
+libsndgcz	sfxlevel.o	symbol	SNDfxlevel	0x94	0x94	0x803B3EA8
+libsndgcz	sfxrevc.o	section		0xAF8	0xAF8	
+libsndgcz	sfxrevc.o	section		0x4	0x4	
+libsndgcz	sfxrevc.o	section		0x63C	0x63C	
+libsndgcz	sfxrevc.o	section		0x7E4	0x7E4	
+libsndgcz	sfxrevc.o	symbol	MIX_initreverb	0x1CC	0x1CC	
+libsndgcz	sfxrevc.o	symbol	MIX_restorereverb	0x3C	0x3C	
+libsndgcz	sfxrevc.o	symbol	MIX_getwetbuffer	0xC	0xC	0x803B1364
+libsndgcz	sfxrevc.o	symbol	remap(int, int, int)	0x28	0x28	
+libsndgcz	sfxrevc.o	symbol	SNDMIXI_modlapifxadd	0x1FC	0x1FC	
+libsndgcz	sfxrevc.o	symbol	SNDMIXI_restorefx2(void)	0x174	0x174	
+libsndgcz	sfxrevc.o	symbol	SNDMIXI_initfx(int, void *)	0x54C	0x54C	
+libsndgcz	sfxrevc.o	symbol	tablecopyto	0x510	0x510	0x80625C78
+libsndgcz	sfxrevc.o	symbol	mapchannel	0xD8	0xD8	0x80626188
+libsndgcz	sfxrevc.o	symbol	filtersizetable	0x28	0x28	0x80626260
+libsndgcz	sfxrevc.o	symbol	filtermodsizetable	0x28	0x28	0x80626288
+libsndgcz	sfxrevc.o	symbol	SNDMIXfxv2inited	0x4	0x4	0x806262B0
+libsndgcz	sfxrevc.o	symbol	sndfx	0x784	0x784	
+libsndgcz	sfxrevc.o	symbol	validstructoutputs	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	pheaderinfo	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	pfilterlist	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	phead	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	lastoutputchannels	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	modlist	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	conlist	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	pconhead	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	plisthead	0x4	0x4	
+libsndgcz	sfxrevc.o	symbol	filehead	0x38	0x38	
+libsndgcz	shipass.o	section		0x68	0x68	
+libsndgcz	shipass.o	symbol	SNDCTRL_highpass	0x68	0x68	0x803B4160
+libsndgcz	slib.o	section		0x17C	0x17C	
+libsndgcz	slib.o	section		0x20	0x20	
+libsndgcz	slib.o	symbol	iSNDcalcvol(int)	0x17C	0x17C	0x803B41C8
+libsndgcz	slowpass.o	section		0x68	0x68	
+libsndgcz	slowpass.o	symbol	SNDCTRL_lowpass	0x68	0x68	0x803B445C
+libsndgcz	smixer.o	section		0x1024	0x1024	
+libsndgcz	smixer.o	section		0x90	0x90	
+libsndgcz	smixer.o	section		0x1E4	0x1E4	
+libsndgcz	smixer.o	symbol	SNDMIX_setwetgain	0x34	0x34	0x803B2320
+libsndgcz	smixer.o	symbol	MIXI_interpolateto0(float *, float *)	0x1A0	0x1A0	0x803B1554
+libsndgcz	smixer.o	symbol	MIXI_interpolatemix(float, float, float *, float *)	0x1C8	0x1C8	0x803B16F4
+libsndgcz	smixer.o	symbol	SNDMIX_setmasterlowpass	0x4	0x4	0x803B18BC
+libsndgcz	smixer.o	symbol	SNDMIXI_volramp(SNDMIXVOICE *)	0x1F0	0x1F0	0x803B18C0
+libsndgcz	smixer.o	symbol	SNDI_New(unsigned int)	0x20	0x20	0x803B1AF0
+libsndgcz	smixer.o	symbol	SNDI_Delete(void *)	0x20	0x20	0x803B1B10
+libsndgcz	smixer.o	symbol	MIX_create	0x204	0x204	0x803B1B30
+libsndgcz	smixer.o	symbol	MIX_reset	0x2C	0x2C	0x803B1EC8
+libsndgcz	smixer.o	symbol	MIX_destroy	0xD4	0xD4	0x803B1DF0
+libsndgcz	smixer.o	symbol	MIX_playinit	0x214	0x214	0x803B1EF4
+libsndgcz	smixer.o	symbol	MIX_play	0x90	0x90	0x803B2108
+libsndgcz	smixer.o	symbol	MIXI_stop(int)	0x40	0x40	0x803B21AC
+libsndgcz	smixer.o	symbol	MIX_stop	0xE4	0xE4	0x803B21EC
+libsndgcz	smixer.o	symbol	SNDMIX_setdrygain	0x34	0x34	0x803B22EC
+libsndgcz	smixer.o	symbol	MIX_audioslice	0x354	0x354	0x803B2354
+libsndgcz	smixer.o	symbol	sndmix	0x1E4	0x1E4	0x806AA2D4
+libsndgcz	smixfram.o	section		0x48	0x48	
+libsndgcz	smixfram.o	symbol	MIX_getframe	0x48	0x48	0x803B2794
+libsndgcz	smixhip.o	section		0xD0	0xD0	
+libsndgcz	smixhip.o	symbol	MIX_sethighpass	0xD0	0xD0	0x803B27DC
+libsndgcz	smixlowp.o	section		0x14C	0x14C	
+libsndgcz	smixlowp.o	section		0x18	0x18	
+libsndgcz	smixlowp.o	symbol	MIX_setlowpass	0x14C	0x14C	0x803B28AC
+libsndgcz	smixptch.o	section		0xBC	0xBC	
+libsndgcz	smixptch.o	symbol	MIX_setpitch	0xBC	0xBC	0x803B29F8
+libsndgcz	smixtmul.o	section		0x3C	0x3C	
+libsndgcz	smixtmul.o	symbol	MIX_settimemult	0x3C	0x3C	0x803B2AB4
+libsndgcz	smixvec.o	section		0x1C	0x1C	
+libsndgcz	smixvec.o	symbol	MIXinitfn	0x4	0x4	0x806AA4C8
+libsndgcz	smixvec.o	symbol	MIXrestorefn	0x4	0x4	0x806AA4CC
+libsndgcz	smixvec.o	symbol	MIXaudioslicefn	0x4	0x4	0x806AA4D0
+libsndgcz	smixvec.o	symbol	MIXplayinitfn	0x4	0x4	0x806AA4D4
+libsndgcz	smixvec.o	symbol	MIXplayfn	0x4	0x4	0x806AA4D8
+libsndgcz	smixvec.o	symbol	MIXsetpitchfn	0x4	0x4	0x806AA4E0
+libsndgcz	smixvec.o	symbol	MIXstopfn	0x4	0x4	0x806AA4DC
+libsndgcz	snddrv.o	section		0x31E0	0x31E0	
+libsndgcz	snddrv.o	section		0x90	0x90	
+libsndgcz	snddrv.o	section		0x10	0x10	
+libsndgcz	snddrv.o	section		0xC0E0	0xC0E0	
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_setpitch(int)	0x158	0x158	0x803B0B18
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_timemult(int, int)	0x8C	0x8C	0x803B0C70
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_setvol(int)	0x1B8	0x1B8	
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_set3dpos(int)	0x654	0x654	
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_lowpass(int, int)	0xF0	0xF0	0x803B0CFC
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_highpass(int, int)	0x88	0x88	0x803B0DEC
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_setdrylevel(int)	0x3C	0x3C	
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_getcurframe(int)	0xB0	0xB0	0x803B0E74
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_memalloc(int, int)	0x44	0x44	0x803B1118
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_download(int, void *, void *, int)	0x54	0x54	0x803B11A8
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_downloadcomplete(int)	0xA8	0xA8	0x803B11FC
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_memfree(int, unsigned int)	0x4C	0x4C	0x803B115C
+libsndgcz	snddrv.o	symbol	SNDDRV_initmixer(void)	0xF0	0xF0	0x803AEE98
+libsndgcz	snddrv.o	symbol	SNDDRV_freenextframe(void)	0x9C	0x9C	0x803AE550
+libsndgcz	snddrv.o	symbol	SNDDRV_mixvoicefree(int)	0x2C	0x2C	0x803AE5EC
+libsndgcz	snddrv.o	symbol	SNDDRV_callbackdropvoice(void *)	0xD8	0xD8	0x803AE618
+libsndgcz	snddrv.o	symbol	SNDDRV_freeaxvoice(int, int)	0x114	0x114	0x803AE964
+libsndgcz	snddrv.o	symbol	SNDDRV_allocateaxvoice(int)	0x29C	0x29C	0x803AE6F0
+libsndgcz	snddrv.o	symbol	SNDDRV_dmaslotenter(int)	0x8C	0x8C	0x803AEA78
+libsndgcz	snddrv.o	symbol	SNDDRV_dmcallback(unsigned long)	0x4C	0x4C	0x803AEB04
+libsndgcz	snddrv.o	symbol	SNDDRV_dmapost(unsigned long, void *, void *, unsigned long, int)	0x120	0x120	0x803AEB50
+libsndgcz	snddrv.o	symbol	SNDDRV_restoredma(int)	0x98	0x98	0x803AEC70
+libsndgcz	snddrv.o	symbol	SNDDRV_audiocallback(void *, void *)	0x148	0x148	0x803AED08
+libsndgcz	snddrv.o	symbol	SNDDRV_restoremixer(void)	0x8C	0x8C	0x803AEF88
+libsndgcz	snddrv.o	symbol	SNDDRV_fillbufwithpackets(int, SNDDRVPKTCHAN *, CHANPUB *)	0x224	0x224	0x803AF014
+libsndgcz	snddrv.o	symbol	SNDDRV_thread(void *)	0x134	0x134	0x803AF238
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_outputcaps(void)	0x100	0x100	0x803AF374
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_outputset(void)	0x208	0x208	0x803AF42C
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_init(void)	0x308	0x308	0x803AF61C
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_restore(void)	0xA4	0xA4	0x803AF934
+libsndgcz	snddrv.o	symbol	iSNDserve(void)	0x384	0x384	0x803AF9C0
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_getvoicerange(int, int *, int *)	0x44	0x44	0x803AFD44
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER *, char *, int *)	0x38	0x38	0x803AFD88
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_playtimbre(SNDIPATCHHEADER *, void *, int, int, int, int, int)	0x4B8	0x4B8	0x803AFDC0
+libsndgcz	snddrv.o	symbol	SNDDRV_getmastervoice(int)	0x30	0x30	0x803B02CC
+libsndgcz	snddrv.o	symbol	SNDDRV_getsamplechan(int)	0x64	0x64	0x803B02FC
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_packetoverhead(void)	0x8	0x8	0x803B0360
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_packetplaycreate(int, void *)	0xC4	0xC4	0x803B0368
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_packetplay(int, int, int, int, int, int, SNDSAMPLEFORMAT *, SNDSAMPLEATTR *)	0x2CC	0x2CC	0x803B042C
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_packetplaydestroy(int)	0x84	0x84	0x803B0714
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_outputlatency(void)	0x8	0x8	0x803B0798
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_stop(int)	0x15C	0x15C	0x803B0F24
+libsndgcz	snddrv.o	symbol	SNDPLATFORM_filteradd(int, SNDFILTERDEF *)	0x8	0x8	0x803B1080
+libsndgcz	snddrv.o	symbol	SNDI_mutexalloc(void)	0x28	0x28	0x803B12A4
+libsndgcz	snddrv.o	symbol	SNDI_mutexfree(void)	0x4	0x4	0x803B12CC
+libsndgcz	snddrv.o	symbol	SNDI_mutexlock(void)	0x28	0x28	0x803B12D0
+libsndgcz	snddrv.o	symbol	SNDI_mutexunlock(void)	0x28	0x28	0x803B12F8
+libsndgcz	snddrv.o	symbol	snddrv	0xC0C0	0xC0C0	0x8069E200
+libsndgcz	spat2hdr.o	section		0x538	0x538	
+libsndgcz	spat2hdr.o	symbol	SNDI_patchtohdr(void *, TAGGEDPATCH *, SNDSAMPLEFORMAT *, SNDSAMPLEATTR *, SNDSAMPLEDESC *, unsigned char *)	0x538	0x538	0x803B4624
+libsndgcz	splysdef.o	section		0x5C	0x5C	
+libsndgcz	splysdef.o	symbol	SNDplaysetdef	0x5C	0x5C	0x803A9204
+libsndgcz	srender.o	section		0xD0	0xD0	
+libsndgcz	srender.o	symbol	SNDI_validrendermode(int *, SNDIPATCHHEADER *)	0xD0	0xD0	0x803B58E8
+libsndgcz	sst.o	section		0xECC	0xECC	
+libsndgcz	sst.o	section		0x80	0x80	
+libsndgcz	sst.o	symbol	SNDSTRM_create	0x28	0x28	0x803AA934
+libsndgcz	sst.o	symbol	SNDSTRM_destroy	0x9C	0x9C	0x803AA95C
+libsndgcz	sst.o	symbol	SNDSTRM_queuefile	0x24	0x24	0x803AAA18
+libsndgcz	sst.o	symbol	SNDSTRM_purge	0x138	0x138	0x803AAA3C
+libsndgcz	sst.o	symbol	SNDSTRMI_getstreamptr(int)	0x34	0x34	0x803A9CC0
+libsndgcz	sst.o	symbol	SNDSTRMI_startstream(SNDSTREAMCHANNEL *)	0x78	0x78	0x803A9928
+libsndgcz	sst.o	symbol	SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *)	0x78	0x78	0x803A9BEC
+libsndgcz	sst.o	symbol	SNDSTRMI_destroyall(void)	0x5C	0x5C	0x803A9C64
+libsndgcz	sst.o	symbol	SNDSTRMI_removerequest(int)	0x68	0x68	0x803A9CF4
+libsndgcz	sst.o	symbol	SNDSTRMI_releasecallback(void *, void *)	0x3C	0x3C	0x803A9D5C
+libsndgcz	sst.o	symbol	SNDSTRMI_framescallback(int, int, void *)	0xA8	0xA8	0x803A9D98
+libsndgcz	sst.o	symbol	SNDSTRMI_parseheader(int, STREAMCHUNKHDR *)	0x23C	0x23C	0x803A9E40
+libsndgcz	sst.o	symbol	SNDSTRMI_parsedata(SNDSTREAMCHANNEL *, STREAMCHUNKHDR *)	0x118	0x118	0x803AA07C
+libsndgcz	sst.o	symbol	SNDSTRMI_parsechunk(int, STREAMCHUNKHDR *)	0x78	0x78	0x803AA194
+libsndgcz	sst.o	symbol	SNDSTRMI_isheld(SNDSTREAMCHANNEL *)	0xDC	0xDC	0x803AA20C
+libsndgcz	sst.o	symbol	SNDSTRMI_service(void)	0x180	0x180	0x803AA2E8
+libsndgcz	sst.o	symbol	SNDSTRMI_numcreated(void)	0x48	0x48	0x803AA468
+libsndgcz	sst.o	symbol	SNDSTRMI_create(SNDPLAYOPTS *, int, int, void *, int, int, int)	0x250	0x250	0x803AA4B0
+libsndgcz	sst.o	symbol	SNDSTRMI_queue(int, int, char *, int, int)	0x120	0x120	0x803AA810
+libsndgcz	sst.o	symbol	sndss	0x80	0x80	0x8069CADC
+libsndgcz	sst3dpos.o	section		0x5C	0x5C	
+libsndgcz	sst3dpos.o	symbol	SNDSTRM_3dpos	0x5C	0x5C	
+libsndgcz	sstautov.o	section		0x6C	0x6C	
+libsndgcz	sstautov.o	symbol	SNDSTRM_autovol	0x6C	0x6C	0x803AAFB8
+libsndgcz	sstfxlev.o	section		0x58	0x58	
+libsndgcz	sstfxlev.o	symbol	SNDSTRM_fxlevel	0x58	0x58	0x803AB17C
+libsndgcz	ssthighp.o	section		0x50	0x50	
+libsndgcz	ssthighp.o	symbol	SNDSTRM_highpass	0x50	0x50	0x803AB388
+libsndgcz	sstlowp.o	section		0x50	0x50	
+libsndgcz	sstlowp.o	symbol	SNDSTRM_lowpass	0x50	0x50	0x803AB430
+libsndgcz	sstrmdry.o	section		0x50	0x50	
+libsndgcz	sstrmdry.o	symbol	SNDSTRM_drylevel	0x50	0x50	0x803AB5F4
+libsndgcz	sstrstat.o	section		0x110	0x110	
+libsndgcz	sstrstat.o	symbol	SNDSTRM_requeststatus	0x110	0x110	0x803AB644
+libsndgcz	ssttmul.o	section		0x50	0x50	
+libsndgcz	ssttmul.o	symbol	SNDSTRM_timemult	0x50	0x50	0x803AB984
+libsndgcz	sstvol.o	section		0x50	0x50	
+libsndgcz	sstvol.o	symbol	SNDSTRM_vol	0x50	0x50	
+libsndgcz	ssys.o	section		0x48	0x30	
+libsndgcz	ssys.o	section		0xA0	0xA0	
+libsndgcz	ssys.o	section		0x4	0x4	
+libsndgcz	ssys.o	symbol	Snd::System::IsInited(void)	0x18		0x803AC11C
+libsndgcz	ssys.o	symbol	Snd::System::Restore(void)	0x30	0x30	0x803AC134
+libsndgcz	ssys.o	symbol	Snd::pheap	0x4	0x4	0x8062543C
+libsndgcz	ssysinit.o	section		0x570	0x570	
+libsndgcz	ssysinit.o	section		0x4	0x4	
+libsndgcz	ssysinit.o	section		0x8	0x8	
+libsndgcz	ssysinit.o	symbol	SNDSYS_getopts	0x160	0x160	0x803AC214
+libsndgcz	ssysinit.o	symbol	SNDSYS_setopts	0x13C	0x13C	0x803AC368
+libsndgcz	ssysinit.o	symbol	SNDSYSI_init	0x1B8	0x1B8	0x803AC494
+libsndgcz	ssysinit.o	symbol	SNDSYS_restore	0x10C	0x10C	0x803AC5CC
+libsndgcz	ssysinit.o	symbol	SNDSYS_inited	0x10	0x10	
+libsndgcz	stagpat.o	section		0x718	0x718	
+libsndgcz	stagpat.o	section		0x4	0x4	
+libsndgcz	stagpat.o	symbol	SNDBANKI_playpatch(void *, TAGGEDPATCH *, int, int, SNDPLAYOPTS *)	0x25C	0x25C	0x803ACFFC
+libsndgcz	stagpat.o	symbol	SNDBANKI_findfreekey(void)	0x84	0x84	0x803AC980
+libsndgcz	stagpat.o	symbol	SNDBANKI_playtimbre(int, int, void *, SNDPLAYOPTS *, SNDIPATCHHEADER *, int, int, int)	0x438	0x438	0x803ACA04
+libsndgcz	stimemul.o	section		0x7C	0x7C	
+libsndgcz	stimemul.o	symbol	SNDCTRL_timemult	0x7C	0x7C	0x803AD258
+libsndgcz	stpparse.o	section		0x69C	0x69C	
+libsndgcz	stpparse.o	section		0x8	0x8	
+libsndgcz	stpparse.o	symbol	SNDI_parsetimbre(void **, SNDIPATCHHEADER *)	0x69C	0x69C	0x803AD2F0
+libsndgcz	stpparse.o	symbol	snddefaultenvelope	0x8	0x8	0x80625458
+libsndgcz	stretch.o	section		0x8C0	0x8C0	
+libsndgcz	stretch.o	section		0x60	0x60	
+libsndgcz	stretch.o	symbol	SFILTER_timestretchinit(TIMESTRETCHSTATE *, unsigned char *, int)	0xB0	0xB0	0x803B3378
+libsndgcz	stretch.o	symbol	stretchframesneeded(void *, int)	0x124	0x124	0x803B2F48
+libsndgcz	stretch.o	symbol	stretch(void *, int, float *, float *)	0x148	0x148	0x803B306C
+libsndgcz	stretch.o	symbol	SFILTER_timestretchsetratio(TIMESTRETCHSTATE *, int)	0x84	0x84	0x803B31B4
+libsndgcz	stretch.o	symbol	SFILTER_timestretch(void *, int, void *, void *, int)	0xC8	0xC8	0x803B31F4
+libsndgcz	svol.o	section		0xB8	0xB8	
+libsndgcz	svol.o	symbol	SNDvol	0xB8	0xB8	0x803ADA2C
+libspchz	author.o	section		0x3C	0x3C	
+libspchz	author.o	symbol	spchlibauthor	0x3B	0x3B	0x80624454
+libspchz	spchbank.o	section		0x944	0x8DC	
+libspchz	spchbank.o	symbol	SPCH_GetBankPtrMemSize	0x8	0x8	0x803913F4
+libspchz	spchbank.o	symbol	SPCH_InitBankMem	0x40	0x40	0x803913FC
+libspchz	spchbank.o	symbol	SPCH_AddBank	0xCC	0xCC	0x80391B1C
+libspchz	spchbank.o	symbol	SPCH_FreeBank	0xAC	0xAC	0x803917D0
+libspchz	spchbank.o	symbol	SPCH_ReinitBanks	0x94	0x94	
+libspchz	spchbank.o	symbol	SPCH_GetBankPtr	0x68		
+libspchz	spchbank.o	symbol	iSPCH_InitBanks	0x18	0x18	0x803912F8
+libspchz	spchbank.o	symbol	iSPCH_DisposeBanks	0x18	0x18	0x80391320
+libspchz	spchbank.o	symbol	iSPCH_ClearCycleBits(VOXBANKHDR *)	0x68	0x68	0x803919B0
+libspchz	spchbank.o	symbol	iSPCH_SetCycleBits(VOXBANKHDR *)	0xC4	0xC4	0x80391A3C
+libspchz	spchbank.o	symbol	iSPCH_FindBankIndexFromHandle	0x44	0x44	0x80391784
+libspchz	spchbank.o	symbol	iSPCH_FindBank	0x90	0x90	0x803915D0
+libspchz	spchbank.o	symbol	iSPCH_FindSubBank	0xC0	0xC0	0x80391668
+libspchz	spchbank.o	symbol	iSPCH_TestSubBankBounds	0x4C	0x4C	0x80391734
+libspchz	spchbank.o	symbol	iSPCHBank_AddToQueue	0x70	0x70	0x8039188C
+libspchz	spchbank.o	symbol	iSPCHBank_GetSampleTimeInQueue	0x80	0x80	0x80391914
+libspchz	spchbank.o	symbol	iSPCH_GetStartSample	0x2C	0x2C	0x80391A10
+libspchz	spchcsis.o	section		0x17C	0x17C	
+libspchz	spchcsis.o	symbol	iSPCH_InitCsis	0xDC	0xDC	0x803958FC
+libspchz	spchdata.o	section		0xC	0xC	
+libspchz	spchdata.o	section		0x1F4	0x1F4	
+libspchz	spchdata.o	section		0x20	0x20	
+libspchz	spchdata.o	section		0x14	0x14	
+libspchz	spchdata.o	symbol	gExtVecs	0xC	0xC	0x806243E8
+libspchz	spchdata.o	symbol	gCallbacks	0x14	0x14	0x8069B7B8
+libspchz	spchdata.o	symbol	gEventDats	0x40	0x40	0x8069B7CC
+libspchz	spchdata.o	symbol	gVoxEvents	0x140	0x140	0x8069B80C
+libspchz	spchdata.o	symbol	gVoxInGame	0x40	0x40	0x8069B94C
+libspchz	spchdata.o	symbol	gFilterSetting	0x20	0x20	0x8069B994
+libspchz	spchdata.o	symbol	gUniqueBankHandle	0x4	0x4	0x806243FC
+libspchz	spchdata.o	symbol	gVoxBanks	0x4	0x4	0x806243F8
+libspchz	spchdata.o	symbol	gNumBanks	0x4	0x4	0x80624400
+libspchz	spchdata.o	symbol	gBankCount	0x4	0x4	0x80624404
+libspchz	spchdata.o	symbol	gSPCH_Initialized	0x4	0x4	0x806243F4
+libspchz	spchdata.o	symbol	gSPCH_Allocator	0x4	0x4	
+libspchz	spchdata.o	symbol	gSPCH_AddEvent	0x4	0x4	0x80624408
+libspchz	spchdata.o	symbol	gClearCycle	0x4	0x4	0x8062440C
+libspchz	spchdata.o	symbol	gGameNum	0x0	0x0	0x8069B98C
+libspchz	spchdata.o	symbol	gDataRate	0x0	0x0	0x8069B990
+libspchz	spchdata.o	symbol	gPreLoadTicks	0x0	0x0	0x8069B9B4
+libspchz	spchdata.o	symbol	gLastTick	0x0	0x0	0x8069B9B8
+libspchz	spchdata.o	symbol	gLastSubTick	0x0	0x0	0x8069B9BC
+libspchz	spchevnt.o	section		0x119C	0x119C	
+libspchz	spchevnt.o	section		0x8	0x8	
+libspchz	spchevnt.o	symbol	SPCH_Play	0x74	0x74	0x80392A28
+libspchz	spchevnt.o	symbol	SPCH_ClearEventQueue	0xC8	0xC8	0x80392708
+libspchz	spchevnt.o	symbol	SPCH_MakeEventSpec	0x1C	0x1C	0x80391C04
+libspchz	spchevnt.o	symbol	SPCH_AddEventVList	0xE0	0xE0	
+libspchz	spchevnt.o	symbol	SPCH_AddEventV	0x14C	0x14C	0x8039223C
+libspchz	spchevnt.o	symbol	SPCH_PlayLastEvent	0x98	0x98	0x80392988
+libspchz	spchevnt.o	symbol	iSPCH_FindEventDatInfo	0x64	0x64	0x80391C68
+libspchz	spchevnt.o	symbol	iSPCH_FindEvent	0x54	0x54	0x80391CCC
+libspchz	spchevnt.o	symbol	iSPCH_FindEventChannel	0x50	0x50	0x80391D20
+libspchz	spchevnt.o	symbol	iSPCH_GetDatID	0x54	0x54	0x80391D70
+libspchz	spchevnt.o	symbol	iSPCH_GetGlobalMatchParmsArray	0x54	0x54	0x80391DC4
+libspchz	spchevnt.o	symbol	iSPCH_InitEventDat	0x30	0x30	0x80391E2C
+libspchz	spchevnt.o	symbol	iSPCH_GetFilterLength	0x48	0x48	0x80391E5C
+libspchz	spchevnt.o	symbol	iSPCH_InitEventQueue	0xC4	0xC4	0x80391EA4
+libspchz	spchevnt.o	symbol	iSPCH_ClearEvent(int)	0xA0	0xA0	0x803927E4
+libspchz	spchevnt.o	symbol	iSPCH_AddEvent	0x16C	0x16C	0x803920BC
+libspchz	spchevnt.o	symbol	SPCH_Choose	0xC8	0xC8	0x80392AA4
+libspchz	spchinit.o	section		0x294	0x294	
+libspchz	spchinit.o	symbol	SPCH_GetSampleDataRate	0x6C	0x6C	0x80392C28
+libspchz	spchinit.o	symbol	SPCH_SetAllocator	0x8	0x8	
+libspchz	spchinit.o	symbol	SPCH_Init	0xC8	0xC8	0x80392D08
+libspchz	spchinit.o	symbol	SPCH_InitEventRuleCallback	0x20	0x20	0x80392CE4
+libspchz	spchinit.o	symbol	SPCH_Deinit	0x44	0x44	0x80392DF4
+libspchz	spchinit.o	symbol	iSPCH_MemFree	0x44	0x44	0x80392BC0
+libspchz	spchinit.o	symbol	iSPCH_MemAlloc	0x58	0x58	0x80392B80
+libspchz	spchinit.o	symbol	iSPCH_InitInGame	0x34	0x34	0x80392BF4
+libspchz	spchpick.o	section		0x21D8	0x21D8	
+libspchz	spchpick.o	section		0x20	0x20	
+libspchz	spchpick.o	section		0x500	0x500	
+libspchz	spchpick.o	symbol	SPCH_SetPreLoadTicks	0x8	0x8	0x80394CD4
+libspchz	spchpick.o	symbol	SPCH_GetEventDatInfo	0x14	0x14	0x80392E3C
+libspchz	spchpick.o	symbol	iSPCH_ClearSentenceChoiceChannel	0xB4	0xB4	0x803943A8
+libspchz	spchpick.o	symbol	iSPCH_ChooseSingleSentence	0xC8	0xC8	0x80394C0C
+libspchz	spchpick.o	symbol	iSPCH_PlayChosen	0xF4	0xF4	0x80394650
+libspchz	spchpick.o	symbol	iSPCH_OneChosen	0x18	0x18	0x80394638
+libspchz	spchpick.o	symbol	iSPCH_InitSentenceChoice	0x88	0x88	0x8039445C
+libspchz	spchpick.o	symbol	iSPCH_DecodeWeight	0x1C	0x1C	0x80393640
+libspchz	spchpick.o	symbol	iSPCH_ChooseSentence	0x23C	0x23C	0x803948C0
+libspchz	spchrand.o	section		0x3C8	0x3C8	
+libspchz	spchrand.o	section		0x18	0x18	
+libspchz	spchrand.o	section		0x80	0x80	
+libspchz	spchrand.o	section		0x4	0x4	
+libspchz	spchrand.o	symbol	iSPCH_Rand	0xE0	0xE0	0x80394FD4
+libspchz	spchrand.o	symbol	iSPCH_InitRandom	0xAC	0xAC	0x80394F24
+libspchz	spchrand.o	symbol	iSPCH_EACrandom(void)	0x108	0x108	0x80394CE0
+libspchz	spchrand.o	symbol	seedX	0x18	0x18	0x80624438
+libspchz	spchrand.o	symbol	gRandArray	0x80	0x80	0x8069BEC0
+libspchz	spchrand.o	symbol	gRandArrayIndex	0x4	0x4	0x80624450
+libspchz	spchrslv.o	section		0x268	0x268	
+libspchz	spchrslv.o	symbol	SPCH_AddEventDB	0x48	0x48	0x80395250
+libspchz	spchrslv.o	symbol	SPCH_RemoveEventDB	0x60	0x60	
+libspchz	spchrslv.o	symbol	SPCH_ClearMatchParmSettings	0xA4	0xA4	0x803950B4
+libspchz	spchrule.o	section		0x5B4	0x5B4	
+libspchz	spchrule.o	symbol	iSPCH_GetRuleID	0x70	0x70	0x80395350
+libspchz	spchrule.o	symbol	iSPCH_RuleSet	0x110	0x110	0x8039539C
+libspchz	spchrule.o	symbol	iSPCH_GetRuleSettings	0x1B8	0x1B8	0x803954B0
+libspchz	spchrule.o	symbol	iSPCH_CheckSentenceRules	0x60	0x60	0x80395714
+libspchz	sputil.o	section		0xC	0xC	
+libspchz	sputil.o	symbol	SPCH_GetExtVecs	0xC	0xC	0x80395864
+libvp6decodez	deblock.c	section		0x28A4		
+libvp6decodez	deblock.c	section		0x300		
+libvp6decodez	deblock.c	section		0x10		
+libvp6decodez	deblock.c	symbol	DeblockFrameInterlaced	0x134		0x8039B2B0
+libvp6decodez	deblock.c	symbol	DeblockFrame	0x12C		0x8039B184
+libvp6decodez	deblock.c	symbol	SetupDeblockValueArray_Generic	0xAC		0x80398B40
+libvp6decodez	deblock.c	symbol	DeblockLoopFilteredBand_C	0x828		0x80398FE0
+libvp6decodez	deblock.c	symbol	DeblockNonFilteredBand_C	0x8D0		0x80399EA8
+libvp6decodez	deblock.c	symbol	DeblockNonFilteredBandNewFilter_C	0x6E8		0x8039A778
+libvp6decodez	deblock.c	symbol	SetupDeblocker	0x70		0x80398BEC
+libvp6decodez	deblock.c	symbol	DeblockVerticalEdgesInLoopFilteredBand	0x384		0x80398C5C
+libvp6decodez	deblock.c	symbol	DeblockVerticalEdgesInNonFilteredBand	0x3E8		0x80399808
+libvp6decodez	deblock.c	symbol	DeblockVerticalEdgesInNonFilteredBandNewFilter	0x2B8		0x80399BF0
+libvp6decodez	deblock.c	symbol	DeblockPlane	0x1F8		0x8039AE60
+libvp6decodez	deblock.c	symbol	DeblockPlaneNew	0x12C		0x8039B058
+libvp6decodez	deblock.c	symbol	DeblockLimitValuesVp6	0x100		0x8062477C
+libvp6decodez	deblock.c	symbol	DeblockLimitValuesVp5	0x100		0x8062467C
+libvp6decodez	deblock.c	symbol	DeblockLimitValuesVp4	0x100		0x8062457C
+libvp6decodez	deblock.c	symbol	DCQuantScaleV2	0x4		
+libvp6decodez	deblock.c	symbol	DCQuantScaleUV	0x4		
+libvp6decodez	deblock.c	symbol	DCQuantScaleV1	0x4		
+libvp6decodez	deblock.c	symbol	DeblockLimitValuesV2	0x4		
+libvp6decodez	dering.c	section		0x17F4		
+libvp6decodez	dering.c	section		0x300		
+libvp6decodez	dering.c	section		0x100		
+libvp6decodez	dering.c	symbol	DeringFrameInterlaced	0x850		0x8039E0C4
+libvp6decodez	dering.c	symbol	DeringFrame	0x610		0x8039DAB4
+libvp6decodez	dering.c	symbol	DeringBlockWeak_C	0x284		0x8039D830
+libvp6decodez	dering.c	symbol	DeringBlockStrong_C	0x710		0x8039D120
+libvp6decodez	dering.c	symbol	DeringModifierV2	0x100		0x8062487C
+libvp6decodez	dering.c	symbol	DeringModifierV3	0x100		0x8062497C
+libvp6decodez	dering.c	symbol	SharpenModifier	0x100		0x80624A7C
+libvp6decodez	dering.c	symbol	DeringModifierV1	0x100		0x8069C6A8
+libvp6decodez	duck_mem.cpp	section		0x40		
+libvp6decodez	duck_mem.cpp	symbol	duck_free	0x20		0x80398614
+libvp6decodez	duck_mem.cpp	symbol	duck_malloc	0x20		0x803985F4
+libvp6decodez	loopfilter.c	section		0x4C4		
+libvp6decodez	loopfilter.c	section		0x300		
+libvp6decodez	loopfilter.c	section		0x4		
+libvp6decodez	loopfilter.c	symbol	FilterHoriz_Generic	0x70		0x8039F9F8
+libvp6decodez	loopfilter.c	symbol	FilterVert_Generic	0x98		0x8039FA68
+libvp6decodez	loopfilter.c	symbol	SetupBoundingValueArray_Generic	0xAC		0x8039F94C
+libvp6decodez	loopfilter.c	symbol	FilteringHoriz_8_C	0xB0		0x8039FB00
+libvp6decodez	loopfilter.c	symbol	FilteringVert_8_C	0xD8		0x8039FBB0
+libvp6decodez	loopfilter.c	symbol	FilteringHoriz_12_C	0xB0		0x8039FC88
+libvp6decodez	loopfilter.c	symbol	FilteringVert_12_C	0xD8		0x8039FD38
+libvp6decodez	loopfilter.c	symbol	LoopFilterLimitValuesVp6	0x100		0x80624E7C
+libvp6decodez	loopfilter.c	symbol	LoopFilterLimitValuesVp5	0x100		0x80624D7C
+libvp6decodez	loopfilter.c	symbol	LoopFilterLimitValuesVp4	0x100		0x80624C7C
+libvp6decodez	loopfilter.c	symbol	LoopFilterLimitValuesV2	0x4		0x806EF458
+libvp6decodez	loopfilter.c	symbol	.sbss.*	0x0		
+libvp6decodez	loopfilter.c	symbol	.scommon	0x298		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	EA::Allocator::EaglAnim5Allocator::mInstance	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mNumKickTypes	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mNumTouchTypes	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mJostleMG	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mDribbleMG	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mPreshotLeftMG	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mPreshotRightMG	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mWalkMG	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	Music::mIsMusicActive	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	__sn_Q210Containerst4Hash2ZP10FileStatusUi256.sHashEntryMemPool	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	__sn_Q210Containerst4Hash2ZP10FileStatusUi256.sHashEntryLinkMemPool	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	__sn_Q210Containerst4Hash2ZP8FatEntryUi1024.sHashEntryMemPool	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	__sn_Q210Containerst4Hash2ZP8FatEntryUi1024.sHashEntryLinkMemPool	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	SGSM::MorphManager::spModelMorphPairs	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gVolatileData	0x8		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gLastVolatileSource	0x8		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DATexture::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DATexture::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_DATexture::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gIdentifier	0x4		0x806EFA94
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gVolatileData	0x4		0x806EFA9C
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gLastVolatileSource	0x4		0x806EFA98
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gNoUploadsConstantSize	0x4		0x806EFAA0
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gNoUploadsVariableSize	0x4		0x806EFA90
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gNoUploadsConstantSize	0x8		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Textured::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Textured::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Textured::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gVolatileData	0x8		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gLastVolatileSource	0x8		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gIdentifier	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gVolatileData	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gLastVolatileSource	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gNoUploadsConstantSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gNoUploadsVariableSize	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	AptMath::m_pTransformStack	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	AptMath::m_pStackBase	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	AptMath::m_pStackEnd	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	EAGL::EAGLFont::viewport	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	EAGL::EAGLFont::projection	0x4		
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gIdentifier	0x4		0x806EFA74
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gLastVolatileSource	0x8		0x806EFA78
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gVolatileData	0x8		0x806EFA80
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gNoUploadsConstantSize	0x4		0x806EFA88
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gNoUploadsVariableSize	0x4		0x806EFA8C
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawTexture::gIdentifier	0x4		0x806EFC30
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawTexture::gNoUploadsConstantSize	0x4		0x806EFC34
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawTexture::gNoUploadsVariableSize	0x4		0x806EFC38
+libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
+libvp6decodez	loopfilter.c	symbol	errno	0x4		0x806EFC3C
+libvp6decodez	loopfilter.c	symbol	.dynsbss	0x0		
+libvp6decodez	loopfilter.c	symbol	<default>	0x0		
+libvp6decodez	loopfilter.c	symbol	.sdata2	0xE60		
+libvp6decodez	loopfilter.c	symbol	.sdata2	0xE60		
+libvp6decodez	pb_globals.c	section		0x384		
+libvp6decodez	pb_globals.c	section		0x28		
+libvp6decodez	pb_globals.c	section		0x100		
+libvp6decodez	pb_globals.c	section		0x4		
+libvp6decodez	pb_globals.c	symbol	VP6_VPInitLibrary	0x80		0x80395D94
+libvp6decodez	pb_globals.c	symbol	VP6_VPDeInitLibrary	0x4		0x80395E14
+libvp6decodez	pb_globals.c	symbol	VP6_DeleteTmpBuffers	0xA4		0x80395A94
+libvp6decodez	pb_globals.c	symbol	VP6_AllocateTmpBuffers	0xD0		0x80395B38
+libvp6decodez	pb_globals.c	symbol	VP6_DeletePBInstance	0x60		0x80395C08
+libvp6decodez	pb_globals.c	symbol	VP6_CreatePBInstance	0x12C		0x80395C68
+libvp6decodez	pb_globals.c	symbol	VP6_ModeUsesMC	0x28		0x80624494
+libvp6decodez	pb_globals.c	symbol	CPUFrequency	0x4		
+libvp6decodez	vputil.c	section		0x874		
+libvp6decodez	vputil.c	section		0x40		
+libvp6decodez	vputil.c	section		0x368		
+libvp6decodez	vputil.c	section		0x30		
+libvp6decodez	vputil.c	symbol	InitVPUtil	0x24		0x80397CAC
+libvp6decodez	vputil.c	symbol	ClearSysState_C	0x4		0x80397AB0
+libvp6decodez	vputil.c	symbol	AverageBlock_C	0xBC		0x80397AB4
+libvp6decodez	vputil.c	symbol	SubtractBlock_C	0x9C		0x80397B70
+libvp6decodez	vputil.c	symbol	CopyBlock_C	0x28		0x80397C0C
+libvp6decodez	vputil.c	symbol	Copy12x12_C	0x78		0x80397C34
+libvp6decodez	vputil.c	symbol	FilterBlock1d	0xEC		0x80397CD0
+libvp6decodez	vputil.c	symbol	FilterBlock2dFirstPass	0xEC		0x80397DBC
+libvp6decodez	vputil.c	symbol	FilterBlock2dSecondPass	0xF0		0x80397EA8
+libvp6decodez	vputil.c	symbol	FilterBlock2d	0x74		0x80397F98
+libvp6decodez	vputil.c	symbol	FilterBlock2dBil_FirstPass	0x9C		0x8039800C
+libvp6decodez	vputil.c	symbol	FilterBlock1dBil_8	0x90		0x803980A8
+libvp6decodez	vputil.c	symbol	FilterBlock2dBil_SecondPass_8	0x98		0x80398138
+libvp6decodez	vputil.c	symbol	FilterBlock2dBil_8	0x68		0x803981D0
+libvp6decodez	vputil.c	symbol	FilterBlockBil_8_C	0xEC		0x80398238
+libvp6decodez	vputil.c	symbol	idct	0x104		0x8069C4A0
+libvp6decodez	vputil.c	symbol	idctc	0x104		0x8069C5A4
+libvp6decodez	vputil.c	symbol	ReconIntra	0x4		
+libvp6decodez	vputil.c	symbol	ReconInter	0x4		
+libvp6decodez	vputil.c	symbol	ReconInterHalfPixel2	0x4		
+libvp6decodez	vputil.c	symbol	ClearSysState	0x4		
+libvp6decodez	vputil.c	symbol	ReconBlock	0x4		
+libvp6decodez	vputil.c	symbol	SubtractBlock	0x4		
+libvp6decodez	vputil.c	symbol	UnpackBlock	0x4		
+libvp6decodez	vputil.c	symbol	AverageBlock	0x4		
+libvp6decodez	vputil.c	symbol	CopyBlock	0x4		
+libvp6decodez	vputil.c	symbol	Copy12x12	0x4		
+libvp6decodez	vputil.c	symbol	FilterBlockBil_8	0x4		
+libvp6decodez	vputil.c	symbol	FilterBlock	0x4		

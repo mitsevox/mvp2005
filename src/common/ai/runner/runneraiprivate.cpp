@@ -3994,12 +3994,12 @@ void cRunnerFieldContext::RefreshScenePointers() {
     mFielder = mManager->mFielderAI;
 }
 
-// Chooses the fallback lead-tuning entry for the current lead and runner situation.
-int cRunnerFieldContext::ChooseLeadTuning(int lead, int runners, int situation) {
+// Chooses the row of the lead tuning for the base a runner is on and the steps of their lead.
+int cRunnerFieldContext::ChooseLeadTuning(int base, int steps, int situation) {
     int entry = 6;
     if (situation) {
-        if (lead == 1) {
-            switch (runners) {
+        if (base == 1) {
+            switch (steps) {
             case 0:
                 entry = 4;
                 break;
@@ -4011,7 +4011,7 @@ int cRunnerFieldContext::ChooseLeadTuning(int lead, int runners, int situation) 
                 break;
             }
         } else {
-            switch (runners) {
+            switch (steps) {
             case 0:
                 entry = 4;
                 break;
@@ -4023,8 +4023,8 @@ int cRunnerFieldContext::ChooseLeadTuning(int lead, int runners, int situation) 
                 break;
             }
         }
-    } else if (lead == 1) {
-        switch (runners) {
+    } else if (base == 1) {
+        switch (steps) {
         case 0:
             entry = 2;
             break;
@@ -4036,7 +4036,7 @@ int cRunnerFieldContext::ChooseLeadTuning(int lead, int runners, int situation) 
             break;
         }
     } else {
-        switch (runners) {
+        switch (steps) {
         case 0:
             entry = 1;
             break;
@@ -4494,7 +4494,7 @@ int cRunnerFieldContext::GetBaseNearBall() {
         if (!player)
             player = ball->mReceiver;
         else
-            player = player->mPlayer918;
+            player = player->mThrowReceiver;
         float distance;
         if (mBall->mAttachedPlayer) {
             cPlayerAction5Data* data = mBall->mAttachedPlayer->GetAction5Data();

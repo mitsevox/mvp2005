@@ -36,3 +36,15 @@ MVP addresses, the object file's name and counts, with a header row:
 |---|---|---|
 | objalign-uefa.tsv | UEFA Champions League 2004-2005 | `tools/research/objalign.py` |
 | objalign-fifa05.tsv | FIFA Soccer 2005 | `tools/research/objalign.py` |
+
+One more file lists what is inside library objects, for the objects that the unit and name rows of
+`evidence.tsv` cite:
+
+| File | Source build |
+|---|---|
+| libobjects.tsv | UEFA Champions League 2004-2005 and FIFA Soccer 2005 |
+
+It has a header row. A `section` row gives the size of one section of the object in each build (the
+code first, then the data), and a `symbol` row the name and the size of one of its functions or
+variables. The last column is MVP's address of the symbol where MVP has it. The objects of each
+library stand in the maps in link order; the file is sorted by name.

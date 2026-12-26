@@ -231,8 +231,8 @@ common/animation/animation_all.cpp	.rodata	shared	0x805DBD58	0x805DBD5C	the text
 common/animation/animation_all.cpp	.rodata	leftover	0x805DBDA0	0x805DBDA4	float 0 of a function the linker dropped between cAnimActor::Init and ResetTrack
 common/animation/animation_all.cpp	.rodata	leftover	0x805DC43C	0x805DC440	the padding before the int-to-float double at 0x805DC440, which our object needs only once the leftovers are in place
 common/animation/animation_all.cpp	.rodata	leftover	0x805DC634	0x805DC644	string UNKNOWN FILE of a function the linker dropped, before the name of cEventChooser
-common/animation/animation_all.cpp	.rodata	leftover	0x805DCF64	0x805DCF78	floats 0, 0.25, 0.5, 0.75 and 1 of a function the linker dropped before GetUnk38Fraction, which has the same five of its own
-common/animation/animation_all.cpp	.rodata	leftover	0x805DCF8C	0x805DCF90	float 0.5 of a function the linker dropped between GetUnk38Fraction and MeasureFromStart
+common/animation/animation_all.cpp	.rodata	leftover	0x805DCF64	0x805DCF78	floats 0, 0.25, 0.5, 0.75 and 1 of a function the linker dropped before GetPaceFraction, which has the same five of its own
+common/animation/animation_all.cpp	.rodata	leftover	0x805DCF8C	0x805DCF90	float 0.5 of a function the linker dropped between GetPaceFraction and MeasureFromStart
 common/animation/animation_all.cpp	.rodata	leftover	0x805DCF9C	0x805DCFA0	float 1 of a function the linker dropped between MeasureFromPlayer and FillPoints
 common/animation/animation_all.cpp	.rodata	leftover	0x805DCFAC	0x805DCFB0	the padding before the int-to-float double at 0x805DCFB0, which our object needs only once the leftovers are in place
 common/animation/animation_all.cpp	.rodata	leftover	0x805DD0A8	0x805DD0FC	strings always_bobble_active, always_drop_active, never_bobble_active and never_drop_active of a function the linker dropped before cCatchGoal's first; it named the four settings at 0x8061E6B8
@@ -338,7 +338,7 @@ common/ai/player/player_all.cpp	.rodata	leftover	0x805D7FB0	0x805D8030	six forma
 common/ai/player/player_all.cpp	.rodata	leftover	0x805D8054	0x805D8098	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/ai/player/player_all.cpp	.rodata	leftover	0x805D8098	0x805D809C	the text 0, the condition of the same assert
 common/ai/player/player_all.cpp	.rodata	leftover	0x805D8EDC	0x805D8EE0	the padding before the int-to-float double at 0x805D8EE0, which our object needs only once the leftovers are in place
-common/ai/player/player_all.cpp	.rodata	leftover	0x805D8EEC	0x805D8EF8	float 1 and an int-to-float double of a function the linker dropped, between the constants of cPlayer::SetModelScaleFromSize and cPlayer::ClientSlot5
+common/ai/player/player_all.cpp	.rodata	leftover	0x805D8EEC	0x805D8EF8	float 1 and an int-to-float double of a function the linker dropped, between the constants of cPlayer::SetModelScaleFromSize and cPlayer::UpdateFrame
 common/ai/player/player_all.cpp	.rodata	leftover	0x805D90B4	0x805D90B8	the padding before the int-to-float double at 0x805D90B8, which our object needs only once the leftovers are in place
 common/ai/player/player_all.cpp	.rodata	leftover	0x805D9274	0x805D9278	float 100000 of a function the linker dropped, between the constants of cPlayer::TagRunner and cPlayer::GetActionTime
 common/ai/player/player_all.cpp	.rodata	leftover	0x805D92DC	0x805D92E0	float 100000 of a function the linker dropped, between the constants of cPlayer::GetRunTime and cPlayer::GetFieldingTime

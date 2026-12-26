@@ -989,7 +989,7 @@ void cLivePlayAI::QueueWatchTask(float time, int first, int second)
         task->mUnk50 = Subtract(gZeroCoord3, kMoundPosition);
     } else if (holder) {
         if (IsAnimationCode28Or29(holder, 0) == 1) {
-            cPlayer* other = holder->mPlayer918;
+            cPlayer* other = holder->mThrowReceiver;
             if (other)
                 task->mUnk50 = Subtract(other->mPosition, fielder->mPosition);
         }
@@ -3428,7 +3428,7 @@ void cLivePlayAI::UpdateTask23(int slot, FielderTaskRecord* record)
             ClearBothBaseAssignments(slot);
             RefreshFielderAssignments(slot, 0);
         } else if (IsAnimationCode28Or29(holder, 0) == 1) {
-            cPlayer* target = holder->mPlayer918;
+            cPlayer* target = holder->mThrowReceiver;
             if (target) {
                 task.mUnk50 = Subtract(target->mPosition, fielder->mPosition);
             }

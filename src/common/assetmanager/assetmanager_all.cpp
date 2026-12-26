@@ -3952,11 +3952,11 @@ AssetTextureCacheRecord* cAssetTextureCache::GetPlayerTextures(cPlayer* player,
             if (!found) {
                 if (unused) {
                     if (unused->mOwner) // never: unused is a record without an owner
-                        unused->mOwner->ClearAnimationChoicesForOwner(unused);
+                        unused->mOwner->ClearModelsWithTextures(unused);
                     found = unused;
                 } else if (oldest) {
                     if (oldest->mOwner)
-                        oldest->mOwner->ClearAnimationChoicesForOwner(oldest);
+                        oldest->mOwner->ClearModelsWithTextures(oldest);
                     found = oldest;
                 }
             }
@@ -4027,7 +4027,7 @@ void cAssetTextureCache::LoadFace(AssetTextureCacheRecord* record, const AssetTe
         needsFace = true;
     if (needsFace) {
         if (record->mOwner)
-            record->mOwner->ClearAnimationChoicesForOwner(record);
+            record->mOwner->ClearModelsWithTextures(record);
         if (key->mCategory)
             LoadOwnFace(&record->mVariant, key);
         else
@@ -4851,14 +4851,14 @@ cPlayerModel* cPackedAssetCache::GetPlayerModel(cPlayer* player, int level, cons
         if (!isFound) {
             if (unused) {
                 if (unused->mOwner)
-                    unused->mOwner->ClearAnimationChoice(unused);
+                    unused->mOwner->ClearModel(unused);
                 unused->SetFaceTexture(0);
                 found = unused;
                 isFound = true;
                 isNew = true;
             } else if (oldest) {
                 if (oldest->mOwner)
-                    oldest->mOwner->ClearAnimationChoice(oldest);
+                    oldest->mOwner->ClearModel(oldest);
                 oldest->SetFaceTexture(0);
                 found = oldest;
                 isFound = true;
@@ -5073,7 +5073,7 @@ void cPackedAssetCache::UnpackHead(const AssetTextureKey*, cPackedAssetBuffer* b
 // Finds where the eyes and the hat are on a model's head. Only the nearest detail level has them.
 void cPackedAssetCache::FindHeadPoints(cPlayerModel* model)
 {
-    COORD3* points = model->mPoints;
+    COORD3* points = model->mHeadPoints;
     switch (model->mPriority) {
     case 0: {
         EAGL::DynamicLoader* loader = mStagingHandles[model->mIndex].mLoader;

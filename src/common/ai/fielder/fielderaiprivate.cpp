@@ -1778,7 +1778,7 @@ cPlayerAction* CoverBaseAction(cTPScene*, cPlayer* fielder, cFielderCommand* com
             ->SetDirection(command->GetDirection());
         if (command->mTime > 0.0f) {
             float time = command->mTime - 0.4f;
-            move->SetUnk70WithFlag19(time);
+            move->SetArrivalTimeAtRunRate(time);
         }
         first->SetUnk38(command->mUnk0C);
         first->SetUnk34(command->mUnk08);
@@ -1799,7 +1799,7 @@ cPlayerAction* CoverBaseAction(cTPScene*, cPlayer* fielder, cFielderCommand* com
             move->SetDirection(command->GetDirection());
         if (command->mTime > 0.0f) {
             float time = command->mTime - 0.3f;
-            move->SetUnk70WithFlag19(time);
+            move->SetArrivalTimeAtRunRate(time);
         }
         first->SetUnk38(command->mUnk0C);
         first->SetUnk34(command->mUnk08);
@@ -2022,7 +2022,7 @@ cPlayerAction* MoveFielderAction22(cTPScene*, cPlayer* fielder, cFielderCommand*
     if (command->mHasDirection == 1)
         move->SetDirection(command->GetDirection());
     if (command->mArrivalTime > 0.0f)
-        move->SetUnk70WithFlag19(command->mArrivalTime);
+        move->SetArrivalTimeAtRunRate(command->mArrivalTime);
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
 
@@ -2206,7 +2206,7 @@ cPlayerAction* MoveAndCatchAction(cTPScene*, cPlayer* fielder, cFielderCommand* 
     move->SetDirection(command->GetDirection());
     if (command->mTime > 0.0f) {
         float time = command->mTime - 0.4f;
-        move->SetUnk70WithFlag19(time);
+        move->SetArrivalTimeAtRunRate(time);
     }
     if (command->GetUnk24() == 3 || command->GetUnk24() == 2)
         move->SetMode3();

@@ -172,7 +172,7 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   object takes as many functions back from that tail as the map lists. An edge is exact only where both
   neighbouring functions are placed, or at a static-init end.
 - **The rest of the gaps** (2026-12-26). The maps list each library's files in link order, with the names of
-  their functions and variables (`refnames/uefa-lib-objects.tsv`, `fifa05-lib-objects.tsv`), and nfsmw's
+  their functions and variables (`refnames/libobjects.tsv` has the objects cited), and nfsmw's
   public decompilation has the same for sources of the sound and system libraries. Read side by side with
   MVP's code, they name the file of nearly every function that was left. Six files that no map lists have
   names of ours (T4): `snd/sbpatpre.c`, `realmem/osheap.cpp`, `realsystem/removetimer.cpp`,

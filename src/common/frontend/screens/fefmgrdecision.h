@@ -31,7 +31,7 @@ public:
     virtual void GetNextScreen(char* name);
     virtual void OfferProfile();
 
-    void PlayNextDay();
+    void DoStartDayTasks();
     void OnDayChanged();
     void SimulateToGame();
     void SimulateDay();

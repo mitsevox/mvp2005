@@ -2075,10 +2075,10 @@ int BatsToMask(int value)
 }
 
 // How well the bat met the ball, in steps. A bat that broke comes before them all.
-int BatContactToMask(int unknown, float quality)
+int BatContactToMask(int isBroken, float quality)
 {
     int mask = 0x10;
-    if (unknown) {
+    if (isBroken) {
         mask = 1;
     } else if (quality >= 0.93f) {
         mask = 4;

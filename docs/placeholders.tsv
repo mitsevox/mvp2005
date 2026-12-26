@@ -79,14 +79,11 @@ declared	cFielderCommand::SetUnk4C	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::SetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cFollowGoal::GetUnk48	src/common/animation/movementgoal.h
 declared	cGestureGoal::SetUnk48	src/common/animation/movementgoal.h
-declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
-declared	cGoalMovement::GetUnk80	src/common/animation/movementgoal.h
 declared	cGoalMovement::SetUnk78	src/common/animation/movementgoal.h
 declared	cGoalMovement::SetUnk8C	src/common/animation/movementgoal.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cHideGoal::SetUnk48	src/common/animation/movementgoal.h
 declared	cHotColdZones::SetUnk24	src/common/ai/batter/batterai.h
-declared	cMoveGoal::GetUnk78	src/common/animation/movegoal.h
 declared	cMovementRequest::GetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUnk38	src/common/animation/movementgoal.h
@@ -251,9 +248,7 @@ symbol	Unk8027DFBC__10cCatchGoaliRC6COORD3	0x8027DFBC
 symbol	Unk8027E008__10cCatchGoali	0x8027E008
 symbol	Unk8027E01C__10cCatchGoaliRC6COORD3	0x8027E01C
 symbol	SetUnkA0__10cCatchGoali	0x8027E068
-symbol	SetUnk70WithFlag19__9cMoveGoalf	0x8028B4D0
 symbol	HasUnkNodeKind__8cRunGoal	0x8028F0D0
-symbol	SetUnk84__13cGoalMovementf	0x8028F5F4
 symbol	HasUnkNodeKind__13cGoalMovement	0x8028F848
 symbol	Unk802ACDB4__Fv	0x802ACDB4
 symbol	ClearUnk8061EA00__Fv	0x802B56C8

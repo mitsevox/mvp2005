@@ -275,7 +275,7 @@ public:
     int mUnk280;           // 0x280
     int mUnk284;           // 0x284
     COORD2 mPitchLocation; // 0x288 how far the pitch missed the strike zone
-    int mIsStarter[2];        // 0x290 by side
+    int mIsStarter[2];     // 0x290 by side; the pitcher has been in from the start
     // How often the pitcher aimed in the ways that cPitcherAI tells apart, by side.
     int mUnk298[2];        // 0x298
     int mUnk2A0[2];        // 0x2A0
@@ -292,12 +292,12 @@ public:
     int mUnk2F8[2];        // 0x2F8 by side
     int mUnk300[2];        // 0x300 by side
     int mAimedInside[2];   // 0x308 pitches aimed at the strike zone, by the side that throws
-    int mPitcherRuns[2];        // 0x310 by side
+    int mPitcherRuns[2];   // 0x310 by side; the runs this pitcher has let in
     int mInningHits[2][3]; // 0x318 by side, over the last three innings, as the next four
     int mInningRuns[2][3]; // 0x330
     int mInningBatters[2][3]; // 0x348
-    int mOutgoingRuns;           // 0x360
-    int mOutgoingIsStarter;           // 0x364
+    int mOutgoingRuns;     // 0x360 the runs that the pitcher who was taken out let in, or -1
+    int mOutgoingIsStarter; // 0x364 and whether they had started the game
     int mInningBalls[2][3]; // 0x368
     int mInningWalks[2][3]; // 0x380
     int mInningStrikes[2][3]; // 0x398
@@ -306,7 +306,7 @@ public:
     int mUnk3B8;           // 0x3B8
     int mUnk3BC;           // 0x3BC the bat met the ball
     float mUnk3C0;         // 0x3C0 when it did
-    int mBrokeBat;           // 0x3C4
+    int mBrokeBat;         // 0x3C4 the hit broke the bat
     float mBatShare;       // 0x3C8 how far along the bat it did, as cBatterSwing keeps it
     int mBalls;            // 0x3CC
     int mStrikes;          // 0x3D0
@@ -322,7 +322,7 @@ public:
     int mInStands;         // 0x3F8 it lands in the stands
     int mNearLine;         // 0x3FC it lands beside a line
     int mUnk400;           // 0x400
-    int mSwingTiming;           // 0x404
+    int mSwingTiming;      // 0x404 from early to late, as cBatterAI::GetTimingBand gives it
     int mOfferKind;        // 0x408 what the batter offered at the pitch: a cBatterOffer kind
     int mUnk40C;           // 0x40C
     int mUnk410;           // 0x410

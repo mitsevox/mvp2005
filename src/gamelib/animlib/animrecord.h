@@ -76,7 +76,7 @@ public:
     virtual int ChooseForEvent(cChoice* choice, cChooseContext* context, int event);
     // Picks again while the animation plays.
     virtual int UpdateChoice(cChoice* choice, cChooseContext* context) = 0;
-    // Picks the animation after the one that has ended.
+    // Picks the animation for a slot that has just come into use.
     virtual int ChooseAgain(cChoice* choice, cChooseContext* context);
     // How many animations the chooser lists, and one of them.
     virtual int GetAssetCount();

@@ -318,7 +318,7 @@ public:
     // Describes how the player looks in a field slot (-1: the slot last drawn), so the matching
     // model and textures can be found.
     virtual void FillTextureKey(AssetTextureKey* key, int slot) = 0;
-    // The detail level of the choice a track is showing, 4 when it shows none; -1 asks for the
+    // The detail level of the model a track is showing, 4 when it shows none; -1 asks for the
     // player's own.
     virtual int GetShownLevel(int track) = 0;
     // Asks for a track's model at a detail level.
@@ -1080,10 +1080,10 @@ public:
     virtual cLibNode* GetAnimationNode(int index) = 0;
     // An animation reports an event it has reached, with that event's values.
     virtual void OnAnimationEvent(int event, const float* values, int value) = 0;
-    virtual void GetChoicePoint0(COORD3* point) = 0;
-    virtual void GetChoicePoint1(COORD3* point) = 0;
-    virtual void GetChoicePoint2(COORD3* point) = 0;
-    virtual void GetChoicePoint3(COORD3* point) = 0;
+    virtual void GetLeftEyePoint(COORD3* point) = 0;
+    virtual void GetRightEyePoint(COORD3* point) = 0;
+    virtual void GetHatScale(COORD3* point) = 0;
+    virtual void GetHatPoint(COORD3* point) = 0;
     virtual int IsFlipped() = 0;
 };
 
@@ -1105,13 +1105,13 @@ struct cPlayerModel {
     ModelVariant* mSelected;    // 0x438 the head that is shown
     ModelVariant* mShadowModel; // 0x43C the model that casts the player's shadow
     cPlayer* mOwner;            // 0x440 the player who shows it
-    int mLastDrawn;             // 0x444 the frame the choice was last drawn in
-    int mLastShown[6];          // 0x448 the frame each track last showed the choice
+    int mLastDrawn;             // 0x444 the frame it was last drawn in
+    int mLastShown[6];          // 0x448 the frame each track last showed it
     int mPriority;          // 0x460 the lower value wins between occupied slots
     int mUnk464;            // 0x464 always 0; a model with another value is never given out
     int mIndex;             // 0x468 its place among the models of its level
     int mRefCount;          // 0x46C count of occupied slots sharing the record
-    COORD3 mPoints[4];      // 0x470 the chooser can ask for any of the four points
+    COORD3 mHeadPoints[4];  // 0x470 the left eye, the right eye, the scale of the hat and its place
     ModelTextureId mTextureId; // 0x4A0 what its pictures were made for
     SHAPE* mFace;
 };
@@ -1415,8 +1415,8 @@ public:
 
     // The player's own virtuals.
     virtual void DrawMoundShadow();
-    virtual void ClearAnimationChoice(cPlayerModel* choice);
-    virtual void ClearAnimationChoicesForOwner(AssetTextureCacheRecord* owner);
+    virtual void ClearModel(cPlayerModel* model);
+    virtual void ClearModelsWithTextures(AssetTextureCacheRecord* textures);
     // Sets the textures that the player's face is drawn with.
     virtual void SetFaceTextures(AssetTextureCacheRecord* value) { mFaceTextures = value; }
     // The player turns about the vertical axis only.
@@ -1445,8 +1445,8 @@ public:
     // near the middle of the picture. 1e13 when he was not seen.
     virtual float GetLevelDistance(int track) { return mLevelDistances[track]; }
     virtual void SetLevelDistance(int track, float distance) { mLevelDistances[track] = distance; }
-    // The best detail level of the choices the tracks show.
-    virtual int GetBestChoicePriority();
+    // The best detail level of the models the tracks show.
+    virtual int GetBestModelPriority();
     virtual int GetDrawnLevel() const;
 
     // cAnimClient's virtuals.
@@ -1481,7 +1481,7 @@ public:
     // Returns the signed index at the start of the chooser record.
     virtual int GetTransformLimbNodeIndex() { return gNoNode; }
     // Gives the animation chooser the best detail level the tracks show.
-    virtual int GetBestDetailLevel() { return GetBestChoicePriority(); }
+    virtual int GetBestDetailLevel() { return GetBestModelPriority(); }
     // Tests the signed halfword of player state that the chooser reads.
     virtual int IsUnk71CPositive() { return (short)mBits71C > 0; }
     // Gives the animation chooser the state returned by the scene virtual.
@@ -1516,13 +1516,13 @@ public:
     virtual cLibNode* GetAnimationNode(int index) { return mNodes618[index]; }
     virtual void OnAnimationEvent(int event, const float* values, int value);
     // Gives the chooser the selected slot's first point.
-    virtual void GetChoicePoint0(COORD3* point) { GetChoicePoint(0, point); }
+    virtual void GetLeftEyePoint(COORD3* point) { GetHeadPoint(0, point); }
     // Gives the chooser the selected slot's second point.
-    virtual void GetChoicePoint1(COORD3* point) { GetChoicePoint(1, point); }
+    virtual void GetRightEyePoint(COORD3* point) { GetHeadPoint(1, point); }
     // Gives the chooser the selected slot's third point.
-    virtual void GetChoicePoint2(COORD3* point) { GetChoicePoint(2, point); }
+    virtual void GetHatScale(COORD3* point) { GetHeadPoint(2, point); }
     // Gives the chooser the selected slot's fourth point.
-    virtual void GetChoicePoint3(COORD3* point) { GetChoicePoint(3, point); }
+    virtual void GetHatPoint(COORD3* point) { GetHeadPoint(3, point); }
     // The player supplies no value for this chooser query.
     virtual int IsFlipped() { return 0; }
     // Keeps the primary animation node in step with the player's pose visibility.
@@ -1761,22 +1761,22 @@ public:
     int IsStar();
 
     // Showing and hiding the pieces of the player's model.
-    void HideModelParts(cPlayerModel* choice);
+    void HideModelParts(cPlayerModel* model);
     void HideModelParts(RenderModelGroupSlots* parts);
     int GetMakersMark(const int& slot, const AssetTextureKey* key);
-    void ShowUniform(cPlayerModel* choice, int hideLegs, int slot, const AssetTextureKey* key);
+    void ShowUniform(cPlayerModel* model, int hideLegs, int slot, const AssetTextureKey* key);
     void ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
                      const AssetTextureKey* key);
-    void ShowHands(cPlayerModel* choice, int unused, int holdingBat, int slot,
+    void ShowHands(cPlayerModel* model, int unused, int holdingBat, int slot,
                    const AssetTextureKey* key);
     void ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat, int slot, int gearModel,
                    const AssetTextureKey* key);
-    void ShowHat(cPlayerModel* choice, int slot, const AssetTextureKey* key);
-    void ShowCatcherGear(cPlayerModel* choice, int hideLegs, int slot,
+    void ShowHat(cPlayerModel* model, int slot, const AssetTextureKey* key);
+    void ShowCatcherGear(cPlayerModel* model, int hideLegs, int slot,
                          const AssetTextureKey* key);
     void ShowCatcherGear(RenderModelGroupSlots* parts, int hideLegs, int slot,
                          const AssetTextureKey* key);
-    void RefreshArea(int slot, const cAnimTrack* track, cPlayerModel* choice);
+    void RefreshArea(int slot, const cAnimTrack* track, cPlayerModel* model);
 
     // Sets where a swing in the menus goes, and whether it is a bunt.
     void SetSwing(float x, float y, int isBunting)
@@ -1878,7 +1878,7 @@ public:
     void SetFloat904(float time) { mFloat904 = time; }
     // Normalizes a heading in radians before storing it on the primary animation node.
     void SetWrappedHeading(float angle);
-    void GetChoicePoint(int index, COORD3* point);
+    void GetHeadPoint(int index, COORD3* point);
     // Whether the player breaks the bat when they hit, by their own cheat or the debug menu's.
     int HasBreakBatCheat() const {
         if (gEverybodyBreakBatCheatPlayer)
@@ -1975,7 +1975,7 @@ public:
     float mFloat90C;            // 0x90C unknown use: 0 after Init
     cCatchGoal* mCatchGoal910;  // 0x910 catch goal for the pending selection, or 0
     int mInt914;                // 0x914 unknown use: 0 after Init
-    cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; SetThrowReceiver sets it
+    cPlayer* mThrowReceiver;    // 0x918 the player that the next throw goes to, or 0
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
     cPlayer* mTagRunner;        // 0x928 the runner the player is trying to tag, or 0
     int mHitBodyPart;           // 0x92C eBodyPart: where the ball hit the batter

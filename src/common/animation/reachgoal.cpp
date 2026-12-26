@@ -110,9 +110,9 @@ int cMoveGoal::Update(cPlayer* player)
         mStartTime = now;
     RaiseUnk0C(4);
     float rate = -1.0f;
-    if (mFlag20) {
+    if (mHasArrivalTime) {
         float most = 1.5f;
-        float left = mUnk70 - now;
+        float left = mArrivalTime - now;
         if (left <= 0.0f) {
             rate = most;
         } else {
@@ -129,7 +129,7 @@ int cMoveGoal::Update(cPlayer* player)
         }
     }
     player->SetPlayRate(rate);
-    if (TagRunner(player, mUnk78))
+    if (TagRunner(player, mRunnerToTag))
         return 2;
     float elapsed = now - mStartTime;
     StartBaseDust(player, scene, elapsed);
@@ -615,7 +615,7 @@ void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
     if ((unsigned int)mode <= 1) {
         if (mMovement->mUnk0C > 1 && mMovement->mMode == kModeJog)
             mode = 20;
-        if (mFlag20)
+        if (mHasArrivalTime)
             mode = 20;
     }
 
@@ -840,16 +840,16 @@ void cMoveGoal::PrepareReachDestination(cPlayer* player)
     if (mHasDirection && mSelectedMode != 2 && mSelectedMode != 22 && mSelectedMode != 23
         && mSelectedMode != 24 && mSelectedMode != 25)
         mMovement->SetDirection(GetDirection());
-    mMovement->mRunnerToTag = mUnk78;
+    mMovement->mRunnerToTag = mRunnerToTag;
     PassUnk38(mUnk38);
     PassUnk34(mUnk34);
     PassUnk40(10);
     PassFlag13(mFlag26);
-    if (mFlag20) {
-        float left = mUnk70 - mTimeCache->GetTime(0);
+    if (mHasArrivalTime) {
+        float left = mArrivalTime - mTimeCache->GetTime(0);
         mMovement->SetTimeToArrive(left);
         float rate = player->mFloat724;
-        if (mFlag19)
+        if (mUsesRunRate)
             rate = player->GetRunRate(mUnk38);
         mMovement->SetUnk78(rate);
     }
@@ -906,9 +906,9 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
                 COORD3 position = player->GetPosition();
                 float distance = GroundLengthSquared(Subtract(position, GetDestination()));
                 if (distance < gArriveDistancesSquared[mMode]) {
-                    if (other->mFlag20) {
-                        mUnk70 = other->mUnk70;
-                        mFlag20 = 1;
+                    if (other->mHasArrivalTime) {
+                        mArrivalTime = other->mArrivalTime;
+                        mHasArrivalTime = 1;
                     }
                     return true;
                 }
@@ -920,9 +920,9 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
                     >= 3.141593f / 12.0f)
                 return false;
         }
-        if (other->mFlag20) {
-            mUnk70 = other->mUnk70;
-            mFlag20 = 1;
+        if (other->mHasArrivalTime) {
+            mArrivalTime = other->mArrivalTime;
+            mHasArrivalTime = 1;
         }
         return true;
     }

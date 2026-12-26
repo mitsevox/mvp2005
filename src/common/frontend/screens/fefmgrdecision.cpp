@@ -207,7 +207,7 @@ void cFEFMgrDecision::OnEnter() {
     if (round >= PLAYOFF_ROUND_DIVISION && round <= PLAYOFF_ROUND_FINAL)
         info->Get("INFOMENU", true)->AsTextButton()->SetTextId(14423);
 
-    PlayNextDay();
+    DoStartDayTasks();
     if (cSeason::Get()->IsPlayoffs() && !cFESettings::Get()->mData.mWasPlayoffsStartShown) {
         bool isStart = true;
         for (int level = 0; level < kTeamLevelCount; ++level) {
@@ -242,8 +242,8 @@ void cFEFRightBar::OnExit() {
 }
 
 // Has the simulation deal with what the day that is on begins with. Its popup stays hidden.
-void cFEFMgrDecision::PlayNextDay() {
-    mSimulation->PlayNextDayHidden(0);
+void cFEFMgrDecision::DoStartDayTasks() {
+    mSimulation->DoStartDayTasksHidden(0);
 }
 
 // Writes today's date and the date of the day that was shown before.
@@ -413,7 +413,7 @@ void cFEFMgrDecision::OnFixRosterAnswer(int choice, cFEMenuScreen* owner) {
                 screen->AskToLiftBudget();
             } else {
                 screen->SetQuiet(1);
-                screen->PlayNextDay();
+                screen->DoStartDayTasks();
             }
         }
         break;
@@ -424,7 +424,7 @@ void cFEFMgrDecision::OnFixRosterAnswer(int choice, cFEMenuScreen* owner) {
 void cFEFMgrDecision::OnBudgetAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 0)
         gDatabase->GetSavedGameOptions()->mUsesBudget = false;
-    ((cFEFMgrDecision*)owner)->PlayNextDay();
+    ((cFEFMgrDecision*)owner)->DoStartDayTasks();
 }
 
 // Goes on without asking again: for yes, for no, or for the third answer, which has the computer
@@ -445,7 +445,7 @@ void cFEFMgrDecision::OnRostersAnswer(int choice, cFEMenuScreen* owner) {
         screen->SetQuiet(1);
         break;
     }
-    screen->PlayNextDay();
+    screen->DoStartDayTasks();
 }
 
 // Remembers who pressed the button, and runs the selected command.

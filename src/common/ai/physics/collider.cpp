@@ -154,6 +154,7 @@ void cColliderManager::UpdateFrame()
     }
 }
 
+// Lists everyone who is on the field now, but not in scenes of mode 1.
 void cColliderManager::RefreshClient()
 {
     if (mScene->mMode != 1)

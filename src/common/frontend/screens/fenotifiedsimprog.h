@@ -75,7 +75,7 @@ public:
     void PlaySchedule(int withDates, int value2, int title, int value4);
     void PlayNextGame(int withDates, int value2, int title, int value4);
     void PlayToYearEnd(int withDates, int value2, int value3);
-    void PlayNextDayHidden(int value);
+    void DoStartDayTasksHidden(int value);
     void DoAfterGameTasksHidden(int value);
 
     int GetState() const { return mState; }
