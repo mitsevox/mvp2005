@@ -22,5 +22,7 @@ division series, `secondSeries` and `worldSeries`.
 | The three ends set in one chain of assignments | 93.1%, 259 instructions. |
 | `worldSeries` holding `divisionEnd` first | 87.9%, 260 instructions; 90.3%, 259 instructions when it is a copy of `divisionEnd`. |
 | `leagueEnd` added to the local that later swaps the two teams | 94.2%, 259 instructions. The copy is there, in r4, and stays in the wrong place. No programmer would share that local. |
+| `leagueEnd` as `(mDivisionSeriesGames * 2 + mLeagueSeriesGames) * 2` | 94.2%, 259 instructions. |
+| An empty `do { } while (0)`, as a removed debug macro leaves one, before `worldEnd` | 92.8%, 258 instructions; no other place gives more. |
 | The starts in an array | 70.6%, 271 instructions. |
 | `firstDay` with `?:` instead of the if and else | 90.3%, 257 instructions. |
