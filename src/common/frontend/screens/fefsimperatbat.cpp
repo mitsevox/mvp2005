@@ -2457,15 +2457,10 @@ int cFEFsimperatbat::GetSelectedPitcher() {
 // Nothing is left of what it did.
 void cFEFsimperatbat::Unk80498580() {}
 
-// Puts a club's batters in the order of a list of roster indexes.
-inline void ReadBattingOrder(cInGameTeam* team, char* list) {
-    int spot = 0;
-    for (char* rosterIndex = strtok(list, " "); rosterIndex; rosterIndex = strtok(0, " "))
-        team->mLineup.mOrderItems[spot++] = atoi(rosterIndex);
-}
-
-// Puts the game in a situation from the options file: the score, the inning, the count, the runners
-// and who bats when. The shipping game finds no option, so nothing is ever changed.
+// Puts the game in a situation from the options file: the score, the inning, the count and the
+// runners. The shipping game finds no option, so nothing is ever changed. That the score goes into
+// the first inning and that a runner is a roster index are guesses, and what was done with the two
+// batting orders is not known.
 void cFEFsimperatbat::ReadManagerModeOptions() {
     if (!gIniFile->GetInt("managermode_active", 0))
         return;
@@ -2487,8 +2482,6 @@ void cFEFsimperatbat::ReadManagerModeOptions() {
     char awayOrder[80];
     gIniFile->GetString("managermode_home_battingorder", homeOrder);
     gIniFile->GetString("managermode_away_battingorder", awayOrder);
-    ReadBattingOrder(mTeams[TEAM_HOME], homeOrder);
-    ReadBattingOrder(mTeams[TEAM_AWAY], awayOrder);
 }
 
 // The answer to whether to leave the game: the second one leaves.
