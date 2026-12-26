@@ -73,7 +73,7 @@ void cScriptPlayback::EndReplay()
 {
     if (mView->mReplay) {
         mView->SetReplay(0);
-        mView->SetTime(mScene->GetLiveTime());
+        mView->SetTime(mScene->GetFrameTime());
     }
     mView->SetRate(1.0f / 60.0f);
 }
@@ -114,7 +114,7 @@ void cScriptPlayback::Cleanup()
     if (!mScene->GetRules()->mSplitScreen && mScene->GetLayer(cTPScene::kMainLayer) == mView &&
         !mScene->SimulateToEndOfPlay()) {
         float shown = mView->GetTime();
-        float now = mScene->GetLiveTime();
+        float now = mScene->GetFrameTime();
         if (now > shown)
             mView->SetTime(now);
     }

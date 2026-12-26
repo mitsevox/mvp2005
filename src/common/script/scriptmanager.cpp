@@ -1140,7 +1140,7 @@ int cScriptManager::IsBatterLeftHanded()
 // gets the longest one.
 void cScriptManager::StartPlayReplay()
 {
-    if (mScene->GetLiveTime() <= 21600.0f) {
+    if (mScene->GetFrameTime() <= 21600.0f) {
         int setting = mScene->mBackend->mSettings->mReplaySetting;
         if (mScene->mBackend->IsGameOver() && setting)
             setting = 4;
@@ -1875,7 +1875,7 @@ void cScriptManager::RouteAlternateScriptEvent(int id, cGameEvent*)
 {
     cTPScene* scene = mScene;
     cTimelineSamples& samples = scene->mSamples;
-    float now = scene->GetLiveTime();
+    float now = scene->GetFrameTime();
     switch (id) {
     case ANIMEVENT_STARTSWING:
     case BALLEVENT_PITCH_RELEASED:
@@ -1932,7 +1932,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
 {
     cTPScene* scene = mScene;
     cTimelineSamples& samples = scene->mSamples;
-    float now = scene->GetLiveTime();
+    float now = scene->GetFrameTime();
     switch (id) {
     case ANIMEVENT_SWING_SWEETSPOT:
     case ANIMEVENT_SWING_COMPLETE:
@@ -1970,7 +1970,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
                        -1, 0.0f, 0);
         break;
     case BALLEVENT_FOUL_TEXTONLY:
-        mFoulReplayTime = scene->GetLiveTime() + 2.0f;
+        mFoulReplayTime = scene->GetFrameTime() + 2.0f;
         break;
     case PLAYEREVENT_PITCH_SELECTED: {
         cPresentationView* view = scene->GetLayer(cSceneBase::kJumboLayer);
@@ -2020,7 +2020,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         if (GAME_EVENT(cOverWallEvent, event, id)->mRuling == cOverWallEvent::RULING_HOME_RUN) {
             samples.Append(BALLEVENT_HOMERUN, now, -1, -1, 0.0f, 0);
             gAssetManager->GetJumbotronPicture()->Start(0);
-            mHomeRunTime = scene->GetLiveTime() + 2.0f;
+            mHomeRunTime = scene->GetFrameTime() + 2.0f;
         }
         break;
     case PLAYEREVENT_RUNNERADVANCE:
@@ -2258,11 +2258,11 @@ void cScriptManager::AdvanceDemo()
 void cScriptManager::Update()
 {
     UpdateDemo();
-    if (mWalkTime > 0.0f && mScene->GetLiveTime() > mWalkTime)
+    if (mWalkTime > 0.0f && mScene->GetFrameTime() > mWalkTime)
         StartWalk();
-    if (mFoulReplayTime > 0.0f && mScene->GetLiveTime() > mFoulReplayTime)
+    if (mFoulReplayTime > 0.0f && mScene->GetFrameTime() > mFoulReplayTime)
         StartFoulReplay();
-    if (mHomeRunTime > 0.0f && mScene->GetLiveTime() > mHomeRunTime)
+    if (mHomeRunTime > 0.0f && mScene->GetFrameTime() > mHomeRunTime)
         StartHomeRun(mScene->mBackend->mGame.GetState()->GetBattingSide() ^ 1);
 }
 
@@ -2278,7 +2278,7 @@ void cScriptManager::OnWalk(cWalkEvent* event, float now)
         if (pitchCatch == PITCH_CATCH_HELD || pitchCatch == PITCH_CATCH_HARMLESS)
             ready = true;
         if (ready && !mScene->mUnk700->mRunnerAI->HasStealStarted())
-            mWalkTime = mScene->GetLiveTime() + 1.0f;
+            mWalkTime = mScene->GetFrameTime() + 1.0f;
     }
 }
 
@@ -2645,7 +2645,7 @@ void cScriptManager::StartHomeRun(int celebrate)
         }
     }
     ScriptDispatchRequest choice = PickReplay(mScene->mBackend->mSettings->mReplaySetting);
-    if (choice.mReason != REPLAY_NONE && mScene->GetLiveTime() < 21600.0f)
+    if (choice.mReason != REPLAY_NONE && mScene->GetFrameTime() < 21600.0f)
         QueueReplay(choice, &list);
     mScene->GetLayerPlayback(1)->Append(list);
     if (mScene->GetLayerPlayback(1)->mDisabled)

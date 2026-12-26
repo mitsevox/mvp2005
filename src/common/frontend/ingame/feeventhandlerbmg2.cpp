@@ -24,7 +24,6 @@
 
 #include <stdlib.h>
 
-
 // The columns of the four pitches a pitcher has besides the fastball.
 namespace {
 const cMiniGamePitch sExtraPitchColumns[] = {

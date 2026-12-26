@@ -13,12 +13,8 @@
 
 extern const COORD3 gUnitX;
 extern bool gDrawPlayers;
-extern int gHideLooseBat;
 
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
-
-// What gravity adds to the speed in a frame, in inches a second.
-static const COORD3 sGravityPerFrame = {0.0f, -6.4304466f, 0.0f};
 
 COORD3 GetSpinBetween(const COORD3& from, const COORD3& to, float rate);
 
@@ -198,6 +194,10 @@ int cBatPoseHistory::GetOldestIndex()
         return next;
     return 0;
 }
+
+// The two parts of a bat in its model file.
+const char* gBatPartNames[] = { "BAT_HANDLEShape", "BAT_BARRELShape" };
+int gHideLooseBat = 0;
 
 // Works out how a bat moved between two places. balance, handle and tip are points of the bat
 // itself.

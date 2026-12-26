@@ -2,6 +2,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/pitchlog.h"
 
+#include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"

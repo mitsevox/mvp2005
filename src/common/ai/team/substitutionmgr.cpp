@@ -23,11 +23,22 @@ inline int ResolveSide(cTPScene* scene, int side) {
 }
 
 // How freely clubs use their starters in relief, one of eStarterRelief.
-extern int gStarterRelief;
+int gStarterRelief = kStartersEmergencyOnly;
+// Nothing reads these three.
+int gUnk8061CB40 = 0;
+int gUnk8061CB44 = 0;
+int gUnk8061CB48 = 0;
 
 // What is left in the arm, and the points for having no more than that.
-static const float kStaminaLimits[4] = { 0.1f, 0.25f, 0.4f, 0.6f };
-static const int kStaminaUrgency[4] = { 120, 75, 40, 15 };
+extern const float kStaminaLimits[4] = { 0.1f, 0.25f, 0.4f, 0.6f };
+extern const int kStaminaUrgency[4] = { 120, 75, 40, 15 };
+// Nothing reads these three.
+extern const float gUnk805CF708 = 0.2f;
+extern const float gUnk805CF70C = 0.8f;
+extern const float gUnk805CF710 = 0.7f;
+const float kGoodFielderRating = 0.65f;
+extern const float gUnk805CF718 = 0.8f; // nothing reads this
+const float kStandoutRating = 0.75f;
 
 // Starts a substitution role with empty lineup changes.
 cSubstitutionMgr::cSubstitutionMgr(cAIManager* manager, cTPScene* scene)
@@ -1042,8 +1053,8 @@ void cSubstitutionMgr::AddBatterUrgency(cPlayer* pitcher, int* urgency) {
         rating = ratings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) +
                  ratings.GetContact(batter->mPitcherHand, batter->mScene, batter->mInt708, 1);
     }
-    COORD2 ratingRange = { 1.3f, 1.7f };
     COORD2 pointRange = { 0.0f, 30.0f };
+    COORD2 ratingRange = { 1.3f, 1.7f };
     if (rating >= ratingRange.x) {
         float fraction = RangePosition(ratingRange.x, rating, ratingRange.y);
         fraction = CLAMP(fraction, 0.0f, 1.0f);

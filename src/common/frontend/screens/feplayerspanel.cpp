@@ -1,5 +1,6 @@
 #include "common/frontend/screens/feplayerspanel.h"
 
+#include "common/assetmanager/assetmanager.h"
 #include "common/audio/audio.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"

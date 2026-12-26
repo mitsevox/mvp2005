@@ -64,7 +64,7 @@ declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk5::GetUnk54	src/common/animation/actiongoal5.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
 declared	cActorModelPart::Slot3	src/common/animation/animactor.h
-declared	cAnimClient::ClientSlot5	src/common/animation/animactor.h
+declared	cAnimClient::ClientSlot5	src/common/animation/animclient.h
 declared	cAnimationProvider::Unk802CB768	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB778	src/gamelib/animlib/animationprovider.h
 declared	cAnimationProvider::Unk802CB790	src/gamelib/animlib/animationprovider.h
@@ -904,6 +904,10 @@ symbol	Unk78__15cStadiumUpgrade	0x805A2348
 symbol	gUnk805B1CFC	0x805B1CFC
 symbol	_14cFEUnlockables.sPlayerUnk1698	0x805C1698
 symbol	_14cFEUnlockables.sPlayerUnk1794	0x805C1794
+symbol	gUnk805CF708	0x805CF708
+symbol	gUnk805CF70C	0x805CF70C
+symbol	gUnk805CF710	0x805CF710
+symbol	gUnk805CF718	0x805CF718
 symbol	kUnk805E50CC	0x805E50CC
 symbol	gUnk8060F700	0x8060F700
 symbol	gUnk806164EC	0x806164EC
@@ -915,6 +919,14 @@ symbol	gUnk8061B3DC	0x8061B3DC
 symbol	gBigSizeUnk3	0x8061B944
 symbol	gScriptDemoUnk0	0x8061C3A4
 symbol	gScriptDemoUnk4	0x8061C3A8
+symbol	gUnk8061C694	0x8061C694
+symbol	gUnk8061C93C	0x8061C93C
+symbol	gUnk8061CA0C	0x8061CA0C
+symbol	gUnk8061CA24	0x8061CA24
+symbol	gUnk8061CA2C	0x8061CA2C
+symbol	gUnk8061CB40	0x8061CB40
+symbol	gUnk8061CB44	0x8061CB44
+symbol	gUnk8061CB48	0x8061CB48
 symbol	gUnk8061CBCC	0x8061CBCC
 symbol	gUnk8061D134	0x8061D134
 symbol	gUnk8061D18C	0x8061D18C
@@ -969,6 +981,7 @@ symbol	_20cPlayerTuningUnkCCF0.sUnkD7A8	0x8061D7A8
 symbol	_20cPlayerTuningUnkCCF0.sUnkD7B8	0x8061D7B8
 symbol	_20cPlayerTuningUnkCCF0.sUnkD7C8	0x8061D7C8
 symbol	gUnk8061DC4C	0x8061DC4C
+symbol	sUnk8061E4C8	0x8061E4C8
 symbol	gUnk8061E6B4	0x8061E6B4
 symbol	gUnk8061E7B8	0x8061E7B8
 symbol	gUnk8061E7E0	0x8061E7E0
@@ -978,6 +991,11 @@ symbol	gUnk8061E7EC	0x8061E7EC
 symbol	gUnk8061E7F0	0x8061E7F0
 symbol	gUnk8061E7F4	0x8061E7F4
 symbol	gUnk8061E7F8	0x8061E7F8
+symbol	gUnk8061E974	0x8061E974
+symbol	gUnk8061EA00	0x8061EA00
+symbol	gUnk8061EA64	0x8061EA64
+symbol	gUnk8061EAD0	0x8061EAD0
+symbol	gUnk8061EAE8	0x8061EAE8
 symbol	gUnk8061EDC0	0x8061EDC0
 symbol	gUnk8061EDC4	0x8061EDC4
 symbol	gUnk8061EE08	0x8061EE08
@@ -1003,6 +1021,8 @@ symbol	gUnk806263F4	0x806263F4
 symbol	gUnk80626E14	0x80626E14
 symbol	gUnk80627284	0x80627284
 symbol	gUnk806279CC	0x806279CC
+symbol	gUnk8068BF08	0x8068BF08
+symbol	gUnk8068BF10	0x8068BF10
 symbol	sTuningUnkCCF0	0x8068CCF0
 symbol	gUnk8068CD10	0x8068CD10
 symbol	sUnkColor	0x8068E0E0

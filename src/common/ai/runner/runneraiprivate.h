@@ -515,7 +515,7 @@ public:
     void RunBatterOnFlyBall(cPlayer* batter, cRunnerCommand* command);
     void RunFlyBall(cPlayer* runner, cRunnerCommand* command);
     void RunOnTwoOutFlyBall(cPlayer* runner, cRunnerCommand* command);
-    void RereadFlyBall(cPlayer* runner, cRunnerCommand* command);
+    void RereadFlyBall(cPlayer* runner, cRunnerCommand* command, float decideAt);
     void RunOnBallInAir(cPlayer* runner, cRunnerCommand* command);
     void AfterRunnerEventUpdate(cRunnerCommands* commands);
     void SetFoulOrEndPlayPhase(int phase);

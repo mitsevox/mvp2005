@@ -25,6 +25,8 @@ public:
     static void CacheProfiles();
     static cSkillTunables* GetProfile(int profile);
 
+    static cSkillTunables* sProfiles[5]; // the four difficulties, then the base settings
+
     // Each reads one setting from a difficulty's profile, or from the shared profile 4 when that
     // difficulty does not override it.
     static float GetUserAssistTime(int profile) {

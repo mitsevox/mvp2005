@@ -15,6 +15,7 @@
 #include "common/render/particles.h"
 #include "common/debug/debugpages.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/assetmanager/ballparklook.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/ai/player/player.h"
 #include "common/ai/general/fieldpoints.h"
