@@ -86,7 +86,7 @@ public:
     void EnableOptions(int mask);
     void Disable();
     void Begin();
-    void Unk801F7F60(int, int);
+    void ReportPlay(int play, const char* name);
     void RankOptions();
     AssignmentOption* SettleFirstOption();
     AssignmentOption* ChooseOption();

@@ -4,6 +4,7 @@
 // the next file is first named at 0x802027B0. The exact edges are not in the binary.
 #include "common/ai/fielder/liveplayai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/fielder/fieldersettings.h"
 #include "common/ai/fielder/liveplaytasks.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
@@ -30,7 +31,6 @@ extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
 extern "C" void fn_801EF59C(cLivePlayAI* ai, int option);
 extern "C" int fn_801F3DB4(cLivePlayAI* ai, cPlayer* fielder, cBallActor* ball);
 extern "C" void fn_8022C778(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
-extern float lbl_8061D02C;
 int CompareAssignmentOptions(const void* left, const void* right);
 extern "C" void fn_801F9478(FieldingAssignmentOptions* options);
 extern "C" void fn_80208C84(FieldingPredictor* predictor, int sliding, int option);
@@ -69,9 +69,151 @@ static const float kSecondCatchDistances[NUM_INFIELDERS + NUM_OUTFIELDERS] = {
     120.0f, 0.0f, 180.0f, 432.0f, 228.0f, 432.0f, 0.0f, 0.0f, 0.0f
 };
 
-// What the fielders do in each play, and the options that go with it.
-extern void (cLivePlayAI::*gPlayCoverage[70])();
-extern int gPlayOptions[70];
+// How the fielders cover each play, and the play's name.
+void (cLivePlayAI::*gPlayCoverage[NUM_PLAYS])() = {
+    &cLivePlayAI::DefaultPlayCoverage,
+    &cLivePlayAI::StandardPitchCoverage,
+    &cLivePlayAI::CoverLeftFieldSingleBasesEmpty,
+    &cLivePlayAI::CoverLeftFieldSingleFirst,
+    &cLivePlayAI::CoverLeftFieldSingleSecondOrLoaded,
+    &cLivePlayAI::CoverLeftFieldSingleSecondAndThird,
+    &cLivePlayAI::CoverLeftFieldFoulSingle,
+    &cLivePlayAI::CoverCenterFieldSingleBasesEmpty,
+    &cLivePlayAI::CoverCenterFieldSingleFirst,
+    &cLivePlayAI::CoverCenterFieldSingleFirstAndThird,
+    &cLivePlayAI::CoverCenterFieldSingleSecondOrLoaded,
+    &cLivePlayAI::CoverRightFieldSingleBasesEmpty,
+    &cLivePlayAI::CoverRightFieldSingleFirst,
+    &cLivePlayAI::CoverRightFieldSingleSecondOrLoaded,
+    &cLivePlayAI::CoverRightFieldSingleThird,
+    &cLivePlayAI::CoverRightFieldSingleFirstAndThird,
+    &cLivePlayAI::CoverRightFieldFoulSingle,
+    &cLivePlayAI::CoverRightFieldSingleBasesLoaded,
+    &cLivePlayAI::CoverLeftFieldDoubleBasesEmpty,
+    &cLivePlayAI::CoverLeftFieldDoubleFirst,
+    &cLivePlayAI::CoverLeftFieldDoubleSecond,
+    &cLivePlayAI::CoverLeftFieldDoubleThird,
+    &cLivePlayAI::CoverLeftFieldDoubleSecondAndThird,
+    &cLivePlayAI::CoverLeftFieldDoubleWithRunners,
+    &cLivePlayAI::CoverLeftFieldLineDoubleBasesEmpty,
+    &cLivePlayAI::CoverLeftFieldLineDoubleWithRunners,
+    &cLivePlayAI::CoverLeftFieldFoulDouble,
+    &cLivePlayAI::CoverRightFieldDoubleBasesEmpty,
+    &cLivePlayAI::CoverRightFieldDoubleWithRunners,
+    &cLivePlayAI::CoverRightFieldLineDoubleBasesEmpty,
+    &cLivePlayAI::CoverRightFieldLineDoubleWithRunners,
+    &cLivePlayAI::CoverRightFieldFoulDouble,
+    &cLivePlayAI::CoverLeftFieldFlyDoubleBasesEmpty,
+    &cLivePlayAI::CoverLeftFieldFlyDoubleFirst,
+    &cLivePlayAI::CoverLeftFieldFlyDoubleSecond,
+    &cLivePlayAI::CoverLeftFieldFlyDoubleThird,
+    &cLivePlayAI::CoverLeftFieldFlyDoubleSecondAndThird,
+    &cLivePlayAI::CoverRightFieldFlyDoubleBasesEmpty,
+    &cLivePlayAI::CoverRightFieldFlyDoubleFirst,
+    &cLivePlayAI::CoverRightFieldFlyDoubleSecond,
+    &cLivePlayAI::CoverRightFieldFlyDoubleThird,
+    &cLivePlayAI::CoverRightFieldFlyDoubleFirstAndThird,
+    &cLivePlayAI::CoverRightFieldFlyDoubleSecondAndThird,
+    &cLivePlayAI::CoverLeftFieldPopFlyBasesEmpty,
+    &cLivePlayAI::CoverLeftFieldPopFly,
+    &cLivePlayAI::CoverLeftFieldPopFlyThird,
+    &cLivePlayAI::CoverCenterFieldPopFly,
+    &cLivePlayAI::CoverCenterFieldPopFlyAlternate,
+    &cLivePlayAI::CoverRightFieldPopFlyBasesEmpty,
+    &cLivePlayAI::CoverRightFieldPopFly,
+    &cLivePlayAI::CoverRightFieldPopFlyThird,
+    &cLivePlayAI::CoverOverWallLeft,
+    &cLivePlayAI::CoverOverWallRight,
+    &cLivePlayAI::SacrificeBuntFirstCoverage,
+    &cLivePlayAI::SacrificeBuntSecondPlayFirstCoverage,
+    &cLivePlayAI::SacrificeBuntSecondPlayThirdCoverage,
+    &cLivePlayAI::SacrificeBuntThirdCoverage,
+    &cLivePlayAI::CoverSecondStealFromCatcher,
+    &cLivePlayAI::CoverThirdStealFromCatcher,
+    &cLivePlayAI::CoverHomeStealFromCatcher,
+    &cLivePlayAI::CoverSecondStealFromPitcher,
+    &cLivePlayAI::CoverThirdStealFromPitcher,
+    &cLivePlayAI::CoverHomeStealFromPitcher,
+    &cLivePlayAI::CoverFirstBasePickoff,
+    &cLivePlayAI::CoverSecondBasePickoff,
+    &cLivePlayAI::CoverThirdBasePickoff,
+    &cLivePlayAI::WildPitchCoverage,
+    &cLivePlayAI::DroppedStrikeAtCatcherCoverage,
+    &cLivePlayAI::LooseDroppedStrikeCoverage,
+    &cLivePlayAI::ResetAssignmentOptions
+};
+const char* gPlayNames[NUM_PLAYS] = {
+    "Default Play",
+    "Standard Pitch",
+    "Single to Left: Bases Empty",
+    "Single to Left: Runner on 1st",
+    "Single to Left: Runner on 2nd or Loaded",
+    "Single to Left: Runner on 2nd and 3rd",
+    "Foul Ball Single to Left",
+    "Single to Center: Bases Empty",
+    "Single to Center: Runner on 1st",
+    "Single to Center: Runner on 1st and 3rd",
+    "Single to Center: Runner on 2nd or Loaded",
+    "Single to Right: Bases Empty",
+    "Single to Right: Runner on 1st",
+    "Single to Right: Runner on 2nd or Loaded",
+    "Single to Right: Runner on 3rd",
+    "Single to Right: Runner on 1st and 3rd",
+    "Foul Ball Single to Right",
+    "Single to Right: Bases Loaded",
+    "Double to Left: Bases Empty",
+    "Double to Left: 1st",
+    "Double to Left: 2nd",
+    "Double to Left: 3rd",
+    "Double to Left: 2nd and 3rd",
+    "Double to Left: Runners",
+    "Double to Left Line: Bases Empty",
+    "Double to Left Line: Runners",
+    "Foul Ball Double to Left",
+    "Double to Right: Bases Empty",
+    "Double to Right: Runners",
+    "Double to Right Line: Bases Empty",
+    "Double to Right Line: Runners",
+    "Foul Ball Double to Right",
+    "Double Fly to Left: None",
+    "Double Fly to Left: 1st",
+    "Double Fly to Left: 2nd",
+    "Double Fly to Left: 3rd",
+    "Double Fly to Left: 2nd and 3rd",
+    "Double Fly to Right: none",
+    "Double Fly to Right: 1st",
+    "Double Fly to Right: 2nd",
+    "Double Fly to Right: 3rd",
+    "Double Fly to Right: 1st and 3rd",
+    "Double Fly to Right: 2nd and 3rd",
+    "Pop-Fly To Left: Bases Empty",
+    "Pop-Fly To Left",
+    "Pop-Fly To Left: 3rd",
+    "Pop-Fly To Center",
+    "Pop-Fly To Center_3",
+    "Pop-Fly To Right: Bases Empty",
+    "Pop-Fly To Right",
+    "Pop-Fly To Right: 3rd",
+    "Over the wall to Left",
+    "Over the wall to Right",
+    "Sac. Bunt: Runner on 1st",
+    "Sac. Bunt: Runner on 2nd, play-1st",
+    "Sac. Bunt: Runner on 2nd, play-3rd",
+    "Sac. Bunt: 3rd",
+    "Stealing 2nd, from catcher",
+    "Stealing 3rd, from catcher",
+    "Stealing Home, from catcher",
+    "Stealing 2nd, from pitcher",
+    "Stealing 3rd, from pitcher",
+    "Stealing Home, from pitcher",
+    "Pickoff 1st",
+    "Pickoff 2nd",
+    "Pickoff 3rd",
+    "Wild Pitch",
+    "Wild Dropped3rdStrike_Catcher",
+    "Dropped3rdStrike_Loose",
+    "FieldingMiniGame"
+};
 
 // Starts with nobody on the ball.
 cLivePlayAI::cLivePlayAI(cTPScene* scene) : cDefensiveAlignments(scene), mBaseControls(scene)
@@ -174,20 +316,6 @@ void cLivePlayAI::SetUnkBC()
     mUnkBC = 1;
 }
 
-// Falls back to the live ball's holder when this state has no explicit selection.
-int cLivePlayAI::GetSelectedFielderSlot()
-{
-    if (mUnkC0 != 3)
-        return -1;
-    int slot = mSituation.mSelectedFielderSlot;
-    if (slot == -1) {
-        cPlayer* holder = mBall->mAttachedPlayer;
-        if (holder != 0)
-            slot = holder->mInt460;
-    }
-    return slot;
-}
-
 // How many seconds are left until the selected fielder has the ball: 0 when that time is not known
 // or has gone by. Once it is past, and the user has had a fielder to move, it is worked out again
 // from the fielder's own prediction, but it is never less than the time they need to run there. A
@@ -220,6 +348,20 @@ float cLivePlayAI::GetSelectedFielderTimeLeft()
         }
     }
     return time;
+}
+
+// Falls back to the live ball's holder when this state has no explicit selection.
+int cLivePlayAI::GetSelectedFielderSlot()
+{
+    if (mUnkC0 != 3)
+        return -1;
+    int slot = mSituation.mSelectedFielderSlot;
+    if (slot == -1) {
+        cPlayer* holder = mBall->mAttachedPlayer;
+        if (holder != 0)
+            slot = holder->mInt460;
+    }
+    return slot;
 }
 
 // Updates the runner checks and enables the live-play flag for this transition.
@@ -368,54 +510,6 @@ bool cLivePlayAI::Unk801EA458()
     return set;
 }
 
-// How long a fielder would take to run to the spot where the ball is expected, turning first.
-float cLivePlayAI::EstimateFielderTravelTime(cPlayer* fielder)
-{
-    COORD3 from = Flatten(fielder->GetPosition());
-    float heading = HeadingTo(from, mPredictions.mLowCatchPoint);
-    float distance = Sqrt(FlatDistanceSquared(from, mPredictions.mLowCatchPoint));
-    distance = distance >= 0.0f ? distance : 0.0f;
-    float speed = fielder->GetFastRunSpeed();
-    return fielder->GetRunTime(distance, 0, 3, 10, 1, &heading, &speed, 0);
-}
-
-// Finds the fielder nearest a point who is not one of the players given, or 0.
-cPlayer* cLivePlayAI::FindNearestOtherFielder(const COORD3& point, cPlayer** excluded, int count)
-{
-    FielderRanking ranking(this);
-    cPlayer* result = 0;
-    ranking.SortByDistance(point, 1);
-    for (int i = 0; i < 9; i++) {
-        if (ranking.mRanks[i].mSlot == -1)
-            continue;
-        bool skip = false;
-        for (int j = 0; j < count; j++) {
-            if (ranking.mRanks[i].mSlot == excluded[j]->mInt460) {
-                skip = true;
-                break;
-            }
-        }
-        if (!skip) {
-            result = GetDefender(ranking.mRanks[i].mSlot);
-            break;
-        }
-    }
-    return result;
-}
-
-// Uses the first prediction while its index and time are valid, else uses the fallback.
-void cLivePlayAI::GetFielderPrediction(int slot, COORD3* position, float* time)
-{
-    if (mPredictions.mPositions[slot].mUnk1C >= 0 &&
-        !(mPredictions.mPositions[slot].mUnk18 < 0.0f)) {
-        *position = mPredictions.mPositions[slot].mUnk8;
-        *time = mPredictions.mPositions[slot].mUnk18;
-        return;
-    }
-    *position = mPredictions.mPositions[slot].mUnk38;
-    *time = mPredictions.mPositions[slot].mUnk44;
-}
-
 // Whether the fielder can still make the play on a hit ball. They can when Unk801EA458 says so, or
 // when they reach either of two points, facing the ball, no more than a second after the time
 // noted for it, unless the ball goes over the wall before the earlier of the two times. Failing
@@ -469,6 +563,17 @@ bool cLivePlayAI::CanReachFieldingPlay(cPlayer* fielder)
     return reaches;
 }
 
+// How long a fielder would take to run to the spot where the ball is expected, turning first.
+float cLivePlayAI::EstimateFielderTravelTime(cPlayer* fielder)
+{
+    COORD3 from = Flatten(fielder->GetPosition());
+    float heading = HeadingTo(from, mPredictions.mLowCatchPoint);
+    float distance = Sqrt(FlatDistanceSquared(from, mPredictions.mLowCatchPoint));
+    distance = distance >= 0.0f ? distance : 0.0f;
+    float speed = fielder->GetFastRunSpeed();
+    return fielder->GetRunTime(distance, 0, 3, 10, 1, &heading, &speed, 0);
+}
+
 // Gives the point where the ball is to be fielded, and says whether it is a good one: the time for
 // it is at most eight frames ago and nobody has the ball. When it is not, a loose ball slower than
 // 17.6 miles an hour gives its own place, which is always good.
@@ -489,6 +594,43 @@ bool cLivePlayAI::GetLiveBallCatchPoint(COORD3* position)
         }
     }
     return found;
+}
+
+// Finds the fielder nearest a point who is not one of the players given, or 0.
+cPlayer* cLivePlayAI::FindNearestOtherFielder(const COORD3& point, cPlayer** excluded, int count)
+{
+    FielderRanking ranking(this);
+    cPlayer* result = 0;
+    ranking.SortByDistance(point, 1);
+    for (int i = 0; i < 9; i++) {
+        if (ranking.mRanks[i].mSlot == -1)
+            continue;
+        bool skip = false;
+        for (int j = 0; j < count; j++) {
+            if (ranking.mRanks[i].mSlot == excluded[j]->mInt460) {
+                skip = true;
+                break;
+            }
+        }
+        if (!skip) {
+            result = GetDefender(ranking.mRanks[i].mSlot);
+            break;
+        }
+    }
+    return result;
+}
+
+// Uses the first prediction while its index and time are valid, else uses the fallback.
+void cLivePlayAI::GetFielderPrediction(int slot, COORD3* position, float* time)
+{
+    if (mPredictions.mPositions[slot].mUnk1C >= 0 &&
+        !(mPredictions.mPositions[slot].mUnk18 < 0.0f)) {
+        *position = mPredictions.mPositions[slot].mUnk8;
+        *time = mPredictions.mPositions[slot].mUnk18;
+        return;
+    }
+    *position = mPredictions.mPositions[slot].mUnk38;
+    *time = mPredictions.mPositions[slot].mUnk44;
 }
 
 // Starts the play once the ball is in the air or loose, going by when the flight model says it
@@ -908,12 +1050,12 @@ void cLivePlayAI::StartLivePlay4()
     fn_80208C84(this, 0, 1);
 }
 
-// Sends the fielders to their places for a play and gives them its options. Every play but 1
+// Sends the fielders to their places for a play and reports its name. Every play but 1
 // also clears a mark of the pitcher's AI.
 void cLivePlayAI::CoverPlay(int play)
 {
     void (cLivePlayAI::*cover)() = gPlayCoverage[play];
-    Unk801F7F60(play, gPlayOptions[play]);
+    ReportPlay(play, gPlayNames[play]);
     (this->*cover)();
     if (play != 1)
         mScene->mUnk700->mPitcherAI->ClearUnk18();
@@ -971,6 +1113,9 @@ void cLivePlayAI::FillCommands(cFielderCommandSet* commands)
     }
 }
 
+// Seconds that EndTask adds to the time a catch still has.
+float gCatchTimeMargin = 1.0f / 12.0f;
+
 // Called when a fielder's first task has run out of time. Returns whether it comes off their list.
 // A catch gets more time while the ball will pass within 30 inches of where it is to be caught, and
 // else somebody is sent after the ball. After a chase or a pickup the user's fielders are given out
@@ -993,7 +1138,7 @@ bool cLivePlayAI::EndTask(FielderTaskRecord* record, int slot)
                     COORD3 catchPoint = task.mUnk44;
                     if (LengthSquared(Subtract(point, catchPoint)) < near) {
                         waiting = true;
-                        end = task.mUnk84 + left + lbl_8061D02C;
+                        end = task.mUnk84 + left + gCatchTimeMargin;
                     }
                 }
             }
@@ -2511,6 +2656,35 @@ bool cLivePlayAI::HasBothLivePlayFlags()
     return ready;
 }
 
+// Whether a runner who slides hard puts the fielder who throws from the base out of the play.
+// Within 150 square feet they always do, and from 500 on they never do. In between it is a roll
+// against the mean of the fielder's fielding and throwing accuracy, which better fielders lose
+// less often.
+bool cLivePlayAI::RollSlideTakesOutThrower(cPlayer* fielder)
+{
+    cPlayer* runner = fielder->mScene->GetPlayer(BaseToRunnerSlot(fielder->GetNearestBase(0) - 1));
+    float distance = GroundLengthSquared(Subtract(fielder->GetPosition(), runner->GetPosition()));
+    const float near = 150.0f * 144.0f;
+    const float far = 500.0f * 144.0f;
+    if (distance < near)
+        return true;
+    if (distance >= far)
+        return false;
+    float skill = (fielder->GetThrowAccuracy() + fielder->GetFielding()) * 0.5f;
+#line 6076
+    float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
+    bool hurt = false;
+    if (skill > 0.9f)
+        hurt = roll < 0.2f;
+    else if (skill > 0.8f)
+        hurt = roll < 0.3f;
+    else if (skill > 0.6f)
+        hurt = roll < 0.4f;
+    else if (skill > 0.0f)
+        hurt = roll < 0.5f;
+    return hurt;
+}
+
 // Whether an outfielder's throw to a base, or to home plate for no base, is to go to the relay man,
 // whose slot relaySlot gets. A throw to first never does, nor does one by the relay man or one when
 // nobody is out to relay. With anyDistance every other throw does. Without it the throw does not when
@@ -2550,35 +2724,6 @@ bool cLivePlayAI::FindRelayMan(int base, int slot, float shortest, int* relaySlo
         return true;
     }
     return false;
-}
-
-// Whether a runner who slides hard puts the fielder who throws from the base out of the play.
-// Within 150 square feet they always do, and from 500 on they never do. In between it is a roll
-// against the mean of the fielder's fielding and throwing accuracy, which better fielders lose
-// less often.
-bool cLivePlayAI::RollSlideTakesOutThrower(cPlayer* fielder)
-{
-    cPlayer* runner = fielder->mScene->GetPlayer(BaseToRunnerSlot(fielder->GetNearestBase(0) - 1));
-    float distance = GroundLengthSquared(Subtract(fielder->GetPosition(), runner->GetPosition()));
-    const float near = 150.0f * 144.0f;
-    const float far = 500.0f * 144.0f;
-    if (distance < near)
-        return true;
-    if (distance >= far)
-        return false;
-    float skill = (fielder->GetThrowAccuracy() + fielder->GetFielding()) * 0.5f;
-#line 6076
-    float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
-    bool hurt = false;
-    if (skill > 0.9f)
-        hurt = roll < 0.2f;
-    else if (skill > 0.8f)
-        hurt = roll < 0.3f;
-    else if (skill > 0.6f)
-        hurt = roll < 0.4f;
-    else if (skill > 0.0f)
-        hurt = roll < 0.5f;
-    return hurt;
 }
 
 // Records the value that the tracked-slot query returns.
@@ -2987,6 +3132,13 @@ bool cLivePlayAI::ShouldCancelThrow(cPlayer* fielder, FielderTask* task)
     return false;
 }
 
+// The debug menu's settings of the fielding page: every throw goes as wrong as this, and to this
+// side.
+bool gForceThrowErrorSeverity = false;
+int gThrowErrorSeverity = 0;
+bool gForceThrowErrorBias = false;
+int gThrowErrorBias = 5;
+
 // Tells the game about a throw. When it is hard to catch, the receiver keeps the thrower's
 // position and the throw counts as wild. In the fielding mini game every throw is reported with
 // how it was timed: 1 when it was let go too early on the throw meter, 3 when it is hard to catch
@@ -3102,8 +3254,8 @@ void cLivePlayAI::UpdatePlayTimeLimit()
     }
 }
 
-// Takes the play's assignment options. The game does nothing here.
-void FieldingAssignmentOptions::Unk801F7F60(int, int)
+// Told which play the fielders cover, and its name. The game does nothing here.
+void FieldingAssignmentOptions::ReportPlay(int, const char*)
 {
 }
 
@@ -3113,6 +3265,25 @@ void FieldingAssignmentOptions::Begin()
     mSituation.mOptions.Clear();
     mSituation.mAssignmentOptionsActive = 1;
     mScheduledTime = -1.0f;
+}
+
+// Enables the selected live-play assignment options.
+void FieldingAssignmentOptions::EnableOptions(int mask)
+{
+    if (mask & 1)
+        mSituation.mUnk18 = 1;
+    if (mask & 4) {
+        mSituation.mUnk1C = 1;
+        mSituation.mUnk30 = 1;
+    }
+    if (mask & 8)
+        mSituation.mUnk20 = 1;
+    if (mask & 0x10) {
+        mSituation.mUnk24 = 1;
+        mSituation.mUnk2C = 1;
+    }
+    if (mask & 0x20)
+        mSituation.mUnk28 = 1;
 }
 
 // Adds the option of a fielder to go for the ball. A ball harder than 65 miles an hour that passes
@@ -3258,23 +3429,32 @@ void FieldingAssignmentOptions::AddFoulOption(int slot)
     }
 }
 
-// Enables the selected live-play assignment options.
-void FieldingAssignmentOptions::EnableOptions(int mask)
+// Gives each fielder a place in the play from the options collected for it, the best ones first,
+// and notes when the ball comes down.
+void FieldingAssignmentOptions::StartOptions()
 {
-    if (mask & 1)
-        mSituation.mUnk18 = 1;
-    if (mask & 4) {
-        mSituation.mUnk1C = 1;
-        mSituation.mUnk30 = 1;
-    }
-    if (mask & 8)
-        mSituation.mUnk20 = 1;
-    if (mask & 0x10) {
-        mSituation.mUnk24 = 1;
-        mSituation.mUnk2C = 1;
-    }
-    if (mask & 0x20)
-        mSituation.mUnk28 = 1;
+    int count = mSituation.mOptions.mCount;
+    if (mSituation.mUnk18 == 1)
+        mSituation.mUnk3C = 1;
+    RankOptions();
+    if (count > 1)
+        qsort(mSituation.mOptions.mOptions, count, sizeof(AssignmentOption),
+              CompareAssignmentOptions);
+    Unk801FB084();
+    SettleFirstOption();
+    fn_801F9478(this);
+    AssignmentOption* option = ChooseOption();
+    AssignOption(option);
+    AssignOthers(option);
+    AssignWaits();
+    float left = mScene->mBall->GetRemainingTime();
+    SetScheduledTime(left + mScene->GetFrameTime());
+}
+
+// Clears the active flag after working through the options.
+void FieldingAssignmentOptions::Disable()
+{
+    mSituation.mAssignmentOptionsActive = 0;
 }
 
 // Works out the time each option is ranked by: the time itself, half a second more for an
@@ -3373,34 +3553,6 @@ AssignmentOption* FieldingAssignmentOptions::SettleFirstOption()
         && mPredictions.mPositions[first->mSlot].mUnk4 == 1)
         first->mKind = OPTION_WALL_CATCH;
     return first;
-}
-
-// Gives each fielder a place in the play from the options collected for it, the best ones first,
-// and notes when the ball comes down.
-void FieldingAssignmentOptions::StartOptions()
-{
-    int count = mSituation.mOptions.mCount;
-    if (mSituation.mUnk18 == 1)
-        mSituation.mUnk3C = 1;
-    RankOptions();
-    if (count > 1)
-        qsort(mSituation.mOptions.mOptions, count, sizeof(AssignmentOption),
-              CompareAssignmentOptions);
-    Unk801FB084();
-    SettleFirstOption();
-    fn_801F9478(this);
-    AssignmentOption* option = ChooseOption();
-    AssignOption(option);
-    AssignOthers(option);
-    AssignWaits();
-    float left = mScene->mBall->GetRemainingTime();
-    SetScheduledTime(left + mScene->GetFrameTime());
-}
-
-// Clears the active flag after working through the options.
-void FieldingAssignmentOptions::Disable()
-{
-    mSituation.mAssignmentOptionsActive = 0;
 }
 
 // Picks the option to give out, which is the first one but for the right fielder with a user in

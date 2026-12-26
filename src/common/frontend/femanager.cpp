@@ -14,6 +14,7 @@
 #include "common/database/season.h"
 #include "common/database/teamrecords.h"
 #include "common/inifile.h"
+#include "common/frontend/fedebugmenu.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/screens/fescenariooptions.h"
 #include "common/frontend/felayout.h"
@@ -55,15 +56,6 @@ inline eFESide& operator++(eFESide& side)
     side = side < FE_NUM_SIDES ? eFESide(side + 1) : side;
     return side;
 }
-
-// The programmers' menu of the front end. In progress.
-class cFEDebugMenu : public cMenuPages {
-public:
-    cFEDebugMenu(int);
-
-private:
-    char mPad2E0[0x3E48]; // The menu's own pages and what is on them.
-};
 
 // The frames drawn, the one manager, and whether the next frame is drawn in any case.
 int cFEManager::sFrameCount = 0;

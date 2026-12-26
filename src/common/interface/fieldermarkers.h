@@ -7,6 +7,7 @@
 #include "common/animation/animactor.h"
 #include "realcore/realmath.h"
 
+namespace EAGL { class TAR; }
 class cFielderAI;
 class cPlayer;
 class cTPScene;
@@ -17,6 +18,14 @@ extern int gWallPlay;
 // The marks for the fielders that the scene keeps at +0x728.
 class cFielderMarkers : public cAnimClient {
 public:
+    // The pictures drawn here.
+    enum ePicture {
+        PICTURE_RING,
+        PICTURE_ARROW,
+        PICTURE_LANDING_SPOT,
+        NUM_PICTURES
+    };
+
     cFielderMarkers(cTPScene* scene);
     virtual ~cFielderMarkers();
     virtual void ClientSlot5();
@@ -24,6 +33,10 @@ public:
 
     // Takes every mark away, for a new game.
     void Reset();
+
+    static EAGL::TAR* sPictures[NUM_PICTURES];
+    // The part of its texture that each picture takes up.
+    static COORD4 sPictureAreas[NUM_PICTURES];
 
 private:
     // The fielders of the team in the field, and their AI.

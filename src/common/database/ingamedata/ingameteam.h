@@ -881,11 +881,12 @@ extern int gRestChances[10][5];
 // Limits a ranking to the players it accepts; without one every player counts.
 typedef int (*PlayerFilter)(int playerID, int level);
 
-// Each sorts the leading players of the teams into list by one statistic; descending puts the highest
-// first. values is work space with room for every player.
+// Each sorts the leading players of the teams into list by one statistic; descending puts the
+// highest first and leaders is how many of them are wanted. values is work space with room for
+// every player.
 inline void SortByBattingSplit(cDatabaseTableManager* database, cPickList<int>& list, float* values,
                                const int* teams, int teamCount, int field, int level,
-                               PlayerFilter filter, int descending)
+                               PlayerFilter filter, int descending, int leaders = NUM_LEADERS)
 {
     list.Clear();
     int count = 0;
@@ -899,12 +900,13 @@ inline void SortByBattingSplit(cDatabaseTableManager* database, cPickList<int>& 
             }
         }
     }
-    SortByValue(&list, values, descending, NUM_LEADERS);
+    SortByValue(&list, values, descending, leaders);
 }
 
 inline void SortByBattingAverage(cDatabaseTableManager* database, cPickList<int>& list,
                                  float* values, const int* teams, int teamCount, int field,
-                                 int level, PlayerFilter filter, int descending)
+                                 int level, PlayerFilter filter, int descending,
+                                 int leaders = NUM_LEADERS)
 {
     list.Clear();
     int count = 0;
@@ -918,12 +920,12 @@ inline void SortByBattingAverage(cDatabaseTableManager* database, cPickList<int>
             }
         }
     }
-    SortByValue(&list, values, descending, NUM_LEADERS);
+    SortByValue(&list, values, descending, leaders);
 }
 
 inline void SortByBattingTotal(cDatabaseTableManager* database, cPickList<int>& list, float* values,
                                const int* teams, int teamCount, int field, int level,
-                               PlayerFilter filter, int descending)
+                               PlayerFilter filter, int descending, int leaders = NUM_LEADERS)
 {
     list.Clear();
     int count = 0;
@@ -937,12 +939,13 @@ inline void SortByBattingTotal(cDatabaseTableManager* database, cPickList<int>& 
             }
         }
     }
-    SortByValue(&list, values, descending, NUM_LEADERS);
+    SortByValue(&list, values, descending, leaders);
 }
 
 inline void SortByPitchingTotal(cDatabaseTableManager* database, cPickList<int>& list,
                                 float* values, const int* teams, int teamCount, int field,
-                                int level, PlayerFilter filter, int descending)
+                                int level, PlayerFilter filter, int descending,
+                                int leaders = NUM_LEADERS)
 {
     list.Clear();
     int count = 0;
@@ -956,12 +959,13 @@ inline void SortByPitchingTotal(cDatabaseTableManager* database, cPickList<int>&
             }
         }
     }
-    SortByValue(&list, values, descending, NUM_LEADERS);
+    SortByValue(&list, values, descending, leaders);
 }
 
 inline void SortByPitchingSplit(cDatabaseTableManager* database, cPickList<int>& list,
                                 float* values, const int* teams, int teamCount, int field,
-                                int level, PlayerFilter filter, int descending)
+                                int level, PlayerFilter filter, int descending,
+                                int leaders = NUM_LEADERS)
 {
     list.Clear();
     int count = 0;
@@ -975,12 +979,13 @@ inline void SortByPitchingSplit(cDatabaseTableManager* database, cPickList<int>&
             }
         }
     }
-    SortByValue(&list, values, descending, NUM_LEADERS);
+    SortByValue(&list, values, descending, leaders);
 }
 
 inline void SortByPitchingAverage(cDatabaseTableManager* database, cPickList<int>& list,
                                   float* values, const int* teams, int teamCount, int field,
-                                  int level, PlayerFilter filter, int descending)
+                                  int level, PlayerFilter filter, int descending,
+                                  int leaders = NUM_LEADERS)
 {
     list.Clear();
     int count = 0;
@@ -994,7 +999,28 @@ inline void SortByPitchingAverage(cDatabaseTableManager* database, cPickList<int
             }
         }
     }
-    SortByValue(&list, values, descending, NUM_LEADERS);
+    SortByValue(&list, values, descending, leaders);
+}
+
+inline void SortByPitchingSplitAverage(cDatabaseTableManager* database, cPickList<int>& list,
+                                       float* values, const int* teams, int teamCount, int field,
+                                       int level, PlayerFilter filter, int descending,
+                                       int leaders = NUM_LEADERS)
+{
+    list.Clear();
+    int count = 0;
+    for (int team = 0; team < teamCount; ++team) {
+        int players = database->CountTeamPlayers(teams[team]);
+        for (int i = 0; i < players; ++i) {
+            int playerID = database->GetTeamPlayer(teams[team], i);
+            if (!filter || filter(playerID, level)) {
+                list.Append(playerID);
+                values[count++] = database->GetPitchingSplitAverage(field, playerID, level,
+                                                                    ALL_STAT_SPLITS);
+            }
+        }
+    }
+    SortByValue(&list, values, descending, leaders);
 }
 
 #endif

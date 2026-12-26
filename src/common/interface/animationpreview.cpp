@@ -126,15 +126,17 @@ void cAnimationPreview::UpdatePlaying()
     }
 
     const float line = 0.03f;
-    float x = sListX;
-    float y = sListY;
+    float x = 0.0f;
+    x = sListX;
+    float y = 0.0f;
+    y = sListY;
     for (int i = 0; i < playbacks->mCount; ++i) {
         cWarpPlayback* playback = &playbacks->mEntries[i];
         const char* name = "";
-        int length = -1;
+        const int length = -1;
+        int percent = (int)(playback->mWeight * 100.0f);
         float frame = playback->mFraction * length;
-        PrintDebugText(x, y, "%d%% - %s (%5.1f / %d)", (int)(playback->mWeight * 100.0f), name,
-                       frame, length);
+        PrintDebugText(x, y, "%d%% - %s (%5.1f / %d)", percent, name, frame, length);
         y += line;
         int events = playback->mInfo->GetEvents().GetCount();
         if (events) {

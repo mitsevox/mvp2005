@@ -30,8 +30,8 @@ struct SNDAEMS {
     CListDStack timerclient; // offset 0x0, size 0x4, Decl: C:/packages/rwaudiocore/2.09.00/source/9/cmn/saemsi.h:14
     CListDStack modulebank; // offset 0x4, size 0x4, Decl: C:/packages/rwaudiocore/2.09.00/source/9/cmn/saemsi.h:17
     unsigned char streamchannels; // offset 0x8, size 0x1
-    signed char timerUpdatesSkipped; // offset 0x9, size 0x1
-    bool instreamsynctask; // offset 0xC, size 0x1
+    volatile signed char timerUpdatesSkipped; // offset 0x9, size 0x1
+    volatile bool instreamsynctask; // offset 0xC, size 0x1
     bool asyncloading; // offset 0x10, size 0x1
     Snd::VariableTimerClient variabletimerclient; // offset 0x14, size 0x10, Decl: C:/packages/rwaudiocore/2.09.00/source/9/cmn/saemsi.h:20
     SNDAEMSSTREAMCHANNEL *pstreamchannel; // offset 0x24, size 0x4
@@ -93,7 +93,24 @@ void SNDAEMSI_resolvemodulebank(
     int streamfileoffset
 );
 
+// The kinds of sample a player can play.
+enum {
+    SAMPLETYPE_PATCH = 0,
+    SAMPLETYPE_STREAM = 1,
+    SAMPLETYPE_LOOPEDSTREAM = 2 // A lead-in, then a second file over and over.
+};
+
+int SNDAEMSI_playerresetoutputs(AemsDef::PLAYERSTATE *pplayerstate);
+
+int SNDAEMSI_streamrestore();
+
 extern AemsDef::SNDAEMS sndaems;
+extern AemsDef::PLAYERPLAYFN *SNDAEMSplayerplayfn[4];
+extern AemsDef::PLAYERSTOPFN *SNDAEMSplayerstopfn[4];
+extern AemsDef::PLAYERPAUSEFN *SNDAEMSplayerpausefn[4];
+extern AemsDef::PLAYERUNPAUSEFN *SNDAEMSplayerunpausefn[4];
+extern AemsDef::PLAYERUPDATEFN *SNDAEMSplayerupdatefn[4];
+extern AemsDef::PLAYERINTERFACEFN *gStreamInterfaceFns[12]; // Sets each kind of input on a stream.
 extern AemsDef::PLAYERSETOPTSFN *SNDAEMSoptfn[12];
 
 #endif
