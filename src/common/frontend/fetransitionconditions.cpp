@@ -282,18 +282,13 @@ bool cFECheckList::IsSet() const
     return true;
 }
 
-// The two questions about demos have fixed answers in the retail game.
-static inline bool IsDemoMovie()
-{
-    return false;
-}
-
+// Always yes, so the check ISDEMOGAME never stops a change of screen.
 static inline bool IsDemoGame()
 {
     return true;
 }
 
-// Every chosen check must hold. ISDEMOMOVIE never does, and ISDEMOGAME always does.
+// Every chosen check must hold. ISDEMOMOVIE never does.
 bool cFECheckList::Check(const cFEScreenName&)
 {
     if (IsSet()) {
@@ -304,7 +299,7 @@ bool cFECheckList::Check(const cFEScreenName&)
             return false;
         if ((mChecks & (1 << 2)) && !gGameStore->mGames[0]->mSettings->mIsDemo)
             return false;
-        if ((mChecks & (1 << 3)) && !IsDemoMovie())
+        if (mChecks & (1 << 3))
             return false;
         if ((mChecks & (1 << 4)) && !IsDemoGame())
             return false;

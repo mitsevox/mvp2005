@@ -468,19 +468,19 @@ void cFEIGMiniSettings::ShowVisual() {
     case kSceneTypePitcherShowdown:
         break;
     case kSceneTypePitchingMinigame: {
-        int view = mSettings->mUnk124;
-        int value = mSettings->mUnk50;
+        int view = mSettings->GetUnk124();
+        int value = mSettings->GetUnk50();
         GetLine(mGrid, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(view);
         GetLine(mGrid, 1)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(value);
         break;
     }
     case kSceneTypeBattingMinigame: {
-        int value = mSettings->mShowPitchTrail;
+        int value = mSettings->GetPitchTrailSetting();
         GetLine(mGrid, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(value);
         break;
     }
     case kSceneTypeDuel: {
-        int view = mSettings->mUnk124;
+        int view = mSettings->GetUnk124();
         GetChoices(mGrid, 0)->SetIndex(view);
         break;
     }
@@ -550,11 +550,11 @@ void cFEIGMiniSettings::RestoreVolumes() {
 // Puts the camera of every scene back where its settings have it.
 void cFEIGMiniSettings::RestoreCamera() {
     cTPScene* scene = GetSceneAt(0);
-    int view = scene->mBackend->mSettings->mUnk124;
+    int view = scene->mBackend->mSettings->GetUnk124();
     scene->GetLayerCamera(1)->SetBattingView(view, 0);
     if (mOtherSettings) {
         cTPScene* other = GetSceneAt(1);
-        int otherView = other->mBackend->mSettings->mUnk124;
+        int otherView = other->mBackend->mSettings->GetUnk124();
         other->GetLayerCamera(1)->SetBattingView(otherView, 0);
     }
 }

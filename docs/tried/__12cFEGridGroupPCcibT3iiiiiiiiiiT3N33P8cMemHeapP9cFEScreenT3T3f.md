@@ -11,5 +11,8 @@ GV4E69-rev0, `src/common/frontend/fegridgroup.cpp`. ProDG 3.9.3, `-Os -G0 -ffloa
   ways); an inline setter for the type; an `if` that is always true or false.
 - By script, random changes, several at once, for some minutes: none better
   than those below.
+- `mType`, `mScreen` and `mMeterWidth` set in the body in that order: 96.7% in trial.py, where the
+  committed form has 94.4%. The type then comes before the two others, not behind them. Set through
+  inline functions, by value or by const reference, they give the same code.
 - Setting `mType` and then `mScreen` in the body leaves 6 words. An empty loop before the type
   leaves 2, but nobody would write one, so it is not used.

@@ -3004,7 +3004,7 @@ void Commentator::OnGameOver(int entry, PlayState* play)
         bool hasWinner = winningID != 0;
         if (hasWinner) {
             cInGamePitcherLine* used = team->mPitchersUsed;
-            int usedCount = team->mPitchersUsedCount;
+            int usedCount = team->GetPitcherUsedCount();
             if (winningID == used[0].mPlayerID && backend->mSettings->mInningLimit == 9 && usedCount > 1) {
                 winningPitcher = mEvents[entry].mScene->GetPlayerByID(winner, winningID);
                 if (winningPitcher && winningPitcher->GetPitchingStat(PITCHING_INNINGS, STATS_THIS_GAME) < 5) {

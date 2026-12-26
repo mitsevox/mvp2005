@@ -660,7 +660,7 @@ void WriteDebugSettings(char* text)
     strcat(text, line);
     if (home) {
         // All but the one who is pitching now.
-        int count = home->mPitchersUsedCount;
+        int count = home->GetPitcherUsedCount();
         --count;
         sprintf(line, "debug_pitcher_historic_home_num = %d\n", count);
         strcat(text, line);
@@ -677,7 +677,7 @@ void WriteDebugSettings(char* text)
     strcat(text, line);
     if (away) {
         // All but the one who is pitching now.
-        int count = away->mPitchersUsedCount;
+        int count = away->GetPitcherUsedCount();
         --count;
         sprintf(line, "debug_pitcher_historic_away_num = %d\n", count);
         strcat(text, line);

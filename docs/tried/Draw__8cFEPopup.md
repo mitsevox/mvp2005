@@ -5,7 +5,7 @@ GV4E69-rev0, `src/common/frontend/fepopup.cpp`. ProDG 3.9.3, `-Os -G0 -ffloat-st
 - Notes that a visible box has been drawn. 93.5% in objdiff, 16 instructions against 17.
 - The original takes the bit out with a shift and compares the result with 0. Ours tests the sign of
   the word.
-- The member set from the same bit under the test, `if (mUnkBit) mDrawn = mUnkBit;` in short, gives
+- The bit in a local that is tested and stored, `int v = mVisible; if (v) mDrawn = v;`, gives
   the shift and the test, but stores the bit where the original loads a 1: 97.0% in trial.py (16
   of 17).
 - By script, 45,360 forms, none identical: the bit declared as five types, its getter with four

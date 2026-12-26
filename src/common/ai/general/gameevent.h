@@ -222,12 +222,7 @@ enum eGameEvent {
 // has its own class.
 class cGameEvent {
 public:
-    // A code below zero counts as 0. Nothing in the game passes one.
-    cGameEvent(int code) {
-        if (code < 0)
-            code = 0;
-        mCode = code;
-    }
+    cGameEvent(const int& code) : mCode(code) {}
     virtual ~cGameEvent() {}
     int GetCode() const { return mCode; }
 

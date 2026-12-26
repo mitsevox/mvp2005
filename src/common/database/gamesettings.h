@@ -129,7 +129,7 @@ public:
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
     // Whether the ring is drawn where the ball comes down.
     bool IsLandingSpotShown() const { return mLandingSpotShown == 1; }
-    // What the options menus show of each choice.
+    // The choices of the options menus.
     int GetUnk30() const { return mUnk30; }
     int GetUnk34() const { return mUnk34; }
     int GetLandingSpotSetting() const { return mLandingSpotShown; }

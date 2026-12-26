@@ -85,8 +85,9 @@ void cFEIngameCtrlrMenu::OnEnter() {
 
 // The three buttons of the bar: back with the old sides, on with the game, or back to the pause menu
 // with the new sides. Only a controller with a side can press the last, and it goes back to the pause
-// menu only when a side has changed: if not, it goes on with the game as the second does. When the
-// screen came up because a controller was pulled out, the first goes back to the game.
+// menu only when a side has changed and the game is no short one: if not, it goes on with the game as
+// the second does. When the screen came up because a controller was pulled out, the first goes back
+// to the game.
 void cFEIngameCtrlrMenu::OnNavBar(int command, int pad) {
     cBackend* game;
     int away;
