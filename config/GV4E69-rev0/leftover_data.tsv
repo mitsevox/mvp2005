@@ -466,6 +466,13 @@ common/frontend/frontend_all.cpp	.rodata	leftover	0x805C03C8	0x805C03DC	table of
 common/frontend/frontend_all.cpp	.rodata	filler	0x805C0610	0x805C0610	our 4 zeros of alignment before the double of cFEPlayerInfoBar::ShowPlayer
 common/frontend/frontend_all.cpp	.rodata	leftover	0x805C0BC0	0x805C0BC4	float 0, between the constants of cFEPopup's Set and SetReward
 common/frontend/frontend_all.cpp	.rodata	leftover	0x805C0C34	0x805C0C38	4 zeros of alignment before the double of cFEPopup::Arrange, which the float before SetReward's constant moves
+common/frontend/screens/screens_all.cpp	.rodata	leftover	0x805F35AC	0x805F3640	path strings of geomsphere.h, geomspheremesh.h and geomskeleton.h, from an inline the game never uses (the same three as in geomlib_all)
+common/frontend/screens/screens_all.cpp	.rodata	leftover	0x805F36E0	0x805F3780	nine texts of functions that print a morph and vectors (PreMorph, Morph, ClearMorph and six formats) and the end of a line between them
+common/frontend/screens/screens_all.cpp	.rodata	leftover	0x805F38E0	0x805F3924	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/frontend/screens/screens_all.cpp	.rodata	shared	0x805F3924	0x805F3928	the text 0, the condition of the same assert; cFEPlayersPanel::ShowPoints uses it later
+common/frontend/screens/screens_all.cpp	.rodata	filler	0x805F4FB8	0x805F4FB8	our object pads 4 bytes before the int-to-float double at 0x805F4FB8; with the leftovers in place it needs none
+common/frontend/screens/screens_all.cpp	.rodata	leftover	0x805F9714	0x805F9718	the padding before the double at 0x805F9718, which our object needs only once the text 0 is in its place
+common/frontend/screens/screens_all.cpp	.rodata	leftover	0x805F99E8	0x805F99F0	text START of a function the linker dropped, between the texts of cFEStart::StartLoading and cFEDemoMovie::EndDemo
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DAC	0x805C3DDC	path string of geomsphere.h, from an inline the game never uses
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DDC	0x805C3E10	path string of geomspheremesh.h, from an inline the game never uses
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3E10	0x805C3E40	path string of geomskeleton.h, from an inline the game never uses
