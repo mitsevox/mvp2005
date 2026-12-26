@@ -4818,7 +4818,8 @@ cAudioNames::~cAudioNames()
 }
 
 // Reads the numbers from a file. The first line has the titles; each of the others has a number, a comma and a
-// name. Capitals do not count. A name that comes twice keeps its last number.
+// name. Capitals do not count. A name that comes twice keeps its last number. The search for the next number
+// does not stop at the end of the text, so an empty line there would lead it out of the buffer.
 void cAudioNames::LoadFromText(const char* path)
 {
     char name[128];
@@ -28265,8 +28266,9 @@ void DatabasePairedRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfer
 }
 
 // Writes a game as text, or reads it back: its day, its time, the half of the season, the last inning and
-// the two teams, the visitors first. A game that was played can't be a tie: on reading, the home team gets
-// one more run.
+// the two teams, the visitors first. The time is kept as the minutes after nine o'clock, and the text gives
+// them as if they were the time: a game at 13:05 is written as 4:05. Reading takes the minutes alone and is
+// right. A game that was played can't be a tie: on reading, the home team gets one more run.
 void DatabasePairedRow::TransferText(char*& cursor, DatabaseBufferTransfer& transfer)
 {
     char* text = cursor;
@@ -28624,7 +28626,8 @@ void DatabasePairedRowArray::TransferText(char*& cursor, DatabaseBufferTransfer&
 }
 
 // Adds the games of a file. A line has the date, the time, the home team, the visitors and the half of the
-// season, such as 4/3/2005,20:05,NYY,BOS,0. With isSwapped the two teams change places.
+// season, such as 4/3/2005,20:05,NYY,BOS,0. With isSwapped the two teams change places. The file comes from
+// the archive of the schedules, 5, but is released as one from a file of its own, 14; that frees it as well.
 void DatabasePairedRowArray::LoadFromFile(const char* file, int isSwapped)
 {
     PackedCalendarDate date;

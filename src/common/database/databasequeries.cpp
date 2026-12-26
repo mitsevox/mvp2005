@@ -3734,7 +3734,7 @@ bool cDatabaseTableManager::IsStarter(unsigned int teamID, unsigned int playerID
     return FindDatabaseIndexedRowSequenceWord(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID) != -1;
 }
 
-// Makes the first rested pitcher of a team's rotation its next starter.
+// Chooses which of the first three pitchers of a team's rotation starts a playoff series.
 void cDatabaseTableManager::ChooseNextStarter(unsigned int teamID, int isSeries)
 {
     mKeyLookupTable.mIndexedRows->GetRow(teamID)->ChooseNextStarter(isSeries);
@@ -4428,13 +4428,13 @@ void cDatabaseTableManager::ClearCompactRows()
     mCompactRows->Clear();
 }
 
-// Puts a value in one of the 25 columns of the value bank.
+// Sets the scale of a bone (entry) of one of the 25 created players (column).
 void cDatabaseTableManager::SetBankValue(unsigned int column, unsigned int entry, float value)
 {
     mValueBank->GetColumn(column)->Set(entry, value);
 }
 
-// Reads a value of the value bank back.
+// The scale of a bone (entry) of a created player (column).
 float cDatabaseTableManager::GetBankValue(unsigned int column, unsigned int entry) const
 {
     return mValueBank->GetColumn(column)->Get(entry);
