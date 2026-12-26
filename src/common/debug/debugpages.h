@@ -7,6 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/database/gametuning.h"
+#include "common/database/pitches.h"
 #include "common/frontend/feingame.h"
 #include "common/script/depthoffieldparameters.h"
 #include "gc/exception/gameloop.h"
@@ -741,26 +742,15 @@ void LoadDebugCameraRight();
 void GetPlayerCurrentLocation();
 void PerformTeleport();
 
+// Whether each kind of injury always happens when it can.
+extern bool gForceInjury[NUM_INJURIES];
+// Where a player is put, which player, and the step of the lines that change the place.
 extern int gTeleportPlayer;
 extern COORD2 gTeleportLocation;
 extern float gTeleportStep;
 
-// How much each pitch breaks, from 0 to 1.
-extern float gChangeupBreak;
-extern float gCurveBreak;
-extern float gKnuckleBreak;
-extern float gScrewballBreak;
-extern float gSinkerBreak;
-extern float gSliderBreak;
-extern float gSplitterBreak;
-extern float gTwoSeamFastballBreak;
-extern float gCutFastballBreak;
-extern float gCircleChangeBreak;
-extern float gForkballBreak;
-extern float gKnuckleCurveBreak;
-extern float gPalmballBreak;
-extern float gSlurveBreak;
-extern float gFastballBreak;
+// How much of its break each pitch keeps, from 0 to 1.
+extern float gPitchSpinScales[NUM_PITCHES];
 
 // The page of the situation, which is set up again when a play starts.
 extern cScenarioPage* gScenarioPage;
@@ -785,21 +775,21 @@ inline void cTeleportPage::AddItems()
 inline void cPitchTuningPage::AddItems()
 {
     AddItem(new (0) cMenuLabel("-- Pitch Break Tuning --"));
-    AddItem(new (0) cMenuFloat("CHANGEUP", &gChangeupBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("CURVE", &gCurveBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("KNUCKLE", &gKnuckleBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SCREWBALL", &gScrewballBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SINKER", &gSinkerBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SLIDER", &gSliderBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SPLITTER", &gSplitterBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("TWOSFASTBALL", &gTwoSeamFastballBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("CUTFASTBALL", &gCutFastballBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("CIRCLE_CHANGE", &gCircleChangeBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("FORKBALL", &gForkballBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("KNUCKLECURVE", &gKnuckleCurveBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("PALMBALL", &gPalmballBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("SLURVE", &gSlurveBreak, 1.0f, 0.01f, 0.0f, 1.0f));
-    AddItem(new (0) cMenuFloat("FASTBALL", &gFastballBreak, 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("CHANGEUP", &gPitchSpinScales[PITCH_CHANGEUP], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("CURVE", &gPitchSpinScales[PITCH_CURVE], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("KNUCKLE", &gPitchSpinScales[PITCH_KNUCKLE], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("SCREWBALL", &gPitchSpinScales[PITCH_SCREWBALL], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("SINKER", &gPitchSpinScales[PITCH_SINKER], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("SLIDER", &gPitchSpinScales[PITCH_SLIDER], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("SPLITTER", &gPitchSpinScales[PITCH_SPLITFINGER], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("TWOSFASTBALL", &gPitchSpinScales[PITCH_TWOSEAM], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("CUTFASTBALL", &gPitchSpinScales[PITCH_CUTTER], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("CIRCLE_CHANGE", &gPitchSpinScales[PITCH_CIRCLECHANGE], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("FORKBALL", &gPitchSpinScales[PITCH_FORKBALL], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("KNUCKLECURVE", &gPitchSpinScales[PITCH_KNUCKLECURVE], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("PALMBALL", &gPitchSpinScales[PITCH_PALMBALL], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("SLURVE", &gPitchSpinScales[PITCH_SLURVE], 1.0f, 0.01f, 0.0f, 1.0f));
+    AddItem(new (0) cMenuFloat("FASTBALL", &gPitchSpinScales[PITCH_FASTBALL], 1.0f, 0.01f, 0.0f, 1.0f));
 }
 
 // Lays out the page.

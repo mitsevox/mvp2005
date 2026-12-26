@@ -32,6 +32,41 @@ public:
     virtual int GetCount() = 0;
 };
 
+// One size of block, how many of them there are, and how many more are made at a time. In progress:
+// the numbers fit that, but nothing in this build reads them.
+struct Unk805F30EC {
+    int mBlockSize;
+    int mCount;
+    int mUnk8; // the same as mCount in every one
+    int mUnkC;
+};
+
+// What the table's eleventh and twelfth functions give: one set or the other, by the number the table
+// ends with. In progress: nothing in this build calls them.
+struct Unk805F31CC {
+    const char* mName;
+    int mUnk4;
+    int mUnk8;
+    int mUnkC;
+    int mUnk10;
+    int mUnk14;
+    int mUnk18;
+    const Unk805F30EC* mUnk1C;
+};
+
+struct Unk805F320C {
+    int mUnk0;
+    int mUnk4;
+    int mUnk8;
+    int mUnkC;
+};
+
+extern const Unk805F30EC gUnk805F30EC[14];
+extern const Unk805F31CC gUnk805F31CC;
+extern const Unk805F31CC gUnk805F31EC;
+extern const Unk805F320C gUnk805F320C;
+extern const Unk805F320C gUnk805F321C;
+
 extern cRenderManager* gLibraryRenderManager;
 extern Unk803579C0* gUnk80624230;
 extern void (*gAllocationHook)();
