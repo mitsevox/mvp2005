@@ -1,8 +1,5 @@
 #include "common/frontend/financetweaker.h"
 
-// What a sponsor of each kind counts.
-extern "C" float lbl_806E03B0[6];
-
 // Everything is 0 until the record is read.
 cFinanceTweaker::cFinanceTweaker() : cTunables(0x6DB1A80F) {
     for (int i = 0; i < NUM_HAPPINESS_STEPS; i++)
@@ -121,23 +118,23 @@ void cFinanceTweaker::OnLoaded(unsigned int nameHash) {
 void cFinanceTweaker::Apply() {
     for (int i = 0; i < NUM_HAPPINESS_STEPS; i++) {
         float value = FanHappiness[i];
-        lbl_806E02D8[i] = value;
+        gFanHappinessFactors[i] = value;
     }
     for (int i = 0; i < NUM_IMPACT_STEPS; i++) {
         float value = GameImpact[i];
-        lbl_806E02FC[i] = value;
+        gGameImpactFactors[i] = value;
     }
     for (int i = 0; i < NUM_DRAW_POWER_STEPS; i++) {
         float value = DrawPower[i];
-        lbl_806E0314[i] = value;
+        gDrawPowerFactors[i] = value;
     }
     for (int i = 0; i < kNumConcessions; i++) {
         float value = ConcessionItems[i];
-        lbl_806E0328[i] = value;
+        gConcessionShares[i] = value;
     }
     for (int i = 0; i < kNumSouvenirs; i++) {
         float value = StoreItems[i];
-        lbl_806E035C[i] = value;
+        gSouvenirShares[i] = value;
     }
     for (int i = 0; i < NUM_HAPPINESS_MODIFIERS; i++) {
         float value = HappinessModifiers[i];
@@ -145,14 +142,14 @@ void cFinanceTweaker::Apply() {
     }
     for (int i = 0; i < NUM_SCORE_MODIFIERS; i++) {
         float value = StadiumScoreModifiers[i];
-        lbl_806E03A0[i] = value;
+        gStadiumScoreModifiers[i] = value;
     }
     for (int i = 0; i < NUM_SPONSOR_TIERS; i++) {
         float value = SponsorshipModifiers[i];
-        lbl_806E03B0[i] = value;
+        gSponsorshipModifiers[i] = value;
     }
     for (int i = 0; i < NUM_PAYROLL_MODIFIERS; i++) {
         float value = PayrollModifiers[i];
-        lbl_806EF9B8[i] = value;
+        gPayrollModifiers[i] = value;
     }
 }

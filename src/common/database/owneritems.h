@@ -246,21 +246,21 @@ public:
 };
 
 // The numbers of the owner mode that EA's finance page can tune (financetweaker.cpp fills them in).
-extern "C" {
-// How many fans come, by the club's record from bad to good,
-extern float lbl_806E02D8[9];
-// by how much the fans care,
-extern float lbl_806E02FC[6];
+// How many fans come, by how happy they are with the club,
+extern float gFanHappinessFactors[9];
+// by how much they care,
+extern float gGameImpactFactors[6];
 // and by the strength of the visitors.
-extern float lbl_806E0314[5];
+extern float gDrawPowerFactors[5];
 // Which part of the fans buys each good at its usual price.
-extern float lbl_806E0328[kNumConcessions];
-extern float lbl_806E035C[kNumSouvenirs];
+extern float gConcessionShares[kNumConcessions];
+extern float gSouvenirShares[kNumSouvenirs];
 // How much stands, staff, stores and the stadium count in the rating of the ballpark.
-extern float lbl_806E03A0[4];
+extern float gStadiumScoreModifiers[4];
+// What a sponsor of each of the six tiers counts. Only the finance page has it.
+extern float gSponsorshipModifiers[6];
 // What a larger and what a smaller payroll brings, as a part of the change.
-extern float lbl_806EF9B8[2];
-}
+extern float gPayrollModifiers[2];
 // What counts for the happiness of the fans: winning, the ballpark and the stars.
 extern float gHappinessModifiers[3];
 

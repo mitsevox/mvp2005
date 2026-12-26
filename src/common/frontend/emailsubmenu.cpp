@@ -1,12 +1,10 @@
 #include "common/frontend/emailsubmenu.h"
 
 #include "common/assetmanager/assetmanager.h"
+#include "common/database/databaseemailkinds.h"
 #include "common/render/native_render_api.h"
 
 #include <stdio.h>
-
-extern bool gTestChampionMail; // the messages about champions come without a title won
-extern bool gIncreaseSpam; // a letter from a fan comes with every game
 
 // How many kinds of messages the page counts.
 enum { kNumCategories = 16 };

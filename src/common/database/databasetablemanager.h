@@ -403,6 +403,8 @@ enum { NUM_TEAMS = 124 };
 // The clubs' rivals: each club's key with those of its three rivals.
 class cTeamRivals {
 public:
+    enum { kNumRivals = 3 };
+
     cTeamRivals(cDatabaseTableManager* database);
     virtual ~cTeamRivals() {}
 
@@ -411,8 +413,6 @@ public:
     int IsRival(unsigned int team, unsigned int opponent) const;
 
 private:
-    enum { kNumRivals = 3 };
-
     struct Row {
         unsigned int mTeam;
         unsigned int mRivals[kNumRivals];

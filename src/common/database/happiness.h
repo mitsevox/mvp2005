@@ -41,6 +41,9 @@ enum ePitcherPromise {
 // The steps of a club's share of games won.
 enum { NUM_WINNING_STEPS = 7 };
 
+// The top of the scale of happiness, 100.
+extern const float kMostHappiness;
+
 // How happy a player is, from 0 to 100, and the four parts of it; each pointer may be 0.
 float GetPlayerHappiness(unsigned int player, float* own, float* team, float* role, float* contract);
 // The most that a part can add for a player of a personality, after a number of the club's games.

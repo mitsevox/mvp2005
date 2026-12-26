@@ -22,6 +22,7 @@ void ClearDatabaseLabelRow(DatabaseLabelRow* row);
 void ClearDatabaseLabelRows(DatabaseLabelRows* rows);
 void ClearDatabaseScalarStore(DatabaseScalarStore* store);
 void ClearDatabaseStoredSectionText(DatabaseStoredSectionText* row);
+void WriteDatabaseStoredSectionTextField(DatabaseStoredSectionText* row, int field, unsigned int value);
 }
 
 // In progress. Each entry transfers its prefix, text and packed attributes separately.
@@ -967,6 +968,7 @@ unsigned int GetDatabasePayloadEntrySecondWord(const DatabasePayloadStore* store
 int GetDatabasePayloadEntryThirdWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
 int GetDatabasePayloadEntryFourthWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
 unsigned int GetDatabasePayloadEntryFifthWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+void ResetDatabasePayloadRowEntries(DatabasePayloadRow* row);
 void ResetDatabasePayloadEntries(DatabasePayloadStore* store, int forwarded);
 void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int forwarded, unsigned int firstWord,
                                 unsigned int secondWord, int thirdWord, unsigned int fifthWord, int fourthWord);
