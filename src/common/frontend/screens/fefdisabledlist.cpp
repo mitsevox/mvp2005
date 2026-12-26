@@ -572,10 +572,11 @@ void cFEFDisabledList::MoveToList(unsigned int player, int list) {
         int daysServed = 0;
         for (int i = 0; i < NUM_DISABLED_LISTS; ++i) {
             if (tables->IsDisabledPlayer(mTeam, i, player)) {
+                int length = i == DISABLED_LIST_15_DAYS ? 15 : 60;
                 if (i == DISABLED_LIST_15_DAYS && list == DISABLED_LIST_60_DAYS)
                     daysServed =
-                        15 - tables->GetDisabledDaysLeft(mTeam, DISABLED_LIST_15_DAYS, player,
-                                                         cSeason::Get()->GetCurrentDay());
+                        length - tables->GetDisabledDaysLeft(mTeam, DISABLED_LIST_15_DAYS, player,
+                                                             cSeason::Get()->GetCurrentDay());
                 tables->RemoveDisabledPlayer(mTeam, i, player);
                 wasDisabled = 1;
                 break;

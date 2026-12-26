@@ -22,6 +22,9 @@ cFEFOwnerRetire::cFEFOwnerRetire(const char* name, bool visible, bool enabled, i
     mCell = 0;
 }
 
+// Has nothing of its own to give back.
+cFEFOwnerRetire::~cFEFOwnerRetire() {}
+
 // The clubs of an organization, by level.
 struct OrganizationClubs {
     OrganizationClubs() {}
@@ -114,9 +117,6 @@ void cFEFOwnerRetire::OnEnter() {
     navBar->Attach(this);
     navBar->AddAccept(0);
 }
-
-// Has nothing of its own to give back.
-cFEFOwnerRetire::~cFEFOwnerRetire() {}
 
 // Moves up in the list.
 bool cFEFOwnerRetire::OnUp(int pad) {

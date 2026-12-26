@@ -4,8 +4,8 @@
 #define FECALENDAR_H
 
 #include "common/frontend/fescreen.h"
+#include "common/frontend/screens/fecalendarcell.h"
 
-class cFECalendarCell;
 class cFEGridGroup;
 class cFEPopup;
 

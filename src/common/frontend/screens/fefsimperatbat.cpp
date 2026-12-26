@@ -1785,7 +1785,7 @@ void cFEFsimperatbat::MoveRunners(int isUnplayed) {
     mStealOrder = STEAL_NONE;
 
     for (FieldBase base = BASE_THIRD; base >= BASE_FIRST; --base) {
-        mRunners[base].mRosterIndex = mState->GetBaseRunner(base)->mRosterIndex;
+        mRunners[base].mRosterIndex = mState->GetBaseRunner(base)->GetRosterIndex();
         if (mRunners[base].mRosterIndex != NO_ROSTER_INDEX) {
             mRunners[base].mPlayer = team->GetPlayerID(mRunners[base].mRosterIndex);
             mRunners[base].mRuns =

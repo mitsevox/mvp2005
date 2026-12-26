@@ -181,7 +181,7 @@ config.sn_linker = "ProDG/3.9.3"
 config.ldflags = []
 # The mode code (menu screens and franchise): its .text follows the SDK's, its data precedes the
 # libraries'. The link script names the same two objects (docs/compiler.md "Linker").
-config.late_text = (0x8043FDB8, "text")
+config.late_text = (0x8043FDC0, "text")
 
 # Use for any additional files that should cause a re-configure when modified
 config.reconfig_deps = [Path("config/targets.json"), Path("tools/targets.py")]
@@ -1002,7 +1002,7 @@ config.libs = [
             GameObject(Matching, "common/headersonly3.cpp"),
             GameObject(Matching, "common/replay/timelinesamples.cpp"),
             GameObject(NonMatching, "common/debug/debug_all.cpp"),
-            GameObject(NonMatching, "common/frontend/screens/screens_all.cpp"),
+            GameObject(Matching, "common/frontend/screens/screens_all.cpp"),
             GameObject(NonMatching, "common/tourneylogic/tourneylogic_all.cpp"),
         ],
     ),

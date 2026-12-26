@@ -360,8 +360,3 @@ void cFECredits::PlayFilm() {
     cFEMoviePlayer::Get()->Play(8, 0);
     cFEMoviePlayer::Get()->SetWindow(sFilmX, sFilmY, sFilmWidth, sFilmHeight);
 }
-
-// A record of the file with the credits.
-inline cFECreditsRecord* cFECredits::GetRecord(int index) {
-    return mFile->GetRecord(index);
-}

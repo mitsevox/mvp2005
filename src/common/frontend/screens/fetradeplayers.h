@@ -115,10 +115,10 @@ public:
     void SortTrade(DatabaseLinkRow* trade);
     void UpdateNavBar();
     void SayRowDisabled();
-    // The message has only one answer: nothing is left to do.
-    static void OnMessageClosed(int choice, cFEMenuScreen* owner) {}
     // The questions of the screen have to be answered.
     static bool MayNotLeave() { return false; }
+    // The message has only one answer: nothing is left to do.
+    static void OnMessageClosed(int choice, cFEMenuScreen* owner) {}
 
 private:
     cTradeSide mUser;                 // 0x134
