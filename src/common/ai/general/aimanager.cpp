@@ -2460,11 +2460,8 @@ bool RestoreSituation(cTPScene* scene, cLineupSnapshot* snapshot)
 // Moves the batting order on until the saved batter is up, and puts everyone it passes away.
 cPlayer* RestoreBatter(cTPScene* scene, int playerID)
 {
-    cInGameState* roster = scene->mBackend->mGame.mState;
     cPlayer* batter = 0;
-    int side = 0;
-    if (roster->mState.mBattingSide != 0)
-        side = 1;
+    int side = scene->GetSide(TEAM_AT_BAT);
     if (playerID)
         batter = scene->GetPlayerByID(side, playerID);
     cPlayer* current = scene->GetCurrentBatter();

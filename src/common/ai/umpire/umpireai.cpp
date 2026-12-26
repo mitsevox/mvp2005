@@ -139,13 +139,15 @@ void cUmpireDecision::ConsiderWarning(cPlayer* pitcher, cPlayer* batter) {
             int hitBatters = backend->mConditions->mPitchLog->GetBattersHitByPitcher(
                 pitcher->mInt708, pitcher->mInt704);
             bool hitHigh = IsHighBodyPart(batter->mHitBodyPart);
-            int inning = backend->mGame.mState->GetInning();
-            int lead = backend->mGame.mState->mTeams[0].GetRuns() -
-                       backend->mGame.mState->mTeams[1].GetRuns();
+            cBackend& game = *backend;
+            int inning = game.GetInning();
+            int lead = game.GetTeam(TEAM_HOME)->GetRuns() - game.GetTeam(TEAM_AWAY)->GetRuns();
             bool closeAndLate = false;
             bool oneSided = false;
-            if (inning > 5 && lead >= -1 && lead <= 1)
-                closeAndLate = true;
+            if (inning > 5) {
+                if (lead >= -1 && lead <= 1)
+                    closeAndLate = true;
+            }
             if (lead < -4 || lead > 4)
                 oneSided = true;
             float chance = hitBatters * 0.2f;
@@ -898,8 +900,8 @@ void cUmpireAI::JudgeLocation(int* isStrike) {
     cTPScene* scene = mScene;
     cBackend* backend = scene->mBackend;
     if (backend->mSettings->mUnk148 && backend->mSettings->mSceneType == kSceneTypeBaseball) {
-        if (target.y <= mStrikeZoneTop && target.y >= mStrikeZoneBottom &&
-            target.x <= mStrikeZoneRight && target.x >= mStrikeZoneLeft) {
+        if (target.y <= GetStrikeZoneTop() && target.y >= GetStrikeZoneBottom() &&
+            target.x <= GetStrikeZoneRight() && target.x >= GetStrikeZoneLeft()) {
             mDecision->mOwnZoneCall = *isStrike == 0;
             *isStrike = 1;
         } else {

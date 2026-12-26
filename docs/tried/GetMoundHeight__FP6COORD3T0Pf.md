@@ -15,4 +15,8 @@ registers and the instructions around it move with that load; the rest agrees.
 | Centre through a reference | 469 / 476 | 52.7% |
 | The three sizes as plain constants, not statics | 480 / 476 | 40.0% |
 
+Measured again on 2026-12-26, the form in the source is 97.7% alike. With the radius read through an
+inline that takes it by reference it is 98.3%, still not the target's order. Some thousands of other
+forms, with the crossing of the circle in an inline of its own and with emptied checks, gave no more.
+
 `ai_all.cpp` remains `NonMatching` and links the original code.

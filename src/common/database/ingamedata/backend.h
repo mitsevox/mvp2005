@@ -150,6 +150,7 @@ public:
     int GetRandomNumber(int range, const char* file, int line);
 
     int GetInningLimit() const { return mSettings->mInningLimit; }
+    int GetInning() const { return mGame.GetState()->GetInning(); }
     static int GetOtherTeam(int team) { return team ^ 1; }
     // The side at bat and the side in the field.
     cInGameTeam* GetTeam(int side) { return mGame.GetState()->GetTeam(side); }

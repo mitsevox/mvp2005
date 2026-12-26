@@ -14,3 +14,6 @@ time at the plate and the hit's height. Ours tests the two as one range.
 - A hit case that only declares a reference to its height and falls into the pitch's gives all 38
   instructions. It is not in the source, because a declaration that nothing uses is there only to
   part the two labels.
+
+- An emptied message, `do { } while (0)`, in the hit's case is identical, as the unused reference is.
+  It was not taken (Hostile review of #503): it is there only to part the two labels.

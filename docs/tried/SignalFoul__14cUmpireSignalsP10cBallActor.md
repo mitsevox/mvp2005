@@ -16,4 +16,8 @@ agrees.
 | x and z in `const float` locals | 48 / 44 | 67.4% |
 | Position as a reference | 37 / 44 | 44.4% |
 
+An emptied inline that takes `position.z > 0.0f` by `const bool&` after the copy of the position is
+identical; by value it gives 86.4%. It was not taken (Hostile review of #503): it checks what the next lines test, and
+nothing in the binary shows it. The empty `DrawDebugSphere` in its place gives 70.1% at best.
+
 `ai_all.cpp` remains `NonMatching` and links the original code.

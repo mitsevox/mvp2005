@@ -1696,12 +1696,6 @@ void cTPScene::CreateBatPhysics()
 {
 }
 
-inline void ReadDebugPitcher(const char* name, int* playerID, int* stamina)
-{
-    *playerID = 0;
-    *stamina = 0;
-}
-
 int cTPScene::UsesDebugScenario()
 {
     char text[128];
@@ -1712,12 +1706,11 @@ void cTPScene::LoadDebugPitcher(int side)
 {
     if (UsesDebugScenario()) {
         char name[256];
-        int playerID;
-        int stamina;
-        if (side != TEAM_HOME)
-            ReadDebugPitcher("away_team", &playerID, &stamina);
-        else
-            ReadDebugPitcher("home_team", &playerID, &stamina);
+        ReadDebugText(side != TEAM_HOME ? "away_team" : "home_team", name);
+        int playerID = side == TEAM_HOME ? ReadDebugNumber("debug_pitcher_home")
+                                         : ReadDebugNumber("debug_pitcher_away");
+        int stamina = side == TEAM_HOME ? ReadDebugNumber("debug_pitcher_energy_home")
+                                        : ReadDebugNumber("debug_pitcher_energy_away");
 
         cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
         if (playerID && team.FindRosterIndex(playerID, 0) != NO_ROSTER_INDEX) {
@@ -1733,7 +1726,7 @@ void cTPScene::LoadDebugPitcher(int side)
         int count = ReadDebugNumber(name);
         for (int i = 0; i < count; ++i) {
             sprintf(name, "debug_pitcher_%s_%d", side == TEAM_HOME ? "home" : "away", i);
-            ReadDebugPitcher(name, &playerID, &stamina);
+            playerID = ReadDebugNumber(name);
         }
     }
 }

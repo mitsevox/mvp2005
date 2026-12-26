@@ -18,4 +18,10 @@ agrees.
 | `code == 12` kept in a flag | 87 / 86 | 48.6% |
 | Both switches on `mCatchCode` | 85 / 86 | 40.9% |
 
+A test of the code in a `do { } while (0)` between the storing of the code and the call for the
+runners gives all 86 instructions, whether it tests for 12 or 15, for 12, 15 or 16, or for 12 or 14 and up. That is
+what an emptied message with a condition would leave. It is not in the source, because nothing shows
+that such a message existed or what it tested. An emptied message without a condition, or behind an
+`if` or in a `switch`, changes nothing (98.8%), and neither does the test after the call for the runners.
+
 `ai_all.cpp` remains `NonMatching` and links the original code.

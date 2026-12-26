@@ -397,30 +397,9 @@ cReplacementRating cSubstitutionMgr::RateReplacement(cPlayer* player, int positi
     return rating;
 }
 
-// Averages the control the pitcher has of each pitch they throw. Everyone has the first two.
+// The better a pitcher's control, the better they answer the need.
 float cSubstitutionMgr::RatePitching(cPlayer* player) {
-    cPlayerPitcher& pitcher = *player;
-    float total = pitcher.mPitchControl[0];
-    total += pitcher.mPitchControl[1];
-    int count = 2;
-    float control = pitcher.mPitchControl[2];
-    if (control > 0.0f) {
-        total += control;
-        ++count;
-    }
-    control = pitcher.mPitchControl[3];
-    if (control > 0.0f) {
-        total += control;
-        ++count;
-    }
-    control = pitcher.mPitchControl[4];
-    if (control > 0.0f) {
-        total += control;
-        ++count;
-    }
-    total *= 0.01f;
-    total /= count;
-    return total;
+    return player->GetAverageControl();
 }
 
 // Averages the player's glove and the accuracy of the throwing arm.

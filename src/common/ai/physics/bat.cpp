@@ -530,8 +530,8 @@ void cBatActor::HitGround(const COORD4* fromBalance, const COORD4* fromHandle,
 // Throws one end of a loose bat back from the ground. The other end and the balance point follow so
 // that the bat keeps its length, and what they moved in the frame gives the new speed and spin.
 void cBatActor::BounceEnd(const COORD4* from, const COORD4* fromOther, const COORD4* fromBalance,
-                          COORD4* end, COORD4* other, COORD4* balance, float radius,
-                          float otherRadius)
+                          COORD4* end, COORD4* other, COORD4* balance, const float radius,
+                          const float otherRadius)
 {
     const float barrelBounce = 0.75f;
     const float bounce = 0.5f;
@@ -742,12 +742,13 @@ void cBatActor::ApplyTrack(int track)
     (*toStream)++;
     mDrawnBatKind = *(*fromStream)++;
     (*toStream)++;
+    cTPScene* scene = GetScene();
+    bool isFrom = weight < 0.5f;
     unsigned char fromPlayer = *(*fromStream)++;
     int fromSide = *(*fromStream)++;
     unsigned char player = *(*toStream)++;
     int side = *(*toStream)++;
-    cTPScene* scene = GetScene();
-    if (weight < 0.5f) {
+    if (isFrom) {
         player = fromPlayer;
         side = fromSide;
     }
@@ -756,7 +757,7 @@ void cBatActor::ApplyTrack(int track)
     else if (player == 0xFF)
         mDrawnPlayer = 0;
     else
-        mDrawnPlayer = scene->GetRosterPlayer(side, player);
+        mDrawnPlayer = GetScene()->GetRosterPlayer(side, player);
 }
 
 // Clears one layer's pose, so that the bat does not show there.

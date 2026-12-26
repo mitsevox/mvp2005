@@ -456,6 +456,9 @@ struct cInGameSnapshot {
 struct cInGamePlayers {
     cInGamePlayers();
 
+    // A player by roster index.
+    const cInGameRosterEntry& GetEntry(int index) const { return mEntries[index]; }
+
     cInGameRosterEntry mEntries[MAX_ROSTER_PLAYERS];     // 0x000
     cInGameStatSet mStats[NUM_STAT_SETS];                // 0x514
     DatabaseAuxiliaryMainRowIndex mPitcherRatings;       // 0x88C columns: ePitchAttrib
