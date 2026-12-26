@@ -387,6 +387,28 @@ cOwnerPrices* cFEDailyFinance::GetPrices(int revenue) {
     return 0;
 }
 
+// Leaves, or shows or hides the lines for the single items.
+void cFEDailyFinance::OnNavBar(int command, int pad) {
+    switch (command) {
+    case COMMAND_BACK: {
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    case COMMAND_SHOW_ITEMS:
+        FrontendAudio::Get()->Play(157);
+        ShowPage(1);
+        mNavBar->Add(3, 14322, COMMAND_HIDE_ITEMS);
+        break;
+    case COMMAND_HIDE_ITEMS:
+        FrontendAudio::Get()->Play(157);
+        ShowPage(0);
+        mNavBar->Add(3, 22525, COMMAND_SHOW_ITEMS);
+        break;
+    }
+}
+
 // The things whose costs are booked in one of the expense accounts. The payrolls have none.
 cOwnerItems* cFEDailyFinance::GetItems(int expense) {
     cOwnerFinances* finances = gDatabase->GetOwnerFinances();
@@ -418,28 +440,6 @@ cOwnerItems* cFEDailyFinance::GetItems(int expense) {
         return finances->GetStores();
     }
     return 0;
-}
-
-// Leaves, or shows or hides the lines for the single items.
-void cFEDailyFinance::OnNavBar(int command, int pad) {
-    switch (command) {
-    case COMMAND_BACK: {
-        cFEScreenName name;
-        name = "BACK";
-        cFEManager::Get()->GoToScreen(name.mText, this);
-        break;
-    }
-    case COMMAND_SHOW_ITEMS:
-        FrontendAudio::Get()->Play(157);
-        ShowPage(1);
-        mNavBar->Add(3, 14322, COMMAND_HIDE_ITEMS);
-        break;
-    case COMMAND_HIDE_ITEMS:
-        FrontendAudio::Get()->Play(157);
-        ShowPage(0);
-        mNavBar->Add(3, 22525, COMMAND_SHOW_ITEMS);
-        break;
-    }
 }
 
 // Moves down in the list of amounts.

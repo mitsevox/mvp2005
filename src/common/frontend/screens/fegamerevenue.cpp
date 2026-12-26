@@ -34,58 +34,6 @@ void cFEGameRevenue::OnEnter() {
     ShowPage(0);
 }
 
-// Leaves, changes between the two pages, or opens the books of the day.
-void cFEGameRevenue::OnNavBar(int command, int pad) {
-    switch (command) {
-    case COMMAND_BACK: {
-        cFEScreenName name;
-        name = "BACK";
-        cFEManager::Get()->GoToScreen(name.mText, this);
-        break;
-    }
-    case COMMAND_SHOW_ITEMS:
-        ShowPage(1);
-        FrontendAudio::Get()->Play(157);
-        mNavBar->Add(0, 14322, COMMAND_SHOW_SUMS);
-        break;
-    case COMMAND_SHOW_SUMS:
-        ShowPage(0);
-        FrontendAudio::Get()->Play(157);
-        mNavBar->Add(0, 22525, COMMAND_SHOW_ITEMS);
-        break;
-    case COMMAND_DAILY_FINANCE: {
-        cFEScreenName name;
-        name = "DAILY_FINANCE";
-        cFEManager::Get()->GoToScreen(name.mText, this);
-        break;
-    }
-    }
-}
-
-// Moves down in the list of amounts.
-bool cFEGameRevenue::OnDown(int pad) {
-    mGrid->OnDown();
-    return true;
-}
-
-// Down was let go: the list of amounts stops scrolling.
-bool cFEGameRevenue::OnDownReleased(int pad) {
-    mGrid->OnDownReleased();
-    return true;
-}
-
-// Moves up in the list of amounts.
-bool cFEGameRevenue::OnUp(int pad) {
-    mGrid->OnUp();
-    return true;
-}
-
-// Up was let go: the list of amounts stops scrolling.
-bool cFEGameRevenue::OnUpReleased(int pad) {
-    mGrid->OnUpReleased();
-    return true;
-}
-
 // Lists the tickets, the souvenirs and the concessions of the last home game, and what they brought
 // in together. The tickets always show every item.
 void cFEGameRevenue::ShowPage(int showsItems) {
@@ -162,4 +110,56 @@ cOwnerPrices* cFEGameRevenue::GetPrices(int account) {
         return finances->GetSouvenirPrices();
     }
     return 0;
+}
+
+// Leaves, changes between the two pages, or opens the books of the day.
+void cFEGameRevenue::OnNavBar(int command, int pad) {
+    switch (command) {
+    case COMMAND_BACK: {
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    case COMMAND_SHOW_ITEMS:
+        ShowPage(1);
+        FrontendAudio::Get()->Play(157);
+        mNavBar->Add(0, 14322, COMMAND_SHOW_SUMS);
+        break;
+    case COMMAND_SHOW_SUMS:
+        ShowPage(0);
+        FrontendAudio::Get()->Play(157);
+        mNavBar->Add(0, 22525, COMMAND_SHOW_ITEMS);
+        break;
+    case COMMAND_DAILY_FINANCE: {
+        cFEScreenName name;
+        name = "DAILY_FINANCE";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    }
+}
+
+// Moves down in the list of amounts.
+bool cFEGameRevenue::OnDown(int pad) {
+    mGrid->OnDown();
+    return true;
+}
+
+// Down was let go: the list of amounts stops scrolling.
+bool cFEGameRevenue::OnDownReleased(int pad) {
+    mGrid->OnDownReleased();
+    return true;
+}
+
+// Moves up in the list of amounts.
+bool cFEGameRevenue::OnUp(int pad) {
+    mGrid->OnUp();
+    return true;
+}
+
+// Up was let go: the list of amounts stops scrolling.
+bool cFEGameRevenue::OnUpReleased(int pad) {
+    mGrid->OnUpReleased();
+    return true;
 }

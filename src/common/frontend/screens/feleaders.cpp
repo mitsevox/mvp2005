@@ -30,10 +30,20 @@
 #include <string.h>
 
 // The headings of the columns, and which of them the minor leagues have too.
-extern const int sBattingTitles[NUM_BATTING_LEADERS];
-extern const int sBattingInMinors[NUM_BATTING_LEADERS];
-extern const int sPitchingTitles[NUM_PITCHING_LEADERS];
-extern const int sPitchingInMinors[NUM_PITCHING_LEADERS];
+namespace {
+const int sBattingTitles[NUM_BATTING_LEADERS] = {
+    6506, 6507, 6216, 6508, 6550, 6551, 6533, 6534, 6214, 6540, 6535, 6541
+};
+const int sBattingInMinors[NUM_BATTING_LEADERS] = {
+    1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1
+};
+const int sPitchingTitles[NUM_PITCHING_LEADERS] = {
+    6509, 6500, 6519, 6520, 6521, 6522, 6523, 6524, 6525
+};
+const int sPitchingInMinors[NUM_PITCHING_LEADERS] = {
+    1, 1, 1, 0, 1, 1, 0, 0, 1
+};
+}  // namespace
 
 // Starts with nothing looked up or chosen.
 cFELeaders::cFELeaders(const char* name, bool visible, bool enabled, int x, int y, int width,

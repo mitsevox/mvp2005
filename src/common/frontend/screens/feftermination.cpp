@@ -46,6 +46,15 @@ void cFEFTermination::OnExit() {
     cFEMenuScreen::OnExit();
 }
 
+// Nothing is left to do.
+void cFEFTermination::OnExited() {}
+
+// Nothing to do.
+void cFEFTermination::Unk238() {}
+
+// Nothing to do.
+void cFEFTermination::Unk240() {}
+
 // Goes on to the offer, or tells first that there is none.
 bool cFEFTermination::OnAccept(int pad) {
     if (mHasOffer) {
@@ -56,15 +65,6 @@ bool cFEFTermination::OnAccept(int pad) {
     }
     return true;
 }
-
-// Nothing is left to do.
-void cFEFTermination::OnExited() {}
-
-// Nothing to do.
-void cFEFTermination::Unk238() {}
-
-// Nothing to do.
-void cFEFTermination::Unk240() {}
 
 // The popup was closed: goes on to the next screen.
 void cFEFTermination::OnPopupClosed(int choice, cFEMenuScreen* screen) {

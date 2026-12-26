@@ -7,6 +7,7 @@
 #include "common/ai/physics/bat.h"
 #include "common/animation/animationnode.h"
 #include "common/calendar.h"
+#include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/presentationcamera.h"
 #include "common/clamp.h"
@@ -219,16 +220,24 @@ static int sHiddenFrames = 0;
 
 // The batting stances and the deliveries, in the order of the lists.
 enum { NUM_BATTING_STANCES = 66, NUM_DELIVERIES = 59 };
-extern const int sBattingStances[NUM_BATTING_STANCES];
-extern const int sDeliveries[NUM_DELIVERIES];
+static const int sBattingStances[NUM_BATTING_STANCES] = {
+    0, 27, 23, 1, 6, 2, 5, 4, 3, 61, 62, 63, 39, 20, 24, 59, 36, 42, 57, 65, 58, 32, 38, 29, 25,
+    47, 33, 30, 16, 54, 15, 50, 51, 46, 18, 45, 17, 12, 49, 14, 55, 22, 7, 43, 37, 40, 48, 64,
+    56, 10, 26, 13, 52, 8, 35, 21, 53, 19, 41, 9, 44, 11, 34, 60, 31, 28
+};
+static const int sDeliveries[NUM_DELIVERIES] = {
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 24, 53, 54, 55, 14, 57, 35, 50, 33, 36, 19, 20, 42, 56, 51,
+    12, 10, 46, 16, 25, 13, 47, 15, 40, 41, 39, 22, 18, 11, 27, 58, 49, 21, 44, 29, 45, 43, 30,
+    48, 32, 17, 52, 37, 28, 23, 26, 31, 34, 38
+};
 
 // The pounds that the muscles of each part of the body add when its meter is full, for each build.
-extern const int sThinPartWeights[];
-extern const int sAveragePartWeights[];
-extern const int sHeavyPartWeights[];
+static const int sThinPartWeights[cFECreateaplayer::NUM_BODYPARTS] = {30, 30, 5, 1, 0, 7, 1, 1};
+static const int sAveragePartWeights[cFECreateaplayer::NUM_BODYPARTS] = {30, 30, 7, 2, 0, 10, 1, 1};
+static const int sHeavyPartWeights[cFECreateaplayer::NUM_BODYPARTS] = {25, 25, 7, 2, 0, 8, 1, 1};
 
 // The body of the game's own that each build starts from.
-extern const int sBodyTypeProfiles[];
+static const int sBodyTypeProfiles[] = {26, 31, 36};
 
 enum {
     SHORTEST_HEIGHT = 66,    // inches, the first of the list

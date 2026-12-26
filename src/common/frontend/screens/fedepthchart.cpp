@@ -26,21 +26,17 @@
 static int sLastPosition = cFEDepthchart::PLACE_LEFT_FIELD;
 
 // Where up and down lead from each position, or NUM_PLACES for nowhere.
-static const int sPlacesAbove[cFEDepthchart::NUM_PLACES] = {
-    cFEDepthchart::NUM_PLACES,         cFEDepthchart::NUM_PLACES,
-    cFEDepthchart::NUM_PLACES,         cFEDepthchart::PLACE_LEFT_FIELD,
-    cFEDepthchart::PLACE_CENTER_FIELD, cFEDepthchart::PLACE_SHORTSTOP,
-    cFEDepthchart::PLACE_SHORTSTOP,    cFEDepthchart::PLACE_SECOND_BASE,
-    cFEDepthchart::PLACE_STARTER,      cFEDepthchart::PLACE_FIRST_BASE};
-static const int sPlacesBelow[cFEDepthchart::NUM_PLACES] = {
-    cFEDepthchart::PLACE_SHORTSTOP,   cFEDepthchart::PLACE_SECOND_BASE,
-    cFEDepthchart::PLACE_SECOND_BASE, cFEDepthchart::PLACE_STARTER,
-    cFEDepthchart::PLACE_FIRST_BASE,  cFEDepthchart::PLACE_CATCHER,
-    cFEDepthchart::PLACE_CATCHER,     cFEDepthchart::PLACE_RELIEVER,
-    cFEDepthchart::NUM_PLACES,        cFEDepthchart::NUM_PLACES};
+const int cFEDepthchart::sPlacesAbove[NUM_PLACES] = {
+    NUM_PLACES,      NUM_PLACES,      NUM_PLACES,        PLACE_LEFT_FIELD, PLACE_CENTER_FIELD,
+    PLACE_SHORTSTOP, PLACE_SHORTSTOP, PLACE_SECOND_BASE, PLACE_STARTER,    PLACE_FIRST_BASE
+};
+const int cFEDepthchart::sPlacesBelow[NUM_PLACES] = {
+    PLACE_SHORTSTOP, PLACE_SECOND_BASE, PLACE_SECOND_BASE, PLACE_STARTER, PLACE_FIRST_BASE,
+    PLACE_CATCHER,   PLACE_CATCHER,     PLACE_RELIEVER,    NUM_PLACES,    NUM_PLACES
+};
 // The title above the players of each position.
-static const int sPlaceTitles[cFEDepthchart::NUM_PLACES] = {15717, 15715, 15716, 15714, 15712,
-                                                            15713, 15718, 15711, 15710, 15719};
+const int cFEDepthchart::sPlaceTitles[NUM_PLACES] = {15717, 15715, 15716, 15714, 15712,
+                                                     15713, 15718, 15711, 15710, 15719};
 
 // Starts with the positions, without anything looked up.
 cFEDepthchart::cFEDepthchart(const char* name, bool visible, bool enabled, int x, int y, int width,
