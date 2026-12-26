@@ -238,7 +238,6 @@ common/replay/timelinesamples.cpp:
 
 common/debug/debug_all.cpp:
 	.text       start:0x80328234 end:0x803414A4
-	.ctordtor   start:0x805A2C3C end:0x805A2C40 align:4
 	.rodata     start:0x805EBAC0 end:0x805F3568
 	.data       start:0x806202A0 end:0x806215B8 align:4
 	.bss        start:0x80691614 end:0x80691DFC

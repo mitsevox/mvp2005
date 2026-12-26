@@ -2435,14 +2435,6 @@ cScenarioPage::cScenarioPage(cMenuPages* parent)
     mPlayers[3] = &mThirdBaseRunner;
 }
 
-// The play the CPU has been told to make on offence, kStrategyUndecided when it chooses for itself.
-static inline int GetForcedOffensiveStrategy()
-{
-    if (gForcedOffensiveStrategy == kStrategyUndecided)
-        return kStrategyUndecided;
-    return gForcedOffensiveStrategy;
-}
-
 // Clears the bases, the count and the score, and shows which play the CPU has been told to make on
 // offence.
 void cScenarioPage::ResetSituation()
@@ -2452,7 +2444,7 @@ void cScenarioPage::ResetSituation()
         cLineupSnapshot snapshot(scene);
         snapshot.ReadDebugScenario();
         snapshot.Restore();
-        mCPUOffensiveStrategy.SetValue(GetForcedOffensiveStrategy());
+        mCPUOffensiveStrategy.SetValue(gForcedOffensiveStrategy);
     }
 }
 

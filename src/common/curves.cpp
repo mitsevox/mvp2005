@@ -508,8 +508,8 @@ static inline void DrawDebugLine(cTPScene*, const COORD3&, const COORD3&, const 
 {
 }
 
-// Draws the curve for the programmers from a point on it to its end, with a post 6 feet high at each
-// step.
+// Draws the curve for the programmers from a point on it to its end, with a post 6 inches high at
+// each step.
 void VectorHermiteCurve::Draw(cTPScene* scene, const cFloatColor& colour, float start, float size)
 {
     if (AreDebugLinesDrawn()) {

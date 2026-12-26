@@ -1001,7 +1001,7 @@ config.libs = [
             GameObject(Matching, "common/render/render_all.cpp"),
             GameObject(Matching, "common/headersonly3.cpp"),
             GameObject(Matching, "common/replay/timelinesamples.cpp"),
-            GameObject(Matching, "common/debug/debug_all.cpp"),
+            GameObject(NonMatching, "common/debug/debug_all.cpp"),
             GameObject(NonMatching, "common/frontend/screens/screens_all.cpp"),
             GameObject(NonMatching, "common/tourneylogic/tourneylogic_all.cpp"),
         ],
