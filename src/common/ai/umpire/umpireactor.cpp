@@ -217,10 +217,7 @@ void cUmpire::TrackFieldUmpireBall() {
 // time in a row, the umpire hurries 8 feet out of the way.
 void cUmpire::TrackLivePlayActors() {
     if (mMotion->mTracksPlay && mScene->mUnk700->mUnk8.mUnkC && mCallDelay <= 0.0f) {
-        int slot = mWatchedSlot;
-        cPlayer* player = slot >= kSlotPitcher && slot <= kSlotRunnerThird
-                              ? mScene->GetPlayers().GetPlayer(slot)
-                              : 0;
+        cPlayer* player = mScene->GetPlayer((int)mWatchedSlot);
         ++mWatchedSlot;
         if (mWatchedSlot > kSlotRunnerThird)
             mWatchedSlot = kSlotPitcher;

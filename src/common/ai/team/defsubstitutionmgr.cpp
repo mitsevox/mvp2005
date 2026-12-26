@@ -2,7 +2,6 @@
 // routines is inferred from the constructor and substitution calls from the same ai_all region.
 #include "common/ai/team/defsubstitutionmgr.h"
 
-#include "common/ai/general/debugcheck.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
@@ -829,7 +828,6 @@ int cDefSubstitutionMgr::HasToughBatterComingUp(cPlayer* pitcher, int) {
     cPlayer* savedBatter = GetFirstReferencePlayer(pitcher->mInt708);
     if (savedPitcher && savedBatter) {
         cPlayer* batter = mScene->GetUpcomingBatter(0, !isBatting);
-        DebugMessage("batter=%d saved=%d", batter->mInt704, savedBatter->mInt704);
         spot = mScene->GetUpcomingBatter(0, !isBatting) == savedBatter;
     }
     if (spot <= 0)

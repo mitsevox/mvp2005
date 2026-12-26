@@ -1696,10 +1696,6 @@ void cTPScene::CreateBatPhysics()
 {
 }
 
-// Takes the player's number from a programmer's setting that names a pitcher who has left the
-// game. Those settings are never found, so this build never calls it.
-void ReadHistoricPitcher(const char* name, int* playerID);
-
 int cTPScene::UsesDebugScenario()
 {
     char text[128];
@@ -1730,7 +1726,7 @@ void cTPScene::LoadDebugPitcher(int side)
         int count = ReadDebugNumber(name);
         for (int i = 0; i < count; ++i) {
             sprintf(name, "debug_pitcher_%s_%d", side == TEAM_HOME ? "home" : "away", i);
-            ReadHistoricPitcher(name, &playerID);
+            playerID = ReadDebugNumber(name);
         }
     }
 }

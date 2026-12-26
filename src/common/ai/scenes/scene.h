@@ -621,18 +621,6 @@ public:
     // A random whole number below range.
     int Random(int range, const char* file, int line);
 
-    // The players by field slot, for others to read.
-    class cPlayerList {
-    public:
-        cPlayerList(cPlayer* const* players) : mPlayers(players) {}
-        cPlayer* const& GetPlayer(int slot) const { return mPlayers[slot]; }
-
-    private:
-        cPlayer* const* mPlayers;
-    };
-
-    cPlayerList GetPlayers() const { return cPlayerList(mPlayers); }
-
     // The player in one named field slot.
     cPlayer* GetPlayer(ePlayerSlot slot);
 
