@@ -86,7 +86,4 @@ int ReadInt(const char* text);
 void LoadShapes(int gameState);
 void LoadTeamLogos();
 
-// The names of the pictures of the ballparks, by the numbers of the ballparks' files (stadium.h).
-extern const char* gStadiumPictureNames[];
-
 #endif

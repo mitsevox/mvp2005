@@ -1,5 +1,9 @@
 // fetransitionactions.cpp: the actions a front end transition performs. Each action reads its
 // choice from the transition's record and applies it to the game when the front end changes state.
+#include "common/main/tp.h"
+#include "common/database/ingamedata/ingameteam.h"
+#include "common/frontend/screens/fefrightbar.h"
+#include "common/frontend/festate.h"
 #include "common/frontend/fetransitionactions.h"
 
 #include "common/ai/general/basedirections.h"
@@ -21,6 +25,23 @@
 
 static const char* sActionEnabled = "1";
 static const char* sActionSeparator = ",";
+
+// Reads the "1," or "0," in front of an action's text.
+bool cFEAction::ParseEnabled(const char*& text, int size)
+{
+    unsigned int copied = 0;
+    if (strlen(text) != 0) {
+        char enabled[4];
+        CopyTextToSeparator(text, size, enabled, sizeof(enabled), sActionSeparator, 1, &copied);
+        if (copied + 1 < size)
+            text += copied + 1;
+        else
+            text += copied;
+        if (strcmp(sActionEnabled, enabled) == 0)
+            return true;
+    }
+    return false;
+}
 
 #define FE_GAME_MODES(CHOICE)                             \
     CHOICE(PLAYNOW, GAMEMODE_PLAYNOW)                     \
@@ -51,77 +72,6 @@ static const char* sActionSeparator = ",";
 static const char* sGameModeChoices = "0#Game# " FE_GAME_MODES(FE_CHOICE_TEXT);
 static const char* sGameModeNames[] = { FE_GAME_MODES(FE_CHOICE_NAME) };
 static const int sGameModes[] = { FE_GAME_MODES(FE_CHOICE_VALUE) };
-
-#define FE_SOUNDS(CHOICE) \
-    CHOICE(NONE, -1)      \
-    CHOICE(FE_GO_BACK, 160)
-
-static const char* sSoundChoices = "0#Name#" FE_SOUNDS(FE_CHOICE_TEXT);
-static const char* sSoundNames[] = { FE_SOUNDS(FE_CHOICE_NAME) };
-static const int sSounds[] = { FE_SOUNDS(FE_CHOICE_VALUE) };
-
-#define FE_MOVIES(CHOICE)       \
-    CHOICE(CURRENT, -3)         \
-    CHOICE(LAST_MOVIE, -2)      \
-    CHOICE(NONE, -1)            \
-    CHOICE(MAINMENU, 0)         \
-    CHOICE(GENERIC, 1)          \
-    CHOICE(SEASON, 2)           \
-    CHOICE(PLAYNOW, 3)          \
-    CHOICE(FRANCHISE, 4)        \
-    CHOICE(TOURNAMENT, 5)       \
-    CHOICE(HRDERBY, 6)          \
-    CHOICE(NETWORK, 7)          \
-    CHOICE(CREDIT_MAIN, 8)      \
-    CHOICE(EASPORTS, 9)         \
-    CHOICE(THX, 10)             \
-    CHOICE(MVPINTRO, 11)        \
-    CHOICE(DEMO, 12)            \
-    CHOICE(CROSSSELL, 13)       \
-    CHOICE(TUT_RUN_BASIC, 14)   \
-    CHOICE(TUT_FIELD_BASIC, 15) \
-    CHOICE(TUT_BAT_BASIC, 16)   \
-    CHOICE(TUT_PITCH_BASIC, 17) \
-    CHOICE(TUT_BAT_PITCH, 18)   \
-    CHOICE(FRAN_GENERIC, 57)    \
-    CHOICE(FRAN_CELEBRATE, 58)
-
-static const char* sMovieChoices = "0#Movie# " FE_MOVIES(FE_CHOICE_TEXT) "#Loop#TRUE,FALSE";
-static const char* sMovieNames[] = { FE_MOVIES(FE_CHOICE_NAME) };
-static const int sMovies[] = { FE_MOVIES(FE_CHOICE_VALUE) };
-
-#define FE_ACTIONS(CHOICE)      \
-    CHOICE(ADVANCE_DAY, 1 << 0) \
-    CHOICE(LOAD_DEFAULT_DB, 1 << 1)
-
-static const char* sActionChoices = FE_ACTIONS(FE_CHOICE_TEXT);
-static const char* sActionNames[] = { FE_ACTIONS(FE_CHOICE_NAME) };
-static const int sActions[] = { FE_ACTIONS(FE_CHOICE_VALUE) };
-
-static const char* sStampFlagChoices = FE_STAMP_FLAGS(FE_CHOICE_TEXT);
-static const char* sStampFlagNames[] = { FE_STAMP_FLAGS(FE_CHOICE_NAME) };
-static const int sStampFlags[] = { FE_STAMP_FLAGS(FE_CHOICE_VALUE) };
-
-static const char* sStampChoices = "0#Stamp#" FE_STAMPS(FE_CHOICE_TEXT);
-// A stamp is its place in this list; the first is no stamp.
-static const char* sStampNames[FE_NUM_STAMPS] = { "", FE_STAMPS(FE_CHOICE_NAME) };
-
-// Reads the "1," or "0," in front of an action's text.
-bool cFEAction::ParseEnabled(const char*& text, int size)
-{
-    unsigned int copied = 0;
-    if (strlen(text) != 0) {
-        char enabled[4];
-        CopyTextToSeparator(text, size, enabled, sizeof(enabled), sActionSeparator, 1, &copied);
-        if (copied + 1 < size)
-            text += copied + 1;
-        else
-            text += copied;
-        if (strcmp(sActionEnabled, enabled) == 0)
-            return true;
-    }
-    return false;
-}
 
 // -999 is the value of a record that names no mode.
 bool cFESetGameMode::IsSet() const
@@ -237,6 +187,14 @@ void cFESetReturnStates::Register(cTunables* record)
     record->AddParsable("checkboxenablededit", "SetReturnStates", this, "0,Played,Quit,Points");
 }
 
+#define FE_SOUNDS(CHOICE) \
+    CHOICE(NONE, -1)      \
+    CHOICE(FE_GO_BACK, 160)
+
+static const char* sSoundChoices = "0#Name#" FE_SOUNDS(FE_CHOICE_TEXT);
+static const char* sSoundNames[] = { FE_SOUNDS(FE_CHOICE_NAME) };
+static const int sSounds[] = { FE_SOUNDS(FE_CHOICE_VALUE) };
+
 // 157 stands for no change of sound.
 bool cFEChangeSoundFX::IsSet() const
 {
@@ -276,6 +234,36 @@ void cFEChangeSoundFX::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "ChangeSoundFX", this, sSoundChoices);
 }
+
+#define FE_MOVIES(CHOICE)       \
+    CHOICE(CURRENT, -3)         \
+    CHOICE(LAST_MOVIE, -2)      \
+    CHOICE(NONE, -1)            \
+    CHOICE(MAINMENU, 0)         \
+    CHOICE(GENERIC, 1)          \
+    CHOICE(SEASON, 2)           \
+    CHOICE(PLAYNOW, 3)          \
+    CHOICE(FRANCHISE, 4)        \
+    CHOICE(TOURNAMENT, 5)       \
+    CHOICE(HRDERBY, 6)          \
+    CHOICE(NETWORK, 7)          \
+    CHOICE(CREDIT_MAIN, 8)      \
+    CHOICE(EASPORTS, 9)         \
+    CHOICE(THX, 10)             \
+    CHOICE(MVPINTRO, 11)        \
+    CHOICE(DEMO, 12)            \
+    CHOICE(CROSSSELL, 13)       \
+    CHOICE(TUT_RUN_BASIC, 14)   \
+    CHOICE(TUT_FIELD_BASIC, 15) \
+    CHOICE(TUT_BAT_BASIC, 16)   \
+    CHOICE(TUT_PITCH_BASIC, 17) \
+    CHOICE(TUT_BAT_PITCH, 18)   \
+    CHOICE(FRAN_GENERIC, 57)    \
+    CHOICE(FRAN_CELEBRATE, 58)
+
+static const char* sMovieChoices = "0#Movie# " FE_MOVIES(FE_CHOICE_TEXT) "#Loop#TRUE,FALSE";
+static const char* sMovieNames[] = { FE_MOVIES(FE_CHOICE_NAME) };
+static const int sMovies[] = { FE_MOVIES(FE_CHOICE_VALUE) };
 
 // -3 leaves the movie that is playing alone.
 bool cFEChangeMovie::IsSet() const
@@ -322,6 +310,14 @@ void cFEChangeMovie::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "ChangeMovie", this, sMovieChoices);
 }
+
+#define FE_ACTIONS(CHOICE)      \
+    CHOICE(ADVANCE_DAY, 1 << 0) \
+    CHOICE(LOAD_DEFAULT_DB, 1 << 1)
+
+static const char* sActionChoices = FE_ACTIONS(FE_CHOICE_TEXT);
+static const char* sActionNames[] = { FE_ACTIONS(FE_CHOICE_NAME) };
+static const int sActions[] = { FE_ACTIONS(FE_CHOICE_VALUE) };
 
 // Set when at least one action is ticked.
 bool cFEActionList::IsSet() const
@@ -374,6 +370,10 @@ void cFEActionList::Register(cTunables* record)
     record->AddParsable("checkboxlist", "ActionList", this, sActionChoices);
 }
 
+static const char* sStampFlagChoices = FE_STAMP_FLAGS(FE_CHOICE_TEXT);
+static const char* sStampFlagNames[] = { FE_STAMP_FLAGS(FE_CHOICE_NAME) };
+static const int sStampFlags[] = { FE_STAMP_FLAGS(FE_CHOICE_VALUE) };
+
 // Set when at least one flag is ticked.
 bool cFEStampFlags::IsSet() const
 {
@@ -418,6 +418,10 @@ void cFEStampFlags::Register(cTunables* record)
 {
     record->AddParsable("checkboxlist", "StampFlags", this, sStampFlagChoices);
 }
+
+static const char* sStampChoices = "0#Stamp#" FE_STAMPS(FE_CHOICE_TEXT);
+// A stamp is its place in this list; the first is no stamp.
+static const char* sStampNames[FE_NUM_STAMPS] = { "", FE_STAMPS(FE_CHOICE_NAME) };
 
 // 0 is no stamp.
 bool cFESetStamp::IsSet() const

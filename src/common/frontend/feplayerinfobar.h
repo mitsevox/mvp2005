@@ -99,7 +99,6 @@ private:
             return true;
         return false;
     }
-    void DarkenTitles();
     void FillPageLists();
     void ShowSides();
     int GetTeamSide(cFEGroup* side);

@@ -48,6 +48,23 @@ private:
     cFEGridGroup* mGrid;    // 0x14C the rewards
     int mProfile;           // 0x150
     int mUnk154;            // 0x154 unused
+
+    // What the shop sells, one entry for each row of a list.
+    static const int sUniformNames[];
+    static const int sUniformTexts[];
+    static const int sUniformKnown[];
+    static const int sStadiumNames[];
+    static const int sStadiumTexts[];
+    static const int sStadiumNumbers[];
+    static const int sStadiumKnown[];
+    static const int sPlayerNames[];
+    static const int sPlayerTexts[];
+    static const int sPlayerUnk1698[];
+    static const int sPlayerUnk1794[];
+    static const int sPlayerKnown[];
+    static const int sLegendNames[];
+    static const int sLegendTexts[];
+    static const int sLegendKnown[];
 };
 
 #endif

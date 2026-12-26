@@ -1,19 +1,13 @@
 #include "common/frontend/simyearsubmenu.h"
 
-// Plays the seasons.
-extern "C" void fn_80440210(void);
-
-// The lines "Sim Year" of the two pages. They show the date while the seasons are played.
-extern cMenuAction* gSimYearAction;
-extern cMenuAction* gOwnerSimYearAction;
+#include "common/frontend/screens/fedebugactions.h"
 
 // How often the rosters are written to a file while the seasons are played.
 enum eDumpSpan { DUMPSPAN_NONE, DUMPSPAN_DAY, DUMPSPAN_MONTH, DUMPSPAN_YEAR, NUM_DUMPSPANS };
 
 extern const char* sDumpSpanNames[NUM_DUMPSPANS];
 
-extern int gDumpSpan;    // the eDumpSpan that was chosen; nothing reads it
-extern int gNumSimYears; // how many seasons to play
+extern int gDumpSpan; // the eDumpSpan that was chosen; nothing reads it
 
 // Opens the page at its first line.
 void cSimLogSubMenu::Enter() {
@@ -28,7 +22,7 @@ void cSimLogSubMenu::HandleButton(int button) {
     cMenuPages::HandleButton(button);
     if (button == MENU_DECREASE || button == MENU_INCREASE) {
         if (mItems[mCurrent] == &mYears) {
-            gNumSimYears = mYears.GetValue();
+            gSimYearCount = mYears.GetValue();
         } else if (mItems[mCurrent] == &mDumpSpan) {
             gDumpSpan = mDumpSpan.GetChoice();
             if (gDumpSpan < DUMPSPAN_NONE || gDumpSpan > DUMPSPAN_YEAR)
@@ -40,11 +34,11 @@ void cSimLogSubMenu::HandleButton(int button) {
 // Fills the page.
 cSimLogSubMenu::cSimLogSubMenu(cMenuPages* parent)
     : cMenuPages(parent),
-      mSimYear("Sim Year", fn_80440210),
+      mSimYear("Sim Year", SimYears),
       mYears("Number of Sim Years", 1, 1, 0, 100),
       mDumpSpan("Time span between roster dumps", sDumpSpanNames, NUM_DUMPSPANS, DUMPSPAN_NONE) {
     AddItem(&mSimYear);
-    gSimYearAction = &mSimYear;
+    gSimDateLabel = &mSimYear;
     AddItem(&mYears);
     AddItem(&mDumpSpan);
 }
@@ -61,15 +55,15 @@ void cOwnerSimSubMenu::Leave() {}
 void cOwnerSimSubMenu::HandleButton(int button) {
     cMenuPages::HandleButton(button);
     if ((button == MENU_DECREASE || button == MENU_INCREASE) && mItems[mCurrent] == &mYears)
-        gNumSimYears = mYears.GetValue();
+        gSimYearCount = mYears.GetValue();
 }
 
 // Fills the page.
 cOwnerSimSubMenu::cOwnerSimSubMenu(cMenuPages* parent)
     : cMenuPages(parent),
-      mSimYear("Sim Year", fn_80440210),
+      mSimYear("Sim Year", SimYears),
       mYears("Number of Sim Years", 1, 1, 0, 100) {
     AddItem(&mSimYear);
-    gOwnerSimYearAction = &mSimYear;
+    gOwnerSimDateLabel = &mSimYear;
     AddItem(&mYears);
 }

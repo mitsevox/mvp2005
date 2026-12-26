@@ -6,6 +6,7 @@
 #include "common/ai/fielder/liveplayenum.h"
 #include "common/ai/fielder/liveplaydata.h"
 #include "common/ai/fielder/liveplaytasks.h"
+#include "common/animation/movementgoal.h"
 
 class cCameraView;
 class cFielderAI;
@@ -85,7 +86,7 @@ public:
     void EnableOptions(int mask);
     void Disable();
     void Begin();
-    void Unk801F7F60(int, int);
+    void ReportPlay(int play, const char* name);
     void RankOptions();
     AssignmentOption* SettleFirstOption();
     AssignmentOption* ChooseOption();

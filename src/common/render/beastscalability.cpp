@@ -3,7 +3,6 @@
 #include "common/render/beastscalability.h"
 
 cLevelOfDetail* gLevelOfDetail = 0;
-const char* gScalabilityTypeName = "cBeastScalability";
 
 // There is one for the whole game.
 cLevelOfDetail::cLevelOfDetail()
@@ -52,6 +51,8 @@ int cLevelOfDetail::GetLevel(int importance, int isHomeRunDerby, int isOutOfGame
 {
     return GetLevel(mScalability, importance, isHomeRunDerby, isOutOfGame, isJumbotron);
 }
+
+const char* gScalabilityTypeName = "cBeastScalability";
 
 // Everything is on except the live pictures on the big screen.
 cBeastScalability::cBeastScalability() : cTunables(0xCED26CE8)

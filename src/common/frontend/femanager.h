@@ -55,8 +55,8 @@ public:
     int GetScreenWidth() const { return 640; }
     int GetScreenHeight() const { return 480; }
 
-    cMemHeap* GetScreenHeap() const { return mScreenFactory.GetHeap(); }
     cFEScreenFactory* GetScreenFactory() { return &mScreenFactory; }
+    cMemHeap* GetScreenHeap() const { return mScreenFactory.GetHeap(); }
 
     // Has the front end show a mode of the game without starting it.
     void SetSubGameMode(int mode)

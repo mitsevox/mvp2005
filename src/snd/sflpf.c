@@ -5,7 +5,7 @@
 int SFILTER_lpfRC(void *state, int count, void *input, void *output, int) {
     LPFRCSTATE *lpf = (LPFRCSTATE *)state;
     if (lpf->link.next != 0) {
-        int samples = lpf->link.next->filter(lpf->link.next, count, output, input, lpf->link.channels);
+        int samples = lpf->link.next->filter(lpf->link.next, count, output, input, lpf->link.channel);
         if (samples <= 0) {
             return samples;
         }

@@ -9,27 +9,10 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
+#include "common/frontend/screens/fedebugactions.h"
 #include "gc/exception/bigfilesizes.h"
 
 #include <stdio.h>
-
-// What the lines of the page do.
-extern "C" {
-void fn_8043FDC0(void);
-void fn_8043FDC4(void);
-void fn_8043FDC8(void);
-void fn_8043FDCC(void);
-void fn_8043FDD0(void);
-void fn_8043FE44(void);
-void fn_8043FE6C(void);
-void fn_8043FF1C(void);
-void fn_8044025C(void);
-void fn_804402D8(void);
-void fn_804402DC(void);
-void fn_80440340(void);
-void fn_80440368(void);
-void fn_804403E8(void);
-}
 
 // What can be asked for as the film of a celebration: none, "Don't Override", or one of the two.
 enum { NUM_TRANSITION_CHOICES = 3 };
@@ -57,9 +40,9 @@ cFEDebugMenu::cFEDebugMenu(cMenuPages* parent)
     : cMenuPages(parent),
       mStatPumperItem("Stat Pumper (Franchise Only)", &mStatPumper),
       mStatPumper(0),
-      mReloadLayouts("Reload Layouts (Enter/Exit the screen!)", fn_804402DC),
-      mNextSong("Next Song", fn_80440340),
-      mSimulateBack("Simulate BACK", fn_80440368),
+      mReloadLayouts("Reload Layouts (Enter/Exit the screen!)", ReloadLayouts),
+      mNextSong("Next Song", PlayNextSong),
+      mSimulateBack("Simulate BACK", SimulateBack),
       mShowFPS("Show FPS", false),
       mScreenMemory(""),
       mOtherMemory(""),
@@ -69,15 +52,15 @@ cFEDebugMenu::cFEDebugMenu(cMenuPages* parent)
       mUnkFCC(""),
       mLoadTime("Current Load Time", 13, 1, 0, 13),
       mBigFileSizes(""),
-      mDumpMemory("Perform Memory Dump", fn_8043FDC0),
-      mDumpFrontendMemory("Perform FE Mem Class Dump", fn_8043FDC4),
-      mDumpBeastMemory("Perform Beast Mem Class Dump", fn_8043FDC8),
-      mDumpAptMemory("Perform Apt Mem Class Dump", fn_8043FDCC),
-      mDumpRosters("Perform RosterDump", fn_8043FE6C),
-      mDumpUnpackedRosters("Perform UncompressedRosterDump", fn_8044025C),
+      mDumpMemory("Perform Memory Dump", DumpMemory),
+      mDumpFrontendMemory("Perform FE Mem Class Dump", DumpFrontendMemory),
+      mDumpBeastMemory("Perform Beast Mem Class Dump", DumpBeastMemory),
+      mDumpAptMemory("Perform Apt Mem Class Dump", DumpAptMemory),
+      mDumpRosters("Perform RosterDump", DumpRosters),
+      mDumpUnpackedRosters("Perform UncompressedRosterDump", DumpUncompressedRosters),
       mSimLogItem("Sim Log Tuning", &mSimLog),
       mOwnerSimItem("Owner Mode Sim Tool", &mOwnerSim),
-      mDumpDatabase("Perform Database Dump", fn_804402D8),
+      mDumpDatabase("Perform Database Dump", DumpDatabase),
       mTransition("Play Transition Anim", sTransitionNames, NUM_TRANSITION_CHOICES, 0),
       mGoToOffseason("Shortcut To Off-Season", false),
       mHappinessItem("Happiness Tuning", &mHappiness),
@@ -98,15 +81,15 @@ cFEDebugMenu::cFEDebugMenu(cMenuPages* parent)
       mMomentum("Force Momentum Value", 0.0f, 0.1f, -1.0f, 1.0f),
       mUnlockEverything("Unlock All Unlockables", UnlockEverythingAndUniform),
       mPoints("MVP Points", 10000.0f, 1000.0f, 0.0f, 50000.0f),
-      mAddPoints("Add Points", fn_8043FDD0),
-      mRunProgression("Run Player Progression (Dynasty Only)", fn_8043FE44),
+      mAddPoints("Add Points", AddMvpPoints),
+      mRunProgression("Run Player Progression (Dynasty Only)", RunPlayerProgression),
       mOdmTest("ODM Stress Test (Main Menu Only)", false),
       mLogAudio("Enable Audio EVLOG", false),
       mShowHappiness("Show Debug Player Happiness Info", false),
       mInjureOften("Injure Players Frequently", false),
       mEmailItem("Email SubMenu", &mEmail),
       mBudgetChange("Cpu Budget Adjustment Percent", 10, 1, -1, 100),
-      mFreeAllPlayers("Make All Players Free Agents", fn_804403E8),
+      mFreeAllPlayers("Make All Players Free Agents", ReleaseAllPlayers),
       mShowDebugText("Show Debug Text", false),
       mShowSafeZone("Show Xbox Safe Zone", false),
       mEmail(0),
@@ -122,7 +105,7 @@ cFEDebugMenu::cFEDebugMenu(cMenuPages* parent)
       mOwnerSim(0),
       mOwnerMode(0),
       mShowFrameRateGraph("Draw Frame Rate Graph", false),
-      mVerifyDatabase("Verify Database", fn_8043FF1C) {
+      mVerifyDatabase("Verify Database", VerifyDatabase) {
     AddItem(&mStatPumperItem);
     AddItem(&mReloadLayouts);
     AddItem(&mShowDebugText);

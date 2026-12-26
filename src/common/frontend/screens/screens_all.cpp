@@ -3,6 +3,7 @@
 // not in the binary (docs/filemap.md "The remaining game objects").
 #include "common/frontend/screens/screens_all.h"
 
+#include "common/frontend/screens/fedebugactions.cpp"
 #include "common/frontend/fedebugmenu.cpp"
 #include "common/frontend/emailsubmenu.cpp"
 #include "common/frontend/happytrack.cpp"
@@ -166,6 +167,7 @@
 #include "common/frontend/screens/fegameplayoptions.cpp"
 #include "common/frontend/screens/fetuningoptions.cpp"
 #include "common/frontend/screens/febackimage.cpp"
+#include "common/frontend/screens/febackground.cpp"
 
 #include "realcore/realmath/random.h"
 

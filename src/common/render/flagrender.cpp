@@ -28,9 +28,6 @@ enum {
 int gFlagFirstFrames[NUM_FLAG_ANIMS + 1] = {1, 17, 33, 43, 48};
 int gFlagLastFrames[NUM_FLAG_ANIMS + 1] = {16, 32, 48, 43, 48};
 float gFlagFrameRates[NUM_FLAG_ANIMS + 1] = {10.0f, 10.0f, 10.0f, 1.0f, 1.0f};
-// The name of the animation, which nothing reads.
-const char* gFlagAnimationName = "FlagAnimation";
-
 // Worked out of them by Reset.
 float gFlagLengths[NUM_FLAG_ANIMS]; // from the first frame to the last
 
@@ -263,6 +260,9 @@ void cFlagRender::SetModel(FlagModelBinding* model)
 {
     mModel = model;
 }
+
+// The name of the animation, which nothing reads.
+const char* gFlagAnimationName = "FlagAnimation";
 
 // Writes where the waving is into a replay.
 int cFlagRender::SavePose(unsigned int** stream)

@@ -99,6 +99,8 @@ public:
                               const DatabaseTreeAttachmentPayload& input);
     void MergeAttachmentKind2(int key, int attachmentKey, int relatedKey,
                               const DatabaseTreeAttachmentPayload& input);
+    template <int kind>
+    int SumAttachments(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
     int SumAttachmentKind1(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
     int SumAttachmentKind2(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
     int CollectSortedAttachmentKeys(int key, unsigned short* output);
