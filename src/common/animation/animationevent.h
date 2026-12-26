@@ -2,7 +2,7 @@
 #define ANIMATIONEVENT_H
 
 #include "gamelib/tunables.h"
-#include "common/animation/sceneobject.h"
+#include "common/animation/quaternion.h"
 #include "gamelib/animlib/warpslots.h"
 
 class cLibNode;

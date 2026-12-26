@@ -1,6 +1,7 @@
 #include "common/script/homeruncelebration.h"
 
 #include "common/ai/scenes/scene.h"
+#include "common/ai/general/stadium.h"
 #include "common/script/scriptcommandcontext.h"
 
 // Registers the home run celebration command with the script tuning system.

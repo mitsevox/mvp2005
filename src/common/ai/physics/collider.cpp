@@ -26,6 +26,7 @@ bool gDisablePlayerCollisionVolumes = false;
 static float sFarthest = 4800.0f;
 static float sWallMargin = 60.0f;
 static float sFarthestStrip = 4800.0f;
+int gUnk8061CA0C = 0; // nothing reads this
 
 cColliderManager::cColliderManager(cTPScene* scene) : cAnimClient(4, scene), mScene(scene)
 {
@@ -353,16 +354,14 @@ static float RoundToZero(float value)
     return -(float)floor(-value);
 }
 
-// Second base, where the sectors meet.
-static const COORD2 sSectorCentre = {1080.0f, 1080.0f};
-
 // Sorts the walls and triangles into the sectors, and finds the open ground.
 void cBallparkGeometry::Build()
 {
     int i;
     int counts[kSectors][2];
     int* lists[kSectors][2];
-    mCentre = sSectorCentre;
+    COORD2 centre = {1080.0f, 1080.0f}; // second base
+    mCentre = centre;
     for (i = 0; i < kSectors; i++) {
         counts[i][0] = 0;
         lists[i][0] = new ((cMemHeap*)0x100) int[mWallCount];
