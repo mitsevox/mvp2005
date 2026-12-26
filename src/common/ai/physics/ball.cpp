@@ -775,7 +775,7 @@ void cBallActor::AttachToPlayer(cPlayer* player)
         EAGL::Transform transform;
         MATRIX3 rotation;
         COORD3 hand;
-        int node = mBareHandPlayer == player ? gLConstraintNode : gRConstraintNode;
+        int node = mBareHandPlayer == player ? cSkeletonNodes::sLConstraint : cSkeletonNodes::sRConstraint;
         mAttachedPlayer->mNodeAB8->GetNodeTransform(node, &transform, 3);
         transform.ExtractRotTrans(&rotation, &hand);
         RecordPlaybackSample(hand, mScene->GetFrameTime(), mPosition, 1,
@@ -2354,9 +2354,9 @@ void cBallActor::Draw(cPlayer* player)
     EAGL::Transform place;
     int node;
     if (mShownBareHandPlayer == player)
-        node = gLConstraintNode;
+        node = cSkeletonNodes::sLConstraint;
     else
-        node = gRConstraintNode;
+        node = cSkeletonNodes::sRConstraint;
     mDrawingPlayer->mNodeAB8->GetNodeTransform(node, &place, 1);
     if (mSmoothing && mShownTransform.m.m44[3][0] != 0.0f) {
         place.m.m44[3][0] = place.m.m44[3][0] * gHeldBallSmoothing +

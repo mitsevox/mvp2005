@@ -8,7 +8,7 @@
 #include "realcore/realmem.h"
 #include <math.h>
 
-extern unsigned int gPadBackendWord;
+unsigned int cPadInput::sBackendWord;
 
 // How far a stick has to go before it counts: 1 measures the push, 0 each of its two lines.
 int gUseRadialDeadZone = 1;
@@ -639,5 +639,5 @@ void cPadInput::ResetSamples() {
 
 // Returns the raw word read by the pad backend query.
 unsigned int ReadPadBackendWord() {
-    return gPadBackendWord;
+    return cPadInput::sBackendWord;
 }

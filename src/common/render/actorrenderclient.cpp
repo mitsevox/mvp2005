@@ -157,7 +157,7 @@ void cActorRenderClient::UpdatePose()
         }
     }
     // The bat is where the hands hold it.
-    bones[gBatNode] = bones[gLConstraintNode];
+    bones[cSkeletonNodes::sBat] = bones[cSkeletonNodes::sLConstraint];
 }
 
 // The colour is the same for every model, so the model is not used.

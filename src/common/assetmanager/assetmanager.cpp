@@ -520,7 +520,7 @@ cPlayer* cAssetManager::CreatePlayer(cTPScene* scene, int playerID, cTPScene* ow
 {
     cPlayer* player = new ((cMemHeap*)0) cPlayer(scene, playerID, side, rosterIndex);
     cWarpObject* pose = new ((cMemHeap*)0)
-        cWarpObject(player, mSkeletonCache.GetSkeleton(), gHipsNode);
+        cWarpObject(player, mSkeletonCache.GetSkeleton(), cSkeletonNodes::sHips);
     player->mNodeAB8 = pose;
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 0, owner, player), 0);
     player->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 1, owner, player), 1);
@@ -536,7 +536,7 @@ cUmpire* cAssetManager::CreateUmpire(cTPScene* scene, int umpireIndex, cTPScene*
 {
     cUmpire* umpire = new ((cMemHeap*)0) cUmpire(scene, umpireIndex);
     cWarpObject* pose = new ((cMemHeap*)0)
-        cWarpObject(umpire, mSkeletonCache.GetSkeleton(), gHipsNode);
+        cWarpObject(umpire, mSkeletonCache.GetSkeleton(), cSkeletonNodes::sHips);
     umpire->mNodeAB8 = pose;
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 0, owner, umpire), 0);
     umpire->SetAnimationNode(new ((cMemHeap*)0) cAnimationNode(pose, 1, owner, umpire), 1);

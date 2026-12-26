@@ -942,7 +942,7 @@ int cPlayerAction::PredictEvent(int event, float* time, COORD3* hips, COORD3* po
     cChooseTarget target(player);
     if (hips) {
         COORD3 points[2];
-        int selection[2] = { gHipsNode, gNoNode };
+        int selection[2] = { cSkeletonNodes::sHips, gNoNode };
         Predict(event, &target, -1.0f, points, selection, 2);
         *hips = points[1];
     } else {

@@ -179,7 +179,7 @@ ResourceReadStatus gResourceReadStatus;
 
 static const int kMainHeapSize = 0x181BE0;
 
-extern char* lbl_806EF9C0;
+char* cGameLoop::sMainHeapMemory;
 extern unsigned int g_nDvdDiscSize;
 extern int gDisableCheckSwings;
 extern int gReturnsToStart;
@@ -302,10 +302,10 @@ void DestroyGameSystems()
 // Allocates the heap that game objects come from and registers it as a memory class.
 void CreateMainHeap()
 {
-    lbl_806EF9C0 = new ((cMemHeap*)0) char[kMainHeapSize];
+    cGameLoop::sMainHeapMemory = new ((cMemHeap*)0) char[kMainHeapSize];
     int memoryClass = MEMCLASS_findunused();
     gMainHeap = (cMemHeap*)memoryClass;
-    MEMCLASS_create(memoryClass, "BEAST Mem Class", lbl_806EF9C0, kMainHeapSize, 4, 4, 0, 0, 0, 0);
+    MEMCLASS_create(memoryClass, "BEAST Mem Class", cGameLoop::sMainHeapMemory, kMainHeapSize, 4, 4, 0, 0, 0, 0);
 }
 
 // Brings up the console, the libraries, the heaps, the screen and the controllers, then loads what

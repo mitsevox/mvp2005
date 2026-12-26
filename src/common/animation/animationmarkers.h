@@ -92,7 +92,7 @@ public:
     virtual void Register();
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 26; }
-    virtual int GetTransformLimb() { return gLConstraintNode; }
+    virtual int GetTransformLimb() { return cSkeletonNodes::sLConstraint; }
     // Uses the current transform of the selected limb.
     virtual bool UseLimbTransform() { return true; }
 
@@ -116,7 +116,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual int GetTransformLimb() { return gRConstraintNode; }
+    virtual int GetTransformLimb() { return cSkeletonNodes::sRConstraint; }
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 9; }
 
@@ -233,7 +233,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual int GetTransformLimb() { return gLConstraintNode; }
+    virtual int GetTransformLimb() { return cSkeletonNodes::sLConstraint; }
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 10; }
     virtual void Dispatch(cWarpObject* source, cLibNode* listener, float time, float duration);
@@ -322,7 +322,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual int GetTransformLimb() { return gRHandNode; }
+    virtual int GetTransformLimb() { return cSkeletonNodes::sRHand; }
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 28; }
 

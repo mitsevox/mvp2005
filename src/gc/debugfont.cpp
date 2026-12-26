@@ -2,7 +2,13 @@
 #include "realgraph/realfont/font.h"
 #include "gc/platformruntime.h"
 
-extern FONT* gDebugFont;
+// The font is a static member of a class, which the compiler shows. The names are ours.
+class cDebugFont {
+public:
+    static FONT* sFont;
+};
+
+FONT* cDebugFont::sFont;
 
 // Set once the font is made. Nothing reads it.
 int gDebugFontReady = 0;
@@ -21,13 +27,13 @@ FONT* GetDebugFontData()
 // Gives the font made from those letters.
 FONT* GetDebugFont()
 {
-    return gDebugFont;
+    return cDebugFont::sFont;
 }
 
 // Makes the font for the text that the game shows before any file is loaded.
 void CreateDebugFont()
 {
-    gDebugFont = FONT_create((FONT*)gDebugFontData);
-    FONT_setdepth(gDebugFont, 0.0f);
+    cDebugFont::sFont = FONT_create((FONT*)gDebugFontData);
+    FONT_setdepth(cDebugFont::sFont, 0.0f);
     gDebugFontReady = 1;
 }

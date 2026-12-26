@@ -1025,7 +1025,7 @@ cPlane cBatterAI::GetBatPlane(cPlayer* batter, COORD3* handle, COORD3* tip) {
     COORD3 along;
     COORD3 side;
     COORD3 up;
-    batter->mNodeAB8->GetNode(gLConstraintNode, &position, &rotation, 0, 3);
+    batter->mNodeAB8->GetNode(cSkeletonNodes::sLConstraint, &position, &rotation, 0, 3);
     PlaceBat(batter, position, rotation, handle, tip, &along, &side, &up);
     plane.mDistance = 0.0f;
     plane.mNormal = gZeroCoord3;

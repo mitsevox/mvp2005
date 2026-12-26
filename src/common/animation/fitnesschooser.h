@@ -95,6 +95,11 @@ public:
     // The tuning name shares the original animation unit's data.
     static const char* sName;
 
+    // Set while a caller only asks which animation would be chosen (SetAnimationQuery), and the hash of that
+    // animation's name.
+    static int sIsAsking;
+    static unsigned int sAskedAnimation;
+
 private:
     // Fills choice, by the kind of list. FitTag hands on to FindBestTag.
     void Fit(cChooseContext* context, cChoice* choice);

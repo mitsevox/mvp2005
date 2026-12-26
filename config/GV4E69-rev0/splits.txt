@@ -29,6 +29,7 @@ gc/debugfont.cpp:
 	.text       start:0x800057D8 end:0x80005840
 	.rodata     start:0x805A344C end:0x805A3450
 	.data       start:0x8060F720 end:0x80615840
+	.sbss       start:0x806EF98C end:0x806EF990 align:4 common
 
 gc/cardsession.cpp:
 	.text       start:0x80005840 end:0x80008540
@@ -76,6 +77,7 @@ common/audio/audio_all.cpp:
 	.data       start:0x806164E0 end:0x80618FC0
 	.bss        start:0x80686CCC end:0x80687640
 	.bss        start:0x806E0270 end:0x806E02B8 align:4 common
+	.sbss       start:0x806EF990 end:0x806EF9B8 align:4 common
 
 common/headersonly1.cpp:
 	.text       start:0x8006902C end:0x80069F0C
@@ -96,6 +98,7 @@ common/frontend/frontend_all.cpp:
 	.data       start:0x80619968 end:0x8061B874
 	.bss        start:0x806878CC end:0x80687CE4
 	.bss        start:0x806E02B8 end:0x806E03C8 align:4 common
+	.sbss       start:0x806EF9B8 end:0x806EF9C0 align:4 common
 
 gc/exception/exception_all.cpp:
 	.text       start:0x80147EBC end:0x80150E1C
@@ -103,6 +106,7 @@ gc/exception/exception_all.cpp:
 	.rodata     start:0x805C3D68 end:0x805C5FC0
 	.data       start:0x8061B878 end:0x8061BD78 align:4
 	.bss        start:0x80687CE4 end:0x8068B708
+	.sbss       start:0x806EF9C0 end:0x806EF9C4 align:4 common
 
 common/script/script_all.cpp:
 	.text       start:0x80150E1C end:0x8016FF40
@@ -130,6 +134,7 @@ common/ai/ai_all.cpp:
 	.data       start:0x8061C678 end:0x8061CBC0
 	.bss        start:0x8068BD34 end:0x8068C358
 	.bss        start:0x806E03C8 end:0x806E03EC align:4 common
+	.sbss       start:0x806EF9C4 end:0x806EF9C6 align:4 common
 
 common/ai/batter/batter_all.cpp:
 	.text       start:0x801C19B4 end:0x801D9774
@@ -155,6 +160,7 @@ common/ai/player/player_all.cpp:
 	.data       start:0x8061D228 end:0x8061E4C8
 	.bss        start:0x8068CA90 end:0x8068CD54
 	.bss        start:0x806E03EC end:0x806E07E0 align:4 common
+	.sbss       start:0x806EF9C6 end:0x806EF9C9 align:1 common
 
 common/ai/runner/runner_all.cpp:
 	.text       start:0x80256F9C end:0x8026C65C
@@ -168,6 +174,8 @@ common/animation/animation_all.cpp:
 	.data       start:0x8061E638 end:0x8061E968
 	.bss        start:0x8068CE60 end:0x8068D90C
 	.bss        start:0x806E07E0 end:0x806E0B98 align:4 common
+	.sbss       start:0x806EF9C9 end:0x806EF9CE align:1 common
+	.sbss       start:0x806EF9D0 end:0x806EF9DD align:4 common
 
 common/assetmanager/assetmanager_all.cpp:
 	.text       start:0x802ACDB4 end:0x802CB808
@@ -175,6 +183,7 @@ common/assetmanager/assetmanager_all.cpp:
 	.rodata     start:0x805DED88 end:0x805E2430
 	.data       start:0x8061E968 end:0x8061ECA0
 	.bss        start:0x8068D90C end:0x8068DAF4
+	.sbss       start:0x806EF9DD end:0x806EFA02 align:1 common
 
 common/camera/camera_all.cpp:
 	.text       start:0x802CB808 end:0x802D73E8
@@ -189,6 +198,7 @@ common/input/input_all.cpp:
 	.rodata     start:0x805E4360 end:0x805E51C8
 	.data       start:0x8061EDF0 end:0x8061F680
 	.bss        start:0x8068DE70 end:0x8068DF38
+	.sbss       start:0x806EFA04 end:0x806EFA08 align:4 common
 
 common/geomlib/geomlib_all.cpp:
 	.text       start:0x802DE370 end:0x802F3ABC
@@ -244,6 +254,7 @@ common/tourneylogic/tourneylogic_all.cpp:
 	.rodata     start:0x805FDA00 end:0x80602ED0
 	.data       start:0x80622810 end:0x80622E38
 	.bss        start:0x80692668 end:0x80693C98
+	.sbss       start:0x806EFA08 end:0x806EFA0C align:4 common
 
 linkonce/pool.s:
 	.text       start:0x803414A4 end:0x80365C10
