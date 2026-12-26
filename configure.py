@@ -980,7 +980,7 @@ config.libs = [
             GameObject(Matching, "gc/exception/exception_all.cpp"),
             GameObject(Matching, "common/memorycard/memorycard_all.cpp"),
             GameObject(Matching, "unk/unk_80175810.cpp"),
-            GameObject(NonMatching, "common/assetmanager/assetmanager_all.cpp"),
+            GameObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
             GameObject(Matching, "common/camera/camera_all.cpp"),
             GameObject(Matching, "common/input/input_all.cpp"),
             GameObject(NonMatching, "common/interface/interface_all.cpp"),
