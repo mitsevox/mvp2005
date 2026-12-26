@@ -97,7 +97,7 @@ public:
     void GetUnk07C(int* a, int* b);
     void SetUnk084(int a, int b);
     void GetUnk084(int* a, int* b);
-    void ResetUnk020();
+    void ResetTicker();
 
     // The trade or transaction being put together.
     void SetLinkRow(const DatabaseLinkRow* row);
@@ -123,8 +123,8 @@ public:
 
     // Values one screen leaves for the next.
     void SetUnk070(int value) { mUnk070 = value; }
-    void SetUnk580(int value) { mUnk580 = value; }
-    void SetUnk588(int value) { mUnk588 = value; }
+    void SetFantasyDraftMode(int value) { mFantasyDraftMode = value; }
+    void SetStaffDraftMode(int value) { mStaffDraftMode = value; }
     void SetUnk614(int value, int pad)
     {
         mUnk614 = value;
@@ -149,8 +149,8 @@ public:
     int mUnk014;
     int mUnk018;
     int mUnk01C;
-    int mUnk020;
-    int mUnk024;
+    int mTickerX;     // 0x020 where the line of FTICKER was, and what it told
+    int mTickerTopic;
     unsigned int mContractPlayer; // who FPLAYERCONTRACT makes an offer
     unsigned int mContractStaff;  // and whom FSTAFFCONTRACT, for which job
     int mContractPosition;
@@ -172,8 +172,8 @@ public:
     int mUnk084;
     int mUnk088;
     DatabaseLinkRow mLinkRow;     // 0x08C
-    int mUnk0B8;
-    int mUnk0BC;
+    int mOfferedTeam; // 0x0B8 the club that offers the manager a job
+    int mIsFired;     // the manager lost the job
     cPickListOf<int, 250> mPickList; // 0x0C0
     int mUnk4C0;
     int mUnk4C4;
@@ -225,10 +225,10 @@ public:
     int mUnk574;
     int mUnk578;
     int mUnk57C;
-    int mUnk580;
-    int mUnk584;
-    int mUnk588;
-    int mUnk58C;
+    int mFantasyDraftMode;
+    int mFantasyDraftOrder;
+    int mStaffDraftMode;
+    int mStaffDraftOrder;
     int mUnk590;
     int mUnk594;
     int mUnk598Count;             // 0x598
@@ -310,6 +310,8 @@ public:
     bool IsManagerMode();
     bool IsNetworkGame();
 
+    void SetForcedManagerShare(float share) { mForcedManagerShare = share; }
+
     static unsigned int GetDefaultTeamKey();
     // The team the user plays with.
     static unsigned int GetUserTeamKey();
@@ -319,11 +321,12 @@ public:
     int mStamp;           // 0x0 version of the next screen (cFESetStamp's choices)
     int mStampFlags;      // 0x4 how the next screen behaves (cFEStampFlags' choices)
     cFEScreenData mData;  // 0x8
-    int mUnk674;
-    int mUnk678;
-    unsigned int mTeamKey; // 0x67C
+    // What the programmers' menu sets.
+    bool mGoesToOffseason; // 0x674 a franchise goes from any day straight to the offseason
+    int mTestMovie;        // 0x678 the film of a celebration to show, counted from 0, or -1
+    unsigned int mTeamKey; // 0x67C and the club that celebrates in it
     float mForcedManagerShare;    // 0x680 how well the manager does, 0 to 1, while
-    int mIsManagerShareForced;    // 0x684 this is on
+    bool mIsManagerShareForced;   // 0x684 this is on
     cFESeries mSeries;     // 0x688
     int mUnk698;
     int mUnk69C;

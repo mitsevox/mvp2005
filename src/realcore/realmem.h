@@ -20,6 +20,9 @@ extern "C" int MEM_free(void* pointer);
 extern "C" int MEM_totalunused(int memoryClass);
 extern "C" int MEM_largestunused(int memoryClass);
 
+// Prints every block of the memory class that is used by default.
+void MEM_printdefaultclass();
+
 // Returns the allocation size recorded for this payload.
 int MEM_getblocksize(const void* pointer);
 

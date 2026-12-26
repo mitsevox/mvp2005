@@ -6,7 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 // The box scores of the games that were played. The first column stays in place while the others
-// scroll. In progress.
+// scroll.
 class cFEBoxScores : public cFEMenuScreen {
 public:
     cFEBoxScores(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -27,8 +27,8 @@ public:
     virtual bool Unk248(cFEElement* element);
 
 private:
-    int mUnk134;
-    int mUnk138;
+    int mRow;    // 0x134 what the box score showed first before the buttons were handled
+    int mColumn; // 0x138
 };
 
 #endif

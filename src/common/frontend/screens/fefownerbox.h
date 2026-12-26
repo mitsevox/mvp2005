@@ -7,7 +7,7 @@
 
 class cFEGridGroup;
 
-// The owner's menu, in the owner mode of a franchise. In progress.
+// The owner's menu, in the owner mode of a franchise.
 class cFEFOwnerBox : public cFEMenuScreen {
 public:
     cFEFOwnerBox(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
@@ -23,6 +23,9 @@ public:
     virtual void OnNavBar(int command, int pad);
 
 private:
+    // What the buttons of the navigation bar do.
+    enum eCommand { COMMAND_BACK, COMMAND_ACCEPT };
+
     cFEGridGroup* mMenu;
 };
 

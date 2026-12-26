@@ -73,12 +73,12 @@ public:
     unsigned int mLastFrame;     // 0x048 the highest frame reached
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
     cTimelineSamples mSamples;   // 0x050 what a replay plays back
-    int mIsHidden;               // 0x548 the scene is not drawn; no known code sets it
+    int mIsDisabled;             // 0x548 the scene stands still and is not drawn; nothing sets it
     cPresentationView* mDrawnLayer; // 0x54C the layer being drawn
     int mDrawnTrack;             // 0x550 the track of the players the drawn layer shows
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
     int mUnk558;                 // 0x558 cleared by the constructor
-    int mUnk55C;                 // 0x55C cleared by Reset
+    int mTicksLeft;              // 0x55C ticks this frame still has to run
 
 private:
     // The replay time that the triggers of the watching controller move to.

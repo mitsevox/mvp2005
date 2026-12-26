@@ -9,7 +9,7 @@ class cFEShapeList;
 class cFETextList;
 
 // The bar at the top of the franchise screens: the team's name and logo, and the league when there
-// is one to choose. In progress.
+// is one to choose.
 class cFEFTopBar : public cFEMenuScreen {
 public:
     cFEFTopBar(const char* name, bool visible, bool enabled, int x, int y, int width, int height,

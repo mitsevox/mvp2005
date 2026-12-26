@@ -49,12 +49,12 @@ void cSceneBase::ResetForNewScene()
 
 void cSceneBase::Reset()
 {
-    mUnk55C = 0;
+    mTicksLeft = 0;
     mLastFrame = 0;
     mFrameCount = 0;
     mDrawnLayer = 0;
     mDrawnTrack = 0;
-    mIsHidden = 0;
+    mIsDisabled = 0;
 }
 
 cPresentationView* cSceneBase::GetLayer(int layer)
