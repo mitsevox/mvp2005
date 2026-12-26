@@ -323,7 +323,7 @@ void cPlatformDriveState::Reset()
 void QuietGame()
 {
     if (cTunablesList::Exists()) {
-        cSndMixer* mixer = cSndMixer::Find(kMixerNameHash);
+        cSndMixer* mixer = cSndMixer::Find(kTestHash);
         if (mixer) {
             int volume = mixer->GetMasterVolume() * 19 / 20 - 1;
             if (volume < 0)
@@ -337,7 +337,7 @@ void QuietGame()
 void RestoreGameVolume()
 {
     if (cTunablesList::Exists()) {
-        cSndMixer* mixer = cSndMixer::Find(kMixerNameHash);
+        cSndMixer* mixer = cSndMixer::Find(kTestHash);
         if (mixer)
             mixer->SetMasterVolume(100);
     }

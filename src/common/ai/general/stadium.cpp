@@ -24,9 +24,10 @@
 #include "common/render/scenerender.h"
 #include "common/render/scenerenderer.h"
 #include "common/debug/debugsettings.h"
+#include "gc/exception/gameglobals.h"
+#include "gc/exception/maingameloop.h"
 #include <string.h>
 
-extern bool gDrawStadium;
 void UpdateResourcePollerTime(ResourcePoller* poller);
 
 // Asset keys in stadium selection order, including the separately indexed night variants.

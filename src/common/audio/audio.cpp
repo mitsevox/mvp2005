@@ -149,7 +149,7 @@ int AudioSystem::EnterMode(int mode)
     mModes[mode].mState = ToAudioState(state);
     if (state >= AUDIO_STATE_PARTIAL) {
         mModes[mode].mUsers = 1;
-        cSndMixer::Find(kMixerNameHash)->Apply();
+        cSndMixer::Find(kTestHash)->Apply();
     }
     MEM_validateclasses();
     return state;

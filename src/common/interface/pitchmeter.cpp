@@ -42,11 +42,11 @@
 #include "common/spline.h"
 #include "common/testhash.h"
 #include "gc/exception/floatcolor.h"
+#include "gc/exception/gameglobals.h"
 #include <math.h>
 #include <stdio.h>
 
 extern float gBatPlane;
-extern bool gPBCursorsVisible;
 
 // The way the strike zone faces: up, to the side and towards the pitcher.
 static COORD3 sZoneUp = { 0.0f, 1.0f, 0.0f };

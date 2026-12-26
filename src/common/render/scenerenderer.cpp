@@ -31,6 +31,7 @@
 #include "gc/exception/framerategraph.h"
 #include "gc/exception/gameloop.h"
 #include "common/debug/debugsettings.h"
+#include "gc/exception/gameglobals.h"
 
 #include <stdlib.h>
 
@@ -95,7 +96,6 @@ extern bool gUseCheapField;
 extern bool gUseSuperCheapField;
 
 extern bool gOrbitCamera;
-extern int gFrameTicks;     // how many ticks of the clock this frame makes up for
 extern int gPlayerLODMax;
 extern int gModelsPrepared; // the models made ready so far
 

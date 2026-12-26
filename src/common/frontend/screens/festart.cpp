@@ -16,6 +16,7 @@
 #include "common/input/controllers.h"
 #include "common/memorycard/recordcallbackdriver.h"
 #include "eagl/rendercontext.h"
+#include "gc/exception/gameglobals.h"
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/inittmr.h"
 
@@ -23,8 +24,6 @@
 
 // Whether the menus begin with this screen again after a game (gc/exception/main.cpp).
 int gReturnsToStart = 1;
-// How many demonstrations have been started.
-extern int gDemoCount;
 
 // Begins with the legal text. No question of the card's driver is up.
 cFEStart::cFEStart(const char* name, bool visible, bool enabled, int x, int y, int width,

@@ -169,6 +169,7 @@ cAttributeBoost gAttributeBoost;
 // Two zero points this file holds and does not read.
 #include "common/ai/general/zeropoints.h"
 #include "common/database/leagues.h"
+#include "gc/exception/gameglobals.h"
 
 // The settings every player shares. The records hold nothing: the numbers are their classes' own.
 static cPlayerFieldingTuning sFieldingTuning;
@@ -991,8 +992,6 @@ void cPlayer::ClientSlot5()
     }
     UpdateRepeatedCatch(this);
 }
-
-extern bool gDisplayNames;
 
 // Goes on with a catch that lasts for some frames: tries it again with the left hand where it is
 // now. A ball already in hand calls it off.
