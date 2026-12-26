@@ -61,6 +61,29 @@ libeaglSNz	SkinGeneratePosNormalAndNormTexMapMatrices.o	symbol	SkinGeneratePosNo
 librcmpz	rcmp2real.o	section			0x24	
 librcmpz	rcmp2real.o	section			0x4	
 librcmpz	rcmp2real.o	symbol	RCMP::RCMP_SYSTEM::SetREALDefaults(void)		0x24	
+librcmpz	rcmpbase.o	section		0x4A0	0x4A0	
+librcmpz	rcmpbase.o	section		0x4	0x4	
+librcmpz	rcmpbase.o	section		0x4	0x4	
+librcmpz	rcmpbase.o	section		0x38	0x38	
+librcmpz	rcmpbase.o	section		0x10	0x10	
+librcmpz	rcmpbase.o	symbol	RCMP::RCMP_SYSTEM::RCMP_SYSTEM(void)	0x20	0x20	
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::DECODER(RCMP::CODEC_IDATA *)	0x74	0x74	
+librcmpz	rcmpbase.o	symbol	RCMP::CODEC_IDATA::CODEC_IDATA(void)	0x20	0x20	
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::~DECODER(void)	0x58	0x58	
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::FreeChosenCodec(void)	0x58	0x58	0x8038E8EC
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::ChooseCodec(RCMP::CODEC *, RCMP::CHUNK *)	0x48	0x48	0x8038E8A4
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::GetCurrentFrameNumber(void)	0x48	0x48	0x8038E944
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::GetFrameRate(void)	0x4C	0x4C	0x8038E98C
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::GetFrame(unsigned int)	0x8C	0x8C	0x8038E9D8
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::ReleaseFrame(RCMP::FRAME *)	0x38	0x38	0x8038EA64
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::GetChunk(void)	0x58	0x58	0x8038EA9C
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER::ReleaseChunk(RCMP::CHUNK *)	0x34	0x34	0x8038EAF4
+librcmpz	rcmpbase.o	symbol	RCMP::CHUNK::CHUNK(void)	0x18	0x18	
+librcmpz	rcmpbase.o	symbol	RCMP::CODEC_IDATA::CODEC_IDATA(RCMP::STREAMER *, void (*)(RCMP::DECODER *, RCMP::STREAMER *, RCMP::CHUNK **), void (*)(RCMP::DECODER *, RCMP::STREAMER *, RCMP::CHUNK *), unsigned int)	0x18	0x18	
+librcmpz	rcmpbase.o	symbol	RCMP::RCMP_SYSTEM::~RCMP_SYSTEM(void)	0x34	0x34	
+librcmpz	rcmpbase.o	symbol	RCMP::RCMP_SYSTEM virtual table	0x18	0x18	
+librcmpz	rcmpbase.o	symbol	RCMP::DECODER virtual table	0x18	0x18	
+librcmpz	rcmpbase.o	symbol	RCMP::rcmp_sys	0x10	0x10	0x80699B94
 librealfilez	filedev.cpp	section		0x9E4	0x9E4	
 librealfilez	filedev.cpp	section		0x44	0x44	
 librealfilez	filedev.cpp	section		0xA420	0xA420	
@@ -245,12 +268,95 @@ librealsystemz	timerthread.cpp	symbol	TimerThreadStack	0x1000	0x1000	0x806B86C0
 librealsystemz	timerthread.cpp	symbol	TimerThreadMsgQ	0x20	0x20	0x806B8308
 librealsystemz	timerthread.cpp	symbol	TimerThreadMsgData	0x80	0x80	0x806B8328
 librealsystemz	timerthread.cpp	symbol	TimesInited	0x4	0x4	0x806EEAB8
+libsn	FSasync.o	section		0x838	0x838	
+libsn	FSasync.o	section		0x10	0x10	
+libsn	FSasync.o	section		0x40	0x40	
+libsn	FSasync.o	symbol	PCrwAsyncNextPh	0x74	0x74	0x804073E4
+libsn	FSasync.o	symbol	SNInitEXI2TCHandler	0x70	0x70	0x80407594
+libsn	FSasync.o	symbol	CompleteAsync	0x54	0x54	0x80407390
+libsn	FSasync.o	symbol	PCreadAsyncInit	0xA4	0xA4	0x80406F48
+libsn	FSasync.o	symbol	PCwriteAsyncInit	0x8	0x8	0x80406DCC
+libsn	FSasync.o	symbol	g_nRWasyncPhase	0x4	0x4	0x8062F1F0
+libsn	FSasync.o	symbol	g_nDbgFsAsyncCnt	0x4	0x4	0x8062F1FC
 libsn	crt0.o	section		0x368	0x368	
 libsn	crt0.o	section		0x50	0x50	
 libsn	crt0.o	symbol	__start	0x0	0x0	0x80003100
 libsn	crt0.o	symbol	__init_vm	0x0	0x0	0x80003464
 libsn	crt0.o	symbol	__premain	0x0	0x0	0x80003464
 libsn	crt0.o	symbol	__SN_Libsn_version	0x0	0x0	0x8062EF24
+libsn	fileserver.o	section		0x350	0x350	
+libsn	fileserver.o	section		0x120	0x120	
+libsn	fileserver.o	symbol	PCinit	0x0	0x0	0x804061F0
+libsn	fileserver.o	symbol	PCopen	0x0	0x0	0x80406200
+libsn	fileserver.o	symbol	PCcreat	0x0	0x0	0x804061F8
+libsn	fileserver.o	symbol	PCclose	0x0	0x0	0x80406208
+libsn	fileserver.o	symbol	PClseek	0x0	0x0	0x80406220
+libsn	fileserver.o	symbol	PCread	0x0	0x0	0x80406210
+libsn	fileserver.o	symbol	PCwrite	0x0	0x0	0x80406218
+libsn	fileserver.o	symbol	snInitFileserver	0x0	0x0	0x80406100
+libsn	fileserver.o	symbol	snFileserver	0x0	0x0	0x80405F00
+libsn	fileserver.o	symbol	PCreadAsync	0x0	0x0	0x80406230
+libsn	fileserver.o	symbol	PCwriteAsync	0x0	0x0	0x80406238
+libsn	fileserver.o	symbol	PCreadAsync2	0x0	0x0	0x80406240
+libsn	fileserver.o	symbol	PCwriteAsync2	0x0	0x0	0x80406248
+libsn	ppcdown.o	section		0x2070	0x2070	
+libsn	ppcdown.o	section		0x180	0x180	
+libsn	ppcdown.o	section		0x9860	0x9860	
+libsn	ppcdown.o	symbol	SNDebugInit	0x0	0x0	0x8040405C
+libsn	ppcdown.o	symbol	cmdNop	0x0	0x0	0x804043E8
+libsn	ppcdown.o	symbol	cmdRecvMem	0x0	0x0	0x804044BC
+libsn	ppcdown.o	symbol	cmdSendMem	0x0	0x0	0x80404558
+libsn	ppcdown.o	symbol	cmdGo	0x0	0x0	0x80404A28
+libsn	ppcdown.o	symbol	cmdReset	0x0	0x0	0x80404858
+libsn	ppcdown.o	symbol	EnableMetroTRKInterrupts	0x0	0x0	0x80403FF8
+libsn	ppcdown.o	symbol	SNDebugBoot	0x0	0x0	0x804042C0
+libsn	ppcdown.o	symbol	proviewtty	0x0	0x0	0x80404BDC
+libsn	ppcdown.o	symbol	tunerprotocol	0x0	0x0	0x804048A8
+libsn	ppcdown.o	symbol	checkexternal	0x0	0x0	0x804055B0
+libsn	ppcdown.o	symbol	DSIentry	0x0	0x0	0x8040579C
+libsn	ppcdown.o	symbol	ISIentry	0x0	0x0	0x80405784
+libsn	ppcdown.o	symbol	snIsSNTDEV	0x0	0x0	0x804058C8
+libsn	ppcdown.o	symbol	SN_ISI	0x0	0x0	0x8062EF38
+libsn	ppcdown.o	symbol	SN_DSI	0x0	0x0	0x8062EF3C
+libsn	ppcdown.o	symbol	SN_ALIGNMENT	0x0	0x0	0x8062EF40
+libsn	ppcdown.o	symbol	SN_BUFFERED_TTY	0x0	0x0	0x8062EF44
+libsn	ppcdown.o	symbol	SN_FPE	0x0	0x0	0x8062EF48
+libsn	ppcdown.o	symbol	bConnected	0x0	0x0	0x8062EF4C
+libsn	proview.o	section		0xA24	0xA24	
+libsn	proview.o	section		0x10	0x10	
+libsn	proview.o	section		0x10	0x10	
+libsn	proview.o	symbol	SNInitComm	0x0	0x0	0x80406250
+libsn	proview.o	symbol	SNInitInterrupts	0x0	0x0	0x804063A4
+libsn	proview.o	symbol	SNQueryData	0x0	0x0	0x804063EC
+libsn	proview.o	symbol	SNRead	0x0	0x0	0x80406474
+libsn	proview.o	symbol	SNWrite	0x0	0x0	0x80406630
+libsn	proview.o	symbol	SNOpen	0x0	0x0	0x804067C8
+libsn	proview.o	symbol	SNClose	0x0	0x0	0x804067CC
+libsn	proview.o	symbol	SNDVDRead_init	0x0	0x0	0x8040696C
+libsn	proview.o	symbol	SNDVDReadAsync_next	0x0	0x0	0x804069BC
+libsn	proview.o	symbol	SNDVDReadSync_next	0x0	0x0	0x80406A2C
+libsn	proview.o	symbol	SNDVDWrite_init	0x0	0x0	0x80406A94
+libsn	proview.o	symbol	SNDVDWriteAsync_next	0x0	0x0	0x80406AF8
+libsn	proview.o	symbol	SNDVDWriteSync_next	0x0	0x0	0x80406B68
+libsn	proview.o	symbol	SNDVDWriteNoDMA_next	0x0	0x0	0x80406BD0
+libsn	sndvd.o	section		0x630	0x630	
+libsn	sndvd.o	section		0x18	0x18	
+libsn	sndvd.o	section		0x8	0x8	
+libsn	sndvd.o	section		0x60	0x60	
+libsn	sndvd.o	symbol	SNDVDEmuInitDSIHandler	0x7C	0x7C	0x80407B24
+libsn	sndvd.o	symbol	SNDVDEmuInit	0x20	0x20	0x80407B10
+libsn	sndvd.o	symbol	SNDVDEmuControl	0xBC	0xBC	0x80407BA8
+libsn	tealeaf.o	section		0x158	0x158	
+libsn	tealeaf.o	section		0x8	0x8	
+libsn	tealeaf.o	symbol	__mod2i	0x0	0x0	0x80406CC8
+libsn	tealeaf.o	symbol	__cvt_fp2unsigned	0x0	0x0	0x80406C74
+libsn	tealeaf.o	symbol	__shr2u	0x0	0x0	0x80406CBC
+libsn	tealeaf.o	symbol	__div2i	0x0	0x0	0x80406CC0
+libsn	tealeaf.o	symbol	__shl2i	0x0	0x0	0x80406CC4
+libsn	tealeaf.o	symbol	__shr2i	0x0	0x0	0x80406CCC
+libsn	tealeaf.o	symbol	__div2u	0x0	0x0	0x80406CD0
+libsn	tealeaf.o	symbol	__mod2u	0x0	0x0	0x80406CD4
+libsn	tealeaf.o	symbol	__va_arg	0x0	0x0	0x80406CD8
 libsndgcz	author.o	section		0x3C	0x3C	
 libsndgcz	author.o	symbol	sndlibauthor	0x3C	0x3C	0x806262B4
 libsndgcz	coda.o	section		0x18	0x18	
@@ -470,6 +576,10 @@ libsndgcz	snddrv.o	symbol	SNDI_mutexfree(void)	0x4	0x4	0x803B12CC
 libsndgcz	snddrv.o	symbol	SNDI_mutexlock(void)	0x28	0x28	0x803B12D0
 libsndgcz	snddrv.o	symbol	SNDI_mutexunlock(void)	0x28	0x28	0x803B12F8
 libsndgcz	snddrv.o	symbol	snddrv	0xC0C0	0xC0C0	0x8069E200
+libsndgcz	spantoaz.o	section		0x14	0x14	
+libsndgcz	spantoaz.o	section		0x100	0x100	
+libsndgcz	spantoaz.o	symbol	SNDI_pantoazimuth(int)	0x14	0x14	0x803B4610
+libsndgcz	spantoaz.o	symbol	sndpantoazimuthtab	0x100	0x100	0x80626418
 libsndgcz	spat2hdr.o	section		0x538	0x538	
 libsndgcz	spat2hdr.o	symbol	SNDI_patchtohdr(void *, TAGGEDPATCH *, SNDSAMPLEFORMAT *, SNDSAMPLEATTR *, SNDSAMPLEDESC *, unsigned char *)	0x538	0x538	0x803B4624
 libsndgcz	splysdef.o	section		0x5C	0x5C	
