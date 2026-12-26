@@ -166,9 +166,9 @@ to start one.
 
 A string, constant or variable that our C should have made is never listed: find the source form. A
 function that is written can own a static that nothing reads. The bytes the progress report counts as
-data include the copied ones, so a PR that adds rows says how many bytes it copies for each unit, and names the functions of an unfinished unit that our object does not have yet:
-data that only such a function names can look like a leftover (`python3 tools/leftover_data.py check`
-prints both).
+data include the copied ones, so a PR that adds rows says how many bytes it copies for each unit, and
+names the functions of an unfinished unit that our object does not have yet: data that only such a
+function names can look like a leftover (`python3 tools/leftover_data.py check` prints both).
 
 **Partial units.** A unit can land with some functions not yet exact (its object stays
 `NonMatching` in `configure.py`, so the game still links the asm). Every rule here applies to the
