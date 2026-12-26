@@ -30,9 +30,6 @@
 // The rating of everyone on a club's staff in a dynasty.
 static const int DYNASTY_STAFF_RATING = 70;
 
-// A strength of 100 is a club that wins every game.
-extern const float lbl_805FF3E4;
-
 // The days out of a player who does not come back.
 enum {
     INJURY_FOR_GOOD = 255
@@ -1260,7 +1257,7 @@ float cSeason::GetTeamStrength(unsigned int team)
     if (mIsStrengthForced == 1)
         return mForcedStrength;
     float strength = GetTeamChemistry(team);
-    return strength / lbl_805FF3E4;
+    return strength / kMostHappiness;
 }
 
 // The standings of a level, up to date, or 0 during the playoffs.
