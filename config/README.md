@@ -72,9 +72,11 @@ row each: `unit`, `section`, `kind`, `start`, `end` and `reason`, in address ord
 copied from the original executable when the unit is built; a `filler` row (`start` = `end`) marks 4 bytes of
 alignment that our object has only while the leftovers are missing. A `shared` row is a text that our code
 reads too, but that the original has earlier, where an inline of a header had it first: our own copy moves
-there, and nothing is copied from the original. `python3 tools/leftover_data.py check`
+there, and nothing is copied from the original. A `room` row is variables of `.bss` that no code reads: our
+object leaves their room, and there is nothing to copy. `python3 tools/leftover_data.py check`
 checks the list, that each row covers whole objects of `symbols.txt`, and that no instruction forms an
-address in a `leftover` row and no data points into one; the build runs the same checks. A unit that is not
-`Matching` has rows only for a section whose other bytes are all ours and right, and the build checks that too.
-`check` also prints how many bytes each unit copies and which functions its built object does not have.
+address in a `leftover` or `room` row and no data points into one; the build runs the same checks. A unit
+that is not `Matching` has rows only for a section whose other bytes are all ours and right, and the build
+checks that too. `check` also prints how many bytes each unit copies, how many are room, and which functions
+its built object does not have.
 Reviewers treat a row like an evidence row.

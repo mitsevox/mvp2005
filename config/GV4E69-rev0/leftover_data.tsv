@@ -506,6 +506,7 @@ common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x80600B28	0x80600B30	
 common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x80600C48	0x80600C68	twice two floats 0 and the double an int is converted to float with, between the constants of cOwnerItems' constructor and CanAfford
 common/tourneylogic/tourneylogic_all.cpp	.data	leftover	0x80622BF0	0x80622BF4	a word 0 between the statics of cFreeAgentOffers' GetPlayerStatus and GetPlayerTeam, where the compiler puts the static of a function that stood between the two
 common/tourneylogic/tourneylogic_all.cpp	.data	leftover	0x80622E34	0x80622E38	a word 0 behind kTrainerFieldNames, the last table: a variable nothing reads or the padding at the end
+common/tourneylogic/tourneylogic_all.cpp	.bss	room	0x80692E44	0x80692E58	20 bytes between noContract, the empty contract GetPlayerContract returns, and kHomeToMound, where the compiler puts the statics of a function that stood behind GetPlayerContract. The first 12 may be the empty contract of a GetPlayerUserContract the game does not use
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DAC	0x805C3DDC	path string of geomsphere.h, from an inline the game never uses
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DDC	0x805C3E10	path string of geomspheremesh.h, from an inline the game never uses
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3E10	0x805C3E40	path string of geomskeleton.h, from an inline the game never uses

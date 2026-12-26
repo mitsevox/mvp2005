@@ -165,6 +165,25 @@ class Elf:
                     for place, info, addend in struct.iter_unpack(">IIi", bytes(self.contents[i]))
                 )
 
+    def add_objects(self, objects):
+        """Add local data symbols, [(name, section index, offset, size)]. A symbol table holds its local
+        symbols first, so the new ones go behind those and the relocations take the new numbers."""
+        table = self.index(".symtab")
+        strings, first_global = self.contents[self.sections[table][6]], self.sections[table][7]
+        entries = bytearray()
+        for name, section, offset, size in objects:
+            entries += struct.pack(">IIIBBH", len(strings), offset, size, STB_LOCAL << 4 | STT_OBJECT, 0, section)
+            strings += name.encode() + b"\0"
+        at = first_global * 16
+        self.contents[table][at:at] = entries
+        self.sections[table][7] += len(objects)
+        for i, header in enumerate(self.sections):
+            if header[1] == SHT_RELA:
+                self.contents[i] = bytearray().join(
+                    struct.pack(">IIi", place, info + (len(objects) << 8 if info >> 8 >= first_global else 0), addend)
+                    for place, info, addend in struct.iter_unpack(">IIi", bytes(self.contents[i]))
+                )
+
     def write(self, path):
         out = bytearray(self.data[:0x34])
         pos = 0x34

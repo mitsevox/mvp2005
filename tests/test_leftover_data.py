@@ -180,6 +180,28 @@ class Leftover(unittest.TestCase):
     def test_reads_beside_the_leftover_are_not(self):
         self.assertEqual(self.reads(LIS_R9, LWZ_R4, LWZ_R4 | 8), [])
 
+    def test_room_in_bss_copies_nothing(self):
+        path = self.dir / "a.o"
+        elf(path, [(".text", 1, code(ADDI_R4, ADDI_R4)), (".bss", 8, 8)],
+            [("", 0, 0, 0, 3, 2)], {1: [(2, 4, 1, 0), (6, 4, 1, 4)]})
+        obj = Elf(path.read_bytes())
+        obj.sections[obj.index(".symtab")][7] = 2  # both symbols are local
+        with open(Path(leftover_data.CONFIG) / "symbols.txt", "a") as f:
+            f.write(f"sLost = .bss:0x{BASE + 0x104:X}; // type:object size:0x4 scope:local\n")
+        ranges = {".text": [(0x80010000, 0x80010008)], ".bss": [(BASE + 0x100, BASE + 0x10C)]}
+        rows = [("room", BASE + 0x104, BASE + 0x108)]  # outside of the DOL's sections, like all .bss
+        leftover_data.fill(obj, ".bss", rows, ranges, dol(self.dir / "main.dol", code(BLR), ORIGINAL))
+        self.assertEqual(bytes(obj.contents[obj.index(".bss")]), bytes(12))
+        symbols, names = obj.symbols()
+        self.assertEqual((names[2], symbols[2][1:3], symbols[2][5]), ("sLost", [4, 4], 2))
+        relocations = obj.contents[obj.index(".rela.text")]
+        self.assertEqual([struct.unpack_from(">i", relocations, at + 8)[0] for at in (0, 12)], [0, 8])
+
+    def test_room_that_is_read_fails(self):
+        read = dol(self.dir / "main.dol", code(LIS_R9, LWZ_R4 | 0x104), ORIGINAL)
+        ranges = leftover_data.leftovers({".bss": [("room", BASE + 0x104, BASE + 0x108)]})
+        self.assertIn("0x80300104 is read at", self.fails(leftover_data.check_unread, read, ranges))
+
     def test_the_list_is_checked(self):
         good = ["a.cpp", ".rodata", "leftover", "0x80300004", "0x80300008", "why"]
         self.assertEqual(self.rows(good), {"a.cpp": {".rodata": [ROWS[0]]}})
@@ -190,6 +212,7 @@ class Leftover(unittest.TestCase):
             (["a.cpp", ".rodata", "leftover", "0x80300004", "0x80300014", "why"], "splits.txt"),
             (["b.cpp", ".rodata", "leftover", "0x80300004", "0x80300008", "why"], "splits.txt"),
             (["a.cpp", ".rodata", "leftover", "0x80300004", "0x80300008", ""], "six filled columns"),
+            (["a.cpp", ".rodata", "room", "0x80300004", "0x80300008", "why"], "room is for .bss"),
         ]:
             self.assertIn(message, self.fails(self.rows, bad))
         self.assertIn("out of address order", self.fails(self.rows, good, good))
@@ -247,6 +270,27 @@ class Unfinished(unittest.TestCase):
         self.assertIn("1 bytes differ from main.dol's, the first at 0x8030000a",
                       self.fails(self.check, b"ourslostouts", b"ourslostours", rows))
         self.assertIn("4 bytes differ", self.fails(self.check, b"ours....ours", b"oursdeadours"))
+
+    def test_the_variables_around_room_stand_at_their_addresses(self):
+        known = {"sFirst": [(BASE, 4, True)], "sLost": [(BASE + 4, 4, True)], "sLast": [(BASE + 8, 4, True)]}
+
+        def check(*variables):
+            path = self.dir / "a.o"
+            elf(path, [(".bss", 8, 12)],
+                [("", 0, 0, 0, 3, 1), *((name, at, size, 0, 1, 1) for name, at, size in variables)], {})
+            obj = Elf(path.read_bytes())
+            leftover_data.check_ours(obj, ".bss", [], None, leftover_data.Places(obj, {".bss": [self.EXTENT]}, known))
+
+        first, room, last = ("sFirst", 0, 4), ("sLost", 4, 4), ("sLast", 8, 4)
+        check(first, room, last)
+        for variables, wrong in [
+            ((first, room), "sLast with 4 bytes at 0x80300008 is only in symbols.txt"),
+            ((first, room, ("sLast", 4, 4)), "sLast with 4 bytes at 0x80300004 is only in our object"),
+            ((("sFirst", 0, 2), room, last), "at 0x80300000 is only in"),
+            ((first, room, ("sOther", 4, 4), last), "sOther with 4 bytes at 0x80300004 is only in our object"),
+        ]:
+            self.assertIn(wrong, self.fails(check, *variables))
+        self.assertIn("sLost", self.fails(check, first, last))
 
     def test_a_pointer_must_lead_to_the_same_place(self):
         def original(*words):
