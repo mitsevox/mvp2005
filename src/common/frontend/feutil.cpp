@@ -30,6 +30,7 @@
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fesmartoptions.h"
 #include "common/spline.h"
+#include "gc/exception/beastglobals.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realfile/locatbig.h"
 #include "realcore/realfile/syncfile.h"
@@ -48,7 +49,6 @@ extern "C" {
 char* BIG_entryname(const void* header, int index, char* destination);
 }
 
-extern cSpline gPlayerRatingSpline;
 extern ResourceTagStore* lbl_8061EA68;
 
 void LoadTemporaryArchiveBuffer();

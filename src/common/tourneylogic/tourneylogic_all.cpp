@@ -53,6 +53,7 @@
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
+#include "gc/exception/beastglobals.h"
 #include "common/calendar.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/leagues.h"
@@ -2447,8 +2448,6 @@ unsigned int DatabaseEmailReader::GetPlayer() const
         return 0;
     return mEmail.mFirstWord;
 }
-
-extern cSpline gPlayerRatingSpline;
 
 // Text with its own storage.
 template <int N> struct DatabaseTextBuffer {

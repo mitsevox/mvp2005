@@ -85,6 +85,9 @@ private:
                    const char* options, const char* def, int length);
 };
 
+// Makes room for this many members before any record is made.
+void ConfigureTuningMemberCapacity(int capacity);
+
 // The game's list of tuning records, found by type id and name. In progress.
 class cTunablesList {
 public:

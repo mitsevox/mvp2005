@@ -2,6 +2,7 @@
 // round between the menus and a game until the console is switched off. Built inside
 // exception_all.cpp; the file name is ours.
 #include "common/ai/general/aimanager.h"
+#include "common/ai/general/moundinfeet.h"
 #include "common/ai/general/skilltunables.h"
 #include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
@@ -30,6 +31,7 @@
 #include "gamelib/gamelib.h"
 #include "gamelib/gamelibhooks.h"
 #include "gamelib/tunables.h"
+#include "gc/exception/debugswitch.h"
 #include "gc/exception/exceptionreport.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realfile/filesys.h"
@@ -104,17 +106,20 @@ void InitializePlatformMemory();
 void CheckBootProgressiveMode();
 void RefreshHeapFreeSpaceSamples();
 void RegisterFrontEndStates();
-void fn_8014B514();
-void RegisterScriptCommands();
 void StartResetPolling();
 void REAL_addexit(void (*callback)());
 void Unk8032D36C();
 void EnsureRenderClientPool(int alternate);
 }
 
+void RegisterScriptCommands();
 void RegisterAnimationEvents();
 void RegisterAnimationRecords();
 void ReadHeadLooks();
+void CreateTuningRecords();
+
+// Whether a file could be read, for all that reads files through the asset manager.
+ResourceReadStatus gResourceReadStatus;
 
 static const int kMainHeapSize = 0x181BE0;
 
@@ -136,7 +141,6 @@ extern int lbl_8061B9A4;
 extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int gReturnsToStart;
-extern int gDebugEnabled;
 extern cCollisionResource* lbl_8068DA4C;
 extern cPad* lbl_8061B984;
 extern int lbl_8061B9B8;
@@ -309,7 +313,7 @@ void InitializeSystem(int argc, char** argv)
     gRenderManager->SetLoadingBarArea(0.323f, 0.838f, 0.358f, 0.022f);
     gRenderManager->DrawLoadingProgress(2, 0.02f);
     GameSounds::Create();
-    fn_8014B514();
+    CreateTuningRecords();
     RegisterCameras();
     RegisterAnimationEvents();
     RegisterAnimationRecords();

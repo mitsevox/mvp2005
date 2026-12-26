@@ -5,6 +5,9 @@
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/clamp.h"
+#include "common/ai/general/fieldpoints.h"
+#include "common/audio/sndmixer.h"
+#include "common/ai/general/zeropoints.h"
 #include "gc/exception/basepositions.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/mapfile.h"
@@ -21,6 +24,7 @@
 #include "gc/exception/bigfilesizes.cpp"
 #include "gc/exception/stadiumcapture.cpp"
 #include "gc/exception/framerategraph.cpp"
+#include "gc/exception/tuningrecords.cpp"
 #include "gc/exception/main.cpp"
 
 extern const unsigned int lbl_805C5F90[6];
@@ -103,6 +107,18 @@ union PackedColor {
         unsigned int fourth : 8;
     } bytes;
 };
+
+const cFloatColor gColorPaleRed(0.5f, 0.25f, 0.25f, 1.0f, 1.0f);
+const cFloatColor gColorRed(1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+const cFloatColor gColorGreen(0.0f, 0.98f, 0.0f, 1.0f, 1.0f);
+const cFloatColor gColorDarkGreen(0.0f, 0.68f, 0.0f, 1.0f, 1.0f);
+const cFloatColor gColorBlue(0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+const cFloatColor gColorPurple(0.99f, 0.0f, 0.98f, 1.0f, 1.0f);
+const cFloatColor gColorBlack(0.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+const cFloatColor gColorWhite(1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+const cFloatColor gColorYellow(1.0f, 1.0f, 0.0f, 1.0f, 1.0f);
+const cFloatColor gColorCyan(0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+const cFloatColor gColorOrange(1.0f, 0.71f, 0.0f, 1.0f, 1.0f);
 
 // Initializes the color to opaque black.
 cFloatColor::cFloatColor()
@@ -250,14 +266,6 @@ int NextBase(int base)
     int next = base + 1;
     return next > 3 ? 3 : next;
 }
-
-// First, second, third and home, in inches with home plate near the origin.
-static const COORD3 kBasePositions[4] = {
-    {7.5f, 0.0f, 1072.5f},
-    {1080.0f, 0.0f, 1080.0f},
-    {1072.5f, 0.0f, 7.5f},
-    {7.5f, 0.0f, 7.5f},
-};
 
 // Where a base is on the field. Anything that is not a base gives home plate.
 COORD3 GetBasePosition(int base)
