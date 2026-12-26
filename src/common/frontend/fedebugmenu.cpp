@@ -1,5 +1,6 @@
 #include "common/frontend/fedebugmenu.h"
 
+#include "common/assetmanager/ballparklook.h"
 #include "common/database/databasecolumns.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
@@ -36,10 +37,6 @@ extern int gComputerBudgetChange;
 extern bool gUsesForcedStrength;  // the strength of every club is forced to the next number
 extern float gForcedStrength;
 extern bool lbl_8061B98C;  // nothing reads it
-extern bool lbl_8061EAA0;  // the look of the field is forced to the next number
-extern int lbl_8061EAA4;
-extern bool lbl_8061EAA8;  // the look of the sky is forced to the next number
-extern int lbl_8061EAAC;
 
 // Fills the page.
 cFEDebugMenu::cFEDebugMenu(cMenuPages* parent)
@@ -199,10 +196,10 @@ void cFEDebugMenu::Enter() {
     mForceMomentum.SetValue(gUsesForcedStrength);
     mMomentum.SetValue(gForcedStrength);
     mShowDebugText.SetValue(gDrawDebugText);
-    mForceField.SetValue(lbl_8061EAA0);
-    mField.SetValue(lbl_8061EAA4);
-    mForceSky.SetValue(lbl_8061EAA8);
-    mSky.SetValue(lbl_8061EAAC);
+    mForceField.SetValue(gForceMowPattern);
+    mField.SetValue(gForcedMowPattern);
+    mForceSky.SetValue(gForceSky);
+    mSky.SetValue(gForcedSky);
     mRecordPad.SetValue(gRecordsControllers);
     mShowSafeZone.SetValue(gDrawXboxSafeZone);
     if (lbl_8061930C->CountLabelRows()) {
@@ -313,10 +310,10 @@ void cFEDebugMenu::Leave() {
     gUsesForcedStrength = mForceMomentum.GetValue();
     gForcedStrength = mMomentum.GetValue();
     gDrawDebugText = mShowDebugText.GetValue();
-    lbl_8061EAA0 = mForceField.GetValue();
-    lbl_8061EAA4 = mField.GetValue();
-    lbl_8061EAA8 = mForceSky.GetValue();
-    lbl_8061EAAC = mSky.GetValue();
+    gForceMowPattern = mForceField.GetValue();
+    gForcedMowPattern = mField.GetValue();
+    gForceSky = mForceSky.GetValue();
+    gForcedSky = mSky.GetValue();
     gRecordsControllers = mRecordPad.GetValue();
     gDrawXboxSafeZone = mShowSafeZone.GetValue();
     if (lbl_8061930C->CountLabelRows()) {

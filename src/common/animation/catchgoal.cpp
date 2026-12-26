@@ -812,7 +812,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
         flags = 0x20;
     }
     if (points) {
-        int isFirst = selection[1] == lbl_8061EC9C[0];
+        int isFirst = selection[1] == gNoNode;
         int result = node->PlayAhead(target, state, key, &left, pointCount, selection, points, 0,
                                      0, flags | 2);
         if (!(result & cAnimationNode::kReached)) {
@@ -2332,10 +2332,10 @@ int cCatchGoal::GetCatchAtBase(float* time, COORD3* glove, int quick, COORD3* st
             COORD3 points[2];
             int nodes[2];
             nodes[0] = gHipsNode;
-            nodes[1] = lbl_8061EC9C[0];
+            nodes[1] = gNoNode;
             left = 0.0f;
             node->PlayAhead(&state, kind, key, &left, 2, nodes, points, 0, 0, 0x10);
-            if (nodes[1] != lbl_8061EC9C[0]) {
+            if (nodes[1] != gNoNode) {
                 found = 1;
                 *glove = points[1];
                 *time = left;

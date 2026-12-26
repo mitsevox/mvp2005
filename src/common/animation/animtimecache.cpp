@@ -1,9 +1,9 @@
 #include "common/animation/animtimecache.h"
 #include "common/animation/chooser.h"
+#include "common/assetmanager/skeletonnodes.h"
 #include <string.h>
 
 extern unsigned int lbl_806242B4;
-extern signed char lbl_8061EC9C[];
 
 // Forgets every answer, for a player starting a new action.
 void cAnimationTimeCache::Init(cPlayer* player)
@@ -138,7 +138,7 @@ void cAnimationTimeCache::Fill(int* index, int wantPosition, int options)
     float throughTime = 0.0f;
     if (through != 0)
         mPlayer->mNodes618[0]->PlayAhead(&state, through, lbl_806242B4, &throughTime, 2);
-    int node = lbl_8061EC9C[0];
+    int node = gNoNode;
     mPlayer->mNodes618[0]->PlayAhead(&state, animation, event, &time, 1, &node, &position, &angles,
                                      0, 0);
     mAnswers[*index].mTime = (int)((throughTime + time) * (65536.0f / 5.0f));

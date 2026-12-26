@@ -13,8 +13,6 @@
 
 void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
 
-extern ResourceTagStore* lbl_8061EA68;
-
 // Blows up some dust on the field.
 void TestParticleSystem()
 {
@@ -156,7 +154,7 @@ cCreateVenuePage::cCreateVenuePage(cMenuPages* parent)
       mSetGrassColour("Set Grass Colour", 0, 1, 0, 2),
       mSetCelebrationLevel("Set Celebration Level", 0, 1, 1, 6)
 {
-    ResourceTagStore* tags = lbl_8061EA68;
+    ResourceTagStore* tags = gResourceTags;
     AddItem(&mShowClipBox);
     AddItem(&mCycleGeometry);
     AddItem(&mSetWallColour);
@@ -178,7 +176,7 @@ cCreateVenuePage::cCreateVenuePage(cMenuPages* parent)
 // Shows the colours of the ballpark that is put together and its celebration level.
 void cCreateVenuePage::Enter()
 {
-    ResourceTagStore* tags = lbl_8061EA68;
+    ResourceTagStore* tags = gResourceTags;
     mSetSeatColour.SetValue(tags->mSeatColour);
     mSetUpperSeatColour.SetValue(tags->mUpperSeatColour);
     mSetWallColour.SetValue(tags->mWallColour);
@@ -193,7 +191,7 @@ void cCreateVenuePage::Enter()
 void cCreateVenuePage::HandleButton(int button)
 {
     cMenuPages::HandleButton(button);
-    ResourceTagStore* tags = lbl_8061EA68;
+    ResourceTagStore* tags = gResourceTags;
     for (int i = 0; i < tags->count; i++) {
         const char* name = tags->tags[i].name;
         int value = mParts[i].GetValue();
@@ -218,6 +216,6 @@ void cCreateVenuePage::HandleButton(int button)
     tags->mPressBoxColour = pressBox;
     tags->mGrass = grass;
     tags->mCelebrationLevel = celebration;
-    lbl_8061E978->ShowStadiumGroups();
+    gAssetManager->ShowStadiumGroups();
     tags->mHasNewChoices = 1;
 }

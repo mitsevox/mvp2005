@@ -69,7 +69,6 @@ extern int gPrintMemoryUse;        // print what is allocated once, after this f
 
 extern int gDemoCount;     // how many demonstration games have been shown
 extern int gDrawingScenes; // the scenes are being drawn
-extern int lbl_8061E9F4;   // how many frames have been drawn
 
 extern unsigned int gIntervalStarts[INTERVAL_COUNT];
 extern unsigned int gIntervalEnds[INTERVAL_COUNT];
@@ -90,7 +89,7 @@ cGameLoop::cGameLoop()
 {
     mSkipDrawing = 0;
     mBlankFrames = 0;
-    mAssetManager = lbl_8061E978;
+    mAssetManager = gAssetManager;
     if (!gFirstGameLoop)
         gFirstGameLoop = this;
     mSampleScratch = (TimelineChunk*)new ((cMemHeap*)0) char[7500];
@@ -556,7 +555,7 @@ void cGameLoop::RunFrame()
             DrawAnimOwners();
             gDrawingScenes = 0;
             cMoviePlayer::Get()->RestartIfNeeded();
-            ++lbl_8061E9F4;
+            ++gFrameCount;
         }
     }
     if (gPrintMemoryUse) {
@@ -619,7 +618,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     for (int i = 0; i < 2; ++i)
         gRunSpeedsMeasured[i] = 0;
 
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     assetManager->MountModelArchives();
     assetManager->MountMiscModelArchive();
     if (sceneType == kSceneTypeHomeRunShowdown || sceneType == kSceneTypePitcherShowdown || sceneType == kSceneTypeDuel) {
@@ -647,7 +646,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     }
 
     int stadium = setup->mConditions->mStadium;
-    lbl_8061E978->CreateJumbotronTexture();
+    gAssetManager->CreateJumbotronTexture();
     gIsPitcherShowdown = sceneType == kSceneTypePitcherShowdown;
     gIsHomeRunShowdown = sceneType == kSceneTypeHomeRunShowdown;
     assetManager->LoadStadium(stadium, setup->mConditions->mAttendance);
@@ -696,7 +695,7 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
     cOnDemandManager::Get()->ReleaseFinished();
     lbl_8061B934 = TIMER_getticks();
     int sceneType = setup->mSettings->mSceneType;
-    cAssetManager* assetManager = lbl_8061E978;
+    cAssetManager* assetManager = gAssetManager;
     gRenderManager->ReleaseTextureTarget();
     cTunablesList::Get()->ClearOverrides();
     assetManager->ClearTextureCaches();

@@ -75,10 +75,10 @@ void cFEMainMenu::OnEnter() {
     AddProfileButton(navBar, 0);
     char file[128] = "title.";
     strcat(file, "gsh");
-    lbl_8061E978->ReleaseShapeFile(file, 1);
+    gAssetManager->ReleaseShapeFile(file, 1);
     strcpy(file, "license.");
     strcat(file, "gsh");
-    lbl_8061E978->ReleaseShapeFile(file, 1);
+    gAssetManager->ReleaseShapeFile(file, 1);
     if (gOdmTest)
         Get("ODMTEST", true)->SetVisible(true);
 }

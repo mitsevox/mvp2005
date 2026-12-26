@@ -9,6 +9,7 @@
 #include "common/animation/sceneobject.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/umpire/umpireai.h"
+#include "common/assetmanager/skeletonnodes.h"
 #include "gamelib/corelib/geometry.h"
 
 extern "C" {
@@ -25,7 +26,6 @@ float gGoalOptionThree = 12.0f;
 float gGoalOptionFour = -1.0f;
 float gGoalOptionFive = -1.0f;
 int gUnk8061E6B4 = 0;               // nothing reads this one
-extern signed char lbl_8061EC9C[];  // the nodes a move is measured by
 
 // The larger of a and b.
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -942,7 +942,7 @@ int cPlayerAction::PredictEvent(int event, float* time, COORD3* hips, COORD3* po
     cChooseTarget target(player);
     if (hips) {
         COORD3 points[2];
-        int selection[2] = { gHipsNode, lbl_8061EC9C[0] };
+        int selection[2] = { gHipsNode, gNoNode };
         Predict(event, &target, -1.0f, points, selection, 2);
         *hips = points[1];
     } else {

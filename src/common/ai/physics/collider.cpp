@@ -163,7 +163,7 @@ void cColliderManager::ClientSlot13()
 cCollider::cCollider(cTPScene* scene)
 {
     mScene = scene;
-    mGeometry = lbl_8061E978->GetBallparkGeometry();
+    mGeometry = gAssetManager->GetBallparkGeometry();
 }
 
 cCollider::~cCollider()
