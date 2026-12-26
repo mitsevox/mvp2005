@@ -35,6 +35,7 @@ public:
     virtual void OnExtraClosed(int id, int isHome, bool confirmed);
     virtual int HasPanel(int pad);
     virtual void UpdateControllers();
+    virtual int AreControllersStored() { return mControllersStored; }
     // Closes a side on the bar with the controllers.
     virtual void LockController(int side);
     // Takes the profile away from the user of a side.

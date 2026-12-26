@@ -15,6 +15,8 @@ struct BallMeetingPoint;
 struct CatchWindows {
     enum { MAX_WINDOWS = 10 };
 
+    CatchWindows() : mDelay(0.0f), mCount(0), mMode(3), mBeforeBallpark(0) {}
+
     float mDelay;                // 0x00 seconds until the fielders may start
     float mStart[MAX_WINDOWS];   // 0x04 seconds from now
     float mEnd[MAX_WINDOWS];     // 0x2C seconds from now

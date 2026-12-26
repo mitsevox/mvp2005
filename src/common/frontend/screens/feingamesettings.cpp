@@ -14,7 +14,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/feutil.h"
-#include "common/frontend/screens/feigminisettings.h"
+#include "common/frontend/screens/fesettingslists.h"
 #include "common/audio/audio.h"
 #include "common/audio/volumes.h"
 #include "common/input/controllers.h"

@@ -22,6 +22,6 @@ int SFILTER_ft24_32(void *, int count, void *input, void *output, int) {
 
 // Installs the clipped converter in a fresh filter state.
 void SFILTER_ft24_32init(FT24_32STATE *state) {
-    state->unk04 = 0;
-    state->filter = SFILTER_ft24_32;
+    state->link.restore = 0;
+    state->link.filter = SFILTER_ft24_32;
 }

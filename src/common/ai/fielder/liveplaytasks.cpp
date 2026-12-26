@@ -28,13 +28,11 @@ int CompareLivePlayAngles(const void* left, const void* right);
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
 extern "C" void fn_80208C84(FieldingPredictor* predictor, int sliding, int option);
 extern "C" bool fn_801F5394(cLivePlayAI* ai, cPlayer* fielder, COORD3* move, float* push);
-extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
 extern "C" void fn_801F7B60(cLivePlayAI* ai, cPlayer* fielder, int base, FielderTask* task);
 extern "C" void fn_80212AC0(cLivePlayAI* ai, COORD3* point, COORD3* facing);
 extern "C" bool fn_80216CF4(cLivePlayAI* ai, cPlayer* fielder, cPlayer* receiver, int base,
                             int play, int* animation, float* catchTime, COORD3* glove,
                             COORD3* facing, float* arrival, COORD3* release);
-extern int lbl_8061D138;
 extern "C" void fn_80224630(cLivePlayAI* ai, int slot, FielderTask* task);
 extern bool gDisableEndPlayTimer;
 extern "C" int fn_80225970(cLivePlayAI* ai, float* time);
@@ -475,7 +473,7 @@ void LivePlaySituation::Reset()
     mUnk654.Clear();
     mUnk44 = 0;
     mOutCandidates.Reset();
-    mUnk5FC.Clear();
+    mBaseTimes.Clear();
     mAdditional.mSlot = -1;
     mTracked.mTrackedSlot = -1;
     mTracked.mAlternateSlot = -1;
@@ -2836,7 +2834,7 @@ void cLivePlayAI::UpdateTask6(int slot, FielderTaskRecord* record)
                 QueueTask41();
                 if (ball->mReceiver == ball->mThrower) {
                     if (IsUserFielding() == 1)
-                        fn_801EC944(this, ball->mThrower->mInt460);
+                        ChaseLooseBallAsUser(ball->mThrower->mInt460);
                     else
                         ChaseLooseBall(ball->mThrower->mInt460);
                 }
@@ -4211,6 +4209,10 @@ void cLivePlayAI::UpdateTask9(int slot, FielderTaskRecord* record)
     }
 }
 
+// When this is set, nobody is sent after a ball that gets past the fielder at the wall. The game
+// leaves it off.
+int gNobodyChasesWallBall = 0;
+
 // Task 10 catches or fields a ball at the wall. Once the situation's mUnk58 is over 5, a ball
 // within five feet of the fielder is put in their glove. Somebody is sent after the ball as in
 // task 9.
@@ -4236,7 +4238,7 @@ void cLivePlayAI::UpdateTask10(int slot, FielderTaskRecord* record)
             }
         }
     }
-    if (lbl_8061D138 == 0 && task.mUnk84 >= GetScheduledTime()) {
+    if (gNobodyChasesWallBall == 0 && task.mUnk84 >= GetScheduledTime()) {
         float landing = ball->GetRemainingTime() + mScene->GetFrameTime();
         if (landing >= task.mUnk84) {
             SetScheduledTime(landing);
@@ -4808,6 +4810,11 @@ void cLivePlayAI::UpdateWhenBallHolderNotPrimary()
     if (refresh)
         AssignBallHolderAsPrimary();
 }
+
+// The same two settings as FindSteeredFielder's below, for fn_80225970, which picks the fielder to
+// switch to when nobody is asked for.
+float gNearSwitchRatio = 1.2f;
+int gMaxNearSwitches = 3;
 
 // The fielder in view that a push of the stick to the left or the right selects, or -1. It is the
 // one, other than the pitcher, the hurt fielder and the one in slot, for whom the stick points

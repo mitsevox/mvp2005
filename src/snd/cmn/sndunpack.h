@@ -85,13 +85,13 @@ typedef unsigned int (*UNPACKGETFRAME)(void *);
 struct UNPACKINITPARAMS {
     void *samples;
     void *loopSamples;
-    char pad08[4]; // Parameter unused by the unpack initializers.
+    int channels;  // Not read by the unpack initializers.
     unsigned int frames;
     unsigned int loopStart;
     unsigned int loopEnd;
     int unpack;
     int voice;
-    char pad20[4]; // Parameter unused by the unpack initializers.
+    int cpuTypes;  // Not read by the unpack initializers.
     int format;
     UNPACKGETFRAME getFrame;
 };
@@ -196,24 +196,55 @@ typedef void (*UNPACKINIT)(void *, UNPACKINITPARAMS *);
 
 struct SNDMIXVOICE;
 
-// In progress. The MIXI_initunpack routines populate the callback and state-size arrays.
-// The same mixer block holds the software voice pointer and PCM conversion callback.
-struct MIXUNPACKREGISTRY {
+// The sample formats that the software mixer can have an unpacker for.
+enum {
+    MIX_FORMAT_PCM16,
+    MIX_FORMAT_EAXA,
+    MIX_FORMAT_MT10,
+    MIX_FORMAT_MT5,
+    MIX_FORMAT_LAYER3,
+    MIX_FORMAT_EALAYER3,
+    MIX_FORMAT_COUNT
+};
+
+// The ways a sample can play: once, in a loop, or from a stream's packets.
+enum {
+    MIX_UNPACK_ONCE,
+    MIX_UNPACK_LOOP,
+    MIX_UNPACK_PACKETS,
+    MIX_UNPACK_COUNT
+};
+
+// The driver's settings for a new software mixer.
+struct MIXCREATEOPTS {
     int rate;
-    void (*freeVoice)(int voice);
-    unsigned char voiceCount;
+    void (*freeVoice)(int);
+    unsigned char voices;
     unsigned char channels;
-    char pad0A[4]; // Mixer setup before the resampler setting.
+    unsigned char reservedA;
+};
+
+// The software mixer's state: the driver's settings, the unpackers for each sample format, the work
+// buffers and the voices.
+struct MIXUNPACKREGISTRY {
+    MIXCREATEOPTS options;
+    short maxFrames;
     unsigned char resampleQuality;
-    char pad0F[9]; // Mixer setup between the resampler setting and unpacker callbacks.
-    UNPACKINIT unpackInit[18];
-    int unpackStateSize[18];
-    char padA8[0x40]; // Mixer work buffers before the ending sample accumulators.
+    void (*processFx)(int);
+    void **fx; // For each effects bus, whether an effect listens to it.
+    UNPACKINIT unpackInit[MIX_FORMAT_COUNT][MIX_UNPACK_COUNT];
+    int unpackStateSize[MIX_FORMAT_COUNT][MIX_UNPACK_COUNT];
+    void *workAllocations[2];
+    float *work[2];
+    void *mixAllocations[6];
+    float *mix[6];
     float dryHistory[6];
     float *wetHistory;
-    char pad104[0xD8]; // Mixer work fields before the voice pointer.
+    SNDFILTERLINK *outputFilter[6];
+    SNDFILTERLINK *masterFilter[6];
+    FT24_32STATE converter[6];
     SNDMIXVOICE *voices;
-    char pad1E0[4]; // Mixer callback outside the unpacker interface.
+    void (*mixSamples)(int, const float *, float *, float);
     void (*decode16)(int, const short *, float *);
     char pad1E8[4]; // Mixer state after the PCM conversion callback.
 };

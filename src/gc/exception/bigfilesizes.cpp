@@ -6,9 +6,6 @@
 #include "realcore/realfile/locatbig.h"
 #include <stdio.h>
 
-// The most the archives may hold together, in KB.
-#define BIG_FILE_LIMIT 4000
-
 // One file of an archive while it is measured.
 struct cBigFileEntry {
     char mPad00[0x20]; // 0x00 unknown: not used here
@@ -17,11 +14,6 @@ struct cBigFileEntry {
     int mPacked;       // 0x28 counts its size once unpacked
 };
 
-extern int gFrontendBigSize;
-extern int gFEOnlyBigSize;
-extern int gSharedBigSize;
-extern int gBigSizeUnk3;
-extern int gBigFilesOverLimit;
 extern char gBigFileSizeText[];
 
 // Adds up the files of an archive and keeps the total in KB. frontend.big is given as

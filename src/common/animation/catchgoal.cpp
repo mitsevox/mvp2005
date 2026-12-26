@@ -31,27 +31,34 @@ extern unsigned int lbl_806242B0;
 extern unsigned int lbl_806242B4;
 extern bool gBobbleHitBallActive;
 extern bool gDropHitBallActive;
-extern int gAlwaysBobbleActive;
-extern int gAlwaysDropActive;
-extern int gNeverBobbleActive;
-extern int gNeverDropActive;
-extern float lbl_8061E6C8;
-extern float lbl_8061E6CC;
-extern float lbl_8061E6D0;
-// A hit ball that comes within this long of the glove, this near, is caught without a step.
-extern float gCatchStayTime;             // in seconds: 0.15
-extern float gCatchStayDistanceSquared;  // in inches: 48 squared
-// How fast a fielder has to get to the wall for its fast catches, in inches a second.
-extern float gWallLeapFastSpeed;         // 160
-extern float gWallFastSpeed;             // 160
-extern float lbl_8061E6E4;
-extern float lbl_8061E6E8;
-extern float lbl_8061E6EC;
-extern float lbl_8061E6F0;
-extern float lbl_8061E6F4;
-extern float lbl_8061E6F8;
-extern float lbl_8061E6FC;
 extern const COORD3 gNoCoords;
+
+// 1 to have every catch bobbled or dropped, or none.
+int gAlwaysBobbleActive = 0;
+int gAlwaysDropActive = 0;
+int gNeverBobbleActive = 0;
+int gNeverDropActive = 0;
+float gWaitForBallFeet = 4.0f;      // a fielder who waits goes on while the ball is this near
+float gCatchLeadTime = 0.6f;        // three of the catches start this many seconds early
+float gHoldRunnerFeet = 45.0f;      // a batter this far from first leaves the play there time
+// A hit ball that comes within this long of the glove, in seconds, this near, is caught without a
+// step.
+float gCatchStayTime = 0.15f;
+float gCatchStayDistanceSquared = FEET_SQUARED(4.0f);
+// How fast a fielder has to get to the wall for its fast catches, in inches a second.
+float gWallLeapFastSpeed = 160.0f;
+float gWallFastSpeed = 160.0f;
+// What a fielder's run to a catch costs. The first two are what the animations of codes 28 and 29,
+// and of codes 20, 22 and 25, add, as a part of what is left of them.
+float gCode28ExtraPart = 0.2f;
+float gCode20ExtraPart = 2.0f;
+// The seconds that a whole settling, turning and stepping animation takes.
+float gSettleTime = 0.4f;
+float gTurnTime = 0.7f;
+float gStepTime = 0.6f;
+// The first inches after a turn or a step are run at no more than this speed, in inches a second.
+float gRunStartSpeed = 4.0f * 39.37008f;
+float gRunStartLength = 18.0f;
 
 // Clears the request for a new catch.
 void cCatchGoal::Reset()
@@ -302,7 +309,7 @@ int cCatchGoal::Update(cPlayer* player)
         if (IsAnimationCode9Or11(player, 0) && ball) {
             COORD3 ballPosition = ball->GetPosition();
             if (!(FlatDistanceSquared(ballPosition, position)
-                  > (lbl_8061E6C8 * 12.0f) * (lbl_8061E6C8 * 12.0f))) {
+                  > (gWaitForBallFeet * 12.0f) * (gWaitForBallFeet * 12.0f))) {
                 UpdateMovement(player);
                 return 1;
             }
@@ -735,7 +742,7 @@ void cCatchGoal::PlayAtBase(cPlayer* player, int kind, float left)
     }
     if ((kind == 0xA84A0C58 || kind == 0xFA52B1B5 || kind == 0xF90D27A1) && left > 0.0f) {
         float at = player->mNodes618[0]->GetAnimationTime(0);
-        float step = lbl_8061E6CC * (1.0f - at);
+        float step = gCatchLeadTime * (1.0f - at);
         float rate = (mTimeToCatch + step) / left;
         if (rate > 0.0f)
             rate = CLAMP(rate, 1.0f, 5.0f);
@@ -1177,7 +1184,7 @@ void cCatchGoal::SetHoldRunner(cPlayer* player)
         if (force) {
             float distance = FlatDistanceSquared(scene->GetPlayer(9)->GetGroundPosition(),
                                                  kBasePositions[0]);
-            if (distance > (lbl_8061E6D0 * 12.0f) * (lbl_8061E6D0 * 12.0f))
+            if (distance > (gHoldRunnerFeet * 12.0f) * (gHoldRunnerFeet * 12.0f))
                 player->mRecord734.SetInUse(kValue45, 1);
         }
     }
@@ -1750,8 +1757,8 @@ int cCatchGoal::MeetBall(cPlayer* player, cChooseTarget* target)
     int moved = 0;
     float now = scene->GetFrameTime();
     cBallActor* ball = scene->mBall;
-    const float window = 1.0f / 12.0f;
     mTimeOffset = 0.0f;
+    const float window = 1.0f / 12.0f;
     mOffset = gZeroCoord3;
     if (mHasDestination && !target && ball->mAction == BALL_HIT && !mFlag22) {
         float catchTime = GetCombinedTime();
@@ -2474,10 +2481,10 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
             return settleTime;
         float extra = 0.0f;
         if (IsAnimationCode28Or29(player, target) == 1)
-            extra = lbl_8061E6E4;
+            extra = gCode28ExtraPart;
         else if (IsAnimationCode22Or25Alternate(player, target) == 1
                  || IsAnimationCode20(player, target) == 1)
-            extra = lbl_8061E6E8;
+            extra = gCode20ExtraPart;
         if (extra != 0.0f) {
             time += left * extra;
             part = 1.0f;
@@ -2504,27 +2511,27 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
         if (settles && settleTime > 0.0f)
             settleLeft = settleTime;
         else
-            settleLeft = settlePart * lbl_8061E6EC;
+            settleLeft = settlePart * gSettleTime;
         float turnLeft = 0.0f;
         if (turns && startTime > 0.0f)
             turnLeft = startTime;
         else
-            turnLeft = turnPart * lbl_8061E6F0;
+            turnLeft = turnPart * gTurnTime;
         float stepLeft = 0.0f;
         if (steps && startTime > 0.0f)
             stepLeft = startTime;
         else
-            stepLeft = stepPart * lbl_8061E6F4;
+            stepLeft = stepPart * gStepTime;
         time += settleLeft;
         time += turnLeft;
         time += stepLeft;
         if (turnPart > 0.0f || stepPart > 0.0f) {
-            float length = lbl_8061E6FC;
+            float length = gRunStartLength;
             length = CLAMP(length, 0.0f, distance);
-            float rate = lbl_8061E6F8;
+            float rate = gRunStartSpeed;
             rate = CLAMP(rate, 0.0f, speed);
             time += length / rate;
-            distance -= lbl_8061E6FC;
+            distance -= gRunStartLength;
             distance = MAX(distance, 0.0f);
         }
         if (hasLastStep) {

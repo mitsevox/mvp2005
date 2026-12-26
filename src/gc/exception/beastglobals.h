@@ -4,6 +4,8 @@
 
 #include "gamelib/tunables.h"
 
+class cSpline;
+
 // Lists the game's loose global settings, mostly debug displays, so they can be tuned like any
 // other record. It has no members of its own. The name is EA's, from its type string.
 class cBeastGlobals : public cTunables {
@@ -15,5 +17,8 @@ public:
     virtual cTunables* Create();
     virtual void Slot8();
 };
+
+// Turns a player's rating into the number that the menus show.
+extern cSpline gPlayerRatingSpline;
 
 #endif

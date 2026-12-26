@@ -18,7 +18,7 @@
 #include <stdio.h>
 
 // The uniforms on sale, one entry for each row of the shop: the text of the first column.
-static const int sUniformNames[] = {
+const int cFEUnlockables::sUniformNames[] = {
     22200, 17204, 22197, 17200, 22196, 17203, 22190, 17202, 22197, 17201, 22204, 17200,
     22188, 17201, 22206, 17202, 22198, 17203, 22199, 17204, 22191, 17207, 22184, 17206,
     22177, 17205, 22200, 17208, 22203, 17206, 22209, 17209, 22205, 17208, 22192, 17207,
@@ -31,7 +31,7 @@ static const int sUniformNames[] = {
     22178, 17226, 22187, 17226, 17208, 22209, 17225, 22192, 17208, 22185, 22209};
 
 // The text of the second column.
-static const int sUniformTexts[] = {
+const int cFEUnlockables::sUniformTexts[] = {
     22766, 17302, 22761, 17295, 22756, 17300, 22762, 17298, 23029, 17297, 22773, 17294,
     22777, 17296, 22782, 17299, 22765, 17301, 22248, 17303, 22249, 17308, 22250, 17307,
     22769, 17304, 22251, 17311, 22772, 17306, 22790, 17312, 22780, 17310, 22796, 17309,
@@ -44,32 +44,32 @@ static const int sUniformTexts[] = {
     22788, 17346, 22272, 17347, 23852, 22789, 17344, 22274, 23853, 22252, 22273};
 
 // 1 for a uniform whose name is shown before it is bought; the others are secrets.
-static const int sUniformKnown[] = {
+const int cFEUnlockables::sUniformKnown[] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // The stadiums on sale: the text of the first column.
-static const int sStadiumNames[] = {17283, 23150, 22285, 17282, 22287, 17289, 17285, 22289,
+const int cFEUnlockables::sStadiumNames[] = {17283, 23150, 22285, 17282, 22287, 17289, 17285, 22289,
                                     22290, 22286, 22284, 17286, 17287, 17284, 22283};
 
 // The text of the second column.
-static const int sStadiumTexts[] = {17407, 23151, 22293, 17406, 22295, 17413, 17409, 22297,
+const int cFEUnlockables::sStadiumTexts[] = {17407, 23151, 22293, 17406, 22295, 17413, 17409, 22297,
                                     22298, 22294, 22292, 17410, 17411, 17408, 22291};
 
 // The number each of them has in the game.
-static const int sStadiumNumbers[] = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45};
+const int cFEUnlockables::sStadiumNumbers[] = {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45};
 
 // 1 for a stadium that is no secret.
-static const int sStadiumKnown[] = {1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1};
+const int cFEUnlockables::sStadiumKnown[] = {1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1};
 
 // The rows of the two players that are not for sale: each comes with one of the two legends teams,
 // once the user has bought all of its players.
 enum { kTeamPrizePlayer1 = 61, kTeamPrizePlayer2 = 62 };
 
 // The players on sale: the text of the first column.
-static const int sPlayerNames[] = {
+const int cFEUnlockables::sPlayerNames[] = {
     17257, 17256, 22130, 17258, 17230, 22137, 17259, 17233, 17232, 22129, 17231, 17234, 22131,
     22138, 17236, 22133, 17237, 17260, 17262, 22132, 17264, 17235, 17240, 17266, 22139, 17261,
     17242, 17243, 17269, 22135, 17263, 17272, 17268, 17239, 22134, 17265, 17267, 17271, 17245,
@@ -77,7 +77,7 @@ static const int sPlayerNames[] = {
     17277, 17251, 17252, 17249, 17276, 17278, 17253, 17254, 22140, 17255, 17281};
 
 // The text of the second column.
-static const int sPlayerTexts[] = {
+const int cFEUnlockables::sPlayerTexts[] = {
     17381, 17380, 22142, 17382, 17354, 22149, 17383, 17357, 17356, 22141, 17355, 17358, 22143,
     22150, 17360, 22145, 17361, 17384, 17386, 22144, 17388, 17359, 17364, 17390, 22151, 17385,
     17366, 17367, 17393, 22147, 17387, 17396, 17392, 17363, 22146, 17389, 17391, 17395, 17369,
@@ -85,14 +85,14 @@ static const int sPlayerTexts[] = {
     17401, 17375, 17376, 17373, 17400, 17402, 17377, 17378, 22152, 17379, 17405};
 
 // Two more texts for each player, which no code reads.
-static const int sPlayerUnk1698[] = {
+const int cFEUnlockables::sPlayerUnk1698[] = {
     18019, 18018, 22154, 18020, 17993, 22161, 18021, 17996, 17995, 22153, 17994, 17997, 22155,
     22162, 17999, 22157, 18000, 18022, 18024, 22156, 18026, 17998, 18003, 18028, 22163, 18023,
     18005, 18006, 18031, 22159, 18025, 18034, 18030, 18002, 22158, 18027, 18029, 18033, 18008,
     18036, 18037, 18001, 18009, 18032, 18007, 18035, 18042, 22160, 18013, 18011, 18010, 18041,
     18039, 18014, 18015, 18012, 18038, 18040, 18016, 18017, 22164, 18042, 18042};
 
-static const int sPlayerUnk1794[] = {
+const int cFEUnlockables::sPlayerUnk1794[] = {
     18069, 18068, 22166, 18070, 18043, 22173, 18071, 18046, 18045, 22165, 18044, 18047, 22167,
     22174, 18049, 22169, 18050, 18072, 18074, 22168, 18076, 18048, 18053, 18078, 22175, 18073,
     18055, 18056, 18081, 22171, 18075, 18084, 18080, 18052, 22170, 18077, 18079, 18083, 18058,
@@ -100,18 +100,18 @@ static const int sPlayerUnk1794[] = {
     18089, 18064, 18065, 18062, 18088, 18090, 18066, 18067, 22176, 18092, 18092};
 
 // 1 for a player who is no secret.
-static const int sPlayerKnown[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+const int cFEUnlockables::sPlayerKnown[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                                    1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                                    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // The legends teams: the text of the first column.
-static const int sLegendNames[] = {17290, 17291};
+const int cFEUnlockables::sLegendNames[] = {17290, 17291};
 
 // The text of the second column.
-static const int sLegendTexts[] = {17414, 17415};
+const int cFEUnlockables::sLegendTexts[] = {17414, 17415};
 
 // Both teams are secrets.
-static const int sLegendKnown[] = {0, 0};
+const int cFEUnlockables::sLegendKnown[] = {0, 0};
 
 // Starts with no profile and no elements.
 cFEUnlockables::cFEUnlockables(const char* name, bool visible, bool enabled, int x, int y,
@@ -176,7 +176,7 @@ void cFEUnlockables::Update() {
 // Buys the reward of the selected row.
 bool cFEUnlockables::OnAccept(int pad) {
     cDatabaseTableManager* database = lbl_8061930C;
-    unsigned int credits = database->GetRowColumn(mProfile, 8);
+    unsigned int credits = database->GetRowColumn(mProfile, PROFILE_CREDITS);
     int row = mGrid->GetRow();
     switch (mReward) {
     case REWARD_PLAYERS: {
@@ -416,7 +416,7 @@ void cFEUnlockables::ShowCredits() {
     char text[400];
     int count;
     cDatabaseTableManager* database = lbl_8061930C;
-    sprintf(text, "%d", database->GetRowColumn(mProfile, 8));
+    sprintf(text, "%d", database->GetRowColumn(mProfile, PROFILE_CREDITS));
     mUser->Get("CREDITS", true)->AsText()->SetText(text);
     switch (mReward) {
     case REWARD_PLAYERS:

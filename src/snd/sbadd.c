@@ -1,5 +1,6 @@
 // Both SN maps place sample bank installation in sbadd.o.
 #include "snd/cmn/sndcmn.h"
+#include "snd/cmn/snddrv.h"
 
 // Delivers each patch user-data block to registered clients, consuming the pending entries.
 void SNDBANKI_userdatacallback(SNDIPATCHHEADER *header, int type) {
@@ -26,7 +27,7 @@ int SNDbankadd(int *handle, void *data) {
     entry->pspuram = 0;
 
     if (bank->spusize) {
-        entry->pspuram = (void *)SNDPLATFORM_memalloc(0x200, bank->spusize + 48);
+        entry->pspuram = (void *)SNDPLATFORM_memalloc(SND_PLAYLOC_DSP, bank->spusize + 48);
         if (!entry->pspuram) {
             entry->phdr = 0;
             entry->locked = 0;
@@ -39,18 +40,18 @@ int SNDbankadd(int *handle, void *data) {
             }
             void *source = (char *)bank + bank->hdrsize + bank->iopcpusize + offset;
             void *destination = (char *)entry->pspuram + offset;
-            int transfer = SNDPLATFORM_download(0x200, source, destination, size);
+            int transfer = SNDPLATFORM_download(SND_PLAYLOC_DSP, source, destination, size);
             while (!SNDPLATFORM_downloadcomplete(transfer)) {}
         }
         int firstOffset = 0;
         for (int patch = 0; patch < bank->numpatches; ++patch) {
             if (bank->patch[patch]) {
                 TAGGEDPATCH *header = (TAGGEDPATCH *)((char *)&bank->patch[patch] + (unsigned int)bank->patch[patch]);
-                SNDBANKI_asyncresolvepatch(0x200, header, (char *)entry->pspuram, &firstOffset);
+                SNDBANKI_asyncresolvepatch(SND_PLAYLOC_DSP, header, (char *)entry->pspuram, &firstOffset);
             }
         }
     }
 
     entry->locked = 0;
-    return bank->spusize || bank->iopcpusize ? 7 : 8;
+    return bank->spusize || bank->iopcpusize ? SNDBANK_KEEPHEADER : SNDBANK_KEEPALL;
 }

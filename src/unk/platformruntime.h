@@ -28,8 +28,18 @@ int VMAlloc(unsigned long virtualAddress, unsigned long size);
 void VMStoreAllPages();
 }
 
+// The loading of virtual memory pages since the game started (virtualmemory.cpp): the time spent,
+// how many pages, and how many frames loaded more than 10.
+extern unsigned int gPageFaultTime;
+extern int gPageFaultCount;
+extern int gFramesOverFaultLimit;
+
 struct ArchiveMemoryClass {
     ArchiveMemoryClass();
+
+    int GetPageFaultCount() const { return gPageFaultCount; }
+    int GetPageFaultTime() const { return gPageFaultTime; }
+    int GetFramesOverFaultLimit() const { return gFramesOverFaultLimit; }
 
     int mClassId;
 };
@@ -60,6 +70,13 @@ unsigned int GetMainHeapFreeKiB();
 unsigned int GetMainHeapLargestFreeBlockKiB();
 unsigned int GetFrontendHeapFreeKiB();
 unsigned int GetFrontendHeapLargestFreeBlockKiB();
+// The least of each since the game started.
+unsigned int GetDefaultHeapMinimumFreeKiB();
+unsigned int GetDefaultHeapMinimumLargestFreeBlockKiB();
+unsigned int GetMainHeapMinimumFreeKiB();
+unsigned int GetMainHeapMinimumLargestFreeBlockKiB();
+unsigned int GetFrontendHeapMinimumFreeKiB();
+unsigned int GetFrontendHeapMinimumLargestFreeBlockKiB();
 }
 
 #endif

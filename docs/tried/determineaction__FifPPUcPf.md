@@ -1,8 +1,7 @@
-# determineaction
+# determineaction (GV4E69-rev0)
 
-The candidate compares the accumulated frame error for an ordinary block
-against the error after a splice, then commits the selected timing cursor and
-frame error. The retained C++ profile emits the same 83 instructions by
-count. The objdiff score is 98.13% and the pinned instruction alignment is
-71.08%. Operand order and the registers for the action pointer, interval
-length and alternate error still differ. The original routine stays linked.
+Chooses whether the next block of a stretched sound is copied, lengthened or shortened. It compares the timing error of a
+plain copy with the error of the next splice of the recipe, then takes the smaller one.
+
+The committed form has the target's 83 instructions: 99.40% in objdiff, 88.0% in trial.py. What differs is the
+registers of the recipe pointer and the splice length. The original object stays linked.

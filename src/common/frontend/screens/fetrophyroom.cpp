@@ -114,13 +114,15 @@ void cFETrophyRoom::ShowTrophy() {
             grid->SetVisible(false);
         }
         for (unsigned int i = 0; i < places && i < count; i++) {
-            sprintf(text, "%d", database->GetRowSectionEntryField(mProfile, mShownTrophy, i, 0));
+            sprintf(text, "%d",
+                    database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_YEAR));
             grid->SetCellText(i, 0, text, FEELEMENT_TEXT);
             database->ReadRowSectionEntryText(mProfile, mShownTrophy, i, name, 18);
             grid->SetCellText(i, 1, name, FEELEMENT_TEXT);
-            int position = database->GetRowSectionEntryField(mProfile, mShownTrophy, i, 1);
+            int position =
+                database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_POSITION);
             grid->SetCellText(i, 2, GetPositionName(position), FEELEMENT_TEXT);
-            int league = database->GetRowSectionEntryField(mProfile, mShownTrophy, i, 2);
+            int league = database->GetRowSectionEntryField(mProfile, mShownTrophy, i, HONOR_FIELD_LEAGUE);
             grid->SetCellText(i, 3, lbl_8061977C->GetText(GetLeagueText(league)),
                               FEELEMENT_TEXT);
         }

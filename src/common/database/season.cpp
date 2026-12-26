@@ -14,6 +14,7 @@
 #include "common/database/ownerstadium.h"
 #include "common/database/playoffs.h"
 #include "common/database/rosters.h"
+#include "common/database/teamgoals.h"
 #include "common/database/teamrecords.h"
 #include "common/deleteandclear.h"
 #include "common/frontend/febeastmomentumlogic.h"
@@ -38,14 +39,6 @@ enum {
 };
 
 extern "C" {
-// The fields of the coaches', the scouts' and the trainers' tables that hold a rating.
-int fn_8052DD18();
-int fn_8052DD20(int index);
-int fn_8053125C();
-int fn_80531264(int index);
-int fn_80599A64();
-int fn_80599A6C(int index);
-
 int fn_805421B8(cAudioNames* names, const char* name);
 
 }
@@ -54,12 +47,12 @@ int fn_805421B8(cAudioNames* names, const char* name);
 cSeason* cSeason::sSeason = 0;
 
 // The programmers' menu can put other numbers in the place of how strong a club is, how much its fans
-// care about a game and how good its next starter is.
-int gUsesForcedStrength = 0;
+// care about a game and how well it draws as the visitors (GetStarterRating).
+bool gUsesForcedStrength = false;
 float gForcedStrength = 0.0f;
-int gUsesForcedFanInterest = 0;
+bool gUsesForcedFanInterest = false;
 int gForcedFanInterest = 5;
-int gUsesForcedStarterRating = 0;
+bool gUsesForcedStarterRating = false;
 float gForcedStarterRating = 0.5f;
 
 // Nothing is made before the season is played.
@@ -389,7 +382,7 @@ void cSeason::RankTeams(unsigned int teams, int byPayroll)
 }
 
 // Whether the regular season has just ended.
-int cSeason::IsRegularSeasonOver()
+bool cSeason::IsRegularSeasonOver()
 {
     if (mStop == SEASON_STOP_END_OF_REGULAR_SEASON)
         return 1;
@@ -399,7 +392,7 @@ int cSeason::IsRegularSeasonOver()
 }
 
 // Whether the playoffs have just ended.
-int cSeason::ArePlayoffsOver()
+bool cSeason::ArePlayoffsOver()
 {
     if (mStop == SEASON_STOP_END_OF_PLAYOFFS)
         return 1;
@@ -409,7 +402,7 @@ int cSeason::ArePlayoffsOver()
 }
 
 // Whether spring training has just ended.
-int cSeason::IsSpringTrainingOver()
+bool cSeason::IsSpringTrainingOver()
 {
     if (mStop == SEASON_STOP_END_OF_SPRING_TRAINING)
         return 1;
@@ -420,7 +413,7 @@ int cSeason::IsSpringTrainingOver()
 
 // Whether the last game of every level has been played. Without a schedule for the lowest level,
 // only the majors count.
-int cSeason::IsScheduleOver()
+bool cSeason::IsScheduleOver()
 {
     cDatabaseTableManager* database = lbl_8061930C;
     int majors = database->CountGames(kTeamLevelMajor);
@@ -478,7 +471,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
         && (flags & (START_DRAFT_LISTED | START_DRAFT_RANDOM | START_DRAFT_USERS_FIRST));
     int hasStaffDraft = staffDraftMode ? 1 : 0;
     if (hasStaffDraft == 1) {
-        int order = cFESettings::Get()->mData.mUnk58C;
+        int order = cFESettings::Get()->mData.mStaffDraftOrder;
         mOffseason->StartStaffDraft(order, staffDraftMode);
         database->RemoveAllStaff();
         if (order == DRAFT_ORDER_USERS_FIRST)
@@ -542,7 +535,7 @@ void cSeason::StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode)
         mState = SEASON_STOPPED;
     }
     if (staffDraftMode) {
-        int order = cFESettings::Get()->mData.mUnk58C;
+        int order = cFESettings::Get()->mData.mStaffDraftOrder;
         mOffseason->StartStaffDraft(order, staffDraftMode);
         if (order == DRAFT_ORDER_USERS_FIRST)
             mIsStaffDraftPending = 1;
@@ -849,25 +842,25 @@ void cSeason::ResetStaffRatings()
         for (int field = 0; field < numRatings0; ++field)
             database->WriteTable0IntByRow(GetManagerRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
-    int numRatings1 = fn_8052DD18();
+    int numRatings1 = GetHittingCoachRatingCount();
     for (unsigned int row = 0; row < database->CountTable1Rows(); ++row) {
         for (int field = 0; field < numRatings1; ++field)
-            database->WriteTable1IntByRow(fn_8052DD20(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable1IntByRow(GetHittingCoachRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
-    int numRatings2 = fn_8053125C();
+    int numRatings2 = GetPitchingCoachRatingCount();
     for (unsigned int row = 0; row < database->CountTable2Rows(); ++row) {
         for (int field = 0; field < numRatings2; ++field)
-            database->WriteTable2IntByRow(fn_80531264(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable2IntByRow(GetPitchingCoachRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
     int numRatings3 = GetNumScoutRatings();
     for (unsigned int row = 0; row < database->CountTable3Rows(); ++row) {
         for (int field = 0; field < numRatings3; ++field)
             database->WriteTable3IntByRow(GetScoutRatingField(field), row, DYNASTY_STAFF_RATING);
     }
-    int numRatings4 = fn_80599A64();
+    int numRatings4 = GetTrainerRatingCount();
     for (unsigned int row = 0; row < database->CountTable4Rows(); ++row) {
         for (int field = 0; field < numRatings4; ++field)
-            database->WriteTable4IntByRow(fn_80599A6C(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable4IntByRow(GetTrainerRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
     database->PopulateSecondaryTableStorage();
 }
@@ -909,7 +902,7 @@ int cSeason::GetPlayoffRound() const
 }
 
 // Whether it is the offseason.
-int cSeason::IsOffseason() const
+bool cSeason::IsOffseason() const
 {
     if (mOffseason)
         return 1;
@@ -2050,8 +2043,8 @@ void cSeason::ResetCalendar()
     mCalendar->SetSchedules(lbl_8061930C);
 }
 
-// How good the pitcher is that a club starts next, up to 1, weighed against the rest of its
-// rotation. A setting of the programmers' menu forces it.
+// How well a club draws, up to 1: the star power of the hitters in its lineup and that of its next
+// starter count half each. A setting of the programmers' menu forces it.
 float cSeason::GetStarterRating(unsigned int team)
 {
     if (!gUsesForcedStarterRating) {
@@ -2076,8 +2069,7 @@ float cSeason::GetStarterRating(unsigned int team)
     return gForcedStarterRating;
 }
 
-// Tells the game how good the visitors are, by their starting pitcher. In the minors they are all
-// alike.
+// Tells the game how well the visitors draw. In the minors they are all alike.
 void cSeason::SetVisitorStrength()
 {
     cBackend* game = lbl_806192E0->mGames[0];

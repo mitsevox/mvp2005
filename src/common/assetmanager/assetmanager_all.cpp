@@ -253,7 +253,6 @@ extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
 extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
 extern "C" void PollMediaAfterResourceError(const char* path);
 
-extern ResourceReadStatus gResourceReadStatus;
 extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, int flags);
 
 ResourcePoller* gResourcePoller = 0;
@@ -1116,7 +1115,7 @@ void cBatModels::LightModels()
         LightModel(mBrokenBats[i].GetModel());
 }
 
-extern "C" void fn_8043FDC0();
+void DumpMemory();
 extern "C" void fn_8052A220();
 extern char lbl_8052A208[];
 extern char lbl_805A2BB0[];
@@ -1130,7 +1129,7 @@ const int cResourceMemoryPools::sRegionOfPool[2] = { 1, 0 };
 // Describes each backing span and records its original checksum before any reuse.
 cResourceMemoryPools::cResourceMemoryPools()
 {
-    unsigned int firstAddress = reinterpret_cast<unsigned int>(fn_8043FDC0);
+    unsigned int firstAddress = reinterpret_cast<unsigned int>(DumpMemory);
     char* first = reinterpret_cast<char*>(firstAddress);
     mRegions[0].mBase = first;
     mRegions[0].mBackingSize = reinterpret_cast<unsigned int>(lbl_8052A208) - firstAddress;

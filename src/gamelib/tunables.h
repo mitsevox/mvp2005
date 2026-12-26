@@ -18,6 +18,10 @@ class cTunables {
     friend class cCameraHandheldSettings;
 
 public:
+    enum { kMaxTypes = 165 };
+    // One record of each class that has registered.
+    static cTunables* sTypes[kMaxTypes];
+
     cTunables(unsigned int typeId);
     // The same with the class name, which it hashes for the type id (0x8037B3AC).
     cTunables(const char* name);
@@ -81,6 +85,9 @@ private:
                    const char* options, const char* def, int length);
 };
 
+// Makes room for this many members before any record is made.
+void ConfigureTuningMemberCapacity(int capacity);
+
 // The game's list of tuning records, found by type id and name. In progress.
 class cTunablesList {
 public:
@@ -136,12 +143,12 @@ private:
     HANDLE_def* mArchive;     // 0x18
 };
 
-extern cTunablesList* lbl_80624260;
+extern cTunablesList* gTunablesList;
 
 // Whether the list was created already.
 inline bool cTunablesList::Exists()
 {
-    return lbl_80624260 != 0;
+    return gTunablesList != 0;
 }
 
 #endif

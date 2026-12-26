@@ -1,7 +1,9 @@
 // fielderaiprivate.cpp: the fielders' AI (EA's /mvp2004/source/common/ai/fielder/fielderaiprivate.cpp).
 // The last function that names this file is at 0x801E1518, and the constructor at 0x801E92C4 starts
 // the live-play AI. The file edge between them is not in the binary.
+#include "common/camera/camerasettings.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/fielder/fieldersettings.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"
@@ -20,11 +22,10 @@
 #include "gc/exception/positioniterator.h"
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
-extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
-extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
+extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 
-// The debug setting that has every leading runner draw a pickoff. The setting's name is unknown.
-extern bool gAlwaysPickoff;
+// The debug menu's setting "Always Pickoff": every leading runner draws a pickoff.
+bool gAlwaysPickoff = false;
 // The strikes that put a batter out.
 extern const int* lbl_8061B9C4;
 
@@ -42,9 +43,9 @@ static inline int ReadBaseControl(int controller)
     return -1;
 }
 
-// The distance from home plate to the front of the pitcher's rubber in inches, filled in at startup.
-// The name is ours.
-extern const float gRubberDistance;
+// How far from home plate a pitcher may stand and still be near the mound, in inches: eight feet
+// behind the middle of the mound.
+static const float kNearMoundDistance = Length(kMoundPosition) + 96.0f;
 
 // Picks the standing pose for a fielder from their slot and the state of the play. The point is
 // not used.
@@ -839,7 +840,7 @@ void cFielderAIPrivate::ChoosePitchCommands(cFielderCommandSet* commands)
         cPlayer* fielder = mScene->GetLineupPlayer(4, it.GetPosition());
         if (fielder != 0) {
             if (it.GetPosition() == INFIELD_CATCHER)
-                fn_801DF7A0(this, command, fielder);
+                ReceivePitch(command, fielder);
             else
                 HoldReadyStance(command, fielder);
         }
@@ -872,7 +873,7 @@ void cFielderAIPrivate::ChooseDeadBallCommands(cFielderCommandSet* commands)
             if (GetOutCount() > 2)
                 RunToDugout(command, fielder);
             else
-                fn_801DFFEC(this, command, fielder);
+                LeaveDeadBall(command, fielder);
         }
     }
 }
@@ -923,7 +924,8 @@ void cFielderAIPrivate::RunToDugout(cFielderCommand* command, cPlayer* fielder)
     else if (GroundLengthSquared(Flatten(fielder->GetPosition())) > 1680.0f * 1680.0f)
         pace = 2;
     else if (fielder->mInt460 == INFIELD_PITCHER
-             && GroundLengthSquared(Flatten(fielder->GetPosition())) < gRubberDistance * gRubberDistance)
+             && GroundLengthSquared(Flatten(fielder->GetPosition()))
+                    < kNearMoundDistance * kNearMoundDistance)
         pace = 0;
     command->mCode = 38;
     command->SetDestination(dugout);
@@ -1000,6 +1002,102 @@ void cFielderAIPrivate::WaitForRelease(cFielderCommand* command, cPlayer* fielde
     }
 }
 
+// The catcher's part of a pitch. When the pitch is let go, they plan to reach for it 3 feet toward
+// the mound and 2 feet up. Where the hand gets in the catching animation decides at which point of
+// its flight, from 0.4 to 1.4 seconds on, the ball is met, and ChooseCatch says what becomes of it.
+// A ball they block is met a foot in front of them, and the point of a miss that does no harm is up
+// to a foot off to each side and in depth. Until then they catch the pitch (command 14), or once it
+// is hit get ready for the play (command 3). It is over when they have the ball, or a twelfth of a
+// second after its time. Then the controller shakes for a caught ball, and an event tells whether a
+// steal has started. The umpire hears of any pitch that was not held, unless it was a pitchout or
+// did no harm. A held pitch stays with the catcher. Any other puts the ball in play, unless it did
+// no harm.
+void cFielderAIPrivate::ReceivePitch(cFielderCommand* command, cPlayer* catcher)
+{
+    float now = mScene->GetFrameTime();
+    cBallActor* ball = mScene->mBall;
+    if (mPitchPending == 1) {
+        mPitchPending = 0;
+        float time = 0.0f;
+        const float from = 0.4f;
+        const float to = 1.4f;
+        COORD3 direction = Negate(kHomeToMound);
+        float reach = 36.0f;
+        COORD3 target = Subtract(catcher->GetPosition(), Scale(direction, reach));
+        float height = 24.0f;
+        target.y = height;
+        COORD3 glove;
+        ball->FindNearestTime(target, from, to, &glove, 0);
+        cPlayerAction* action = catcher->TakePooledActions(1);
+        cCatchGoal* goal = action->StartCatch();
+        goal->SetTimeLeft(0.0f);
+        goal->SetDestination(glove);
+        goal->SetFacing(direction, gZeroCoord3);
+        goal->SelectAnimation(kCatchPitch);
+        goal->SetUnk38(kPaceSprint);
+        goal->SetUnk34(kPaceSprint);
+        goal->SetUnk40(9);
+        COORD3 hand;
+        float eventTime;
+        if (!action->PredictEvent(4, &eventTime, &hand, 0, 0))
+            hand = glove;
+        ReturnOwnedActionChain(action);
+        time = ball->FindNearestTime(hand, from, to, &mPitchCatchPoint, 0);
+        float bounce = ball->FindNextEventTime(FLIGHT_GROUND, from);
+        bool inDirt = bounce != -1.0f && bounce < time + 1.0f / 60.0f;
+        bool runnerOn = false;
+        for (int base = BASE_THIRD; base >= BASE_FIRST; base--) {
+            if (mScene->GetBaseRunner(base))
+                runnerOn = true;
+        }
+        float distance = DistanceSquared(target, mPitchCatchPoint);
+        mPitchCatch = ChooseCatch(distance, catcher, runnerOn, inDirt);
+        if (mPitchCatch == PITCH_CATCH_BLOCKED) {
+            reach = 12.0f;
+            COORD3 point = Subtract(catcher->GetPosition(), Scale(direction, reach));
+            time = ball->FindNearestTime(point, from, to, &mPitchCatchPoint, 0);
+        } else if (mPitchCatch == PITCH_CATCH_HARMLESS) {
+            COORD3 miss = gZeroCoord3;
+#line 1884 "/mvp2004/source/common/ai/fielder/fielderaiprivate.cpp"
+            miss.x = mScene->RandomFloat(24.0f, __FILE__, __LINE__) + -12.0f;
+            miss.z = mScene->RandomFloat(24.0f, __FILE__, __LINE__) + -12.0f;
+            AddTo(mPitchCatchPoint, miss);
+        }
+        mPitchCatchTime = now + time;
+    }
+    bool caught = ball->mAttachedPlayer == catcher;
+    if (caught || now > mPitchCatchTime + 5.0f / 60.0f) {
+        if (caught)
+            RumbleForCatch(mScene->GetControllerSlot(4), ball->mReleaseSpeed * (1.0f / 17.6f));
+        if (mPitchCatch != PITCH_CATCH_HELD && mPitchCatch != PITCH_CATCH_PITCHOUT
+            && mPitchCatch != PITCH_CATCH_HARMLESS)
+            mScene->mUnk700->mUmpireAI->OnCatcherMissedPitch();
+        int stealing = mScene->mUnk700->mRunnerAI->HasStealStarted();
+        mScene->mUnk700->OnEvent8017B5F4(stealing);
+        if (mPitchCatch != PITCH_CATCH_HELD) {
+            if (mPitchCatch != PITCH_CATCH_HARMLESS)
+                mScene->mUnk700->StartBallInPlay(mPitchCatch);
+        } else {
+            ball->AttachToPlayer(catcher);
+        }
+    } else {
+        FielderSpot spot = GetSpot(catcher->mInt460, 2);
+        if (ball->mAction == BALL_HIT) {
+            command->mCode = 3;
+            command->mUnk0C = kPaceSprint;
+            command->SetDirection(GetFacing(catcher, spot.Coords, spot.mUnkC));
+        } else {
+            command->mCode = 14;
+            command->SetDestination(spot.Coords);
+            command->SetDirection(GetFacing(catcher, spot.Coords, spot.mUnkC));
+            command->mUnk0C = kPaceSprint;
+            command->SetCatchPoint(mPitchCatchPoint);
+            command->SetTime(mPitchCatchTime);
+            command->mUnk24 = mPitchCatch;
+        }
+    }
+}
+
 // Keeps the fielder where they are, facing home, with a chance of settling into the ready stance.
 void cFielderAIPrivate::HoldReadyStance(cFielderCommand* command, cPlayer* fielder)
 {
@@ -1007,6 +1105,89 @@ void cFielderAIPrivate::HoldReadyStance(cFielderCommand* command, cPlayer* field
     command->mUnk0C = 3;
     command->SetDirection(GetFacing(fielder, fielder->mPosition, 0));
     RollReady(fielder->mInt460, 0);
+}
+
+// What a fielder does once a play is over. The fielder the user has, and the one the game moves,
+// run the way the stick is pushed, or stand and face the ball. After a foul ball that has not been
+// caught up or stopped, the others keep what they do while the ball is on its way over the wall.
+// When it does not go over the wall, those within 30 feet of the rest of its path do so, except the
+// catcher. After that they jog to their spot. After any other play they walk to their standard
+// spot. The catcher waits while the ball cannot be played, and gets another word in the command
+// when the batter was hit. With the rules' mUnk80 set the pitcher keeps the last command, and the
+// others get command 4 in place of 9.
+void cFielderAIPrivate::LeaveDeadBall(cFielderCommand* command, cPlayer* fielder)
+{
+    if (mScene->GetRules()->mUnk80 && fielder && fielder->mSlot == kSlotPitcher)
+        return;
+    if (fielder->IsPrimaryFielder() || fielder->IsSecondaryFielder()) {
+        COORD3 point = gNoCoords;
+        float push = 0.0f;
+        COORD3 pickupPoint = gNoCoords;
+        float pickupPush = 0.0f;
+        int moves = ReadStickPoint(fielder->mInt460, &point, &push);
+        bool picksUp = IsFieldingControl189Active(fielder->mInt460, &pickupPoint, &pickupPush);
+        command->mCode = 42;
+        command->mUnk0C = kPaceRun;
+        command->mUnk08 = 2;
+        command->mUnk18 = 5;
+        if (moves == 1) {
+            command->SetDestination(point);
+            command->SetRunSpeed(push);
+            command->SetDirection(Subtract(point, Flatten(fielder->GetPosition())));
+        } else {
+            command->SetDestination(Flatten(fielder->GetPosition()));
+            command->SetRunSpeed(0.0f);
+            command->SetDirection(Subtract(Flatten(mScene->mBall->mPosition),
+                                           Flatten(fielder->GetPosition())));
+        }
+        command->mStickPickup = picksUp;
+        command->SetHasDirection(1);
+        return;
+    }
+    int end = mScene->mUnk700->mUmpireAI->GetPlayEndCode();
+    FielderSpot spot;
+    cBallActor* ball = mScene->mBall;
+    int pose = ball->mPoseState;
+    float overWall = ball->FindNextEventTime(FLIGHT_OVER_WALL, 0.0f);
+    int pace;
+    if (end == PLAY_END_FOUL) {
+        if (pose != BALL_CAUGHT_UP && pose != BALL_STOPPED) {
+            if (overWall != -1.0f) {
+                if (ball->mFlightTime < overWall)
+                    return;
+            } else if (fielder->mSlot != kSlotCatcher) {
+                FielderSlotRules rules;
+                cBallActor* ball = mScene->mBall;
+                COORD3 from = ball->GetPositionAfter(0.0f);
+                COORD3 to = ball->GetPositionAfter(ball->GetRemainingTime());
+                if (from != to) {
+                    COORD3 nearest = rules.FindNearestPointOnPath(fielder, from, to);
+                    const float reach = FEET_SQUARED(30.0f);
+                    if (GroundLengthSquared(Subtract(Flatten(fielder->GetPosition()), nearest))
+                        < reach)
+                        return;
+                }
+            }
+        }
+        spot = GetSpot(fielder->mInt460, 1);
+        pace = kPaceJog;
+    } else {
+        spot = GetStandardSpot(fielder->mInt460, 0);
+        pace = kPaceWalk;
+    }
+    if (fielder->mInt460 == INFIELD_CATCHER && !fielder->mScene->mBall->IsPlayable())
+        return;
+    if (!mScene->GetRules()->mUnk80)
+        command->mCode = 9;
+    else
+        command->mCode = 4;
+    command->mUnk08 = 1;
+    command->mUnk18 = 5;
+    command->mUnk0C = pace;
+    command->SetDestination(spot.Coords);
+    command->SetDirection(GetFacing(fielder, spot.Coords, spot.mUnkC));
+    if (fielder->mInt460 == INFIELD_CATCHER && end == PLAY_END_HIT_BATTER)
+        command->mUnk08 = 3;
 }
 
 // Turns the fielder toward home plate. Always reports them in place.
@@ -1323,6 +1504,69 @@ void cFielderAIPrivate::RumbleForCatch(int controller, float speed)
         strength = strength > 1.0f ? 1.0f : strength < 0.5f ? 0.5f : strength;
         StartControllerRumble(controller, RUMBLE_GAME, 8, strength);
     }
+}
+
+// Works out where a fielder who waits for the ball should look: at home plate for a pitch, and at
+// the ball itself on commands 35 and 36. A hit ball is looked for where it will be once it can be
+// fielded. A ball that nobody fields by hand and that drops from above ten feet or stays under 12
+// is taken at the time worked out for the fielder; for a user it is taken as it falls below ten
+// feet, or where it is now when it stays low. Any other hit ball is taken where it stops. A throw
+// counts only above 7,744 inches a second: then it is its target, or the ball when the target is
+// within 14,400 inches of the fielder. Returns whether there is such a point.
+static bool FindBallWaitPoint(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
+                              COORD3* point)
+{
+    if (!scene || !fielder)
+        return false;
+    cBallActor* ball = scene->mBall;
+    if (!ball)
+        return false;
+    bool found = false;
+    if (ball->mAction == BALL_PITCHED) {
+        found = true;
+        *point = gZeroCoord3;
+    } else if (command->mCode == 35) {
+        found = true;
+        *point = ball->mPosition;
+    } else if (command->mCode == 36) {
+        found = true;
+        *point = ball->mPosition;
+    } else if (ball->mAction == BALL_HIT) {
+        float fallTime = ball->GetFallBelowTenFeetTime();
+        float peak = ball->GetPeakHeight();
+        if (scene->GetControllerSlot(4) == -1) {
+            if (fallTime > 0.0f || peak < 12.0f * 12.0f) {
+                found = true;
+                float time = scene->mUnk700->mFielderAI->GetFielderTimeLeft();
+                *point = ball->GetPositionAfter(time);
+            } else {
+                found = true;
+                *point = ball->GetPositionAfter(ball->GetRemainingTime());
+            }
+        } else {
+            if (fallTime > 0.0f) {
+                found = true;
+                float time = fallTime - ball->mFlightTime;
+                *point = ball->GetPositionAfter(time);
+            } else if (peak < 12.0f * 12.0f) {
+                found = true;
+                *point = ball->mPosition;
+            } else {
+                found = true;
+                *point = ball->GetPositionAfter(ball->GetRemainingTime());
+            }
+        }
+    } else if (ball->mAction == BALL_THROWN) {
+        COORD3 target = ball->mThrowTarget;
+        if (FlatLength(ball->GetVelocityAfter(0.0f)) > 88.0f * 88.0f) {
+            if (Sqrt(FlatDistanceSquared(target, fielder->mPosition)) > 120.0f * 120.0f)
+                *point = target;
+            else
+                *point = ball->mPosition;
+            found = true;
+        }
+    }
+    return found;
 }
 
 // Commands 0, 1, 18 and 19 give the fielder nothing to do.
@@ -2091,69 +2335,6 @@ cPlayerAction* RunToBaseAction32(cTPScene*, cPlayer* fielder, cFielderCommand* c
     return first;
 }
 
-// Works out where a fielder who waits for the ball should look: at home plate for a pitch, and at
-// the ball itself on commands 35 and 36. A hit ball is looked for where it will be once it can be
-// fielded. A ball that nobody fields by hand and that drops from above ten feet or stays under 12
-// is taken at the time worked out for the fielder; for a user it is taken as it falls below ten
-// feet, or where it is now when it stays low. Any other hit ball is taken where it stops. A throw
-// counts only above 7,744 inches a second: then it is its target, or the ball when the target is
-// within 14,400 inches of the fielder. Returns whether there is such a point.
-static bool FindBallWaitPoint(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
-                              COORD3* point)
-{
-    if (!scene || !fielder)
-        return false;
-    cBallActor* ball = scene->mBall;
-    if (!ball)
-        return false;
-    bool found = false;
-    if (ball->mAction == BALL_PITCHED) {
-        found = true;
-        *point = gZeroCoord3;
-    } else if (command->mCode == 35) {
-        found = true;
-        *point = ball->mPosition;
-    } else if (command->mCode == 36) {
-        found = true;
-        *point = ball->mPosition;
-    } else if (ball->mAction == BALL_HIT) {
-        float fallTime = ball->GetFallBelowTenFeetTime();
-        float peak = ball->GetPeakHeight();
-        if (scene->GetControllerSlot(4) == -1) {
-            if (fallTime > 0.0f || peak < 12.0f * 12.0f) {
-                found = true;
-                float time = scene->mUnk700->mFielderAI->GetFielderTimeLeft();
-                *point = ball->GetPositionAfter(time);
-            } else {
-                found = true;
-                *point = ball->GetPositionAfter(ball->GetRemainingTime());
-            }
-        } else {
-            if (fallTime > 0.0f) {
-                found = true;
-                float time = fallTime - ball->mFlightTime;
-                *point = ball->GetPositionAfter(time);
-            } else if (peak < 12.0f * 12.0f) {
-                found = true;
-                *point = ball->mPosition;
-            } else {
-                found = true;
-                *point = ball->GetPositionAfter(ball->GetRemainingTime());
-            }
-        }
-    } else if (ball->mAction == BALL_THROWN) {
-        COORD3 target = ball->mThrowTarget;
-        if (FlatLength(ball->GetVelocityAfter(0.0f)) > 88.0f * 88.0f) {
-            if (Sqrt(FlatDistanceSquared(target, fielder->mPosition)) > 120.0f * 120.0f)
-                *point = target;
-            else
-                *point = ball->mPosition;
-            found = true;
-        }
-    }
-    return found;
-}
-
 // Command 33: sends the fielder to a spot to wait for the ball, facing where it will come from.
 cPlayerAction* AwaitBallAction(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
@@ -2533,6 +2714,8 @@ cPlayerAction* CreateFielderAction(cTPScene* scene, cPlayer* fielder, cFielderCo
     return sFielderActionCreators[command->mCode](scene, fielder, command);
 }
 
+const char* cInfieldStrategyCoords::sClassName = "cInfieldStrategyCoords";
+
 cInfieldStrategyCoords::cInfieldStrategyCoords() : cTunables(0xDA07F2A0)
 {
     for (int i = 0; i < NUM_INFIELDERS; i++) {
@@ -2595,9 +2778,9 @@ COORD3 cInfieldStrategyCoords::GetCoords(int position)
         coords = kMoundPosition;
     } else {
         coords = Coords[Index(position)];
-        coords.y = 0.0f;
         coords.x *= 12.0f;
         coords.z *= 12.0f;
+        coords.y = 0.0f;
     }
     return coords;
 }
@@ -2609,7 +2792,7 @@ int cInfieldStrategyCoords::Index(int position)
     return INFIELD_PITCHER;
 }
 
-const char* cInfieldStrategyCoords::sClassName = "cInfieldStrategyCoords";
+const char* cInfieldOverrideCoords::sClassName = "cInfieldOverrideCoords";
 
 cInfieldOverrideCoords::cInfieldOverrideCoords() : cTunables(0xEC1BCE8D)
 {
@@ -2680,9 +2863,9 @@ COORD3 cInfieldOverrideCoords::GetCoords(int position)
         coords = kMoundPosition;
     } else {
         coords = Coords[Index(position)];
-        coords.y = 0.0f;
         coords.x *= 12.0f;
         coords.z *= 12.0f;
+        coords.y = 0.0f;
     }
     return coords;
 }
@@ -2694,7 +2877,10 @@ int cInfieldOverrideCoords::Index(int position)
     return INFIELD_PITCHER;
 }
 
-const char* cInfieldOverrideCoords::sClassName = "cInfieldOverrideCoords";
+const char* cOutfieldStrategyCoords::sClassName = "cOutfieldStrategyCoords";
+
+const char* gOutfieldDepthNames[5] = { "Uncalculated", "Auto", "None", "Play Deep",
+                                       "Play Shallow" };
 
 cOutfieldStrategyCoords::cOutfieldStrategyCoords() : cTunables(0xEAB27FC1)
 {
@@ -2878,75 +3064,101 @@ FielderSpot cDefensiveAlignments::GetSpot(int position, int infield, int overrid
     return spot;
 }
 
+// Where each infielder plays to take a throw at the base next to them (kDutyCoverBase), in inches.
+const COORD3 cDefensiveAlignments::sCoverBaseSpots[] = {
+    {  120.0f, 0.0f, 1140.0f },  // first base
+    {  900.0f, 0.0f, 1200.0f },  // second base
+    { 1140.0f, 0.0f,  120.0f },  // third base
+    { 1200.0f, 0.0f,  900.0f }   // shortstop
+};
+
+// Where an infielder stands when UsesFixedSpot says so. The first baseman holds a runner on here.
+const COORD3 cDefensiveAlignments::sFixedSpots[] = {
+    {  132.0f, 0.0f, 1044.0f },  // first base
+    {  900.0f, 0.0f, 1200.0f },  // second base
+    { 1140.0f, 0.0f,  192.0f },  // third base
+    { 1260.0f, 0.0f, 1140.0f }   // shortstop
+};
+
+// The two sides of each base that a fielder covers it from, inside and outside the diamond.
+const COORD3 cDefensiveAlignments::sCoverSpots[NUM_BASES][2] = {
+    { {   36.0f, 0.0f, 1044.0f }, {  -36.0f, 0.0f, 1080.0f } },
+    { { 1056.0f, 0.0f, 1044.0f }, { 1116.0f, 0.0f, 1104.0f } },
+    { { 1044.0f, 0.0f,   36.0f }, { 1116.0f, 0.0f,    0.0f } },
+    { {   24.0f, 0.0f,   36.0f }, {  -36.0f, 0.0f,  -24.0f } },
+};
+
+// The bases at the corners of the diamond, first to home, in inches.
+const COORD3 cDefensiveAlignments::sBaseCoords[] = {
+    {    0.0f, 0.0f, 1080.0f },
+    { 1080.0f, 0.0f, 1080.0f },
+    { 1080.0f, 0.0f,    0.0f },
+    {    0.0f, 0.0f,    0.0f }
+};
+
+// Two feet from each base toward the one before it. First is the start of the path.
+const COORD3 cDefensiveAlignments::sTowardPrevious[] = {
+    {    0.0f, 0.0f, 1080.0f },
+    { 1056.0f, 0.0f, 1080.0f },
+    { 1080.0f, 0.0f,   24.0f },
+    {   24.0f, 0.0f,    0.0f }
+};
+
+// Two feet from each base toward the one after it. Home is the end of the path.
+const COORD3 cDefensiveAlignments::sTowardNext[] = {
+    {   24.0f, 0.0f, 1080.0f },
+    { 1080.0f, 0.0f, 1056.0f },
+    { 1056.0f, 0.0f,    0.0f },
+    {    0.0f, 0.0f,    0.0f }
+};
+
+// A foot inside each base along both axes. Home stays at the origin.
+const COORD3 cDefensiveAlignments::sInsideBaseCoords[] = {
+    {   12.0f, 0.0f, 1068.0f },
+    { 1068.0f, 0.0f, 1068.0f },
+    { 1068.0f, 0.0f,   12.0f },
+    {    0.0f, 0.0f,    0.0f }
+};
+
 // Where a fielder stands to cover a base for a throw: the side the ball comes from, or the side
 // position is already on.
 COORD3 cDefensiveAlignments::GetBaseCoverSpot(int base, cBallActor* ball, cPlayer* fielder,
                                               const COORD3* position)
 {
-    static const COORD3 kCoverSpots[NUM_BASES][2] = {
-        { {   36.0f, 0.0f, 1044.0f }, {  -36.0f, 0.0f, 1080.0f } },
-        { { 1056.0f, 0.0f, 1044.0f }, { 1116.0f, 0.0f, 1104.0f } },
-        { { 1044.0f, 0.0f,   36.0f }, { 1116.0f, 0.0f,    0.0f } },
-        { {   24.0f, 0.0f,   36.0f }, {  -36.0f, 0.0f,  -24.0f } },
-    };
     COORD3 from = mAlignmentScene->mUnk700->mFielderAI->GetLivePlayCoveragePoint(ball, fielder, base);
     int side = 0;
     int onSide = 0;
     if (position != 0) {
-        if (LengthSquared(Subtract(*position, kCoverSpots[base][0])) < 6.0f * 6.0f) {
+        if (LengthSquared(Subtract(*position, sCoverSpots[base][0])) < 6.0f * 6.0f) {
             side = 0;
             onSide = 1;
         }
-        if (LengthSquared(Subtract(*position, kCoverSpots[base][1])) < 6.0f * 6.0f) {
+        if (LengthSquared(Subtract(*position, sCoverSpots[base][1])) < 6.0f * 6.0f) {
             side = 1;
             onSide = 1;
         }
     }
-    return kCoverSpots[base][PickCoverSide(base, from, side, onSide)];
+    return sCoverSpots[base][PickCoverSide(base, from, side, onSide)];
 }
 
 // The base at the corner of the diamond, in inches. Bases start with first at 0.
 COORD3 cDefensiveAlignments::GetBaseCoords(int base)
 {
-    static const COORD3 kBaseCoords[] = {
-        {    0.0f, 0.0f, 1080.0f },
-        { 1080.0f, 0.0f, 1080.0f },
-        { 1080.0f, 0.0f,    0.0f },
-        {    0.0f, 0.0f,    0.0f }
-    };
-    return kBaseCoords[base];
+    return sBaseCoords[base];
 }
 
 // Two feet toward the preceding or following base. First and home are the ends of the path.
 COORD3 cDefensiveAlignments::GetOffsetBaseCoords(int base, bool towardPrevious)
 {
-    static const COORD3 kTowardPrevious[] = {
-        {    0.0f, 0.0f, 1080.0f },
-        { 1056.0f, 0.0f, 1080.0f },
-        { 1080.0f, 0.0f,   24.0f },
-        {   24.0f, 0.0f,    0.0f }
-    };
-    static const COORD3 kTowardNext[] = {
-        {   24.0f, 0.0f, 1080.0f },
-        { 1080.0f, 0.0f, 1056.0f },
-        { 1056.0f, 0.0f,    0.0f },
-        {    0.0f, 0.0f,    0.0f }
-    };
     if (towardPrevious == true)
-        return kTowardPrevious[base];
-    return kTowardNext[base];
+        return sTowardPrevious[base];
+    return sTowardNext[base];
 }
 
 // One foot inward along both axes for first through third. Home stays at the origin.
 COORD3 cDefensiveAlignments::GetInsideBaseCoords(int base)
 {
-    static const COORD3 kInsideBaseCoords[] = {
-        {   12.0f, 0.0f, 1068.0f },
-        { 1068.0f, 0.0f, 1068.0f },
-        { 1068.0f, 0.0f,   12.0f },
-        {    0.0f, 0.0f,    0.0f }
-    };
-    return kInsideBaseCoords[base];
+    return sInsideBaseCoords[base];
 }
 
 // Where a fielder stands to relay a throw to a base: on the line between the base and the ball, 155
@@ -3035,13 +3247,7 @@ COORD3 cDefensiveAlignments::GetTrailSpot(int base, int slot, COORD3 point)
 
 COORD3 cDefensiveAlignments::GetFixedSpot(int position, int job, int infield, int override)
 {
-    static const COORD3 kFixedSpots[] = {
-        {  132.0f, 0.0f, 1044.0f },  // first base
-        {  900.0f, 0.0f, 1200.0f },  // second base
-        { 1140.0f, 0.0f,  192.0f },  // third base
-        { 1260.0f, 0.0f, 1140.0f }   // shortstop
-    };
-    return kFixedSpots[position - INFIELD_FIRSTBASE];
+    return sFixedSpots[position - INFIELD_FIRSTBASE];
 }
 
 // Which side of a base to cover for a throw from a point: 1, outside the diamond, when the throw
@@ -3149,8 +3355,6 @@ void cFielderAIPrivate::AddPrimaryFielderSlot(int slot)
         mScene->GetLineupPlayer(4, slot)->mFlag71C_4000 = 1;
     }
 }
-
-const char* cOutfieldStrategyCoords::sClassName = "cOutfieldStrategyCoords";
 
 // The fielder slot at index on the list checked first when choosing a fielder.
 int cFielderAIPrivate::GetPrimaryFielderSlot(int index)

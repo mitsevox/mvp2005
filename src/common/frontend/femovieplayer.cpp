@@ -12,19 +12,6 @@ extern "C" int ReportDebugMessage(const char* format, ...);
 // The one player of movies.
 static cFEMoviePlayer* sMoviePlayer = 0;
 
-// The names of the movies' files, by the number of the movie.
-static const char* sMovieFiles[] = {
-    "mainmenu", "generic", "season", "playnow", "franchis", "tournamt", "hrderby", "season",
-    "creditm", "easports", "thx", "mvpintro", "demo", "x_sell", "trun_b", "tfield_b", "tbat_b",
-    "tpitch_b", "tbatpit", "cameo01", "cameo02", "cameo03", "cameo04", "cameo05", "cameo06",
-    "cameo07", "cameo09", "cameo10", "cameo11", "cameo12", "cameo13", "cameo14", "cameo15",
-    "cameo17", "cameo18", "cameo19", "cameo20", "cameo21", "cameo22", "cameo23", "cameo24",
-    "cameo25", "cameo26", "cameo27", "cameo28", "cameo29", "cameo30", "cameo31", "cameo32",
-    "cameo33", "cameo34", "cameo35", "cameo36", "cameo37", "cameo38", "cameo39", "cameo40",
-    "TSGENERIC", "TSCELEBRATE"
-};
-enum { FE_NUM_MOVIES = sizeof(sMovieFiles) / sizeof(sMovieFiles[0]) };
-
 // Made once, when the game starts.
 void cFEMoviePlayer::Create()
 {
@@ -129,6 +116,18 @@ void cFEMoviePlayer::Play(int movie, int)
         }
     }
 }
+
+// The names of the movies' files, by the number of the movie.
+static const char* sMovieFiles[FE_NUM_MOVIES] = {
+    "mainmenu", "generic", "season", "playnow", "franchis", "tournamt", "hrderby", "season",
+    "creditm", "easports", "thx", "mvpintro", "demo", "x_sell", "trun_b", "tfield_b", "tbat_b",
+    "tpitch_b", "tbatpit", "cameo01", "cameo02", "cameo03", "cameo04", "cameo05", "cameo06",
+    "cameo07", "cameo09", "cameo10", "cameo11", "cameo12", "cameo13", "cameo14", "cameo15",
+    "cameo17", "cameo18", "cameo19", "cameo20", "cameo21", "cameo22", "cameo23", "cameo24",
+    "cameo25", "cameo26", "cameo27", "cameo28", "cameo29", "cameo30", "cameo31", "cameo32",
+    "cameo33", "cameo34", "cameo35", "cameo36", "cameo37", "cameo38", "cameo39", "cameo40",
+    "TSGENERIC", "TSCELEBRATE"
+};
 
 // With keepSound only the library's player is paused, and the game's player is not told.
 void cFEMoviePlayer::Pause(int pause, int keepSound)

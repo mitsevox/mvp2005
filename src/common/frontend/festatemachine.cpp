@@ -2,6 +2,7 @@
 #include "common/frontend/festatemachine.h"
 
 #include "common/frontend/festate.h"
+#include "common/frontend/festatetransition.h"
 #include "gamelib/gamelib.h"
 
 static cFEStateMachine* sStateMachine = 0;

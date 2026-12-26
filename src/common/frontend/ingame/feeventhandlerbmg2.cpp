@@ -24,16 +24,10 @@
 
 #include <stdlib.h>
 
-// A pitch the pitcher of the minigame can have, and how good it is.
-struct cMiniGamePitch {
-    int mType;
-    int mControl;
-    int mMovement;
-    int mVelocity;
-};
 
 // The columns of the four pitches a pitcher has besides the fastball.
-static const cMiniGamePitch sExtraPitchColumns[] = {
+namespace {
+const cMiniGamePitch sExtraPitchColumns[] = {
     { PITCHATTRIB_PITCH2_TYPE, PITCHATTRIB_PITCH2_CONTROL, PITCHATTRIB_PITCH2_MOVEMENT,
       PITCHATTRIB_PITCH2_VELOCITY },
     { PITCHATTRIB_PITCH3_TYPE, PITCHATTRIB_PITCH3_CONTROL, PITCHATTRIB_PITCH3_MOVEMENT,
@@ -46,9 +40,9 @@ static const cMiniGamePitch sExtraPitchColumns[] = {
 enum { NUM_PITCH_COLUMNS = sizeof(sExtraPitchColumns) / sizeof(sExtraPitchColumns[0]) };
 
 // The summary lists the counts under these texts.
-static const int sCountTexts[cBattingScores::NUM_COUNTS] = { 23460, 9297,  1357,  23461,
-                                                             14685, 23462, 23463, 23464,
-                                                             23465, 23467, 23468, 23469 };
+const int sCountTexts[cBattingScores::NUM_COUNTS] = { 23460, 9297,  1357,  23461, 14685, 23462,
+                                                      23463, 23464, 23465, 23467, 23468, 23469 };
+}
 
 static const float kRadiansToDegrees = 57.295773f;
 
@@ -115,38 +109,38 @@ void cFEEventHandlerBMG2::StartRound() {
 }
 
 // What the pitcher can have, by difficulty.
-static const cMiniGamePitch sRookiePitches[] = {
+const cMiniGamePitch cFEEventHandlerBMG2::sRookiePitches[] = {
     { PITCH_TWOSEAM, 100, 6, 90 },
     { PITCH_CURVE, 100, 6, 80 },
     { PITCH_SLIDER, 100, 6, 88 },
     { PITCH_SPLITFINGER, 100, 6, 90 },
     { PITCH_CHANGEUP, 100, 6, 83 }
 };
-static const cMiniGamePitch sProPitches[] = {
+const cMiniGamePitch cFEEventHandlerBMG2::sProPitches[] = {
     { PITCH_TWOSEAM, 100, 9, 90 },
     { PITCH_CURVE, 100, 9, 80 },
     { PITCH_SLIDER, 100, 9, 88 },
     { PITCH_SPLITFINGER, 100, 9, 88 },
     { PITCH_CHANGEUP, 100, 9, 83 }
 };
-static const cMiniGamePitch sAllStarPitches[] = {
+const cMiniGamePitch cFEEventHandlerBMG2::sAllStarPitches[] = {
     { PITCH_CUTTER, 100, 12, 94 },
     { PITCH_CURVE, 100, 12, 80 },
     { PITCH_SLIDER, 100, 12, 88 },
     { PITCH_SPLITFINGER, 100, 12, 90 },
     { PITCH_CHANGEUP, 100, 12, 83 }
 };
-static const cMiniGamePitch sMVPPitches[] = {
+const cMiniGamePitch cFEEventHandlerBMG2::sMVPPitches[] = {
     { PITCH_KNUCKLE, 100, 15, 60 },
     { PITCH_CURVE, 100, 15, 80 },
     { PITCH_SLIDER, 100, 15, 88 },
     { PITCH_SPLITFINGER, 100, 15, 90 },
     { PITCH_CHANGEUP, 100, 15, 83 }
 };
-static int sNumRookiePitches = sizeof(sRookiePitches) / sizeof(sRookiePitches[0]);
-static int sNumProPitches = sizeof(sProPitches) / sizeof(sProPitches[0]);
-static int sNumAllStarPitches = sizeof(sAllStarPitches) / sizeof(sAllStarPitches[0]);
-static int sNumMVPPitches = sizeof(sMVPPitches) / sizeof(sMVPPitches[0]);
+int cFEEventHandlerBMG2::sNumRookiePitches = sizeof(sRookiePitches) / sizeof(sRookiePitches[0]);
+int cFEEventHandlerBMG2::sNumProPitches = sizeof(sProPitches) / sizeof(sProPitches[0]);
+int cFEEventHandlerBMG2::sNumAllStarPitches = sizeof(sAllStarPitches) / sizeof(sAllStarPitches[0]);
+int cFEEventHandlerBMG2::sNumMVPPitches = sizeof(sMVPPitches) / sizeof(sMVPPitches[0]);
 
 // Gives the pitcher a fastball and four other pitches at random, as good as the difficulty asks
 // for.

@@ -1,9 +1,17 @@
 #include "common/frontend/screens/fegamerevenue.h"
 
+#include "common/clamp.h"
+#include "common/database/databaselocale.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/ownerfinances.h"
+#include "common/database/owneritems.h"
+#include "common/database/ownerledger.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feutil.h"
 #include "common/audio/audio.h"
+#include "realcore/realstd/ustr.h"
 
 // Starts with nothing looked up or chosen.
 cFEGameRevenue::cFEGameRevenue(const char* name, bool visible, bool enabled, int x, int y,
@@ -18,9 +26,9 @@ void cFEGameRevenue::OnEnter() {
     cFEMenuScreen::OnEnter();
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
     mNavBar->Attach(this);
-    mNavBar->Add(1, 6668, 0);
-    mNavBar->Add(0, 22525, 1);
-    mNavBar->Add(2, 23705, 3);
+    mNavBar->Add(1, 6668, COMMAND_BACK);
+    mNavBar->Add(0, 22525, COMMAND_SHOW_ITEMS);
+    mNavBar->Add(2, 23705, COMMAND_DAILY_FINANCE);
     mGrid = Get("GRID", true)->AsGridGroup();
     mGrid->SetHighlightsRow(true);
     ShowPage(0);
@@ -29,23 +37,23 @@ void cFEGameRevenue::OnEnter() {
 // Leaves, changes between the two pages, or opens the books of the day.
 void cFEGameRevenue::OnNavBar(int command, int pad) {
     switch (command) {
-    case 0: {
+    case COMMAND_BACK: {
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);
         break;
     }
-    case 1:
+    case COMMAND_SHOW_ITEMS:
         ShowPage(1);
         FrontendAudio::Get()->Play(157);
-        mNavBar->Add(0, 14322, 2);
+        mNavBar->Add(0, 14322, COMMAND_SHOW_SUMS);
         break;
-    case 2:
+    case COMMAND_SHOW_SUMS:
         ShowPage(0);
         FrontendAudio::Get()->Play(157);
-        mNavBar->Add(0, 22525, 1);
+        mNavBar->Add(0, 22525, COMMAND_SHOW_ITEMS);
         break;
-    case 3: {
+    case COMMAND_DAILY_FINANCE: {
         cFEScreenName name;
         name = "DAILY_FINANCE";
         cFEManager::Get()->GoToScreen(name.mText, this);
@@ -76,4 +84,82 @@ bool cFEGameRevenue::OnUp(int pad) {
 bool cFEGameRevenue::OnUpReleased(int pad) {
     mGrid->OnUpReleased();
     return true;
+}
+
+// Lists the tickets, the souvenirs and the concessions of the last home game, and what they brought
+// in together. The tickets always show every item.
+void cFEGameRevenue::ShowPage(int showsItems) {
+    int lastRow = MAX(mGrid->GetCellRowCount(), mGrid->GetRow()) - 1;
+    mGrid->SetRowCount(200, false);
+    mGrid->Init();
+    float total = 0.0f;
+    unsigned short text[100];
+    int row = 0;
+    total += ShowSales(mGrid, &row, kOwnerRevenueTickets, 22527, 22528, 1);
+    total += ShowSales(mGrid, &row, kOwnerRevenueSouvenirs, 22529, 22530, showsItems);
+    total += ShowSales(mGrid, &row, kOwnerRevenueConcessions, 22531, 22532, showsItems);
+    mGrid->SetCellValue(row - 1, 5, 22534, FEELEMENT_TEXT_BUTTON);
+    FormatMoney(text, total, 0, 0);
+    mGrid->SetCellText(row, 0, lbl_8061977C->GetText(22533), FEELEMENT_TEXT_BUTTON);
+    mGrid->SetCellText(row, 4, text, FEELEMENT_TEXT_BUTTON);
+    ++row;
+    mGrid->SetCellValue(row - 1, 5, 22535, FEELEMENT_TEXT_BUTTON);
+    mGrid->SetRow(MIN(row, lastRow));
+    mGrid->SetRowCount(row, false);
+    mGrid->SetHighlighted(true);
+}
+
+// Writes a row for each item with its price and what it brought in when showsItems is set, and one
+// with the sum.
+float cFEGameRevenue::ShowSales(cFEGridGroup* grid, int* row, int account, int titleId, int totalId,
+                                int showsItems) {
+    unsigned short text[100];
+    cOwnerPrices* prices = GetPrices(account);
+    int count = prices->GetCount();
+    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->GetLedger();
+    int game = ledger->GetLastGame();
+    DatabaseLocaleResources* locale = lbl_8061977C;
+    int line = *row;
+    if (showsItems) {
+        grid->SetCellText(line, 0, locale->GetText(titleId), FEELEMENT_TEXT_BUTTON);
+        ++line;
+    }
+    float total = 0.0f;
+    for (int i = 0; i < count; ++i) {
+        cOwnerLedger::Sale* sale = ledger->GetSale(account, i, game);
+        float revenue = sale->mSold * sale->mPrice;
+        total += revenue;
+        if (showsItems) {
+            USTR_decodehex(text, (const unsigned char*)"    ");
+            AppendText(text, locale->GetText(prices->GetRange(i)->mName));
+            grid->SetCellText(line, 0, text, FEELEMENT_TEXT_BUTTON);
+            FormatMoney(text, sale->mPrice, 1, 0);
+            grid->SetCellText(line, 1, text, FEELEMENT_TEXT_BUTTON);
+            FormatMoney(text, revenue, 0, 0);
+            grid->SetCellText(line, 2, text, FEELEMENT_TEXT_BUTTON);
+            ++line;
+        }
+    }
+    if (showsItems && count > 0)
+        grid->SetCellValue(line - 1, 3, 22534, FEELEMENT_TEXT_BUTTON);
+    FormatMoney(text, total, 0, 0);
+    grid->SetCellText(line, 0, locale->GetText(totalId), FEELEMENT_TEXT_BUTTON);
+    grid->SetCellText(line, 4, text, FEELEMENT_TEXT_BUTTON);
+    ++line;
+    *row = line;
+    return total;
+}
+
+// The price list of the tickets, the concessions or the souvenirs.
+cOwnerPrices* cFEGameRevenue::GetPrices(int account) {
+    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    switch (account) {
+    case kOwnerRevenueTickets:
+        return finances->GetTicketPrices();
+    case kOwnerRevenueConcessions:
+        return finances->GetConcessionPrices();
+    case kOwnerRevenueSouvenirs:
+        return finances->GetSouvenirPrices();
+    }
+    return 0;
 }

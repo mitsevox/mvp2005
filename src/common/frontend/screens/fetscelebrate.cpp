@@ -45,7 +45,7 @@ void cFETSCelebrate::Update() {
 
 // Finds the club that celebrates, and fills in every element of the screen.
 void cFETSCelebrate::ShowTeams() {
-    if (cFESettings::Get()->mUnk678 < 0)
+    if (cFESettings::Get()->mTestMovie < 0)
         mOrganization = lbl_8061930C->GetLabelRowWord(0);
     else
         mOrganization = lbl_8061930C->GetOrganization(cFESettings::Get()->mTeamKey);

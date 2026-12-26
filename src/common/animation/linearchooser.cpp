@@ -11,8 +11,6 @@
 #include "common/render/debugtext.h"
 #include <stdlib.h>
 
-// In progress: cLinearChooser::sName ("cLinearChooser", 0x8061E670) belongs here.
-
 cLinearList::cLinearList() {
     mCount = 0;
     mResolved = 0;
@@ -145,6 +143,8 @@ int cLinearList::Choose(cPlayer* player, float value, cChoice* choice, int place
     choice->mWeights[0] = 1.0f;
     return 1;
 }
+
+const char* cLinearChooser::sName = "cLinearChooser";
 
 cLinearChooser::cLinearChooser() : cChooser(0xF8EB0036) {
     mState = 0;

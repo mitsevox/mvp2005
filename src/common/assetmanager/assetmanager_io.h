@@ -26,6 +26,9 @@ struct ResourceReadStatus {
     int error;
     MUTEX mutex;
 
+    ResourceReadStatus() : error(0) { MUTEX_create(&mutex); }
+    ~ResourceReadStatus() { MUTEX_destroy(&mutex); }
+
     int GetError()
     {
         MUTEX* lock = &mutex;
@@ -35,6 +38,9 @@ struct ResourceReadStatus {
         return value;
     }
 };
+
+// Whether a file could be read, for all that reads files through the asset manager.
+extern ResourceReadStatus gResourceReadStatus;
 
 // In progress. The archive queries establish the 0x3C stride.
 struct ResourceArchiveRecord {

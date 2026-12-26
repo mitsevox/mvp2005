@@ -91,6 +91,13 @@ enum { kNumScoutRatings = 5 };
 
 int GetNumScoutRatings();
 int GetScoutRatingField(int index);
+// The same for the hitting coaches, the pitching coaches and the trainers.
+int GetHittingCoachRatingCount();
+int GetHittingCoachRatingColumn(int index);
+int GetPitchingCoachRatingCount();
+int GetPitchingCoachRatingColumn(int index);
+int GetTrainerRatingCount();
+int GetTrainerRatingColumn(int index);
 
 // The same for the ratings of a manager.
 int GetManagerRatingCount();

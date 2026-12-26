@@ -4,15 +4,24 @@
 #include "common/assetmanager/skeletonnodes.h"
 #include "common/animation/movegoal.h"
 #include "common/animation/chooser.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/ai/physics/ball.h"
 #include "common/input/controllers.h"
 
 extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
 bool IsNearBase(const COORD3& position);
 extern "C" unsigned int lbl_806242B4;
+
 // How near a point a goal of each mode may be, squared, to count as being there.
-extern float lbl_8061E700[];
-extern int lbl_8061E76C;
+float gArriveDistancesSquared[] = {
+    FEET_SQUARED(12.9f), FEET_SQUARED(12.9f), FEET_SQUARED(10.8f), FEET_SQUARED(8.5f),
+    FEET_SQUARED(10.9f), 0.0f, 0.0f, FEET_SQUARED(5.0f), FEET_SQUARED(5.0f), FEET_SQUARED(6.3f),
+    FEET_SQUARED(7.0f), FEET_SQUARED(20.0f), FEET_SQUARED(18.6f), FEET_SQUARED(14.6f),
+    FEET_SQUARED(14.2f), FEET_SQUARED(18.3f), FEET_SQUARED(20.0f), FEET_SQUARED(7.5f),
+    FEET_SQUARED(14.5f), FEET_SQUARED(3.1f), FEET_SQUARED(5.0f), FEET_SQUARED(16.0f),
+    FEET_SQUARED(5.0f), FEET_SQUARED(5.0f), FEET_SQUARED(5.0f), FEET_SQUARED(5.0f), 0.0f
+};
+int gPlanToDestination = 1;         // 0 to have a plan leave out the way to the goal's point
 
 // Runs the player to the goal's point, or through its animation when there is no point, one frame at
 // a time. Returns 1 while there is more to do, 2 when it is done and 3 when the way is blocked.
@@ -724,7 +733,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
         return;
     }
     float left = 0.0f;
-    if (mHasDestination && lbl_8061E76C) {
+    if (mHasDestination && gPlanToDestination) {
         float distance = FlatLengthSquared(Subtract(target->GetPoint(), GetDestination()));
         if (distance == 0.0f) {
             if (points && !planned) {
@@ -896,7 +905,7 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
             if (IsAnimationCode9Or11(player, 0)) {
                 COORD3 position = player->GetPosition();
                 float distance = GroundLengthSquared(Subtract(position, GetDestination()));
-                if (distance < lbl_8061E700[mMode]) {
+                if (distance < gArriveDistancesSquared[mMode]) {
                     if (other->mFlag20) {
                         mUnk70 = other->mUnk70;
                         mFlag20 = 1;
