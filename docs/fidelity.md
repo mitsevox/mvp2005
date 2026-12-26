@@ -149,6 +149,13 @@ otherwise complete may have them copied from the original. Each piece is a row i
   it before our code. The tool moves our own copy to that place. It fails unless the same
   instructions read the text in `main.dol` and in our object.
 
+- A `room` row (owner, 2026-12-26) is for variables of `.bss` that no code reads. `.bss` has no bytes in
+  `main.dol`, so nothing is copied: our object leaves the room, so that the variables behind it stand
+  at their addresses. Objects of `symbols.txt` must fill it from its start to its end. In a unit that is
+  not `Matching`, every other variable must be ours, with its address and size in `symbols.txt`. The
+  progress report counts the room with the section, as it does copied bytes, so the pull request says
+  how many bytes it is.
+
 A unit that is not `Matching` may have rows too (owner, 2026-12-25), but only for a section in which
 every other byte comes from our own C and is the original's. The game still links the original there, so
 the tool compares those bytes itself, and where each pointer leads, and fails the build on a difference.
@@ -157,11 +164,11 @@ instructions. Where a table without a name points to a shared text, the tool che
 its place in the table and the text it leads to.) So the rows are the last step of a section, not a way
 to start one.
 
-A string or constant that our C should have made is never listed: find the source form. The bytes the
-progress report counts as data include the copied ones, so a PR that adds rows says how many bytes it
-copies for each unit, and names the functions of an unfinished unit that our object does not have yet:
-data that only such a function names can look like a leftover (`python3 tools/leftover_data.py check`
-prints both).
+A string, constant or variable that our C should have made is never listed: find the source form. A
+function that is written can own a static that nothing reads. The bytes the progress report counts as
+data include the copied ones, so a PR that adds rows says how many bytes it copies for each unit, and
+names the functions of an unfinished unit that our object does not have yet: data that only such a
+function names can look like a leftover (`python3 tools/leftover_data.py check` prints both).
 
 **Partial units.** A unit can land with some functions not yet exact (its object stays
 `NonMatching` in `configure.py`, so the game still links the asm). Every rule here applies to the
