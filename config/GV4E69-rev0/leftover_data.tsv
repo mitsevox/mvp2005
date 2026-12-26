@@ -466,3 +466,20 @@ common/frontend/frontend_all.cpp	.rodata	leftover	0x805C03C8	0x805C03DC	table of
 common/frontend/frontend_all.cpp	.rodata	filler	0x805C0610	0x805C0610	our 4 zeros of alignment before the double of cFEPlayerInfoBar::ShowPlayer
 common/frontend/frontend_all.cpp	.rodata	leftover	0x805C0BC0	0x805C0BC4	float 0, between the constants of cFEPopup's Set and SetReward
 common/frontend/frontend_all.cpp	.rodata	leftover	0x805C0C34	0x805C0C38	4 zeros of alignment before the double of cFEPopup::Arrange, which the float before SetReward's constant moves
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DAC	0x805C3DDC	path string of geomsphere.h, from an inline the game never uses
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DDC	0x805C3E10	path string of geomspheremesh.h, from an inline the game never uses
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C3E10	0x805C3E40	path string of geomskeleton.h, from an inline the game never uses
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C3EE0	0x805C3F1C	strings PreMorph, Morph and ClearMorph and two formats that print two floats with and without a name, of unused header inlines that no source names
+gc/exception/exception_all.cpp	.rodata	shared	0x805C3F1C	0x805C3F20	the end of a line, between the six formats in every object that has them: the unused inline that prints two floats has it first
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C3F20	0x805C3F80	four formats that print three and four floats with and without a name, of unused header inlines that no source names
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C3FD8	0x805C401C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C401C	0x805C4020	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C4034	0x805C4040	the text INFOMODE, which stands between the texts of stadiumrender.h and scriptrecord.h; the front end's code for that picture is in another object
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C4D74	0x805C4D84	the text %c, an int-to-float double and the float 0.0125 of a function the linker dropped, between Init and Run of cGameLoop
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C4DB8	0x805C4DCC	the text up: %d:%02d:%02d, between two texts of cGameLoop::RunFrame: a line with how long the game has been up that the release build leaves out
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C4EFC	0x805C4F00	the padding before the int-to-float double at 0x805C4F00, which our object needs only once the leftovers before are in place
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C5154	0x805C5158	the float 60 of a function the linker dropped, between cFrameRateGraph::DrawBars and the headers of main.cpp
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C56BC	0x805C56C0	the padding before the unsigned-to-float double at 0x805C56C0, which our object needs only once the leftovers before are in place
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C58D8	0x805C5908	twice the constants of the constructor of cFloatColor from four ints (1/255, padding, an int-to-float double, 0, 1), of two functions the linker dropped behind it
+gc/exception/exception_all.cpp	.rodata	shared	0x805C59C8	0x805C59D0	the text NONE, which our gBaseNames has behind its first four names; a function the linker dropped, behind gTeleportPlayers, had it first
+gc/exception/exception_all.cpp	.rodata	leftover	0x805C5F04	0x805C5F08	the padding before the unsigned-to-float double at 0x805C5F08, which our object needs only once the leftovers before are in place

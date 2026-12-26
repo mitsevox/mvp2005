@@ -1842,8 +1842,8 @@ void BaseballSounds::SaveThirdStrike()
         CountUp(&mState.mUnk2E0[side], 15);
     }
     SaveSwing();
-    if (mState.mStrikes > *lbl_8061B9C4) {
-        mState.mStrikes = *lbl_8061B9C4;
+    if (mState.mStrikes > *gStrikesForOut) {
+        mState.mStrikes = *gStrikesForOut;
     }
 }
 
@@ -1915,10 +1915,10 @@ void BaseballSounds::OnStrike()
         CountUp(&mState.mUnk2E0[side], 15);
     }
     SaveSwing();
-    if (mState.mStrikes > *lbl_8061B9C4) {
-        mState.mStrikes = *lbl_8061B9C4;
+    if (mState.mStrikes > *gStrikesForOut) {
+        mState.mStrikes = *gStrikesForOut;
     }
-    if (*lbl_8061B9C4 > mState.mStrikes) {
+    if (*gStrikesForOut > mState.mStrikes) {
         if (mScenes[0]->mUnk700->mUmpireAI->GetBlownCall()) {
             Say(SITUATION_CHECKED_SWING, mScenes[0]->GetLastFrameTime());
         } else if (!mState.mUnk40C) {
@@ -1933,7 +1933,7 @@ void BaseballSounds::OnStrike()
 // Tells of a strike that is not the last one.
 void BaseballSounds::SayStrike()
 {
-    if (*lbl_8061B9C4 > mState.mStrikes) {
+    if (*gStrikesForOut > mState.mStrikes) {
         if (mCrowd) {
             if (!mState.mStealAttempts) {
                 if (mState.mUnk40C) {
@@ -2982,7 +2982,7 @@ void BaseballSounds::OnUmpireSignal()
         break;
     case UMPIRE_SIGNAL_OUT:
         if (mScenes[0]->mUnk700->mUmpireAI->GetBlownCall()) {
-            if (mState.mStrikes >= *lbl_8061B9C4) {
+            if (mState.mStrikes >= *gStrikesForOut) {
                 if (!mUnkEC) {
                     PlayUmpireCall(mScenes[0], umpire, UMPIRE_CALL_STRIKE_THREE);
                     SayStrikeout();
@@ -2998,7 +2998,7 @@ void BaseballSounds::OnUmpireSignal()
         break;
     case UMPIRE_SIGNAL_OUT_CLOSE:
         if (mScenes[0]->mUnk700->mUmpireAI->GetBlownCall()) {
-            if (mState.mStrikes >= *lbl_8061B9C4) {
+            if (mState.mStrikes >= *gStrikesForOut) {
                 if (!mUnkEC) {
                     PlayUmpireCall(mScenes[0], umpire, UMPIRE_CALL_STRIKE_THREE);
                     SayStrikeout();
@@ -3008,7 +3008,7 @@ void BaseballSounds::OnUmpireSignal()
                 PlayUmpireCall(mScenes[0], umpire, UMPIRE_CALL_SWUNG);
                 SayStrike();
             }
-        } else if (mState.mStrikes >= *lbl_8061B9C4 && mState.mOutsOnPlay == 1) {
+        } else if (mState.mStrikes >= *gStrikesForOut && mState.mOutsOnPlay == 1) {
             PlayUmpireCall(mScenes[0], umpire, UMPIRE_CALL_STRIKE_THREE);
         } else {
             PlayUmpireCall(mScenes[0], umpire, UMPIRE_CALL_OUT);
@@ -3733,7 +3733,7 @@ void BaseballSounds::OnDodgePitch()
 void BaseballSounds::StartFullCount()
 {
     int kind = -1;
-    if (*lbl_8061B9C4 - 1 == mState.mStrikes) {
+    if (*gStrikesForOut - 1 == mState.mStrikes) {
         if (mState.mBalls == 3) {
             switch (GetCrowdSituation()) {
             case CROWD_EARLY_CLOSE:

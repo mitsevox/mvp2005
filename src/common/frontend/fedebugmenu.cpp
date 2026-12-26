@@ -12,6 +12,7 @@
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fedebugactions.h"
 #include "gc/exception/bigfilesizes.h"
+#include "gc/exception/gameglobals.h"
 
 #include <stdio.h>
 
@@ -28,15 +29,12 @@ bool gInjureOften = false;
 bool gRecordsControllers = false;
 
 // The switches and numbers of the game that the lines show and change.
-extern bool gDrawFPSCounter;
-extern bool gDrawDebugText;
 extern bool gDrawXboxSafeZone;
 extern bool gDrawFrameRateGraph;
 extern bool gShowHappinessDebug;
 extern int gComputerBudgetChange;
 extern bool gUsesForcedStrength;  // the strength of every club is forced to the next number
 extern float gForcedStrength;
-extern bool lbl_8061B98C;  // nothing reads it
 
 // Fills the page.
 cFEDebugMenu::cFEDebugMenu(cMenuPages* parent)
@@ -213,7 +211,7 @@ void cFEDebugMenu::Enter() {
     mTransition.Choose(cFESettings::Get()->mTestMovie + 1);
     mSoakTest.SetValue(gFEAutoAdvance);
     mOdmTest.SetValue(gOdmTest);
-    mLogAudio.SetValue(lbl_8061B98C);
+    mLogAudio.SetValue(gLogAudio);
     mShowHappiness.SetValue(gShowHappinessDebug);
     mInjureOften.SetValue(gInjureOften);
     mBudgetChange.SetValue(gComputerBudgetChange);
@@ -330,7 +328,7 @@ void cFEDebugMenu::Leave() {
     cFESettings::Get()->mTestMovie = mTransition.GetChoice() - 1;
     gFEAutoAdvance = mSoakTest.GetValue();
     gOdmTest = mOdmTest.GetValue();
-    lbl_8061B98C = mLogAudio.GetValue();
+    gLogAudio = mLogAudio.GetValue();
     gShowHappinessDebug = mShowHappiness.GetValue();
     gInjureOften = mInjureOften.GetValue();
     gComputerBudgetChange = mBudgetChange.GetValue();

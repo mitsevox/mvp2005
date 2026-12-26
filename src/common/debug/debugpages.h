@@ -910,7 +910,7 @@ inline void cDebugMenu::AddPages()
 // Puts the menu away and lets the game go on.
 inline void HideDebugMenu()
 {
-    lbl_8061B998->Hide();
+    gDebugMenuDisplay->Hide();
     gFirstGameLoop->mPaused = 0;
     EnableControllerRumble();
 }

@@ -20,11 +20,9 @@
 #include "common/frontend/screens/screens_all.h"
 #include "common/inifile.h"
 #include "common/input/controllers.h"
+#include "gc/exception/gameglobals.h"
 
 #include <string.h>
-
-// How many demonstrations have started. The debug text with the time the game has been up shows it.
-extern int gDemoCount;
 
 // Sets the volumes and the songs of the menus to the saved options, and starts the music.
 cFEMainMenu::cFEMainMenu(const char* name, bool visible, bool enabled, int x, int y, int width,

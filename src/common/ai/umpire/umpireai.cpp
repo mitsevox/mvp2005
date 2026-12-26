@@ -20,6 +20,7 @@
 #include "common/database/playerposition.h"
 #include "common/render/debugtext.h"
 #include "gc/exception/basepositions.h"
+#include "gc/exception/gameglobals.h"
 
 // The nine parts of the strike zone. Nothing reads the names.
 const char* gStrikeZoneNames[9] = {
@@ -37,7 +38,6 @@ bool gDisableEndPlayTimer = false; // debug menu
 float gUmpireBallCallDelay = 0.75f;
 float gGameOverCallDelay = 0.5f;
 float gStealCallTime = 0.25f;
-extern const int* lbl_8061B9C4;
 
 // How far from the middle of a base still counts as on it, by what is on the base.
 enum eBaseReach {
@@ -635,7 +635,7 @@ void cUmpireAI::JudgePitch(int stealing) {
     cBackend* backend = mScene->mBackend;
     RollBlownCall(stealing, isStrike);
     if (manager->mUnk3A4->mOffer.CountsAsSwing() || isStrike) {
-        if (backend->mGame.mState->GetStrikes() == *lbl_8061B9C4 - 1 &&
+        if (backend->mGame.mState->GetStrikes() == *gStrikesForOut - 1 &&
             (HasPitchBounced() || HasCatcherMissedPitch()) &&
             (!HasPlayer(mScene, kSlotRunnerFirst) ||
              backend->mGame.mState->GetOuts() == 2)) {
@@ -1447,7 +1447,7 @@ void cUmpireAI::CallStrike(cBallActor* ball) {
         int struckOut = 0;
         mDecision->UseLiveBallRuling(ball);
         RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_STRIKE, 0, 0, 0);
-        if (mScene->mBackend->mGame.mState->GetStrikes() >= *lbl_8061B9C4) {
+        if (mScene->mBackend->mGame.mState->GetStrikes() >= *gStrikesForOut) {
             cPlayer* batter = mScene->GetCurrentBatter();
             cPlayer* pitcher = mScene->mPlayers[kSlotPitcher];
             cStrikeoutEvent event;
@@ -1571,7 +1571,7 @@ void cUmpireDecision::CallFoul(cBallActor* ball, int caught) {
     int buntedFoul = 0;
     int struckOut = 0;
     int isBunt = mScene->mUnk700->mUnk3A4->mOffer.IsBunt();
-    if ((isBunt || caught) && mScene->mBackend->mGame.mState->GetStrikes() == *lbl_8061B9C4 - 1) {
+    if ((isBunt || caught) && mScene->mBackend->mGame.mState->GetStrikes() == *gStrikesForOut - 1) {
         cStrikeoutEvent event;
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         cPlayer* batter = mScene->GetCurrentBatter();

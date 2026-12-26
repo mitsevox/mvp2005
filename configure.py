@@ -977,7 +977,7 @@ config.libs = [
             GameObject(Matching, "unk/unk_8006902C.cpp"),
             GameObject(NonMatching, "common/database/database_all.cpp"),
             GameObject(NonMatching, "common/frontend/frontend_all.cpp"),
-            GameObject(NonMatching, "gc/exception/exception_all.cpp"),
+            GameObject(Matching, "gc/exception/exception_all.cpp"),
             GameObject(Matching, "common/memorycard/memorycard_all.cpp"),
             GameObject(Matching, "unk/unk_80175810.cpp"),
             GameObject(NonMatching, "common/assetmanager/assetmanager_all.cpp"),

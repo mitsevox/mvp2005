@@ -137,7 +137,7 @@ int GetNameNumber(int id)
 // One bit for each count of balls and strikes, and none once the batter is out or walks.
 int CountToBit(int balls, int strikes)
 {
-    if (balls <= 3 && strikes < *lbl_8061B9C4) {
+    if (balls <= 3 && strikes < *gStrikesForOut) {
         return gCountBits[balls][strikes];
     }
     return 0;

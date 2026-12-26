@@ -7,7 +7,7 @@
 #include "common/render/native_render_api.h"
 
 extern int gReplayActive;
-extern cFrameRateGraph* gFrameRateGraph;
+cFrameRateGraph* gFrameRateGraph = 0;
 
 // Lays the graph out on the screen, in fractions of its width and height.
 cFrameRateGraph::cFrameRateGraph()

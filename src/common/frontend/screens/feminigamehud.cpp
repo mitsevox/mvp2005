@@ -7,7 +7,7 @@
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/screens/feunpluggedctrl.h"
-#include "gc/exception/gameloop.h"
+#include "gc/exception/maingameloop.h"
 #include "common/audio/audio.h"
 #include "common/audio/soundbank.h"
 

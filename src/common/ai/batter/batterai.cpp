@@ -265,7 +265,7 @@ void cBatterAI::StartBallInPlay(int unused) {
 // two outs.
 void cBatterAI::OnPitchBounce() {
     mCPU.OnPitchBounce();
-    if (mOffer.CountsAsSwing() == 1 && mAIManager->mUnk8.mStrikesBeforePitch == *lbl_8061B9C4 - 1) {
+    if (mOffer.CountsAsSwing() == 1 && mAIManager->mUnk8.mStrikesBeforePitch == *gStrikesForOut - 1) {
         if (!mScene->mPlayers[10] || mScene->mBackend->mGame.mState->mState.mOuts == 2)
             SetState(9);
     }

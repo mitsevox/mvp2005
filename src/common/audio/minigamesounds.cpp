@@ -386,12 +386,12 @@ void DerbySounds::OnUmpireSignal(int scene, cGameEvent* payload)
         break;
     case UMPIRE_SIGNAL_OUT_CLOSE:
         if (mScenes[scene]->mUnk700->mUmpireAI->GetBlownCall()) {
-            if (mStrikes[scene] >= *lbl_8061B9C4) {
+            if (mStrikes[scene] >= *gStrikesForOut) {
                 PlayUmpireCall(mScenes[scene], umpire, UMPIRE_CALL_STRIKE_THREE);
             } else if (umpire->GetUmpireIndex()) {
                 PlayUmpireCall(mScenes[scene], umpire, UMPIRE_CALL_SWUNG);
             }
-        } else if (mStrikes[scene] >= *lbl_8061B9C4) {
+        } else if (mStrikes[scene] >= *gStrikesForOut) {
             PlayUmpireCall(mScenes[scene], umpire, UMPIRE_CALL_STRIKE_THREE);
         } else {
             PlayUmpireCall(mScenes[scene], umpire, UMPIRE_CALL_OUT);
@@ -969,12 +969,12 @@ void BattingSounds::OnUmpireSignal(int scene, cGameEvent* payload)
         break;
     case UMPIRE_SIGNAL_OUT_CLOSE:
         if (mScenes[scene]->mUnk700->mUmpireAI->GetBlownCall()) {
-            if (mStrikes[scene] >= *lbl_8061B9C4) {
+            if (mStrikes[scene] >= *gStrikesForOut) {
                 PlayUmpireCall(mScenes[scene], umpire, UMPIRE_CALL_STRIKE_THREE);
             } else if (umpire->GetUmpireIndex()) {
                 PlayUmpireCall(mScenes[scene], umpire, UMPIRE_CALL_SWUNG);
             }
-        } else if (mStrikes[scene] >= *lbl_8061B9C4) {
+        } else if (mStrikes[scene] >= *gStrikesForOut) {
             PlayUmpireCall(mScenes[scene], umpire, UMPIRE_CALL_STRIKE_THREE);
         } else {
             PlayUmpireCall(mScenes[scene], umpire, UMPIRE_CALL_OUT);
