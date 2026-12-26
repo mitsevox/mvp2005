@@ -144,7 +144,7 @@ void cRunnerAI::ReleaseRunnerControl(cPlayer* runner) {
         cPlayerRunner& movement = *runner;
         if (movement.mFlag04_2 || movement.IsOut() ||
             ((!ball || ball->mAction != 1 || ball->mPoseState != 3) && runner->HasScored())) {
-            mPrivate->RemoveRunner(runner);
+            mPrivate->TakeOutRunner(runner);
             cRunnerAIPrivate* state = mPrivate;
             if (state->mSelectedRunner == runner)
                 state->mSelectedRunner = GetLeadingRunnerBySlot();
@@ -241,7 +241,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
     movement.mFlag04_1 = 1;
     bool stand = false;
     bool pastFirst = false;
-    mPrivate->RemoveRunner(runner);
+    mPrivate->TakeOutRunner(runner);
     bool pastSecond = false;
     if (!movement.HasScored() && !movement.IsOut() && reason != 6) {
         int base = movement.mInt30;
