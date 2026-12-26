@@ -897,12 +897,12 @@ void cBatterAI::FinishSwing(int reason) {
         if (mScene->mMode == 3) {
             first = batter->TakePooledActions(4);
             first->StartGesture()->SetUnk48(reason);
-            action = first->mNext;
+            action = first->GetNext();
             batter->SetRunSpeed(59.05512f);
             action->StartAnimationGoal()->SetActionKey(0x2D9F492A);
-            action = action->mNext;
+            action = action->GetNext();
             action->StartWait()->SetLength(1.0f);
-            action = action->mNext;
+            action = action->GetNext();
             action->StartHide()->SetUnk48(1);
             InstallOwnedAction(first);
             return;
@@ -912,7 +912,7 @@ void cBatterAI::FinishSwing(int reason) {
         if (run) {
             first = batter->TakePooledActions(2);
             first->StartGesture()->SetUnk48(reason);
-            action = first->mNext;
+            action = first->GetNext();
             action->StartHide()->SetUnk48(1);
             InstallOwnedAction(first);
             return;
@@ -920,7 +920,7 @@ void cBatterAI::FinishSwing(int reason) {
     }
     first = batter->TakePooledActions(2);
     first->StartGesture()->SetUnk48(reason);
-    action = first->mNext;
+    action = first->GetNext();
     cStandGoal* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
     stand->SetPose(kPoseBat);
@@ -1229,13 +1229,18 @@ float cBatterAI::DrawHitAngle(float quality) {
     return DrawBadlyHitAngle(quality);
 }
 
+// Whether the batter clearly means to hit the ball up or down.
+static inline bool WantsUpOrDown(const cBatterAI* batter) {
+    return abs(batter->mSwing.mDesiredUpDown) > 0.35f;
+}
+
 // Uses the pitch-derived angle outside the middle band and draws a direction within it.
 float cBatterAI::DrawLaunchAngleAdjustment() {
     const float positiveStart = 55.0f;
     const float positiveEnd = 100.0f;
     const float negativeStart = 5.0f;
     const float negativeEnd = 50.0f;
-    if (abs(mSwing.mDesiredUpDown) > 0.35f) {
+    if (WantsUpOrDown(this)) {
         if (mSwing.mDesiredUpDown >= 0.0f)
             return Interpolate(positiveStart, mSwing.mDesiredUpDown, positiveEnd);
         else
@@ -3002,7 +3007,7 @@ int cBatterAI::CheckForStep() {
                 move->SetUnk48(1);
             else
                 move->SetUnk48(2);
-            action = action->mNext;
+            action = action->GetNext();
             cStandGoal* stand = action->StartStand();
             stand->SetDirection(GetBatterFacing());
             stand->SetPose(kPoseBat);
@@ -3126,9 +3131,12 @@ void cBatterAI::CheckSwing() {
         mOffer.ChangeKind(OFFER_CHECKED);
     else
         mOffer.ChangeKind(OFFER_CHECKED_TOO_LATE);
-    cPlayerAction* first = batter->TakePooledActions(2);
-    first->StartSwing()->SetUnk48(2);
-    cStandGoal* stand = first->mNext->StartStand();
+    cPlayerAction* first;
+    cPlayerAction* action;
+    first = action = batter->TakePooledActions(2);
+    action->StartSwing()->SetUnk48(2);
+    action = action->GetNext();
+    cStandGoal* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
     stand->SetPose(kPoseBat);
     InstallOwnedAction(first);
@@ -3155,7 +3163,7 @@ void cBatterAI::StartSwing() {
         action->StartSwing();
     }
     cPlayerAction* swing = action;
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
     stand->SetPose(kPoseBat);

@@ -332,9 +332,11 @@ float cBatterAICPU::GetZoneScore(const COORD2& point)
     return score;
 }
 
-// Something more, from 0 to 1, that would help the CPU batter's timing. It never gives any.
+// Something more, from 0 to 1, that would help the CPU batter's timing. It never gives any, and
+// nothing uses the local it still has.
 float cBatterAICPU::GetTimingBonus()
 {
+    COORD3 unused;
     return 0.0f;
 }
 
@@ -1463,7 +1465,7 @@ cBatterTunable::cBatterTunable() : cTunables(0xC12D4655) {}
 void cBatterTunable::Register()
 {
     char name[100];
-    int i;
+    int i = 0;
 
     SetTag("bth");
 

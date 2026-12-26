@@ -698,7 +698,7 @@ void cFitnessChooser::PredictNodes(cChooseContext* context, float time, int coun
         for (int i = 0; i < actions; i++) {
             gNodePredictions[index].mActions[i] = action;
             if (action)
-                action = action->mNext;
+                action = action->GetNext();
         }
         gNodePredictions[index].mActionCount = actions;
     }

@@ -12,6 +12,7 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | The phase in a local before the switch | 64.3%, 938 instructions of 937. |
 | `mPhase` read again in UpdateReturn | 64.3%, 938 instructions of 937. |
 | `phase != RUNPHASE_ENDPLAY` in UpdateReturn | 64.3%, 938 instructions of 937. |
+| The phase in UpdateReturn from a const local, a member function or a switch, about 350 forms | 938 instructions of 937, with `mfcr` and `mtcrf` in each. |
 | No case for COUNT | 64.5%, 934 instructions of 937. |
 | No case for NONE or COUNT | 64.1%, 932 instructions of 937. |
 

@@ -133,7 +133,7 @@ void cRunnerAI::SetDugoutExit(cPlayer* runner, cPlayerAction* action) {
     if (HasRunnerTrackingBase() && runner->mScene->mMode != 3)
         goal->EnableFlag26();
     action->SetUnk38(1);
-    action = action->mNext;
+    action = action->GetNext();
     action->Start(3);
 }
 
@@ -201,14 +201,14 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         goal->SetDirection(kFirstToSecond);
         goal->SetRunningMode(move);
 
-        action = action->mNext;
+        action = action->GetNext();
         action->mKind = 9;
         action->Reset();
         cWaitGoal* wait = ((cWaitGoal*)action->mPayload)->SetLength(0.2f);
         wait->mUnk38 = kPaceJog;
         wait->SetDirection(kFirstToSecond);
 
-        action = action->mNext;
+        action = action->GetNext();
         if (movement.mFlag04_2)
             SetDugoutExit(runner, action);
         InstallOwnedAction(actions);
@@ -285,7 +285,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         cWaitGoal* wait = ((cWaitGoal*)action->mPayload)->SetLength(0.2f);
         wait->SetDirection(kHomeToFirst);
         wait->mUnk38 = kPaceJog;
-        action = action->mNext;
+        action = action->GetNext();
     } else if (pastSecond) {
         RunPastSecondForOut(runner, reason);
         return;

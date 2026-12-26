@@ -863,7 +863,7 @@ bool cPitcherAICPU::IsWalkSituation()
     if (strikes == 2)
         return false;
     if (inningsLeft <= 0 && mScene->mBackend->mGame.mState->mState.mBattingSide == 0 && tied && outs == 0
-        && (third || (second && !first)))
+        && (third || (first && third) || (second && !first == true)))
         return true;
 
     bool easierOnDeck = false;
@@ -879,29 +879,31 @@ bool cPitcherAICPU::IsWalkSituation()
     if (game->mGame.mState->GetInning() > 4 && abs(lead) <= 3) {
         const float greatPower = 0.98f;
         const float greatContact = 0.98f;
-        if (!first && !second && !third) {
-            if (power < greatPower || contact < greatContact)
-                return false;
-            return true;
-        } else if (!first) {
-            if (margin == 0) {
-                if (power < 0.98f || contact < 0.98f)
+        if (!first) {
+            if (!second == true && !third == true) {
+                if (power < greatPower || contact < greatContact)
                     return false;
                 return true;
-            } else if (margin == -1) {
-                if (power < 0.98f || contact < 0.98f)
-                    return false;
-                return true;
-            } else {
-                if (power > 0.94f && contact > 0.94f)
+            } else if (!first == true) {
+                if (margin == 0) {
+                    if (power < 0.98f || contact < 0.98f)
+                        return false;
                     return true;
-                if (outs == 0 && second && third && easierOnDeck)
+                } else if (margin == -1) {
+                    if (power < 0.98f || contact < 0.98f)
+                        return false;
                     return true;
-                if ((outs == 1 || outs == 2) && (second || third)) {
-                    if (position == 0)
+                } else {
+                    if (power > 0.94f && contact > 0.94f)
                         return true;
-                    if (easierOnDeck)
+                    if (outs == 0 && second && third && easierOnDeck)
                         return true;
+                    if ((outs == 1 || outs == 2) && (second || third)) {
+                        if (position == 0)
+                            return true;
+                        if (easierOnDeck)
+                            return true;
+                    }
                 }
             }
         }
