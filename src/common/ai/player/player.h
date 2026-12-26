@@ -1,14 +1,14 @@
 // player.h: the classes defined in EA's player.cpp ("/mvp2004/source/common/ai/player/player.cpp",
 // the asserts' __FILE__). This header's own name and path are not in the binary. In progress: so
-// far the attribute modifiers that open the file and the animated body under cPlayer; cPlayer
-// follows.
+// far the animated body under cPlayer and cPlayer. The attribute modifiers that open the file are
+// in attributemodifier.h.
 #ifndef PLAYER_H
 #define PLAYER_H
 
 #include <string.h>
 #include "common/database/databasecolumns.h"
+#include "common/ai/player/attributemodifier.h"
 #include "common/ai/player/bodypart.h"
-#include "common/ai/player/playerattributes.h"
 #include "common/ai/player/playerslots.h"
 #include "common/animation/animactor.h"
 #include "common/animation/animationnode.h"
@@ -22,6 +22,16 @@
 #include "gamelib/corelib/libnode.h"
 #include "gamelib/tunables.h"
 #include "common/render/native_render_resources.h"
+
+// Returns the pitch group used by the batter and pitcher lookup tables.
+int GetPitchGroup(int pitch);
+
+// Maps the raw rating index onto the approach table's integer settings.
+int Unk8024F59C(int rating);
+int Unk8024F5CC(int rating);
+
+// Debug menu: every fielder gets every dive in.
+extern bool gEverybodyCanAlwaysDive;
 
 // The pieces of a player's model that can be shown or hidden. The names are EA's: the model files
 // call each piece G_<name>Shape. HAT_C, LEGS_C and TORSO_C are the old-time cuts, the _F ones are

@@ -9,6 +9,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/screens/feingameoverlay.h"
+#include "common/frontend/screens/fequickcommands.h"
 #include "gc/exception/gameloop.h"
 
 #include "realcore/realmem.h"

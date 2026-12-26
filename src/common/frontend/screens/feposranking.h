@@ -14,7 +14,7 @@ class cFEPlayerInfoBar;
 // A player on one of the two lists, and the level of the organization that he plays at.
 class cRankedPlayer {
 public:
-    cRankedPlayer(); // nobody (0x80360B80)
+    cRankedPlayer() { Clear(); }
     cRankedPlayer& operator=(const cRankedPlayer& other) {
         mPlayer = other.mPlayer;
         mLevel = other.mLevel;

@@ -1,16 +1,10 @@
-// playerattributes.h: a player's ratings by number, and what changes them in a game. The code is in
-// playerattributes.cpp (EA's name).
-#ifndef PLAYERATTRIBUTES_H
-#define PLAYERATTRIBUTES_H
+// attributemodifier.h: what changes a player's ratings during a game: the debug menu, a level below
+// the majors, and a team's own adjustment. A header of its own, since the clubs of a game hold one
+// and the front end's first file reads their header without the players'. The file name is ours.
+#ifndef ATTRIBUTEMODIFIER_H
+#define ATTRIBUTEMODIFIER_H
 
 class cTPScene;
-
-// Returns the pitch group used by the batter and pitcher lookup tables.
-int GetPitchGroup(int pitch);
-
-// Maps the raw rating index onto the approach table's integer settings.
-int Unk8024F59C(int rating);
-int Unk8024F5CC(int rating);
 
 // The 15 ratings a modifier can change, one per slot. Their order is EA's: the debug menu's
 // option ids list them as HOME_<name> and AWAY_<name> in this order.
@@ -102,9 +96,6 @@ public:
     void Set(int slot, int value);
     int* Boosts();
 };
-
-// Debug menu: every fielder gets every dive in.
-extern bool gEverybodyCanAlwaysDive;
 
 // The menu's override and the minor-league boost the game applies.
 extern cAttributeOverride gAttributeOverride;

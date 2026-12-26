@@ -48,12 +48,12 @@ add_relocations:
   addend: -6
 - source: .text:0x803A9A90
   type: ha
-  target: lbl_80609910
-  addend: 0x8A
+  target: lbl_806099A0
+  addend: -6
 - source: .text:0x803A9A94
   type: l
-  target: lbl_80609910
-  addend: 0x8A
+  target: lbl_806099A0
+  addend: -6
 - source: .text:0x803AACC4
   type: ha
   target: lbl_80609910
@@ -64,12 +64,12 @@ add_relocations:
   addend: -6
 - source: .text:0x803AAD2C
   type: ha
-  target: lbl_80609910
-  addend: 0x8A
+  target: lbl_806099A0
+  addend: -6
 - source: .text:0x803AAD34
   type: l
-  target: lbl_80609910
-  addend: 0x8A
+  target: lbl_806099A0
+  addend: -6
 - source: .text:0x803AADE8
   type: ha
   target: lbl_80609910
@@ -114,6 +114,11 @@ add_relocations:
 - source: .text:0x8049F3CC
   type: ha
   target: lbl_8061977C
+  addend: 0
+# The manager of the screens in OnConfirm of cFEHrdPlaySelect: the low half sits after a branch.
+- source: .text:0x8050FA54
+  type: ha
+  target: _10cFEManager.sManager
   addend: 0
 # The language texts in GetHandText of cFEIngameRoster: the low half sits after a branch.
 - source: .text:0x8010A7D0

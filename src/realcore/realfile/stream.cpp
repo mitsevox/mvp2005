@@ -58,7 +58,7 @@ static void decbufferusage(STREAMHEADERtag* stream, int bytes) {
     MUTEX_unlock(&stream->mutex);
     if (before >= stream->greedyLevel && remaining < stream->greedyLevel) {
         stream->greedy = 1;
-        if (stream->state == 1) {
+        if (stream->state == STREAM_READING) {
             FILESYS_priorityop(stream->operation, stream->greedyPriority);
         }
     }
@@ -274,7 +274,7 @@ void startnextrequest(STREAMHEADERtag* stream, int priority) {
         drained = false;
     }
     if (drained) {
-        stream->state = 0;
+        stream->state = STREAM_IDLE;
     } else {
         request = stream->activeRequest;
         unsigned char* bufferStart = stream->parsedPosition;
@@ -342,12 +342,12 @@ void restartstream(STREAMHEADERtag* stream, int priority) {
             int unparsed = stream->writePosition - stream->parsedPosition;
             if (stream->activeRequest->memoryBacked == 1) {
                 if (stream->readPosition - stream->wrapPosition < unparsed + 1) {
-                    stream->state = 2;
+                    stream->state = STREAM_FULL;
                     return;
                 }
             } else {
                 if (stream->readPosition - stream->wrapPosition - 32 < unparsed + 1) {
-                    stream->state = 2;
+                    stream->state = STREAM_FULL;
                     return;
                 }
             }
@@ -373,7 +373,7 @@ void restartstream(STREAMHEADERtag* stream, int priority) {
         }
     }
     if (available < stream->maxReadBytes) {
-        stream->state = 2;
+        stream->state = STREAM_FULL;
         return;
     }
 
@@ -420,7 +420,7 @@ int STREAM_create(int requests, int filters, int taps, void* memory, int size) {
     stream->requestCount = requests;
     stream->filterCount = filters;
     stream->tapCount = taps;
-    stream->state = 0;
+    stream->state = STREAM_IDLE;
     stream->requests = (REQUESTSTRUCTtag*)(stream + 1);
     stream->filters = (StreamFilter*)(stream->requests + requests);
     stream->taps = (TAPSTRUCTtag*)(stream->filters + filters);
@@ -485,7 +485,7 @@ void STREAM_setfilter(int handle, int index, int mask, int tag, int tap) {
     TAPSTRUCTtag* entry;
     if (!validatehandle(handle, &stream, &entry) && index > 0 && index <= stream->filterCount &&
         (index != stream->filterCount || !(mask | tag)) &&
-        (tap > 0 || tap == -1 || tap == -2) && tap <= stream->tapCount && !stream->state) {
+        (tap > 0 || tap == -1 || tap == -2) && tap <= stream->tapCount && stream->state == STREAM_IDLE) {
         StreamFilter* filter = &stream->filters[index - 1];
         filter->mask = mask;
         filter->tag = tag;
@@ -499,7 +499,7 @@ void STREAM_destroy(int handle) {
     TAPSTRUCTtag* entry;
     if (!validatehandle(handle, &stream, &entry)) {
         STREAM_kill(handle);
-        while (stream->state == 1) {
+        while (stream->state == STREAM_READING) {
             if (THREAD_iscurrent(0)) {
                 SYNCTASK_run(0);
             }
@@ -543,7 +543,7 @@ void STREAM_setgreedystate(int handle, int greedy) {
     TAPSTRUCTtag* entry;
     if (!validatehandle(handle, &stream, &entry)) {
         stream->greedy = greedy;
-        if (greedy && stream->state == 1) {
+        if (greedy && stream->state == STREAM_READING) {
             FILESYS_priorityop(stream->operation, stream->greedyPriority);
         }
     }
@@ -579,11 +579,11 @@ int STREAM_queuefile(int handle, const char* filename, int offset, int endTag) {
 
     MUTEX_lock(&stream->mutex);
     int state = stream->state;
-    if (state == 0) {
-        stream->state = 1;
+    if (state == STREAM_IDLE) {
+        stream->state = STREAM_READING;
     }
     MUTEX_unlock(&stream->mutex);
-    if (state == 0) {
+    if (state == STREAM_IDLE) {
         if (stream->greedy) {
             startnextrequest(stream, stream->greedyPriority);
         } else {
@@ -622,11 +622,11 @@ int STREAM_queuemem(int handle, void* memory, int length, int endTag) {
     queuerequest(stream, request);
     MUTEX_lock(&stream->mutex);
     int state = stream->state;
-    if (state == 0) {
-        stream->state = 1;
+    if (state == STREAM_IDLE) {
+        stream->state = STREAM_READING;
     }
     MUTEX_unlock(&stream->mutex);
-    if (state == 0) {
+    if (state == STREAM_IDLE) {
         startnextrequest(stream, 0);
     }
     return request->token.value;
@@ -734,7 +734,7 @@ void STREAM_kill(int handle) {
                     chunk = (STREAMCHUNKHDR*)((unsigned char*)chunk + length);
                 }
             }
-            if (stream->state == 2) {
+            if (stream->state == STREAM_FULL) {
                 if ((unsigned char*)chunk == stream->wrapPosition) {
                     stream->wrapPosition = stream->parsedPosition = stream->bufferStart;
                 } else {
@@ -747,7 +747,7 @@ void STREAM_kill(int handle) {
                     PutChunkWord(chunk->size, length);
                     stream->parsedPosition += padding;
                 }
-                stream->state = 0;
+                stream->state = STREAM_IDLE;
             }
         }
     }
@@ -805,11 +805,11 @@ void STREAM_release(int handle, STREAMCHUNKHDR* chunk) {
     decbufferusage(stream, ChunkWord(chunk->size));
     MUTEX_lock(&stream->mutex);
     int state = stream->state;
-    if (state == 2) {
-        stream->state = 1;
+    if (state == STREAM_FULL) {
+        stream->state = STREAM_READING;
     }
     MUTEX_unlock(&stream->mutex);
-    if (state == 2) {
+    if (state == STREAM_FULL) {
         if (stream->greedy) {
             restartstream(stream, stream->greedyPriority);
         } else {
@@ -839,7 +839,7 @@ int STREAM_isendofstream(int handle) {
     if (validatehandle(handle, &stream, &tap)) {
         return 0;
     }
-    return !stream->state && !tap->bytesReady;
+    return stream->state == STREAM_IDLE && !tap->bytesReady;
 }
 
 // Reports the usable span of the stream's ring buffer in bytes.

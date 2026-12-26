@@ -96,7 +96,20 @@ private:
     int mUnlocked[NUM_BALLPARKS];     // 0x1DC the ballparks that a random choice can pick
     int mUnlockedCount;               // 0x2BC
     bool mStartsGame;                 // 0x2C0 an exhibition game follows
+
+public:
+    // What the ballparks are like, by their numbers. The functions below read them too.
+    static const int sCapacities[];
+    static const int sAttendances[];
+    static const unsigned char sWindSpeeds[];
+    static const unsigned char sWindChances[];
+    static const int sWindDirections[];
+    static const short sHeadings[];
+    static const int sFences[][5];
 };
+
+// Whether a ballpark that is a reward shows before it is bought.
+static const int sRewardKnown[] = {1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1};
 
 // What a ballpark is like. The user's own ballpark has the last number.
 int GetBallparkWindSpeed(int park);          // 0x8014013C miles an hour

@@ -2,6 +2,8 @@
 #include "snd/sndstream.h"
 #include "snd/sndmixer.h"
 
+#include <string.h>
+
 // Whether the effects buffers are there.
 int gEffectsReady = 0;
 
@@ -23,6 +25,24 @@ Snd::Result SNDPLATFORM_ModeSetUp(SNDSYSOPTS *options, Snd::OutputMode mode) {
         break;
     }
     return Snd::RESULT_OK;
+}
+
+// Finds the buffer that the voices sent to an effects bus are added up in.
+extern "C" float *MIX_getFxbuffer(int bus) {
+    return lbl_806AA2C4.inputs[bus];
+}
+
+// Makes the lists of the mixer's effects buses and starts every bus silent and without an effect.
+extern "C" void MIX_createFxglobals() {
+    int bytes = gFxBusCount * sizeof(float *) + gFxBusCount * sizeof(void *) + gFxBusCount * sizeof(float);
+    void **lists = (void **)SNDMEMI_allocz(bytes);
+    lbl_806AA2C4.inputs = (float **)lists;
+    lbl_806AA2D4.fx = lists + gFxBusCount;
+    lbl_806AA2D4.wetHistory = (float *)(lbl_806AA2D4.fx + gFxBusCount);
+    memset(lists, 0, bytes);
+    lbl_806AA2C0 = (MIXFXNODE **)SNDMEMI_allocz(gFxBusCount * sizeof(MIXFXNODE *));
+    memset(lbl_806AA2C0, 0, gFxBusCount * sizeof(MIXFXNODE *));
+    gEffectsReady = 1;
 }
 
 // Releases the mixer effects lists and their shared gain allocation.

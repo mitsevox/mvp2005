@@ -1,4 +1,5 @@
 // The encoder precedes the identified RefPack decoder objects. Its original file is unresolved.
+#include "../realcodec/refpack.h"
 #include "../realmem.h"
 
 #include <string.h>

@@ -3,7 +3,6 @@
 
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
-#include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
@@ -15,7 +14,9 @@
 #include "common/database/season.h"
 #include "common/database/teamrecords.h"
 #include "common/inifile.h"
+#include "common/frontend/fedebugmenu.h"
 #include "common/frontend/feingame.h"
+#include "common/frontend/screens/fescenariooptions.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/ondemandmanager.h"
@@ -23,6 +24,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festate.h"
 #include "common/frontend/festatemachine.h"
+#include "common/frontend/fetransitionactions.h"
 #include "common/frontend/feutil.h"
 #include "gc/exception/gameloop.h"
 #include "common/audio/audio.h"
@@ -54,15 +56,6 @@ inline eFESide& operator++(eFESide& side)
     side = side < FE_NUM_SIDES ? eFESide(side + 1) : side;
     return side;
 }
-
-// The programmers' menu of the front end. In progress.
-class cFEDebugMenu : public cMenuPages {
-public:
-    cFEDebugMenu(int);
-
-private:
-    char mPad2E0[0x3E48]; // The menu's own pages and what is on them.
-};
 
 // The frames drawn, the one manager, and whether the next frame is drawn in any case.
 int cFEManager::sFrameCount = 0;
@@ -136,9 +129,11 @@ struct cFEButtonName {
     const char* mName;
 };
 
-static const cFEButtonName kButtonNames[] = {
+namespace {
+const cFEButtonName kButtonNames[] = {
     { 1, "ADVANCE" }, { 2, "BACK" }, { 3, "OPTION" }, { 4, "OPTION2" }, { 5, "START" }
 };
+}
 enum { FE_NUM_BUTTON_NAMES = sizeof(kButtonNames) / sizeof(kButtonNames[0]) };
 
 // Nothing is up yet: Init opens the first layout.

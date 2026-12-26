@@ -18,6 +18,12 @@ struct FONT {
     int states[24];
 };
 
+// The bit of FONT::flags that says that the font's letters are whole FONTCHARs, 16 bytes each. The
+// letters of other fonts stop after 12 bytes, before kernindex and advancex.
+enum {
+    FONTFLAG_LONGCHAR = 0x40000
+};
+
 // Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xC973.
 struct FONTCHAR {
     unsigned short index;
@@ -91,7 +97,7 @@ extern "C" {
 // space on, so it is looked for there first.
 inline const FONTCHAR* FONT_getchar(const FONT* font, int code) {
     const char* table = (const char*)font + font->chartbl;
-    int stride = font->flags & 0x40000 ? 16 : 12;
+    int stride = font->flags & FONTFLAG_LONGCHAR ? 16 : 12;
     int index = code - ' ';
     if (index < font->num) {
         const FONTCHAR* ch = (const FONTCHAR*)(table + index * stride);
@@ -99,6 +105,17 @@ inline const FONTCHAR* FONT_getchar(const FONT* font, int code) {
             return ch;
     }
     return (const FONTCHAR*)FONT_bsearch(code, table, font->num, stride);
+}
+
+// The entries of FONT::states that a font's text is measured with. Those three hold floats.
+enum {
+    FONTSTATE_SCALEX = 6,
+    FONTSTATE_SCALEY = 7,
+    FONTSTATE_SPACING = 12
+};
+
+inline float FONT_getstatef(const FONT* font, int state) {
+    return *(const float*)&font->states[state];
 }
 
 // How deep in the picture the text is drawn.
@@ -125,7 +142,7 @@ inline void FONT_setscaley(FONT* font, float scale) {
 
 // How far the next letter is from this one.
 inline int FONT_getadvance(const FONT* font, const FONTCHAR* ch) {
-    return font->flags & 0x40000 ? ch->advancex : ch->advancey;
+    return font->flags & FONTFLAG_LONGCHAR ? ch->advancex : ch->advancey;
 }
 
 #endif

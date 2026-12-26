@@ -10,10 +10,14 @@ namespace EAGL {
 class GCBuffer {
 public:
     GCBuffer(const char* overflowMessage);
+    ~GCBuffer() {
+        EAGLInternal::EAGLFree(mbegin, msize);
+        msize = 0;
+    }
 
     // EAGL's allocator macro; the DWARF's __nw(size) and __dl(ptr, size).
     static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
-    static void operator delete(void* ptr, unsigned int size);
+    static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 
     // Replaces the storage with an empty buffer of the given size.
     bool SetSize(unsigned int size) {

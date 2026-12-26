@@ -20,8 +20,17 @@
 // Lets the practice of mode 8 end its play without waiting for the pitcher's animation.
 static int gPracticeEndsEarly = 1;
 
+// A state with a scene, like cSceneState. Only the start of a practice uses this one.
+class cPracticeOpeningState : public cRegistryState {
+public:
+    cPracticeOpeningState(int id, cTPScene* scene) : cRegistryState(id), mScene(scene) {}
+
+protected:
+    cTPScene* mScene; // 0x18
+};
+
 // Starts the practice's scripts and, with two players side by side, splits the screen for them.
-class cPracticeStartState : public cSceneState {
+class cPracticeStartState : public cPracticeOpeningState {
 public:
     cPracticeStartState(cTPScene* scene);
     virtual void Enter();
@@ -33,7 +42,7 @@ private:
 };
 
 cPracticeStartState::cPracticeStartState(cTPScene* scene)
-    : cSceneState(kStatePracticeStart, scene)
+    : cPracticeOpeningState(kStatePracticeStart, scene)
 {
 }
 
