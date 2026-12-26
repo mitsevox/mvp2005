@@ -14,7 +14,7 @@
 #include "common/clamp.h"
 #include "common/interface/fieldermarkers.h"
 
-extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
+extern unsigned int lbl_806242B8;
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 extern "C" int ReportDebugMessage(const char* format, ...);
 
@@ -821,6 +821,218 @@ void FieldingPredictor::FindMeetingPoint(cBallActor* ball, cPlayer* fielder,
         meeting->mNearlyInTime = 1;
 }
 
+// Predicts where and when each fielder can first get to the ball, on their feet or with a dive, and
+// ranks them by that. First, on a ball that was just hit, it changes some of the delays before the
+// fielders react, if the pitcher has one. When the ball is less than 96 feet from home plate after
+// three seconds the pitcher and the catcher start at once. Else a pitcher it passes within five
+// feet of waits 0.1 seconds and one it passes by more than 20 feet two seconds, and the first
+// baseman waits 0.4 when it passes them by more than 26 feet. The delays count in the predictions,
+// and so does the time a pitcher in animation 5 still needs before they can run.
+//
+// A fielder who would be less than a second late, or that much too late for a catch in the air, is
+// also tried with a dive. isNearHome is for a ball that was just hit and is still near home plate:
+// an infielder may then dive where they could also catch the ball standing, or for a ball that has
+// come down, and a dive they fail to roll still sends them to the same spot on their feet. Without
+// it the roll comes first, but for a user's fielder on a ball that was just hit, and only an
+// infielder it saves over two seconds dives for a ball that has come down.
+//
+// When the user plays the field, and not in the automatic mode, a ball that was just hit and that
+// no infielder can cut off gets infielders who are too late as well: each one with less than a
+// second to spare whom it passes within 50 feet, low enough to reach, makes for the nearest point
+// of its path. If the ball gets to the one it passes closest later than to another, the others
+// count as 0.9 seconds later than they are. ignoreUser treats the fielders as the computer's.
+//
+// A hurt fielder comes last, and when the ball has hit somebody the pitcher goes before a first
+// baseman who is just ahead of them at the top.
+void FieldingPredictor::PredictPickups(int isNearHome, int ignoreUser)
+{
+    mSituation.mUnk50 = 0;
+    cBallActor* ball = mBall;
+    int byUser = !ignoreUser && IsUserFielding() && !IsSceneOptionMode2();
+    if (mPredictions.mPositions[INFIELD_PITCHER].mUnk54 > 0.0f && mSituation.mUnk0 == 1) {
+        const float near = 60.0f;
+        const float far = 240.0f;
+        const float slowest = 2.0f;
+        const float quickest = 0.1f;
+        const float shortHit = 1152.0f;
+        bool isShort = false;
+        COORD3 end = ball->GetPositionAfter(3.0f);
+        float distance = Length(Subtract(end, kBasePositions[BASE_HOME]));
+        COORD3 way = Subtract(mPredictions.mPositions[INFIELD_PITCHER].mPosition,
+                              GetDefender(INFIELD_PITCHER)->mPosition);
+        way.y = 0.0f;
+        float miss = Length(way);
+        if (distance < shortHit) {
+            isShort = true;
+            mPredictions.mPositions[INFIELD_PITCHER].mUnk54 = 0.0f;
+            mPredictions.mPositions[INFIELD_CATCHER].mUnk54 = 0.0f;
+        } else if (miss < near) {
+            mPredictions.mPositions[INFIELD_PITCHER].mUnk54 = quickest;
+        } else if (miss > far) {
+            mPredictions.mPositions[INFIELD_PITCHER].mUnk54 = slowest;
+        }
+        const float wide = 312.0f;
+        if (mPredictions.mPositions[INFIELD_FIRSTBASE].mUnk30 > wide && !isShort)
+            mPredictions.mPositions[INFIELD_FIRSTBASE].mUnk54 = 0.4f;
+    }
+    CatchWindows windows;
+    windows.mBeforeBallpark = 0;
+    if (byUser)
+        windows.mBeforeBallpark = 1;
+    FindCatchWindows(ball, mScene, &windows);
+    cPositionIterator it(mScene, POSITIONS_FIELDERS);
+    for (; it.GetPosition() != cPositionIterator::END; ++it) {
+        bool infielder = IsOutsideOutfield(it.GetPosition());
+        int slot = it.GetPosition();
+        cPlayer* fielder = GetDefender(slot);
+        FielderPositionRecord& record = mPredictions.mPositions[slot];
+        if (mSituation.mHurtFielder == fielder && mSituation.mUnk64 == 1)
+            continue;
+        float busy = 0.0f;
+        if (slot == INFIELD_PITCHER && IsAnimationCode5(fielder, 0)) {
+            cAnimationState end;
+            end.mFlags = 0;
+            fielder->mNodes618[0]->PlayAhead(&end, 0x2D9F492A, lbl_806242B8, &busy, 0);
+        }
+        windows.mDelay = record.mUnk54 + busy;
+        windows.mMode = kPaceSprint;
+        int dive = 1;
+        if (!byUser || mSituation.mUnk0 != 1) {
+            dive = fielder->CanDive(byUser, 0, 0, 0);
+            if (dive && !isNearHome)
+                dive = fielder->RollDive();
+        }
+        BallMeetingPoint meeting;
+        windows.mMode = kPaceSprint;
+        FindMeetingPoint(ball, fielder, &windows, &meeting);
+        record.mUnk58 = kPaceSprint;
+        record.mUnk38 = meeting.mPoint;
+        record.mUnk44 = meeting.mTime + mScene->GetFrameTime();
+        record.mUnk4C = meeting.mInAir;
+        if (!dive)
+            continue;
+        if (meeting.mInAir && (!infielder || !isNearHome))
+            continue;
+        if (!meeting.mNearlyInTime && !meeting.mNearlyInAir)
+            continue;
+        windows.mMode = kPaceAllOut;
+        BallMeetingPoint diving;
+        FindMeetingPoint(ball, fielder, &windows, &diving);
+        bool sooner = meeting.mTime > diving.mTime + 2.0f;
+        if (!diving.mInAir && (!infielder || (!isNearHome && !sooner)))
+            continue;
+        COORD3 velocity = ball->GetVelocityAfter(diving.mTime);
+        float speed = DotProduct(velocity, velocity);
+        float heading = GetHeading(Negate(velocity));
+        if (fielder->CanDive(byUser, &diving.mPoint, &heading, &speed)) {
+            int pace = kPaceAllOut;
+            if (isNearHome && !fielder->RollDive())
+                pace = kPaceSprint;
+            record.mUnk58 = pace;
+            record.mUnk38 = diving.mPoint;
+            record.mUnk44 = diving.mTime + mScene->GetFrameTime();
+            record.mUnk4C = diving.mInAir;
+        }
+    }
+    if (byUser && mSituation.mUnk0 == 1) {
+        bool intercepted = false;
+        for (it.Restart(POSITIONS_INFIELD); it.GetPosition() != cPositionIterator::END; ++it) {
+            FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+            if (record.mUnk44 <= record.mArrivalTime)
+                intercepted = true;
+        }
+        if (!intercepted) {
+            const float gap = 0.01f;
+            float nearest = 9999999.0f;
+            float soonest = 9999999.0f;
+            float second = -1.0f;
+            for (it.Restart(POSITIONS_INFIELD); it.GetPosition() != cPositionIterator::END; ++it) {
+                FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+                if (record.mArrivalTime >= 0.0f
+                    && record.mPosition.y
+                        < GetDefender(it.GetPosition())->GetFieldingTuning()->GetReachHeight()) {
+                    const float reach = 600.0f;
+                    if (record.mUnk30 < reach) {
+                        if (record.mUnk30 < nearest)
+                            nearest = record.mUnk30;
+                        if (record.mArrivalTime < soonest)
+                            soonest = record.mArrivalTime;
+                    }
+                }
+            }
+            for (it.Restart(POSITIONS_INFIELD); it.GetPosition() != cPositionIterator::END; ++it) {
+                FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+                if (nearest == record.mUnk30 && soonest != record.mArrivalTime)
+                    second = record.mArrivalTime + gap;
+            }
+            for (it.Restart(POSITIONS_INFIELD); it.GetPosition() != cPositionIterator::END; ++it) {
+                FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+                if (record.mUnk44 > record.mArrivalTime && record.mArrivalTime >= 0.0f
+                    && record.mPosition.y
+                        < GetDefender(it.GetPosition())->GetFieldingTuning()->GetReachHeight()) {
+                    const float reach = 600.0f;
+                    if (record.mUnk30 < reach) {
+                        cPlayer* fielder = GetDefender(it.GetPosition());
+                        float left = record.mArrivalTime - mScene->GetFrameTime();
+                        float time = fielder->GetFieldingTime(record.mPosition, &record.mPosition,
+                                                              kPaceSprint, 10, 0, 0);
+                        const float late = 1.0f;
+                        if (left < time + late) {
+                            bool set = false;
+                            if (nearest == record.mUnk30 && soonest != record.mArrivalTime) {
+                                record.mUnk44 = record.mArrivalTime;
+                                record.mUnk38 = record.mPosition;
+                                mSituation.mUnk50 = 1;
+                                set = true;
+                            }
+                            if (!set) {
+                                if (second > 0.0f)
+                                    record.mUnk44 += 0.9f;
+                                else
+                                    record.mUnk44 = record.mArrivalTime;
+                                record.mUnk38 = record.mPosition;
+                                mSituation.mUnk50 = 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (it.Restart(POSITIONS_FIELDERS); it.GetPosition() != cPositionIterator::END; ++it) {
+        FielderPositionRecord& record = mPredictions.mPositions[it.GetPosition()];
+        LivePlayRank& rank = mPredictions.mUnk448[it.GetPosition()];
+        COORD3 here = GetDefender(it.GetPosition())->mPosition;
+        if (mSituation.mHurtFielder && mSituation.mUnk64 == 1
+            && mSituation.mHurtFielder->mInt460 == it.GetPosition()) {
+            rank.mSlot = it.GetPosition();
+            rank.mDistance = FEET_SQUARED(999.0f);
+            rank.mScore = mScene->GetFrameTime() + 999.0f;
+        } else {
+            rank.mSlot = it.GetPosition();
+            rank.mDistance = FlatLengthSquared(Subtract(record.mUnk38, here));
+            rank.mScore = record.mUnk44;
+        }
+    }
+    qsort(mPredictions.mUnk448, 9, sizeof(LivePlayRank), CompareLivePlayScoresAndDistances);
+    if (mScene->mBall->mFlagBits.mHitSomebody && mPredictions.mUnk448[0].mSlot == INFIELD_FIRSTBASE
+        && mPredictions.mUnk448[1].mSlot == INFIELD_PITCHER) {
+        LivePlayRank first = mPredictions.mUnk448[0];
+        mPredictions.mUnk448[0] = mPredictions.mUnk448[1];
+        mPredictions.mUnk448[1] = first;
+    }
+    for (int i = 0; i < 9; ++i) {
+        FielderPositionRecord& record = mPredictions.mPositions[mPredictions.mUnk448[i].mSlot];
+        record.mUnk48 = i;
+        if (record.mUnk4C == 1) {
+            if (!mPredictions.mUnk4)
+                mPredictions.mUnk58C = record.mUnk38;
+            mPredictions.mUnk4 = 1;
+        }
+    }
+    mScene->mUnk700->mFielderAI->ForgetBaseTimes();
+}
+
 // Works out the runners' choices again, once in each update of the live play.
 void FieldingPredictor::UpdateEstimates(int option)
 {
@@ -1341,7 +1553,7 @@ bool FieldingPredictor::ChoosePlay(cFielderCommandSet* commands)
     case 0:
         break;
     case 1:
-        mPlay = fn_8020B944(this, commands);
+        mPlay = ChooseHitPlay();
         break;
     case 3:
         settled = true;
@@ -1359,26 +1571,372 @@ bool FieldingPredictor::ChoosePlay(cFielderCommandSet* commands)
     return settled;
 }
 
+// How deep a ball is hit.
+enum eHitDepth {
+    HIT_DEEP,
+    HIT_SHALLOW,
+    HIT_INFIELD,
+    HIT_OVER_WALL
+};
+
+// Which part of the field a ball is hit to, looking out from home plate.
+enum eHitField {
+    FIELD_FOUL_LEFT,
+    FIELD_LEFT_LINE,
+    FIELD_LEFT,
+    FIELD_CENTER,
+    FIELD_RIGHT,
+    FIELD_RIGHT_LINE,
+    FIELD_FOUL_RIGHT
+};
+
+// Chooses the play the fielders cover after a hit, by where the ball goes and who is on base: by
+// how deep it is hit and to which part of the field, seen from home plate. The part goes by the
+// point where the ball comes down. A ball somebody can catch in the air is a fly, and its depth
+// goes by where it first comes low enough to catch. The fielding minigame has a play of its own.
+//
+// To the shallow outfield the plays are those for singles and pop-flies, but a pop-fly to right
+// with the lead runner on first or second gets that of a double. Past it they are those for doubles
+// and long flies, and doubles have their own along the foul lines. A ball over the wall has
+// one play to each side. One in the infield gets a sacrifice bunt play, by the lead runner's base,
+// and a foul ball there that of a foul single. With the bases loaded a single to left gets the play
+// for runners on second and third, because the test for those comes after the one for all three.
+int FieldingPredictor::ChooseHitPlay()
+{
+    int play = PLAY_DEFAULT;
+    int fly = 0;
+    COORD3 point = gZeroCoord3;
+    int occupied[NUM_BASES];
+    if (mScene->mMode == 9)
+        return PLAY_FIELDING_MINIGAME;
+    if (mPredictions.mUnk0 == 1) {
+        fly = 1;
+        point = mPredictions.mHighCatchPoint;
+    }
+    int depth = GetHitDepth(fly, point);
+    eHitField field;
+    if (depth == HIT_DEEP || depth == HIT_OVER_WALL) {
+        const COORD3 leftFoul = { 90.0f, 1.0f, -2.0f };
+        const COORD3 leftLine = { 90.0f, 1.0f, 25.0f };
+        const COORD3 middle = { 90.0f, 1.0f, 90.0f };
+        const COORD3 rightLine = { 25.0f, 1.0f, 90.0f };
+        const COORD3 rightFoul = { -2.0f, 1.0f, 90.0f };
+        COORD3 ground = mPredictions.mGroundPoint;
+        if (GetSide(leftFoul, ground) < 0.0f)
+            field = FIELD_FOUL_LEFT;
+        else if (GetSide(leftLine, ground) < 0.0f) {
+            if (IsOutsideFoulLines(ground) == 1)
+                field = FIELD_FOUL_LEFT;
+            else
+                field = FIELD_LEFT_LINE;
+        } else if (GetSide(middle, ground) < 0.0f)
+            field = FIELD_LEFT;
+        else if (GetSide(rightLine, ground) < 0.0f)
+            field = FIELD_RIGHT;
+        else if (GetSide(rightFoul, ground) < 0.0f) {
+            if (IsOutsideFoulLines(ground) == 1)
+                field = FIELD_FOUL_RIGHT;
+            else
+                field = FIELD_RIGHT_LINE;
+        } else
+            field = FIELD_FOUL_RIGHT;
+    } else {
+        const COORD3 behindLeft = { 90.0f, 1.0f, -40.0f };
+        const COORD3 left = { 112.0f, 1.0f, 67.0f };
+        const COORD3 center = { 67.0f, 1.0f, 112.0f };
+        const COORD3 right = { -40.0f, 1.0f, 90.0f };
+        COORD3 ground = mPredictions.mGroundPoint;
+        if (GetSide(behindLeft, ground) < 0.0f) {
+            if (IsOutsideFoulLines(ground) == 1)
+                field = FIELD_FOUL_LEFT;
+            else
+                field = FIELD_CENTER;
+        } else if (GetSide(left, ground) < 0.0f) {
+            if (IsOutsideFoulLines(ground) == 1)
+                field = FIELD_FOUL_LEFT;
+            else
+                field = FIELD_LEFT;
+        } else if (GetSide(center, ground) < 0.0f)
+            field = FIELD_CENTER;
+        else if (GetSide(right, ground) < 0.0f) {
+            if (IsOutsideFoulLines(ground) == 1)
+                field = FIELD_FOUL_RIGHT;
+            else
+                field = FIELD_RIGHT;
+        } else if (IsOutsideFoulLines(ground) == 1)
+            field = FIELD_FOUL_RIGHT;
+        else
+            field = FIELD_CENTER;
+    }
+
+    int bases = FindLeadingRunnerBase(occupied);
+    if (depth == HIT_SHALLOW) {
+        if (fly == 1) {
+            switch (field) {
+            case FIELD_LEFT:
+                if (bases == 0)
+                    play = PLAY_POP_LEFT_EMPTY;
+                else if (occupied[BASE_THIRD] == 1)
+                    play = PLAY_POP_LEFT_THIRD;
+                else
+                    play = PLAY_POP_LEFT;
+                break;
+            case FIELD_CENTER:
+                if (bases == 3)
+                    play = PLAY_POP_CENTER_THIRD;
+                else
+                    play = PLAY_POP_CENTER;
+                break;
+            case FIELD_RIGHT:
+                if (bases == 0)
+                    play = PLAY_POP_RIGHT_EMPTY;
+                else if (bases == 3)
+                    play = PLAY_POP_RIGHT_THIRD;
+                else
+                    play = PLAY_DOUBLE_RIGHT_RUNNERS;
+                break;
+            case FIELD_FOUL_LEFT:
+                play = PLAY_FOUL_SINGLE_LEFT;
+                break;
+            case FIELD_FOUL_RIGHT:
+                play = PLAY_FOUL_SINGLE_RIGHT;
+                break;
+            }
+        } else {
+            switch (bases) {
+            case 0:
+                switch (field) {
+                case FIELD_LEFT:
+                    play = PLAY_SINGLE_LEFT_EMPTY;
+                    break;
+                case FIELD_CENTER:
+                    play = PLAY_SINGLE_CENTER_EMPTY;
+                    break;
+                case FIELD_RIGHT:
+                    play = PLAY_SINGLE_RIGHT_EMPTY;
+                    break;
+                case FIELD_FOUL_LEFT:
+                    play = PLAY_FOUL_SINGLE_LEFT;
+                    break;
+                case FIELD_FOUL_RIGHT:
+                    play = PLAY_FOUL_SINGLE_RIGHT;
+                    break;
+                }
+                break;
+            case 1:
+            case 3:
+                switch (field) {
+                case FIELD_LEFT:
+                    if (occupied[BASE_FIRST] == 1 && occupied[BASE_SECOND] == 1
+                        && occupied[BASE_THIRD] == 1)
+                        play = PLAY_SINGLE_LEFT_SECOND_OR_LOADED;
+                    if (occupied[BASE_SECOND] == 1 && occupied[BASE_THIRD] == 1)
+                        play = PLAY_SINGLE_LEFT_SECOND_THIRD;
+                    else
+                        play = PLAY_SINGLE_LEFT_FIRST;
+                    break;
+                case FIELD_CENTER:
+                    if (occupied[BASE_FIRST] == 1 && occupied[BASE_THIRD] == 1)
+                        play = PLAY_SINGLE_CENTER_FIRST_THIRD;
+                    else if (occupied[BASE_SECOND] == 1)
+                        play = PLAY_SINGLE_CENTER_SECOND_OR_LOADED;
+                    else if (occupied[BASE_FIRST] == 1)
+                        play = PLAY_SINGLE_CENTER_FIRST;
+                    else
+                        play = PLAY_SINGLE_CENTER_EMPTY;
+                    break;
+                case FIELD_RIGHT:
+                    if (occupied[BASE_FIRST] == 1 && occupied[BASE_SECOND] == 1
+                        && occupied[BASE_THIRD] == 1)
+                        play = PLAY_SINGLE_RIGHT_LOADED;
+                    else if (occupied[BASE_SECOND] == 1)
+                        play = PLAY_SINGLE_RIGHT_SECOND_OR_LOADED;
+                    else if (occupied[BASE_FIRST] == 1 && occupied[BASE_THIRD] == 1)
+                        play = PLAY_SINGLE_RIGHT_FIRST_THIRD;
+                    else if (occupied[BASE_FIRST] == 1)
+                        play = PLAY_SINGLE_RIGHT_FIRST;
+                    else
+                        play = PLAY_SINGLE_RIGHT_THIRD;
+                    break;
+                case FIELD_FOUL_LEFT:
+                    play = PLAY_FOUL_SINGLE_LEFT;
+                    break;
+                case FIELD_FOUL_RIGHT:
+                    play = PLAY_FOUL_SINGLE_RIGHT;
+                    break;
+                }
+                break;
+            case 2:
+                switch (field) {
+                case FIELD_LEFT:
+                    play = PLAY_SINGLE_LEFT_SECOND_OR_LOADED;
+                    break;
+                case FIELD_CENTER:
+                    play = PLAY_SINGLE_CENTER_SECOND_OR_LOADED;
+                    break;
+                case FIELD_RIGHT:
+                    play = PLAY_SINGLE_RIGHT_SECOND_OR_LOADED;
+                    break;
+                case FIELD_FOUL_LEFT:
+                    play = PLAY_FOUL_SINGLE_LEFT;
+                    break;
+                case FIELD_FOUL_RIGHT:
+                    play = PLAY_FOUL_SINGLE_RIGHT;
+                    break;
+                }
+                break;
+            }
+        }
+    } else if (depth == HIT_DEEP) {
+        if (fly == 1 && field != FIELD_FOUL_LEFT && field != FIELD_FOUL_RIGHT) {
+            switch (field) {
+            case FIELD_LEFT_LINE:
+            case FIELD_LEFT:
+                if (occupied[BASE_SECOND] == 1 && occupied[BASE_THIRD] == 1)
+                    play = PLAY_FLY_LEFT_SECOND_THIRD;
+                else if (bases == 3)
+                    play = PLAY_FLY_LEFT_THIRD;
+                else if (bases == 2)
+                    play = PLAY_FLY_LEFT_SECOND;
+                else if (bases == 1)
+                    play = PLAY_FLY_LEFT_FIRST;
+                else
+                    play = PLAY_FLY_LEFT_EMPTY;
+                break;
+            case FIELD_RIGHT:
+            case FIELD_RIGHT_LINE:
+                if (occupied[BASE_SECOND] == 1 && occupied[BASE_THIRD] == 1)
+                    play = PLAY_FLY_RIGHT_SECOND_THIRD;
+                else if (occupied[BASE_FIRST] == 1 && occupied[BASE_THIRD] == 1)
+                    play = PLAY_FLY_RIGHT_FIRST_THIRD;
+                else if (bases == 3)
+                    play = PLAY_FLY_RIGHT_THIRD;
+                else if (bases == 2)
+                    play = PLAY_FLY_RIGHT_SECOND;
+                else if (bases == 1)
+                    play = PLAY_FLY_RIGHT_FIRST;
+                else
+                    play = PLAY_FLY_RIGHT_EMPTY;
+                break;
+            }
+        } else if (bases == 0) {
+            switch (field) {
+            case FIELD_LEFT_LINE:
+                play = PLAY_DOUBLE_LEFT_LINE_EMPTY;
+                break;
+            case FIELD_LEFT:
+                play = PLAY_DOUBLE_LEFT_EMPTY;
+                break;
+            case FIELD_RIGHT:
+                play = PLAY_DOUBLE_RIGHT_EMPTY;
+                break;
+            case FIELD_RIGHT_LINE:
+                play = PLAY_DOUBLE_RIGHT_LINE_EMPTY;
+                break;
+            case FIELD_FOUL_LEFT:
+                play = PLAY_FOUL_DOUBLE_LEFT;
+                break;
+            case FIELD_FOUL_RIGHT:
+                play = PLAY_FOUL_DOUBLE_RIGHT;
+                break;
+            }
+        } else {
+            switch (field) {
+            case FIELD_FOUL_LEFT:
+                play = PLAY_FOUL_DOUBLE_LEFT;
+                break;
+            case FIELD_LEFT_LINE:
+                play = PLAY_DOUBLE_LEFT_LINE_RUNNERS;
+                break;
+            case FIELD_LEFT:
+                if (occupied[BASE_FIRST] == 1 && occupied[BASE_SECOND] == 0
+                    && occupied[BASE_THIRD] == 0)
+                    play = PLAY_DOUBLE_LEFT_FIRST;
+                else if (occupied[BASE_FIRST] == 0 && occupied[BASE_SECOND] == 1
+                         && occupied[BASE_THIRD] == 0)
+                    play = PLAY_DOUBLE_LEFT_SECOND;
+                else if (occupied[BASE_FIRST] == 0 && occupied[BASE_SECOND] == 1
+                         && occupied[BASE_THIRD] == 1)
+                    play = PLAY_DOUBLE_LEFT_SECOND_THIRD;
+                else if (occupied[BASE_FIRST] == 0 && occupied[BASE_SECOND] == 0
+                         && occupied[BASE_THIRD] == 1)
+                    play = PLAY_DOUBLE_LEFT_THIRD;
+                else
+                    play = PLAY_DOUBLE_LEFT_RUNNERS;
+                break;
+            case FIELD_RIGHT:
+                if (fly == 1 && bases == 3)
+                    play = PLAY_POP_RIGHT_THIRD;
+                else
+                    play = PLAY_DOUBLE_RIGHT_RUNNERS;
+                break;
+            case FIELD_RIGHT_LINE:
+                play = PLAY_DOUBLE_RIGHT_LINE_RUNNERS;
+                break;
+            case FIELD_FOUL_RIGHT:
+                play = PLAY_FOUL_DOUBLE_RIGHT;
+                break;
+            }
+        }
+    } else if (depth == HIT_OVER_WALL) {
+        switch (field) {
+        case FIELD_FOUL_LEFT:
+        case FIELD_LEFT_LINE:
+        case FIELD_LEFT:
+            play = PLAY_OVER_WALL_LEFT;
+            break;
+        case FIELD_CENTER:
+        case FIELD_RIGHT:
+        case FIELD_RIGHT_LINE:
+        case FIELD_FOUL_RIGHT:
+            play = PLAY_OVER_WALL_RIGHT;
+            break;
+        }
+    } else {
+        switch (bases) {
+        case 0:
+        case 1:
+            play = PLAY_BUNT_FIRST;
+            break;
+        case 2:
+            play = PLAY_BUNT_SECOND_TO_FIRST;
+            break;
+        case 3:
+            play = PLAY_BUNT_THIRD;
+            break;
+        default:
+            play = PLAY_BUNT_FIRST;
+            break;
+        }
+        if (field == FIELD_FOUL_RIGHT)
+            play = PLAY_FOUL_SINGLE_RIGHT;
+        else if (field == FIELD_FOUL_LEFT)
+            play = PLAY_FOUL_SINGLE_LEFT;
+    }
+    return play;
+}
+
 // Picks the cover for a pitch nobody hit: a steal, the batter running on a dropped third strike,
 // or a loose ball.
 int FieldingPredictor::ChooseMode2Action()
 {
-    int play = 1;
+    int play = PLAY_STANDARD_PITCH;
     if (mScene->mUnk700->mRunnerAI->HasStealStarted() == 1) {
         int base = FindStealBase();
         if (base == -1)
             base = BASE_HOME;
-        const int plays[NUM_BASES] = { 1, 57, 58, 59 };
+        const int plays[NUM_BASES] = { PLAY_STANDARD_PITCH, PLAY_STEAL_SECOND_CATCHER,
+                                       PLAY_STEAL_THIRD_CATCHER, PLAY_STEAL_HOME_CATCHER };
         play = plays[base];
         cStealPlayStartedEvent event;
         event.SetBase(base);
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     } else if (mScene->mUnk700->GetBatterRunning() == 1) {
-        play = 68;
+        play = PLAY_DROPPED_THIRD_STRIKE_LOOSE;
         if (mScene->mBall->mAttachedPlayer == mScene->mPlayers[INFIELD_CATCHER])
-            play = 67;
+            play = PLAY_WILD_DROPPED_THIRD_STRIKE;
     } else if (mScene->mUnk700->mCatchCode != PITCH_CATCH_NONE) {
-        play = 67;
+        play = PLAY_WILD_DROPPED_THIRD_STRIKE;
     }
     return play;
 }
@@ -1386,7 +1944,7 @@ int FieldingPredictor::ChooseMode2Action()
 // Mode 4 always queues the same action code.
 int FieldingPredictor::ChooseMode4Action()
 {
-    return 0x42;
+    return PLAY_WILD_PITCH;
 }
 
 // Mode 3 selects an action by base, using the second base when none was recorded.
@@ -1398,33 +1956,35 @@ int FieldingPredictor::ChooseMode3Action()
 
     int play;
     if (mPredictions.mAction.mStealing == 1) {
-        const int plays[NUM_BASES] = { 1, 60, 61, 62 };
+        const int plays[NUM_BASES] = { PLAY_STANDARD_PITCH, PLAY_STEAL_SECOND_PITCHER,
+                                       PLAY_STEAL_THIRD_PITCHER, PLAY_STEAL_HOME_PITCHER };
         play = plays[base];
     } else {
-        const int plays[NUM_BASES] = { 63, 64, 65, 1 };
+        const int plays[NUM_BASES] = { PLAY_PICKOFF_FIRST, PLAY_PICKOFF_SECOND,
+                                       PLAY_PICKOFF_THIRD, PLAY_STANDARD_PITCH };
         play = plays[base];
     }
     return play;
 }
 
-// How deep a batted ball is hit: 2 in the infield, 1 to the shallow outfield and 0 past it. With
-// given set it goes by the point, and the limits are 60 and 210 feet from home. Otherwise it goes
-// by the spot worked out for the ball, and they are 90 and 230 feet. A ball past the second limit
-// also counts as 1 when the fielder who gets it has it within 4.3 seconds, or when the point is
-// given and nobody is found to get it. A ball without given set that is still 0, goes over the
-// wall and comes with a point of all zeros is 3.
-int FieldingPredictor::GetHitDepth(int given, const COORD3* point)
+// How deep a batted ball is hit, an eHitDepth: in the infield, to the shallow outfield or deep.
+// With given set it goes by the point, and the limits are 60 and 210 feet from home. Otherwise it
+// goes by the spot worked out for the ball, and they are 90 and 230 feet. A deep ball also counts
+// as shallow when the fielder who gets it has it within 4.3 seconds, or when the point is given and
+// nobody is found to get it. A ball without given set that is still deep, goes over the wall and
+// comes with a point of all zeros counts as over the wall.
+int FieldingPredictor::GetHitDepth(int given, COORD3 point)
 {
     cPlayerFieldingTuning* tuning = GetDefender(INFIELD_PITCHER)->GetFieldingTuning();
     int depth;
     if (given == 1) {
-        float distance = GroundLengthSquared(*point);
+        float distance = GroundLengthSquared(point);
         if (distance < FEET_SQUARED(tuning->GetGivenInfieldFeet()))
-            depth = 2;
+            depth = HIT_INFIELD;
         else if (distance < FEET_SQUARED(tuning->GetGivenShallowFeet()))
-            depth = 1;
+            depth = HIT_SHALLOW;
         else
-            depth = 0;
+            depth = HIT_DEEP;
         if (!depth) {
             int slot = mPredictions.mUnk4B4[0].mSlot;
             float time = -1.0f;
@@ -1440,23 +2000,23 @@ int FieldingPredictor::GetHitDepth(int given, const COORD3* point)
                 }
             }
             if (time < tuning->GetGivenShallowTime())
-                depth = 1;
+                depth = HIT_SHALLOW;
         }
     } else {
         float distance = GroundLengthSquared(mPredictions.mStopPoint);
         if (distance < FEET_SQUARED(tuning->GetInfieldFeet()))
-            depth = 2;
+            depth = HIT_INFIELD;
         else if (distance < FEET_SQUARED(tuning->GetShallowFeet()))
-            depth = 1;
+            depth = HIT_SHALLOW;
         else
-            depth = 0;
+            depth = HIT_DEEP;
         if (!depth) {
             float time = mPredictions.mPositions[mPredictions.mUnk448[0].mSlot].mUnk44;
             time -= mScene->GetFrameTime();
             if (time < tuning->GetShallowTime())
-                depth = 1;
-            if (!depth && mScene->mBall->GetOverWallTime() != -1.0f && Same(*point, gZeroCoord3))
-                depth = 3;
+                depth = HIT_SHALLOW;
+            if (!depth && mScene->mBall->GetOverWallTime() != -1.0f && Same(point, gZeroCoord3))
+                depth = HIT_OVER_WALL;
         }
     }
     return depth;

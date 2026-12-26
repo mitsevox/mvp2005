@@ -2,6 +2,13 @@
 #include "loopfilter.h"
 #include <string.h>
 
+// The scales of the postprocessor's filters by quantizer level: luma, chroma, and the one of the
+// early versions. Then the deblocking limits of the stream's version.
+const int *DCQuantScaleV2;
+const int *DCQuantScaleUV;
+const int *DCQuantScaleV1;
+const int *DeblockLimitValuesV2;
+
 // The limits for streams up to version 4.
 int DeblockLimitValuesVp4[64] = {
     30, 25, 20, 20, 15, 15, 14, 14, 13, 13, 12, 12, 11, 11, 10, 10,
@@ -98,9 +105,9 @@ int *SetupDeblockValueArray_Generic(POSTPROC_INSTANCE *postProc, int limit)
 void SetupDeblocker(POSTPROC_INSTANCE *postProc)
 {
     if (postProc->version > 1)
-        postProc->deblockBounds = SetupDeblockValueArray_Generic(postProc, lbl_806EF454[postProc->frameQIndex]);
+        postProc->deblockBounds = SetupDeblockValueArray_Generic(postProc, DeblockLimitValuesV2[postProc->frameQIndex]);
     else
-        postProc->deblockBounds = lbl_806EF3F4(postProc, lbl_806EF454[postProc->frameQIndex]);
+        postProc->deblockBounds = SetupDeblockValueArray(postProc, DeblockLimitValuesV2[postProc->frameQIndex]);
 }
 
 // Smooth the flat edges between the blocks of the last band of a picture the loop filter has been over.
@@ -609,10 +616,10 @@ void DeblockPlane(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsi
     const unsigned char *sourceRow;
 
     if (postProc->version > 1) {
-        filterBand = lbl_806EF3E8;
+        filterBand = DeblockNonFilteredBand;
         filterBottom = DeblockVerticalEdgesInNonFilteredBand;
     } else {
-        filterBand = lbl_806EF3E4;
+        filterBand = DeblockLoopFilteredBand;
         filterBottom = DeblockVerticalEdgesInLoopFilteredBand;
     }
 
@@ -649,15 +656,15 @@ void DeblockPlane(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsi
     if (postProc->version > 1) {
         switch (plane) {
         case 0:
-            scale = lbl_806EF448;
+            scale = DCQuantScaleV2;
             break;
         case 1:
         case 2:
-            scale = lbl_806EF44C;
+            scale = DCQuantScaleUV;
             break;
         }
     } else {
-        scale = lbl_806EF450;
+        scale = DCQuantScaleV1;
     }
 
     // Nothing lies above the first four rows, so they are only copied.
@@ -687,7 +694,7 @@ void DeblockPlaneNew(POSTPROC_INSTANCE *postProc, unsigned int pitch,
                      unsigned char *dest, const int *scale)
 {
     DEBLOCK_BAND filterBottom = DeblockVerticalEdgesInNonFilteredBandNewFilter;
-    DEBLOCK_BAND filterBand = lbl_806EF3EC;
+    DEBLOCK_BAND filterBand = DeblockNonFilteredBandNewFilter;
     unsigned int row;
     unsigned int fragmentRow;
 
@@ -717,13 +724,13 @@ void DeblockFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsi
     if (postProc->version > 4) {
         DeblockPlaneNew(postProc, postProc->yPitch, 0, postProc->horizontalFragments,
             postProc->verticalFragments, source + postProc->yOffset, dest + postProc->yOffset,
-            lbl_806EF448);
+            DCQuantScaleV2);
         DeblockPlaneNew(postProc, postProc->uvPitch, 0, postProc->horizontalFragments / 2,
             postProc->verticalFragments / 2, source + postProc->uOffset, dest + postProc->uOffset,
-            lbl_806EF44C);
+            DCQuantScaleUV);
         DeblockPlaneNew(postProc, postProc->uvPitch, 0, postProc->horizontalFragments / 2,
             postProc->verticalFragments / 2, source + postProc->vOffset, dest + postProc->vOffset,
-            lbl_806EF44C);
+            DCQuantScaleUV);
     } else {
         DeblockPlane(postProc, source, dest, 0);
         DeblockPlane(postProc, source, dest, 1);
@@ -743,17 +750,17 @@ void DeblockFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *so
 
     DeblockPlaneNew(postProc, postProc->yPitch * 2, 0, postProc->horizontalFragments,
         postProc->verticalFragments / 2, source + postProc->yOffset, dest + postProc->yOffset,
-        lbl_806EF448);
+        DCQuantScaleV2);
     postProc->variances += postProc->horizontalFragments * postProc->verticalFragments / 2;
     DeblockPlaneNew(postProc, postProc->yPitch * 2, 0, postProc->horizontalFragments,
         postProc->verticalFragments / 2, source + (postProc->yOffset + postProc->yPitch),
-        dest + (postProc->yOffset + postProc->yPitch), lbl_806EF448);
+        dest + (postProc->yOffset + postProc->yPitch), DCQuantScaleV2);
 
     postProc->variances = variances;
     DeblockPlaneNew(postProc, postProc->uvPitch, postProc->yFragmentCount,
         postProc->horizontalFragments / 2, postProc->verticalFragments / 2,
-        source + postProc->uOffset, dest + postProc->uOffset, lbl_806EF44C);
+        source + postProc->uOffset, dest + postProc->uOffset, DCQuantScaleUV);
     DeblockPlaneNew(postProc, postProc->uvPitch, postProc->yFragmentCount + postProc->uvFragmentCount,
         postProc->horizontalFragments / 2, postProc->verticalFragments / 2,
-        source + postProc->vOffset, dest + postProc->vOffset, lbl_806EF44C);
+        source + postProc->vOffset, dest + postProc->vOffset, DCQuantScaleUV);
 }

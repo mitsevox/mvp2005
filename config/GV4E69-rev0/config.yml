@@ -234,11 +234,6 @@ add_relocations:
   type: ha
   target: lbl_805DD704
   addend: 0
-# The entry code clears .sbss up to its end (0x806EFC40, where .sdata2 starts). dtk names the low
-# half after the CodeWarrior linker symbol _stack_end, which SN's link script does not define.
-- source: .init:0x80003160
-  type: l
-  target: lbl_806EFC40
 # The memory-card request handlers load the high half of a request's address on one branch and use it
 # after the branches meet; dtk does not follow the register there.
 - source: .text:0x803F13E4
@@ -314,13 +309,13 @@ add_relocations:
 # token's branches, before the AC loop that uses it; dtk follows only the last branch.
 - source: .text:0x8039BF00
   type: ha
-  target: lbl_80608574
+  target: VP6_CoeffToBand
 - source: .text:0x8039BFB8
   type: ha
-  target: lbl_80608574
+  target: VP6_CoeffToBand
 - source: .text:0x8039C128
   type: ha
-  target: lbl_80608574
+  target: VP6_CoeffToBand
 # GetFanInterest rounds a number up or down. Both branches load the high half of the constant that
 # the shared end uses; dtk follows only the second.
 - source: .text:0x80598258
@@ -458,10 +453,11 @@ add_relocations:
   addend: 0
 
 block_relocations:
-# The start-up code clears .sbss from its start, 0x806EF380: the linker's address for the section, not
-# a use of the variable that stands first (a static of rcmp_vp6_codec.cpp).
+# The start-up code clears .sbss from its start, 0x806EF380, to its end, 0x806EFC40: the linker's addresses
+# for the section, not a use of the variables that stand there (a static of rcmp_vp6_codec.cpp, and the
+# first constant of .sdata2).
 - source: .init:0x80003150
-  end: .init:0x80003158
+  end: .init:0x80003164
 # It clears .bss from its start in the same way, 0x80686860, where a static of arampool.cpp stands.
 - source: .init:0x80003134
   end: .init:0x8000313C

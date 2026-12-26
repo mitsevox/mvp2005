@@ -212,6 +212,40 @@ common/ai/batter/batter_all.cpp	.rodata	filler	0x805D13C0	0x805D13C0	our object 
 common/ai/batter/batter_all.cpp	.rodata	leftover	0x805D25D0	0x805D25D8	floats 0.44 and 0.32, a place on the screen as in the texts drawn before them, of a function the linker dropped before CheckPitchFlightTime
 common/ai/batter/batter_all.cpp	.rodata	leftover	0x805D3054	0x805D305C	floats 0 and 1 of a function the linker dropped between BallSpeedTotal and SetUpZones
 common/ai/batter/batter_all.cpp	.rodata	leftover	0x805D3084	0x805D309C	floats 1 and 0, three times, of header inlines the game never uses; they stand after the object's own code, among the constants of the inlines it does use
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D3134	0x805D3164	path string of geomsphere.h, from an inline the game never uses
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D3164	0x805D3198	path string of geomspheremesh.h, from an inline the game never uses
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D3198	0x805D31C8	path string of geomskeleton.h, from an inline the game never uses
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D3268	0x805D3288	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D3288	0x805D3308	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D332C	0x805D3370	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/ai/fielder/fielder_all.cpp	.rodata	shared	0x805D3370	0x805D3374	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D381C	0x805D3820	the padding before the unsigned-to-float double at 0x805D3820, which our object needs only once the leftovers are in place
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D3838	0x805D3848	floats 1, 0.5, 0 and 57.2958 (degrees in a radian) of a function the linker dropped between UpdateFrame of cThrowTargets and the Reset of cFielderGameCannon
+common/ai/fielder/fielder_all.cpp	.rodata	filler	0x805D4238	0x805D4238	our object pads 4 bytes before the int-to-float double; with the leftovers in place it needs none
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D4B70	0x805D4B74	float 0 of a function the linker dropped between ChaseLooseBallAsUser and FindBaseCover
+common/ai/fielder/fielder_all.cpp	.rodata	filler	0x805D4BA8	0x805D4BA8	our object pads 4 bytes before the unsigned-to-float double; with the leftovers in place it needs none
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D4BDC	0x805D4BE0	float 0 of a function the linker dropped between CanTakeBase and AssignBackups
+common/ai/fielder/fielder_all.cpp	.rodata	filler	0x805D4BE8	0x805D4BE8	our object pads 4 bytes before the unsigned-to-float double; with the leftovers in place it needs none
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D4CD8	0x805D4CDC	float 0 of a function the linker dropped between BringOutfieldersIn and FindNearestBase
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D4CF4	0x805D4CF8	the padding before the unsigned-to-float double at 0x805D4CF8, which our object needs only once the leftovers are in place
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D4E5C	0x805D4E78	floats 1296 (the square of 36), 2.5, 0, 180, 42, 0.0568182 (inches a second to miles an hour) and 20 of a function the linker dropped between FindWayPastWall and CheckSlideIntoThrower
+common/ai/fielder/fielder_all.cpp	.rodata	filler	0x805D4EC8	0x805D4EC8	our object pads 4 bytes before the unsigned-to-float double; with the leftovers in place it needs none
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5A08	0x805D5A2C	floats 1.44, 0, 1, 0, 1, 1, 0, -1 and 0 of functions the linker dropped between IsHeadedFor and PredictThrowRelease
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5B6C	0x805D5B78	floats 0, 0.01 and 20 of a function the linker dropped between GetThrowTime and RateThrow
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5C1C	0x805D5C2C	floats 0 and 1, twice, of functions the linker dropped between MatchesRunnerBaseTest and IsRunnerNearBase
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5C48	0x805D5C4C	float 0 of a function the linker dropped between CompareLivePlayScoresAndDistances and CompareLivePlayBaseScoresAndDistances
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5C54	0x805D5C58	float 0 of a function the linker dropped between CompareLivePlayBaseScoresAndDistances and SortByDistance
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5C9C	0x805D5CA0	float -1 of a function the linker dropped between ResetFirstTaskOptions and ChaseHomeRun
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5CDC	0x805D5CE0	the padding before the unsigned-to-float double at 0x805D5CE0, which our object needs only once the leftovers are in place
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5E14	0x805D5E28	float -1, an unsigned-to-float double and the floats 1/60 and 0 of a function the linker dropped between QueueTask6 and QueueTask35
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D5E44	0x805D5E48	the padding before the unsigned-to-float double at 0x805D5E48, which our object needs only once the leftovers are in place
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D6098	0x805D60BC	an unsigned-to-float double and the floats 1/60, -1, 1, 0, 1/12, 4 and 6 of functions the linker dropped between QueueTask13 and QueueTask14; most are the same as those of QueueTask13
+common/ai/fielder/fielder_all.cpp	.rodata	filler	0x805D60C8	0x805D60C8	our object pads 4 bytes before the unsigned-to-float double; with the leftovers in place it needs none
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D6494	0x805D64AC	the padding before an int-to-float double, the double and the floats 1/60, 0 and -1 of a function the linker dropped between UpdateFielderOnBall and FindFielderNearSwitch
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D64B8	0x805D64BC	float 0.5 of a function the linker dropped between FindFielderNearSwitch and FindFielderInDirection
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D64FC	0x805D6500	the padding before the int-to-float double at 0x805D6500, which our object needs only once the leftovers are in place
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D663C	0x805D6658	floats -1 and 0, the padding before an unsigned-to-float double, the double and the floats 1/60 and 1/30 of functions the linker dropped between ThrowToFielder and QueueTask46
+common/ai/fielder/fielder_all.cpp	.rodata	leftover	0x805D6674	0x805D6678	the padding before the unsigned-to-float double at 0x805D6678, which our object needs only once the leftovers are in place
 common/ai/pitcher/pitcher_all.cpp	.rodata	leftover	0x805D684C	0x805D687C	path string of geomsphere.h, from an inline the game never uses
 common/ai/pitcher/pitcher_all.cpp	.rodata	leftover	0x805D687C	0x805D68B0	path string of geomspheremesh.h, from an inline the game never uses
 common/ai/pitcher/pitcher_all.cpp	.rodata	leftover	0x805D68B0	0x805D68E0	path string of geomskeleton.h, from an inline the game never uses
@@ -506,6 +540,7 @@ common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x80600B28	0x80600B30	
 common/tourneylogic/tourneylogic_all.cpp	.rodata	leftover	0x80600C48	0x80600C68	twice two floats 0 and the double an int is converted to float with, between the constants of cOwnerItems' constructor and CanAfford
 common/tourneylogic/tourneylogic_all.cpp	.data	leftover	0x80622BF0	0x80622BF4	a word 0 between the statics of cFreeAgentOffers' GetPlayerStatus and GetPlayerTeam, where the compiler puts the static of a function that stood between the two
 common/tourneylogic/tourneylogic_all.cpp	.data	leftover	0x80622E34	0x80622E38	a word 0 behind kTrainerFieldNames, the last table: a variable nothing reads or the padding at the end
+common/tourneylogic/tourneylogic_all.cpp	.bss	room	0x80692E44	0x80692E58	20 bytes between noContract, the empty contract GetPlayerContract returns, and kHomeToMound, where the compiler puts the statics of functions behind GetPlayerContract. The first 12 may be the empty contract of a GetPlayerUserContract the game does not use; what the other 8 are, and whether the game still has their function, is not known
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DAC	0x805C3DDC	path string of geomsphere.h, from an inline the game never uses
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3DDC	0x805C3E10	path string of geomspheremesh.h, from an inline the game never uses
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C3E10	0x805C3E40	path string of geomskeleton.h, from an inline the game never uses

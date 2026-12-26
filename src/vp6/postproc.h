@@ -60,19 +60,61 @@ typedef struct VP6_POSTPROC_INSTANCE {
     int addNoise;
 } POSTPROC_INSTANCE;
 
-extern const int *lbl_806EF454;
-extern const int *lbl_806EF448;
-extern const int *lbl_806EF44C;
-extern const int *lbl_806EF450;
+// Stretch one row of a band, then blend the rows of a stretched band in place.
+typedef void (*LINE_SCALE)(const unsigned char *source, unsigned int width, unsigned char *dest,
+                           unsigned int destWidth);
+typedef void (*BAND_SCALE)(unsigned char *band, unsigned int pitch, unsigned int width);
+
+// Clean the ringing around the edges in one 8x8 block, copying it from the source picture.
+typedef void (*DERING_BLOCK)(const POSTPROC_INSTANCE *postProc, const unsigned char *source,
+                             unsigned char *dest, unsigned int pitch, int qIndex, const int *scale);
+
+// Filter one band beginning at the indicated fragment in the current picture.
+typedef void (*DEBLOCK_BAND)(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+                             unsigned char *dest, unsigned int pitch, unsigned int fragmentsAcross,
+                             unsigned int firstFragment, const int *scale);
+
+extern const int *DCQuantScaleV2;
+extern const int *DCQuantScaleUV;
+extern const int *DCQuantScaleV1;
+extern const int *DeblockLimitValuesV2;
 extern int DeringModifierV1[64];
-extern int *(*lbl_806EF3F0)(POSTPROC_INSTANCE *postProc, int limit);
-extern int *(*lbl_806EF3F4)(POSTPROC_INSTANCE *postProc, int limit);
-extern void (*lbl_806EF400)(const POSTPROC_INSTANCE *postProc, int black, int white, unsigned char *dest,
-                            const unsigned char *source);
-extern void (*lbl_806EF404)(const unsigned char *source, unsigned char *dest, int width, int height,
-                            int pitch);
-extern void (*lbl_806EF408)(unsigned char *start, unsigned int width, unsigned int height, int pitch,
-                            int qIndex);
+
+// The routines of the postprocessor. PostProcMachineSpecificConfig picks them for the processor.
+extern void (*FilteringVert_12)(int qIndex, unsigned char *pixels, int pitch);
+extern void (*FilteringHoriz_12)(int qIndex, unsigned char *pixels, int pitch);
+extern void (*FilteringVert_8)(int qIndex, unsigned char *pixels, int pitch);
+extern void (*FilteringHoriz_8)(int qIndex, unsigned char *pixels, int pitch);
+extern BAND_SCALE VerticalBand_4_5_Scale;
+extern BAND_SCALE LastVerticalBand_4_5_Scale;
+extern BAND_SCALE VerticalBand_3_5_Scale;
+extern BAND_SCALE LastVerticalBand_3_5_Scale;
+extern LINE_SCALE HorizontalLine_1_2_Scale;
+extern LINE_SCALE HorizontalLine_3_5_Scale;
+extern LINE_SCALE HorizontalLine_4_5_Scale;
+extern BAND_SCALE VerticalBand_1_2_Scale;
+extern BAND_SCALE LastVerticalBand_1_2_Scale;
+extern void (*FilterHoriz_Simple)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch,
+                                  const int *bounds);
+extern void (*FilterVert_Simple)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch,
+                                 const int *bounds);
+extern DERING_BLOCK DeringBlockWeak;
+extern DERING_BLOCK DeringBlockStrong;
+extern DEBLOCK_BAND DeblockLoopFilteredBand;
+extern DEBLOCK_BAND DeblockNonFilteredBand;
+extern DEBLOCK_BAND DeblockNonFilteredBandNewFilter;
+extern int *(*SetupBoundingValueArray)(POSTPROC_INSTANCE *postProc, int limit);
+extern int *(*SetupDeblockValueArray)(POSTPROC_INSTANCE *postProc, int limit);
+extern void (*FilterHoriz)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch,
+                           const int *bounds);
+extern void (*FilterVert)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch,
+                          const int *bounds);
+extern void (*ClampLevels)(const POSTPROC_INSTANCE *postProc, int black, int white,
+                           unsigned char *dest, const unsigned char *source);
+extern void (*FastDeInterlace)(const unsigned char *source, unsigned char *dest, int width,
+                               int height, int pitch);
+extern void (*PlaneAddNoise)(unsigned char *start, unsigned int width, unsigned int height,
+                             int pitch, int qIndex);
 
 void PostProcMachineSpecificConfig(unsigned int version);
 void ClampLevels_C(const POSTPROC_INSTANCE *postProc, int black, int white, unsigned char *dest,

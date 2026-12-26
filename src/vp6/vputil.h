@@ -20,19 +20,21 @@ void FilterBlock1d(const unsigned char *source, short *dest, int pitch, int step
 void FilterBlock2d(const unsigned char *source, short *dest, int pitch,
                    const int *horizontal, const int *vertical);
 
-extern int VP6_ModeUsesMC[10];
-
-extern void (*lbl_806EF424)(void);
-extern void (*lbl_806EF414)(short *, unsigned char *, const short *, int);
-extern void (*lbl_806EF418)(short *, unsigned char *, const unsigned char *, const short *, int);
-extern void (*lbl_806EF41C)(short *, unsigned char *, const unsigned char *, const unsigned char *, const short *, int);
-extern void (*lbl_806EF434)(const unsigned char *, const unsigned char *, short *, int);
-extern void (*lbl_806EF430)(const unsigned char *, short *, int);
-extern void (*lbl_806EF428)(const short *, const short *, unsigned char *, int);
-extern void (*lbl_806EF42C)(const unsigned char *, short *, int);
-extern void (*lbl_806EF438)(const unsigned char *, unsigned char *, int);
-extern void (*lbl_806EF43C)(const unsigned char *, unsigned char *, int, int);
-extern void (*lbl_806EF440)(const unsigned char *, const unsigned char *, unsigned char *, int, unsigned int, unsigned int);
-extern void (*lbl_806EF444)(const unsigned char *, const unsigned char *, short *, int, unsigned int, unsigned int, int);
+extern void (*ReconIntra)(short *, unsigned char *, const short *, int);
+extern void (*ReconInter)(short *, unsigned char *, const unsigned char *, const short *, int);
+extern void (*ReconInterHalfPixel2)(short *, unsigned char *, const unsigned char *,
+                                    const unsigned char *, const short *, int);
+extern void (*gUnk806EF420)(void);
+extern void (*ClearSysState)(void);
+extern void (*ReconBlock)(const short *, const short *, unsigned char *, int);
+extern void (*SubtractBlock)(const unsigned char *, short *, int);
+extern void (*UnpackBlock)(const unsigned char *, short *, int);
+extern void (*AverageBlock)(const unsigned char *, const unsigned char *, short *, int);
+extern void (*CopyBlock)(const unsigned char *, unsigned char *, int);
+extern void (*Copy12x12)(const unsigned char *, unsigned char *, int, int);
+extern void (*FilterBlockBil_8)(const unsigned char *, const unsigned char *, unsigned char *, int,
+                                unsigned int, unsigned int);
+extern void (*FilterBlock)(const unsigned char *, const unsigned char *, short *, int, unsigned int,
+                           unsigned int, int);
 
 #endif

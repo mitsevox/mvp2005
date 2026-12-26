@@ -29,7 +29,7 @@ const TOKEN_VALUE lbl_806084B4[12] = {
 };
 
 // Scan band of each coefficient position.
-const int lbl_80608574[65] = {
+const int VP6_CoeffToBand[65] = {
     -1,  0,  1,  1,  1,  2,  2,  2,  2,  2,  2,  3,  3,  3,  3,  3,
      3,  3,  3,  3,  3,  3,  4,  4,  4,  4,  4,  4,  4,  4,  4,  4,
      4,  4,  4,  4,  4,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,  5,
@@ -162,7 +162,7 @@ void VP6_ConfigureEntropyDecoder(PB_INSTANCE *pbi, int frameType)
 
     for (plane = 0; plane < 2; ++plane) {
         for (i = 0; i < 11; ++i) {
-            if (nDecodeBool(&pbi->br, lbl_80608F70[plane][i])) {
+            if (nDecodeBool(&pbi->br, VP6_DcUpdateProbs[plane][i])) {
                 last[i] = VP6_bitread(&pbi->br, 7) << 1;
                 last[i] += (last[i] == 0);
                 pbi->dcProbability[plane][i] = last[i];
@@ -173,11 +173,11 @@ void VP6_ConfigureEntropyDecoder(PB_INSTANCE *pbi, int frameType)
     }
 
     if (frameType == 0)
-        memcpy(pbi->zeroRunProbability, lbl_80608FE4, sizeof(pbi->zeroRunProbability));
+        memcpy(pbi->zeroRunProbability, ZeroRunProbDefaults, sizeof(pbi->zeroRunProbability));
 
     if (nDecodeBool(&pbi->br, 128)) {
         for (i = 1; i < 64; ++i) {
-            if (nDecodeBool(&pbi->br, lbl_80608F88[i]))
+            if (nDecodeBool(&pbi->br, ScanBandUpdateProbs[i]))
                 pbi->scanBands[i] = VP6_bitread(&pbi->br, 4);
         }
         BuildScanOrder(pbi, pbi->scanBands);
@@ -185,7 +185,7 @@ void VP6_ConfigureEntropyDecoder(PB_INSTANCE *pbi, int frameType)
 
     for (i = 0; i < 2; ++i) {
         for (j = 0; j < 14; ++j) {
-            if (nDecodeBool(&pbi->br, lbl_80608FC8[i][j])) {
+            if (nDecodeBool(&pbi->br, ZrlUpdateProbs[i][j])) {
                 pbi->zeroRunProbability[i][j] = VP6_bitread(&pbi->br, 7) << 1;
                 pbi->zeroRunProbability[i][j] += (pbi->zeroRunProbability[i][j] == 0);
             }
@@ -196,7 +196,7 @@ void VP6_ConfigureEntropyDecoder(PB_INSTANCE *pbi, int frameType)
         for (plane = 0; plane < 2; ++plane) {
             for (band = 0; band < 6; ++band) {
                 for (i = 0; i < 11; ++i) {
-                    if (nDecodeBool(&pbi->br, lbl_80609000[previous][plane][band][i])) {
+                    if (nDecodeBool(&pbi->br, VP6_AcUpdateProbs[previous][plane][band][i])) {
                         last[i] = VP6_bitread(&pbi->br, 7) << 1;
                         last[i] += (last[i] == 0);
                         pbi->acProbability[AC_PROBABILITY(plane, previous, band, i)] = last[i];
@@ -362,7 +362,7 @@ int VP6_ReadTokensPredictA(PB_INSTANCE *pbi, short *coefficients, unsigned int p
 
     position = 1;
     do {
-        probability = acProbability + AC_PROBABILITY(0, previous, lbl_80608574[position], 0);
+        probability = acProbability + AC_PROBABILITY(0, previous, VP6_CoeffToBand[position], 0);
 
         // The block cannot end straight after a zero, so that branch is not sent.
         if (position > 1 && previous == 0)
@@ -458,19 +458,19 @@ void VP6_DecodeFrameMbs(PB_INSTANCE *pbi)
         VP6_ConfigureMvEntropyDecoder(pbi, pbi->frameType);
         pbi->lastMode = 0;
     } else {
-        memcpy(pbi->modeProbability, lbl_80608A38, sizeof(pbi->modeProbability));
-        memcpy(pbi->mvShortProbability, lbl_806EFC50, sizeof(pbi->mvShortProbability));
-        memcpy(pbi->mvShortTreeProbability, lbl_80608AAA, sizeof(pbi->mvShortTreeProbability));
-        memcpy(pbi->mvSignProbability, lbl_806EFC54, sizeof(pbi->mvSignProbability));
-        memcpy(pbi->mvLongBitProbability, lbl_80608AB8, sizeof(pbi->mvLongBitProbability));
+        memcpy(pbi->modeProbability, VP6_BaselineXmittedProbs, sizeof(pbi->modeProbability));
+        memcpy(pbi->mvShortProbability, kMvIsShortDefaults, sizeof(pbi->mvShortProbability));
+        memcpy(pbi->mvShortTreeProbability, DefaultMvShortProbs, sizeof(pbi->mvShortTreeProbability));
+        memcpy(pbi->mvSignProbability, kMvSignDefaults, sizeof(pbi->mvSignProbability));
+        memcpy(pbi->mvLongBitProbability, DefaultMvLongProbs, sizeof(pbi->mvLongBitProbability));
         memset(pbi->unknown_67c[0], 128, sizeof(pbi->unknown_67c[0]));
         memset(pbi->unknown_67c[1], 128, sizeof(pbi->unknown_67c[1]));
         memset(pbi->macroblockModes, 1, pbi->macroblockCount);
 
         if (pbi->config.interlaced == 1)
-            memcpy(pbi->scanBands, lbl_80609378, sizeof(pbi->scanBands));
+            memcpy(pbi->scanBands, DefaultInterlacedScanBands, sizeof(pbi->scanBands));
         else
-            memcpy(pbi->scanBands, lbl_80609338, sizeof(pbi->scanBands));
+            memcpy(pbi->scanBands, DefaultNonInterlacedScanBands, sizeof(pbi->scanBands));
         BuildScanOrder(pbi, pbi->scanBands);
     }
 

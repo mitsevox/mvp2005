@@ -40,14 +40,17 @@ imported file says where it came from on its first line (`tools/import_upstream.
 
 - [emoose/re4](https://github.com/emoose/re4), commit `feb6805b`: `src/lib/fdlibm/*.c` (newlib
   1.8.2's fdlibm as built into SN ProDG's `libm.a`) and its `include/fdlibm.h`. fdlibm is Sun
-  Microsystems' freely distributable math library (see the notice in each file). The one-line C++
-  wrappers (`src/libm/*.cpp`) are ours, in re4's form.
+  Microsystems' freely distributable math library (see the notice in each file). The eleven files that
+  re4 does not have (`config/GV4E69-rev0/imported_units.tsv`) are written from the public newlib 1.8.2
+  sources in the same form. The one-line wrappers (`src/libm/*.c`) are ours, after re4's.
 
 ## SN runtime (`src/libsn/`)
 
 - [emoose/re4](https://github.com/emoose/re4), commit `feb6805b`: `src/lib/FSasync.c`, re4's
   decompilation of SN Systems' libsn file-server code, with the names from Resident Evil 4's
-  symbol file.
+  symbol file. `src/lib/__start.c`, `ppcdown.c`, `fileserver.c`, `proview.c` and `tealeaf.c`: the start-up
+  code and the debugger's stub, hand-written assembly. Our five `.s` files hold the same instructions with
+  re4's names, and labels, further names and comments of our own.
 
 The SDK code is a reverse-engineered reconstruction of Nintendo's libraries, kept here for
 research and preservation, as in those repositories. Its names are Nintendo's own symbol names.

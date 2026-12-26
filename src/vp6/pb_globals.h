@@ -211,6 +211,7 @@ int VP6_ReadTokensPredictA(PB_INSTANCE *pbi, short *coefficients, unsigned int p
                            BLOCK_CONTEXT *left);
 void VP6_DecodeFrameMbs(PB_INSTANCE *pbi);
 void VP6_DeletePBInstance(PB_INSTANCE **pbi);
-extern unsigned int lbl_806EF39C;
+extern unsigned int CPUFrequency;
+extern int VP6_ModeUsesMC[10];
 
 #endif

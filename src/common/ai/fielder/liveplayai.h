@@ -152,10 +152,12 @@ public:
     void RankByNearestPoint();
     void FindMeetingPoint(cBallActor* ball, cPlayer* fielder, const CatchWindows* windows,
                           BallMeetingPoint* meeting);
+    void PredictPickups(int isNearHome, int ignoreUser);
     void UpdateEstimates(int option);
     bool ChoosePlay(cFielderCommandSet* commands);
+    int ChooseHitPlay();
     int ChooseMode2Action();
-    int GetHitDepth(int given, const COORD3* point);
+    int GetHitDepth(int given, COORD3 point);
     int FindStealBase();
     int FindLeadingRunnerBase(int* occupied);
     int ChooseMode3Action();
@@ -447,6 +449,7 @@ public:
                      int unused);
     int ChooseThrowAnimation(cPlayer* player, COORD3 target, int base, int hurry, int kind);
     void PlanBaseCover(int slot, FielderTask* task);
+    void PlanBaseBackup(int slot, FielderTask* task);
     void PredictBallControl(COORD3* point, float* time, int onTheWay);
     int ChooseCatchPlay(cPlayer* catcher, int base, cPlayer* runner, int animation,
                         float runnerTime, float ballTime);
@@ -623,7 +626,10 @@ protected:
     void QueueLeftFieldBackup(int taskMode, int taskOption);
     void QueueRightFieldBackup(int taskMode, int taskOption);
     bool UsesWideFieldingRange(cPlayer* player);
-    void ChooseCloseFieldingTask(cPlayer* player, const COORD3* target, int* taskCode);
+    void ChooseCloseFieldingTask(cPlayer* player, COORD3 target, int* taskCode);
+    bool PlanMovingCatch(cPlayer* fielder, cPlayer* receiver, int base, int play, int* animation,
+                         float* catchTime, COORD3* glove, COORD3* facing, float* arrival,
+                         COORD3* release);
     void RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* record);
     void UpdateTask7(int slot, FielderTaskRecord* record);
     void UpdateTimedFielderTask(int slot, FielderTaskRecord* record);
@@ -665,6 +671,7 @@ protected:
     PickupPlan PlanThrowToFirst(cBallActor* ball, cPlayer* fielder,
                                 const FielderPositionRecord* record);
     float GuessBatterTime(cPlayer* fielder);
+    int FindFielderNearSwitch(float* match);
     int FindFielderInDirection(int slot);
     bool IsSteeringToBall(int slot);
     bool IsSteeringAnyToBall();
@@ -678,6 +685,7 @@ protected:
     void FieldBallAtWall(const COORD3* hit, const COORD3* normal);
     void CatchFlyAtWall(const COORD3* hit, const COORD3* normal);
     void QueueTask27(const COORD3* point, float first, float second, int taskMode, int taskOption);
+    void FindBackupSpot(COORD3* point, COORD3* facing);
     void QueueTask29(int taskMode, int taskOption);
     bool ShouldFirstBasemanCover(int base);
     void QueueTask32();
@@ -754,6 +762,7 @@ protected:
     void UpdateTask43(int slot, FielderTaskRecord* record);
     void UpdateTask46(int slot, FielderTaskRecord* record);
     void UpdateTask47(int slot, FielderTaskRecord* record);
+    void UpdateTask48(int slot, FielderTaskRecord* record);
     void UpdateTask49(int slot, FielderTaskRecord* record);
     void QueueTask49(COORD3* point, int option, int mode);
     bool StartUserCatch(int slot, float time, COORD3* point);

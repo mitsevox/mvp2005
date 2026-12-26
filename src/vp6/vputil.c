@@ -1,7 +1,22 @@
 #include "vputil.h"
 
-// Whether a coding mode moves its prediction by a vector.
-int VP6_ModeUsesMC[10] = {0, 0, 1, 1, 1, 0, 1, 1, 1, 1};
+// The routines that build and move blocks, set by UtilMachineSpecificConfig for the processor.
+void (*ReconIntra)(short *, unsigned char *, const short *, int);
+void (*ReconInter)(short *, unsigned char *, const unsigned char *, const short *, int);
+void (*ReconInterHalfPixel2)(short *, unsigned char *, const unsigned char *, const unsigned char *,
+                             const short *, int);
+void (*gUnk806EF420)(void); // nothing sets or calls it
+void (*ClearSysState)(void);
+void (*ReconBlock)(const short *, const short *, unsigned char *, int);
+void (*SubtractBlock)(const unsigned char *, short *, int);
+void (*UnpackBlock)(const unsigned char *, short *, int);
+void (*AverageBlock)(const unsigned char *, const unsigned char *, short *, int);
+void (*CopyBlock)(const unsigned char *, unsigned char *, int);
+void (*Copy12x12)(const unsigned char *, unsigned char *, int, int);
+void (*FilterBlockBil_8)(const unsigned char *, const unsigned char *, unsigned char *, int,
+                         unsigned int, unsigned int);
+void (*FilterBlock)(const unsigned char *, const unsigned char *, short *, int, unsigned int,
+                    unsigned int, int);
 
 // Four weights for each fractional eighth of a pixel.
 int BicubicFilters[8][4] = {

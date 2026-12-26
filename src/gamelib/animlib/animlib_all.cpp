@@ -711,7 +711,30 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
     }
 }
 
-void FinishTuningRecord(unsigned int typeId, unsigned int nameHash, int loaded, cTunables* record);
+// Ends the reading of a record: the registered record, which has the values now, converts them, and
+// the named record becomes a copy of it. The new contents of the registered record come from a fresh
+// one, so that what the two own is not shared.
+void FinishTuningRecord(unsigned int typeId, unsigned int nameHash, int loaded, cTunables* record)
+{
+    int slot = LookupTuningType(typeId);
+    if (slot != -1) {
+        if (cTunables::sTypes[slot])
+            cTunables::sTypes[slot]->OnLoaded(nameHash);
+        if (!record)
+            record = cTunablesList::Get()->Find(typeId, nameHash, 0);
+        if (record && cTunables::sTypes[slot]) {
+            if (!loaded)
+                record->CopyOwnedDataTo(cTunables::sTypes[slot]);
+            record->~cTunables();
+            int size = MEM_size(record);
+            MEM_copy(record, cTunables::sTypes[slot], size);
+            cTunables* fresh = cTunables::sTypes[slot]->Create();
+            MEM_copy(cTunables::sTypes[slot], fresh, size);
+            MEM_free(fresh);
+            record->Slot9();
+        }
+    }
+}
 
 // Clears registered pointers while preserving the number of assigned slots.
 void ClearTuningRegistrationSlots()

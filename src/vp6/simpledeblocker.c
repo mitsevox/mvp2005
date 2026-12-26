@@ -80,11 +80,11 @@ void SimpleDeblockFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source
     int rowBytes;
 
     if (postProc->version > 1) {
-        limit = lbl_806EF454[qIndex];
+        limit = DeblockLimitValuesV2[qIndex];
     } else {
         limit = lbl_80608390[qIndex];
     }
-    bounds = lbl_806EF3F4(postProc, limit);
+    bounds = SetupDeblockValueArray(postProc, limit);
 
     for (plane = 0; plane < 3; ++plane) {
         switch (plane) {
@@ -112,16 +112,16 @@ void SimpleDeblockFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source
         // The top row has no block above it, so only its columns are filtered.
         memcpy(dest + planeOffset, source + planeOffset, 8 * pitch);
         for (column = 1; column < fragmentsAcross; ++column) {
-            lbl_806EF3D4(postProc, &dest[planeOffset + 8 * column - 2], pitch, bounds);
+            FilterHoriz_Simple(postProc, &dest[planeOffset + 8 * column - 2], pitch, bounds);
         }
         planeOffset += rowBytes;
 
         for (row = 1; row < fragmentsDown; ++row) {
             memcpy(dest + planeOffset, source + planeOffset, 8 * pitch);
-            lbl_806EF3D8(postProc, dest + planeOffset, pitch, bounds);
+            FilterVert_Simple(postProc, dest + planeOffset, pitch, bounds);
             for (column = 1; column < fragmentsAcross; ++column) {
-                lbl_806EF3D4(postProc, &dest[planeOffset + 8 * column - 2], pitch, bounds);
-                lbl_806EF3D8(postProc, dest + planeOffset + 8 * column, pitch, bounds);
+                FilterHoriz_Simple(postProc, &dest[planeOffset + 8 * column - 2], pitch, bounds);
+                FilterVert_Simple(postProc, dest + planeOffset + 8 * column, pitch, bounds);
             }
             planeOffset += rowBytes;
         }

@@ -25,14 +25,6 @@ int SharpenModifier[64] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
-// A set of limits that no code reads.
-int DeringLimitsUnread[64] = {
-    30, 25, 20, 20, 15, 15, 14, 14, 13, 13, 12, 12, 11, 11, 10, 10,
-    9, 9, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 5, 5, 5, 5,
-    4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-};
-
 // How strongly a block is filtered, by quantizer index, for the filter's first two versions.
 int DeringModifierV1[64];
 
@@ -243,20 +235,20 @@ void DeringFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsig
             int variance = postProc->variances[block];
 
             if (postProc->level > 5 && variance > repeatLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
                 if ((column > 0 && postProc->variances[block - 1] > neighborLimit) ||
                     (column + 1 < blocksAcross && postProc->variances[block + 1] > neighborLimit) ||
                     (row + 1 < blocksDown && postProc->variances[block + blocksAcross] > neighborLimit) ||
                     (row > 0 && postProc->variances[block - blocksAcross] > neighborLimit)) {
-                    lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                    lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                    DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                    DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
                 }
             } else if (variance > strongLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > weakLimit) {
-                lbl_806EF3DC(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockWeak(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else {
-                lbl_806EF438(sourceRow + 8 * column, destRow + 8 * column, pitch);
+                CopyBlock(sourceRow + 8 * column, destRow + 8 * column, pitch);
             }
             ++block;
         }
@@ -278,15 +270,15 @@ void DeringFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsig
                 qIndex = postProc->fragmentQIndex[block];
 
             if (postProc->level > 5 && variance > neighborLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > strongLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > weakLimit) {
-                lbl_806EF3DC(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockWeak(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else {
-                lbl_806EF438(sourceRow + 8 * column, destRow + 8 * column, pitch);
+                CopyBlock(sourceRow + 8 * column, destRow + 8 * column, pitch);
             }
             ++block;
         }
@@ -304,15 +296,15 @@ void DeringFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsig
                 qIndex = postProc->fragmentQIndex[block];
 
             if (postProc->level > 5 && variance > neighborLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > strongLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > weakLimit) {
-                lbl_806EF3DC(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockWeak(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else {
-                lbl_806EF438(sourceRow + 8 * column, destRow + 8 * column, pitch);
+                CopyBlock(sourceRow + 8 * column, destRow + 8 * column, pitch);
             }
             ++block;
         }
@@ -366,20 +358,20 @@ void DeringFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *sou
             int variance = postProc->variances[block];
 
             if (postProc->level > 5 && variance > repeatLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
                 if ((column > 0 && postProc->variances[block - 1] > neighborLimit) ||
                     (column + 1 < blocksAcross && postProc->variances[block + 1] > neighborLimit) ||
                     (row + 1 < blocksDown && postProc->variances[block + blocksAcross] > neighborLimit) ||
                     (row > 0 && postProc->variances[block - blocksAcross] > neighborLimit)) {
-                    lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                    lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                    DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                    DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
                 }
             } else if (variance > strongLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > weakLimit) {
-                lbl_806EF3DC(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockWeak(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else {
-                lbl_806EF438(sourceRow + 8 * column, destRow + 8 * column, pitch);
+                CopyBlock(sourceRow + 8 * column, destRow + 8 * column, pitch);
             }
             ++block;
         }
@@ -394,20 +386,20 @@ void DeringFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *sou
             int variance = postProc->variances[block];
 
             if (postProc->level > 5 && variance > repeatLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
                 if ((column > 0 && postProc->variances[block - 1] > neighborLimit) ||
                     (column + 1 < blocksAcross && postProc->variances[block + 1] > neighborLimit) ||
                     (row + 1 < blocksDown && postProc->variances[block + blocksAcross] > neighborLimit) ||
                     (row > 0 && postProc->variances[block - blocksAcross] > neighborLimit)) {
-                    lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                    lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                    DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                    DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
                 }
             } else if (variance > strongLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > weakLimit) {
-                lbl_806EF3DC(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockWeak(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else {
-                lbl_806EF438(sourceRow + 8 * column, destRow + 8 * column, pitch);
+                CopyBlock(sourceRow + 8 * column, destRow + 8 * column, pitch);
             }
             ++block;
         }
@@ -425,15 +417,15 @@ void DeringFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *sou
             int variance = postProc->variances[block];
 
             if (postProc->level > 5 && variance > neighborLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > strongLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > weakLimit) {
-                lbl_806EF3DC(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockWeak(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else {
-                lbl_806EF438(sourceRow + 8 * column, destRow + 8 * column, pitch);
+                CopyBlock(sourceRow + 8 * column, destRow + 8 * column, pitch);
             }
             ++block;
         }
@@ -448,15 +440,15 @@ void DeringFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *sou
             int variance = postProc->variances[block];
 
             if (postProc->level > 5 && variance > neighborLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > strongLimit) {
-                lbl_806EF3E0(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockStrong(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else if (variance > weakLimit) {
-                lbl_806EF3DC(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
+                DeringBlockWeak(postProc, sourceRow + 8 * column, destRow + 8 * column, pitch, qIndex, scale);
             } else {
-                lbl_806EF438(sourceRow + 8 * column, destRow + 8 * column, pitch);
+                CopyBlock(sourceRow + 8 * column, destRow + 8 * column, pitch);
             }
             ++block;
         }

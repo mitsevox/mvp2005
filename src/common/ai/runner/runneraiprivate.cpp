@@ -2471,7 +2471,7 @@ bool cRunnerAIPrivate::GetThrowReceiver(cPlayer** receiver) {
             cPlayer* infielder = mScene->GetLineupPlayer(4, i);
             if (infielder) {
                 cPlayerRunnerWatch& watch = *infielder;
-                if (watch.mInt78 || watch.mInt7C) {
+                if (watch.mCanCutOff || watch.mCutoffOpen) {
                     *receiver = infielder;
                     break;
                 }

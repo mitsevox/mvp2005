@@ -28,7 +28,7 @@ import re
 import struct
 
 import leftover_data
-from strip_unused import ROOT, SHT_NOBITS, SHT_RELA, STB_LOCAL, STT_OBJECT, VER, Elf, unit_ranges
+from strip_unused import ROOT, SHT_NOBITS, SHT_RELA, VER, Elf, unit_ranges
 
 SHF_ALLOC, SHF_EXECINSTR = 0x2, 0x4
 END = "data_end"
@@ -93,24 +93,8 @@ def can_be_original(elf, section, original):
 
 
 def add_ends(elf, ends):
-    """Name the byte before each of the ends, {section: offset}. A symbol table holds its local symbols
-    first, so the new ones go behind those and the relocations take the new numbers."""
-    table = elf.index(".symtab")
-    strings, first_global = elf.sections[table][6], elf.sections[table][7]
-    name = len(elf.contents[strings])
-    elf.contents[strings] += END.encode() + b"\0"
-    at = first_global * 16
-    elf.contents[table][at:at] = b"".join(
-        struct.pack(">IIIBBH", name, end - 1, 1, STB_LOCAL << 4 | STT_OBJECT, 0, section)
-        for section, end in ends.items()
-    )
-    elf.sections[table][7] += len(ends)
-    for i, header in enumerate(elf.sections):
-        if header[1] == SHT_RELA:
-            elf.contents[i] = bytearray().join(
-                struct.pack(">IIi", place, info + (len(ends) << 8 if info >> 8 >= first_global else 0), addend)
-                for place, info, addend in struct.iter_unpack(">IIi", bytes(elf.contents[i]))
-            )
+    """Name the byte before each of the ends, {section: offset}."""
+    elf.add_objects([(END, section, end - 1, 1) for section, end in ends.items()])
 
 
 def make_comparable(elf, originals):

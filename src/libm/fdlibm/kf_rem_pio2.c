@@ -21,15 +21,15 @@
    integers, not 24 bit integers.  113 bit precision is not supported.  */
 
 #ifdef __STDC__
-static const int init_jk[] = {4,7,9}; /* initial value for jk */
+static const int init_jk[3] = {4,7,9}; /* initial value for jk */
 #else
-static int init_jk[] = {4,7,9}; 
+static int init_jk[3] = {4,7,9}; 
 #endif
 
 #ifdef __STDC__
-static const float PIo2[] = {
+static const float PIo2[11] = {
 #else
-static float PIo2[] = {
+static float PIo2[11] = {
 #endif
   1.5703125000e+00, /* 0x3fc90000 */
   4.5776367188e-04, /* 0x39f00000 */

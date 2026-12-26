@@ -6,7 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 
-extern int lbl_806EE9C8;
+// The number of the frame being decoded.
+int CurrentFrame = 0;
 
 // Give a newly allocated decoder the requested initial and output dimensions.
 int VP6_StartDecoder(PB_INSTANCE **pbi, unsigned int width, unsigned int height)
@@ -20,7 +21,7 @@ int VP6_StartDecoder(PB_INSTANCE **pbi, unsigned int width, unsigned int height)
     (*pbi)->config.height = height;
     (*pbi)->postProc = CreatePostProcInstance(&(*pbi)->config);
     (*pbi)->quantizer = VP6_CreateQuantizer();
-    (*pbi)->processorFrequency = lbl_806EF39C;
+    (*pbi)->processorFrequency = CPUFrequency;
     if (!VP6_InitFrameDetails(*pbi)) {
         VP6_DeletePBInstance(pbi);
         return 0;
@@ -82,7 +83,7 @@ void VP6_GetYUVConfig(PB_INSTANCE *pbi, VP6_YUV_BUFFER *picture)
                     pbi->lastFrame, pbi->postprocessFrame, (const unsigned char *)pbi->blockWordTable,
                     sizeof(*pbi->blockWordTable), 1);
         if (pbi->blackClamp) {
-            lbl_806EF400(pbi->postProc, pbi->blackClamp, pbi->whiteClamp, pbi->postprocessFrame,
+            ClampLevels(pbi->postProc, pbi->blackClamp, pbi->whiteClamp, pbi->postprocessFrame,
                          pbi->postprocessFrame);
         }
     }
@@ -179,10 +180,10 @@ int VP6_DecodeFrameToYUV_internal(PB_INSTANCE *pbi, const unsigned char *data, u
 
     if (pbi->br.pos > pbi->frameBytes) {
         FILE *file = fopen("badframes.stt", "a");
-        fprintf(file, "%8d %8d %8d \n", lbl_806EE9C8, pbi->br.pos, pbi->frameBytes);
+        fprintf(file, "%8d %8d %8d \n", CurrentFrame, pbi->br.pos, pbi->frameBytes);
         fclose(file);
     }
-    ++lbl_806EE9C8;
+    ++CurrentFrame;
     return 0;
 }
 

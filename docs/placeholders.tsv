@@ -204,7 +204,6 @@ symbol	Unk801DDE04__17cFielderAIPrivate	0x801DDE04
 symbol	Unk801DDF04__17cFielderAIPrivate	0x801DDF04
 symbol	Unk801DE028__17cFielderAIPrivate	0x801DE028
 symbol	Unk801E85D0__17cFielderAIPrivateiG6COORD3P6COORD3PfPi	0x801E85D0
-symbol	Unk801E914C__17cFielderAIPrivate	0x801E914C
 symbol	SetUnkBC__11cLivePlayAI	0x801E9BFC
 symbol	Unk801EA03C__11cLivePlayAIP7cPlayerT1i	0x801EA03C
 symbol	Unk801EA36C__11cLivePlayAIP10cBallActorP7cPlayer	0x801EA36C
@@ -413,7 +412,6 @@ symbol	_21cPlayerFieldingTuning.sUnkD5A8	0x8061D5A8
 symbol	_21cPlayerFieldingTuning.sUnkD5B4	0x8061D5B4
 symbol	_21cPlayerFieldingTuning.sUnkD5C8	0x8061D5C8
 symbol	_21cPlayerFieldingTuning.sUnkD5CC	0x8061D5CC
-symbol	_21cPlayerFieldingTuning.sUnkD5E8	0x8061D5E8
 symbol	_21cPlayerFieldingTuning.sUnkD5F0	0x8061D5F0
 symbol	_19cThrowMeterTunables.sUnkD608	0x8061D608
 symbol	_19cThrowMeterTunables.sUnkD60C	0x8061D60C
@@ -492,6 +490,8 @@ symbol	gUnk80691DD0	0x80691DD0
 symbol	gUnk80691DDC	0x80691DDC
 symbol	gUnk80691DF0	0x80691DF0
 symbol	_Q26Realmc11GCInterface.mUnk806EE950	0x806EE950
+symbol	gUnk806EF40C	0x806EF40C
+symbol	gUnk806EF420	0x806EF420
 symbol	gUnk806EF990	0x806EF990
 symbol	gUnk806EF998	0x806EF998
 symbol	gUnk806EF9A0	0x806EF9A0

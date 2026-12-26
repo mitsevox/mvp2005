@@ -1,4 +1,7 @@
 library	object	kind	name	uefa_size	fifa05_size	mvp_address
+libc	sn_buf.obj	section		0x50	0x50	
+libc	sn_buf.obj	section		0x4	0x4	
+libc	sn_buf.obj	symbol	_sn_IO_buf_ptr	0x4	0x4	0x806EEB28
 libcsisgcz	csis.o	section		0x10D8	0x10D8	
 libcsisgcz	csis.o	section		0x4	0x4	
 libcsisgcz	csis.o	section		0x4	0x4	
@@ -115,9 +118,6 @@ librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskSetAttribute(
 librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::UpdateTaskFindFile(void)	0x264	0x264	0x803F2000
 librealmemcardz	gc_tasks.cpp	symbol	Realmc::GCInterface::Find(Realmc::CardID &, char *, bool)	0x1B0	0x1B0	0x803F2240
 librealmemcardz	gc_tasks.cpp	symbol	Realmc::FindInfoStruct::Clear(void)	0x60	0x60	0x803EFBA4
-librealmemcardz	gc_tasks.cpp	symbol	<default>		0x0	
-librealmemcardz	gc_tasks.cpp	symbol	.ctors		0x404	
-librealmemcardz	gc_tasks.cpp	symbol	.ctors		0x404	
 librealmemcardz	gc_trctasks.cpp	section		0x4680	0x44D4	
 librealmemcardz	gc_trctasks.cpp	section		0x1C	0x1C	
 librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcStartGame(void)	0x7D4	0x810	0x803F24E8
@@ -245,6 +245,12 @@ librealsystemz	timerthread.cpp	symbol	TimerThreadStack	0x1000	0x1000	0x806B86C0
 librealsystemz	timerthread.cpp	symbol	TimerThreadMsgQ	0x20	0x20	0x806B8308
 librealsystemz	timerthread.cpp	symbol	TimerThreadMsgData	0x80	0x80	0x806B8328
 librealsystemz	timerthread.cpp	symbol	TimesInited	0x4	0x4	0x806EEAB8
+libsn	crt0.o	section		0x368	0x368	
+libsn	crt0.o	section		0x50	0x50	
+libsn	crt0.o	symbol	__start	0x0	0x0	0x80003100
+libsn	crt0.o	symbol	__init_vm	0x0	0x0	0x80003464
+libsn	crt0.o	symbol	__premain	0x0	0x0	0x80003464
+libsn	crt0.o	symbol	__SN_Libsn_version	0x0	0x0	0x8062EF24
 libsndgcz	author.o	section		0x3C	0x3C	
 libsndgcz	author.o	symbol	sndlibauthor	0x3C	0x3C	0x806262B4
 libsndgcz	coda.o	section		0x18	0x18	
@@ -650,6 +656,61 @@ libspchz	spchrule.o	symbol	iSPCH_GetRuleSettings	0x1B8	0x1B8	0x803954B0
 libspchz	spchrule.o	symbol	iSPCH_CheckSentenceRules	0x60	0x60	0x80395714
 libspchz	sputil.o	section		0xC	0xC	
 libspchz	sputil.o	symbol	SPCH_GetExtVecs	0xC	0xC	0x80395864
+libvp6decodez	DFrameR.c	section		0x6C0		
+libvp6decodez	DFrameR.c	symbol	InitHeaderBuffer	0x44		0x8039E914
+libvp6decodez	DFrameR.c	symbol	VP6_LoadFrame	0x3C		0x8039EF48
+libvp6decodez	DFrameR.c	symbol	ReadHeaderBits	0x88		0x8039E958
+libvp6decodez	DFrameR.c	symbol	VP6_bitread	0x50		0x8039EF84
+libvp6decodez	FrameIni.c	section		0x5F8		
+libvp6decodez	FrameIni.c	section		0x60		
+libvp6decodez	FrameIni.c	symbol	VP6_InitFrameDetails	0x214		0x8039F3A8
+libvp6decodez	FrameIni.c	symbol	VP6_InitialiseConfiguration	0x10		0x8039F5BC
+libvp6decodez	FrameIni.c	symbol	VP6_DeleteFragmentInfo	0xEC		0x8039EFD4
+libvp6decodez	FrameIni.c	symbol	VP6_DeleteFrameInfo	0x88		0x8039F264
+libvp6decodez	FrameIni.c	symbol	VP6_AllocateFragmentInfo	0x1A4		0x8039F0C0
+libvp6decodez	FrameIni.c	symbol	VP6_AllocateFrameInfo	0xBC		0x8039F2EC
+libvp6decodez	Huffman.c	section		0x380		
+libvp6decodez	Huffman.c	symbol	VP6_BuildHuffTree	0x1A0		0x8039F654
+libvp6decodez	Huffman.c	symbol	VP6_BuildHuffLookupTable	0x7C		0x8039F7F4
+libvp6decodez	Huffman.c	symbol	VP6_CreateCodeArray	0xDC		0x8039F870
+libvp6decodez	TokenEntropy.c	section		0xC4		
+libvp6decodez	TokenEntropy.c	section		0x294		
+libvp6decodez	TokenEntropy.c	symbol	VP6_ConfigureContexts	0xC4		0x803A0D54
+libvp6decodez	TokenEntropy.c	symbol	VP6_DcUpdateProbs	0x16		0x80608F70
+libvp6decodez	TokenEntropy.c	symbol	ZeroRunProbDefaults	0x1C		0x80608FE4
+libvp6decodez	TokenEntropy.c	symbol	ScanBandUpdateProbs	0x40		0x80608F88
+libvp6decodez	TokenEntropy.c	symbol	ZrlUpdateProbs	0x1C		0x80608FC8
+libvp6decodez	TokenEntropy.c	symbol	VP6_AcUpdateProbs	0x18C		0x80609000
+libvp6decodez	criticalpath.c	section		0x3294		
+libvp6decodez	criticalpath.c	section		0x278		
+libvp6decodez	criticalpath.c	section		0xDC		
+libvp6decodez	criticalpath.c	section		0x90		
+libvp6decodez	criticalpath.c	section		0xC		
+libvp6decodez	criticalpath.c	symbol	IDct1_GC	0x40		0x803A3D0C
+libvp6decodez	criticalpath.c	symbol	IDct10_GC	0x380		0x803A3998
+libvp6decodez	criticalpath.c	symbol	IDct64_GC	0x6D8		
+libvp6decodez	criticalpath.c	symbol	ScalarReconIntra_GC	0x54		0x803A31C0
+libvp6decodez	criticalpath.c	symbol	ScalarReconInter_GC	0x5C		0x803A3214
+libvp6decodez	criticalpath.c	symbol	UnpackBlock_GC	0x38		0x803A3D4C
+libvp6decodez	criticalpath.c	symbol	ReconBlock_GC	0x5C		0x803A3270
+libvp6decodez	criticalpath.c	symbol	FilterBlock_GC	0x188		0x803A3F0C
+libvp6decodez	criticalpath.c	symbol	VP6_DecodeBool128	0x7C		0x803A0EBC
+libvp6decodez	criticalpath.c	symbol	VP6_DecodeBool	0xA4		0x803A0E18
+libvp6decodez	criticalpath.c	symbol	nDecodeBool	0x94		0x803A0F38
+libvp6decodez	criticalpath.c	symbol	VP6_DecodeMacroBlock	0x2E0		0x803A2244
+libvp6decodez	criticalpath.c	symbol	VP6_DecodeBlock	0x1278		0x803A0FCC
+libvp6decodez	criticalpath.c	symbol	VP6_ReconstructBlock	0xF0		0x803A30D0
+libvp6decodez	criticalpath.c	symbol	VP6_decodeModeAndMotionVector	0x370		0x803A26D4
+libvp6decodez	criticalpath.c	symbol	VP6_DecodeBlockMode	0x84		0x803A2524
+libvp6decodez	criticalpath.c	symbol	VP6_DecodeMode	0x12C		0x803A25A8
+libvp6decodez	criticalpath.c	symbol	VP6_FindNearestandNextNearest	0x150		0x803A2C9C
+libvp6decodez	criticalpath.c	symbol	VP6_decodeMotionVector	0x258		0x803A2A44
+libvp6decodez	criticalpath.c	symbol	VP6_PredictFilteredBlock	0x2E4		0x803A2DEC
+libvp6decodez	criticalpath.c	symbol	FilterBlock1dBil_GC	0x84		0x803A3D84
+libvp6decodez	criticalpath.c	symbol	FilterBlock2dBil_GC	0x104		0x803A3E08
+libvp6decodez	criticalpath.c	symbol	VP6_Mode2Frame	0x40		0x806093B8
+libvp6decodez	criticalpath.c	symbol	DefaultInterlacedScanBands	0x40		0x80609378
+libvp6decodez	criticalpath.c	symbol	DefaultNonInterlacedScanBands	0x40		0x80609338
 libvp6decodez	deblock.c	section		0x28A4		
 libvp6decodez	deblock.c	section		0x300		
 libvp6decodez	deblock.c	section		0x10		
@@ -668,10 +729,38 @@ libvp6decodez	deblock.c	symbol	DeblockPlaneNew	0x12C		0x8039B058
 libvp6decodez	deblock.c	symbol	DeblockLimitValuesVp6	0x100		0x8062477C
 libvp6decodez	deblock.c	symbol	DeblockLimitValuesVp5	0x100		0x8062467C
 libvp6decodez	deblock.c	symbol	DeblockLimitValuesVp4	0x100		0x8062457C
-libvp6decodez	deblock.c	symbol	DCQuantScaleV2	0x4		
-libvp6decodez	deblock.c	symbol	DCQuantScaleUV	0x4		
-libvp6decodez	deblock.c	symbol	DCQuantScaleV1	0x4		
-libvp6decodez	deblock.c	symbol	DeblockLimitValuesV2	0x4		
+libvp6decodez	deblock.c	symbol	DCQuantScaleV2	0x4		0x806EF448
+libvp6decodez	deblock.c	symbol	DCQuantScaleUV	0x4		0x806EF44C
+libvp6decodez	deblock.c	symbol	DCQuantScaleV1	0x4		0x806EF450
+libvp6decodez	deblock.c	symbol	DeblockLimitValuesV2	0x4		0x806EF454
+libvp6decodez	decodembs.c	section		0x159C		
+libvp6decodez	decodembs.c	section		0x1C4		
+libvp6decodez	decodembs.c	symbol	VP6_DecodeFrameMbs	0x344		0x8039C63C
+libvp6decodez	decodembs.c	symbol	BuildScanOrder	0x98		0x8039B3E4
+libvp6decodez	decodembs.c	symbol	BoolTreeToHuffCodes	0x15C		0x8039B47C
+libvp6decodez	decodembs.c	symbol	ZerosBoolTreeToHuffCodes	0x118		0x8039B5D8
+libvp6decodez	decodembs.c	symbol	ConvertBoolTrees	0x258		0x8039B6F0
+libvp6decodez	decodembs.c	symbol	VP6_ConfigureEntropyDecoder	0x2E0		0x8039B948
+libvp6decodez	decodembs.c	symbol	VP6_ResetLeftContext	0xA0		0x8039BC28
+libvp6decodez	decodembs.c	symbol	VP6_ResetAboveContext	0x194		0x8039BCC8
+libvp6decodez	decodembs.c	symbol	VP6_ReadTokensPredictA	0x7E0		0x8039BE5C
+libvp6decodez	decodembs.c	symbol	VP6_CoeffToBand	0x104		0x80608574
+libvp6decodez	decodemode.c	section		0x508		
+libvp6decodez	decodemode.c	section		0x410		
+libvp6decodez	decodemode.c	symbol	VP6_DecodeModeProbs	0x150		0x8039CD38
+libvp6decodez	decodemode.c	symbol	VP6_BuildModeTree	0x2B8		0x8039C980
+libvp6decodez	decodemode.c	symbol	VP6_decodeModeDiff	0x100		0x8039CC38
+libvp6decodez	decodemode.c	symbol	VP6_BaselineXmittedProbs	0x50		0x80608A38
+libvp6decodez	decodemode.c	symbol	VP6_ModeVq	0x3C0		0x80608678
+libvp6decodez	decodemv.c	section		0x1D0		
+libvp6decodez	decodemv.c	section		0x40		
+libvp6decodez	decodemv.c	section		0x8		
+libvp6decodez	decodemv.c	symbol	VP6_ConfigureMvEntropyDecoder	0x1D0		0x8039CE88
+libvp6decodez	decodemv.c	symbol	DefaultMvShortProbs	0xE		0x80608AAA
+libvp6decodez	decodemv.c	symbol	DefaultMvLongProbs	0x10		0x80608AB8
+libvp6decodez	decodemv.c	symbol	VP6_MvUpdateProbs	0x22		0x80608A88
+libvp6decodez	decodemv.c	symbol	DefaultIsShortProbs	0x2		
+libvp6decodez	decodemv.c	symbol	DefaultSignProbs	0x2		
 libvp6decodez	dering.c	section		0x17F4		
 libvp6decodez	dering.c	section		0x300		
 libvp6decodez	dering.c	section		0x100		
@@ -700,332 +789,165 @@ libvp6decodez	loopfilter.c	symbol	LoopFilterLimitValuesVp6	0x100		0x80624E7C
 libvp6decodez	loopfilter.c	symbol	LoopFilterLimitValuesVp5	0x100		0x80624D7C
 libvp6decodez	loopfilter.c	symbol	LoopFilterLimitValuesVp4	0x100		0x80624C7C
 libvp6decodez	loopfilter.c	symbol	LoopFilterLimitValuesV2	0x4		0x806EF458
-libvp6decodez	loopfilter.c	symbol	.sbss.*	0x0		
-libvp6decodez	loopfilter.c	symbol	.scommon	0x298		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	EA::Allocator::EaglAnim5Allocator::mInstance	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mNumKickTypes	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mNumTouchTypes	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mJostleMG	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mDribbleMG	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mPreshotLeftMG	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mPreshotRightMG	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	ANIMALRT::DribbleInstance::mWalkMG	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	Music::mIsMusicActive	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	__sn_Q210Containerst4Hash2ZP10FileStatusUi256.sHashEntryMemPool	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	__sn_Q210Containerst4Hash2ZP10FileStatusUi256.sHashEntryLinkMemPool	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	__sn_Q210Containerst4Hash2ZP8FatEntryUi1024.sHashEntryMemPool	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	__sn_Q210Containerst4Hash2ZP8FatEntryUi1024.sHashEntryLinkMemPool	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	SGSM::MorphManager::spModelMorphPairs	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureAlphablend::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureModulateNodepthwrite::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNoalphablend::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwrite::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_ClipTextureNodepthwriteWithAlpha::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gVolatileData	0x8		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gLastVolatileSource	0x8		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraud::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DAGouraudNonVolatile::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DATexture::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DATexture::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_DATexture::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_GouraudApt::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Gouraud_Skin::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gIdentifier	0x4		0x806EFA94
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gVolatileData	0x4		0x806EFA9C
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gLastVolatileSource	0x4		0x806EFA98
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gNoUploadsConstantSize	0x4		0x806EFAA0
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_IrradGouraudOnHemisphere::gNoUploadsVariableSize	0x4		0x806EFA90
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitGouraud::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gNoUploadsConstantSize	0x8		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2EnvIrrad_Skin::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTexture2Irrad_Skin::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureEnvIrrad2x_Skin::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_LitTextureIrradEnvmap::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_PlanarShadow_Skin::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Textured::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Textured::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Textured::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gVolatileData	0x8		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gLastVolatileSource	0x8		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_RM2D_Untextured::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_StarBall::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_Texture2x_Skin::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_TextureApt::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gIdentifier	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gVolatileData	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gLastVolatileSource	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gNoUploadsConstantSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_XFadeScrollTexture::gNoUploadsVariableSize	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	AptMath::m_pTransformStack	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	AptMath::m_pStackBase	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	AptMath::m_pStackEnd	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	EAGL::EAGLFont::viewport	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	EAGL::EAGLFont::projection	0x4		
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gIdentifier	0x4		0x806EFA74
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gLastVolatileSource	0x8		0x806EFA78
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gVolatileData	0x8		0x806EFA80
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gNoUploadsConstantSize	0x4		0x806EFA88
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawGouraud::gNoUploadsVariableSize	0x4		0x806EFA8C
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawTexture::gIdentifier	0x4		0x806EFC30
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawTexture::gNoUploadsConstantSize	0x4		0x806EFC34
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	GeoPrim_SingleDrawTexture::gNoUploadsVariableSize	0x4		0x806EFC38
-libvp6decodez	loopfilter.c	symbol	COMMON	0x4		
 libvp6decodez	loopfilter.c	symbol	errno	0x4		0x806EFC3C
-libvp6decodez	loopfilter.c	symbol	.dynsbss	0x0		
-libvp6decodez	loopfilter.c	symbol	<default>	0x0		
-libvp6decodez	loopfilter.c	symbol	.sdata2	0xE60		
-libvp6decodez	loopfilter.c	symbol	.sdata2	0xE60		
 libvp6decodez	pb_globals.c	section		0x384		
 libvp6decodez	pb_globals.c	section		0x28		
 libvp6decodez	pb_globals.c	section		0x100		
@@ -1037,7 +959,116 @@ libvp6decodez	pb_globals.c	symbol	VP6_AllocateTmpBuffers	0xD0		0x80395B38
 libvp6decodez	pb_globals.c	symbol	VP6_DeletePBInstance	0x60		0x80395C08
 libvp6decodez	pb_globals.c	symbol	VP6_CreatePBInstance	0x12C		0x80395C68
 libvp6decodez	pb_globals.c	symbol	VP6_ModeUsesMC	0x28		0x80624494
-libvp6decodez	pb_globals.c	symbol	CPUFrequency	0x4		
+libvp6decodez	pb_globals.c	symbol	CPUFrequency	0x4		0x806EF39C
+libvp6decodez	postproc.c	section		0xCC4		
+libvp6decodez	postproc.c	section		0x50		
+libvp6decodez	postproc.c	section		0x300		
+libvp6decodez	postproc.c	section		0x6C		
+libvp6decodez	postproc.c	symbol	DeletePostProcInstance	0x48		0x80396274
+libvp6decodez	postproc.c	symbol	InitPostProcessing	0xE8		0x80395E18
+libvp6decodez	postproc.c	symbol	DeletePostProcBuffers	0xBC		0x80395F00
+libvp6decodez	postproc.c	symbol	AllocatePostProcBuffers	0x158		0x80395FBC
+libvp6decodez	postproc.c	symbol	ChangePostProcConfiguration	0xF8		0x80396114
+libvp6decodez	postproc.c	symbol	CreatePostProcInstance	0x68		0x8039620C
+libvp6decodez	postproc.c	symbol	SetPPInterlacedMode	0x8		0x803962BC
+libvp6decodez	postproc.c	symbol	SetDeInterlaceMode	0x8		0x803962C4
+libvp6decodez	postproc.c	symbol	SetAddNoiseMode	0x8		0x803962CC
+libvp6decodez	postproc.c	symbol	UpdateFragQIndex	0x54		0x803962D4
+libvp6decodez	postproc.c	symbol	gaussian	0x70		0x80396328
+libvp6decodez	postproc.c	symbol	PlaneAddNoise_C	0x26C		0x80396398
+libvp6decodez	postproc.c	symbol	PostProcess	0x4D8		0x80396604
+libvp6decodez	postproc.c	symbol	LimitVal_VP31	0x300		0x8069C040
+libvp6decodez	postproc.c	symbol	PlaneAddNoise	0x4		0x806EF408
+libvp6decodez	postproc.c	symbol	FastDeInterlace	0x4		0x806EF404
+libvp6decodez	postproc.c	symbol	FilteringVert_12	0x4		0x806EF3A0
+libvp6decodez	postproc.c	symbol	FilteringHoriz_12	0x4		0x806EF3A4
+libvp6decodez	postproc.c	symbol	FilteringVert_8	0x4		0x806EF3A8
+libvp6decodez	postproc.c	symbol	FilteringHoriz_8	0x4		0x806EF3AC
+libvp6decodez	postproc.c	symbol	VerticalBand_4_5_Scale	0x4		0x806EF3B0
+libvp6decodez	postproc.c	symbol	LastVerticalBand_4_5_Scale	0x4		0x806EF3B4
+libvp6decodez	postproc.c	symbol	VerticalBand_3_5_Scale	0x4		0x806EF3B8
+libvp6decodez	postproc.c	symbol	LastVerticalBand_3_5_Scale	0x4		0x806EF3BC
+libvp6decodez	postproc.c	symbol	HorizontalLine_1_2_Scale	0x4		0x806EF3C0
+libvp6decodez	postproc.c	symbol	HorizontalLine_3_5_Scale	0x4		0x806EF3C4
+libvp6decodez	postproc.c	symbol	HorizontalLine_4_5_Scale	0x4		0x806EF3C8
+libvp6decodez	postproc.c	symbol	VerticalBand_1_2_Scale	0x4		0x806EF3CC
+libvp6decodez	postproc.c	symbol	LastVerticalBand_1_2_Scale	0x4		0x806EF3D0
+libvp6decodez	postproc.c	symbol	FilterHoriz_Simple	0x4		0x806EF3D4
+libvp6decodez	postproc.c	symbol	FilterVert_Simple	0x4		0x806EF3D8
+libvp6decodez	postproc.c	symbol	DeringBlockWeak	0x4		0x806EF3DC
+libvp6decodez	postproc.c	symbol	DeringBlockStrong	0x4		0x806EF3E0
+libvp6decodez	postproc.c	symbol	DeblockLoopFilteredBand	0x4		0x806EF3E4
+libvp6decodez	postproc.c	symbol	DeblockNonFilteredBand	0x4		0x806EF3E8
+libvp6decodez	postproc.c	symbol	DeblockNonFilteredBandNewFilter	0x4		0x806EF3EC
+libvp6decodez	postproc.c	symbol	SetupBoundingValueArray	0x4		0x806EF3F0
+libvp6decodez	postproc.c	symbol	SetupDeblockValueArray	0x4		0x806EF3F4
+libvp6decodez	postproc.c	symbol	FilterHoriz	0x4		0x806EF3F8
+libvp6decodez	postproc.c	symbol	FilterVert	0x4		0x806EF3FC
+libvp6decodez	postproc.c	symbol	ClampLevels	0x4		0x806EF400
+libvp6decodez	quantize.c	section		0x380		
+libvp6decodez	quantize.c	section		0x528		
+libvp6decodez	quantize.c	section		0x4		
+libvp6decodez	quantize.c	section		0x8		
+libvp6decodez	quantize.c	symbol	VP6_DeleteQuantizer	0x48		0x80396DA8
+libvp6decodez	quantize.c	symbol	VP6_InitQTables	0x74		0x80396ADC
+libvp6decodez	quantize.c	symbol	VP6_BuildQuantIndex_Generic	0x3C		0x80396B50
+libvp6decodez	quantize.c	symbol	VP6_init_dequantizer	0xD0		0x80396B8C
+libvp6decodez	quantize.c	symbol	VP6_UpdateQ	0x68		0x80396C5C
+libvp6decodez	quantize.c	symbol	VP6_CreateQuantizer	0x6C		0x80396DF0
+libvp6decodez	quantize.c	symbol	VP6_DcQuant	0x80		0x80607A68
+libvp6decodez	quantize.c	symbol	VP6_BuildQuantIndex	0x4		0x806EF410
+libvp6decodez	quantize.c	symbol	VP6_QTableSelect	0x6		
+libvp6decodez	recon.c	section		0x180		
+libvp6decodez	recon.c	symbol	VP6_PredictFiltered	0x110		0x803A4104
+libvp6decodez	recon.c	symbol	Var16Point	0x70		0x803A4094
+libvp6decodez	recon.c	symbol	ANIMALRT::DribbleInstance::maKickTypes	0x1000		
+libvp6decodez	recon.c	symbol	ANIMALRT::DribbleInstance::maTouchTypes	0x1100		
+libvp6decodez	recon.c	symbol	Situation::mPlayerStatTable	0x78		
+libvp6decodez	recon.c	symbol	MemCard::MemCardTask::mHeader	0x100		
+libvp6decodez	recon.c	symbol	GameFace::TransitionCamera::camFuncVal	0x64		
+libvp6decodez	recon.c	symbol	RMParticleFX::mFlareLocations	0x90		
+libvp6decodez	recon.c	symbol	Containers::Hash<FileStatus *, 256>::sHashEntryMemPool	0xC		
+libvp6decodez	recon.c	symbol	Containers::Hash<FileStatus *, 256>::sHashEntryLinkMemPool	0xC		
+libvp6decodez	recon.c	symbol	Containers::Hash<FatEntry *, 1024>::sHashEntryMemPool	0xC		
+libvp6decodez	recon.c	symbol	Containers::Hash<FatEntry *, 1024>::sHashEntryLinkMemPool	0xC		
+libvp6decodez	recon.c	symbol	SGSM::LoadedStaticShapes::saFiles	0x400		
+libvp6decodez	recon.c	symbol	SGSM::MorphManager::sMorphs	0x30		
+libvp6decodez	recon.c	symbol	GeoPrim_DATexture::gVolatileData	0xC		
+libvp6decodez	recon.c	symbol	GeoPrim_DATexture::gLastVolatileSource	0xC		
+libvp6decodez	recon.c	symbol	GeoPrim_RM2D_Textured::gVolatileData	0xC		
+libvp6decodez	recon.c	symbol	GeoPrim_RM2D_Textured::gLastVolatileSource	0xC		
+libvp6decodez	recon.c	symbol	AptGC::sTraceObjects	0xC0		
+libvp6decodez	recon.c	symbol	EAGLInternal::RenderContextPrivate::gPixPassedZTest	0x2000		0x806E9938
+libvp6decodez	recon.c	symbol	EAGLInternal::RenderContextPrivate::gPixSubmitted	0x2000		0x806EB938
+libvp6decodez	recon.c	symbol	EAGLInternal::RenderContextPrivate::gVisibilityValid	0x1000		0x806ED938
+libvp6decodez	recon.c	symbol	GeoPrim_SingleDrawTexture::gLastVolatileSource	0xC		0x806EE938
+libvp6decodez	recon.c	symbol	GeoPrim_SingleDrawTexture::gVolatileData	0xC		0x806EE944
+libvp6decodez	recon.c	symbol	Realmc::GCInterface::mCardName	0x60		
+libvp6decodez	scale.c	section		0xCB4		
+libvp6decodez	scale.c	symbol	ScaleOrCenter	0xB8		0x803A0C9C
+libvp6decodez	scale.c	symbol	HorizontalLine_1_2_Scale_C	0x4C		0x803A0554
+libvp6decodez	scale.c	symbol	VerticalBand_1_2_Scale_C	0x3C		0x803A05A0
+libvp6decodez	scale.c	symbol	LastVerticalBand_1_2_Scale_C	0x28		0x803A05DC
+libvp6decodez	scale.c	symbol	HorizontalLine_3_5_Scale_C	0xF8		0x803A0310
+libvp6decodez	scale.c	symbol	VerticalBand_3_5_Scale_C	0xB4		0x803A0408
+libvp6decodez	scale.c	symbol	LastVerticalBand_3_5_Scale_C	0x98		0x803A04BC
+libvp6decodez	scale.c	symbol	HorizontalLine_4_5_Scale_C	0xF8		0x803A00DC
+libvp6decodez	scale.c	symbol	VerticalBand_4_5_Scale_C	0xB4		0x803A01D4
+libvp6decodez	scale.c	symbol	LastVerticalBand_4_5_Scale_C	0x88		0x803A0288
+libvp6decodez	scale.c	symbol	HorizontalLine_Copy	0x38		0x803A00A0
+libvp6decodez	scale.c	symbol	NullScale	0x4		0x803A00D8
+libvp6decodez	scale.c	symbol	AnyRatio_2D_Scale	0x280		0x803A0604
+libvp6decodez	scale.c	symbol	AnyRatioFrameScale	0x270		0x803A0884
+libvp6decodez	scale.c	symbol	CenterImage	0x1A8		0x803A0AF4
+libvp6decodez	vfwpbdll_if.c	section		0x7E8		
+libvp6decodez	vfwpbdll_if.c	section		0x24		
+libvp6decodez	vfwpbdll_if.c	section		0x8		
+libvp6decodez	vfwpbdll_if.c	symbol	VP6_StopDecoder	0x64		0x80397A4C
+libvp6decodez	vfwpbdll_if.c	symbol	VP6_StartDecoder	0xCC		0x80397270
+libvp6decodez	vfwpbdll_if.c	symbol	VP6_SetPbParam	0xFC		0x8039733C
+libvp6decodez	vfwpbdll_if.c	symbol	VP6_DecodeFrameToYUV	0x64		0x80397990
+libvp6decodez	vfwpbdll_if.c	symbol	VP6_GetYUVConfig	0x3C4		0x80397438
+libvp6decodez	vfwpbdll_if.c	symbol	CurrentFrame	0x4		0x806EE9C8
 libvp6decodez	vputil.c	section		0x874		
 libvp6decodez	vputil.c	section		0x40		
 libvp6decodez	vputil.c	section		0x368		
@@ -1059,15 +1090,21 @@ libvp6decodez	vputil.c	symbol	FilterBlock2dBil_8	0x68		0x803981D0
 libvp6decodez	vputil.c	symbol	FilterBlockBil_8_C	0xEC		0x80398238
 libvp6decodez	vputil.c	symbol	idct	0x104		0x8069C4A0
 libvp6decodez	vputil.c	symbol	idctc	0x104		0x8069C5A4
-libvp6decodez	vputil.c	symbol	ReconIntra	0x4		
-libvp6decodez	vputil.c	symbol	ReconInter	0x4		
-libvp6decodez	vputil.c	symbol	ReconInterHalfPixel2	0x4		
-libvp6decodez	vputil.c	symbol	ClearSysState	0x4		
-libvp6decodez	vputil.c	symbol	ReconBlock	0x4		
-libvp6decodez	vputil.c	symbol	SubtractBlock	0x4		
-libvp6decodez	vputil.c	symbol	UnpackBlock	0x4		
-libvp6decodez	vputil.c	symbol	AverageBlock	0x4		
-libvp6decodez	vputil.c	symbol	CopyBlock	0x4		
-libvp6decodez	vputil.c	symbol	Copy12x12	0x4		
-libvp6decodez	vputil.c	symbol	FilterBlockBil_8	0x4		
-libvp6decodez	vputil.c	symbol	FilterBlock	0x4		
+libvp6decodez	vputil.c	symbol	ReconIntra	0x4		0x806EF414
+libvp6decodez	vputil.c	symbol	ReconInter	0x4		0x806EF418
+libvp6decodez	vputil.c	symbol	ReconInterHalfPixel2	0x4		0x806EF41C
+libvp6decodez	vputil.c	symbol	ClearSysState	0x4		0x806EF424
+libvp6decodez	vputil.c	symbol	ReconBlock	0x4		0x806EF428
+libvp6decodez	vputil.c	symbol	SubtractBlock	0x4		0x806EF42C
+libvp6decodez	vputil.c	symbol	UnpackBlock	0x4		0x806EF430
+libvp6decodez	vputil.c	symbol	AverageBlock	0x4		0x806EF434
+libvp6decodez	vputil.c	symbol	CopyBlock	0x4		0x806EF438
+libvp6decodez	vputil.c	symbol	Copy12x12	0x4		0x806EF43C
+libvp6decodez	vputil.c	symbol	FilterBlockBil_8	0x4		0x806EF440
+libvp6decodez	vputil.c	symbol	FilterBlock	0x4		0x806EF444
+os	__ppc_eabi_init.o	section		0x24	0x24	
+os	__ppc_eabi_init.o	section		0xE8	0x74	
+os	__ppc_eabi_init.o	symbol	__init_hardware	0x24	0x24	0x80003468
+os	__ppc_eabi_init.o	symbol	exit	0x54		0x80409E6C
+os	__ppc_eabi_init.o	symbol	__init_user	0x20	0x20	0x80438704
+os	__ppc_eabi_init.o	symbol	_ExitProcess	0x20		

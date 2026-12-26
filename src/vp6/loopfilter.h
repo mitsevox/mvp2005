@@ -19,11 +19,4 @@ void FilteringVert_8_C(int qIndex, unsigned char *pixels, int pitch);
 void FilteringHoriz_12_C(int qIndex, unsigned char *pixels, int pitch);
 void FilteringVert_12_C(int qIndex, unsigned char *pixels, int pitch);
 
-extern void (*lbl_806EF3A0)(int qIndex, unsigned char *pixels, int pitch);
-extern void (*lbl_806EF3A4)(int qIndex, unsigned char *pixels, int pitch);
-extern void (*lbl_806EF3A8)(int qIndex, unsigned char *pixels, int pitch);
-extern void (*lbl_806EF3AC)(int qIndex, unsigned char *pixels, int pitch);
-extern void (*lbl_806EF3F8)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch, const int *bounds);
-extern void (*lbl_806EF3FC)(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch, const int *bounds);
-
 #endif

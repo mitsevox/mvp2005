@@ -1048,7 +1048,7 @@ int cBatterAICPU::IsTimeToChargeMound()
 // The decision can proceed before a swing is queued or once the ball clears the fallback check.
 bool cBatterAICPU::CanUseSwingDecision()
 {
-    if (!mBatterAI->mOffer.IsOpen() || (mPlanned && !mPlan.mSwings))
+    if (!mBatterAI->HasOpenOffer() || (mPlanned && !mPlan.mSwings))
         return true;
     return mScene->mBall->IsFoul() != 0;
 }
@@ -1072,7 +1072,7 @@ int cBatterAICPU::SelectSwingAction(int* action, int* strategySwing, int* timing
     if (strategy) {
         if (!HasEmptyBasesStrategyFlag()) {
             bool ready = false;
-            if (mBatterAI->mOffer.IsOpen() && (!mPlanned || mPlan.mSwings))
+            if (mBatterAI->HasOpenOffer() && (!mPlanned || mPlan.mSwings))
                 ready = true;
             if (ready) {
                 *action = 2;

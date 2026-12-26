@@ -13,9 +13,9 @@ FILE _sn_iobf[10];
 struct _glue _sn_stat_g;
 
 /* Per-slot preset buffers for the FILE a __sfp search lands on (indexed 9 - slots left in its glue
- * block); a slot with no buffer stays unbuffered. Defined elsewhere in SN's libc (a zeroed table in
- * MVP, so every stream is unbuffered). */
-extern struct __sbuf *_sn_iobuf;
+ * block); a slot with no buffer stays unbuffered. sn_buf.c has the table; in MVP it is empty, so every
+ * stream is unbuffered. */
+extern struct __sbuf *_sn_IO_buf_ptr;
 
 /* Initialises one of the three standard FILEs (stdin/stdout/stderr) on the SN read/write/seek/close hooks. */
 static void snstd(FILE *ptr, int flags, int file, struct _reent *data)
@@ -79,9 +79,9 @@ found:
     fp->_flags = 1; /* reserve this slot; caller sets real flags */
     fp->_w = 0; /* nothing to read or write */
     fp->_r = 0;
-    if (_sn_iobuf[9 - n]._size > 0 && _sn_iobuf[9 - n]._base != NULL) {
-        fp->_bf = _sn_iobuf[9 - n];
-        fp->_p = _sn_iobuf[9 - n]._base;
+    if (_sn_IO_buf_ptr[9 - n]._size > 0 && _sn_IO_buf_ptr[9 - n]._base != NULL) {
+        fp->_bf = _sn_IO_buf_ptr[9 - n];
+        fp->_p = _sn_IO_buf_ptr[9 - n]._base;
         fp->_flags = __SMBF | 1;
     } else {
         fp->_flags |= __SNBF;

@@ -2,7 +2,7 @@
 #include "decodemv.h"
 #include "dframer.h"
 
-const unsigned char lbl_80608A88[2][17] = {
+const unsigned char VP6_MvUpdateProbs[2][17] = {
     {
         237, 246, 253, 253, 254, 254, 254, 254, 254, 254, 254, 254, 254, 254, 250, 250,
         252
@@ -13,12 +13,16 @@ const unsigned char lbl_80608A88[2][17] = {
     }
 };
 
-const unsigned char lbl_80608AAA[2][7] = {
+const unsigned char kMvIsShortDefaults[2] = {162, 164};
+
+const unsigned char DefaultMvShortProbs[2][7] = {
     {225, 146, 172, 147, 214,  39, 156},
     {204, 170, 119, 235, 140, 230, 228}
 };
 
-const unsigned char lbl_80608AB8[2][8] = {
+const unsigned char kMvSignDefaults[2] = {128, 128};
+
+const unsigned char DefaultMvLongProbs[2][8] = {
     {247, 210, 135,  68, 138, 220, 239, 246},
     {244, 184, 201,  44, 173, 221, 239, 253}
 };
@@ -31,13 +35,13 @@ void VP6_ConfigureMvEntropyDecoder(PB_INSTANCE *pbi, int frameType)
     unsigned int probability;
 
     for (component = 0; component < 2; ++component) {
-        if (VP6_DecodeBool(&pbi->br, lbl_80608A88[component][0])) {
+        if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][0])) {
             probability = VP6_bitread(&pbi->br, 7) * 2;
             pbi->mvShortProbability[component] = probability;
             if ((unsigned char)probability == 0)
                 pbi->mvShortProbability[component] = 1;
         }
-        if (VP6_DecodeBool(&pbi->br, lbl_80608A88[component][1])) {
+        if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][1])) {
             probability = VP6_bitread(&pbi->br, 7) * 2;
             pbi->mvSignProbability[component] = probability;
             if ((unsigned char)probability == 0)
@@ -47,7 +51,7 @@ void VP6_ConfigureMvEntropyDecoder(PB_INSTANCE *pbi, int frameType)
 
     for (component = 0; component < 2; ++component) {
         for (bit = 0; bit < 7; ++bit) {
-            if (VP6_DecodeBool(&pbi->br, lbl_80608A88[component][bit + 2])) {
+            if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][bit + 2])) {
                 probability = VP6_bitread(&pbi->br, 7) * 2;
                 pbi->mvShortTreeProbability[component][bit] = probability;
                 if ((unsigned char)probability == 0)
@@ -58,7 +62,7 @@ void VP6_ConfigureMvEntropyDecoder(PB_INSTANCE *pbi, int frameType)
 
     for (component = 0; component < 2; ++component) {
         for (bit = 0; bit < 8; ++bit) {
-            if (VP6_DecodeBool(&pbi->br, lbl_80608A88[component][bit + 9])) {
+            if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][bit + 9])) {
                 probability = VP6_bitread(&pbi->br, 7) * 2;
                 pbi->mvLongBitProbability[component][bit] = probability;
                 if ((unsigned char)probability == 0)

@@ -451,7 +451,7 @@ float cPlayerFieldingTuning::sGivenShallowTime = 4.3f;
 float cPlayerFieldingTuning::sInfieldFeet = 90.0f;
 float cPlayerFieldingTuning::sShallowFeet = 230.0f;
 float cPlayerFieldingTuning::sShallowTime = 4.3f;
-float cPlayerFieldingTuning::sUnkD5E8 = 30.0f;
+float cPlayerFieldingTuning::sBackupFeet = 30.0f;
 float cPlayerFieldingTuning::sRelayMinimumFeet = 150.0f;
 float cPlayerFieldingTuning::sUnkD5F0 = 100.0f;
 float cPlayerFieldingTuning::sRelayFeet = 130.0f;
@@ -855,8 +855,8 @@ void cPlayerRunnerWatch::Reset()
     mInt9C = -1;
     mInt94 = -1;
     mInt70 = 0;
-    mInt78 = 0;
-    mInt7C = 0;
+    mCanCutOff = 0;
+    mCutoffOpen = 0;
     ClearTimedSlot();
     mFloat8C = 0.0f;
 }
@@ -867,7 +867,7 @@ void cPlayerRunnerWatch::ResetSelection()
     ClearTimedSlot();
     mInt94 = -1;
     cRunnerWatch::Reset();
-    mInt78 = 0;
+    mCanCutOff = 0;
     mInt70 = 0;
     SetFloat74(0.0f);
     mOwner->SetCatchWindow(0.0f, 0, 0);
