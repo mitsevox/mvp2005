@@ -442,4 +442,8 @@ private:
     DatabaseEmailOwnerNews mOwnerNews;                   // 0x1FC
 };
 
+// Two lines of the debug menu's email page.
+extern bool gTestChampionMail; // the mail about a title comes whether or not it has been won
+extern bool gIncreaseSpam;     // the fan mail sends a letter every day
+
 #endif
