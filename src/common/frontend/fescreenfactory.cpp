@@ -240,6 +240,7 @@
 #include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
+#include "realcore/realfile/locatbig.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
 #include "common/render/native_render_api.h"
@@ -249,7 +250,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-const void* BIG_entrydata(const void* header, const char* filename);
 extern "C" void TraceProgress(const char* text);
 extern "C" void MEMCLASS_purge(int memoryClass);
 extern "C" int MEM_totalunused(int memoryClass);

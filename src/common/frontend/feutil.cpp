@@ -45,10 +45,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern "C" {
-char* BIG_entryname(const void* header, int index, char* destination);
-}
-
 void LoadTemporaryArchiveBuffer();
 void ReleaseTemporaryArchiveBuffer();
 

@@ -1,5 +1,4 @@
-// The SN maps place the state setters in printstr.cpp. The earlier routines
-// use their tables and call the setters, with the object head still provisional.
+// Prints messages on channels that can be turned on and off, to devices that can be too.
 #include "printstr.h"
 
 #include <stdio.h>
@@ -26,6 +25,11 @@ PRINTCHANNEL gPrintChannels[64] = {
 };
 
 extern int lbl_806EEAC8;
+
+// Updates the selected device flag without changing the other flag bits.
+void PRINT_setdeviceflag(int device, int enabled) {
+    gPrintDevices[device].enabled = enabled;
+}
 
 // Channel 0 selects every channel, and channel 1 selects the configured set.
 void PRINT_setchannels(int channel, int enabled) {

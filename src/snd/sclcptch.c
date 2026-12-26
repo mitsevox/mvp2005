@@ -1,3 +1,6 @@
+// Works out the pitch to play a sound at.
+#include "snd/cmn/sndcmn.h"
+
 // Both SN maps place this pitch conversion in sclcptch.o. The following split remains provisional.
 
 // An octave in 256 steps: the frequency ratio of each, less one, in 256ths.
@@ -41,4 +44,22 @@ int iSNDdetunetolinear(int detune) {
         factor = (factor * (256 + gPitchScaleTable[step])) >> 8;
     }
     return factor;
+}
+
+// Caches the channel detune until a control changes it, then applies the requested pitch.
+void iSNDcalcpitch(int voice) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    if (channel->detunepitch == 0) {
+        int detune = channel->initialdetune;
+        if (channel->bendrange != 0) {
+            signed char bend = channel->pbendtable
+                ? channel->pbendtable->xlate[channel->pitchbend] : channel->pitchbend;
+            detune += ((bend - 64) * channel->bendrange) >> 6;
+        }
+        if (channel->ppitchlfo) {
+            detune += ((channel->ppitchlfo->xlate[channel->curpitchlfoentry] - 64) * channel->pitchlfodepth) >> 6;
+        }
+        channel->detunepitch = iSNDdetunetolinear(detune);
+    }
+    channel->finalpitch = (int)((unsigned int)channel->detunepitch * channel->progpitch) >> 12;
 }

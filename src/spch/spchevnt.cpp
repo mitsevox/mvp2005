@@ -1,6 +1,8 @@
 // The databases of speech events the game has loaded, and the queue of events waiting to be spoken.
 #include "spch.h"
 
+#include <stddef.h>
+#include <string.h>
 #include <stdarg.h>
 
 // Tells whether a filtered channel drops the event for being too unimportant.
@@ -24,6 +26,33 @@ inline int iSPCH_GetFollowData(VoxEvent* event, SPCHType_FollowData* followData)
         followData->events = (unsigned short*)(table + 2);
     }
     return found;
+}
+
+int gSpchAddingEvent = 0;
+
+int gSpchPlaying = 0;
+
+// Packs an event's number and its database's keys into the word that events are queued with.
+unsigned int iSPCH_PackEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event) {
+    EventSpec spec;
+    unsigned int packed;
+    spec.dataId = dataId;
+    spec.event = event;
+    spec.bankKey = bankKey;
+    memcpy(&packed, &spec, sizeof packed);
+    return packed;
+}
+
+// Finds an event's record in a loaded database.
+VoxEvent* iSPCH_SearchEventDat(VoxData* data, int event) {
+    int eventCount = data->eventCount;
+    for (int i = 0; i < eventCount; i++) {
+        VoxEvent* entry = (VoxEvent*)((char*)data + iSPCH_GetTableOffset(data->eventOffsets, i));
+        if (entry->eventId == event) {
+            return entry;
+        }
+    }
+    return 0;
 }
 
 // Finds the loaded database that both keys of the event select.

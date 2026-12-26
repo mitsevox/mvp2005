@@ -10,7 +10,7 @@
 #include "common/deleteandclear.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_resources.h"
-#include "eagl/Unk803D7868.h"
+#include "eagl/modelinstance.h"
 #include "eagl/device.h"
 #include "eagl/tar.h"
 #include "gc/exception/gameloop.h"

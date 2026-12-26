@@ -7,6 +7,9 @@ int BIG_sizeofheader(const void* header);
 int BIG_typeofdirectory(const void* header);
 int BIG_sizeofdirectory(const void* header);
 int BIG_entrycount(const void* header);
+int BIG_entryoffset(const void* header, const char* filename);
+const void* BIG_entrydata(const void* header, const char* filename);
+char* BIG_entryname(const void* header, int index, char* destination);
 const char* BIG_findforfilesys(const void* header, const char* filename, int index, int* offset, int* size);
 const char* BIG_find(const void* header, const char* filename, int index, int* offset, int* size);
 const char* BIG_findentry(const void* header, const char* filename, int index,

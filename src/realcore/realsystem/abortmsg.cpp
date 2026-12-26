@@ -6,8 +6,8 @@
 #include <stdio.h>
 
 #include "printstr.h"
+#include "systemvars.h"
 
-extern void (*lbl_806EEAEC)(const char* format, ...);
 extern const char* lbl_806EEAC0;
 extern int lbl_806EEAC4;
 

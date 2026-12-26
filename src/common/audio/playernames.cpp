@@ -10,11 +10,11 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/femanager.h"
+#include "realcore/realfile/locatbig.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
 #include "spch/spch.h"
 
-extern "C" int BIG_entryoffset(const void* header, const char* filename);
 extern "C" void* LoadResourceFile(const char* path, int* length, int flags);
 extern "C" int ReportDebugMessage(const char* format, ...);
 

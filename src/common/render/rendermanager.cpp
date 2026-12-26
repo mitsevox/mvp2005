@@ -28,6 +28,7 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realcodec/refpack.h"
+#include "realcore/realfile/locatbig.h"
 #include "realcore/realmath.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realgraph/realfont/font.h"
@@ -43,7 +44,6 @@ void FONT_drawtextfa(FONT* font, float x, float y, const char* format, ...);
 int SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay);
 void DCStoreRange(void* address, unsigned long size);
 void ReleaseResourceArchiveBuffer(void* buffer, int archive);
-const void* BIG_entrydata(const void* header, const char* filename);
 int SHAPE_createsize(int width, int height, int bpp, int mipmaps, int clutbpp, int commentSize, int metalSize);
 int PollPlatformResetAndDrive(int, int);
 void VISetBlack(int black);

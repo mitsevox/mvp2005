@@ -82,11 +82,11 @@ common/camera/camera_all.cpp	.rodata	leftover	0x805E3240	0x805E3248	strings %f# 
 common/camera/camera_all.cpp	.rodata	leftover	0x805E3D18	0x805E3D30	string %f#%f#%f and floats 0, 57.2958, 0.0174533 of a function the linker dropped
 common/camera/camera_all.cpp	.rodata	leftover	0x805E4004	0x805E4018	string set_force_debug_cam of a function the linker dropped
 common/camera/camera_all.cpp	.rodata	leftover	0x805E4304	0x805E4308	the padding before the int-to-float double at 0x805E4308, which our object needs only once the leftovers are in place
-eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D30	0x80609D3C	floats 1, 0, 1, of functions the linker dropped, between GetStillPose's constant and GetBoneStillPose's
-eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D40	0x80609D50	floats 0, 1, 0, 1, of functions the linker dropped, before the constants of FnPoseBlender::Blend
-eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D58	0x80609D78	four pairs of the floats 0 and 1, of functions the linker dropped, before the constants of FnPoseBlender::EvalSQT
-eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609D88	0x80609DAC	floats 0, 1, 57.2958, 0, 1, 0, 1, 0, 1, of functions the linker dropped, after the constants of FnPoseBlender::Eval
-eagl/Unk803BA9DC.cpp	.rodata	leftover	0x80609DE8	0x80609E00	string "ScratchBuffer::mBuffer", from a function of ScratchBuffer that the linker dropped
+eagl/skeleton.cpp	.rodata	leftover	0x80609D30	0x80609D3C	floats 1, 0, 1, of functions the linker dropped, between GetStillPose's constant and GetBoneStillPose's
+eagl/skeleton.cpp	.rodata	leftover	0x80609D40	0x80609D50	floats 0, 1, 0, 1, of functions the linker dropped, before the constants of FnPoseBlender::Blend
+eagl/skeleton.cpp	.rodata	leftover	0x80609D58	0x80609D78	four pairs of the floats 0 and 1, of functions the linker dropped, before the constants of FnPoseBlender::EvalSQT
+eagl/skeleton.cpp	.rodata	leftover	0x80609D88	0x80609DAC	floats 0, 1, 57.2958, 0, 1, 0, 1, 0, 1, of functions the linker dropped, after the constants of FnPoseBlender::Eval
+eagl/skeleton.cpp	.rodata	leftover	0x80609DE8	0x80609E00	string "ScratchBuffer::mBuffer", from a function of ScratchBuffer that the linker dropped
 eagl/irradiance.cpp	.rodata	leftover	0x8060CA74	0x8060CA88	floats 0.5, 0, 20, 1, 20, of functions the linker dropped between UpdateCoeffs and AddScaled
 eagl/irradiance.cpp	.rodata	filler	0x8060CA88	0x8060CA88	our object pads 4 bytes before AddScaled's int-to-float double; with the leftovers in place it needs none
 eagl/irradiance.cpp	.rodata	leftover	0x8060CA94	0x8060CAB8	padding, two pairs of the int-to-float double and 255, and a zero word, of functions the linker dropped between AddScaled and Clear

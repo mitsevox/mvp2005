@@ -1,5 +1,6 @@
-// Both SN maps place the interpolation kernels in smixer.o. The split end remains provisional.
+// The mixer: adds up the voices that the main processor plays, one slice of sound at a time.
 #include "snd/cmn/sndcmn.h"
+#include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
 #include "snd/sndstream.h"
 
@@ -13,7 +14,20 @@ enum {
     MIX_MAX_FRAMES = 320 // Only stored in the mixer's state; nothing reads it.
 };
 
+// In progress. Gets each slice of mixed sound when the library has a log callback.
+struct MIXSLICELOG {
+    void (*callback)(void **outputs, int frames);
+    char pad04[4]; // State after the callback.
+};
+
+// The memory for the voices, each with an old and a new gain for every effects bus.
+static inline int MIXI_voicebytes(int voices, int buses) {
+    return voices * sizeof(SNDMIXVOICE) + buses * sizeof(float) * voices + buses * sizeof(float) * voices;
+}
+
 MIXUNPACKREGISTRY lbl_806AA2D4;
+
+MIXSLICELOG lbl_806AA4C0;
 
 // Fades the previous sample out across the first sixteen samples of the next mix block.
 void MIXI_interpolateto0(float *previous, float *output) {
@@ -108,11 +122,6 @@ void *SNDI_New(unsigned int bytes) {
 // Releases work memory allocated through the mixer callback.
 void SNDI_Delete(void *memory) {
     SNDMEMI_free(memory);
-}
-
-// The memory for the voices, each with an old and a new gain for every effects bus.
-static inline int MIXI_voicebytes(int voices, int buses) {
-    return voices * sizeof(SNDMIXVOICE) + buses * sizeof(float) * voices + buses * sizeof(float) * voices;
 }
 
 // Sets up the software mixer: its work buffers, one mix buffer for each speaker, the voices and the
@@ -291,4 +300,110 @@ extern "C" void MIX_play(int index) {
 void MIXI_stop(int voice) {
     MIX_stop(voice);
     lbl_806AA2D4.options.freeVoice(voice);
+}
+
+// Carries the last audible sample into the output tails before releasing a voice.
+extern "C" void MIX_stop(int index) {
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+    int i;
+    for (i = 0; i < gFxBusCount; ++i) {
+        lbl_806AA2D4.wetHistory[i] += voice->previousWetGain[i] * voice->lastSample;
+    }
+    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+        lbl_806AA2D4.dryHistory[i] += voice->previousDryGain[i] * voice->lastSample;
+    }
+    do {
+        SNDFILTERLINK *link = voice->filter;
+        if (link->restore) {
+            link->restore(link);
+        }
+        SNDFILTERLINK *next = voice->filter->next;
+        SNDMEMI_free(voice->filter);
+        voice->filter = next;
+    } while (voice->filter);
+    voice->state = MIX_VOICE_FREE;
+}
+
+// Queues a new gain for one direct output channel.
+extern "C" void SNDMIX_setdrygain(int voice, int channel, float gain) {
+    lbl_806AA2D4.voices[voice].dryGain[channel] = gain;
+    lbl_806AA2D4.voices[voice].gainChanged = 1;
+}
+
+// Queues a new send gain for one effects channel.
+extern "C" void SNDMIX_setwetgain(int voice, int channel, float gain) {
+    lbl_806AA2D4.voices[voice].wetGain[channel] = gain;
+    lbl_806AA2D4.voices[voice].gainChanged = 1;
+}
+
+// Mixes one block of sound for every speaker. Each voice runs its chain of filters into the work buffer
+// and is then added to the speakers and to the effects buses at its gains.
+extern "C" void MIX_audioslice(void **outputs, int frames) {
+    int i;
+    int ramp;
+    int produced;
+    // What the voices stopped since the last block left behind fades out first.
+    for (i = 0; i < gFxBusCount; ++i) {
+        if (lbl_806AA2D4.fx[i] && lbl_806AA2D4.wetHistory[i] != 0.0f) {
+            MIXI_interpolateto0(&lbl_806AA2D4.wetHistory[i], lbl_806AA2C4.inputs[i]);
+        }
+    }
+    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+        memset(lbl_806AA2D4.mix[i], 0, frames * sizeof(float));
+        if (lbl_806AA2D4.dryHistory[i] != 0.0f) {
+            MIXI_interpolateto0(&lbl_806AA2D4.dryHistory[i], lbl_806AA2D4.mix[i]);
+        }
+    }
+    for (int index = 0; index < lbl_806AA2D4.options.voices; ++index) {
+        SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+        if (voice->state == MIX_VOICE_PLAYING) {
+            int remaining;
+            if (voice->gainChanged) {
+                ramp = SNDMIXI_volramp(voice);
+                voice->gainChanged = 0;
+                remaining = frames - ramp;
+            } else {
+                ramp = 0;
+                remaining = frames;
+            }
+            if (remaining) {
+                produced = voice->filter->filter(voice->filter, remaining, lbl_806AA2D4.work[0], lbl_806AA2D4.work[1], 0);
+                if (produced < 0) {
+                    MIXI_stop(index);
+                } else if (produced) {
+                    voice->lastSample = lbl_806AA2D4.work[1][produced - 1];
+                    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+                        if (voice->dryGain[i] != 0.0f) {
+                            lbl_806AA2D4.mixSamples(produced, lbl_806AA2D4.work[1], lbl_806AA2D4.mix[i] + ramp,
+                                                    voice->dryGain[i]);
+                        }
+                    }
+                    for (i = 0; i < gFxBusCount; ++i) {
+                        if (lbl_806AA2D4.fx[i] && voice->wetGain[i] != 0.0f) {
+                            lbl_806AA2D4.mixSamples(produced, lbl_806AA2D4.work[1], lbl_806AA2C4.inputs[i] + ramp,
+                                                    voice->wetGain[i]);
+                            lbl_806AA2C4.unk04 = 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (lbl_806AA2D4.processFx) {
+        lbl_806AA2D4.processFx(frames);
+    }
+    for (i = 0; i < lbl_806AA2D4.options.channels; ++i) {
+        if (lbl_806AA2D4.masterFilter[i]) {
+            lbl_806AA2D4.masterFilter[i]->filter(lbl_806AA2D4.masterFilter[i], frames, lbl_806AA2D4.mix[i],
+                                                 lbl_806AA2D4.work[0], 0);
+            lbl_806AA2D4.outputFilter[i]->filter(lbl_806AA2D4.outputFilter[i], frames, lbl_806AA2D4.work[0],
+                                                 outputs[i], 0);
+        } else {
+            lbl_806AA2D4.outputFilter[i]->filter(lbl_806AA2D4.outputFilter[i], frames, lbl_806AA2D4.mix[i],
+                                                 outputs[i], 0);
+        }
+    }
+    if (sndgs.logcallbackfn) {
+        lbl_806AA4C0.callback(outputs, frames);
+    }
 }

@@ -2,7 +2,7 @@
 // The start is provisional at SetTextures. The ctor-table entry ends the unit.
 #include "eagl/model.h"
 
-#include "eagl/Unk803D7868.h"
+#include "eagl/modelinstance.h"
 #include "eagl/device.h"
 #include "eagl/geoprim.h"
 #include "eagl/rendercontext.h"
