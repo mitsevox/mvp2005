@@ -985,7 +985,7 @@ config.libs = [
             GameObject(Matching, "common/input/input_all.cpp"),
             GameObject(NonMatching, "common/interface/interface_all.cpp"),
             GameObject(NonMatching, "common/render/render_all.cpp"),
-            GameObject(NonMatching, "unk/unk_80323B3C.cpp"),
+            GameObject(Matching, "unk/unk_80323B3C.cpp"),
             GameObject(Matching, "common/replay/timelinesamples.cpp"),
             GameObject(NonMatching, "common/debug/debug_all.cpp"),
             GameObject(NonMatching, "common/frontend/screens/screens_all.cpp"),

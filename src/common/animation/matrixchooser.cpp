@@ -10,7 +10,7 @@
 #include "realcore/realmath.h"
 #include <stdlib.h>
 
-// In progress: cMatrixChooser::sName ("cMatrixChooser", 0x8061E640) belongs here.
+const char* cMatrixChooser::sName = "cMatrixChooser";
 
 static inline int GetSwing(cPlayer* batter, float* x, float* y) {
     *x = batter->mSwingX;

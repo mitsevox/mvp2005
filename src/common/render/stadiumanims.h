@@ -258,5 +258,7 @@ private:
 
 // Whether the textures of the ballpark move. The debug menu turns it off.
 extern bool gAnimateTextures;
+// The words for eStadiumAnimEvent, in its order.
+extern const char* gStadiumAnimEventWords[];
 
 #endif

@@ -17,6 +17,7 @@ class cPitchMeter;
 class cAIManager;
 class cPitcherAI;
 class cPitcherAIState;
+class cPitcherAIUnk38;
 class cPitcherAIUnk440;
 class cPitcherTunables;
 class cBallActor;
@@ -231,6 +232,156 @@ public:
     void ClearUnk0();
 };
 
+// The pitcher's AI, made by the AI manager (0x84 bytes, vtable 0x80660D80). It keeps the
+// pitcher's state in mState.
+class cPitcherAI : public cAIBase {
+public:
+    // The pitch's meter input and the pitch codes currently offered by the AI.
+    struct DeliveryInput {
+        int mUnk0;             // 0x00 1 once the user has picked a pitch; gates the lead-off response
+        int mPitch;            // 0x04 pitch code the user picked
+        int mUnk8;             // 0x08 the control that raises the pitching meter while it is held
+        int mUnkC;             // 0x0C the control that stops the meter's line, on the same button
+        int mPitchSelected;    // 0x10 1 once a pitch is picked
+        float mEffectiveness;  // 0x14 copied to the pitch state during delivery
+        float mAccuracy;       // 0x18 copied to the pitch state during delivery
+        float mUnk1C;          // 0x1C how far off the line stopped, in parts of the zone it hit
+        int mUnk20;            // 0x20 1 for a pickoff throw; gates the lead-off response
+        int mUnk24;            // 0x24 1 when the runner beats the pickoff throw back
+        int mUnk28;            // 0x28 base of the pickoff the user asked for
+        int mPitchout;         // 0x2C the user asked for a pitchout
+        int mThrowAtBatter;    // 0x30 the user asked for a pitch at the batter
+        int mUnk34;            // 0x34 1 while the user picks how the defense stands
+        int mDeliveryReady;   // 0x38 set by event 0x3D
+        int mPitchCount;      // 0x3C number of offered pitch codes
+        int mPitches[5];      // 0x40 offered pitch codes
+
+        // Clears the input and the pitches on offer.
+        void Clear()
+        {
+            Reset();
+            mPitchCount = 0;
+            // Only the first slot is cleared here. The count hides the rest until the list is rebuilt.
+            for (int i = 0; i < 5; ++i)
+                mPitches[0] = 0;
+        }
+        // Clears the input before the next pitch is picked.
+        void Reset()
+        {
+            mDeliveryReady = 0;
+            mUnk34 = 0;
+            mPitchout = 0;
+            mUnk20 = 0;
+            mPitchSelected = 0;
+            mUnk0 = 0;
+            mThrowAtBatter = 0;
+            mPitch = 0;
+            mUnk8 = 0;
+            mUnkC = 0;
+            mEffectiveness = 0.0f;
+            mAccuracy = 0.0f;
+            mUnk1C = 0.0f;
+            mUnk28 = -1;
+        }
+    };
+
+    cPitcherAIState* mState;    // 0x04
+    cAIManager* mManager;       // 0x08
+    DeliveryInput mDelivery;   // 0x0C input and available pitches for the current delivery
+    int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
+    int mUnk64;                    // 0x64 cleared when the countdown is started
+    unsigned short mDeliveryCount; // 0x68 advanced by the pitch delivery hook
+    char mPad6A[2];                // 0x6A layout not yet read
+    float mUnk6C;                  // 0x6C set to -1 on the countdown event
+    int mUnk70;                    // 0x70 cleared when the AI is reset
+    int mUnk74;                    // 0x74 cleared when the AI is reset
+    int mUnk78;                    // 0x78 cleared when the countdown is started
+    int mUnk7C;                    // 0x7C
+    int mUnk80;                    // 0x80 set once the pitcher has thrown to a base
+
+    cPitcherAI(cAIManager* manager, cTPScene* scene);
+    virtual void EnterGame();
+    virtual ~cPitcherAI();
+
+    void Reset();
+    void Restart();
+    void RefreshPitcher(int side);
+    void RefreshBullpenPitchers(int side);
+    float GetCountdownSeconds();
+    bool UseStretch();
+    COORD2 GetTarget();
+    bool IsWithin(const COORD2* v, float range);
+    bool IsOnEdge(const COORD2* v);
+    bool AreCloseOnEdge(const COORD2* a, const COORD2* b);
+    bool IsExtremeAccuracy();
+    bool IsGoodAimOutTargetOut();
+    bool IsAimInTargetOut();
+    bool IsAimOnEdgeTargetOut();
+    bool IsExtremeTargetOut();
+    bool IsGoodAimInTargetIn();
+    bool IsAimOutTargetIn();
+    bool IsCloseOnEdgeTargetIn();
+    bool IsExtremeTargetIn();
+    bool IsNotGoodAccuracy();
+    int IsPitchout();
+    void SetUnk60(int value);
+    int GetUnk18();
+    void SetUnk18();
+    void ClearUnk18();
+    COORD2 GetPitchTarget();
+    COORD2 GetUnk20();
+    COORD2 GetAim();
+    int GetUnk8();
+    // The controller input for the current delivery.
+    DeliveryInput* GetDelivery() { return &mDelivery; }
+    cPitcherAIUnk38* GetPitchTables();
+    void UpdateState3();
+    void HandleEvent(int event, cGameEvent* payload, int value);
+    void ClearUnk8();
+    void ClearUnkCAndUnk18();
+    void OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing);
+    void SetSelectionEffectiveness(float value);
+    bool IsBatterTransitionReady();
+    int Unk80234E44();
+    void UpdateState0();
+    void UpdateState1();
+    void UpdateState2();
+    void UpdateDelivery();
+    void UpdateSecondary();
+    void OnEvent8017B5F4(int stealing);
+    void OnEndOfPlay();
+    int GetWindupTime(float* time);
+    void ResetPitchList();
+    void DisablePitcherModelPoseInMode2();
+    void Unk8023533C();
+    void StartPitchCountdown();
+    void OnPickoffThrow(const cPickoffThrowEvent* event);
+    void OnReleasePitch(const COORD3&);
+    void NotifyRosterPitchers(int amount, int value, int skipCurrent);
+    void OnEvent8017B6C0(int, int);
+    void Unk8023590C();
+    void RearmPitchCountdown();
+    void OnRunnerIncreasesLead();
+    COORD3 GetPitchDirection();
+    void Unk80235EDC(float speed, int spot);
+    void Unk80235F7C();
+    void RefreshPitchList();
+    void OrderPitchList(int* ordered, const int* pitches);
+    void OnSetupPlay();
+    float GetAveragePitchSpeed(int side);
+    float GetPitchControl(int pitch);
+    COORD2 GetPitchBreak(int pitch);
+    float GetPitchDelay();
+    float GetAccuracy();
+    float GetEffectiveness();
+    float GetBasePitchScore(int side, int pitch);
+    int GetPitchEventWord(int side, int pitch);
+    int GetUnkC();
+    int GetUnk4C(int unused, int index);
+    int FindUnk4C(int unused, int value);
+    cTPScene* GetScene();
+};
+
 // The state's member at +0x38 (0x3F8 bytes): a pointer back to the state, two 0x1F8-byte
 // blocks, then the scene. Its constructor is at 0x8022FF2C.
 class cPitcherAIUnk38 {
@@ -262,7 +413,19 @@ public:
         }
 
         // Leaves the pitch unassigned, with default score weights.
-        void Reset();
+        void Reset()
+        {
+            mWeightIndex = 1;
+            mSide = 2;
+            mPitch = 0;
+            mUnk1C = -1;
+            mBaseScore = 0.0f;
+            mControl = 0.0f;
+            mAngle = 0.0f;
+            mSpeed = 0.0f;
+            mMovement = 0.0f;
+            mLateScore = 1.0f;
+        }
 
         float GetSelectionScore() const;
         float GetBaseScore() const { return mBaseScore; }
@@ -415,130 +578,6 @@ public:
             return gPitchEffectiveness;
         return mEffectiveness;
     }
-};
-
-// The pitcher's AI, made by the AI manager (0x84 bytes, vtable 0x80660D80). It keeps the
-// pitcher's state in mState.
-class cPitcherAI : public cAIBase {
-public:
-    // The pitch's meter input and the pitch codes currently offered by the AI.
-    struct DeliveryInput {
-        int mUnk0;             // 0x00 1 once the user has picked a pitch; gates the lead-off response
-        int mPitch;            // 0x04 pitch code the user picked
-        int mUnk8;             // 0x08 the control that raises the pitching meter while it is held
-        int mUnkC;             // 0x0C the control that stops the meter's line, on the same button
-        int mPitchSelected;    // 0x10 1 once a pitch is picked
-        float mEffectiveness;  // 0x14 copied to the pitch state during delivery
-        float mAccuracy;       // 0x18 copied to the pitch state during delivery
-        float mUnk1C;          // 0x1C how far off the line stopped, in parts of the zone it hit
-        int mUnk20;            // 0x20 1 for a pickoff throw; gates the lead-off response
-        int mUnk24;            // 0x24 1 when the runner beats the pickoff throw back
-        int mUnk28;            // 0x28 base of the pickoff the user asked for
-        int mPitchout;         // 0x2C the user asked for a pitchout
-        int mThrowAtBatter;    // 0x30 the user asked for a pitch at the batter
-        int mUnk34;            // 0x34 1 while the user picks how the defense stands
-        int mDeliveryReady;   // 0x38 set by event 0x3D
-        int mPitchCount;      // 0x3C number of offered pitch codes
-        int mPitches[5];      // 0x40 offered pitch codes
-
-        void Reset();
-    };
-
-    cPitcherAIState* mState;    // 0x04
-    cAIManager* mManager;       // 0x08
-    DeliveryInput mDelivery;   // 0x0C input and available pitches for the current delivery
-    int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
-    int mUnk64;                    // 0x64 cleared when the countdown is started
-    unsigned short mDeliveryCount; // 0x68 advanced by the pitch delivery hook
-    char mPad6A[2];                // 0x6A layout not yet read
-    float mUnk6C;                  // 0x6C set to -1 on the countdown event
-    int mUnk70;                    // 0x70 cleared when the AI is reset
-    int mUnk74;                    // 0x74 cleared when the AI is reset
-    int mUnk78;                    // 0x78 cleared when the countdown is started
-    int mUnk7C;                    // 0x7C
-    int mUnk80;                    // 0x80 set once the pitcher has thrown to a base
-
-    cPitcherAI(cAIManager* manager, cTPScene* scene);
-    virtual void EnterGame();
-    virtual ~cPitcherAI();
-
-    void Reset();
-    void Restart();
-    void RefreshPitcher(int side);
-    void RefreshBullpenPitchers(int side);
-    float GetCountdownSeconds();
-    bool UseStretch();
-    COORD2 GetTarget();
-    bool IsWithin(const COORD2* v, float range);
-    bool IsOnEdge(const COORD2* v);
-    bool AreCloseOnEdge(const COORD2* a, const COORD2* b);
-    bool IsExtremeAccuracy();
-    bool IsGoodAimOutTargetOut();
-    bool IsAimInTargetOut();
-    bool IsAimOnEdgeTargetOut();
-    bool IsExtremeTargetOut();
-    bool IsGoodAimInTargetIn();
-    bool IsAimOutTargetIn();
-    bool IsCloseOnEdgeTargetIn();
-    bool IsExtremeTargetIn();
-    bool IsNotGoodAccuracy();
-    int IsPitchout();
-    void SetUnk60(int value);
-    int GetUnk18();
-    void SetUnk18();
-    void ClearUnk18();
-    COORD2 GetPitchTarget();
-    COORD2 GetUnk20();
-    COORD2 GetAim();
-    int GetUnk8();
-    // The controller input for the current delivery.
-    DeliveryInput* GetDelivery() { return &mDelivery; }
-    cPitcherAIUnk38* GetPitchTables();
-    void UpdateState3();
-    void HandleEvent(int event, cGameEvent* payload, int value);
-    void ClearUnk8();
-    void ClearUnkCAndUnk18();
-    void OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing);
-    void SetSelectionEffectiveness(float value);
-    bool IsBatterTransitionReady();
-    int Unk80234E44();
-    void UpdateState0();
-    void UpdateState1();
-    void UpdateState2();
-    void UpdateDelivery();
-    void UpdateSecondary();
-    void OnEvent8017B5F4(int stealing);
-    void OnEndOfPlay();
-    int GetWindupTime(float* time);
-    void ResetPitchList();
-    void DisablePitcherModelPoseInMode2();
-    void Unk8023533C();
-    void StartPitchCountdown();
-    void OnPickoffThrow(const cPickoffThrowEvent* event);
-    void OnReleasePitch(const COORD3&);
-    void NotifyRosterPitchers(int amount, int value, int skipCurrent);
-    void OnEvent8017B6C0(int, int);
-    void Unk8023590C();
-    void RearmPitchCountdown();
-    void OnRunnerIncreasesLead();
-    COORD3 GetPitchDirection();
-    void Unk80235EDC(float speed, int spot);
-    void Unk80235F7C();
-    void RefreshPitchList();
-    void OrderPitchList(int* ordered, const int* pitches);
-    void OnSetupPlay();
-    float GetAveragePitchSpeed(int side);
-    float GetPitchControl(int pitch);
-    COORD2 GetPitchBreak(int pitch);
-    float GetPitchDelay();
-    float GetAccuracy();
-    float GetEffectiveness();
-    float GetBasePitchScore(int side, int pitch);
-    int GetPitchEventWord(int side, int pitch);
-    int GetUnkC();
-    int GetUnk4C(int unused, int index);
-    int FindUnk4C(int unused, int value);
-    cTPScene* GetScene();
 };
 
 #endif

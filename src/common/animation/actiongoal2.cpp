@@ -233,105 +233,6 @@ void cActionGoalUnk2::StandInPose(cPlayer* player)
     }
 }
 
-// The way the player is to face: along the goal's direction. Holding the glove has a turn away from
-// it, the other way round for a left-hander, but the turn is zero.
-float cActionGoalUnk2::GetFacing(cPlayer* player)
-{
-    float facing = GetHeading(mDirection);
-    if (mPose == kPoseHoldGlove) {
-        float turn = 0.0f;
-        if (player->Unk80256AC4())
-            turn = -turn;
-        facing -= turn;
-    }
-    return facing;
-}
-
-// The animation for a pose. A batter in the box takes the one for what the pitch is doing, a
-// fielder at a base moves the glove to the throw's point, and a player whose last animation has not
-// ended keeps it in the plain poses.
-unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
-{
-    cAnimationNode* node = player->mNodes618[0];
-    unsigned int kind = node->mKindId;
-    unsigned int over = node->mUnk83C;
-    unsigned int animation;
-    switch (pose) {
-    case kPoseMound:
-        animation = 0xFFE46816;
-        break;
-    case kPoseBat: {
-        cBallActor* ball = player->mScene->mBall;
-        if (ball->mAction == 2) {
-            COORD3 position = ball->GetPosition();
-            position.y = 0.0f;
-            float distance = LengthSquared(Subtract(position, kBasePositions[3]));
-            if (distance < 9216.0f) {
-                animation = 0x0AB6992B;
-            } else {
-                float flight = ball->mFlightTime;
-                float time = ball->GetPlateTime();
-                if (player->mScene->mUnk700->mUnk3A4->mOffer.CountsAsSwing() || flight > time)
-                    animation = 0x94C34DBD;
-                else
-                    animation = 0x18A18DEB;
-            }
-        } else {
-            animation = 0x94C34DBD;
-        }
-        break;
-    }
-    case kPose6:
-        animation = 0xEFF17291;
-        break;
-    case kPoseCatcherStand:
-        animation = 0x0AA2B889;
-        break;
-    case kPoseCatcherCrouch:
-        animation = 0x63A1DF0F;
-        break;
-    case kUmpirePoseCrouch:
-        animation = 0x180E3998;
-        break;
-    case kUmpirePoseStand:
-        animation = 0x7A3DB77D;
-        break;
-    case kPoseRunner:
-        animation = 0x0E42832C;
-        break;
-    case kPoseRunnerBack:
-        animation = 0x8BE34829;
-        break;
-    case kPoseHoldGlove:
-        if (kind == 0xFA52B1B5 || kind == 0xA84A0C58 || kind == 0xF90D27A1 || kind == 0x7942CA79) {
-            animation = 0x7942CA79;
-        } else {
-            animation = 0xFA52B1B5;
-            player->SetPos948(GetPoint());
-        }
-        break;
-    case kPoseRest:
-        if (kind == 0xEA68D008 || over == 0xACA0284C)
-            animation = 0xACA0284C;
-        else
-            animation = 0xEA68D008;
-        break;
-    case kPoseReady:
-    case kPoseReadyOutfield:
-        animation = 0xBC3E4517;
-        break;
-    case kPoseStand:
-    case kPoseStandOutfield:
-    default:
-        animation = 0xEA68D008;
-        break;
-    }
-    if (IsAnimationCode12(player, 0)
-        && (pose == kPoseStand || pose == kPoseStandOutfield || pose == kPoseRest))
-        animation = over;
-    return animation;
-}
-
 // Turns the player on the spot to the way the goal faces, and ends the turn once they are close
 // enough to it.
 void cActionGoalUnk2::TurnToFacing(cPlayer* player)
@@ -438,6 +339,105 @@ void cActionGoalUnk2::TurnToFacing(cPlayer* player)
             }
         }
     }
+}
+
+// The way the player is to face: along the goal's direction. Holding the glove has a turn away from
+// it, the other way round for a left-hander, but the turn is zero.
+float cActionGoalUnk2::GetFacing(cPlayer* player)
+{
+    float facing = GetHeading(mDirection);
+    if (mPose == kPoseHoldGlove) {
+        float turn = 0.0f;
+        if (player->Unk80256AC4())
+            turn = -turn;
+        facing -= turn;
+    }
+    return facing;
+}
+
+// The animation for a pose. A batter in the box takes the one for what the pitch is doing, a
+// fielder at a base moves the glove to the throw's point, and a player whose last animation has not
+// ended keeps it in the plain poses.
+unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
+{
+    cAnimationNode* node = player->mNodes618[0];
+    unsigned int kind = node->mKindId;
+    unsigned int over = node->mUnk83C;
+    unsigned int animation;
+    switch (pose) {
+    case kPoseMound:
+        animation = 0xFFE46816;
+        break;
+    case kPoseBat: {
+        cBallActor* ball = player->mScene->mBall;
+        if (ball->mAction == 2) {
+            COORD3 position = ball->GetPosition();
+            position.y = 0.0f;
+            float distance = LengthSquared(Subtract(position, kBasePositions[3]));
+            if (distance < 9216.0f) {
+                animation = 0x0AB6992B;
+            } else {
+                float flight = ball->mFlightTime;
+                float time = ball->GetPlateTime();
+                if (player->mScene->mUnk700->mUnk3A4->mOffer.CountsAsSwing() || flight > time)
+                    animation = 0x94C34DBD;
+                else
+                    animation = 0x18A18DEB;
+            }
+        } else {
+            animation = 0x94C34DBD;
+        }
+        break;
+    }
+    case kPose6:
+        animation = 0xEFF17291;
+        break;
+    case kPoseCatcherStand:
+        animation = 0x0AA2B889;
+        break;
+    case kPoseCatcherCrouch:
+        animation = 0x63A1DF0F;
+        break;
+    case kUmpirePoseCrouch:
+        animation = 0x180E3998;
+        break;
+    case kUmpirePoseStand:
+        animation = 0x7A3DB77D;
+        break;
+    case kPoseRunner:
+        animation = 0x0E42832C;
+        break;
+    case kPoseRunnerBack:
+        animation = 0x8BE34829;
+        break;
+    case kPoseHoldGlove:
+        if (kind == 0xFA52B1B5 || kind == 0xA84A0C58 || kind == 0xF90D27A1 || kind == 0x7942CA79) {
+            animation = 0x7942CA79;
+        } else {
+            animation = 0xFA52B1B5;
+            player->SetPos948(GetPoint());
+        }
+        break;
+    case kPoseRest:
+        if (kind == 0xEA68D008 || over == 0xACA0284C)
+            animation = 0xACA0284C;
+        else
+            animation = 0xEA68D008;
+        break;
+    case kPoseReady:
+    case kPoseReadyOutfield:
+        animation = 0xBC3E4517;
+        break;
+    case kPoseStand:
+    case kPoseStandOutfield:
+    default:
+        animation = 0xEA68D008;
+        break;
+    }
+    if (IsAnimationCode12(player, 0)
+        && (pose == kPoseStand || pose == kPoseStandOutfield || pose == kPoseRest))
+        animation = over;
+    return animation;
 }
 
 // The animation that turns the player on the spot into a pose.

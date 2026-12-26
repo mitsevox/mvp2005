@@ -45,7 +45,15 @@ enum eHonorEntry {
     HONOR_ENTRY_RELIEVER,
     HONOR_ENTRY_SILVER_SLUGGER,
     HONOR_ENTRY_GOLD_GLOVE,
-    HONOR_ENTRY_ALL_STAR_MVP
+    HONOR_ENTRY_ALL_STAR_MVP,
+    NUM_HONOR_ENTRIES
+};
+
+// What the user's list keeps for an honor besides how often it was won.
+enum eHonorEntryType {
+    HONOR_ENTRY_TYPE_TOTAL,  // nothing
+    HONOR_ENTRY_TYPE_PLAYER, // year, player, position and league
+    HONOR_ENTRY_TYPE_CLUB    // year and club
 };
 
 // A player who may win an award, with his team and what he is worth for it.

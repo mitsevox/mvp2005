@@ -10,6 +10,7 @@
 #include "common/ai/team/defstrategymgr.h"
 #include "common/ai/fielder/defensivealignments.h"
 #include "common/database/ingamedata/pitchlog.h"
+#include "common/database/zoneratings.h"
 
 // The spin of a hit made from the hit page.
 COORD3 gHitSpin = gZeroCoord3;
@@ -61,7 +62,6 @@ extern float gSwingTimingWindow;
 extern float gSwingWarp;
 extern float gTimingWindowSweetSpot;
 extern float gUDIntent;
-extern const char* gZoneRatingNames[3];
 
 // The furthest that the prediction test's target can be moved.
 static const COORD2 kHighestTarget = {3.0f, 3.0f};

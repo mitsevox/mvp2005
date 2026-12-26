@@ -4,6 +4,7 @@
 #ifndef COMMON_DATABASE_INGAMEDATA_INGAMESTATE_H
 #define COMMON_DATABASE_INGAMEDATA_INGAMESTATE_H
 
+#include "common/database/ingamedata/gamerecordrows.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/ingamedata/teamside.h"
 
@@ -175,6 +176,8 @@ public:
         return runners;
     }
     cInGameTeam* GetTeam(int side) { return &mTeams[side]; }
+    unsigned int GetHomeTeamID() const { return mTeams[TEAM_HOME].mRecord.mKey; }
+    unsigned int GetAwayTeamID() const { return mTeams[TEAM_AWAY].mRecord.mKey; }
 
     int GetInning() const { return mState.mInning; }
     int GetOuts() const { return mState.mOuts; }

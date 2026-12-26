@@ -3,8 +3,9 @@
 #include "common/animation/pitchchooser.h"
 #include "common/ai/pitcher/pitcherai.h"
 
-// In progress: cPitchChooser::sName ("cPitchChooser", 0x8061E660), sStretch (0x8061E664) and sStand
-// (0x8061E668) belong here.
+const char* cPitchChooser::sName = "cPitchChooser";
+unsigned int cPitchChooser::sStretch = 0;
+unsigned int cPitchChooser::sStand = 0;
 
 cPitchChooser::cPitchChooser() : cChooser(sName) {
     if (!sStretch || !sStand) {

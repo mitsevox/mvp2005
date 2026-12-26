@@ -538,6 +538,11 @@ public:
     {
         return ReadNormalizedDatabaseField(&mPlayers.mPitcherRatings, field, rosterIndex);
     }
+    // How good the pitcher's pitch is, all in all. The fastball is 0.
+    float GetPitchScore(int pitch, unsigned char rosterIndex)
+    {
+        return mPlayers.mPitcherRatings.ReadFloat(pitch, rosterIndex);
+    }
     float GetPlayerNormalized(int field, unsigned char rosterIndex)
     {
         return ReadNormalizedDatabaseField(&mPlayers.mPlayerRatings, field, rosterIndex);
@@ -611,6 +616,15 @@ public:
         for (unsigned char row = 0; row < mRosterCount; ++row)
             hits += (int)GetBattingSplitAverage(BATTING_HITS, row, ALL_STAT_SPLITS, STATS_THIS_GAME);
         return hits;
+    }
+
+    // The batters that the club's pitchers have hit in this game.
+    int GetHitBatters()
+    {
+        int batters = 0;
+        for (unsigned char row = 0; row < mRosterCount; ++row)
+            batters += GetPitchingSplitStat(PITCHING_HIT_BATTERS, row, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        return batters;
     }
 
     // What a player has done in this game.
@@ -860,9 +874,9 @@ public:
 // A random number from zero up to one.
 float GetRandomFraction();
 
-// The chance in percent that a player sits out, by his freshness in tens and the club's rest days
-// in pairs.
-extern int lbl_80619780[10][5];
+// The chance in percent that a player sits out, by his freshness in tens. Only the first column is
+// read.
+extern int gRestChances[10][5];
 
 // Limits a ranking to the players it accepts; without one every player counts.
 typedef int (*PlayerFilter)(int playerID, int level);

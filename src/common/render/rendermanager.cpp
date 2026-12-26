@@ -1,24 +1,33 @@
-// rendermanager.cpp: starting and ending a picture, what is drawn over it, and the loading screens.
-// Built inside render_all.cpp; the file name is ours.
+// rendermanager.cpp: starting and ending a picture, what is drawn over it, the loading screens, and the
+// variables that the game shares with its loaded models. Built inside render_all.cpp; the file name is ours.
 #include "common/ai/scenes/presentationview.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/camera/cameraview.h"
+#include "common/render/actorrenderclient.h"
+#include "common/render/debugtext.h"
+#include "common/render/native_render_api.h"
+#include "common/render/stadiumrender.h"
+#include "common/testhash.h"
 #include "eagl/device.h"
 #include "eagl/dlopen.h"
 #include "eagl/eaglanim.h"
+#include "eagl/eventnametable.h"
 #include "eagl/irradiance.h"
 #include "eagl/printmessage.h"
-#include "eagl/skeleton.h"
 #include "eagl/rendercontext.h"
 #include "eagl/singledraw.h"
+#include "eagl/skeleton.h"
+#include "eagl/state.h"
 #include "eagl/tar.h"
 #include "eagl/tevstage.h"
+#include "eagl/transform.h"
 #include "eagl/viewport.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realcodec/refpack.h"
+#include "realcore/realmath.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realgraph/realshape/shape.h"
-#include "common/render/debugtext.h"
 #include "unk/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
@@ -26,7 +35,6 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 extern "C" {
-void FONT_drawtext16(FONT* font, float x, float y, const unsigned short* text);
 void FONT_drawtextfa(FONT* font, float x, float y, const char* format, ...);
 int SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay);
 void DCStoreRange(void* address, unsigned long size);
@@ -60,59 +68,126 @@ extern bool gDisplayLodStats;
 extern float gLodStatsY;
 // The picture's number since the game started.
 extern int lbl_8061E9F4;
-// Set in the debug menu to stop waiting for the television's refresh, and what was last applied.
-extern bool gForceVSyncOff;
-extern bool lbl_8061FF10;
-// When the loading screen of a game and the start-up picture went up, in timer ticks.
-extern int lbl_8061FF38;
-extern int lbl_8061FF3C;
+// The other name the models use for the picture on the stadium's big screen.
+const char* gScreenBufferTextureName = "ScreenBufferTar";
+
+// Switches of the debug menu: no flat pictures, no lines, the part of the screen that every television
+// shows, and the pictures of the bases.
+bool gHideFlatPictures = false;
+bool gHideLines = false;
+bool gDrawXboxSafeZone = false;
+bool gDrawPiPWindows = true;
+
+// Where the light on the players comes from.
+COORD3 LocalLightDirection = {50.0f, 400.0f, 50.0f};
+
+// Set in the debug menu to stop waiting for the television's refresh.
+bool gForceVSyncOff = false;
+
+// What a loaded model can read (see FindRenderVariable).
+COORD3 ReferenceTriangle[3] = {
+    {-6000.0f, 0.5f, -6000.0f}, {30000.0f, 0.5f, -6000.0f}, {-6000.0f, 0.5f, 30000.0f}
+};
 
 // What a texture is drawn over the screen with, and the view it is drawn through.
-extern EAGL::DrawTextured* lbl_8061FED4;
-extern EAGL::ViewPort* lbl_8061FED8;
+EAGL::DrawTextured* gFullScreenDraw = 0;
+EAGL::ViewPort* gFullScreenView = 0;
 
-// Draws a texture over the screen, at once, with its position and size in pixels.
-void DrawTextureAtPixel(EAGL::TAR* texture, int x, int y, int width, int height, unsigned int colour)
+cRenderManager* gRenderManager = 0;
+
+// More that a loaded model can read. PalletMatrix is where the skeleton that is being drawn is.
+COORD4 EnvmapColour = {0.0f, 0.0f, 0.0f, 0.25f};
+COORD4 field_detail_control = {80.0f, 2400.0f, 4.0f, 64.0f};
+struct {
+    EAGL::Transform* mBones;
+    float mScale; // nothing of ours reads it
+} PalletMatrix = {EAGLAnimationBuffer, 1.0f};
+
+// A line of the debug menu, and a word that nothing uses.
+bool gDrawDMABufferInfo = false;
+int gUnusedDMABufferWord = 0;
+
+// Whether the pictures were last told not to wait for the television's refresh.
+bool gIsVSyncOff = false;
+
+// The speech library's events, which a loaded file can also name.
+EAGLAnim::EventNameTable gEventNames;
+
+// How the triangles of each kind of thing are drawn. The names without one of EA's have no use in a
+// loaded model.
+EAGL::GeoPrimState translucent_state __attribute__((aligned(16)));
+EAGL::GeoPrimState model_gifstate_tristript __attribute__((aligned(16)));
+EAGL::GeoPrimState gBlendedListState __attribute__((aligned(16)));
+EAGL::GeoPrimState jumbo_state __attribute__((aligned(16)));
+EAGL::GeoPrimState gifstate_tristrip __attribute__((aligned(16)));
+EAGL::GeoPrimState gPlainListState __attribute__((aligned(16)));
+EAGL::GeoPrimState gifstate_tristript __attribute__((aligned(16)));
+EAGL::GeoPrimState gTexturedListState __attribute__((aligned(16)));
+EAGL::GeoPrimState gCutoutStripState __attribute__((aligned(16)));
+EAGL::GeoPrimState gCutoutListState __attribute__((aligned(16)));
+
+// Lights that nothing reads: four that fall from everywhere and four sets for the flags.
+EAGL::Irradiance gUnusedIrradiances[4] __attribute__((aligned(16)));
+cFlagLightBlock gUnusedFlagLights[4];
+
+// The light on the flags.
+cFlagLightBlock FlagLightBlock;
+
+// The colours of a model that has none.
+EAGL::Colour defaultColours[52];
+
+EAGL::GeoPrimState sky_state __attribute__((aligned(16)));
+EAGL::GeoPrimState TextureAndProjectiveShadowState __attribute__((aligned(16)));
+EAGL::GeoPrimState glower_state __attribute__((aligned(16)));
+EAGL::GeoPrimState projective_shadow2_state __attribute__((aligned(16)));
+EAGL::GeoPrimState clip_texture_blend_state __attribute__((aligned(16)));
+EAGL::GeoPrimState line_no_depth_write_state __attribute__((aligned(16)));
+EAGL::GeoPrimState stadium_state __attribute__((aligned(16)));
+EAGL::GeoPrimState env_state __attribute__((aligned(16)));
+EAGL::GeoPrimState crowd_state __attribute__((aligned(16)));
+
+// The light that falls on the players from the stadium around them.
+EAGL::Irradiance gStadiumIrradiance;
+
+EAGL::TAR SphereMap;
+
+// The colour of the players' shadows.
+COORD4 gShadowColour = gZeroCoord4;
+
+// What the models' draw code reads: matrices, colours, and where the camera is and looks.
+extern COORD4 GlobalDiffuse;
+extern COORD4 camera_position;
+extern COORD4 eye_vector;
+extern COORD4 eye_vector1;
+extern COORD4 eye_vector2;
+extern COORD4 eye_vector3;
+
+extern EAGL::Transform TextureProjectionMatrix;
+
+// The fonts' EAGL driver.
+namespace EAGL {
+extern FONTDRIVER EAGLdriver;
+extern FONTDRIVEREXT EAGLdriverext;
+}
+
+void AllocateResourceTagStore();
+void DrawTextureAtPixel(EAGL::TAR* texture, int x, int y, int width, int height, unsigned int colour);
+
+// For the screen, not for one of the textures.
+inline void cRenderManager::BeginPicture()
 {
-    float screenWidth;
-    float screenHeight;
-    lbl_8061FEDC->GetRenderContext()->GetSize(screenWidth, screenHeight);
-    float left, top, viewWidth, viewHeight, nearDepth, farDepth;
-    lbl_8061FEDC->GetDefaultView()->mViewPort->GetShape(left, top, viewWidth, viewHeight, nearDepth, farDepth);
-    lbl_8061FED8->SetShape(left, top, viewWidth, viewHeight, nearDepth, farDepth);
-    lbl_8061FED8->SetOrthographicScreenSpace(0.5f, 50.0f);
-    EAGL::GeoPrimState* state = lbl_8061FED4->GetState();
-    state->SetAlphaTestEnable(false);
-    state->SetPrimitiveType(EAGL::PT_QUADLIST);
-    state->EXTENSION_OBJ.SetZWritesEnable(false);
-    state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
-    state->SetAlphaBlendMode(EAGL::ABM_OFF);
-    state->SetTransparencyMethod(EAGL::TM_ALPHA);
-    EAGL::TevStage::SetPS2StyleOverBright(false, false);
-    lbl_8061FED8->BeginView();
-    lbl_8061FED4->SetTexture(texture);
-    lbl_8061FED4->Begin(EAGL::PT_QUADLIST);
-    COORD3 corner;
-    COORD2 textureCorner;
-    corner.x = x;
-    corner.y = y;
-    corner.z = -10.0f;
-    textureCorner.x = 0.0f;
-    textureCorner.y = 0.0f;
-    lbl_8061FED4->AddVertex(corner, colour, textureCorner);
-    corner.x = x + width;
-    textureCorner.x = 1.0f;
-    lbl_8061FED4->AddVertex(corner, colour, textureCorner);
-    corner.y = y + height;
-    textureCorner.y = 1.0f;
-    lbl_8061FED4->AddVertex(corner, colour, textureCorner);
-    corner.x = x;
-    textureCorner.x = 0.0f;
-    lbl_8061FED4->AddVertex(corner, colour, textureCorner);
-    lbl_8061FED4->End();
-    lbl_8061FED4->InternalFlush();
-    lbl_8061FED8->EndView();
-    EAGL::TevStage::SetPS2StyleOverBright(true, false);
+    BeginPicture(cPresentationView::kScreenView);
+}
+
+inline void cRenderManager::EndPicture()
+{
+    EndPicture(cPresentationView::kScreenView);
+}
+
+// Draws it in the font that is always loaded.
+inline void cRenderManager::DrawText(float x, float y, const char* text, unsigned int colour)
+{
+    DrawColouredText(x, y, text, colour, cAssetManager::kReservedFont);
 }
 
 // Starts with nothing to draw into.
@@ -125,6 +200,12 @@ RenderTargetBuffers::RenderTargetBuffers()
     mUnk18 = 0;
     mViewPort = 0;
     mContext = 0;
+}
+
+// Releases the resources attached to this target when its owning array is destroyed.
+RenderTargetBuffers::~RenderTargetBuffers()
+{
+    Release();
 }
 
 // Makes both textures at this size, and a view that covers the whole of them.
@@ -192,51 +273,30 @@ void RenderTargetBuffers::FinishFramebuffer()
     DrawTextureAtPixel(mpCaptureTexture, 0, 0, mWidth, mHeight, 0xFFFFFFFF);
 }
 
+// Reuses the target's capture texture for each framebuffer copy.
+void RenderTargetBuffers::CaptureFramebuffer()
+{
+    CopyFramebuffer(mpCaptureTexture);
+}
+
 // Copies the corner of the screen that is the size of the texture.
 void RenderTargetBuffers::CopyFramebuffer(EAGL::TAR* texture)
 {
-    lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.SetEFBCopy(0, 0, mWidth, mHeight, mWidth, mHeight,
+    gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetEFBCopy(0, 0, mWidth, mHeight, mWidth, mHeight,
                                                                  GX_TF_RGBA8, 0);
-    lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.GetEFBAsTAR(texture, false, true, false);
+    gRenderManager->GetRenderContext()->EXTENSION_OBJ.GetEFBAsTAR(texture, false, true, false);
 }
-
-// Sets up what nothing reads.
-Unk80308C74::Unk80308C74()
-{
-    for (int i = 0; i < 6; ++i) {
-        mEntries[i].mUnkC.x = 0.0f;
-        COORD3& v = mEntries[i].mUnk0;
-        v.z = 0.0f;
-        v.y = 0.0f;
-        v.x = 0.0f;
-    }
-    mUnkB4 = 4;
-    mUnkB8 = 2;
-    mUnkBC = 3;
-    mUnkC0 = 1;
-    mUnkC4 = 0;
-    mUnkC8 = 5;
-    mUnkCC = 6;
-}
-
-// Holds nothing that needs freeing.
-Unk80308C74::~Unk80308C74()
-{
-}
-
-// The light that falls on the players from the stadium around them.
-extern EAGL::Irradiance lbl_8068F0CC;
 
 // The first one made becomes the manager.
 cRenderManager::cRenderManager()
     : mSavedPictureShape(0), mSavedPicture(0), mClientPool(0), mDepthWrites(1), mUnk64(1), mUnk200(1)
 {
-    lbl_8068F0CC.Clear();
+    gStadiumIrradiance.Clear();
     mShapeDraw = 0;
     mUnk1F8 = 0;
     mUnk1FC = 0;
-    if (!lbl_8061FEDC)
-        lbl_8061FEDC = this;
+    if (!gRenderManager)
+        gRenderManager = this;
     mPiPFrameDraw = 0;
     mBackBufferCopy = 0;
     mLoadingBar = 0;
@@ -256,9 +316,9 @@ cRenderManager::cRenderManager()
 // Shuts the graphics down with the manager.
 void cRenderManager::Destroy()
 {
-    if (lbl_8061FEDC) {
-        delete lbl_8061FEDC;
-        lbl_8061FEDC = 0;
+    if (gRenderManager) {
+        delete gRenderManager;
+        gRenderManager = 0;
     }
 }
 
@@ -276,6 +336,292 @@ void cRenderManager::EnableDepthWrites()
     mpTargets->mpContext->SetZWritesEnable(true);
 }
 
+// Asks the screen rather than the setting kept here.
+int cRenderManager::GetDepthWrites()
+{
+    bool enable = false;
+    mpTargets->mpContext->GetZWritesEnable(enable);
+    return enable;
+}
+
+// Allocates and marks the requested range before returning it to the render device.
+extern "C" void* AllocateRenderMemory(unsigned int size, const char* name)
+{
+    void* memory = MEM_alloc(name, size, 0);
+    MEM_fill(memory, 0xCC55CC55u, size);
+    return memory;
+}
+
+// Marks the full allocation before releasing it, using the size stored by the memory manager.
+extern "C" void FreeRenderMemory(void* memory, unsigned int)
+{
+    MEM_fill(memory, 0xDD55DD55u, MEM_getblocksize(memory));
+    MEM_free(memory);
+}
+
+// Finds a variable that a file being loaded names.
+void* FindRenderVariable(const char* name, bool& found)
+{
+    found = true;
+    void* value = 0;
+    if (strcmp(name, "EAGL::ViewPort::gpModelViewMatrix") == 0)
+        value = (void*)EAGL::ViewPort::gpModelViewMatrix;
+    if (strcmp(name, "EAGL::ViewPort::gpModelMatrix") == 0)
+        value = (void*)EAGL::ViewPort::gpModelMatrix;
+    if (strcmp(name, "EAGL::ViewPort::gpModelViewProjectionMatrix") == 0)
+        value = (void*)EAGL::ViewPort::gpModelViewProjectionMatrix;
+    if (strcmp(name, "gifstate_tristrip") == 0)
+        value = &gifstate_tristrip;
+    if (strcmp(name, "gifstate_tristript") == 0)
+        value = &gifstate_tristript;
+    if (strcmp(name, "model_gifstate_tristript") == 0)
+        value = &model_gifstate_tristript;
+    if (strcmp(name, "jumbo_state") == 0)
+        value = &jumbo_state;
+    if (strcmp(name, "EAGLAnimationBuffer") == 0)
+        value = EAGLAnimationBuffer;
+    if (strcmp(name, "EAGL::defaultColours") == 0)
+        value = defaultColours;
+    if (strcmp(name, "stadium_state") == 0)
+        value = &stadium_state;
+    if (strcmp(name, "glower_state") == 0)
+        value = &glower_state;
+    if (strcmp(name, "projective_shadow2_state") == 0)
+        value = &projective_shadow2_state;
+    if (strcmp(name, "clip_texture_blend_state") == 0)
+        value = &clip_texture_blend_state;
+    if (strcmp(name, "line_no_depth_write_state") == 0)
+        value = &line_no_depth_write_state;
+    if (strcmp(name, "translucent_state") == 0)
+        value = &translucent_state;
+    if (strcmp(name, "env_state") == 0)
+        value = &env_state;
+    if (strcmp(name, "sky_state") == 0)
+        value = &sky_state;
+    if (strcmp(name, "TextureAndProjectiveShadowState") == 0)
+        value = &TextureAndProjectiveShadowState;
+    if (strcmp(name, "camera_position") == 0)
+        value = &camera_position;
+    if (strcmp(name, "field_detail_control") == 0)
+        value = &field_detail_control;
+    if (strcmp(name, "eye_vector1") == 0)
+        value = &eye_vector1;
+    if (strcmp(name, "eye_vector2") == 0)
+        value = &eye_vector2;
+    if (strcmp(name, "eye_vector3") == 0)
+        value = &eye_vector3;
+    if (strcmp(name, "GlobalDiffuse") == 0)
+        value = &GlobalDiffuse;
+    if (strcmp(name, "SphereMap") == 0)
+        value = &SphereMap;
+    static EAGL::GeoPrimState InstanceState;
+    if (strcmp(name, "InstanceState") == 0)
+        value = &InstanceState;
+    if (strcmp(name, "ReferenceTriangle") == 0)
+        value = ReferenceTriangle;
+    static MATRIX4 MVMatrix;
+    if (strcmp(name, "MVMatrix") == 0)
+        value = &MVMatrix;
+    if (strcmp(name, "PalletMatrix") == 0)
+        value = &PalletMatrix;
+    static COORD4 Weights[20];
+    if (strcmp(name, "Weights") == 0)
+        value = Weights;
+    if (strcmp(name, "spectexture") == 0)
+        value = lbl_8061E978->GetSpecularTexture();
+    if (strcmp(name, "EnvmapColour") == 0)
+        value = &EnvmapColour;
+    if (strcmp(name, "gShadowColour") == 0)
+        value = &gShadowColour;
+    if (strcmp(name, "texture_refl") == 0) {
+        SHAPE* shape = lbl_8061E978->FindStadiumShape("refl");
+        value = new EAGL::TAR(shape);
+    }
+    if (strcmp(name, "texture_fdtl") == 0) {
+        SHAPE* shape = lbl_8061E978->FindStadiumShape("fdtl");
+        value = new EAGL::TAR(shape);
+    }
+    if (strcmp(name, "ProjectiveTextureTAR") == 0)
+        return gRenderManager->GetTextureTarget(0).GetTexture();
+    if (strcmp(name, "LocalLightDirection") == 0)
+        return &LocalLightDirection;
+    if (strcmp(name, "TextureProjectionMatrix") == 0) {
+        TextureProjectionMatrix.BuildIdentity();
+        return &TextureProjectionMatrix;
+    }
+    if (strcmp(name, gScreenBufferTextureName) == 0 || strcmp(name, "JumbotronTAR") == 0)
+        value = lbl_8061E978->GetJumbotronTexture();
+    if (strcmp(name, "JumbotronTextureScaleFactors") == 0)
+        value = &JumbotronTextureScaleFactors;
+    if (strcmp(name, "eye_vector") == 0)
+        value = &eye_vector;
+    if (strcmp(name, "FlagLightBlock") == 0)
+        value = &FlagLightBlock;
+    if (strcmp(name, "eye_position") == 0)
+        value = &camera_position;
+    int event;
+    if (gEventNames.GetEventIndex(name, &event))
+        value = (void*)event;
+    if (!value)
+        found = false;
+    return value;
+}
+
+// Nothing is done around a shadow in this build.
+void cRenderManager::BeginShadow()
+{
+}
+
+void cRenderManager::EndShadow()
+{
+}
+
+// Nor when the size of the picture is set.
+void cRenderManager::Unk80312DA8()
+{
+}
+
+void cRenderManager::Unk80312DAC(int)
+{
+}
+
+// Sets up how everything is drawn, and the lights on the flags.
+void cRenderManager::RegisterRenderStates()
+{
+    gCutoutListState.SetShading(EAGL::S_GOURAUD);
+    gCutoutListState.SetPrimitiveType(EAGL::PT_TRIANGLELIST);
+    gCutoutListState.SetTextureEnable(true);
+    gCutoutListState.SetAlphaTestEnable(true);
+    gCutoutListState.SetAlphaCompareValue(32);
+    gCutoutListState.SetAlphaTestMethod(EAGL::ATM_GEQUAL);
+
+    gCutoutStripState.SetShading(EAGL::S_GOURAUD);
+    gCutoutStripState.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    gCutoutStripState.SetTextureEnable(true);
+    gCutoutStripState.SetAlphaTestEnable(true);
+    gCutoutStripState.SetAlphaCompareValue(32);
+    gCutoutStripState.SetAlphaTestMethod(EAGL::ATM_GEQUAL);
+
+    stadium_state.SetShading(EAGL::S_GOURAUD);
+    stadium_state.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    stadium_state.SetTextureEnable(true);
+    stadium_state.SetAlphaTestEnable(true);
+    stadium_state.SetAlphaCompareValue(32);
+    stadium_state.SetAlphaBlendMode(EAGL::ABM_BLEND);
+    stadium_state.SetDepthTestMethod(EAGL::DTM_GEQUAL);
+    stadium_state.SetAlphaTestMethod(EAGL::ATM_GEQUAL);
+    stadium_state.SetTransparencyMethod(EAGL::TM_ALPHA);
+
+    glower_state.SetShading(EAGL::S_GOURAUD);
+    glower_state.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    glower_state.SetTextureEnable(true);
+    glower_state.SetAlphaTestEnable(false);
+    glower_state.SetAlphaCompareValue(0);
+    glower_state.SetAlphaBlendMode(EAGL::ABM_ADD);
+    glower_state.SetTransparencyMethod(EAGL::TM_ALPHA);
+
+    projective_shadow2_state.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    projective_shadow2_state.SetTextureEnable(true);
+    projective_shadow2_state.SetAlphaTestEnable(true);
+    projective_shadow2_state.SetAlphaBlendMode(EAGL::ABM_SUBTRACT);
+    projective_shadow2_state.SetDepthTestMethod(EAGL::DTM_LEQUAL);
+    projective_shadow2_state.SetAlphaTestMethod(EAGL::ATM_ALWAYS);
+    projective_shadow2_state.SetTransparencyMethod(EAGL::TM_ALPHA);
+
+    clip_texture_blend_state.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    clip_texture_blend_state.SetTextureEnable(true);
+    clip_texture_blend_state.SetAlphaTestEnable(true);
+    clip_texture_blend_state.SetAlphaBlendMode(EAGL::ABM_OFF);
+    clip_texture_blend_state.SetAlphaCompareValue(63);
+    clip_texture_blend_state.SetTransparencyMethod(EAGL::TM_OPAQUE);
+
+    line_no_depth_write_state.SetPrimitiveType(EAGL::PT_LINELIST);
+    line_no_depth_write_state.EXTENSION_OBJ.SetZWritesEnable(false);
+    line_no_depth_write_state.SetDepthTestMethod(EAGL::DTM_ALWAYS);
+    line_no_depth_write_state.SetTransparencyMethod(EAGL::TM_ALPHA);
+    line_no_depth_write_state.SetAlphaBlendMode(EAGL::ABM_ADD);
+    line_no_depth_write_state.SetAlphaTestEnable(false);
+
+    env_state.SetShading(EAGL::S_GOURAUD);
+    env_state.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    env_state.SetTextureEnable(true);
+    env_state.SetDepthTestMethod(EAGL::DTM_GEQUAL);
+
+    sky_state.SetTextureEnable(true);
+    sky_state.SetAlphaBlendMode(EAGL::ABM_BLEND);
+    sky_state.SetAlphaTestEnable(false);
+    sky_state.SetAlphaTestMethod(EAGL::ATM_GREATER);
+    sky_state.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    sky_state.SetDepthTestMethod(EAGL::DTM_ALWAYS);
+
+    TextureAndProjectiveShadowState.SetTextureEnable(true);
+    TextureAndProjectiveShadowState.SetAlphaBlendMode(EAGL::ABM_BLEND);
+    TextureAndProjectiveShadowState.SetAlphaTestEnable(true);
+    TextureAndProjectiveShadowState.SetAlphaTestMethod(EAGL::ATM_GREATER);
+    TextureAndProjectiveShadowState.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    TextureAndProjectiveShadowState.SetDepthTestMethod(EAGL::DTM_ALWAYS);
+
+    translucent_state.SetShading(EAGL::S_GOURAUD);
+    translucent_state.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    translucent_state.SetTextureEnable(true);
+    translucent_state.SetDepthTestMethod(EAGL::DTM_GEQUAL);
+    translucent_state.SetTransparencyMethod(EAGL::TM_ALPHA);
+
+    model_gifstate_tristript.SetShading(EAGL::S_GOURAUD);
+    model_gifstate_tristript.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    model_gifstate_tristript.SetTextureEnable(true);
+    model_gifstate_tristript.SetAlphaTestEnable(true);
+    model_gifstate_tristript.SetTransparencyMethod(EAGL::TM_ALPHA);
+    model_gifstate_tristript.SetAlphaBlendMode(EAGL::ABM_BLEND);
+
+    gBlendedListState.SetShading(EAGL::S_GOURAUD);
+    gBlendedListState.SetPrimitiveType(EAGL::PT_TRIANGLELIST);
+    gBlendedListState.SetTextureEnable(true);
+    gBlendedListState.SetAlphaTestEnable(true);
+    gBlendedListState.SetTransparencyMethod(EAGL::TM_ALPHA);
+    gBlendedListState.SetAlphaBlendMode(EAGL::ABM_BLEND);
+
+    jumbo_state.SetShading(EAGL::S_GOURAUD);
+    jumbo_state.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    jumbo_state.SetTextureEnable(true);
+    jumbo_state.SetAlphaTestEnable(false);
+    jumbo_state.SetTransparencyMethod(EAGL::TM_OPAQUE);
+    jumbo_state.SetAlphaBlendMode(EAGL::ABM_OFF);
+
+    gifstate_tristrip.SetShading(EAGL::S_GOURAUD);
+    gifstate_tristrip.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+
+    gPlainListState.SetShading(EAGL::S_GOURAUD);
+    gPlainListState.SetPrimitiveType(EAGL::PT_TRIANGLELIST);
+
+    gifstate_tristript.SetShading(EAGL::S_GOURAUD);
+    gifstate_tristript.SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    gifstate_tristript.SetTextureEnable(true);
+
+    gTexturedListState.SetShading(EAGL::S_GOURAUD);
+    gTexturedListState.SetPrimitiveType(EAGL::PT_TRIANGLELIST);
+    gTexturedListState.SetTextureEnable(true);
+
+    EAGL::GeoPrimState* state = &crowd_state;
+    EAGL::DynamicLoader::RegisterVar("crowd_state", state);
+    state->SetShading(EAGL::S_GOURAUD);
+    state->SetPrimitiveType(EAGL::PT_TRIANGLESTRIP);
+    state->SetTextureEnable(true);
+    state->SetDepthTestMethod(EAGL::DTM_LEQUAL);
+    state->SetTransparencyMethod(EAGL::TM_OPAQUE);
+    state->SetAlphaTestMethod(EAGL::ATM_GREATER);
+    state->SetAlphaTestEnable(true);
+    state->SetAlphaCompareValue(200);
+
+    COORD4 white = {1.0f, 1.0f, 1.0f, 1.0f};
+    COORD4 first = {-0.301511347f, -0.301511347f, 0.301511347f, 1.0f};
+    FlagLightBlock.SetLight(0, first, white);
+    COORD4 second = {0.301511347f, 0.301511347f, 0.301511347f, 1.0f};
+    FlagLightBlock.SetLight(1, second, white);
+    COORD4 third = {-0.901511371f, 0.901511371f, -0.901511371f, 1.0f};
+    FlagLightBlock.SetLight(2, third, white);
+}
+
 // After a reset, progressive scan is kept only if it was on and its cable is still there.
 void cRenderManager::SetUpScreen(int width, int height, int colourDepth, int zDepth, bool waitForRefresh)
 {
@@ -288,7 +634,7 @@ void cRenderManager::SetUpScreen(int width, int height, int colourDepth, int zDe
         mpTargets->mpContext->SetSyncToVBL(waitForRefresh);
     Unk80312DA8();
     if ((OSGetResetCode() & 0x80000000) && OSGetProgressiveMode() && VIGetDTVStatus() == 1)
-        lbl_8061FEDC->GetRenderContext()->EXTENSION_OBJ.SetRenderMode(GXNtsc480Prog, 16);
+        gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetRenderMode(GXNtsc480Prog, 16);
     mpTargets->mpContext->SetupFrameBuffers();
     float screenWidth;
     float screenHeight;
@@ -331,12 +677,11 @@ void cRenderManager::ShowScreen()
     VIWaitForRetrace();
 }
 
-// Makes the first texture the game can draw into, 128 pixels a side.
-void cRenderManager::CreateTextureTarget()
+// Turns the ballpark's fog on, if it has any, or off.
+void cRenderManager::SetFog(int enable)
 {
-    mpTargets->mTextureTargets[0].Create(128, 128, 32, 0, 0);
-    if (mpTargets->mTextureTargets[0].GetTexture())
-        mpTargets->mTextureTargets[0].GetTexture()->SetClampMode(EAGL::CM_CLAMP);
+    cBeastStadiumRender* settings = cBeastStadiumRender::Get();
+    ::SetFog(settings->GetFog(), settings->IsFogEnabled() && enable);
 }
 
 // Lets go of everything Init made, and of the loading bar.
@@ -364,11 +709,11 @@ cRenderManager::~cRenderManager()
     ReleaseRenderClientPool();
     mClientPool = 0;
     EAGL::DynamicLoader::UnRegisterVar("&gFogParams");
-    mpTargets->mpContext->DeleteViewPort(lbl_8061FED8);
-    lbl_8061FED8 = 0;
-    if (lbl_8061FED4) {
-        delete lbl_8061FED4;
-        lbl_8061FED4 = 0;
+    mpTargets->mpContext->DeleteViewPort(gFullScreenView);
+    gFullScreenView = 0;
+    if (gFullScreenDraw) {
+        delete gFullScreenDraw;
+        gFullScreenDraw = 0;
     }
     if (mShapeDraw) {
         delete mShapeDraw;
@@ -384,16 +729,6 @@ cRenderManager::~cRenderManager()
         mpTargets = 0;
     }
 }
-
-// The pool of what is drawn in a picture, shared by the renderer's parts.
-extern cRenderClientPool* lbl_8061FF44;
-// The fonts' EAGL driver.
-namespace EAGL {
-extern FONTDRIVER EAGLdriver;
-extern FONTDRIVEREXT EAGLdriverext;
-}
-
-void AllocateResourceTagStore();
 
 // Starts EAGL, the screen, the animation library, the fonts, and what the game draws with.
 void cRenderManager::Init()
@@ -415,7 +750,7 @@ void cRenderManager::Init()
     FONT_installdriverextensions(&EAGL::EAGLdriverext);
     FONT_init();
     EnsureRenderClientPool(1);
-    mClientPool = lbl_8061FF44;
+    mClientPool = gRenderClientPool;
     AllocateResourceTagStore();
     cCameraView* camera = new ((cMemHeap*)0) cCameraView(0);
     GetDefaultView()->mCameraView = camera;
@@ -429,9 +764,31 @@ void cRenderManager::Init()
     state->SetTransparencyMethod(EAGL::TM_ALPHA);
     state->EXTENSION_OBJ.SetZWritesEnable(true);
     mPiPFrameDraw->SetState(*state);
-    lbl_8061FED4 = new EAGL::DrawTextured;
-    lbl_8061FED4->Init();
-    lbl_8061FED8 = mpTargets->mpContext->NewViewPort();
+    gFullScreenDraw = new EAGL::DrawTextured;
+    gFullScreenDraw->Init();
+    gFullScreenView = mpTargets->mpContext->NewViewPort();
+}
+
+// Makes the first texture the game can draw into, 128 pixels a side.
+void cRenderManager::CreateTextureTarget()
+{
+    mpTargets->mTextureTargets[0].Create(128, 128, 32, 0, 0);
+    if (mpTargets->mTextureTargets[0].GetTexture())
+        mpTargets->mTextureTargets[0].GetTexture()->SetClampMode(EAGL::CM_CLAMP);
+}
+
+// Releases the first framebuffer target during graphics teardown.
+void cRenderManager::ReleaseTextureTarget()
+{
+    mpTargets->mTextureTargets[0].Release();
+}
+
+// Also turns the mirroring of left-handed players back on.
+void cRenderManager::LoadReservedFont()
+{
+    lbl_8061E978->LoadFont(cAssetManager::kReservedFont);
+    mUnk1F8 = 0;
+    gMirroringOff = 0;
 }
 
 // Finds a loaded file's model, gives it its textures, and hands over the file's skeleton, if it has
@@ -473,14 +830,6 @@ void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes)
     }
 }
 
-// Asks the screen rather than the setting kept here.
-int cRenderManager::GetDepthWrites()
-{
-    bool enable = false;
-    mpTargets->mpContext->GetZWritesEnable(enable);
-    return enable;
-}
-
 // Starts a picture. The players' debug lines start at the top of it again.
 void cRenderManager::BeginPicture(int mode)
 {
@@ -497,12 +846,34 @@ void cRenderManager::EndPicture(int mode)
 {
     if (mode == cPresentationView::kScreenView) {
         mpTargets->mpContext->EndFrame();
-        if (gForceVSyncOff != lbl_8061FF10) {
-            lbl_8061FF10 = gForceVSyncOff;
+        if (gForceVSyncOff != gIsVSyncOff) {
+            gIsVSyncOff = gForceVSyncOff;
             mpTargets->mpContext->SetSyncToVBL(!gForceVSyncOff);
             ReportDebugMessage("%d Switching it\n", lbl_8061E9F4);
         }
     }
+}
+
+// Expresses the glyph rectangle's height as a fraction of the current render height.
+float cRenderManager::MeasureTextHeightFraction(const unsigned char* text) const
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+    FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
+    return height / mRenderHeight;
+}
+
+// Expresses the glyph rectangle's width as a fraction of the current render width.
+float cRenderManager::MeasureTextWidthFraction(const unsigned char* text) const
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+    FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
+    return width / mRenderWidth;
 }
 
 // Makes what lines and triangles are drawn with, the first time one is drawn.
@@ -521,8 +892,8 @@ void cRenderManager::DrawLine(COORD2 from, COORD2 to, cFloatColor color)
 {
     if (!mShapeDrawReady)
         InitShapeDraw();
-    const unsigned int width = lbl_8061FEDC->GetTargetWidth();
-    const unsigned int height = lbl_8061FEDC->GetTargetHeight();
+    const unsigned int width = gRenderManager->GetTargetWidth();
+    const unsigned int height = gRenderManager->GetTargetHeight();
     COORD4 corners[4];
     corners[0].x = width * from.x;
     corners[0].y = height * from.y;
@@ -545,8 +916,8 @@ void cRenderManager::DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor colo
 {
     if (!mShapeDrawReady)
         InitShapeDraw();
-    const unsigned int width = lbl_8061FEDC->GetTargetWidth();
-    const unsigned int height = lbl_8061FEDC->GetTargetHeight();
+    const unsigned int width = gRenderManager->GetTargetWidth();
+    const unsigned int height = gRenderManager->GetTargetHeight();
     COORD4 corners[4];
     corners[0].x = width * a.x;
     corners[0].y = height * a.y;
@@ -596,23 +967,6 @@ void cRenderManager::DrawText(float x, float y, const char* text, int white, int
     FONT_drawtexta(assetManager->GetFont(fontIndex), x * mRenderWidth, y * mRenderHeight, text);
 }
 
-// For the screen, not for one of the textures.
-inline void cRenderManager::BeginPicture()
-{
-    BeginPicture(cPresentationView::kScreenView);
-}
-
-inline void cRenderManager::EndPicture()
-{
-    EndPicture(cPresentationView::kScreenView);
-}
-
-// Draws it in the font that is always loaded.
-inline void cRenderManager::DrawText(float x, float y, const char* text, unsigned int colour)
-{
-    DrawColouredText(x, y, text, colour, cAssetManager::kReservedFont);
-}
-
 // Draws plain text in any colour, or nothing while the font is not loaded.
 void cRenderManager::DrawColouredText(float x, float y, const char* text, unsigned int colour,
                                       int fontIndex)
@@ -648,6 +1002,12 @@ void cRenderManager::DeleteViewPort(EAGL::ViewPort* viewPort)
     mpTargets->mpContext->DeleteViewPort(viewPort);
 }
 
+// The default view owns the viewport used when no separate view is selected.
+cPresentationView* cRenderManager::GetDefaultView()
+{
+    return mpTargets->mpDefaultView;
+}
+
 // Puts a new picture on the ballpark's big screen: the game, or the ballpark's own picture while a home run
 // is celebrated. The places in the texture are multiplied by 1279 and 447 for the game, and stay as they are
 // for the ballpark's own. No known code reads mUnk200.
@@ -678,6 +1038,50 @@ void cRenderManager::TakeBackBufferCopy()
     mBackBufferCopy = PrepareBackBufferCopy(256, 256, 16);
 }
 
+// Draws a texture over the screen, at once, with its position and size in pixels.
+void DrawTextureAtPixel(EAGL::TAR* texture, int x, int y, int width, int height, unsigned int colour)
+{
+    float screenWidth;
+    float screenHeight;
+    gRenderManager->GetRenderContext()->GetSize(screenWidth, screenHeight);
+    float left, top, viewWidth, viewHeight, nearDepth, farDepth;
+    gRenderManager->GetDefaultView()->mViewPort->GetShape(left, top, viewWidth, viewHeight, nearDepth, farDepth);
+    gFullScreenView->SetShape(left, top, viewWidth, viewHeight, nearDepth, farDepth);
+    gFullScreenView->SetOrthographicScreenSpace(0.5f, 50.0f);
+    EAGL::GeoPrimState* state = gFullScreenDraw->GetState();
+    state->SetAlphaTestEnable(false);
+    state->SetPrimitiveType(EAGL::PT_QUADLIST);
+    state->EXTENSION_OBJ.SetZWritesEnable(false);
+    state->SetDepthTestMethod(EAGL::DTM_ALWAYS);
+    state->SetAlphaBlendMode(EAGL::ABM_OFF);
+    state->SetTransparencyMethod(EAGL::TM_ALPHA);
+    EAGL::TevStage::SetPS2StyleOverBright(false, false);
+    gFullScreenView->BeginView();
+    gFullScreenDraw->SetTexture(texture);
+    gFullScreenDraw->Begin(EAGL::PT_QUADLIST);
+    COORD3 corner;
+    COORD2 textureCorner;
+    corner.x = x;
+    corner.y = y;
+    corner.z = -10.0f;
+    textureCorner.x = 0.0f;
+    textureCorner.y = 0.0f;
+    gFullScreenDraw->AddVertex(corner, colour, textureCorner);
+    corner.x = x + width;
+    textureCorner.x = 1.0f;
+    gFullScreenDraw->AddVertex(corner, colour, textureCorner);
+    corner.y = y + height;
+    textureCorner.y = 1.0f;
+    gFullScreenDraw->AddVertex(corner, colour, textureCorner);
+    corner.x = x;
+    textureCorner.x = 0.0f;
+    gFullScreenDraw->AddVertex(corner, colour, textureCorner);
+    gFullScreenDraw->End();
+    gFullScreenDraw->InternalFlush();
+    gFullScreenView->EndView();
+    EAGL::TevStage::SetPS2StyleOverBright(true, false);
+}
+
 // Nothing happens when there is no copy.
 void cRenderManager::ReleaseBackBufferCopy()
 {
@@ -685,6 +1089,25 @@ void cRenderManager::ReleaseBackBufferCopy()
         BackBufferCopy::Release();
         mBackBufferCopy = 0;
     }
+}
+
+// Takes over the colour of the players' shadows.
+void cRenderManager::SetShadowColour(const cBeastLight* light)
+{
+    gShadowColour = light->mPlayerShadow;
+}
+
+// How high the ground is that shadows fall on.
+void cRenderManager::SetReferenceHeight(float height)
+{
+    ReferenceTriangle[0].y = height;
+    ReferenceTriangle[1].y = height;
+    ReferenceTriangle[2].y = height;
+}
+
+// Nothing is left of what it did with the model.
+void LightModel(EAGL::Model*)
+{
 }
 
 // Draws the dark box that the numbers of a swing are written on.
@@ -697,8 +1120,8 @@ void cRenderManager::DrawSwingNumbersBox()
         EAGL::GeoPrimState* state = box.GetState();
         state->SetAlphaBlendMode(EAGL::ABM_BLEND);
         state->SetTransparencyMethod(EAGL::TM_ALPHA);
-        const unsigned int width = lbl_8061FEDC->GetTargetWidth();
-        const unsigned int height = lbl_8061FEDC->GetTargetHeight();
+        const unsigned int width = gRenderManager->GetTargetWidth();
+        const unsigned int height = gRenderManager->GetTargetHeight();
         float left = width * 0.08f;
         float right = width * 0.86f;
         float top = height * 0.22f;
@@ -852,21 +1275,6 @@ void cRenderManager::ShowMessage(const unsigned short* message, int drawLines)
     EndPicture(cPresentationView::kScreenView);
 }
 
-// The lines behind a message: two points for each of up to 25 lines, the oldest given up first.
-extern COORD2 lbl_8068E380[50];
-// How far each of the newest line's coordinates moves in a picture.
-extern float lbl_8061FF14;
-extern float lbl_8061FF18;
-extern float lbl_8061FF1C;
-extern float lbl_8061FF20;
-// How many points are in use, where the newest line's are, and whether there is no line yet.
-extern int lbl_8061FF24;
-extern int lbl_8061FF28;
-extern int lbl_8061FF2C;
-// The red and green the lines are drawn in.
-extern float lbl_8061FF30;
-extern float lbl_8061FF34;
-
 // Moves one coordinate of a line's end. It turns back at either edge.
 void MoveLineEnd(float& position, float& speed, float from, float high, float low)
 {
@@ -885,34 +1293,48 @@ void MoveLineEnd(float& position, float& speed, float from, float high, float lo
 // changes each time the points have been gone through.
 void cRenderManager::DrawMovingLines()
 {
+    // Two points for each of up to 25 lines, the oldest given up first.
+    static COORD2 points[50];
+    // How far each of the newest line's coordinates moves in a picture.
+    static float speedX1 = 4.0f;
+    static float speedY1 = 3.0f;
+    static float speedX2 = 3.5f;
+    static float speedY2 = 5.0f;
+    // How many points are in use, where the newest line's are, and whether there is no line yet.
+    static int count = 0;
+    static int newest = 0;
+    static bool isFirst = true;
+    // The red and green the lines are drawn in.
+    static float red = 1.0f;
+    static float green = 0.5f;
     EAGL::DrawGouraud draw;
     draw.Init();
     const float left = 50.0f;
     const float right = 300.0f;
     const float top = 50.0f;
     const float bottom = 300.0f;
-    if (lbl_8061FF2C) {
-        lbl_8068E380[0].x = 60.0f;
-        lbl_8068E380[0].y = 60.0f;
-        lbl_8068E380[1].x = 80.0f;
-        lbl_8068E380[1].y = 250.0f;
-        lbl_8061FF2C = 0;
+    if (isFirst) {
+        points[0].x = 60.0f;
+        points[0].y = 60.0f;
+        points[1].x = 80.0f;
+        points[1].y = 250.0f;
+        isFirst = false;
     }
-    if (lbl_8061FF28 == 0) {
+    if (newest == 0) {
         float shade = (rand() % 128) * (1.0f / 256.0f);
-        lbl_8061FF30 = shade + 0.5f;
-        lbl_8061FF34 = 1.0f - shade;
+        red = shade + 0.5f;
+        green = 1.0f - shade;
     }
-    unsigned int colour = cFloatColor(lbl_8061FF30, lbl_8061FF34, 0.0f, 1.0f, 1.0f).PackRgba();
-    int index = (lbl_8061FF28 - lbl_8061FF24 + 50) % 50;
-    for (int i = 0; i < lbl_8061FF24; i += 2) {
+    unsigned int colour = cFloatColor(red, green, 0.0f, 1.0f, 1.0f).PackRgba();
+    int index = (newest - count + 50) % 50;
+    for (int i = 0; i < count; i += 2) {
         COORD4 corners[2];
-        corners[0].x = lbl_8068E380[index].x;
-        corners[0].y = lbl_8068E380[index].y;
+        corners[0].x = points[index].x;
+        corners[0].y = points[index].y;
         corners[0].z = -1.0f;
         corners[0].w = 0.0f;
-        corners[1].x = lbl_8068E380[index + 1].x;
-        corners[1].y = lbl_8068E380[index + 1].y;
+        corners[1].x = points[index + 1].x;
+        corners[1].y = points[index + 1].y;
         corners[1].z = -1.0f;
         corners[1].w = 0.0f;
         draw.Begin(EAGL::PT_LINELIST);
@@ -924,16 +1346,22 @@ void cRenderManager::DrawMovingLines()
             index = 0;
     }
     draw.Flush();
-    int newest = lbl_8061FF28;
-    lbl_8061FF24 = MAX(newest, lbl_8061FF24);
-    lbl_8061FF28 += 2;
-    if (lbl_8061FF28 >= 50)
-        lbl_8061FF28 = 0;
-    MoveLineEnd(lbl_8068E380[lbl_8061FF28].x, lbl_8061FF14, lbl_8068E380[newest].x, right, left);
-    MoveLineEnd(lbl_8068E380[lbl_8061FF28].y, lbl_8061FF18, lbl_8068E380[newest].y, bottom, top);
-    MoveLineEnd(lbl_8068E380[lbl_8061FF28 + 1].x, lbl_8061FF1C, lbl_8068E380[newest + 1].x, right, left);
-    MoveLineEnd(lbl_8068E380[lbl_8061FF28 + 1].y, lbl_8061FF20, lbl_8068E380[newest + 1].y, bottom, top);
+    int previous = newest;
+    count = MAX(previous, count);
+    newest += 2;
+    if (newest >= 50)
+        newest = 0;
+    MoveLineEnd(points[newest].x, speedX1, points[previous].x, right, left);
+    MoveLineEnd(points[newest].y, speedY1, points[previous].y, bottom, top);
+    MoveLineEnd(points[newest + 1].x, speedX2, points[previous + 1].x, right, left);
+    MoveLineEnd(points[newest + 1].y, speedY2, points[previous + 1].y, bottom, top);
 }
+
+// When the loading screen of a game and the start-up picture went up, in timer ticks, and a word that
+// nothing uses.
+int gLoadingScreenTime = 0;
+int gBootScreenTime = 0;
+int gUnusedScreenTime = 0;
 
 // Each screen below unpacks its picture, puts it on the screen three times so that every buffer the
 // console shows holds it, and frees it. The picture stays up until something else is drawn.
@@ -952,13 +1380,13 @@ void cRenderManager::ShowGameLoadingScreen()
     ReleaseResourceArchiveBuffer(archive, 14);
     DCStoreRange(shapes, size);
     EAGL::RenderContextExtension::SetScreenClearOptimization(false);
-    lbl_8061FF38 = TIMER_getticks();
+    gLoadingScreenTime = TIMER_getticks();
     EAGL::TAR* texture = new EAGL::TAR(INLINESHAPE_pointer(shapes, 0));
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->BeginPicture(cPresentationView::kScreenView);
-    lbl_8061FEDC->EndPicture(cPresentationView::kScreenView);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->BeginPicture(cPresentationView::kScreenView);
+    gRenderManager->EndPicture(cPresentationView::kScreenView);
     delete texture;
     MEM_free(shapes);
 }
@@ -978,11 +1406,11 @@ void cRenderManager::ShowFrontendLoadingScreen()
     DCStoreRange(shapes, size);
     EAGL::RenderContextExtension::SetScreenClearOptimization(false);
     EAGL::TAR* texture = new EAGL::TAR(INLINESHAPE_pointer(shapes, 0));
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->BeginPicture(cPresentationView::kScreenView);
-    lbl_8061FEDC->EndPicture(cPresentationView::kScreenView);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->BeginPicture(cPresentationView::kScreenView);
+    gRenderManager->EndPicture(cPresentationView::kScreenView);
     delete texture;
     MEM_free(shapes);
 }
@@ -1002,14 +1430,41 @@ void cRenderManager::ShowBootScreen()
     DCStoreRange(shapes, size);
     EAGL::RenderContextExtension::SetScreenClearOptimization(false);
     EAGL::TAR* texture = new EAGL::TAR(INLINESHAPE_pointer(shapes, 0));
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
-    lbl_8061FEDC->BeginPicture(cPresentationView::kScreenView);
-    lbl_8061FEDC->EndPicture(cPresentationView::kScreenView);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
+    gRenderManager->BeginPicture(cPresentationView::kScreenView);
+    gRenderManager->EndPicture(cPresentationView::kScreenView);
     delete texture;
     MEM_free(shapes);
-    lbl_8061FF3C = TIMER_getticks();
+    gBootScreenTime = TIMER_getticks();
+}
+
+// Restores clearing the embedded framebuffer on subsequent presentation.
+void cRenderManager::RestoreScreenClear()
+{
+    EAGL::RenderContextExtension::SetScreenClearOptimization(true);
+}
+
+// Whether two places on the ground are closer than this.
+static inline bool IsWithin(float x, float z, float centreX, float centreZ, float radius)
+{
+    return (x - centreX) * (x - centreX) + (z - centreZ) * (z - centreZ) < radius * radius;
+}
+
+// Whether a place on the field is within ten feet of a base. The field is measured in inches, with
+// home plate at the origin.
+bool IsNearBase(const COORD3& position)
+{
+    const float radius = 120.0f;
+    const float basePath = 1080.0f;
+    if (IsWithin(position.x, position.z, basePath, 0.0f, radius))
+        return true;
+    if (IsWithin(position.x, position.z, 0.0f, basePath, radius))
+        return true;
+    if (IsWithin(position.x, position.z, basePath, basePath, radius))
+        return true;
+    return IsWithin(position.x, position.z, 0.0f, 0.0f, radius);
 }
 
 // Draws the bar over what is on the screen. Its picture is loaded the first time.
@@ -1030,7 +1485,7 @@ void cRenderManager::DrawLoadingProgress(int bar, float progress)
             progress = 1.0f;
         if (progress < 0.0f)
             progress = 0.0f;
-        lbl_8061FEDC->DrawTexture(texture, mLoadingBarLeft, mLoadingBarTop, mLoadingBarWidth * progress,
+        gRenderManager->DrawTexture(texture, mLoadingBarLeft, mLoadingBarTop, mLoadingBarWidth * progress,
                                   mLoadingBarHeight, 0, 0);
     }
 }
@@ -1053,35 +1508,14 @@ void cRenderManager::FinishLoadingBar(int)
 {
 }
 
-// The argument is not used.
-void cRenderManager::Unk80316BC0(int)
-{
-    mUnk200 = 1;
-}
-
 // Watches the console's reset button and disc drive from now on, sixty times a second.
 extern "C" void StartResetPolling()
 {
     SYNCTASK_add(PollPlatformResetAndDrive, 1, 0);
 }
 
-// Whether two places on the ground are closer than this.
-static inline bool IsWithin(float x, float z, float centreX, float centreZ, float radius)
+// The argument is not used.
+void cRenderManager::Unk80316BC0(int)
 {
-    return (x - centreX) * (x - centreX) + (z - centreZ) * (z - centreZ) < radius * radius;
-}
-
-// Whether a place on the field is within ten feet of a base. The field is measured in inches, with
-// home plate at the origin.
-bool IsNearBase(const COORD3& position)
-{
-    const float radius = 120.0f;
-    const float basePath = 1080.0f;
-    if (IsWithin(position.x, position.z, basePath, 0.0f, radius))
-        return true;
-    if (IsWithin(position.x, position.z, 0.0f, basePath, radius))
-        return true;
-    if (IsWithin(position.x, position.z, basePath, basePath, radius))
-        return true;
-    return IsWithin(position.x, position.z, 0.0f, 0.0f, radius);
+    mUnk200 = 1;
 }

@@ -63,26 +63,7 @@ void cHighScores::Reset()
     mBestRound = -1;
 }
 
-// The tables of a difficulty, or -1.
-static int GetLevel(int difficulty)
-{
-    int level = -1;
-    switch (difficulty) {
-    case 0:
-        level = 0;
-        break;
-    case 1:
-        level = 1;
-        break;
-    case 2:
-        level = 2;
-        break;
-    case 3:
-        level = 3;
-        break;
-    }
-    return level;
-}
+static int GetLevel(int difficulty);
 
 // Puts a score in its place on the list, and moves the lower ones down. Returns whether it is one
 // of the five best.
@@ -108,6 +89,27 @@ int cHighScores::AddScore(const unsigned short* name, int difficulty, int score,
         }
     }
     return isAdded;
+}
+
+// The tables of a difficulty, or -1.
+static int GetLevel(int difficulty)
+{
+    int level = -1;
+    switch (difficulty) {
+    case 0:
+        level = 0;
+        break;
+    case 1:
+        level = 1;
+        break;
+    case 2:
+        level = 2;
+        break;
+    case 3:
+        level = 3;
+        break;
+    }
+    return level;
 }
 
 // Saves or loads the table, without the best round and what is new.

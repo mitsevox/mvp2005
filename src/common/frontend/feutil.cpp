@@ -1716,7 +1716,7 @@ void LoadLogos(int memoryClass)
         assets->PrimeArchiveRecord(BIG_entryname(header, i, name), 1);
         if (i % part == 1) {
             progress += step;
-            lbl_8061FEDC->DrawLoadingProgress(4, progress);
+            gRenderManager->DrawLoadingProgress(4, progress);
         }
     }
     FILESYS_delbigsync(archive, 100);
@@ -2788,14 +2788,6 @@ void UnlockEverythingAndUniform()
     UnlockEverything();
     UnlockSpecialUniform(lbl_8061930C->GetSelectedStoredRow());
 }
-
-// How many rewards of each kind a profile can unlock.
-enum {
-    NUM_UNLOCKABLE_JERSEYS = 119,
-    NUM_UNLOCKABLE_STADIUMS = 15,
-    NUM_LEGENDS = 63,
-    NUM_ALL_STAR_TEAMS = 2
-};
 
 // Unlocks every reward of the profile in use: the legends join the rosters at once.
 void UnlockEverything()

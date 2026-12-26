@@ -30,17 +30,7 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
 
-extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
-extern cRenderClientPool* lbl_8061FF44;
 extern int gReplayActive;
-
-// The pictures drawn here.
-enum eMarkerPicture {
-    MARKER_PICTURE_RING,
-    MARKER_PICTURE_ARROW,
-    MARKER_PICTURE_LANDING_SPOT,
-    NUM_MARKER_PICTURES
-};
 
 // Whose arrow DrawArrow draws, for its color.
 enum eFielderArrow {
@@ -53,7 +43,7 @@ bool gDrawSelectedFielderIndicator = true; // the debug menu's
 int gNextUserFielder = -1;
 int gWallPlay = 0;
 static float sRingHeight = 0.5f;
-static const char* sMarkerPictureNames[NUM_MARKER_PICTURES] = { "PZN1", "arrw", "PZN1" };
+static const char* sMarkerPictureNames[cFielderMarkers::NUM_PICTURES] = { "PZN1", "arrw", "PZN1" };
 static float sUnused8061F910 = 0.5f; // nothing reads it
 // How far from its arrow the name of a button stands.
 static float sNextArrowOffset = 0.015f;
@@ -63,8 +53,8 @@ static float sMeterFollow = 0.14f;
 static int sMeterLineWidth = 6;
 static float sHeightAboveMound = 3.5f;
 
-EAGL::TAR* gMarkerPictures[NUM_MARKER_PICTURES];
-COORD4 gMarkerPictureAreas[NUM_MARKER_PICTURES];
+EAGL::TAR* cFielderMarkers::sPictures[NUM_PICTURES];
+COORD4 cFielderMarkers::sPictureAreas[NUM_PICTURES];
 
 cFielderMarkers::cFielderMarkers(cTPScene* scene) : cAnimClient(scene)
 {
@@ -98,9 +88,9 @@ void cFielderMarkers::Reset()
 void cFielderMarkers::LoadPictures()
 {
     cAssetManager* assets = lbl_8061E978;
-    for (int i = 0; i < NUM_MARKER_PICTURES; ++i) {
-        gMarkerPictures[i] = assets->FindShape(sMarkerPictureNames[i], 0);
-        gMarkerPictureAreas[i] = assets->GetShapeCoordinates(sMarkerPictureNames[i]);
+    for (int i = 0; i < NUM_PICTURES; ++i) {
+        sPictures[i] = assets->FindShape(sMarkerPictureNames[i], 0);
+        sPictureAreas[i] = assets->GetShapeCoordinates(sMarkerPictureNames[i]);
     }
     mPicturesLoaded = 1;
 }
@@ -119,8 +109,8 @@ void cFielderMarkers::HideMarks()
 // them all, and a user whose fielders run on their own gets the throws.
 void cFielderMarkers::Update()
 {
-    fn_803188FC(lbl_8061FF44, 4);
-    lbl_8061FF44->mUnk2C = 4;
+    gRenderClientPool->RemoveGroup(cRenderClientPool::FIELDER_MARKER_GROUP);
+    gRenderClientPool->mGroup = cRenderClientPool::FIELDER_MARKER_GROUP;
     if (mScene->mDrawnTrack == cSceneBase::kMainLayer) {
         if (!mPicturesLoaded)
             LoadPictures();
@@ -193,7 +183,7 @@ float cFielderMarkers::GetRingHeight()
 // Draws a white or a yellow ring on the ground.
 void DrawFielderRing(const COORD3* position, int white, int, float size)
 {
-    cDepthOfField& effects = lbl_8061FEDC->GetDepthOfField();
+    cDepthOfField& effects = gRenderManager->GetDepthOfField();
     unsigned int whiteColor = cFloatColor(1.0f, 1.0f, 1.0f, 0.7f, 1.0f).PackRgba();
     unsigned int yellowColor = cFloatColor(1.0f, 1.0f, 0.0f, 0.9f, 1.0f).PackRgba();
     float half = size * 45.0f;
@@ -207,7 +197,8 @@ void DrawFielderRing(const COORD3* position, int white, int, float size)
     AddTo(corners[2], *position);
     AddTo(corners[3], *position);
     unsigned int color = white ? whiteColor : yellowColor;
-    effects.DrawQuad(gMarkerPictures[MARKER_PICTURE_RING], gMarkerPictureAreas[MARKER_PICTURE_RING],
+    effects.DrawQuad(cFielderMarkers::sPictures[cFielderMarkers::PICTURE_RING],
+                     cFielderMarkers::sPictureAreas[cFielderMarkers::PICTURE_RING],
                      corners[0], corners[1], corners[3], corners[2], color);
 }
 
@@ -248,7 +239,7 @@ int cFielderMarkers::DrawArrow(cPlayer* player, int kind, COORD3* place, float* 
         const float size = 0.05f;
         const float low = 0.05f;
         const float high = 0.9f;
-        cRenderManager* render = lbl_8061FEDC;
+        cRenderManager* render = gRenderManager;
         COORD3 up;
         COORD3 side;
         COORD3 forward;
@@ -280,8 +271,8 @@ int cFielderMarkers::DrawArrow(cPlayer* player, int kind, COORD3* place, float* 
             color.ScaleAlpha(Interpolate(0.33f, near, 1.0f));
         }
         scale = 1.0f;
-        render->DrawStamp(gMarkerPictures[MARKER_PICTURE_ARROW],
-                          &gMarkerPictureAreas[MARKER_PICTURE_ARROW], edge.x * scale,
+        render->DrawStamp(sPictures[PICTURE_ARROW],
+                          &sPictureAreas[PICTURE_ARROW], edge.x * scale,
                           edge.y * scale, size * scale, size * scale, color, heading, 1);
     }
     if (place) {
@@ -396,7 +387,7 @@ void cFielderMarkers::DrawSecondFielders()
                 if (mScene->mReplay->IsActive() || gReplayActive)
                     isSecond = player->Unk8024394C();
                 if (isSecond) {
-                    cRenderManager* render = lbl_8061FEDC;
+                    cRenderManager* render = gRenderManager;
                     if (player->GetShownLevel(cSceneBase::kMainLayer) != 4) {
                         unsigned int color = cFloatColor(1.0f, 0.0f, 0.0f, 0.6f, 1.0f).PackRgba();
                         COORD3 position = player->GetTrackPosition(cSceneBase::kMainLayer);
@@ -411,8 +402,8 @@ void cFielderMarkers::DrawSecondFielders()
                         AddTo(corners[2], position);
                         AddTo(corners[3], position);
                         corners[0].y = corners[1].y = corners[2].y = corners[3].y = height;
-                        render->GetDepthOfField().DrawQuad(gMarkerPictures[MARKER_PICTURE_RING],
-                                                           gMarkerPictureAreas[MARKER_PICTURE_RING],
+                        render->GetDepthOfField().DrawQuad(sPictures[PICTURE_RING],
+                                                           sPictureAreas[PICTURE_RING],
                                                            corners[0], corners[1], corners[3],
                                                            corners[2], color);
                     }
@@ -459,9 +450,9 @@ void cFielderMarkers::DrawLandingSpot()
                 AddTo(corners[1], spot);
                 AddTo(corners[2], spot);
                 AddTo(corners[3], spot);
-                lbl_8061FEDC->GetDepthOfField().DrawQuad(
-                    gMarkerPictures[MARKER_PICTURE_LANDING_SPOT],
-                    gMarkerPictureAreas[MARKER_PICTURE_LANDING_SPOT], corners[0], corners[1],
+                gRenderManager->GetDepthOfField().DrawQuad(
+                    sPictures[PICTURE_LANDING_SPOT],
+                    sPictureAreas[PICTURE_LANDING_SPOT], corners[0], corners[1],
                     corners[3], corners[2], color);
             }
         }
