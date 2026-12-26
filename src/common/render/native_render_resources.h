@@ -153,6 +153,9 @@ struct RenderModelGroupSlots {
     int mCount;
     int mUsesChains;
     EAGL::Model::Group* mSlots[kSlotCount];
+
+    // For each slot the next one with the same name. All the models share this one table.
+    static int sNextSlots[kSlotCount];
 };
 
 #endif

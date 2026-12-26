@@ -1,6 +1,8 @@
 #ifndef NATIVE_RENDER_API_H
 #define NATIVE_RENDER_API_H
 
+#include "common/ai/scenes/presentationview.h"
+#include "common/assetmanager/reservedfont.h"
 #include "common/render/viewvolume.h"
 #include "eagl/device.h"
 #include "eagl/rendercontext.h"
@@ -24,7 +26,6 @@ class ViewPort;
 // The memory for the animations being played, in bytes: the pool of EAGL's animation library.
 #define ANIMATION_POOL_SIZE 0x43238
 
-class cPresentationView;
 class cRenderClientPool;
 class cStadiumScoreboard;
 class cTPScene;
@@ -203,10 +204,15 @@ class cRenderManager : public cRenderManagerBase
 {
 public:
     cRenderManager();
-    virtual void BeginPicture();
-    virtual void EndPicture();
+    // For the screen, not for one of the textures.
+    virtual void BeginPicture() { BeginPicture(cPresentationView::kScreenView); }
+    virtual void EndPicture() { EndPicture(cPresentationView::kScreenView); }
     virtual cPresentationView* GetView() { return GetDefaultView(); }
-    virtual void DrawText(float x, float y, const char* text, unsigned int colour);
+    // Draws it in the font that is always loaded.
+    virtual void DrawText(float x, float y, const char* text, unsigned int colour)
+    {
+        DrawColouredText(x, y, text, colour, kReservedFont);
+    }
     virtual ~cRenderManager();
 
     static cRenderManager* Get();
@@ -422,6 +428,16 @@ private:
     int mUnk200;
     int mWideAspectMode;
     int mWideAspectOverride;
+
+public:
+    // What the models' draw code asks for by these names: where the picture is seen from, four
+    // directions that nothing sets, and what a place in the big screen's texture is multiplied by.
+    static COORD4 camera_position;
+    static COORD4 eye_vector;
+    static COORD4 eye_vector1;
+    static COORD4 eye_vector2;
+    static COORD4 eye_vector3;
+    static COORD4 JumbotronTextureScaleFactors;
 };
 
 extern cRenderManager* gRenderManager;
@@ -441,8 +457,6 @@ extern int gBootScreenTime;
 extern COORD3 LocalLightDirection;
 extern EAGL::Irradiance gStadiumIrradiance;
 extern EAGL::TAR SphereMap;
-// What a place in the big screen's texture is multiplied by. A shader can ask for it by this name.
-extern COORD4 JumbotronTextureScaleFactors;
 
 inline cRenderManager* cRenderManager::Get()
 {

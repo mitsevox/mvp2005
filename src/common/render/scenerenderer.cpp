@@ -180,11 +180,11 @@ void cSceneRenderer::ListJumboPlayers(int slot, LevelChoice* choices, int* count
     COORD3 up;
     cameraView->CopyViewAxes(&forward, &up, &side);
     int targetSlot = cameraView->GetTargetSlot();
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kPlayerAnimKindCount; ++i) {
         int index = heads[gPlayerAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -235,11 +235,11 @@ void cSceneRenderer::ListShowdownPlayers(int slot, LevelChoice* choices, int* co
         levels = gDuelLevels;
     else
         levels = gPitcherShowdownLevels;
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kPlayerAnimKindCount; ++i) {
         int index = heads[gPlayerAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -304,11 +304,11 @@ void cSceneRenderer::ListPiPPlayers(int slot, LevelChoice* choices, int* count,
 void cSceneRenderer::ListBullpenPlayers(int slot, LevelChoice* choices, int* count,
                                         cPresentationView* view, int track)
 {
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kPlayerAnimKindCount; ++i) {
         int index = heads[gPlayerAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -340,11 +340,11 @@ void cSceneRenderer::ListBullpenPlayers(int slot, LevelChoice* choices, int* cou
 void cSceneRenderer::ListBenchPlayers(int slot, LevelChoice* choices, int* count,
                                       cPresentationView* view, int track)
 {
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kPlayerAnimKindCount; ++i) {
         int index = heads[gPlayerAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -372,11 +372,11 @@ void cSceneRenderer::ListPinchHitter(int slot, LevelChoice* choices, int* count,
 {
     cTPScene* scene = static_cast<cTPScene*>(GetRegisteredAnimOwner(slot));
     cPlayer* pinchHitter = scene->mUnk700->mBenchAI->GetOnDeckBatter();
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kPlayerAnimKindCount; ++i) {
         int index = heads[gPlayerAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -427,11 +427,11 @@ void cSceneRenderer::ListPitchPlayers(int slot, LevelChoice* choices, int* count
         umpire = scene->GetUmpire(0);
         gDrawSoftBatterShadow = false;
     }
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kPlayerAnimKindCount; ++i) {
         int index = heads[gPlayerAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -482,11 +482,11 @@ void cSceneRenderer::ListHitPlayers(int slot, LevelChoice* choices, int* count,
     int levelCount = kSlotLevelCount;
     cTPScene* scene = static_cast<cTPScene*>(GetRegisteredAnimOwner(slot));
     cPlayer* umpire = scene->GetUmpire(0);
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kPlayerAnimKindCount; ++i) {
         int index = heads[gPlayerAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -553,11 +553,11 @@ void cSceneRenderer::ListPlayersByDistance(int slot, LevelChoice* choices, int* 
     fieldOfView = CLAMP(fieldOfView, 2.0f, 89.0f);
     float edgeCosine = cosf(fieldOfView * (M_PI / 180.0f));
     cTPScene* scene = static_cast<cTPScene*>(GetRegisteredAnimOwner(slot)); // not used
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < kPlayerAnimKindCount; ++i) {
         int index = heads[gPlayerAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -811,11 +811,11 @@ void cSceneRenderer::DrawScene(cTPScene* scene)
     view->mViewPort->BeginView();
     view->Clear();
     view->UseCamera();
-    int* heads = gAnimClientHeads[slot];
+    int* heads = cAnimClientRegistry::sHeads[slot];
     for (int i = 0; i < gDrawnAnimKindCount; ++i) {
         int index = heads[gDrawnAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -901,11 +901,11 @@ void cSceneRenderer::DrawLayer(float* unused, int slot, int track, bool isPiP)
                 client->Update();
             }
         } else {
-            int* heads = gAnimClientHeads[slot];
+            int* heads = cAnimClientRegistry::sHeads[slot];
             for (int i = 0; i < kPiPAnimKindCount; ++i) {
                 int index = heads[gPiPAnimKinds[i]];
                 while (index > 0) {
-                    AnimClientRegistration* entry = &gAnimRegistrations[index];
+                    AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
                     int next = 0;
                     cAnimClient* client = entry->client;
                     if (client) {
@@ -917,11 +917,11 @@ void cSceneRenderer::DrawLayer(float* unused, int slot, int track, bool isPiP)
             }
         }
     } else {
-        int* heads = gAnimClientHeads[slot];
+        int* heads = cAnimClientRegistry::sHeads[slot];
         for (int i = 0; i < gDrawnAnimKindCount; ++i) {
             int index = heads[gDrawnAnimKinds[i]];
             while (index > 0) {
-                AnimClientRegistration* entry = &gAnimRegistrations[index];
+                AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
                 int next = 0;
                 cAnimClient* client = entry->client;
                 if (client) {
@@ -997,11 +997,11 @@ void cSceneRenderer::Draw(int prepareModels)
     manager->SetFog(0);
     screen->mViewPort->SetOrthographicScreenSpace(0.0f, 200.0f);
     screen->mViewPort->BeginView();
-    int* heads = gAnimClientHeads[0];
+    int* heads = cAnimClientRegistry::sHeads[0];
     for (int i = 0; i < gDrawnAnimKindCount; ++i) {
         int index = heads[gDrawnAnimKinds[i]];
         while (index > 0) {
-            AnimClientRegistration* entry = &gAnimRegistrations[index];
+            AnimClientRegistration* entry = &cAnimClientRegistry::sEntries[index];
             int next = 0;
             cAnimClient* client = entry->client;
             if (client) {
@@ -1116,12 +1116,13 @@ void cSceneRenderer::SetLayerDetail(cPresentationView* view, int track, bool isD
 // the runner. In live play the loop goes on after the runner is found, to no effect.
 void cSceneRenderer::FillPiPLayers()
 {
+    int i;
     int count = 0;
     cPresentationView* views[3];
     cTPScene* scene = static_cast<cTPScene*>(GetRegisteredAnimOwner(1));
     if (!scene)
         return;
-    for (int i = cSceneBase::kFirstPiPLayer; i <= cSceneBase::kLastPiPLayer; ++i) {
+    for (i = cSceneBase::kFirstPiPLayer; i <= cSceneBase::kLastPiPLayer; ++i) {
         cPresentationView* view = scene->GetLayer(i);
         if (view && view->mIsPiP && view->mVisible) {
             views[count] = view;
@@ -1131,7 +1132,8 @@ void cSceneRenderer::FillPiPLayers()
     }
     cColliderManager* colliders = scene->mColliderManager;
     int entryCount = colliders->GetCount();
-    for (int i = 0; i < count; ++i) {
+    cColliderManager::cEntryList entries = colliders->GetEntries();
+    for (i = 0; i < count; ++i) {
         cPresentationView* view = views[i];
         cPlayer* runner = (cPlayer*)view->mCameraView->GetTrackedActor();
         if (runner) {
@@ -1141,15 +1143,16 @@ void cSceneRenderer::FillPiPLayers()
             view->mFixedClientCount = view->mClientCount;
             COORD3 position = runner->GetTrackPosition(cSceneBase::kMainLayer);
             for (int j = 0; j < entryCount; ++j) {
-                if (colliders->GetEntry(j).mPlayer == runner) {
-                    float distance = colliders->GetEntry(j).mDistance;
+                if (entries.GetPlayer(j) == runner) {
+                    float distance = entries.GetDistance(j);
                     const float kRange = 240.0f;
                     const float kRangeSquared = 57600.0f;
                     view->AddClient(runner);
                     if (!scene->IsLivePlayShown()) {
-                        for (int k = j - 1; k >= 0; --k) {
-                            cPlayer* player = colliders->GetEntry(k).mPlayer;
-                            float playerDistance = colliders->GetEntry(k).mDistance;
+                        int k;
+                        for (k = j - 1; k >= 0; --k) {
+                            cPlayer* player = entries.GetPlayer(k);
+                            float playerDistance = entries.GetDistance(k);
                             if (Abs(playerDistance - distance) < kRange) {
                                 COORD3 place = player->GetTrackPosition(cSceneBase::kMainLayer);
                                 if (DistanceSquared(position, place) < kRangeSquared)
@@ -1158,9 +1161,9 @@ void cSceneRenderer::FillPiPLayers()
                                 break;
                             }
                         }
-                        for (int k = j + 1; k < entryCount; ++k) {
-                            cPlayer* player = colliders->GetEntry(k).mPlayer;
-                            float playerDistance = colliders->GetEntry(k).mDistance;
+                        for (k = j + 1; k < entryCount; ++k) {
+                            cPlayer* player = entries.GetPlayer(k);
+                            float playerDistance = entries.GetDistance(k);
                             if (Abs(playerDistance - distance) < kRange) {
                                 COORD3 place = player->GetTrackPosition(cSceneBase::kMainLayer);
                                 if (DistanceSquared(position, place) < kRangeSquared)

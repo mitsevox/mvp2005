@@ -34,11 +34,7 @@ const char* gFxNames[NUM_FX] = {
 const char* gFxBlendWords = "Additive Z,Additive No Z,Alpha Z,Alpha No Z,";
 const char* gFxRestartWords = "Emit Once,Loop,";
 
-// Numbers from -1 to 1. Each emitter starts at a place of its own in the list.
-enum {
-    NUM_RANDOMS = 1024
-};
-extern float lbl_806E10E4[NUM_RANDOMS];
+float cParticleEmitter::sRandoms[cParticleEmitter::NUM_RANDOMS];
 
 // The tangents of -89, -87, -85 degrees and so on up to 89.
 enum {
@@ -223,7 +219,7 @@ float cParticleEmitter::GetRandom(const cParticleRange* range, int* index)
 // Takes the number and goes on to the next one, round the list.
 inline float cParticleEmitter::GetRandom(int* index)
 {
-    return lbl_806E10E4[(*index)++ & (NUM_RANDOMS - 1)];
+    return sRandoms[(*index)++ & (NUM_RANDOMS - 1)];
 }
 
 // An effect with no emitters.
@@ -399,8 +395,8 @@ cParticleManager::cParticleManager(cTPScene* scene) : cAnimClient(6, scene), mBu
 // The effects are not going on until they are started.
 void cParticleManager::Initialize()
 {
-    for (int i = 0; i < NUM_RANDOMS; ++i)
-        lbl_806E10E4[i] = rand() % 10000 / 5000.0f - 1.0f;
+    for (int i = 0; i < cParticleEmitter::NUM_RANDOMS; ++i)
+        cParticleEmitter::sRandoms[i] = rand() % 10000 / 5000.0f - 1.0f;
     for (int i = 0; i < NUM_FX; ++i) {
         cFxSystem* system = mSystems[i];
         if (system) {

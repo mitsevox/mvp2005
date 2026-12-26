@@ -67,14 +67,18 @@ struct cLightAngles {
     float mHeading;
 };
 
+// The names of the two records' types.
+extern const char* gBeastLightTypeName;
+extern const char* gBeastIrradBlockTypeName;
+
 // The tuning record. Its members' names follow EA's, from Register. Colours are three numbers from 0 to
 // 255 in the text, and from 0 to 1 in the members that the light is worked out from.
 class cBeastLight : public cTunables {
 public:
     cBeastLight();
     virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
+    virtual const char* GetName() { return gBeastLightTypeName; }
+    virtual unsigned int GetTypeId() { return 0xABA1DAEF; }
     virtual cTunables* Create();
     // Takes over the colours, and lights everything again.
     virtual void Slot8(unsigned int nameHash);
@@ -172,8 +176,8 @@ public:
     cBeastIrradBlock();
     virtual ~cBeastIrradBlock();
     virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
+    virtual const char* GetName() { return gBeastIrradBlockTypeName; }
+    virtual unsigned int GetTypeId() { return 0xC22CAFD4; }
     virtual cTunables* Create();
     // Lights everything again.
     virtual void Slot8(unsigned int nameHash);

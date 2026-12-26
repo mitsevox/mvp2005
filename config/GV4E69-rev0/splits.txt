@@ -207,10 +207,11 @@ common/interface/interface_all.cpp:
 
 common/render/render_all.cpp:
 	.text       start:0x80303AC4 end:0x80323B3C
+	.ctordtor   start:0x805A2C30 end:0x805A2C34 align:4
 	.rodata     start:0x805E7850 end:0x805EA980
 	.data       start:0x8061F940 end:0x80620290
 	.bss        start:0x8068E1C0 end:0x806914A0
-	.bss        start:0x806E0FA4 end:0x806E2A44 align:4 common
+	.bss        start:0x806E0FA4 end:0x806E2184 align:4 common
 
 unk/unk_80323B3C.cpp:
 	.text       start:0x80323B3C end:0x803249D4
@@ -230,7 +231,7 @@ common/debug/debug_all.cpp:
 	.rodata     start:0x805EBAC0 end:0x805F3568
 	.data       start:0x806202A0 end:0x806215B8
 	.bss        start:0x80691614 end:0x80691DFC
-	.bss        start:0x806E2A44 end:0x806E4678 align:4 common
+	.bss        start:0x806E2184 end:0x806E4678 align:4 common
 
 common/frontend/screens/screens_all.cpp:
 	.text       start:0x8043FDB8 end:0x8052A208

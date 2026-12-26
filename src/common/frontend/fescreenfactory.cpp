@@ -322,7 +322,7 @@ void cFEScreenFactory::Init(int gameState)
     switch (gameState) {
     case FE_GAMESTATE_TITLE:
         kilobytes = 325;
-        gAssetManager->LoadFont(cAssetManager::kReservedFont);
+        gAssetManager->LoadFont(kReservedFont);
         gAssetManager->LoadFont(23);
         break;
     case FE_GAMESTATE_FRONTEND_START:
@@ -381,7 +381,7 @@ void cFEScreenFactory::InitFirst(int gameState)
 {
     if (gameState == FE_GAMESTATE_FRONTEND_START) {
         Purge();
-        gAssetManager->LoadFont(cAssetManager::kReservedFont);
+        gAssetManager->LoadFont(kReservedFont);
         gAssetManager->LoadFont(21);
         gAssetManager->LoadFont(23);
         LoadShapeArchive("frontend/feonly.big", 0x400);
