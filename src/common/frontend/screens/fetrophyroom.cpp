@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "common/database/awards.h"
+#include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/leagues.h"
 #include "common/database/databaselocale.h"
@@ -16,9 +17,17 @@
 #include "common/frontend/ondemandmanager.h"
 #include "realcore/realstd/ustr.h"
 
-// By honor: the text that describes the trophy, and the number of its picture.
-extern const int kTrophyTexts[NUM_HONOR_ENTRIES];
-extern const int kTrophyPictures[NUM_HONOR_ENTRIES];
+// By honor: the name of the trophy, which nothing reads, the text that describes it, and the number of
+// its picture.
+const int cFETrophyRoom::sNames[NUM_HONOR_ENTRIES] = {
+    17050, 17051, 17052, 17053, 17054, 17055, 17056, 17057, 17058, 17059, 17061
+};
+const int cFETrophyRoom::sTexts[NUM_HONOR_ENTRIES] = {
+    17062, 17063, 17064, 17065, 17066, 17067, 17068, 17069, 17070, 17071, 17073
+};
+const int cFETrophyRoom::sPictures[NUM_HONOR_ENTRIES] = {
+    0, 1, 11, 3, 5, 7, 1, 9, 10, 8, 6
+};
 
 // Starts with nothing looked up or chosen.
 cFETrophyRoom::cFETrophyRoom(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -75,6 +84,45 @@ void cFETrophyRoom::OnEnter() {
     ShowTrophy();
 }
 
+// Stops loading the pictures and leaves the screen.
+bool cFETrophyRoom::OnBack(int pad) {
+    cOnDemandManager::Get()->CancelLoads();
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
+
+// Left turns back the trophy.
+bool cFETrophyRoom::OnLeft(int pad) {
+    mTrophySpin->OnPrevious(true);
+    return true;
+}
+
+// Left was let go: stops turning back the trophy.
+bool cFETrophyRoom::OnLeftReleased(int pad) {
+    mTrophySpin->OnPreviousReleased();
+    return true;
+}
+
+// Right turns on the trophy.
+bool cFETrophyRoom::OnRight(int pad) {
+    mTrophySpin->OnNext(true);
+    return true;
+}
+
+// Right was let go: stops turning on the trophy.
+bool cFETrophyRoom::OnRightReleased(int pad) {
+    mTrophySpin->OnNextReleased();
+    return true;
+}
+
+// Another trophy was chosen: shows it.
+void cFETrophyRoom::OnSpin(cFESpinGroup* spin, bool next) {
+    mShownTrophy = mTrophyList->GetValue();
+    ShowTrophy();
+}
+
 // Shows the picture of the trophy, what it is for and how often the user won it. Titles of the club
 // are listed with the year and the club, awards of its players with the year, the player, his
 // position and the league, as many as the profile keeps. Of the others only the number is known.
@@ -84,8 +132,8 @@ void cFETrophyRoom::ShowTrophy() {
     unsigned short name[18];
     cFEGridGroup* grid;
     cDatabaseTableManager* database = gDatabase;
-    cOnDemandManager::Get()->LoadAward(mTrophyShape, kTrophyPictures[mShownTrophy]);
-    mDescription->SetText(gLocale->GetText(kTrophyTexts[mShownTrophy]));
+    cOnDemandManager::Get()->LoadAward(mTrophyShape, sPictures[mShownTrophy]);
+    mDescription->SetText(gLocale->GetText(sTexts[mShownTrophy]));
     unsigned int type = database->GetRowSectionType(mProfile, mShownTrophy);
     unsigned int count = database->GetRowSectionCount(mProfile, mShownTrophy);
     unsigned int places = database->GetRowSectionCapacity(mProfile, mShownTrophy);
@@ -158,43 +206,4 @@ void cFETrophyRoom::ShowTrophy() {
         mHistory->Get("TOTAL", true)->AsText()->SetText(text);
         break;
     }
-}
-
-// Stops loading the pictures and leaves the screen.
-bool cFETrophyRoom::OnBack(int pad) {
-    cOnDemandManager::Get()->CancelLoads();
-    cFEScreenName name;
-    name = "BACK";
-    cFEManager::Get()->GoToScreen(name.mText, this);
-    return true;
-}
-
-// Left turns back the trophy.
-bool cFETrophyRoom::OnLeft(int pad) {
-    mTrophySpin->OnPrevious(true);
-    return true;
-}
-
-// Left was let go: stops turning back the trophy.
-bool cFETrophyRoom::OnLeftReleased(int pad) {
-    mTrophySpin->OnPreviousReleased();
-    return true;
-}
-
-// Right turns on the trophy.
-bool cFETrophyRoom::OnRight(int pad) {
-    mTrophySpin->OnNext(true);
-    return true;
-}
-
-// Right was let go: stops turning on the trophy.
-bool cFETrophyRoom::OnRightReleased(int pad) {
-    mTrophySpin->OnNextReleased();
-    return true;
-}
-
-// Another trophy was chosen: shows it.
-void cFETrophyRoom::OnSpin(cFESpinGroup* spin, bool next) {
-    mShownTrophy = mTrophyList->GetValue();
-    ShowTrophy();
 }

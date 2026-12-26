@@ -31,14 +31,25 @@ int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned in
                        float salary, unsigned int years, int role, int isUser, int level);
 
 // The roles for the places in the lists, by level.
-extern const int sPitcherRoles[4][NUM_PITCHER_ROLES];
-extern const int sHitterRoles[4][NUM_HITTER_ROLES];
+namespace {
+const int sPitcherRoles[4][NUM_PITCHER_ROLES] = {
+    {19, 18, 17, 16, 15},
+    {14, 13, 12, 11, 10},
+    {9, 8, 7, 6, 5},
+    {4, 3, 2, 1, 0}
+};
+const int sHitterRoles[4][NUM_HITTER_ROLES] = {
+    {15, 14, 13, 12},
+    {11, 10, 9, 8},
+    {7, 6, 5, 4},
+    {3, 2, 1, 0}
+};
+}  // namespace
+
 // The texts for them, and for the levels.
 static int sPitcherStatusTexts[NUM_PITCHER_ROLES] = {16206, 20031, 16203, 16204, 16205};
 static int sHitterStatusTexts[NUM_HITTER_ROLES] = {16200, 16201, 16202, 16199};
 static int sRoleLevelTexts[] = {23066, 16313, 16312, 16311};
-// How much more a player wants after one offer that was too low, and after two.
-extern const float sOfferMarkups[3];
 
 // Has no state of its own.
 cFEFPlayerContract::cFEFPlayerContract(const char* name, bool visible, bool enabled, int x, int y,
@@ -209,6 +220,8 @@ int cFEFPlayerContract::GetRole(unsigned int player, int status, int level) {
 // answers at once, and somebody who has been offered too little may lose patience: the more often,
 // the higher the salary has to be.
 void cFEFPlayerContract::MakeOffer() {
+    // How much more a player wants after one offer that was too low, and after two.
+    static const float sOfferMarkups[] = {0.0f, 0.04f, 0.09f};
     float salary = mSalaryList->GetNumber();
     const unsigned int years = mTermList->GetNumber();
     int textId = 0;

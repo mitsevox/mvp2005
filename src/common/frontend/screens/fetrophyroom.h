@@ -3,6 +3,7 @@
 #ifndef FETROPHYROOM_H
 #define FETROPHYROOM_H
 
+#include "common/database/awards.h"
 #include "common/frontend/fescreen.h"
 
 class cFEShape;
@@ -28,6 +29,10 @@ public:
     void ShowTrophy();
 
 private:
+    static const int sNames[NUM_HONOR_ENTRIES];
+    static const int sTexts[NUM_HONOR_ENTRIES];
+    static const int sPictures[NUM_HONOR_ENTRIES];
+
     cFEGroup* mUser;
     cFESpinGroup* mTrophySpin;
     cFETextList* mTrophyList;

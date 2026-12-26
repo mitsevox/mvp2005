@@ -65,83 +65,6 @@ void cFEIndCareerStats::OnExit() {
     cFEMenuScreen::OnExit();
 }
 
-// Leaves the screen or runs one of the two commands for the selected player.
-void cFEIndCareerStats::OnNavBar(int command, int pad) {
-    switch (command) {
-    case COMMAND_BACK:
-        Leave();
-        break;
-    case COMMAND_SORT_COLUMN:
-        SortBySelected();
-        break;
-    case COMMAND_SHOW_INFO:
-        TogglePlayerInfo();
-        break;
-    }
-}
-
-// Moves left in the table, unless the player information bar is up.
-bool cFEIndCareerStats::OnLeft(int pad) {
-    if (!mPlayerInfoBar->mVisible)
-        Get("CELL", true)->AsGridGroup()->OnLeft();
-    return true;
-}
-
-// Left was let go: the table stops scrolling.
-bool cFEIndCareerStats::OnLeftReleased(int pad) {
-    if (!mPlayerInfoBar->mVisible)
-        Get("CELL", true)->AsGridGroup()->OnLeftReleased();
-    return true;
-}
-
-// Moves right in the table, unless the player information bar is up.
-bool cFEIndCareerStats::OnRight(int pad) {
-    if (!mPlayerInfoBar->mVisible)
-        Get("CELL", true)->AsGridGroup()->OnRight();
-    return true;
-}
-
-// Right was let go: the table stops scrolling.
-bool cFEIndCareerStats::OnRightReleased(int pad) {
-    if (!mPlayerInfoBar->mVisible)
-        Get("CELL", true)->AsGridGroup()->OnRightReleased();
-    return true;
-}
-
-// Moves up in the list of seasons.
-bool cFEIndCareerStats::OnUp(int pad) {
-    Get("CELL", true)->AsGridGroup()->OnUp();
-    return true;
-}
-
-// Up was let go: the list of seasons stops scrolling.
-bool cFEIndCareerStats::OnUpReleased(int pad) {
-    Get("CELL", true)->AsGridGroup()->OnUpReleased();
-    return true;
-}
-
-// Moves down in the list of seasons.
-bool cFEIndCareerStats::OnDown(int pad) {
-    Get("CELL", true)->AsGridGroup()->OnDown();
-    return true;
-}
-
-// Down was let go: the list of seasons stops scrolling.
-bool cFEIndCareerStats::OnDownReleased(int pad) {
-    Get("CELL", true)->AsGridGroup()->OnDownReleased();
-    return true;
-}
-
-// The pointer picks a season and opens the player information bar. The first row holds the
-// headings.
-bool cFEIndCareerStats::Unk258(cFEElement* element, int cell, int row, int column) {
-    if (element == mCell && row > 0) {
-        mCell->SetRow(row);
-        OnNavBar(COMMAND_SHOW_INFO, GetId());
-    }
-    return false;
-}
-
 // Lists the seasons with a row for each club that the player was with, the ones in the minor
 // leagues marked, and the career in the majors in the last row. A year without a club has no row.
 void cFEIndCareerStats::UpdateList(int unused) {
@@ -328,6 +251,83 @@ void cFEIndCareerStats::UpdateList(int unused) {
         mCell->SetCellText(row, 9, text, FEELEMENT_TEXT_BUTTON);
     }
     mCell->SetHighlighted(true);
+}
+
+// Leaves the screen or runs one of the two commands for the selected player.
+void cFEIndCareerStats::OnNavBar(int command, int pad) {
+    switch (command) {
+    case COMMAND_BACK:
+        Leave();
+        break;
+    case COMMAND_SORT_COLUMN:
+        SortBySelected();
+        break;
+    case COMMAND_SHOW_INFO:
+        TogglePlayerInfo();
+        break;
+    }
+}
+
+// Moves left in the table, unless the player information bar is up.
+bool cFEIndCareerStats::OnLeft(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        Get("CELL", true)->AsGridGroup()->OnLeft();
+    return true;
+}
+
+// Left was let go: the table stops scrolling.
+bool cFEIndCareerStats::OnLeftReleased(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        Get("CELL", true)->AsGridGroup()->OnLeftReleased();
+    return true;
+}
+
+// Moves right in the table, unless the player information bar is up.
+bool cFEIndCareerStats::OnRight(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        Get("CELL", true)->AsGridGroup()->OnRight();
+    return true;
+}
+
+// Right was let go: the table stops scrolling.
+bool cFEIndCareerStats::OnRightReleased(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        Get("CELL", true)->AsGridGroup()->OnRightReleased();
+    return true;
+}
+
+// Moves up in the list of seasons.
+bool cFEIndCareerStats::OnUp(int pad) {
+    Get("CELL", true)->AsGridGroup()->OnUp();
+    return true;
+}
+
+// Up was let go: the list of seasons stops scrolling.
+bool cFEIndCareerStats::OnUpReleased(int pad) {
+    Get("CELL", true)->AsGridGroup()->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list of seasons.
+bool cFEIndCareerStats::OnDown(int pad) {
+    Get("CELL", true)->AsGridGroup()->OnDown();
+    return true;
+}
+
+// Down was let go: the list of seasons stops scrolling.
+bool cFEIndCareerStats::OnDownReleased(int pad) {
+    Get("CELL", true)->AsGridGroup()->OnDownReleased();
+    return true;
+}
+
+// The pointer picks a season and opens the player information bar. The first row holds the
+// headings.
+bool cFEIndCareerStats::Unk258(cFEElement* element, int cell, int row, int column) {
+    if (element == mCell && row > 0) {
+        mCell->SetRow(row);
+        OnNavBar(COMMAND_SHOW_INFO, GetId());
+    }
+    return false;
 }
 
 // The seasons can not be sorted: nothing to do.

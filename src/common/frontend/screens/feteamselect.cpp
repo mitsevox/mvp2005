@@ -109,44 +109,6 @@ void cFETeamSelect::OnEnter()
         anim->Start();
 }
 
-// The bar offers to go on only while no jersey is locked. The buttons for a profile and for a
-// random pick go while the only user has the popup for the profiles open, and every button but the
-// one back goes when no side has a user.
-void cFETeamSelect::Update()
-{
-    cFETwoTeamScreen::Update();
-    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
-    if ((mAwayPanels.GetController() == 5 || mAwayPanels.GetController() == -1)
-        && (mHomePanels.GetController() == 5 || mHomePanels.GetController() == -1)) {
-        navBar->Remove(0);
-        navBar->Remove(2);
-        navBar->Remove(3);
-    } else {
-        navBar->AddBack(PANEL_COMMAND_BACK);
-        if (mAwayPanels.GetCurrent() == &mAwayJersey || mHomePanels.GetCurrent() == &mHomeJersey) {
-            if (mAwayPanels.GetCurrent()->IsAllowed() && mHomePanels.GetCurrent()->IsAllowed())
-                navBar->AddAccept(PANEL_COMMAND_FORWARD);
-        } else {
-            navBar->AddAccept(PANEL_COMMAND_FORWARD);
-        }
-        if (mCanChangeTeams && !cFESettings::Get()->IsFranchise()) {
-            cFEScreen* popup = cFEManager::Get()->FindScreen("USERPROFPOPUP");
-            if (popup->Get("HOMETEAM", true)->IsVisible()
-                    && (mAwayPanels.GetController() == 5 || mAwayPanels.GetController() == -1)
-                || popup->Get("AWAYTEAM", true)->IsVisible()
-                    && (mHomePanels.GetController() == 5 || mHomePanels.GetController() == -1)) {
-                navBar->Remove(2);
-                navBar->Remove(3);
-            } else {
-                navBar->Add(2, 15525, 0);
-                navBar->Add(3, 15342, PANEL_COMMAND_PROFILE);
-            }
-        }
-    }
-    ShowProfile(TEAM_HOME, 0);
-    ShowProfile(TEAM_AWAY, 0);
-}
-
 // Hands the clubs to the kind of game that is played. The computer plays as hard as the user.
 void cFETeamSelect::OnConfirm()
 {
@@ -192,6 +154,44 @@ void cFETeamSelect::OnExit()
 {
     cFETwoTeamScreen::OnExit();
     cOnDemandManager::Get()->CancelLoads();
+}
+
+// The bar offers to go on only while no jersey is locked. The buttons for a profile and for a
+// random pick go while the only user has the popup for the profiles open, and every button but the
+// one back goes when no side has a user.
+void cFETeamSelect::Update()
+{
+    cFETwoTeamScreen::Update();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
+    if ((mAwayPanels.GetController() == 5 || mAwayPanels.GetController() == -1)
+        && (mHomePanels.GetController() == 5 || mHomePanels.GetController() == -1)) {
+        navBar->Remove(0);
+        navBar->Remove(2);
+        navBar->Remove(3);
+    } else {
+        navBar->AddBack(PANEL_COMMAND_BACK);
+        if (mAwayPanels.GetCurrent() == &mAwayJersey || mHomePanels.GetCurrent() == &mHomeJersey) {
+            if (mAwayPanels.GetCurrent()->IsAllowed() && mHomePanels.GetCurrent()->IsAllowed())
+                navBar->AddAccept(PANEL_COMMAND_FORWARD);
+        } else {
+            navBar->AddAccept(PANEL_COMMAND_FORWARD);
+        }
+        if (mCanChangeTeams && !cFESettings::Get()->IsFranchise()) {
+            cFEScreen* popup = cFEManager::Get()->FindScreen("USERPROFPOPUP");
+            if (popup->Get("HOMETEAM", true)->IsVisible()
+                    && (mAwayPanels.GetController() == 5 || mAwayPanels.GetController() == -1)
+                || popup->Get("AWAYTEAM", true)->IsVisible()
+                    && (mHomePanels.GetController() == 5 || mHomePanels.GetController() == -1)) {
+                navBar->Remove(2);
+                navBar->Remove(3);
+            } else {
+                navBar->Add(2, 15525, 0);
+                navBar->Add(3, 15342, PANEL_COMMAND_PROFILE);
+            }
+        }
+    }
+    ShowProfile(TEAM_HOME, 0);
+    ShowProfile(TEAM_AWAY, 0);
 }
 
 // The manager mode is for one user: with a controller on both sides a popup says so.

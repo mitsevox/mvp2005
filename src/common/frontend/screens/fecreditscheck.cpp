@@ -33,15 +33,105 @@ enum eCreditPicture {
 };
 
 // The names of the goals and their pictures.
-extern const int kCreditTextIds[NUM_POINTS_GOALS];
-extern const unsigned int kCreditPictures[NUM_POINTS_GOALS];
+const int cFECreditsCheck::sTextIds[NUM_POINTS_GOALS] = {
+    17900, 17902, 17903, 17904, 17905, 17906, 17907, 22010, 22012, 22013, 22014, 17908, 17909,
+    17910, 17911, 17913, 17914, 22015, 22016, 17945, 17946, 22017, 22018, 17953, 22019, 17947,
+    17948, 17949, 17950, 17951, 17952, 22020, 17954, 22021, 22022, 17955, 17956, 22023, 22024,
+    22025, 22026, 22027, 22028, 22029, 22030, 22031, 22032, 22033, 22034, 22035, 22036, 22037,
+    22038, 17958, 20149, 20154, 22039, 22040, 22041, 22042, 22043, 20155, 20148, 20159, 20150,
+    20151, 20152, 20153, 22044, 20156, 20157, 20158, 20160, 20162, 23600, 23601, 23602, 23603,
+    23604, 23609, 23608, 23607, 23606, 23605, 23610, 23611, 23612, 23613, 23614, 23619, 23618,
+    23617, 23616, 23615, 23900, 23901, 23902, 23903, 23904, 23624, 23623, 23622, 23621, 23620
+};
+const unsigned int cFECreditsCheck::sPictures[NUM_POINTS_GOALS] = {
+    PICTURE_GAME, PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING,
+    PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING, PICTURE_PITCHING, PICTURE_PITCHING,
+    PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING,
+    PICTURE_RUNNING, PICTURE_RUNNING, PICTURE_RUNNING, PICTURE_PITCHING, PICTURE_LOGO,
+    PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO,
+    PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO,
+    PICTURE_LOGO, PICTURE_LOGO, PICTURE_LOGO, PICTURE_GAME, PICTURE_GAME, PICTURE_GAME,
+    PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE,
+    PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE,
+    PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE,
+    PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE,
+    PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE,
+    PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE, PICTURE_FACE,
+    PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING,
+    PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING, PICTURE_BATTING,
+    PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING,
+    PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING,
+    PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING,
+    PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING, PICTURE_PITCHING
+};
 
 // The goals of each category.
-enum { NUM_GAME_GOALS = 38, NUM_SHOWDOWN_GOALS = 36, NUM_MINIGAME_GOALS = 30 };
-extern const int kAllGoals[NUM_POINTS_GOALS];
-extern const int kGameGoals[NUM_GAME_GOALS];
-extern const int kShowdownGoals[NUM_SHOWDOWN_GOALS];
-extern const int kMinigameGoals[NUM_MINIGAME_GOALS];
+const int cFECreditsCheck::sAllGoals[NUM_POINTS_GOALS] = {
+    GOAL_EXTRA_INNING_WIN, GOAL_TEN_RUNS, GOAL_TWO_HOME_RUNS, GOAL_GRAND_SLAM, GOAL_BAT_600,
+    GOAL_BAT_800, GOAL_BAT_1000, GOAL_TRIPLE, GOAL_TEN_STRIKEOUTS, GOAL_FIFTEEN_STRIKEOUTS,
+    GOAL_TWENTY_STRIKEOUTS, GOAL_COMPLETE_GAME, GOAL_SHUTOUT, GOAL_NO_HITTER, GOAL_PERFECT_GAME,
+    GOAL_STEAL_HOME, GOAL_TWO_STEALS, GOAL_FOUR_TEAM_STEALS, GOAL_THROW_OUT_AT_HOME,
+    GOAL_BEAT_NYY, GOAL_BEAT_BOS, GOAL_BEAT_FLA, GOAL_BEAT_HOU, GOAL_BEAT_CHC, GOAL_BEAT_PHI,
+    GOAL_BEAT_ANA, GOAL_BEAT_SF, GOAL_BEAT_SEA, GOAL_BEAT_NYM, GOAL_BEAT_TOR, GOAL_BEAT_BAL,
+    GOAL_BEAT_LA, GOAL_BEAT_ATL, GOAL_BEAT_TEX, GOAL_BEAT_MIN, GOAL_MINORS_LEVEL_1,
+    GOAL_MINORS_LEVEL_2, GOAL_MINORS_LEVEL_3, GOAL_SHOWDOWN_DOWD, GOAL_SHOWDOWN_BURNITZ,
+    GOAL_SHOWDOWN_FINLEY, GOAL_SHOWDOWN_GONZALEZ, GOAL_SHOWDOWN_ABREU, GOAL_SHOWDOWN_BELTRAN,
+    GOAL_SHOWDOWN_BELTRE, GOAL_SHOWDOWN_BLALOCK, GOAL_SHOWDOWN_CABRERA, GOAL_SHOWDOWN_CASTILLA,
+    GOAL_SHOWDOWN_DUNN, GOAL_SHOWDOWN_GLAUS, GOAL_SHOWDOWN_LOWELL, GOAL_SHOWDOWN_ALOU,
+    GOAL_SHOWDOWN_CHAVEZ, GOAL_SHOWDOWN_PUJOLS, GOAL_SHOWDOWN_THOME, GOAL_SHOWDOWN_GIAMBI,
+    GOAL_SHOWDOWN_CHOI, GOAL_SHOWDOWN_ORTIZ, GOAL_SHOWDOWN_BURRELL, GOAL_SHOWDOWN_DYE,
+    GOAL_SHOWDOWN_EDMONDS, GOAL_SHOWDOWN_SOSA, GOAL_SHOWDOWN_RODRIGUEZ, GOAL_SHOWDOWN_RAMIREZ,
+    GOAL_SHOWDOWN_SEXSON, GOAL_SHOWDOWN_LOPEZ, GOAL_SHOWDOWN_DELGADO, GOAL_SHOWDOWN_THOMAS,
+    GOAL_SHOWDOWN_BIGGIO, GOAL_SHOWDOWN_BAGWELL, GOAL_SHOWDOWN_SHEFFIELD,
+    GOAL_SHOWDOWN_PALMEIRO, GOAL_SHOWDOWN_BOONE, GOAL_SHOWDOWN_HELTON, GOAL_BATTING_MINIGAME,
+    GOAL_BATTING_MINIGAME + 1, GOAL_BATTING_MINIGAME + 2, GOAL_BATTING_MINIGAME + 3,
+    GOAL_BATTING_MINIGAME + 4, GOAL_BATTING_MINIGAME_COUNT, GOAL_BATTING_MINIGAME_COUNT + 1,
+    GOAL_BATTING_MINIGAME_COUNT + 2, GOAL_BATTING_MINIGAME_COUNT + 3,
+    GOAL_BATTING_MINIGAME_COUNT + 4, GOAL_PITCHING_MINIGAME_1, GOAL_PITCHING_MINIGAME_1 + 1,
+    GOAL_PITCHING_MINIGAME_1 + 2, GOAL_PITCHING_MINIGAME_1 + 3, GOAL_PITCHING_MINIGAME_1 + 4,
+    GOAL_PITCHING_MINIGAME_1_COUNT, GOAL_PITCHING_MINIGAME_1_COUNT + 1,
+    GOAL_PITCHING_MINIGAME_1_COUNT + 2, GOAL_PITCHING_MINIGAME_1_COUNT + 3,
+    GOAL_PITCHING_MINIGAME_1_COUNT + 4, GOAL_PITCHING_MINIGAME_2, GOAL_PITCHING_MINIGAME_2 + 1,
+    GOAL_PITCHING_MINIGAME_2 + 2, GOAL_PITCHING_MINIGAME_2 + 3, GOAL_PITCHING_MINIGAME_2 + 4,
+    GOAL_PITCHING_MINIGAME_2_COUNT, GOAL_PITCHING_MINIGAME_2_COUNT + 1,
+    GOAL_PITCHING_MINIGAME_2_COUNT + 2, GOAL_PITCHING_MINIGAME_2_COUNT + 3,
+    GOAL_PITCHING_MINIGAME_2_COUNT + 4
+};
+const int cFECreditsCheck::sGameGoals[NUM_GAME_GOALS] = {
+    GOAL_EXTRA_INNING_WIN, GOAL_TEN_RUNS, GOAL_TWO_HOME_RUNS, GOAL_GRAND_SLAM, GOAL_BAT_600,
+    GOAL_BAT_800, GOAL_BAT_1000, GOAL_TRIPLE, GOAL_TEN_STRIKEOUTS, GOAL_FIFTEEN_STRIKEOUTS,
+    GOAL_TWENTY_STRIKEOUTS, GOAL_COMPLETE_GAME, GOAL_SHUTOUT, GOAL_NO_HITTER, GOAL_PERFECT_GAME,
+    GOAL_STEAL_HOME, GOAL_TWO_STEALS, GOAL_FOUR_TEAM_STEALS, GOAL_THROW_OUT_AT_HOME,
+    GOAL_BEAT_NYY, GOAL_BEAT_BOS, GOAL_BEAT_FLA, GOAL_BEAT_HOU, GOAL_BEAT_CHC, GOAL_BEAT_PHI,
+    GOAL_BEAT_ANA, GOAL_BEAT_SF, GOAL_BEAT_SEA, GOAL_BEAT_NYM, GOAL_BEAT_TOR, GOAL_BEAT_BAL,
+    GOAL_BEAT_LA, GOAL_BEAT_ATL, GOAL_BEAT_TEX, GOAL_BEAT_MIN, GOAL_MINORS_LEVEL_1,
+    GOAL_MINORS_LEVEL_2, GOAL_MINORS_LEVEL_3
+};
+const int cFECreditsCheck::sShowdownGoals[NUM_SHOWDOWN_GOALS] = {
+    GOAL_SHOWDOWN_DOWD, GOAL_SHOWDOWN_BURNITZ, GOAL_SHOWDOWN_FINLEY, GOAL_SHOWDOWN_GONZALEZ,
+    GOAL_SHOWDOWN_ABREU, GOAL_SHOWDOWN_BELTRAN, GOAL_SHOWDOWN_BELTRE, GOAL_SHOWDOWN_BLALOCK,
+    GOAL_SHOWDOWN_CABRERA, GOAL_SHOWDOWN_CASTILLA, GOAL_SHOWDOWN_DUNN, GOAL_SHOWDOWN_GLAUS,
+    GOAL_SHOWDOWN_LOWELL, GOAL_SHOWDOWN_ALOU, GOAL_SHOWDOWN_CHAVEZ, GOAL_SHOWDOWN_PUJOLS,
+    GOAL_SHOWDOWN_THOME, GOAL_SHOWDOWN_GIAMBI, GOAL_SHOWDOWN_CHOI, GOAL_SHOWDOWN_ORTIZ,
+    GOAL_SHOWDOWN_BURRELL, GOAL_SHOWDOWN_DYE, GOAL_SHOWDOWN_EDMONDS, GOAL_SHOWDOWN_SOSA,
+    GOAL_SHOWDOWN_RODRIGUEZ, GOAL_SHOWDOWN_RAMIREZ, GOAL_SHOWDOWN_SEXSON, GOAL_SHOWDOWN_LOPEZ,
+    GOAL_SHOWDOWN_DELGADO, GOAL_SHOWDOWN_THOMAS, GOAL_SHOWDOWN_BIGGIO, GOAL_SHOWDOWN_BAGWELL,
+    GOAL_SHOWDOWN_SHEFFIELD, GOAL_SHOWDOWN_PALMEIRO, GOAL_SHOWDOWN_BOONE, GOAL_SHOWDOWN_HELTON
+};
+const int cFECreditsCheck::sMinigameGoals[NUM_MINIGAME_GOALS] = {
+    GOAL_BATTING_MINIGAME, GOAL_BATTING_MINIGAME + 1, GOAL_BATTING_MINIGAME + 2,
+    GOAL_BATTING_MINIGAME + 3, GOAL_BATTING_MINIGAME + 4, GOAL_BATTING_MINIGAME_COUNT,
+    GOAL_BATTING_MINIGAME_COUNT + 1, GOAL_BATTING_MINIGAME_COUNT + 2,
+    GOAL_BATTING_MINIGAME_COUNT + 3, GOAL_BATTING_MINIGAME_COUNT + 4, GOAL_PITCHING_MINIGAME_1,
+    GOAL_PITCHING_MINIGAME_1 + 1, GOAL_PITCHING_MINIGAME_1 + 2, GOAL_PITCHING_MINIGAME_1 + 3,
+    GOAL_PITCHING_MINIGAME_1 + 4, GOAL_PITCHING_MINIGAME_1_COUNT, GOAL_PITCHING_MINIGAME_1_COUNT
+    + 1, GOAL_PITCHING_MINIGAME_1_COUNT + 2, GOAL_PITCHING_MINIGAME_1_COUNT + 3,
+    GOAL_PITCHING_MINIGAME_1_COUNT + 4, GOAL_PITCHING_MINIGAME_2, GOAL_PITCHING_MINIGAME_2 + 1,
+    GOAL_PITCHING_MINIGAME_2 + 2, GOAL_PITCHING_MINIGAME_2 + 3, GOAL_PITCHING_MINIGAME_2 + 4,
+    GOAL_PITCHING_MINIGAME_2_COUNT, GOAL_PITCHING_MINIGAME_2_COUNT + 1,
+    GOAL_PITCHING_MINIGAME_2_COUNT + 2, GOAL_PITCHING_MINIGAME_2_COUNT + 3,
+    GOAL_PITCHING_MINIGAME_2_COUNT + 4
+};
 
 // Starts with nothing looked up or chosen.
 cFECreditsCheck::cFECreditsCheck(const char* name, bool visible, bool enabled, int x, int y,
@@ -90,6 +180,95 @@ void cFECreditsCheck::OnEnter() {
     UpdatePictures();
 }
 
+// Follows the list as it scrolls: other rows in view need other pictures.
+void cFECreditsCheck::Update() {
+    cFEMenuScreen::Update();
+    int row = mCell->GetFirstVisibleRow();
+    if (row != mFirstRow) {
+        mFirstRow = row;
+        UpdatePictures();
+    }
+}
+
+// Leaves the screen.
+bool cFECreditsCheck::OnBack(int pad) {
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
+
+// Moves up in the list of credits.
+bool cFECreditsCheck::OnUp(int pad) {
+    UpdatePictures();
+    mCell->OnUp();
+    return true;
+}
+
+// Up was let go: the list of credits stops scrolling.
+bool cFECreditsCheck::OnUpReleased(int pad) {
+    mCell->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list of credits.
+bool cFECreditsCheck::OnDown(int pad) {
+    UpdatePictures();
+    mCell->OnDown();
+    return true;
+}
+
+// Down was let go: the list of credits stops scrolling.
+bool cFECreditsCheck::OnDownReleased(int pad) {
+    mCell->OnDownReleased();
+    return true;
+}
+
+// Turns the category back.
+bool cFECreditsCheck::OnLeft(int pad) {
+    mCategorySpin->OnPrevious(true);
+    return true;
+}
+
+// Stops turning the category back.
+bool cFECreditsCheck::OnLeftReleased(int pad) {
+    mCategorySpin->OnPreviousReleased();
+    return true;
+}
+
+// Turns the category on.
+bool cFECreditsCheck::OnRight(int pad) {
+    mCategorySpin->OnNext(true);
+    return true;
+}
+
+// Stops turning the category on.
+bool cFECreditsCheck::OnRightReleased(int pad) {
+    mCategorySpin->OnNextReleased();
+    return true;
+}
+
+// The pointer selects a row.
+bool cFECreditsCheck::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mCell) {
+        mCell->SetRow(column);
+        return true;
+    }
+    return false;
+}
+
+// Another category was chosen: lists it and loads its pictures afresh.
+void cFECreditsCheck::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mCategorySpin) {
+        mCategory = spin->Get("CATEGORY", true)->AsTextList()->GetValue();
+        cOnDemandManager::Get()->CancelLoads();
+        cOnDemandManager::Get()->SetFileLimit(9);
+        mPictureRow = -1;
+        UpdateList();
+        UpdatePictures();
+    }
+}
+
 // Lists the goals of the category: the icon, the name, what it is worth, and for a goal that the
 // user has reached a mark, another one if it can be reached again. With fewer than four goals the
 // parts of the empty rows leave the screen, but the cell that goes with them is the one a row
@@ -98,16 +277,16 @@ void cFECreditsCheck::UpdateList() {
     const int* goals = 0;
     int count = 0;
     if (mCategory == CREDITS_GAMES) {
-        goals = kGameGoals;
+        goals = sGameGoals;
         count = NUM_GAME_GOALS;
     } else if (mCategory == CREDITS_SHOWDOWN) {
-        goals = kShowdownGoals;
+        goals = sShowdownGoals;
         count = NUM_SHOWDOWN_GOALS;
     } else if (mCategory == CREDITS_MINIGAMES) {
-        goals = kMinigameGoals;
+        goals = sMinigameGoals;
         count = NUM_MINIGAME_GOALS;
     } else if (mCategory == CREDITS_ALL) {
-        goals = kAllGoals;
+        goals = sAllGoals;
         count = NUM_POINTS_GOALS;
     }
 
@@ -117,7 +296,7 @@ void cFECreditsCheck::UpdateList() {
         unsigned int picture = GetPicture(goals[i]);
         if (picture <= PICTURE_RUNNING)
             mCell->SetCellValue(i, 0, picture, FEELEMENT_SHAPE_LIST);
-        mCell->SetCellText(i, 1, gLocale->GetText(kCreditTextIds[goals[i]]),
+        mCell->SetCellText(i, 1, gLocale->GetText(sTextIds[goals[i]]),
                            FEELEMENT_TEXT_BUTTON);
         char points[400];
         sprintf(points, "%d", GetGoalPoints(goals[i]));
@@ -166,7 +345,7 @@ void cFECreditsCheck::UpdateList() {
 unsigned int cFECreditsCheck::GetPicture(int goal) {
     if (goal < 0 || goal >= NUM_POINTS_GOALS)
         return PICTURE_NONE;
-    return kCreditPictures[goal];
+    return sPictures[goal];
 }
 
 // Shows the pictures of the rows in view: an icon, the logo of the club that has to be beaten, or
@@ -180,16 +359,16 @@ void cFECreditsCheck::UpdatePictures() {
     const int* goals = 0;
     int count = 0;
     if (mCategory == CREDITS_GAMES) {
-        goals = kGameGoals;
+        goals = sGameGoals;
         count = NUM_GAME_GOALS;
     } else if (mCategory == CREDITS_SHOWDOWN) {
-        goals = kShowdownGoals;
+        goals = sShowdownGoals;
         count = NUM_SHOWDOWN_GOALS;
     } else if (mCategory == CREDITS_MINIGAMES) {
-        goals = kMinigameGoals;
+        goals = sMinigameGoals;
         count = NUM_MINIGAME_GOALS;
     } else if (mCategory == CREDITS_ALL) {
-        goals = kAllGoals;
+        goals = sAllGoals;
         count = NUM_POINTS_GOALS;
     }
 
@@ -396,93 +575,4 @@ void cFECreditsCheck::UpdatePictures() {
         }
     }
     mPictureRow = firstRow;
-}
-
-// Follows the list as it scrolls: other rows in view need other pictures.
-void cFECreditsCheck::Update() {
-    cFEMenuScreen::Update();
-    int row = mCell->GetFirstVisibleRow();
-    if (row != mFirstRow) {
-        mFirstRow = row;
-        UpdatePictures();
-    }
-}
-
-// Leaves the screen.
-bool cFECreditsCheck::OnBack(int pad) {
-    cFEScreenName name;
-    name = "BACK";
-    cFEManager::Get()->GoToScreen(name.mText, this);
-    return true;
-}
-
-// Moves up in the list of credits.
-bool cFECreditsCheck::OnUp(int pad) {
-    UpdatePictures();
-    mCell->OnUp();
-    return true;
-}
-
-// Up was let go: the list of credits stops scrolling.
-bool cFECreditsCheck::OnUpReleased(int pad) {
-    mCell->OnUpReleased();
-    return true;
-}
-
-// Moves down in the list of credits.
-bool cFECreditsCheck::OnDown(int pad) {
-    UpdatePictures();
-    mCell->OnDown();
-    return true;
-}
-
-// Down was let go: the list of credits stops scrolling.
-bool cFECreditsCheck::OnDownReleased(int pad) {
-    mCell->OnDownReleased();
-    return true;
-}
-
-// Turns the category back.
-bool cFECreditsCheck::OnLeft(int pad) {
-    mCategorySpin->OnPrevious(true);
-    return true;
-}
-
-// Stops turning the category back.
-bool cFECreditsCheck::OnLeftReleased(int pad) {
-    mCategorySpin->OnPreviousReleased();
-    return true;
-}
-
-// Turns the category on.
-bool cFECreditsCheck::OnRight(int pad) {
-    mCategorySpin->OnNext(true);
-    return true;
-}
-
-// Stops turning the category on.
-bool cFECreditsCheck::OnRightReleased(int pad) {
-    mCategorySpin->OnNextReleased();
-    return true;
-}
-
-// The pointer selects a row.
-bool cFECreditsCheck::OnPointer(cFEElement* element, int row, int column, int value) {
-    if (element == mCell) {
-        mCell->SetRow(column);
-        return true;
-    }
-    return false;
-}
-
-// Another category was chosen: lists it and loads its pictures afresh.
-void cFECreditsCheck::OnSpin(cFESpinGroup* spin, bool next) {
-    if (spin == mCategorySpin) {
-        mCategory = spin->Get("CATEGORY", true)->AsTextList()->GetValue();
-        cOnDemandManager::Get()->CancelLoads();
-        cOnDemandManager::Get()->SetFileLimit(9);
-        mPictureRow = -1;
-        UpdateList();
-        UpdatePictures();
-    }
 }

@@ -499,14 +499,6 @@ void cFEFHireStaff::UpdateCounts() {
     ShowMoney(Get("BANKGRP", true)->AsGroup(), gDatabase->GetLabelRowWord(0));
 }
 
-// Lights a list, makes it the one in use and shows the person who is selected there.
-void cFEFHireStaff::SetActiveGrid(cFEGridGroup* grid) {
-    mActiveGrid->SetHighlighted(false);
-    mActiveGrid = grid;
-    mActiveGrid->SetHighlighted(true);
-    UpdateCard();
-}
-
 // The person selected in the list of people without a job.
 int cFEFHireStaff::GetSelectedStaff() {
     return mFreeStaff[mUnsignedGrid->GetRow()];
@@ -523,6 +515,14 @@ void cFEFHireStaff::HireStaff(int staff) {
         UpdateTeamStaff();
         UpdateCounts();
     }
+}
+
+// Lights a list, makes it the one in use and shows the person who is selected there.
+void cFEFHireStaff::SetActiveGrid(cFEGridGroup* grid) {
+    mActiveGrid->SetHighlighted(false);
+    mActiveGrid = grid;
+    mActiveGrid->SetHighlighted(true);
+    UpdateCard();
 }
 
 // After the staff draft goes on to the draft of the players or to the season, and otherwise to the
@@ -628,13 +628,6 @@ void cFEFHireStaff::ShowTeam(int team) {
     UpdateTeamStaff();
 }
 
-// Brings the card, the ratings and the counts up to date.
-void cFEFHireStaff::UpdateCard() {
-    ShowRatings(GetPosition());
-    UpdateCounts();
-    ShowSelectedPerson();
-}
-
 // Shows the ratings that go with a job, as long as there is somebody to rate.
 void cFEFHireStaff::ShowRatings(int position) {
     mPitchingInfo->SetVisible(false);
@@ -666,6 +659,13 @@ void cFEFHireStaff::ShowRatings(int position) {
             break;
         }
     }
+}
+
+// Brings the card, the ratings and the counts up to date.
+void cFEFHireStaff::UpdateCard() {
+    ShowRatings(GetPosition());
+    UpdateCounts();
+    ShowSelectedPerson();
 }
 
 // Lists the ten positions. The screen starts at the one it was opened for, or at the first when the
