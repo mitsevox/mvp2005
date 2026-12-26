@@ -28,7 +28,8 @@ float floorf(float x);
 
 class cGameLoop;
 
-// Called after every block the library allocates.
+// Called after a block that the library takes straight from a heap. A block for a heap that has a
+// slot in the registry comes without the call.
 void (*gAllocationHook)() = 0;
 const char* gUnk8062424C = " #@ "; // nothing reads it
 
@@ -50,7 +51,7 @@ int gAnimationEndEvent = 1;
 int gDefaultActionState = 0;
 const char* gActionStateNames = 0;
 
-// How many settings one tuning record can have, and how many each table has room for.
+// How many settings one tuning record can have, and how many records each table has room for.
 int gTuningMemberCapacity = 1000;
 int gDefaultTableCapacity = 0;
 int gPrimaryTableCapacity = 0;

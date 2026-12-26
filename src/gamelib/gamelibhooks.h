@@ -79,7 +79,7 @@ extern int gSecondaryTableCapacity;
 extern int gFallbackTableCapacity;
 extern int gCompanionTableCapacity;
 
-// How many settings each of the tuning tables (tunables.h) has room for.
+// How many records each of the tuning tables (tunables.h) has room for.
 inline void SetTuningTableCapacities(int defaults, int primary, int secondary, int fallback, int companion)
 {
     gDefaultTableCapacity = defaults;

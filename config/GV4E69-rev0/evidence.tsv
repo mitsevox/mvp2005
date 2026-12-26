@@ -69690,7 +69690,7 @@ name	0x80624240	-	gUnk80624240	inferred	-	-	T4 (E6). guess: placeholder name (do
 data	0x80624240	0x80624244	gUnk80624240	target	exact	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
 name	0x80624244	-	gUnk80624244	inferred	-	-	T4 (E6). guess: placeholder name (docs/placeholders.tsv). InitializeSystem stores 110 there with the tag at 0x80624234 (0x8014C18C) and nothing reads it.
 data	0x80624244	0x80624248	gUnk80624244	target	exact	provisional	Our definition has this size and the original bytes; the object is not linked from our source yet.
-name	0x80624248	-	gAllocationHook	inferred	-	-	T3 (E6). MemoryXAlloc calls it after each block it allocates (0x803772B4). InitializeSystem sets it to the function that samples the heaps' free space (0x8014BF2C). The name is ours.
+name	0x80624248	-	gAllocationHook	inferred	-	-	T3 (E6). MemoryXAlloc calls it after a block that it takes straight from a heap (0x803772B4), not after one that AllocateFromHeapSlot gets for it. InitializeSystem sets it to the function that samples the heaps' free space (0x8014BF2C). The name is ours.
 data	0x80624248	0x8062424C	gAllocationHook	target	provisional	exact	Our definition has this size and the original bytes; the object is not linked from our source yet.
 name	0x8062424C	-	gUnk8062424C	inferred	-	-	T4 (E6). guess: placeholder name (docs/placeholders.tsv). A pointer to " #@ " that nothing reads.
 name	0x80624250	-	gTuningTypeCount	inferred	-	-	T3 (E6). The number of entries in use in the list of tuning records: registering one stores it at this index and adds one (0x8037B984..0x8037B9BC). The name is ours.
