@@ -1595,8 +1595,9 @@ enum eHitField {
 // point where the ball comes down. A ball somebody can catch in the air is a fly, and its depth
 // goes by where it first comes low enough to catch. The fielding minigame has a play of its own.
 //
-// To the shallow outfield the plays are those for singles and pop-flies, past it those for doubles
-// and long flies, and there the parts along the foul lines have their own. A ball over the wall has
+// To the shallow outfield the plays are those for singles and pop-flies, but a pop-fly to right
+// with the lead runner on first or second gets that of a double. Past it they are those for doubles
+// and long flies, and doubles have their own along the foul lines. A ball over the wall has
 // one play to each side. One in the infield gets a sacrifice bunt play, by the lead runner's base,
 // and a foul ball there that of a foul single. With the bases loaded a single to left gets the play
 // for runners on second and third, because the test for those comes after the one for all three.
@@ -1613,7 +1614,7 @@ int FieldingPredictor::ChooseHitPlay()
         point = mPredictions.mHighCatchPoint;
     }
     int depth = GetHitDepth(fly, point);
-    int field;
+    eHitField field;
     if (depth == HIT_DEEP || depth == HIT_OVER_WALL) {
         const COORD3 leftFoul = { 90.0f, 1.0f, -2.0f };
         const COORD3 leftLine = { 90.0f, 1.0f, 25.0f };

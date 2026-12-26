@@ -1604,7 +1604,7 @@ bool cLivePlayAI::PlanMovingCatch(cPlayer* fielder, cPlayer* receiver, int base,
         DrawDebugCylinder(caught, cFloatColor(249, 226, 76, 255), 2.0f, 12.0f);
         DrawDebugCylinder(middle, cFloatColor(255, 255, 255, 255), 2.0f, 12.0f);
         COORD3 above = { middle.x, middle.y + 6.0f, middle.z };
-        DrawDebugLabel(above, cFloatColor(255, 255, 255, 255));
+        DrawDebugSphere(above, cFloatColor(255, 255, 255, 255), 2.0f);
         if (Abs(gloveTime - ballTime) < close) {
             *catchTime = gloveTime;
             *arrival = ballTime;
@@ -4825,13 +4825,15 @@ void cLivePlayAI::PlanBaseCover(int slot, FielderTask* task)
 // Plans where a fielder backs up the one who covers a base (task 17): behind the point the ball
 // goes to, 30 feet farther along its way, 90 at first base and 12 in a rundown, but eight feet
 // clear of the base lines. The ball's way is the throw to the one who covers the base, or else from
-// whoever has or will have the ball to the base. Once they hold it at the base, it comes from the
-// other base of a rundown, from the mound when they are within six feet of the base, or else from
-// where they are. When the straight way to the spot leads within eight feet of the point, and the
-// fielder has over six feet to go to there, they head around it first, 12 feet to the side.
+// whoever has or will have the ball to the base. Once the one who covers it has the ball, wherever
+// they are, it comes from the other base of a rundown, from the mound when they are within six feet
+// of the base, or else from where they are. When the straight way to the spot leads within eight
+// feet of the point, and the fielder has over six feet to go to there, they head around it first,
+// 12 feet to the side.
 //
-// A fielder who has a spot keeps it once the ball is held at the base, and slows down within 30
-// feet of it. In a rundown they go all out. They always face the ball.
+// A fielder who has a spot keeps it once the one who covers the base has the ball, and within 30
+// feet of it they run. Otherwise they go all out in a rundown, jog when mUnk48 is 1, and keep the
+// pace they have when neither is so. They always face the ball.
 void cLivePlayAI::PlanBaseBackup(int slot, FielderTask* task)
 {
     cPlayer* fielder = GetDefender(slot);
@@ -6660,9 +6662,9 @@ void cLivePlayAI::UpdateTask47(int slot, FielderTaskRecord* record)
 
 // Task 48 is the user's cutoff man, who can cut off a throw to a base. On the first update after
 // the ball has left the thrower, it works out where the ball will pass them in the next 3.5
-// seconds. They can cut it off when that is at least 30 feet from the thrower, not over 9.5 feet
-// up, and they can be there 0.2 seconds before the ball. A fielder who can't still goes there when
-// they would be less than 0.4 seconds late.
+// seconds. When that is at least 30 feet from the thrower and not over 9.5 feet up, they go there,
+// and they can cut the throw off if they can be there 0.2 seconds before the ball. One who can't
+// still goes there, however late; within 0.4 seconds the spot is set again, with its height.
 //
 // While the ball is more than a second away the user can press the button for it. Then the fielder
 // gives up their base and catches the ball there, and the one who was on the ball gets task 41. In

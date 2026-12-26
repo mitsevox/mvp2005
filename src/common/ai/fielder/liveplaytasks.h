@@ -17,10 +17,6 @@ static inline void DrawDebugCylinder(const COORD3&, const cFloatColor&, float, f
 {
 }
 
-static inline void DrawDebugLabel(const COORD3&, const cFloatColor&)
-{
-}
-
 // The live-play update a result was worked out in, so it is worked out once an update. The name is
 // ours.
 class LivePlayUpdateMark {

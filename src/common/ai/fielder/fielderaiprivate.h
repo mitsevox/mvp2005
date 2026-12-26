@@ -325,7 +325,6 @@ static inline float GetSide(COORD3 line, COORD3 point)
     return line.x * point.z - line.z * point.x;
 }
 
-
 // An angle in degrees, brought into -180 to 180.
 static inline float WrapDegrees(float angle)
 {
