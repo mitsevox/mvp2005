@@ -38,6 +38,10 @@ extern "C" {
 #ifndef __ieee754_exp
 #define __ieee754_exp exp /* MVP: e_exp.c, ef_log.c (not in re4) */
 #endif
+#ifndef __ieee754_acos
+#define __ieee754_acos acos /* MVP: e_acos.c, ef_exp.c (not in re4) */
+#endif
+#define __ieee754_expf expf
 #define __ieee754_logf logf
 #define __ieee754_sqrtf sqrtf
 #define __ieee754_powf powf
@@ -49,6 +53,7 @@ extern "C" {
 extern double __ieee754_sqrt __P((double));
 extern double __ieee754_pow __P((double, double));
 extern double __ieee754_log __P((double));
+extern double __ieee754_acos __P((double));
 extern double __ieee754_exp __P((double));
 extern double __ieee754_log10 __P((double));
 extern double __ieee754_atan2 __P((double, double));
@@ -74,6 +79,7 @@ extern int __kernel_rem_pio2 __P((double *, double *, int, int, int, const __int
 /* ieee style elementary float functions */
 extern float __ieee754_sqrtf __P((float));
 extern float __ieee754_logf __P((float));
+extern float __ieee754_expf __P((float));
 extern float __ieee754_powf __P((float, float));
 extern float __ieee754_acosf __P((float));
 extern float __ieee754_asinf __P((float));

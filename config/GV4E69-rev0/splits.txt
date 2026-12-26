@@ -1890,6 +1890,14 @@ libc/math_support.c:
 	.rodata     start:0x8060EF38 end:0x8060F018
 	.sdata2     start:0x806EFC60 end:0x806EFCE0
 
+libm/e_acos.c:
+	.sdata      start:0x806EEB60 end:0x806EEBE0
+	.sdata2     start:0x806EFCE8 end:0x806EFD58
+
+libm/e_atan2.c:
+	.sdata      start:0x806EEBE0 end:0x806EEC38
+	.sdata2     start:0x806EFD58 end:0x806EFD88
+
 libc/closer.c:
 	.text       start:0x8040F5FC end:0x8040F64C
 
@@ -1932,135 +1940,165 @@ libm/e_exp.c:
 	.sdata      start:0x806EEC38 end:0x806EECB0
 	.sdata2     start:0x806EFD88 end:0x806EFE10
 
-libm/e_log.cpp:
+libm/e_log.c:
 	.text       start:0x8040FF1C end:0x804101AC
 	.sdata      start:0x806EECB0 end:0x806EED38
+	.sdata2     start:0x806EFE10 end:0x806EFE68
 
-libm/e_sqrt.cpp:
+libm/e_sqrt.c:
 	.text       start:0x804101AC end:0x804103C0
+	.sdata2     start:0x806EFE68 end:0x806EFE78
+
+libm/s_atan.c:
+	.sdata      start:0x806EED38 end:0x806EED60
+	.sdata2     start:0x806EFE78 end:0x806EFF20
 
 libm/s_ceil.c:
 	.text       start:0x804103C0 end:0x80410518
 	.sdata      start:0x806EED60 end:0x806EED70
 	.sdata2     start:0x806EFF20 end:0x806EFF28
 
-libm/s_cos.cpp:
+libm/s_cos.c:
 	.text       start:0x80410518 end:0x804105F8
 	.sdata      start:0x806EED70 end:0x806EED78
 
-libm/s_fabs.cpp:
+libm/s_fabs.c:
 	.text       start:0x804105F8 end:0x80410634
 
-libm/s_floor.cpp:
+libm/s_floor.c:
 	.text       start:0x80410634 end:0x80410790
 	.sdata      start:0x806EED78 end:0x806EED88
+	.sdata2     start:0x806EFF28 end:0x806EFF30
 
 libm/s_sin.c:
 	.text       start:0x80410790 end:0x80410870
 	.sdata      start:0x806EED88 end:0x806EED90
 
-libm/ef_acos.cpp:
+libm/s_tan.c:
+	.sdata      start:0x806EED90 end:0x806EED98
+
+libm/ef_acos.c:
 	.text       start:0x80410870 end:0x80410ABC
 	.sdata      start:0x806EED98 end:0x806EEDE0
+	.sdata2     start:0x806EFF30 end:0x806EFF68
 
-libm/ef_asin.cpp:
+libm/ef_asin.c:
 	.text       start:0x80410ABC end:0x80410CE8
 	.sdata      start:0x806EEDE0 end:0x806EEE20
+	.sdata2     start:0x806EFF68 end:0x806EFFA4
 
-libm/ef_atan2.cpp:
+libm/ef_atan2.c:
 	.text       start:0x80410CE8 end:0x80410F08
 	.sdata      start:0x806EEE20 end:0x806EEE50
+	.sdata2     start:0x806EFFA4 end:0x806EFFBC
+
+libm/ef_exp.c:
+	.sdata      start:0x806EEE50 end:0x806EEE98
+	.sdata2     start:0x806EFFBC end:0x806F0000
 
 libm/ef_log.c:
 	.text       start:0x80410F08 end:0x80411188
 	.sdata      start:0x806EEE98 end:0x806EEEE0
 	.sdata2     start:0x806F0000 end:0x806F002C
 
-libm/ef_sqrt.cpp:
+libm/ef_sqrt.c:
 	.text       start:0x80411188 end:0x80411280
+	.sdata2     start:0x806F002C end:0x806F0034
 
-libm/sf_atan.cpp:
+libm/sf_atan.c:
 	.text       start:0x80411280 end:0x80411490
 	.sdata      start:0x806EEEE0 end:0x806EEEF4
-	.sdata2     start:0x806F0034 end:0x806F0080
+	.sdata2     start:0x806F0034 end:0x806F0088
 
 libm/sf_ceil.c:
 	.text       start:0x80411490 end:0x80411554
 	.sdata      start:0x806EEEF4 end:0x806EEEFC
 	.sdata2     start:0x806F0088 end:0x806F008C
 
-libm/sf_cos.cpp:
+libm/sf_cos.c:
 	.text       start:0x80411554 end:0x80411630
 	.sdata      start:0x806EEEFC end:0x806EEF00
+	.sdata2     start:0x806F008C end:0x806F0090
 
-libm/sf_fabs.cpp:
+libm/sf_fabs.c:
 	.text       start:0x80411630 end:0x80411654
 
-libm/sf_floor.cpp:
+libm/sf_floor.c:
 	.text       start:0x80411654 end:0x8041171C
 	.sdata      start:0x806EEF00 end:0x806EEF08
+	.sdata2     start:0x806F0090 end:0x806F0094
 
-libm/sf_sin.cpp:
+libm/sf_sin.c:
 	.text       start:0x8041171C end:0x804117F8
 	.sdata      start:0x806EEF08 end:0x806EEF0C
 
-libm/sf_tan.cpp:
+libm/sf_tan.c:
 	.text       start:0x804117F8 end:0x80411878
 	.sdata      start:0x806EEF0C end:0x806EEF10
 
-libm/k_cos.cpp:
+libm/k_cos.c:
 	.text       start:0x80411878 end:0x8041196C
 	.sdata      start:0x806EEF10 end:0x806EEF58
+	.sdata2     start:0x806F0098 end:0x806F00D0
 
-libm/k_sin.cpp:
+libm/k_sin.c:
 	.text       start:0x8041196C end:0x80411A18
 	.sdata      start:0x806EEF58 end:0x806EEF90
+	.sdata2     start:0x806F00D0 end:0x806F0108
 
-libm/e_rem_pio2.cpp:
+libm/k_tan.c:
+	.sdata      start:0x806EEF90 end:0x806EEFC0
+	.sdata2     start:0x806F0108 end:0x806F0188
+
+libm/e_rem_pio2.c:
 	.text       start:0x80411A18 end:0x80411D7C
 	.sdata      start:0x806EEFC0 end:0x806EF018
-	.sdata2     start:0x806F0188 end:0x806F0310
+	.sdata2     start:0x806F0188 end:0x806F0360
 
-libm/kf_cos.cpp:
+libm/kf_cos.c:
 	.text       start:0x80411D7C end:0x80411E68
 	.sdata      start:0x806EF018 end:0x806EF03C
+	.sdata2     start:0x806F0360 end:0x806F037C
 
-libm/kf_sin.cpp:
+libm/kf_sin.c:
 	.text       start:0x80411E68 end:0x80411F14
 	.sdata      start:0x806EF03C end:0x806EF058
+	.sdata2     start:0x806F037C end:0x806F0398
 
-libm/kf_tan.cpp:
+libm/kf_tan.c:
 	.text       start:0x80411F14 end:0x80412128
 	.sdata      start:0x806EF058 end:0x806EF078
-	.sdata2     start:0x806F03A4 end:0x806F03D8
+	.sdata2     start:0x806F0398 end:0x806F03D8
 
-libm/ef_rem_pio2.cpp:
+libm/ef_rem_pio2.c:
 	.text       start:0x80412128 end:0x80412478
 	.sdata      start:0x806EF078 end:0x806EF0B0
-	.sdata2     start:0x806F03D8 end:0x806F0770
+	.sdata2     start:0x806F03D8 end:0x806F0798
 
-libm/k_rem_pio2.cpp:
+libm/k_rem_pio2.c:
 	.text       start:0x80412478 end:0x80412D00
 	.sdata      start:0x806EF0B0 end:0x806EF0F0
-	.sdata2     start:0x806F0798 end:0x806F07E8
+	.sdata2     start:0x806F0798 end:0x806F0808
 
-libm/kf_rem_pio2.cpp:
+libm/kf_rem_pio2.c:
 	.text       start:0x80412D00 end:0x80413584
 	.sdata      start:0x806EF0F0 end:0x806EF118
-	.sdata2     start:0x806F0808 end:0x806F0840
+	.sdata2     start:0x806F0808 end:0x806F0850
 
-libm/s_scalbn.cpp:
+libm/s_scalbn.c:
 	.text       start:0x80413584 end:0x804136D8
 	.sdata      start:0x806EF118 end:0x806EF138
+	.sdata2     start:0x806F0850 end:0x806F0870
 
-libm/sf_scalbn.cpp:
+libm/sf_scalbn.c:
 	.text       start:0x804136D8 end:0x804137F4
 	.sdata      start:0x806EF138 end:0x806EF148
+	.sdata2     start:0x806F0870 end:0x806F0880
 
-libm/s_copysign.cpp:
+libm/s_copysign.c:
 	.text       start:0x804137F4 end:0x80413844
 
-libm/sf_copysign.cpp:
+libm/sf_copysign.c:
 	.text       start:0x80413844 end:0x80413878
 
 libgcc/__main.c:

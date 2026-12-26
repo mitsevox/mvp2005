@@ -45,7 +45,7 @@ double floor(double x);
 #ifndef __MWERKS__
 double ceil(double x);
 float ceilf(float x);
-/* SN's newlib 1.8.2 libm: real calls (src/libm/ef_sqrt.cpp, e_sqrt.cpp). */
+/* SN's newlib 1.8.2 libm: real calls (src/libm/ef_sqrt.c, e_sqrt.c). */
 float sqrtf(float x);
 double sqrt(double x);
 #else
