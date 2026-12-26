@@ -109,12 +109,12 @@ void FrontendAudio::Play(int sound)
             break;
         case 0xA9:
             if (Commentary::Get()->IsReady() && Commentary::Get()->HasRally()) {
-                Speech_Unk808A();
+                Speech_OrganShortRally();
             }
             break;
         case 0xAA:
             if (Commentary::Get()->IsReady() && Commentary::Get()->HasRally()) {
-                Speech_Unk808A();
+                Speech_OrganShortRally();
             }
             break;
         case 0xAB:

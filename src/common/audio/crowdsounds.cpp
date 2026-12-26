@@ -9,8 +9,8 @@
 
 #include <stdlib.h>
 
-void LoadUnk802B9098(const char* path);
-void ReleaseUnk802B90EC();
+void LoadCrowdSoundArchive(const char* path);
+void ReleaseCrowdSoundArchive();
 
 // The files of the crowd database.
 const char* gCrowdNewBatterPath = "NEWBATER.CSV";
@@ -137,7 +137,7 @@ CrowdSounds::~CrowdSounds()
 void CrowdSounds::Start()
 {
     CrowdDatabaseReader reader;
-    LoadUnk802B9098(gCrowdDatabasePath);
+    LoadCrowdSoundArchive(gCrowdDatabasePath);
     reader.LoadCountTable(mBall, gCrowdBallPath, 1, 3, 0, 2);
     reader.LoadCountTable(mLookingStrike, gCrowdLookingStrikePath, 0, 3, 1, 2);
     reader.LoadCountTable(mSwingingStrike, gCrowdSwingingStrikePath, 0, 3, 1, 2);
@@ -159,7 +159,7 @@ void CrowdSounds::Start()
     reader.LoadChants(mChants, gCrowdChantsPath);
     reader.LoadGeneralHeckles(mGeneralHeckles, gCrowdGeneralHecklesPath);
     reader.LoadHeckles(mHeckles, gCrowdHecklesPath);
-    ReleaseUnk802B90EC();
+    ReleaseCrowdSoundArchive();
 }
 
 // Brings the crowd back to its everyday state.

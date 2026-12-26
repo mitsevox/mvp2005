@@ -94,7 +94,7 @@ void cFELineupDefense::OnEnter() {
     mLineupList->SetVisible(true);
     unsigned int team;
     if (isFranchise)
-        team = cFESettings::Get()->mData.GetUnk600Payload();
+        team = cFESettings::Get()->mData.GetLevelTeam();
     else
         team = cFESettings::GetUserTeamKey();
     int lineup = cFESettings::Get()->mData.mUnk4C0;
@@ -408,7 +408,7 @@ void cFELineupDefense::OnSpin(cFESpinGroup* spin, bool next) {
 }
 
 // Shows the given team and its selected player.
-void cFELineupDefense::Unk230(int league, int team) {
+void cFELineupDefense::OnTopBarChange(int league, int team) {
     ShowTeam(team);
     ShowSelectedPlayer();
 }
@@ -430,7 +430,7 @@ bool cFELineupDefense::OnPointer(cFEElement* element, int cell, int row, int col
 }
 
 // The player information button of the pointer: selects the row and opens or closes the bar for it.
-bool cFELineupDefense::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFELineupDefense::OnRightClick(cFEElement* element, int cell, int row, int column) {
     cFEGridGroup* grid = (cFEGridGroup*)element;
     if (grid == mCell1) {
         SetActiveGrid(grid);

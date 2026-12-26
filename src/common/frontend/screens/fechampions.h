@@ -23,7 +23,7 @@ public:
     virtual bool OnNext(int pad);
     virtual bool OnNextReleased(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk230(int level, int team);
+    virtual void OnTopBarChange(int level, int team);
 
     void ShowSeries(int level, int league);
     void ShowWinner(int league);

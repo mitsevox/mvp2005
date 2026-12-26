@@ -33,13 +33,13 @@ void cMatrixChooser::Register() {
     AddBool("RepositionCatches_Y", &mRepositionCatchesY, "", "0");
 }
 
-int cMatrixChooser::ChooserSlot13(cChoice* choice, cChooseContext* context) {
+int cMatrixChooser::UpdateChoice(cChoice* choice, cChooseContext* context) {
     if (mState == 0)
         return Choose(choice, context, 3, 0, 0, 0);
     return 0;
 }
 
-int cMatrixChooser::ChooserSlot14(cChoice* choice, cChooseContext* context) {
+int cMatrixChooser::ChooseAgain(cChoice* choice, cChooseContext* context) {
     if (mState == 2)
         return Choose(choice, context, 1, 0, 0, 0);
     if (mState == 0)
@@ -81,7 +81,7 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         x = (x - 0.5f) / player->mModelScaleFactor + 0.5f;
         break;
     case kRun: {
-        float offset = player->BlendCounter8E0(player->mRecord734.Get(kValue00));
+        float offset = player->BlendCounter8E0(player->mChooserValues.Get(kValue00));
         x = offset + 0.5f;
         y = GetRunSpeedRatio(player);
         nearestOnly = 0;
@@ -89,13 +89,13 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kCatch: {
-        float fixedX = player->mRecord734.Get(kValue46);
-        float fixedY = player->mRecord734.Get(kValue47);
+        float fixedX = player->mChooserValues.Get(kValue46);
+        float fixedY = player->mChooserValues.Get(kValue47);
         if (fixedX != -1000.0f) {
             x = fixedX;
             useParsedX = 1;
         } else {
-            float side = player->mRecord734.Get(kValue07);
+            float side = player->mChooserValues.Get(kValue07);
             x = side * 0.5f / (player->mModelScaleFactor * 120.0f) + 0.5f;
             x = CLAMP(x, 0.0f, 1.0f);
         }
@@ -103,7 +103,7 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             y = fixedY;
             useParsedY = 1;
         } else {
-            float height = player->mRecord734.Get(kValue06);
+            float height = player->mChooserValues.Get(kValue06);
             y = height / (player->mModelScaleFactor * 120.0f);
             y = CLAMP(y, 0.0f, 1.0f);
         }
@@ -112,13 +112,13 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kDirectionalCatch: {
-        float fixedX = player->mRecord734.Get(kValue46);
-        float fixedY = player->mRecord734.Get(kValue47);
+        float fixedX = player->mChooserValues.Get(kValue46);
+        float fixedY = player->mChooserValues.Get(kValue47);
         if (fixedX >= 0.0f) {
             x = fixedX;
             useParsedX = 1;
         } else {
-            float direction = player->mRecord734.Get(kValueCatchDirection);
+            float direction = player->mChooserValues.Get(kValueCatchDirection);
             direction = CLAMP(direction, -3.1415927f, 3.1415927f);
             x = direction * 0.15915494f + 0.5f;
             x = CLAMP(x, 0.0f, 1.0f);
@@ -127,7 +127,7 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             y = fixedY;
             useParsedY = 1;
         } else {
-            float height = player->mRecord734.Get(kValue06);
+            float height = player->mChooserValues.Get(kValue06);
             y = height / (player->mModelScaleFactor * 120.0f);
             y = CLAMP(y, 0.0f, 1.0f);
         }
@@ -136,8 +136,8 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kBackCatch: {
-        float height = player->mRecord734.Get(kValue06);
-        float side = player->mRecord734.Get(kValue07);
+        float height = player->mChooserValues.Get(kValue06);
+        float side = player->mChooserValues.Get(kValue07);
         x = side * 0.5f / (player->mModelScaleFactor * 120.0f) + 0.5f;
         x = CLAMP(x, 0.0f, 1.0f);
         y = height / (player->mModelScaleFactor * 120.0f);
@@ -147,8 +147,8 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kPopFlyCatch: {
-        float forward = player->mRecord734.Get(kValue38);
-        float side = player->mRecord734.Get(kValue07);
+        float forward = player->mChooserValues.Get(kValue38);
+        float side = player->mChooserValues.Get(kValue07);
         x = side * 0.5f / (player->mModelScaleFactor * 120.0f) + 0.5f;
         x = CLAMP(x, 0.0f, 1.0f);
         y = forward * 0.5f / (player->mModelScaleFactor * 120.0f) + 0.5f;
@@ -166,7 +166,7 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         nearestOnly = 1;
         break;
     }
-    if (player->SceneSlot4())
+    if (player->IsLeftHanded())
         x = 1.0f - x;
     cChoiceValueList* list = &mList;
     list->mNearestOnly = nearestOnly;
@@ -321,7 +321,7 @@ float GetRunSpeedRatio(cChooseContext* context) {
     float top = player->GetRunSpeed();
     if (top < 39.370083f)
         top = kFullRunSpeed;
-    float speed = player->BlendCounter8D4(player->mRecord734.Get(kValue01));
+    float speed = player->BlendCounter8D4(player->mChooserValues.Get(kValue01));
     float ratio = speed / top;
     ratio = CLAMP(ratio, 0.0f, 1.0f);
     ratio *= full / kFullRunSpeed;

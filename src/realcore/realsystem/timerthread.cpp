@@ -6,7 +6,7 @@
 
 int TimesInited = 0;
 OSMessageQueue TimerThreadMsgQ;
-void* TimerThreadMsgs[32];
+void* TimerThreadMsgData[32];
 OSThread TimerThread;
 unsigned char TimerThreadStack[4096];
 
@@ -17,7 +17,7 @@ void ttInit() {
     if (TimesInited == 0) {
         OSCreateThread(&TimerThread, TimerThreadFunc, 0, TimerThreadStack + sizeof(TimerThreadStack),
                        sizeof(TimerThreadStack), 4, OS_THREAD_ATTR_DETACH);
-        OSInitMessageQueue(&TimerThreadMsgQ, TimerThreadMsgs, 32);
+        OSInitMessageQueue(&TimerThreadMsgQ, TimerThreadMsgData, 32);
         OSResumeThread(&TimerThread);
     }
     ++TimesInited;

@@ -39,11 +39,11 @@ public:
     virtual bool OnPreviousReleased(int pad);
     virtual bool OnNext(int pad);
     virtual bool OnNextReleased(int pad);
-    virtual void Unk238();
-    virtual void Unk240();
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnBeginFrame();
+    virtual void OnEndFrame();
+    virtual bool OnClick(cFEElement* element);
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
 private:

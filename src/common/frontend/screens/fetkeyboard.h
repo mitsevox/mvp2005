@@ -23,7 +23,7 @@ public:
     virtual ~cFETKeyboard() {}
 
     virtual void Init();
-    virtual void Unk238();
+    virtual void OnBeginFrame();
     virtual void Update();
     virtual void Draw();
     virtual bool OnAccept(int pad);

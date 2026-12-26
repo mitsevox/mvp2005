@@ -183,7 +183,7 @@ void cFEFsimperatbat::OnEnter() {
     int homeTeam = mTeams[TEAM_HOME]->GetTeamID();
     int isFranchise = cFESettings::Get()->IsFranchise();
     if (isFranchise == true && organization && awayTeam != homeTeam) {
-        mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+        mTeam = cFESettings::Get()->mData.GetLevelTeam();
         if (mGame->IsSeasonAllStarGame() == true) {
             int level = mGame->mConditions->mLevel;
             unsigned int team = database->GetOrganization(mTeam);
@@ -652,7 +652,7 @@ bool cFEFsimperatbat::OnDownReleased(int pad) {
 }
 
 // Remembers the side of the bar with the players that is in use.
-void cFEFsimperatbat::Unk238() {
+void cFEFsimperatbat::OnBeginFrame() {
     mInfoSide = mPlayerInfoBar->GetSelectedSide();
 }
 

@@ -22,7 +22,7 @@ cScriptInput::cScriptInput(cTPScene* scene) : cAnimClient(0)
 
 // Skips the scripts when a player asks for it. A player whose side was just called out can also
 // send the manager to argue, which skips them too.
-void cScriptInput::ClientSlot5()
+void cScriptInput::UpdateFrame()
 {
     bool allowed = !mScene->mReplay->IsActive() && !gFirstGameLoop->IsPaused() &&
                    gFirstGameLoop->GetExitCode() != 1;

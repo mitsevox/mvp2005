@@ -373,7 +373,7 @@ void cPitchMeter::UpdatePastPitches()
 }
 
 // Decides what is to be shown this frame and moves the cursor's and the zone's fades on.
-void cPitchMeter::ClientSlot5()
+void cPitchMeter::UpdateFrame()
 {
     mPitcherView = mScene->GetLayerCamera(cTPScene::kMainLayer)->IsPitcherView();
     cPitcherAI* pitcher = mScene->mUnk700->mPitcherAI;
@@ -383,7 +383,7 @@ void cPitchMeter::ClientSlot5()
         mPitchTypesShown = 1;
 
     int pagesAllowed = 0;
-    if (pitcher->GetUnk8() == 0 || pitcher->GetUnk8() == 1)
+    if (pitcher->GetPhase() == 0 || pitcher->GetPhase() == 1)
         pagesAllowed = 1;
     if (mScene->cSceneStateRegistry::IsBetweenPlays())
         pagesAllowed = 0;
@@ -404,7 +404,7 @@ void cPitchMeter::ClientSlot5()
     }
 
     mMeterShown = 0;
-    int phase = mScene->mUnk700->mPitcherAI->GetUnk8();
+    int phase = mScene->mUnk700->mPitcherAI->GetPhase();
     if ((input->mUnk0 == 1 || input->mUnk20 == 1 || input->mPitchout) && !input->mDeliveryReady
         && mScene->GetLayerCamera(cTPScene::kMainLayer)->IsBattingView() && phase)
         mMeterShown = 1;
@@ -497,7 +497,7 @@ void cPitchMeter::Update()
         if (!mScene->mReplay->IsActive()) {
             battingView = mScene->GetLayerCamera(cTPScene::kMainLayer)->IsBattingView();
             if (battingView
-                && (mPlayStarted || pitcher->GetUnk8() == 0 || pitcher->GetUnk8() == 1))
+                && (mPlayStarted || pitcher->GetPhase() == 0 || pitcher->GetPhase() == 1))
                 shown = 1;
             mPlayStarted = 0;
         }
@@ -715,7 +715,7 @@ void cPitchMeter::DrawStrikeZone()
         } else {
             int shown = 0;
             if (mScene->mMode == 7) {
-                shown = mScene->mUnk700->mPitcherAI->GetUnk8() == 2;
+                shown = mScene->mUnk700->mPitcherAI->GetPhase() == 2;
                 if (shown) {
                     if (!sPitchSoundPlayed) {
                         sPitchSoundPlayed = 1;
@@ -802,7 +802,7 @@ void cPitchMeter::GetCell(int cell, COORD2* bottomRight, COORD2* topLeft, cFloat
         bottomRight->x -= adjustment;
         topLeft->x -= adjustment;
         int third = cOverlayManager::sManager->AsBMG()->GetPitchThird();
-        if (mScene->GetCurrentBatter()->SceneSlot4()) {
+        if (mScene->GetCurrentBatter()->IsLeftHanded()) {
             switch (third) {
             case 0:
                 third = 2;
@@ -838,7 +838,7 @@ void cPitchMeter::GetCell(int cell, COORD2* bottomRight, COORD2* topLeft, cFloat
     if (batter && mBatterStepping) {
         int closer = 0;
         if (batter->IsStepping(&closer, 0) && mStepTimeLeft >= 0.0f) {
-            bool leftHanded = batter->SceneSlot4();
+            bool leftHanded = batter->IsLeftHanded();
             float progress = CLAMP(1.0f - mStepTimeLeft / mStepDuration, 0.0f, 1.0f);
             float step = 3.0f / mScene->mBall->mZoneHalfWidth;
             float shift = step * progress;
@@ -977,7 +977,7 @@ void cPitchMeter::DrawTarget()
     }
     if (onGrid) {
         cPitchingGrid* grid = cOverlayManager::sManager->AsPMG()->GetGrid(mScene);
-        color = grid->GetPitchColor(pitcher->FindUnk4C(4, pitcher->GetUnkC()));
+        color = grid->GetPitchColor(pitcher->FindDeliveryPitch(4, pitcher->GetPitch()));
         float progress = grid->mProgress;
         float rate = 1.0f / (1.0f - sGridTargetFadeStart);
         if (progress > sGridTargetFadeStart)
@@ -1736,7 +1736,7 @@ cTunables* cBatterPitcher::Create()
     return new (gMainHeap) cBatterPitcher;
 }
 
-void cBatterPitcher::Slot8(unsigned int nameHash)
+void cBatterPitcher::OnLoaded(unsigned int nameHash)
 {
     sColdColor = cFloatColor(mBatSize1[0], mBatSize1[1], mBatSize1[2], mBatSize1[3], 255.0f);
     sEvenColor = cFloatColor(mBatSize2[0], mBatSize2[1], mBatSize2[2], mBatSize2[3], 255.0f);
@@ -1787,7 +1787,7 @@ cTunables* BPPitchTypes::Create()
     return new (gMainHeap) BPPitchTypes;
 }
 
-void BPPitchTypes::Slot8(unsigned int nameHash)
+void BPPitchTypes::OnLoaded(unsigned int nameHash)
 {
 }
 
@@ -1810,7 +1810,7 @@ cTunables* cBEASTBatterInterface::Create()
     return new (gMainHeap) cBEASTBatterInterface;
 }
 
-void cBEASTBatterInterface::Slot8(unsigned int nameHash)
+void cBEASTBatterInterface::OnLoaded(unsigned int nameHash)
 {
 }
 
@@ -1833,7 +1833,7 @@ cTunables* cBEASTPitcherInterface::Create()
     return new (gMainHeap) cBEASTPitcherInterface;
 }
 
-void cBEASTPitcherInterface::Slot8(unsigned int nameHash)
+void cBEASTPitcherInterface::OnLoaded(unsigned int nameHash)
 {
 }
 

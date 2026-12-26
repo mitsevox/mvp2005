@@ -63,7 +63,7 @@ void cFEEditPlayer::OnEnter() {
         SelectPlayer(player);
     } else {
         if (cFESettings::Get()->IsFranchise()) {
-            league = cFESettings::Get()->mData.mUnk600;
+            league = cFESettings::Get()->mData.mTeamLevel;
             team = GetAffiliate(gDatabase->GetLabelRowWord(0), league);
         } else {
             team = cFESettings::Get()->GetUserTeamKey();

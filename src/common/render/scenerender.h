@@ -13,7 +13,7 @@ class cJumbotronActor : public cAnimActor {
 public:
     cJumbotronActor(cTPScene* scene);
     virtual ~cJumbotronActor();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 };
 

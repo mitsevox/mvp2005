@@ -318,7 +318,7 @@ void cFEFPlayOrSimMulti::OnSkipAnswer(int choice, cFEMenuScreen* owner) {
                      ->GetColumn();
     switch (choice) {
     case 0:
-        cFESettings::Get()->mData.SetUnk600(screen->mOldLevel);
+        cFESettings::Get()->mData.SetTeamLevel(screen->mOldLevel);
         break;
     case 1:
         screen->mGamesToSkip = screen->mPicked - screen->mCurrent;
@@ -404,8 +404,8 @@ void cFEFPlayOrSimMulti::OnNavBar(int command, int pad) {
         lineScore->Open(this, mGames[row].mGame, mGames[row].mLevel, OnPopupClosed);
         break;
     case COMMAND_PICK:
-        mOldLevel = cFESettings::Get()->mData.mUnk600;
-        cFESettings::Get()->mData.SetUnk600(mGames[row].mLevel);
+        mOldLevel = cFESettings::Get()->mData.mTeamLevel;
+        cFESettings::Get()->mData.SetTeamLevel(mGames[row].mLevel);
         cFESettings::Get()->mData.mUnk608 = mGames[row].mGame;
         mCurrent = FindGameToPlay();
         mPad = pad;
@@ -731,7 +731,7 @@ bool cFEFPlayOrSimMulti::OnRightReleased(int pad) {
 }
 
 // Remembers which game is selected.
-void cFEFPlayOrSimMulti::Unk238() {
+void cFEFPlayOrSimMulti::OnBeginFrame() {
     mPointed = mGameGrid->GetRow();
 }
 

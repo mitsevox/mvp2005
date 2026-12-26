@@ -419,7 +419,7 @@ void cFEIngameOverlay::Update() {
         scene->mBackend->GetSettings()->GetController(scene->mBackend->GetFieldingSide());
     int battingPad =
         scene->mBackend->GetSettings()->GetController(scene->mBackend->GetBattingSide());
-    if (scene->mUnk700->CanCallTime() && scene->mUnk700->mPitcherAI->GetUnk8() == 1) {
+    if (scene->mUnk700->CanCallTime() && scene->mUnk700->mPitcherAI->GetPhase() == 1) {
         if (!gFirstGameLoop->mPaused) {
             gUnk8061B3DC = -1;
             int pad = cFEPopup::PAD_NONE;
@@ -517,7 +517,7 @@ void cFEIngameOverlay::Update() {
 }
 
 // Always true, as if the screen had used what it is told of.
-bool cFEIngameOverlay::Unk248(cFEElement* element) {
+bool cFEIngameOverlay::OnClick(cFEElement* element) {
     return true;
 }
 
@@ -803,14 +803,14 @@ void cFEIngameOverlay::SetPitcherMeterShown(cTPScene* scene, int shown) {
     } else {
         COORD2 position = MakeCoords(gPitcherMeterX, gPitcherMeterY);
         bool leftHanded = false;
-        if (scene->GetCurrentBatter()->Unk80256AF8())
+        if (scene->GetCurrentBatter()->IsLeftHandedBatter())
             leftHanded = true;
         if (scene->GetLayerCamera(cSceneBase::kMainLayer)->IsPitcherView()) {
-            leftHanded = scene->mPlayers[kSlotBatter]->Unk80256AF8();
+            leftHanded = scene->mPlayers[kSlotBatter]->IsLeftHandedBatter();
             mMeterLeft->SetVisible(!leftHanded);
             mMeterRight->SetVisible(leftHanded);
         } else {
-            leftHanded = scene->mPlayers[kSlotPitcher]->Unk80256A90();
+            leftHanded = scene->mPlayers[kSlotPitcher]->IsLeftHandedPitcher();
             mMeterLeft->SetVisible(leftHanded);
             mMeterRight->SetVisible(!leftHanded);
         }
@@ -961,7 +961,7 @@ void cFEIngameOverlay::SetPitchHistoryShown(cTPScene* scene, bool shown) {
             grid->SetVisible(true);
             grid->SetRowCount(pitches, false);
             grid->Init();
-            bool leftHanded = scene->GetCurrentBatter()->SceneSlot4();
+            bool leftHanded = scene->GetCurrentBatter()->IsLeftHanded();
             char text[16];
             if (log->GetCount()) {
                 int unknown = 0;

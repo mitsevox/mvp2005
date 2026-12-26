@@ -21,7 +21,7 @@ void* ReadFileThreadFunc(void* arg);
 void AyncDVDCallback(long result, DVDFileInfo* fileInfo);
 
 // The DVD transfer in progress. The drive writes to its bounce buffer in whole cache lines.
-DVDReadState lbl_806ADEC0 ATTRIBUTE_ALIGN(32);
+DVDReadState gCurRead ATTRIBUTE_ALIGN(32);
 
 // The thread that reads files, and the queue that wakes it for a request or a finished DVD read.
 OSThread ReadFileThread;
@@ -168,49 +168,49 @@ int closefile(HANDLE_def* handle) {
 
 // Ends the DVD transfer and wakes the file worker for completion dispatch.
 void QEndOp() {
-    lbl_806ADEC0.phase = 5;
+    gCurRead.phase = 5;
     AyncDVDCallback(0, 0);
 }
 
 // Finishes one stage of a DVD transfer and starts the next.
 void AyncDVDRead(DVDFileInfo* fileInfo) {
-    if (lbl_806ADEC0.phase == 2) {
-        MEM_copy((void*)lbl_806ADEC0.dest, lbl_806ADEC0.bounce + lbl_806ADEC0.leadIn, lbl_806ADEC0.leadInBytes);
-        lbl_806ADEC0.offset += lbl_806ADEC0.leadInBytes;
-        lbl_806ADEC0.dest += lbl_806ADEC0.leadInBytes;
-    } else if (lbl_806ADEC0.phase == 3) {
-        DCInvalidateRange((void*)lbl_806ADEC0.dest, lbl_806ADEC0.destEndRoundedDown - lbl_806ADEC0.dest);
-        int length = lbl_806ADEC0.destEndRoundedDown - lbl_806ADEC0.dest;
-        lbl_806ADEC0.offset += length;
-        lbl_806ADEC0.dest += length;
-    } else if (lbl_806ADEC0.phase == 4) {
-        int length = lbl_806ADEC0.destEnd - lbl_806ADEC0.dest;
+    if (gCurRead.phase == 2) {
+        MEM_copy((void*)gCurRead.dest, gCurRead.bounce + gCurRead.leadIn, gCurRead.leadInBytes);
+        gCurRead.offset += gCurRead.leadInBytes;
+        gCurRead.dest += gCurRead.leadInBytes;
+    } else if (gCurRead.phase == 3) {
+        DCInvalidateRange((void*)gCurRead.dest, gCurRead.destEndRoundedDown - gCurRead.dest);
+        int length = gCurRead.destEndRoundedDown - gCurRead.dest;
+        gCurRead.offset += length;
+        gCurRead.dest += length;
+    } else if (gCurRead.phase == 4) {
+        int length = gCurRead.destEnd - gCurRead.dest;
         if (length > 0x4000) {
             length = 0x4000;
         }
-        MEM_copy((void*)lbl_806ADEC0.dest, lbl_806ADEC0.bounce, length);
-        lbl_806ADEC0.offset += length;
-        lbl_806ADEC0.dest += length;
-    } else if (lbl_806ADEC0.phase == 1) {
-        MEM_copy((void*)lbl_806ADEC0.dest, lbl_806ADEC0.bounce + lbl_806ADEC0.leadIn, lbl_806ADEC0.length);
-        lbl_806ADEC0.phase = 1;
+        MEM_copy((void*)gCurRead.dest, gCurRead.bounce, length);
+        gCurRead.offset += length;
+        gCurRead.dest += length;
+    } else if (gCurRead.phase == 1) {
+        MEM_copy((void*)gCurRead.dest, gCurRead.bounce + gCurRead.leadIn, gCurRead.length);
+        gCurRead.phase = 1;
         QEndOp();
         return;
     }
 
-    if (lbl_806ADEC0.dest == lbl_806ADEC0.destRoundedUp && lbl_806ADEC0.dest < lbl_806ADEC0.destEndRoundedDown) {
-        lbl_806ADEC0.phase = 3;
-        lbl_806ADEC0.bytesRead =
-            DVDReadAsyncPrio(fileInfo, (void*)lbl_806ADEC0.dest, lbl_806ADEC0.destEndRoundedDown - lbl_806ADEC0.dest,
-                             lbl_806ADEC0.offset, AyncDVDCallback, 2);
-    } else if (lbl_806ADEC0.destEnd > lbl_806ADEC0.dest) {
-        int length = ROUND_UP_32(lbl_806ADEC0.destEnd - lbl_806ADEC0.dest);
+    if (gCurRead.dest == gCurRead.destRoundedUp && gCurRead.dest < gCurRead.destEndRoundedDown) {
+        gCurRead.phase = 3;
+        gCurRead.bytesRead =
+            DVDReadAsyncPrio(fileInfo, (void*)gCurRead.dest, gCurRead.destEndRoundedDown - gCurRead.dest,
+                             gCurRead.offset, AyncDVDCallback, 2);
+    } else if (gCurRead.destEnd > gCurRead.dest) {
+        int length = ROUND_UP_32(gCurRead.destEnd - gCurRead.dest);
         if (length > 0x4000) {
             length = 0x4000;
         }
-        lbl_806ADEC0.phase = 4;
-        lbl_806ADEC0.bytesRead +=
-            DVDReadAsyncPrio(fileInfo, lbl_806ADEC0.bounce, length, lbl_806ADEC0.offset, AyncDVDCallback, 2);
+        gCurRead.phase = 4;
+        gCurRead.bytesRead +=
+            DVDReadAsyncPrio(fileInfo, gCurRead.bounce, length, gCurRead.offset, AyncDVDCallback, 2);
     } else {
         QEndOp();
     }
@@ -222,48 +222,48 @@ int StartNonAlignedAyncRead(DVDFileInfo* fileInfo, void* buffer, long offset, lo
         QEndOp();
         return 0;
     }
-    lbl_806ADEC0.length = length;
-    lbl_806ADEC0.offset = offset;
-    lbl_806ADEC0.dest = (int)buffer;
-    lbl_806ADEC0.destRoundedDown = ROUND_DOWN_32(lbl_806ADEC0.dest);
-    lbl_806ADEC0.destRoundedUp = ROUND_UP_32(lbl_806ADEC0.dest);
-    lbl_806ADEC0.destEnd = lbl_806ADEC0.dest + length;
-    lbl_806ADEC0.destEndRoundedDown = ROUND_DOWN_32(lbl_806ADEC0.destEnd);
-    lbl_806ADEC0.offsetRoundedDown = ROUND_DOWN_32(offset);
-    lbl_806ADEC0.offsetRoundedUp = ROUND_UP_32(offset);
-    lbl_806ADEC0.offsetEnd = offset + length;
-    lbl_806ADEC0.offsetEndRoundedDown = ROUND_DOWN_32(lbl_806ADEC0.offsetEnd);
-    lbl_806ADEC0.leadIn = offset - lbl_806ADEC0.offsetRoundedDown;
-    lbl_806ADEC0.leadInBytes = 32 - lbl_806ADEC0.leadIn;
-    lbl_806ADEC0.bytesRead = 0;
+    gCurRead.length = length;
+    gCurRead.offset = offset;
+    gCurRead.dest = (int)buffer;
+    gCurRead.destRoundedDown = ROUND_DOWN_32(gCurRead.dest);
+    gCurRead.destRoundedUp = ROUND_UP_32(gCurRead.dest);
+    gCurRead.destEnd = gCurRead.dest + length;
+    gCurRead.destEndRoundedDown = ROUND_DOWN_32(gCurRead.destEnd);
+    gCurRead.offsetRoundedDown = ROUND_DOWN_32(offset);
+    gCurRead.offsetRoundedUp = ROUND_UP_32(offset);
+    gCurRead.offsetEnd = offset + length;
+    gCurRead.offsetEndRoundedDown = ROUND_DOWN_32(gCurRead.offsetEnd);
+    gCurRead.leadIn = offset - gCurRead.offsetRoundedDown;
+    gCurRead.leadInBytes = 32 - gCurRead.leadIn;
+    gCurRead.bytesRead = 0;
 
     if (length < 32) {
-        lbl_806ADEC0.phase = 1;
-        lbl_806ADEC0.bytesRead =
-            DVDReadAsyncPrio(fileInfo, lbl_806ADEC0.bounce,
-                             ROUND_UP_32(lbl_806ADEC0.offsetEnd - lbl_806ADEC0.offsetRoundedDown),
-                             lbl_806ADEC0.offsetRoundedDown, AyncDVDCallback, 2);
-    } else if (lbl_806ADEC0.leadIn != 0) {
-        lbl_806ADEC0.phase = 2;
-        lbl_806ADEC0.bytesRead +=
-            DVDReadAsyncPrio(fileInfo, lbl_806ADEC0.bounce, ROUND_UP_32(lbl_806ADEC0.leadInBytes),
-                             lbl_806ADEC0.offsetRoundedDown, AyncDVDCallback, 2);
-    } else if (lbl_806ADEC0.dest == lbl_806ADEC0.destRoundedUp &&
-               lbl_806ADEC0.dest < lbl_806ADEC0.destEndRoundedDown) {
-        lbl_806ADEC0.phase = 3;
-        lbl_806ADEC0.bytesRead =
-            DVDReadAsyncPrio(fileInfo, (void*)lbl_806ADEC0.dest, lbl_806ADEC0.destEndRoundedDown - lbl_806ADEC0.dest,
-                             lbl_806ADEC0.offset, AyncDVDCallback, 2);
-    } else if (lbl_806ADEC0.destEnd > lbl_806ADEC0.dest) {
-        int size = ROUND_UP_32(lbl_806ADEC0.destEnd - lbl_806ADEC0.dest);
+        gCurRead.phase = 1;
+        gCurRead.bytesRead =
+            DVDReadAsyncPrio(fileInfo, gCurRead.bounce,
+                             ROUND_UP_32(gCurRead.offsetEnd - gCurRead.offsetRoundedDown),
+                             gCurRead.offsetRoundedDown, AyncDVDCallback, 2);
+    } else if (gCurRead.leadIn != 0) {
+        gCurRead.phase = 2;
+        gCurRead.bytesRead +=
+            DVDReadAsyncPrio(fileInfo, gCurRead.bounce, ROUND_UP_32(gCurRead.leadInBytes),
+                             gCurRead.offsetRoundedDown, AyncDVDCallback, 2);
+    } else if (gCurRead.dest == gCurRead.destRoundedUp &&
+               gCurRead.dest < gCurRead.destEndRoundedDown) {
+        gCurRead.phase = 3;
+        gCurRead.bytesRead =
+            DVDReadAsyncPrio(fileInfo, (void*)gCurRead.dest, gCurRead.destEndRoundedDown - gCurRead.dest,
+                             gCurRead.offset, AyncDVDCallback, 2);
+    } else if (gCurRead.destEnd > gCurRead.dest) {
+        int size = ROUND_UP_32(gCurRead.destEnd - gCurRead.dest);
         if (size > 0x4000) {
             size = 0x4000;
         }
-        lbl_806ADEC0.phase = 4;
-        lbl_806ADEC0.bytesRead +=
-            DVDReadAsyncPrio(fileInfo, lbl_806ADEC0.bounce, size, lbl_806ADEC0.offset, AyncDVDCallback, 2);
+        gCurRead.phase = 4;
+        gCurRead.bytesRead +=
+            DVDReadAsyncPrio(fileInfo, gCurRead.bounce, size, gCurRead.offset, AyncDVDCallback, 2);
     }
-    return lbl_806ADEC0.length;
+    return gCurRead.length;
 }
 
 // Wakes the file worker once an asynchronous DVD request finishes.
@@ -278,17 +278,17 @@ void* ReadFileThreadFunc(void*) {
     void* message;
     while (1) {
         OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
-        volatile HANDLE_def* handle = lbl_806ADEC0.handle;
-        void* buffer = (void*)lbl_806ADEC0.buffer;
-        int offset = lbl_806ADEC0.requestOffset;
-        int length = lbl_806ADEC0.requestLength;
+        volatile HANDLE_def* handle = gCurRead.handle;
+        void* buffer = (void*)gCurRead.buffer;
+        int offset = gCurRead.requestOffset;
+        int length = gCurRead.requestLength;
         if (handle->device == 3) {
             PClseek(handle->pcFile, offset, 0);
             PCread(handle->pcFile, buffer, length);
         } else {
             StartNonAlignedAyncRead((DVDFileInfo*)&handle->dvdFile, buffer, offset, length);
             OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
-            while (lbl_806ADEC0.phase != 5) {
+            while (gCurRead.phase != 5) {
                 AyncDVDRead((DVDFileInfo*)&handle->dvdFile);
                 OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
             }
@@ -307,10 +307,10 @@ void* ReadFileThreadFunc(void*) {
 
 // Passes the file range and output buffer to the device's asynchronous read thread.
 int readfile(HANDLE_def* handle, void* buffer, int offset, int length) {
-    lbl_806ADEC0.handle = handle;
-    lbl_806ADEC0.buffer = buffer;
-    lbl_806ADEC0.requestOffset = offset;
-    lbl_806ADEC0.requestLength = length;
+    gCurRead.handle = handle;
+    gCurRead.buffer = buffer;
+    gCurRead.requestOffset = offset;
+    gCurRead.requestLength = length;
     OSSendMessage(&ReadFileThreadMsgQ, 0, 1);
     return 1;
 }

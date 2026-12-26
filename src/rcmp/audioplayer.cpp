@@ -1,5 +1,3 @@
-// Both SN maps place these sound controls in the audioplayer object.
-// The ownership of the following function remains provisional.
 #include "audioplayer.h"
 
 #include "realcore/realsystem/realsystem.h"

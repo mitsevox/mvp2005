@@ -36,7 +36,7 @@ void cAnimActor::Init() {
     mFloat350 = 0.0f;
 }
 
-void cAnimActor::ClientSlot5() {
+void cAnimActor::UpdateFrame() {
 }
 
 // Keeps the model in step with the pose while there is one.

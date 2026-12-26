@@ -27,7 +27,7 @@ int gPlanToDestination = 1;         // 0 to have a plan leave out the way to the
 // a time. Returns 1 while there is more to do, 2 when it is done and 3 when the way is blocked.
 int cMoveGoal::Update(cPlayer* player)
 {
-    player->mRecord734.SetValue(kValue12, GetUnk38Fraction());
+    player->mChooserValues.SetValue(kValue12, GetPaceFraction());
     cTPScene* scene = player->mScene;
     cAnimationNode* node = player->mNodes618[0];
     float now = scene->GetFrameTime();
@@ -89,7 +89,7 @@ int cMoveGoal::Update(cPlayer* player)
             } else {
                 mTurn = AngleBetween(player->mNodes618[0]->GetHeading(), facing);
             }
-            player->mRecord734.SetValue(kValue19, mTurn);
+            player->mChooserValues.SetValue(kValue19, mTurn);
         }
         RaiseUnk0C(3);
         unsigned int animation = GetAnimation(mSelectedMode, player->mNodes618[0]->mKindId);
@@ -110,9 +110,9 @@ int cMoveGoal::Update(cPlayer* player)
         mStartTime = now;
     RaiseUnk0C(4);
     float rate = -1.0f;
-    if (mFlag20) {
+    if (mHasArrivalTime) {
         float most = 1.5f;
-        float left = mUnk70 - now;
+        float left = mArrivalTime - now;
         if (left <= 0.0f) {
             rate = most;
         } else {
@@ -129,7 +129,7 @@ int cMoveGoal::Update(cPlayer* player)
         }
     }
     player->SetPlayRate(rate);
-    if (TagRunner(player, mUnk78))
+    if (TagRunner(player, mRunnerToTag))
         return 2;
     float elapsed = now - mStartTime;
     StartBaseDust(player, scene, elapsed);
@@ -350,7 +350,7 @@ void cMoveGoal::PrepareMovementSelection(cPlayer* player, cChooseTarget* target)
             int free = 1;
             if (mUnk34 == kPaceJog)
                 free = 0;
-            player->mRecord734.SetInUse(kValue48, free);
+            player->mChooserValues.SetInUse(kValue48, free);
         }
         float heading;
         COORD3 position;
@@ -381,12 +381,12 @@ void cMoveGoal::PrepareMovementSelection(cPlayer* player, cChooseTarget* target)
         }
         mTimeCache->AddParameter(mTurn, 3.1415927f, -3.1415927f);
         mTimeCache->AddParameter(mRunRate, 393.7008f, 0.0f);
-        player->mRecord734.SetValue(kValue19, mTurn);
-        player->mRecord734.SetValue(kValue23, mRunRate);
+        player->mChooserValues.SetValue(kValue19, mTurn);
+        player->mChooserValues.SetValue(kValue23, mRunRate);
         if (mFlag18 && !target)
             RollReach(player, player->mScene);
         int home = mBase == BASE_HOME;
-        player->mRecord734.SetInUse(kValue30, home);
+        player->mChooserValues.SetInUse(kValue30, home);
         mTimeCache->AddParameter(home);
         switch (mSelectedMode) {
         case 0:
@@ -396,112 +396,112 @@ void cMoveGoal::PrepareMovementSelection(cPlayer* player, cChooseTarget* target)
             break;
         case 3:
             // The same value as above.
-            player->mRecord734.SetValue(kValue19, mTurn);
+            player->mChooserValues.SetValue(kValue19, mTurn);
             break;
         case 14:
-            player->mRecord734.SetInUse(kValue21, 6);
+            player->mChooserValues.SetInUse(kValue21, 6);
             mTimeCache->AddParameter(4);
             if (mFlag18) {
                 if (mFlag17) {
-                    player->mRecord734.SetInUse(kValue20, 9);
+                    player->mChooserValues.SetInUse(kValue20, 9);
                     mTimeCache->AddParameter(13);
                 } else {
-                    player->mRecord734.SetInUse(kValue20, 10);
+                    player->mChooserValues.SetInUse(kValue20, 10);
                     mTimeCache->AddParameter(14);
                 }
             }
             break;
         case 15:
-            player->mRecord734.SetInUse(kValue21, 8);
+            player->mChooserValues.SetInUse(kValue21, 8);
             mTimeCache->AddParameter(5);
             if (mFlag18) {
                 if (mFlag17) {
-                    player->mRecord734.SetInUse(kValue20, 9);
+                    player->mChooserValues.SetInUse(kValue20, 9);
                     mTimeCache->AddParameter(13);
                 } else {
-                    player->mRecord734.SetInUse(kValue20, 10);
+                    player->mChooserValues.SetInUse(kValue20, 10);
                     mTimeCache->AddParameter(14);
                 }
             }
             break;
         case 16:
-            player->mRecord734.SetInUse(kValue21, 10);
+            player->mChooserValues.SetInUse(kValue21, 10);
             mTimeCache->AddParameter(6);
             if (mFlag18) {
                 if (mFlag17) {
-                    player->mRecord734.SetInUse(kValue20, 9);
+                    player->mChooserValues.SetInUse(kValue20, 9);
                     mTimeCache->AddParameter(13);
                 } else {
-                    player->mRecord734.SetInUse(kValue20, 10);
+                    player->mChooserValues.SetInUse(kValue20, 10);
                     mTimeCache->AddParameter(14);
                 }
             }
             break;
         case 11:
-            player->mRecord734.SetInUse(kValue21, 0);
+            player->mChooserValues.SetInUse(kValue21, 0);
             mTimeCache->AddParameter(1);
             break;
         case 12:
-            player->mRecord734.SetInUse(kValue21, 2);
+            player->mChooserValues.SetInUse(kValue21, 2);
             mTimeCache->AddParameter(2);
             break;
         case 13:
-            player->mRecord734.SetInUse(kValue21, 4);
+            player->mChooserValues.SetInUse(kValue21, 4);
             mTimeCache->AddParameter(3);
             break;
         case 10:
             break;
         case 9:
-            player->mRecord734.SetValue(kValue23, mRunRate);
-            player->mRecord734.SetInUse(kValue20, 0);
+            player->mChooserValues.SetValue(kValue23, mRunRate);
+            player->mChooserValues.SetInUse(kValue20, 0);
             mTimeCache->AddParameter(7);
             break;
         case 4:
-            player->mRecord734.SetValue(kValue23, mRunRate);
-            player->mRecord734.SetInUse(kValue20, 1);
+            player->mChooserValues.SetValue(kValue23, mRunRate);
+            player->mChooserValues.SetInUse(kValue20, 1);
             mTimeCache->AddParameter(8);
             break;
         case 19:
             if (mDistanceAhead < -24.0f) {
-                player->mRecord734.SetInUse(kValue20, 2);
-                player->mRecord734.SetInUse(kValue25, 3);
+                player->mChooserValues.SetInUse(kValue20, 2);
+                player->mChooserValues.SetInUse(kValue25, 3);
                 mTimeCache->AddParameter(9);
             } else if (mDistanceAhead < -12.0f) {
-                player->mRecord734.SetInUse(kValue20, 2);
-                player->mRecord734.SetInUse(kValue25, 2);
+                player->mChooserValues.SetInUse(kValue20, 2);
+                player->mChooserValues.SetInUse(kValue25, 2);
                 mTimeCache->AddParameter(10);
             } else if (mDistanceAhead > 24.0f) {
-                player->mRecord734.SetInUse(kValue20, 2);
-                player->mRecord734.SetInUse(kValue25, 0);
+                player->mChooserValues.SetInUse(kValue20, 2);
+                player->mChooserValues.SetInUse(kValue25, 0);
                 mTimeCache->AddParameter(11);
             } else {
-                player->mRecord734.SetInUse(kValue20, 2);
-                player->mRecord734.SetInUse(kValue25, 1);
+                player->mChooserValues.SetInUse(kValue20, 2);
+                player->mChooserValues.SetInUse(kValue25, 1);
                 mTimeCache->AddParameter(12);
             }
             break;
         case 7:
-            player->mRecord734.SetInUse(kValue20, 5);
+            player->mChooserValues.SetInUse(kValue20, 5);
             mTimeCache->AddParameter(15);
             break;
         case 8:
-            player->mRecord734.SetInUse(kValue20, 6);
+            player->mChooserValues.SetInUse(kValue20, 6);
             mTimeCache->AddParameter(16);
             break;
         case 2:
             mTimeCache->AddParameter(17);
             break;
         case 22:
-            player->mRecord734.SetInUse(kValue44, 0);
+            player->mChooserValues.SetInUse(kValue44, 0);
             mTimeCache->AddParameter(18);
             break;
         case 23:
-            player->mRecord734.SetInUse(kValue44, 1);
+            player->mChooserValues.SetInUse(kValue44, 1);
             mTimeCache->AddParameter(19);
             break;
         case 24:
             mTimeCache->AddParameter(20);
-            player->mRecord734.SetInUse(kValue44, 2);
+            player->mChooserValues.SetInUse(kValue44, 2);
             break;
         case 25:
             mTimeCache->AddParameter(21);
@@ -615,7 +615,7 @@ void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
     if ((unsigned int)mode <= 1) {
         if (mMovement->mUnk0C > 1 && mMovement->mMode == kModeJog)
             mode = 20;
-        if (mFlag20)
+        if (mHasArrivalTime)
             mode = 20;
     }
 
@@ -829,7 +829,7 @@ unsigned int cMoveGoal::GetEventType(int mode) {
 
 // Checks whether the player's current animation needs the reach movement path.
 bool cMoveGoal::NeedsMovementAnimation(cPlayer* player) {
-    return Unk8026DC5C(player, 0);
+    return IsRunningAnimation(player, 0);
 }
 
 // Hands the goal's point, direction and setup on to its movement, which does the running. A time to
@@ -840,16 +840,16 @@ void cMoveGoal::PrepareReachDestination(cPlayer* player)
     if (mHasDirection && mSelectedMode != 2 && mSelectedMode != 22 && mSelectedMode != 23
         && mSelectedMode != 24 && mSelectedMode != 25)
         mMovement->SetDirection(GetDirection());
-    mMovement->mRunnerToTag = mUnk78;
+    mMovement->mRunnerToTag = mRunnerToTag;
     PassUnk38(mUnk38);
     PassUnk34(mUnk34);
     PassUnk40(10);
     PassFlag13(mFlag26);
-    if (mFlag20) {
-        float left = mUnk70 - mTimeCache->GetTime(0);
-        mMovement->SetUnk74(left);
+    if (mHasArrivalTime) {
+        float left = mArrivalTime - mTimeCache->GetTime(0);
+        mMovement->SetTimeToArrive(left);
         float rate = player->mFloat724;
-        if (mFlag19)
+        if (mUsesRunRate)
             rate = player->GetRunRate(mUnk38);
         mMovement->SetUnk78(rate);
     }
@@ -906,9 +906,9 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
                 COORD3 position = player->GetPosition();
                 float distance = GroundLengthSquared(Subtract(position, GetDestination()));
                 if (distance < gArriveDistancesSquared[mMode]) {
-                    if (other->mFlag20) {
-                        mUnk70 = other->mUnk70;
-                        mFlag20 = 1;
+                    if (other->mHasArrivalTime) {
+                        mArrivalTime = other->mArrivalTime;
+                        mHasArrivalTime = 1;
                     }
                     return true;
                 }
@@ -920,9 +920,9 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
                     >= 3.141593f / 12.0f)
                 return false;
         }
-        if (other->mFlag20) {
-            mUnk70 = other->mUnk70;
-            mFlag20 = 1;
+        if (other->mHasArrivalTime) {
+            mArrivalTime = other->mArrivalTime;
+            mHasArrivalTime = 1;
         }
         return true;
     }

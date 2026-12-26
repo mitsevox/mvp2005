@@ -212,14 +212,14 @@ void cFEFEmail::OnOptionsAnswer(int choice, cFEMenuScreen* owner) {
     case 0: {
         cFEScreenName name;
         name = "REQUEST";
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, owner);
         break;
     }
     case 1: {
         cFEScreenName name;
         name = "FREQUENCY";
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, owner);
         break;
     }
@@ -234,10 +234,10 @@ void cFEFEmail::OnNavBar(int command, int pad) {
     switch (command) {
     case COMMAND_BACK: {
         cFEScreenData* data = &cFESettings::Get()->mData;
-        data->SetUnk600(data->mUnk038);
-        data->mUnk070 = 0;
+        data->SetTeamLevel(data->mUnk038);
+        data->mEmailPlayer = 0;
         data->mUnk06C = 0;
-        data->SetUnk064(1, mLatestDay);
+        data->SetInboxRead(1, mLatestDay);
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, this);
@@ -372,7 +372,7 @@ void cFEFEmail::OnEnter() {
                 mPlace--;
         }
     } else {
-        int level = cFESettings::Get()->mData.mUnk600;
+        int level = cFESettings::Get()->mData.mTeamLevel;
         cFESettings::Get()->mData.mUnk038 = level;
     }
     ShowFolder();

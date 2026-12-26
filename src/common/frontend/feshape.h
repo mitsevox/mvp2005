@@ -34,7 +34,7 @@ public:
     virtual void SetTexture(const char* name, bool find);
     virtual const char* GetTexture() { return mTexture; }
     // Fades between nothing and the alpha the picture was made with.
-    virtual void Unk0A8(float value) { SetAlpha(value * mFullAlpha); }
+    virtual void SetBlendAlpha(float value) { SetAlpha(value * mFullAlpha); }
     virtual void SetColor(const cFloatColor& color);
 
     void SetAngle(float angle);

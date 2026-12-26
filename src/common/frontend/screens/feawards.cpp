@@ -381,14 +381,14 @@ void cFEAwards::ShowWinner() {
                                     false);
         if (IsPitcher(0, NO_TEAM_SIDE, player) && row != AWARD_ROW_NATIONAL_SLUGGER_P) {
             mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, PAGE_PITCHER_STATS);
-            mPlayerInfoBar->Unk238();
+            mPlayerInfoBar->OnBeginFrame();
             mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, PAGE_PITCHER_STATS);
-            mPlayerInfoBar->Unk238();
+            mPlayerInfoBar->OnBeginFrame();
         } else {
             mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_LEFT, PAGE_BATTER_STATS);
-            mPlayerInfoBar->Unk238();
+            mPlayerInfoBar->OnBeginFrame();
             mPlayerInfoBar->SetPage(cFEPlayerInfoBar::SIDE_RIGHT, PAGE_BATTER_STATS);
-            mPlayerInfoBar->Unk238();
+            mPlayerInfoBar->OnBeginFrame();
         }
         mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
         unsigned int team = gDatabase->GetPlayerTeam(player);

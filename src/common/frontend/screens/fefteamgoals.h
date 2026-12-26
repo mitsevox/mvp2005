@@ -34,8 +34,8 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk230(int value, int value2);
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnTopBarChange(int value, int value2);
+    virtual bool OnClick(cFEElement* element);
     virtual void GetNextScreen(char* name);
 
     // What the screen can show.

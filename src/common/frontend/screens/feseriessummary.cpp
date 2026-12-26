@@ -46,7 +46,7 @@ void cFESeriesSummary::OnEnter() {
     int round = PLAYOFF_ROUND_OVER;
     int league = LEAGUE_AMERICAN;
     int place = 0;
-    cFESettings::Get()->mData.GetUnk014(&round, &place, &league);
+    cFESettings::Get()->mData.GetPlayoffSeries(&round, &place, &league);
     int level = GetLeagueLevel(league);
     cPlayoffSeries series[kMaxPlayoffSeries];
     ListPlayoffSeries(round, series, kMaxPlayoffSeries, level);

@@ -85,7 +85,7 @@ bool cFEFRosterOff::OnPointer(cFEElement* element, int cell, int row, int column
 
 // Runs the command of the selected row.
 bool cFEFRosterOff::OnAccept(int pad) {
-    SetUnk130(0);
+    SetQuiet(0);
     OnNavBar(mCell->GetRow(), 0);
     return true;
 }

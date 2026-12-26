@@ -40,8 +40,8 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual void Unk230(int value, int value2) {}
-    virtual void Unk238();
+    virtual void OnTopBarChange(int value, int value2) {}
+    virtual void OnBeginFrame();
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     // The commands of the navigation bar.

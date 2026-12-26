@@ -593,7 +593,7 @@ void iFILE_ExecCommand(FILEOPERATION_def* operation) {
                         if (!(scope & SearchNamedArchive) || strcmp(archive->handle->filename, archiveName) == 0) {
                             int offset;
                             int length;
-                            if (BIG_findforfilesys(archive->buffer, archiveFilename, 0, &offset, &length)) {
+                            if (BIG_locatez(archive->buffer, archiveFilename, 0, &offset, &length)) {
                                 operation->handle->archive = archive;
                                 operation->handle->size = length;
                                 operation->handle->archiveOffset = offset;
@@ -780,7 +780,7 @@ extern "C" int FILESYS_bypassqueuefileinfo(char* filename, unsigned int flags, i
             if (!(scope & SearchNamedArchive) || strcmp(archive->handle->filename, archiveName) == 0) {
                 int offset;
                 int length;
-                if (BIG_findforfilesys(archive->buffer, archiveFilename, 0, &offset, &length)) {
+                if (BIG_locatez(archive->buffer, archiveFilename, 0, &offset, &length)) {
                     found = 1;
                     *size = length;
                 }

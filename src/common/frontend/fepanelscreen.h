@@ -122,10 +122,10 @@ public:
             return GetPanel(pad)->OnNext2Released(pad);
         return false;
     }
-    virtual bool Unk210(int pad)
+    virtual bool OnAutoAdvance(int pad)
     {
         if (HasPanel(pad))
-            return GetPanel(pad)->Unk210(pad);
+            return GetPanel(pad)->OnAutoAdvance(pad);
         return false;
     }
 

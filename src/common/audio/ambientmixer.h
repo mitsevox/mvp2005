@@ -23,7 +23,7 @@ enum
     AMBIENT_WINNING_PITCHER,
     AMBIENT_LOSING_PITCHER,
     AMBIENT_SAVING_PITCHER,
-    AMBIENT_UNK_A,
+    AMBIENT_NEXT_VISITOR,
     AMBIENT_RESET,
     AMBIENT_GOODBYE,
     AMBIENT_FOUL,
@@ -55,7 +55,7 @@ enum
 {
     FIELDER_CALL_OUTS,
     FIELDER_CALL_RUNNERS,
-    FIELDER_CALL_UNK6 = 6,
+    FIELDER_CALL_RELAY = 6,
     NUM_FIELDER_CALLS
 };
 
@@ -78,7 +78,7 @@ public:
     virtual const char* GetName() { return GetClassName(); }
     virtual unsigned int GetTypeId() { return 0xAB6EE03F; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
     virtual void Update();
     virtual void Reset();
 
@@ -130,7 +130,7 @@ public:
     void StartHalfInning();
     void PlayInningBreak();
     void CallCrowdedFlyBall();
-    void CallUnk8();
+    void CallRelay();
     void CallThrow(int base);
     void PlayThrowError();
     void PlayStarterRemoved(unsigned int runs);
@@ -218,7 +218,7 @@ private:
     void AnnounceLosingPitcher(int entry);
     void AnnounceSavingPitcher(int entry);
     void SayGoodbye(int entry);
-    void AnnounceUnkA(int entry);
+    void AnnounceNextVisitor(int entry);
     void ResetAction(int entry);
 
 public:

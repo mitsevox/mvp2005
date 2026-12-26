@@ -1,4 +1,3 @@
-// Both SN maps place this callback in saemstimupdt.o. The preceding split remains provisional.
 #include "snd/cmn/saemsi.h"
 
 // Holds timer updates during stream synchronization. Clients can remove themselves while servicing a tick.

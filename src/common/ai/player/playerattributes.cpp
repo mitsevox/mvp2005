@@ -246,15 +246,15 @@ void cBattingRatings::RefreshHand(int hand)
     mRecords[hand].mHitChances.mGroundBall = team->GetHandRating(LRATTRIB_GB_PCT, batter, split) * 0.01f;
     mRecords[hand].mPower = mPlayer->GetBatterNormalized(LRATTRIB_POWER, split);
     mRecords[hand].mContact = mPlayer->GetBatterNormalized(LRATTRIB_CONTACT, split);
-    mRecords[hand].mChase[0] = Unk8024F5CC(team->GetHandRating(LRATTRIB_CHASEFB, batter, split));
-    mRecords[hand].mChase[1] = Unk8024F5CC(team->GetHandRating(LRATTRIB_CHASEHARDBREAK, batter, split));
-    mRecords[hand].mChase[2] = Unk8024F5CC(team->GetHandRating(LRATTRIB_CHASESLOWBREAK, batter, split));
-    mRecords[hand].mTake[0] = Unk8024F5CC(team->GetHandRating(LRATTRIB_TAKEFB, batter, split));
-    mRecords[hand].mTake[1] = Unk8024F5CC(team->GetHandRating(LRATTRIB_TAKESLOWBREAK, batter, split));
-    mRecords[hand].mTake[2] = Unk8024F5CC(team->GetHandRating(LRATTRIB_TAKEHARDBREAK, batter, split));
-    mRecords[hand].mMiss[0] = Unk8024F59C(team->GetHandRating(LRATTRIB_MISSFB, batter, split));
-    mRecords[hand].mMiss[1] = Unk8024F59C(team->GetHandRating(LRATTRIB_MISSSLOWBREAK, batter, split));
-    mRecords[hand].mMiss[2] = Unk8024F59C(team->GetHandRating(LRATTRIB_MISSHARDBREAK, batter, split));
+    mRecords[hand].mChase[0] = GetChaseTakeSetting(team->GetHandRating(LRATTRIB_CHASEFB, batter, split));
+    mRecords[hand].mChase[1] = GetChaseTakeSetting(team->GetHandRating(LRATTRIB_CHASEHARDBREAK, batter, split));
+    mRecords[hand].mChase[2] = GetChaseTakeSetting(team->GetHandRating(LRATTRIB_CHASESLOWBREAK, batter, split));
+    mRecords[hand].mTake[0] = GetChaseTakeSetting(team->GetHandRating(LRATTRIB_TAKEFB, batter, split));
+    mRecords[hand].mTake[1] = GetChaseTakeSetting(team->GetHandRating(LRATTRIB_TAKESLOWBREAK, batter, split));
+    mRecords[hand].mTake[2] = GetChaseTakeSetting(team->GetHandRating(LRATTRIB_TAKEHARDBREAK, batter, split));
+    mRecords[hand].mMiss[0] = GetMissSetting(team->GetHandRating(LRATTRIB_MISSFB, batter, split));
+    mRecords[hand].mMiss[1] = GetMissSetting(team->GetHandRating(LRATTRIB_MISSSLOWBREAK, batter, split));
+    mRecords[hand].mMiss[2] = GetMissSetting(team->GetHandRating(LRATTRIB_MISSHARDBREAK, batter, split));
 }
 
 // How well the player bunts, 0 to 1, with the bunting slider for whoever controls the team.
@@ -382,15 +382,16 @@ int GetPitchGroup(int pitch)
 }
 
 // What the settings of a batter's approach are worth at each of the 16 levels of a rating.
-int gUnk8061D4DC[] = {
+int gChaseTakeSettings[] = {
     5, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 45, 50, 55, 60
 };
-int gUnk8061D51C[] = {
+int gMissSettings[] = {
     2, 5, 7, 10, 12, 15, 17, 20, 22, 25, 27, 30, 35, 40, 45, 50
 };
 
-// Maps a raw rating to a value for the last three approach settings.
-int Unk8024F59C(int rating)
+// How far a CPU batter misses the pitch, for one level of a rating. Three of the settings of an at-
+// bat come from here.
+int GetMissSetting(int rating)
 {
     if (rating <= 15) {
         if (rating < 0)
@@ -398,11 +399,12 @@ int Unk8024F59C(int rating)
     } else {
         rating = 15;
     }
-    return gUnk8061D51C[rating];
+    return gMissSettings[rating];
 }
 
-// Maps a raw rating to a value for the preceding six approach settings.
-int Unk8024F5CC(int rating)
+// How often a CPU batter chases or takes a pitch, for one level of a rating. Six of the settings of
+// an at-bat come from here.
+int GetChaseTakeSetting(int rating)
 {
     if (rating <= 15) {
         if (rating < 0)
@@ -410,7 +412,7 @@ int Unk8024F5CC(int rating)
     } else {
         rating = 15;
     }
-    return gUnk8061D4DC[rating];
+    return gChaseTakeSettings[rating];
 }
 
 // The settings of the classes in player.h, in the order of the records player.cpp makes of them.
@@ -629,13 +631,13 @@ void cRunnerWatch::Reset()
         mRunners[i].Reset();
 }
 
-void cRunnerWatch::Unk8024F810(int active, int unused, int slot, int mode)
+void cRunnerWatch::WatchRunner(int active, int unused, int slot, int mode)
 {
     if (mActive != 0)
         return;
     mPlayer->mScene->mUnk700->mUnk3A4->mOutcome.RecordBatterTarget();
     if (mPlayer->mScene->mUnk700->mUnk3A4->mOutcome.mRunnerPutOut != 0) {
-        Unk8024FAE0(active);
+        WatchAllRunners(active);
         return;
     }
     for (int i = 0; i < 4; i++) {
@@ -667,7 +669,7 @@ void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
     if ((misplay == MISPLAY_WILD_PITCH && manager->mRunnerAI->HasStealStarted() == 1)
         || manager->mUnk3A4->mOutcome.mRunnerPutOut == 1
         || manager->mFielderAI->GetTrackedFielderSlot() == mPlayer->mInt460) {
-        Unk8024FAE0(misplay);
+        WatchAllRunners(misplay);
         return;
     }
     for (int i = 0; i < 4; i++) {
@@ -676,7 +678,7 @@ void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
             int outs = runner->mScene->mBackend->mGame.mState->mState.GetOuts();
             int missedOuts = runner->mScene->mUnk700->mUnk3A4->mOutcome.mMissedOuts;
             if (droppedStrike && outs + missedOuts > 1) {
-                cPlayerPart58C& part = *runner;
+                cPlayerRunner& part = *runner;
                 part.SetRunningFlag(0);
                 mRunners[i].Watch(runner, part.Unk8035E318());
             } else {
@@ -691,7 +693,7 @@ void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
     }
 }
 
-void cRunnerWatch::Unk8024FAE0(int active)
+void cRunnerWatch::WatchAllRunners(int active)
 {
     if (mActive != 0)
         return;
@@ -699,12 +701,12 @@ void cRunnerWatch::Unk8024FAE0(int active)
     for (int i = 0; i < 4; i++) {
         cPlayer* runner = mPlayer->mScene->GetPlayer(i + 9);
         if (runner != 0 && runner->IsLiveRunner() == 1) {
-            cPlayerPart58C& part = *runner;
+            cPlayerRunner& part = *runner;
             if (part.mSafeTime != 0.0f) {
                 mRunners[i].Watch(runner, part.mTargetBase);
                 mActive = active;
             } else {
-                mRunners[i].Watch(runner, part.Unk80255028());
+                mRunners[i].Watch(runner, part.GetAdvanceBase());
                 mActive = active;
             }
         } else {
@@ -713,7 +715,7 @@ void cRunnerWatch::Unk8024FAE0(int active)
     }
 }
 
-void cRunnerWatch::Unk8024FBEC(int stopped)
+void cRunnerWatch::UpdateRunnerWatch(int stopped)
 {
     bool active = false;
     for (int i = 0; i < 4; i++)
@@ -722,12 +724,12 @@ void cRunnerWatch::Unk8024FBEC(int stopped)
         mActive = 0;
 }
 
-void cRunnerWatch::Unk8024FC74(int unused)
+void cRunnerWatch::EndRunnerWatch(int unused)
 {
     Reset();
 }
 
-void cRunnerWatch::Unk8024FC94()
+void cRunnerWatch::ChargeRunnerMisplay()
 {
     for (int i = 0; i < 4; i++) {
         cWatchedRunner* runner = &mRunners[i];
@@ -768,7 +770,7 @@ int cWatchedRunner::Update(int stopped)
 {
     if (mState == 1) {
         cPlayer* runner = mRunner;
-        cPlayerPart58C& part = *runner;
+        cPlayerRunner& part = *runner;
         if (part.mFlag04_2) {
             Reset();
         } else {
@@ -778,7 +780,7 @@ int cWatchedRunner::Update(int stopped)
                 Reached(target);
             } else if (stopped == 1) {
                 int nearest = runner->GetNearestBase(0);
-                int advance = part.Unk80255028();
+                int advance = part.GetAdvanceBase();
                 if (nearest == mBase) {
                     if (advance == nearest)
                         Reset();
@@ -855,21 +857,21 @@ void cPlayerRunnerWatch::Reset()
     mInt70 = 0;
     mCanCutOff = 0;
     mCutoffOpen = 0;
-    Unk80250244();
+    ClearTimedSlot();
     mFloat8C = 0.0f;
 }
 
 // Clears the selected slot and the owner's pending run selection.
 void cPlayerRunnerWatch::ResetSelection()
 {
-    Unk80250244();
+    ClearTimedSlot();
     mInt94 = -1;
     cRunnerWatch::Reset();
     mCanCutOff = 0;
     mInt70 = 0;
     SetFloat74(0.0f);
-    mOwner->Unk802456C8(0.0f, 0, 0);
-    SetUnk9C(4);
+    mOwner->SetCatchWindow(0.0f, 0, 0);
+    SetNearBase(4);
     mOwner->mInt730 = -1;
 }
 
@@ -902,7 +904,7 @@ void cPlayerRunnerWatch::StartEmptySlotWindow()
     mInt84 = -1;
 }
 
-void cPlayerRunnerWatch::Unk80250244()
+void cPlayerRunnerWatch::ClearTimedSlot()
 {
     mInt84 = -1;
     mInt88 = 0;
@@ -975,7 +977,7 @@ float cPlayerRunnerWatch::GetThrowSpeed(float meter, float distance, float speed
 }
 
 // Records when the watch's +0x9C selection changes.
-void cPlayerRunnerWatch::SetUnk9C(int value)
+void cPlayerRunnerWatch::SetNearBase(int value)
 {
     if (value != mInt9C) {
         mInt9C = value;

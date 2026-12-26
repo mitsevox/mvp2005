@@ -30,10 +30,10 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual void Unk240();
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnEndFrame();
+    virtual bool OnClick(cFEElement* element);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+    virtual bool OnRightClick(cFEElement* element, int row, int column, int value);
 
     virtual void Open();
     virtual void OnPlayerInfoShown();

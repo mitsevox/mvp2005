@@ -425,25 +425,25 @@ void cPlayer::RollHitByPitchInjury()
                 ApplyInjury(INJURY_BATTER_HITBYPITCH);
                 break;
             case BODYPART_RIGHT_UPPER_ARM:
-                if (SceneSlot4())
+                if (IsLeftHanded())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_19);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_20);
                 break;
             case BODYPART_LEFT_UPPER_ARM:
-                if (SceneSlot4())
+                if (IsLeftHanded())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_20);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_19);
                 break;
             case BODYPART_RIGHT_FOREARM:
-                if (SceneSlot4())
+                if (IsLeftHanded())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_21);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_22);
                 break;
             case BODYPART_LEFT_FOREARM:
-                if (SceneSlot4())
+                if (IsLeftHanded())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_22);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_21);
@@ -455,7 +455,7 @@ void cPlayer::RollHitByPitchInjury()
             case BODYPART_LEFT_FOOT:
             case BODYPART_LEFT_SHIN:
             case BODYPART_LEFT_UPPER_LEG:
-                if (SceneSlot4())
+                if (IsLeftHanded())
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_25);
                 else
                     ApplyInjury(INJURY_BATTER_HITBYPITCH_24);

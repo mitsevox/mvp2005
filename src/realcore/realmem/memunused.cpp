@@ -1,4 +1,3 @@
-// FIFA 2005 places both unused-space queries in memunused.cpp. The preceding boundary remains provisional.
 #include "memalloc.h"
 
 // Returns the largest free block size, or zero when the selected heap has none.

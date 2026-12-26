@@ -1,4 +1,3 @@
-// Both SN maps place this parser in sgettag.o. The following unit remains provisional.
 #include "snd/cmn/sndtag.h"
 
 // Skips padding and advances over a sound tag. The end marker stays at the cursor.

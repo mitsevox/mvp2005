@@ -39,7 +39,7 @@ void cFEFFreeAgentSign::OnEnter() {
     cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->FindScreen("FTOPBAR");
     topBar->Get("LEAGUESG", true)->SetVisible(false);
     topBar->Get("LEAGUESG", true)->SetEnabled(false);
-    cFESettings::Get()->mData.SetUnk600(0);
+    cFESettings::Get()->mData.SetTeamLevel(0);
     mCell = Get("CELL", true)->AsGridGroup();
     mStatus = Get("STATUS", true)->AsText();
     cFEScreenData& data = cFESettings::Get()->mData;
@@ -269,7 +269,7 @@ bool cFEFFreeAgentSign::OnPointer(cFEElement* element, int cell, int row, int co
 
 // Runs the command of the selected row.
 bool cFEFFreeAgentSign::OnAccept(int pad) {
-    SetUnk130(0);
+    SetQuiet(0);
     OnNavBar(mCell->GetRow(), 0);
     return true;
 }

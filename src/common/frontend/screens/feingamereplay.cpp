@@ -170,12 +170,12 @@ void cFEIngameReplay::ShowCamera() {
 }
 
 // Called at the start of every frame.
-void cFEIngameReplay::Unk238() {
+void cFEIngameReplay::OnBeginFrame() {
     ShowCamera();
 }
 
 // What the pointer picked. The fixed cameras can only play, stop and wind.
-bool cFEIngameReplay::Unk248(cFEElement* element) {
+bool cFEIngameReplay::OnClick(cFEElement* element) {
     bool isUsed = false;
     if (mControls->IsVisible()) {
         if (element == mControls) {

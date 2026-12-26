@@ -170,7 +170,7 @@ public:
     float GetHandleRadius();
     float GetTipRadius();
     void UpdateAttachedPose();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     void MoveContactPoints(COORD4* balance, COORD4* handle, COORD4* tip);
     void UpdateStationaryPose();
     int TouchesGround(const COORD4* point, float radius);
@@ -263,7 +263,7 @@ public:
     virtual ~cBatPhysicsActor();
     void SetResetWord(int value);
     virtual void SetModelNoPose(int noPose);
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     void Reset();
     virtual void Update();
     virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to,

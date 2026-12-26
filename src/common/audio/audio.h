@@ -307,7 +307,7 @@ class AudioSystem : public cAnimClient
 public:
     AudioSystem();
     virtual ~AudioSystem();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 
     static AudioSystem* Get();

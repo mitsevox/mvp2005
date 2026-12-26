@@ -1,10 +1,8 @@
+// The memory classes: heaps that the game makes and names.
 #include "memalloc.h"
 #include "realcore/realmem.h"
-
 #include "libc/stdio.h"
 #include "libc/string.h"
-
-MEMCLASS* memclass[64];
 
 // Installs a heap with boundary headers and one initial free block.
 extern "C" int MEMCLASS_create(int memoryClass, const char* name, void* address, int size,
@@ -75,4 +73,31 @@ extern "C" int MEMCLASS_remove(int memoryClass) {
         removed = 1;
     }
     return removed;
+}
+
+// Releases allocated blocks in a class until it reaches the end or a release fails.
+extern "C" int MEMCLASS_purge(int memoryClass) {
+    int result = 1;
+    MEMBLOCK* block = memclass[memoryClass & 63]->first;
+    while (block && result) {
+        if (!(block->classFlags & 0xC000)) {
+            result = MEM_free(block + 1);
+        }
+        block = block->next;
+    }
+    return result;
+}
+
+// Finds the lowest unused registry slot above the two reserved slots.
+int MEMCLASS_findunused() {
+    int index = 2;
+    if (memclass[index]) {
+        MEMCLASS** slot = &memclass[index];
+        do {
+            if (++index >= 64) {
+                return index;
+            }
+        } while (*++slot);
+    }
+    return index;
 }

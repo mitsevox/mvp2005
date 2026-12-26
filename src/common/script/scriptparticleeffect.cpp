@@ -21,7 +21,7 @@ void cScriptParticleEffect::Register()
 }
 
 // Leaves the configured particle effect selected.
-void cScriptParticleEffect::Slot8(unsigned int nameHash)
+void cScriptParticleEffect::OnLoaded(unsigned int nameHash)
 {
 }
 

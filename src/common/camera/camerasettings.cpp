@@ -24,7 +24,7 @@
 extern "C" void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result);
 cQuat QuatBetween(const COORD3& from, const COORD3& to);
 extern bool gOrbitCamera;
-extern int lbl_806EEADC; // how often the timer ticks in a second
+extern int TIMERhz; // how often the timer ticks in a second
 
 // What the controls of the controller do for the debug camera and for a pole that is turned by
 // hand.
@@ -450,7 +450,7 @@ void cCameraBasic::Register() {
 cCameraBasic::~cCameraBasic() {}
 
 // The basic camera's settings need no conversion.
-void cCameraBasic::Slot8(unsigned int nameHash) {}
+void cCameraBasic::OnLoaded(unsigned int nameHash) {}
 
 // Allocates a new basic camera tuning record from the game heap.
 cTunables* cCameraBasic::Create() {
@@ -516,7 +516,7 @@ COORD3 cDebugCameraManual::Move(COORD3 position, cCameraView* view) {
     COORD3 axisX;
     view->CopyViewAxes(&axisZ, &axisY, &axisX);
     int controller = gDebugMenuController;
-    float speed = 200.0f / lbl_806EEADC;
+    float speed = 200.0f / TIMERhz;
     speed *= 1.0f - ReadControllerValue(controller, kControlSlower);
     float forward = 0.0f;
     float sideways = 0.0f;
@@ -625,7 +625,7 @@ void cDebugCameraManual::PlaceView(int, cCameraView* view, float, bool, bool) {
             speed *= 1.0f - ReadControllerValue(gDebugMenuController, kControlSlower);
             float turn = speed * ReadControllerValue(gDebugMenuController, kControlTurnBatter);
             turn = batter->mNodes618[0]->GetHeading() - turn;
-            batter->Unk80244858(turn);
+            batter->SetWrappedHeading(turn);
         }
         float speed = 2.0f;
         speed *= 1.0f - ReadControllerValue(gDebugMenuController, kControlSlower);
@@ -728,7 +728,7 @@ cTunables* cCameraPole::Create() {
 }
 
 // Turns the lengths, which are set in feet, into inches.
-void cCameraPole::Slot8(unsigned int nameHash) {
+void cCameraPole::OnLoaded(unsigned int nameHash) {
     mPoleLength *= 12.0f;
     ScaleBy(mOffset, 12.0f);
     mMinLength *= 12.0f;
@@ -908,7 +908,7 @@ cRunnerCam::cRunnerCam() : cCameraTunables(GetClassName()) {
 void cRunnerCam::DrawDebug(cCameraView*) {}
 
 // Turns the offset, which is set in feet, into inches.
-void cRunnerCam::Slot8(unsigned int nameHash) {
+void cRunnerCam::OnLoaded(unsigned int nameHash) {
     ScaleBy(mOffsetPos, 12.0f);
 }
 

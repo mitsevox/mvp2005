@@ -143,7 +143,7 @@ bool cFEPointsSummary::OnRightReleased(int pad) {
 }
 
 // The pointer clicked an arrow beside the name: goes to another profile that has points.
-bool cFEPointsSummary::Unk248(cFEElement* element) {
+bool cFEPointsSummary::OnClick(cFEElement* element) {
     if (!strcmp(element->mName, "NEXT")) {
         if (cSeason::Get()->GetPoints()->CountUsed() > 1) {
             do {

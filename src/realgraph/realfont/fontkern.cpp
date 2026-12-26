@@ -1,5 +1,3 @@
-// The two SN maps place FONT_getkern at the end of fontkern.cpp. The start
-// remains provisional at the first lookup routine after FONT_init.
 #include "font.h"
 
 // Finds the adjustment for the preceding code in a glyph's own records.

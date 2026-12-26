@@ -18,7 +18,7 @@
 #include "gamelib/animlib/animgraph.h"
 #include "common/ai/general/emotionmixer.h"
 #include "common/assetmanager/assetmanager.h"
-#include "eagl/Unk803D7868.h"
+#include "eagl/modelinstance.h"
 #include "eagl/rendercontext.h"
 #include "gamelib/gamelib.h"
 #include "native_render_resources.h"

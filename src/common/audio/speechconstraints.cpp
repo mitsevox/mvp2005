@@ -822,7 +822,7 @@ float cSpeechDB::ObviousBall(int trigger, int category, PlayState* play)
 float cSpeechDB::PlayStrikeoutManyInGameCc(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    unsigned int strikeouts = play->mPitcher->Unk80253E7C(PITCHING_STRIKEOUTS, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    unsigned int strikeouts = play->mPitcher->GetPitchingSplitStat(PITCHING_STRIKEOUTS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     if (strikeouts >= 5 && rand() % 100 > 75) {
         score = 100.0f;
     }
@@ -1129,7 +1129,7 @@ float cSpeechDB::NoHitterPossible(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
     cInGameTeam* team = play->mPitcher->mScene->mBackend->mGame.mState->GetTeam(play->mBattingSide == TEAM_HOME);
-    unsigned int hits = play->mPitcher->Unk80253EC4(PITCHING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    unsigned int hits = play->mPitcher->GetPitchingSplitAverage(PITCHING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     unsigned int innings = play->mPitcher->mScene->mBackend->mSettings->mInningLimit;
     if (innings > 8 && team->mPitchersUsedCount == 1 && hits == 0) {
         score = 100.0f;
@@ -1240,9 +1240,9 @@ float cSpeechDB::GeneralPitcherCommentValid(int trigger, int category, PlayState
 {
     float score = 0.0f;
     if (cFESettings::Get()->IsFranchise() && play->mPitcher->mScene->mBackend->mConditions->mUnk1C == 2) {
-        int starter = play->mUnk290[play->mPitcher->mInt708];
+        int starter = play->mIsStarter[play->mPitcher->mInt708];
         cPlayer* pitcher = play->mPitcher;
-        float innings = pitcher->Unk8025401C(0);
+        float innings = pitcher->GetSeasonPitchingAverage(0);
         cFESeries series = cFESettings::Get()->mSeries;
         if (series.mRound == -1) {
             int needed = starter ? 24 : 5;
@@ -1250,7 +1250,7 @@ float cSpeechDB::GeneralPitcherCommentValid(int trigger, int category, PlayState
                 score = 100.0f;
             }
         } else {
-            int games = pitcher->Unk80253FDC(0);
+            int games = pitcher->GetSeasonPitchingStat(0);
             if (starter) {
                 if (games > 0) {
                     score = 100.0f;
@@ -1267,9 +1267,9 @@ float cSpeechDB::CurrentSeasonPitcherCommentValid(int trigger, int category, Pla
 {
     float score = 0.0f;
     if (cFESettings::Get()->IsFranchise() && play->mPitcher->mScene->mBackend->mConditions->mUnk1C == 2) {
-        int starter = play->mUnk290[play->mPitcher->mInt708];
+        int starter = play->mIsStarter[play->mPitcher->mInt708];
         cPlayer* pitcher = play->mPitcher;
-        float innings = pitcher->Unk8025401C(0);
+        float innings = pitcher->GetSeasonPitchingAverage(0);
         cFESeries series = cFESettings::Get()->mSeries;
         if (series.mRound == -1) {
             int needed = starter ? 24 : 5;
@@ -1277,7 +1277,7 @@ float cSpeechDB::CurrentSeasonPitcherCommentValid(int trigger, int category, Pla
                 score = 100.0f;
             }
         } else {
-            int games = pitcher->Unk80253FDC(0);
+            int games = pitcher->GetSeasonPitchingStat(0);
             if (starter) {
                 if (games > 0) {
                     score = 100.0f;
@@ -1310,10 +1310,10 @@ float cSpeechDB::CurrentSeasonBatterCommentValid(int trigger, int category, Play
     if (cFESettings::Get()->IsFranchise() && play->mPitcher->mScene->mBackend->mConditions->mUnk1C == 2) {
         cFESeries series = cFESettings::Get()->mSeries;
         if (series.mRound == -1) {
-            if (play->mBatter->Unk80253F9C(0) > 4) {
+            if (play->mBatter->GetSeasonBattingStat(0) > 4) {
                 score = 100.0f;
             }
-        } else if ((int)play->mBatter->Unk80254128(1, ALL_STAT_SPLITS) > 0) {
+        } else if ((int)play->mBatter->GetSeasonBattingSplitAverage(1, ALL_STAT_SPLITS) > 0) {
             score = 100.0f;
         }
     }
@@ -1478,7 +1478,7 @@ float cSpeechDB::BatterPlayedLastSeason(int trigger, int category, PlayState* pl
 {
     cPlayer* batter = play->mBatter;
     int split = cFESettings::Get()->IsFranchise() ? STATS_LAST_SEASON : STATS_SEASON;
-    int games = batter->Unk80253DB0(BATTING_GAMES, split);
+    int games = batter->GetBattingStat(BATTING_GAMES, split);
     float score = 0.0f;
     if (games > 0) {
         score = 100.0f;
@@ -1490,7 +1490,7 @@ float cSpeechDB::PitcherPlayedLastSeason(int trigger, int category, PlayState* p
 {
     cPlayer* pitcher = play->mPitcher;
     int split = cFESettings::Get()->IsFranchise() ? STATS_LAST_SEASON : STATS_SEASON;
-    int games = pitcher->Unk80253DF4(PITCHING_GAMES, split);
+    int games = pitcher->GetPitchingStat(PITCHING_GAMES, split);
     float score = 0.0f;
     if (games > 0) {
         score = 100.0f;
@@ -1596,7 +1596,7 @@ float cSpeechDB::FocusOnPitcher(int trigger, int category, PlayState* play)
 float cSpeechDB::StartingPitcher(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    if (play->mUnk290[play->mPitcher->mInt708]) {
+    if (play->mIsStarter[play->mPitcher->mInt708]) {
         score = 100.0f;
     }
     return score;
@@ -1634,7 +1634,7 @@ float cSpeechDB::LessThanTwoOuts(int trigger, int category, PlayState* play)
 float cSpeechDB::AtLeastThreeStrikeoutsInGame(int trigger, int category, PlayState* play)
 {
     float score = 0.0f;
-    int strikeouts = play->mPitcher->Unk80253E7C(PITCHING_STRIKEOUTS, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    int strikeouts = play->mPitcher->GetPitchingSplitStat(PITCHING_STRIKEOUTS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     if (strikeouts >= 3) {
         score = 100.0f;
     }

@@ -38,11 +38,11 @@ public:
     virtual bool OnNextReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     // Another team was picked in the top bar.
-    virtual void Unk230(int league, int team);
+    virtual void OnTopBarChange(int league, int team);
     // Keeps the selected square, to see whether the selection moves.
-    virtual void Unk238();
-    virtual void Unk240();
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnBeginFrame();
+    virtual void OnEndFrame();
+    virtual bool OnClick(cFEElement* element);
     // Shows the month and the day that the screen was left with.
     virtual void Unk270();
 

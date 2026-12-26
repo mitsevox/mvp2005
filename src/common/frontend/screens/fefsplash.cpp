@@ -38,10 +38,10 @@ void cFEFSplash::OnExit() {
 void cFEFSplash::OnExited() {}
 
 // Nothing to do.
-void cFEFSplash::Unk238() {}
+void cFEFSplash::OnBeginFrame() {}
 
 // Nothing to do.
-void cFEFSplash::Unk240() {}
+void cFEFSplash::OnEndFrame() {}
 
 // Goes on to the next screen.
 bool cFEFSplash::OnBack(int pad) {
@@ -56,7 +56,7 @@ bool cFEFSplash::OnAccept(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEFSplash::Unk248(cFEElement* element) {
+bool cFEFSplash::OnClick(cFEElement* element) {
     return false;
 }
 

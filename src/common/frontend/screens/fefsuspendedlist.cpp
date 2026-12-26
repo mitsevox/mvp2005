@@ -39,7 +39,7 @@ void cFEFSuspendedList::OnEnter() {
     mAverage = stats->Get("AVGVAL", true)->AsText();
     mRunsBattedIn = stats->Get("RBIVAL", true)->AsText();
     mHomeRuns = stats->Get("HRVAL", true)->AsText();
-    mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+    mTeam = cFESettings::Get()->mData.GetLevelTeam();
     UpdateList();
     ShowSelectedPlayer();
     UpdateNavBar();
@@ -70,7 +70,7 @@ void cFEFSuspendedList::OnNavBar(int command, int pad) {
 }
 
 // Shows the suspended players of another team.
-void cFEFSuspendedList::Unk230(int value, int value2) {
+void cFEFSuspendedList::OnTopBarChange(int value, int value2) {
     mTeam = value2;
     UpdateList();
     ShowSelectedPlayer();

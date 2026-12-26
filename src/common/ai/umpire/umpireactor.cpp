@@ -123,8 +123,8 @@ unsigned char cUmpire::GetUmpireIndex() {
 }
 
 // The helper runs once a frame, after the umpire has moved.
-void cUmpire::ClientSlot5() {
-    cPlayer::ClientSlot5();
+void cUmpire::UpdateFrame() {
+    cPlayer::UpdateFrame();
     mMotion->Update();
 }
 
@@ -314,9 +314,9 @@ void cUmpire::FaceRunnerNearSecond() {
         float heading = GetHeadingTo(mPosition, runner->mPosition);
         float target = mNodes618[0]->GetHeading() +
                        AngleBetween(heading, mNodes618[0]->GetHeading());
-        Unk80244858(target);
+        SetWrappedHeading(target);
         cPlayerAction* action = TakePooledActions(1);
-        cActionGoalUnk2* goal = action->StartStand()->SetPose(kUmpirePoseStand);
+        cStandGoal* goal = action->StartStand()->SetPose(kUmpirePoseStand);
         goal->StoreHeading(target);
         action->SetUnk38(2);
         action->SetUnk34(2);
@@ -328,7 +328,7 @@ void cUmpire::FaceRunnerNearSecond() {
 // The second base umpire stands elsewhere for a left-handed batter.
 void cUmpire::OnBatterChange(cPlayer* batter) {
     if (batter)
-        TakePlace(batter->Unk80256AF8());
+        TakePlace(batter->IsLeftHandedBatter());
 }
 
 // Between innings the umpire goes back to their place, the one for a right-handed batter.
@@ -339,7 +339,7 @@ void cUmpire::EndHalfInning() {
 // Back in place for the pitch, the umpire follows the play from here on.
 void cUmpire::StartPlay(cPlayer* batter) {
     if (batter)
-        TakePlace(batter->Unk80256AF8());
+        TakePlace(batter->IsLeftHandedBatter());
     mMotion->mTracksPlay = 1;
 }
 
@@ -409,7 +409,7 @@ void cUmpire::SignalOutAtBall(COORD3 position) {
 
 // Calls a runner out. A debug text says so when the call was wrong.
 void cUmpire::SignalOut(COORD3 position, cPlayer* runner, int isClose) {
-    cPlayerPart58C& part = *runner;
+    cPlayerRunner& part = *runner;
     if (part.mLateSafeTime != 0.0f)
         ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Safe Call at %d", part.mLateSafeBase + 1);
     if (isClose == 1)
@@ -595,7 +595,7 @@ cUmpireMotion::~cUmpireMotion() {
 // Release a remembered runner once their state clears or five seconds have passed.
 void cUmpireMotion::Update() {
     if (mTrackedRunner) {
-        if (mTrackedRunner->cPlayerPart58C::mInt3C == -1) {
+        if (mTrackedRunner->cPlayerRunner::mInt3C == -1) {
             ClearTrackedRunner();
         } else if (mUmpire->mScene->mFrameCount * (1.0f / 60.0f) - mRunnerStartTime > 5.0f) {
             ClearTrackedRunner();
@@ -615,7 +615,7 @@ void cUmpireMotion::Place(COORD3 position, int) {
     float heading = GetHeadingTo(position, gZeroCoord3);
     PlacePlayer(mUmpire, position, &heading);
     cPlayerAction* action = mUmpire->TakePooledActions(1);
-    cActionGoalUnk2* goal = action->StartStand()->SetPose(kUmpirePoseStand);
+    cStandGoal* goal = action->StartStand()->SetPose(kUmpirePoseStand);
     goal->SetDirection(Subtract(gZeroCoord3, position));
     action->SetUnk38(2);
     action->SetUnk34(2);
@@ -626,7 +626,7 @@ void cUmpireMotion::Place(COORD3 position, int) {
 // The umpire bends down for the pitch, with their face to home plate.
 void cUmpireMotion::StartPitchSignal() {
     cPlayerAction* action = mUmpire->TakePooledActions(1);
-    cActionGoalUnk2* goal = action->StartStand()->SetPose(kUmpirePoseCrouch);
+    cStandGoal* goal = action->StartStand()->SetPose(kUmpirePoseCrouch);
     goal->SetDirection(Subtract(gZeroCoord3, mUmpire->mPosition));
     action->SetUnk38(2);
     action->SetUnk34(2);
@@ -637,7 +637,7 @@ void cUmpireMotion::StartPitchSignal() {
 // The umpire stands up again once the ball is hit.
 void cUmpireMotion::StartLiveBallSignal() {
     cPlayerAction* action = mUmpire->TakePooledActions(1);
-    cActionGoalUnk2* goal = action->StartStand()->SetPose(kUmpirePoseStand);
+    cStandGoal* goal = action->StartStand()->SetPose(kUmpirePoseStand);
     goal->SetDirection(Subtract(gZeroCoord3, mUmpire->mPosition));
     action->SetUnk38(2);
     action->SetUnk34(2);
@@ -651,11 +651,11 @@ cPlayerAction* CreateUmpireSignal(cPlayer* umpire, int signal, COORD3 facing) {
     float heading = GetHeadingTo(umpire->mPosition, facing);
     float target = umpire->mNodes618[0]->GetHeading() +
                    AngleBetween(heading, umpire->mNodes618[0]->GetHeading());
-    umpire->Unk80244858(target);
+    umpire->SetWrappedHeading(target);
     cPlayerAction* first = umpire->TakePooledActions(2);
     COORD3 position = umpire->mPosition;
     COORD3 direction = Subtract(facing, position);
-    cActionGoal15* goal = first->StartUmpireSignal();
+    cUmpireSignalGoal* goal = first->StartUmpireSignal();
     goal->SetSignal(signal);
     goal->SetDirection(direction);
     cPlayerAction* action = first->mNext;

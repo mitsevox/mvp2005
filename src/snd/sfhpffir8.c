@@ -1,4 +1,3 @@
-// Both SN maps place the FIR high-pass filter in sfhpffir8.o.
 #include "snd/cmn/sndfilter.h"
 
 // Applies the high-pass filter after any filter ahead of it in the chain.

@@ -38,7 +38,7 @@ void cScriptRunGoal::Register()
 }
 
 // Moves the run destination onto the field plane and converts the base selection.
-void cScriptRunGoal::Slot8(unsigned int nameHash)
+void cScriptRunGoal::OnLoaded(unsigned int nameHash)
 {
     --mBaseName;
     mDestination.y = 0.0f;
@@ -68,8 +68,8 @@ void cScriptRunGoal::StartRun(cPlayer* player)
 {
     if (player) {
         cPlayerAction* action = player->TakePooledActions(1);
-        cMovementGoal4* goal = action->StartMovement4();
-        goal->SetUnk54(mSpeedPercentage);
+        cRunGoal* goal = action->StartMovement4();
+        goal->SetSpeedScale(mSpeedPercentage);
         goal->SetUnk34(1);
         if (mRunToDugout) {
             goal->SetDugoutDestination(player->mInt708, 0);
@@ -80,7 +80,7 @@ void cScriptRunGoal::StartRun(cPlayer* player)
             goal->SetDestination(mDestination);
         }
         SubmitScriptAction(player, action);
-        player->ClientSlot13();
+        player->RefreshClient();
     }
 }
 

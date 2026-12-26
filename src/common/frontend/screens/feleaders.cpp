@@ -149,7 +149,7 @@ void cFELeaders::OnEnter() {
     if (isFromEmail == true) {
         int isBatting = 1;
         int stat = 0;
-        cFESettings::Get()->mData.GetUnk084(&isBatting, &stat);
+        cFESettings::Get()->mData.GetLeagueLeaders(&isBatting, &stat);
         if (isBatting == 1 && stat < NUM_BATTING_LEADERS) {
             mStatKind = STATS_BATTING;
             mStatList->SetIndex(STATS_BATTING);
@@ -419,7 +419,7 @@ void cFELeaders::FindLeaders(int stat, bool reversed) {
 
 // Another league or the other kind of statistic was chosen: lists its leaders. The player
 // information bar changes to the player who is selected now.
-void cFELeaders::Unk240() {
+void cFELeaders::OnEndFrame() {
     if (mStatKind != mStatList->GetIndex()) {
         if (mListedLeague != mLeagueList->GetValue()) {
             mListedLeague = mLeagueList->GetValue();
@@ -852,7 +852,7 @@ bool cFELeaders::OnPointer(cFEElement* element, int cell, int row, int column) {
 }
 
 // The pointer picks a player and opens the player's card.
-bool cFELeaders::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFELeaders::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mGrid) {
         mGrid->SetRow(row);
         OnNavBar(COMMAND_PLAYER_INFO, GetId());

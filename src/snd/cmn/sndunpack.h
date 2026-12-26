@@ -4,10 +4,10 @@
 #include "snd/cmn/sndfilter.h"
 #include "snd/cmn/mtdecf.h"
 
-extern void *(*lbl_806AA884)(unsigned int);
-extern void (*lbl_806AA888)(void *);
-
 namespace Snd {
+
+extern void *(*CODANew)(unsigned int);
+extern void (*CODADelete)(void *);
 
 // The XA decoder saves its predictor history for a loop restart.
 struct XAFSTATE {
@@ -250,7 +250,7 @@ struct MIXUNPACKREGISTRY {
     char pad1E8[4]; // Mixer state after the PCM conversion callback.
 };
 
-extern MIXUNPACKREGISTRY lbl_806AA2D4;
+extern MIXUNPACKREGISTRY sndmix;
 
 void SFILTER_unpackfinit(void *state, UNPACKINITPARAMS *params);
 void SFILTER_unpacklfinit(void *state, UNPACKINITPARAMS *params);

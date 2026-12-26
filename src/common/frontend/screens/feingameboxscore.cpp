@@ -18,14 +18,14 @@ cFEIngameBoxScore::cFEIngameBoxScore(const char* name, bool visible, bool enable
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mNavBar(0), mGameOver(0) {}
 
 // Before the buttons are handled: keeps where the table is.
-void cFEIngameBoxScore::Unk238() {
+void cFEIngameBoxScore::OnBeginFrame() {
     cFEGridGroup* cells = Get("CELL", true)->AsGridGroup();
     mRow = cells->GetFirstVisibleRow();
     mColumn = cells->GetFirstVisibleColumn();
 }
 
 // After the buttons: moves the names along with the table.
-void cFEIngameBoxScore::Unk240() {
+void cFEIngameBoxScore::OnEndFrame() {
     cFEGridGroup* cells = Get("CELL", true)->AsGridGroup();
     int row = cells->GetFirstVisibleRow();
     if (row != mRow) {

@@ -37,7 +37,7 @@ void cScriptReplay::Register()
 }
 
 // Converts the configured replay speed to a per-frame step and drops an unused curve.
-void cScriptReplay::Slot8(unsigned int nameHash)
+void cScriptReplay::OnLoaded(unsigned int nameHash)
 {
     mPlaybackSpeed *= 1.0f / 60.0f;
     if (!mUseSplineSpeed)

@@ -1,4 +1,3 @@
-// Both SN maps place the stream greediness setter in sstsetgl.o. Its preceding unit remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 extern "C" void STREAM_setgreedylevel(int stream, int level);

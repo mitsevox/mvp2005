@@ -120,12 +120,12 @@ int cColliderManager::CompareDistances(const void* left, const void* right)
 
 // Moves players apart who stand within 30 inches of each other. Only neighbours in the order of
 // their distance from home plate are compared.
-void cColliderManager::ClientSlot5()
+void cColliderManager::UpdateFrame()
 {
     if (gDisablePlayerCollisionVolumes || mScene->mMode == 1)
         return;
     if (mCount == 0)
-        ClientSlot13();
+        RefreshClient();
     MeasurePlayers();
     qsort(mEntries, mCount, sizeof(cEntry), CompareDistances);
     for (int i = 0; i < mCount - 1; i++) {
@@ -154,7 +154,8 @@ void cColliderManager::ClientSlot5()
     }
 }
 
-void cColliderManager::ClientSlot13()
+// Lists everyone who is on the field now, but not in scenes of mode 1.
+void cColliderManager::RefreshClient()
 {
     if (mScene->mMode != 1)
         AddPlayers();

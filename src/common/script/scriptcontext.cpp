@@ -138,7 +138,7 @@ void cScriptPlayback::Cleanup()
     if (mScene->mScoreboard)
         mScene->mScoreboard->StopCelebration();
     if (!mQueue.IsTransitionDropped())
-        Unk8016B148();
+        ShowScriptOverlay();
     if (gScriptStartedByMenu) {
         gScriptStartedByMenu = 0;
         mScene->SetUpPlayAgain();
@@ -244,7 +244,7 @@ int cScriptPlayback::IsPlayingChargeMound()
 
 // Reports whether no script with an outcome of its own is playing: a charged mound, a mound visit
 // or a manager's argument.
-int cScriptPlayback::Unk8016AEEC()
+int cScriptPlayback::AllowsReplay()
 {
     int allowed = !IsPlayingChargeMound();
     if (IsPlayingMoundVisit())
@@ -306,8 +306,8 @@ int cScriptPlayback::IsPlayingManagerArgument()
     return playing;
 }
 
-// Sends the overlays a message whose meaning is not known.
-void cScriptPlayback::Unk8016B148()
+// Has the overlays show what belongs to a scripted scene.
+void cScriptPlayback::ShowScriptOverlay()
 {
     cOverlayManager::sManager->Show(FEHANDLER_VIEW_SCRIPT);
 }
@@ -510,10 +510,10 @@ void cScriptPlayback::SkipTransition()
     }
 }
 
-// Checks the current list and the waiting ones for a script with one of a range of reasons.
-bool cScriptPlayback::Unk8016B9F4()
+// Whether a replay is on or waits for its turn.
+bool cScriptPlayback::HasReplayRequest()
 {
-    return mCurrentList.Unk80169DC4() || mQueue.Unk8016DBF0();
+    return mCurrentList.HasReplayRequest() || mQueue.HasReplayRequest();
 }
 
 // Starts a script on the primary context.

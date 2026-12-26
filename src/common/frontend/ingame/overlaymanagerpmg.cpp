@@ -541,7 +541,7 @@ void cPitchingGrid::OnPitch() {
         int column;
         int row;
         if (FindCell(Add(target, offsets[i]), &column, &row)) {
-            int pitch = pitcher->FindUnk4C(4, pitcher->GetUnkC());
+            int pitch = pitcher->FindDeliveryPitch(4, pitcher->GetPitch());
             if (pitch == GetCellPitch(column, row)) {
                 int count = CountCells(pitch, column, row);
                 if (count > most) {
@@ -561,7 +561,7 @@ void cPitchingGrid::OnPitch() {
     mScore.mPitch = pitch;
     mScore.mEffectiveness = (int)(effectiveness * 100.0f);
     if (hit) {
-        if (pitcher->FindUnk4C(4, pitcher->GetUnkC()) == pitch) {
+        if (pitcher->FindDeliveryPitch(4, pitcher->GetPitch()) == pitch) {
             mScore.mResult = PITCHING_GRID_HIT;
             mScore.mCells = HitCells(mScore.mPitch, mScore.mColumn, mScore.mRow);
             SoundBankManager::Get()->Play(SOUND_grid_hit, mScore.mCells, 0, 0, 0);
@@ -638,8 +638,8 @@ void cOverlayManagerPMG::ChangeColors() {
 }
 
 // The grid goes on with its steps after the handlers.
-void cOverlayManagerPMG::ClientSlot5() {
-    cOverlayManager::ClientSlot5();
+void cOverlayManagerPMG::UpdateFrame() {
+    cOverlayManager::UpdateFrame();
     mGrid.UpdateState();
 }
 

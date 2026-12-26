@@ -30,7 +30,7 @@ public:
     cSceneBase();
     virtual ~cSceneBase();
 
-    virtual void ClientSlot5() {}
+    virtual void UpdateFrame() {}
     virtual void Update() {}
 
     // Returns the frame counters and the unknown members to zero.

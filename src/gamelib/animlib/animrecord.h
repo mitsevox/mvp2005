@@ -1,7 +1,7 @@
 // animrecord.h: the bases of the records the animation graph is made of, and cChooser, the base of
 // the tuning records that pick an animation for a player (cRandom, cLinearChooser, cPitchChooser
 // and the other "cXxxChooser" records). Their own code is in the animation library
-// (gamelib/animlib/Unk8037B3AC.cpp). It stands apart from common/animation/chooser.h because
+// (gamelib/animlib/animlib_all.cpp). It stands apart from common/animation/chooser.h because
 // animgraph.h is read before the scene's headers. Every name here is ours (evidence.tsv).
 #ifndef GAMELIB_ANIMLIB_ANIMRECORD_H
 #define GAMELIB_ANIMLIB_ANIMRECORD_H
@@ -63,8 +63,7 @@ inline int cAnimAsset::Choose(cChoice* choice, cChooseContext*, int, int, int, i
     return 1;
 }
 
-// A tuning record that picks an animation. In progress: slots 12..16 are named by number; 12 to
-// 14 choose again with a set first number, 15 and 16 count and index a chooser's animations.
+// A tuning record that picks an animation.
 class cChooser : public cTunables {
 public:
     cChooser(unsigned int typeId) : cTunables(typeId) {}
@@ -73,15 +72,15 @@ public:
 
     // Choose(choice, context, 0, b, c, 0) (0x80382D70).
     virtual int Choose(cChoice* choice, cChooseContext* context, int b, int c);
-    // 0 in the base (0x8038B860); cEventChooser chooses again with 2 and d.
-    virtual int ChooserSlot12(cChoice* choice, cChooseContext* context, int d);
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) = 0;
-    // Slot 13's answer in the base (0x8038B868).
-    virtual int ChooserSlot14(cChoice* choice, cChooseContext* context);
-    // 0 in the base (0x8038B89C); cHandChooser's number of listed animations.
-    virtual int ChooserSlot15();
-    // 0 in the base (0x8038B8A4); cHandChooser's animation at index.
-    virtual cAnimAsset* ChooserSlot16(int index);
+    // Picks an animation when an event of the one that plays asks for it. Most choosers do not.
+    virtual int ChooseForEvent(cChoice* choice, cChooseContext* context, int event);
+    // Picks again while the animation plays.
+    virtual int UpdateChoice(cChoice* choice, cChooseContext* context) = 0;
+    // Picks the animation for a slot that has just come into use.
+    virtual int ChooseAgain(cChoice* choice, cChooseContext* context);
+    // How many animations the chooser lists, and one of them.
+    virtual int GetAssetCount();
+    virtual cAnimAsset* GetAssetAt(int index);
     // Picks an animation for the context's player into *choice; returns Finish's answer.
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) = 0;
 

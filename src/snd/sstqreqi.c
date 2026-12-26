@@ -1,4 +1,3 @@
-// Both SN maps place this queue entry point in sstqreqi.o.
 #include "snd/cmn/sndcmn.h"
 
 // Attaches an existing file-stream request to a sound stream.

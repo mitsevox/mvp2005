@@ -217,13 +217,13 @@ void cFEButton::SetAlpha(float alpha)
 }
 
 // The looks fade with the button.
-void cFEButton::Unk0A8(float value)
+void cFEButton::SetBlendAlpha(float value)
 {
     cFEElement* looks[] = {mNormalLook, mPressedLook, mHighlightedLook, mDisabledLook,
                            mSelectedLook};
     for (int look = 0; look < 5; ++look) {
         if (looks[look])
-            looks[look]->Unk0A8(value);
+            looks[look]->SetBlendAlpha(value);
     }
 }
 

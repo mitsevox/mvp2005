@@ -1,4 +1,5 @@
 #include "inittmr.h"
+#include "systemvars.h"
 
 #include <dolphin/os.h>
 
@@ -7,13 +8,10 @@
 
 extern unsigned char lbl_806EEAB0;
 extern unsigned char lbl_806EEAB1;
-extern int lbl_806EEADC;
-extern volatile unsigned int lbl_806EEAE0;
-extern volatile unsigned int lbl_806EEAE4;
 // The alarm that drives the timer.
 OSAlarm lbl_806B82E0;
 
-static void TimerAlarmCallback(OSAlarm*, OSContext*);
+static void AlarmHandler(OSAlarm*, OSContext*);
 
 // Initializes the SDK alarm service once, even if several subsystems use it.
 void InitAlarm() {
@@ -26,19 +24,19 @@ void InitAlarm() {
 // Starts the regular timer worker at the requested frequency, defaulting to 100 Hz.
 int TIMER_init(int frequency) {
     if (lbl_806EEAB1 != 0) {
-        return lbl_806EEADC;
+        return TIMERhz;
     }
     if (frequency == 0) {
         frequency = 100;
     }
-    lbl_806EEADC = frequency;
+    TIMERhz = frequency;
     OSTime start = OSGetTime();
     OSTime period = (int)((float)OS_TIMER_CLOCK * (1.0f / frequency));
     ttInit();
-    OSSetPeriodicAlarm(&lbl_806B82E0, start, period, TimerAlarmCallback);
+    OSSetPeriodicAlarm(&lbl_806B82E0, start, period, AlarmHandler);
     lbl_806EEAB1 = 1;
     REAL_addexit(TIMER_restore);
-    return lbl_806EEADC;
+    return TIMERhz;
 }
 
 // Cancels the regular alarm and releases its timer worker reference.
@@ -52,16 +50,16 @@ void TIMER_restore() {
 
 // Accounts for one elapsed timer tick and calls the registered periodic callbacks.
 void ttDoTimerMsg() {
-    ++lbl_806EEAE0;
-    ++lbl_806EEAE4;
+    ++ticks;
+    ++libticks;
     for (int i = 0; i < 8; ++i) {
-        if (gTimerCallbacks[i]) {
-            gTimerCallbacks[i]();
+        if (tmrsub[i]) {
+            tmrsub[i]();
         }
     }
 }
 
 // The alarm runs in interrupt context, so timer callbacks are deferred to the worker.
-static void TimerAlarmCallback(OSAlarm*, OSContext*) {
+static void AlarmHandler(OSAlarm*, OSContext*) {
     ttMsg(TIMERMSG_TIMER);
 }

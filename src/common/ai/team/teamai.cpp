@@ -27,7 +27,7 @@ cTeamAI::~cTeamAI() {
 int cTeamAI::IsOpposingBatterLeftHanded(int side) {
     cPlayer* batter = GetOpposingBatter(side);
     if (batter)
-        return batter->Unk80256AF8();
+        return batter->IsLeftHandedBatter();
     else
         return 0;
 }
@@ -156,7 +156,7 @@ int cTeamAI::GetLead(int side) {
 // The runs charged to the pitcher. A scenario starts in the middle of a game, so the pitcher it
 // puts on the mound answers for everything the other club has scored.
 int cTeamAI::GetRunsAllowed(cPlayer* pitcher) {
-    int runs = pitcher->Unk80253DF4(PITCHING_RUNS, STATS_THIS_GAME);
+    int runs = pitcher->GetPitchingStat(PITCHING_RUNS, STATS_THIS_GAME);
     cGameSettings* settings = mScene->mBackend->mSettings;
     if (settings && settings->mGameMode == GAMEMODE_SCENARIOMODE && pitcher->mIsPitching &&
         runs == 0) {
@@ -174,7 +174,7 @@ int cTeamAI::GetRunsAllowed(cPlayer* pitcher) {
 // club's score and its hits.
 unsigned int cTeamAI::GetBasesAllowed(cPlayer* pitcher) {
     unsigned int bases =
-        (unsigned int)pitcher->Unk80253EC4(PITCHING_TOTAL_BASES, 2, STATS_THIS_GAME);
+        (unsigned int)pitcher->GetPitchingSplitAverage(PITCHING_TOTAL_BASES, 2, STATS_THIS_GAME);
     cGameSettings* settings = mScene->mBackend->mSettings;
     if (settings && settings->mGameMode == GAMEMODE_SCENARIOMODE && pitcher->mIsPitching &&
         bases == 0) {
@@ -225,7 +225,7 @@ cPlayer* cTeamAI::GetOpposingBatter(int side) {
 cPlayer* cTeamAI::GetRunnerOnBase(int base) {
     cPlayer* runner = mScene->GetBaseRunner(base);
     if (runner) {
-        cPlayerPart58C& movement = *runner;
+        cPlayerRunner& movement = *runner;
         if (!movement.GetFlag04_2() && movement.mTargetBase == base)
             return runner;
     }
@@ -269,4 +269,4 @@ unsigned int cManagerArgumentTunables::GetTypeId() {
 }
 
 // The argument tuning record needs no work in the inherited lookup callback.
-void cManagerArgumentTunables::Slot8(unsigned int nameHash) {}
+void cManagerArgumentTunables::OnLoaded(unsigned int nameHash) {}

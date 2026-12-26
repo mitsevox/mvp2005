@@ -182,17 +182,17 @@ void cFETwoTeamScreen::Update()
 }
 
 // The panels of both sides hear of it.
-void cFETwoTeamScreen::Unk238()
+void cFETwoTeamScreen::OnBeginFrame()
 {
-    mHomePanels.GetCurrent()->Unk238();
-    mAwayPanels.GetCurrent()->Unk238();
+    mHomePanels.GetCurrent()->OnBeginFrame();
+    mAwayPanels.GetCurrent()->OnBeginFrame();
 }
 
 // The same here.
-void cFETwoTeamScreen::Unk240()
+void cFETwoTeamScreen::OnEndFrame()
 {
-    mHomePanels.GetCurrent()->Unk240();
-    mAwayPanels.GetCurrent()->Unk240();
+    mHomePanels.GetCurrent()->OnEndFrame();
+    mAwayPanels.GetCurrent()->OnEndFrame();
 }
 
 // Whether the controller has a side.
@@ -377,10 +377,10 @@ void cFETwoTeamScreen::OnGridMove(cFEGridGroup* grid)
 }
 
 // The same here.
-bool cFETwoTeamScreen::Unk248(cFEElement* element)
+bool cFETwoTeamScreen::OnClick(cFEElement* element)
 {
-    mHomePanels.GetCurrent()->Unk248(element);
-    return mAwayPanels.GetCurrent()->Unk248(element);
+    mHomePanels.GetCurrent()->OnClick(element);
+    return mAwayPanels.GetCurrent()->OnClick(element);
 }
 
 // The pointer does nothing.
@@ -390,7 +390,7 @@ bool cFETwoTeamScreen::OnPointer(cFEElement* element, int row, int column, int v
 }
 
 // The same here.
-bool cFETwoTeamScreen::Unk258(cFEElement* element, int row, int column, int value)
+bool cFETwoTeamScreen::OnRightClick(cFEElement* element, int row, int column, int value)
 {
     return false;
 }

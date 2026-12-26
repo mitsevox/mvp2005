@@ -216,10 +216,10 @@ void cFESeasonOverlay::OnInjuryAnswer(int choice, cFEMenuScreen* owner)
         break;
     case 1:
         name = gDatabase->IsPitcher(cSeason::Get()->GetPlayer()) ? "FIXROSTERSPIT" : "FIXROSTERSBAT";
-        cFESettings::Get()->mData.SetUnk600(
+        cFESettings::Get()->mData.SetTeamLevel(
             gDatabase->GetTeamLevel(gDatabase->GetPlayerTeam(cSeason::Get()->GetPlayer())));
         cSeason::Get()->ClearStop();
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name, owner);
         break;
     }
@@ -275,10 +275,10 @@ void cFESeasonOverlay::OnHealedPlayerAnswer(int choice, cFEMenuScreen* owner)
         overlay->ContinueDays(overlay->mStop);
         break;
     case 1:
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         name = gDatabase->IsPitcher(cSeason::Get()->GetHealedPlayer()) ? "FIXROSTERSPIT"
                                                                           : "FIXROSTERSBAT";
-        cFESettings::Get()->mData.SetUnk600(
+        cFESettings::Get()->mData.SetTeamLevel(
             gDatabase->GetTeamLevel(gDatabase->GetPlayerTeam(cSeason::Get()->GetHealedPlayer())));
         cSeason::Get()->ClearStop();
         cFEManager::Get()->GoToScreen(name, owner);
@@ -319,8 +319,8 @@ void cFESeasonOverlay::OnDisabledPlayerAnswer(int choice, cFEMenuScreen* owner)
         overlay->ContinueDays(overlay->mStop);
         break;
     case 1:
-        owner->SetUnk130(1);
-        cFESettings::Get()->mData.SetUnk600(gDatabase->GetTeamLevel(cSeason::Get()->GetListedTeam()));
+        owner->SetQuiet(1);
+        cFESettings::Get()->mData.SetTeamLevel(gDatabase->GetTeamLevel(cSeason::Get()->GetListedTeam()));
         cSeason::Get()->ClearStop();
         name = "FIXROSTERSDL";
         cFEManager::Get()->GoToScreen(name, owner);
@@ -625,9 +625,9 @@ void cFESeasonOverlay::OnRostersAnswer(int choice, cFEMenuScreen* owner)
         }
         break;
     case 1:
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         season->ClearStop();
-        cFESettings::Get()->mData.SetUnk600(gDatabase->GetTeamLevel(overlay->mTeam));
+        cFESettings::Get()->mData.SetTeamLevel(gDatabase->GetTeamLevel(overlay->mTeam));
         name = GetRosterScreen(overlay->mProblem);
         cFEManager::Get()->GoToScreen(name, owner);
         break;
@@ -637,7 +637,7 @@ void cFESeasonOverlay::OnRostersAnswer(int choice, cFEMenuScreen* owner)
 // Hands the trade on to the screen where the user can change it.
 void cFESeasonOverlay::ReviewTrade()
 {
-    SetUnk130(1);
+    SetQuiet(1);
     cFEScreenName name;
     name = "REVIEWTRADE";
     cSeason* season = cSeason::Get();
@@ -749,7 +749,7 @@ void cFESeasonOverlay::OnOwnerNewsAnswer(int choice, cFEMenuScreen* owner)
     case 1:
         name = "BACK";
         cSeason::Get()->ClearStop();
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name, owner);
         break;
     case 2:

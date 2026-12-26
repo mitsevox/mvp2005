@@ -60,7 +60,7 @@ void cSetPosRotWarp::Apply(cWarpPlayback* playback, cChoice* choice, cChooseCont
             player->SetPosition(player->GetVec320());
         }
         if (mSetDirection) {
-            player->Unk80244858(player->GetVec32C().y);
+            player->SetWrappedHeading(player->GetVec32C().y);
         }
     }
 }
@@ -167,7 +167,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
             cBallActor* ball = player->mScene->mBall;
             float left = time - frame;
             left /= info->GetDataRate();
-            float rate = player->mRecord734.Get(kValue09);
+            float rate = player->mChooserValues.Get(kValue09);
             if (rate > 0.0f)
                 left /= rate;
             COORD3 point = target;
@@ -194,7 +194,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
         reach.x -= hips.x;
         reach.y = 0.0f;
         reach.z -= hips.z;
-        if (player->SceneSlot4()) {
+        if (player->IsLeftHanded()) {
             cSceneObject turn;
             turn.SetHeadingAngle(-angle);
             COORD3 turned;
@@ -212,7 +212,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
         placement.TransformPoint(target, local);
         choice->mFit.mOffset = Subtract(local, reach);
         choice->mFit.mOffset.y = 0.0f;
-        if (playing && player->SceneSlot4())
+        if (playing && player->IsLeftHanded())
             choice->mFit.mOffset.x = -choice->mFit.mOffset.x;
         choice->mFit.mHasOffset = 1;
     }

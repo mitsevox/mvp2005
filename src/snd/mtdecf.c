@@ -99,12 +99,12 @@ namespace Snd {
 
 // Allocates MT decoder storage through the audio library's allocator.
 void *CMTBLKDecf::operator new(unsigned int size) {
-    return lbl_806AA884(size);
+    return Snd::CODANew(size);
 }
 
 // Returns MT decoder storage through the audio library's allocator.
 void CMTBLKDecf::operator delete(void *decoder) {
-    lbl_806AA888(decoder);
+    Snd::CODADelete(decoder);
 }
 
 // Reads the next low-order bits and refills the bit window from the compressed packet.

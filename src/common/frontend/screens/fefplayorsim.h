@@ -24,8 +24,8 @@ public:
     virtual bool OnLeftReleased(int pad);
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
-    virtual bool Unk210(int pad);
-    virtual bool Unk248(cFEElement* element);
+    virtual bool OnAutoAdvance(int pad);
+    virtual bool OnClick(cFEElement* element);
 
     void ReadMeterWidth();
     void ShowTeams();

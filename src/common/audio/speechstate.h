@@ -118,14 +118,14 @@ class PlayState
 public:
     void SavePitchLocation(const cBallActor* ball);
     void CountBounces(cPlayer* fielder, float time);
-    int Unk8001CD94(int zone, int mirrored);
+    int GetRecordedZone(int zone, int mirrored);
     void ClampLastPitch();
     void GetBatterStrengths(float* power, float* contact);
-    int GetPitches(cPitcherAIUnk38::PitchEntry* entries);
+    int GetPitches(cPitchTables::PitchEntry* entries);
     int FindPitchColumn(int pitch, int playerID);
     float GetPitchRating(int playerID, int pitch);
     int IsOrdinaryPitch(int playerID, int pitch, int speed);
-    bool Unk8001D204(int value);
+    bool IsLowStarPower(int value);
     int GetPitchTypeMask();
     int GetPitchSpeedMask();
     int GetBatterIntroMask();
@@ -140,9 +140,9 @@ public:
     int GetInfieldGapMask();
     int GetHitStrengthMask();
     int GetHitSideMask();
-    int Unk8001D7D0();
+    int GetBatContactMask();
     int GetFatigueMask();
-    int Unk8001D850();
+    int GetFatigueLevelMask();
     int GetUnreachableHitMask();
     int GetMultiplePlayMask();
     int GetHitKindMask();
@@ -157,7 +157,7 @@ public:
     int GetSeriesGameMask();
     int GetMatchupMask();
     int GetPitchZoneMask();
-    int Unk8001DDD8();
+    int GetSwingTimingMask();
     int GetScoreComparisonMask();
     int GetOutsMask();
     int GetReachedRunnersMask();
@@ -167,8 +167,8 @@ public:
     int GetMowPatternMask();
     int GetTemperatureMask();
     int GetCloudCoverMask();
-    int Unk8001E2EC();
-    int Unk8001E31C();
+    int GetBatterNameNumber();
+    int GetPitcherNameNumber();
     int GetAgainstLeftMask();
     int GetAgainstRightMask();
     int GetBetterSideMask();
@@ -203,8 +203,8 @@ public:
     int GetInningsLeftMask();
     int GetBatterWalkMilestoneBit();
     int GetPitcherWalkMilestoneBit();
-    int Unk8001F764();
-    int Unk8001F788();
+    int GetHitlessInningsMask();
+    int GetStarterOutingMask();
     int GetRepeatedPitchMask();
     int Unk8001F904();
     int Unk8001F90C();
@@ -244,7 +244,7 @@ public:
     unsigned char mHalf;   // 0x001 0 the top of the inning, 1 the bottom
     int mUnk4;             // 0x004
     int mUnk8;             // 0x008
-    int mUnkC;             // 0x00C
+    int mHitlessHalfInnings; // 0x00C half-innings in a row without a hit, -1 after one
     int mUnk10[2];         // 0x010 by side
     int mUnk18[2];         // 0x018 by side; the batters who have come up
     int mErrors[2];        // 0x020 by side
@@ -275,7 +275,7 @@ public:
     int mUnk280;           // 0x280
     int mUnk284;           // 0x284
     COORD2 mPitchLocation; // 0x288 how far the pitch missed the strike zone
-    int mUnk290[2];        // 0x290 by side
+    int mIsStarter[2];     // 0x290 by side; the pitcher has been in from the start
     // How often the pitcher aimed in the ways that cPitcherAI tells apart, by side.
     int mUnk298[2];        // 0x298
     int mUnk2A0[2];        // 0x2A0
@@ -292,12 +292,12 @@ public:
     int mUnk2F8[2];        // 0x2F8 by side
     int mUnk300[2];        // 0x300 by side
     int mAimedInside[2];   // 0x308 pitches aimed at the strike zone, by the side that throws
-    int mUnk310[2];        // 0x310 by side
+    int mPitcherRuns[2];   // 0x310 by side; the runs this pitcher has let in
     int mInningHits[2][3]; // 0x318 by side, over the last three innings, as the next four
     int mInningRuns[2][3]; // 0x330
     int mInningBatters[2][3]; // 0x348
-    int mUnk360;           // 0x360
-    int mUnk364;           // 0x364
+    int mOutgoingRuns;     // 0x360 the runs that the pitcher who was taken out let in, or -1
+    int mOutgoingIsStarter; // 0x364 and whether they had started the game
     int mInningBalls[2][3]; // 0x368
     int mInningWalks[2][3]; // 0x380
     int mInningStrikes[2][3]; // 0x398
@@ -306,7 +306,7 @@ public:
     int mUnk3B8;           // 0x3B8
     int mUnk3BC;           // 0x3BC the bat met the ball
     float mUnk3C0;         // 0x3C0 when it did
-    int mUnk3C4;           // 0x3C4
+    int mBrokeBat;         // 0x3C4 the hit broke the bat
     float mBatShare;       // 0x3C8 how far along the bat it did, as cBatterSwing keeps it
     int mBalls;            // 0x3CC
     int mStrikes;          // 0x3D0
@@ -322,7 +322,7 @@ public:
     int mInStands;         // 0x3F8 it lands in the stands
     int mNearLine;         // 0x3FC it lands beside a line
     int mUnk400;           // 0x400
-    int mUnk404;           // 0x404
+    int mSwingTiming;      // 0x404 from early to late, as cBatterAI::GetTimingBand gives it
     int mOfferKind;        // 0x408 what the batter offered at the pitch: a cBatterOffer kind
     int mUnk40C;           // 0x40C
     int mUnk410;           // 0x410

@@ -86,8 +86,8 @@ int cLinearList::Choose(cPlayer* player, float value, cChoice* choice, int place
             float heading = (value + value - 1.0f) * 3.1415927f;
             float turn = AngleBetween(player->mNodes618[0]->GetHeading(), heading);
             COORD3 point = Add(position, Scale(HeadingDirection(turn), distance));
-            player->Unk8024D178(player);
-            player->Unk8024D1A4(point);
+            player->SetThrowReceiver(player);
+            player->SetThrowAimPoint(point);
         }
     }
     if (mCount == 0)
@@ -168,13 +168,13 @@ void cLinearChooser::Register() {
     AddParsable("matrix1dx", "scale", &mList, 0);
 }
 
-int cLinearChooser::ChooserSlot13(cChoice* choice, cChooseContext* context) {
+int cLinearChooser::UpdateChoice(cChoice* choice, cChooseContext* context) {
     if (mState == 0)
         return Choose(choice, context, 3, 0, 0, 0);
     return 0;
 }
 
-int cLinearChooser::ChooserSlot14(cChoice* choice, cChooseContext* context) {
+int cLinearChooser::ChooseAgain(cChoice* choice, cChooseContext* context) {
     if (mState == 2)
         return Choose(choice, context, 1, 0, 0, 0);
     if (mState == 0)
@@ -237,12 +237,12 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     switch (mType) {
     case kSharpTurn: {
         noBlend = 1;
-        float direction = player->mRecord734.Get(kValue22);
+        float direction = player->mChooserValues.Get(kValue22);
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         float diff = AngleBetween(heading, direction);
         mState = 2;
         value = (diff + 3.1415927f) * 0.15915494f;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             value = 1.0f - value;
         break;
     }
@@ -258,24 +258,24 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         value = 0.5f;
         noBlend = 0;
         place = 1;
-        float direction = player->mRecord734.Get(kValue04);
+        float direction = player->mChooserValues.Get(kValue04);
         float diff;
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         diff = AngleBetween(heading, direction);
         value = (diff + 3.1415927f) * 0.15915494f;
         value = SnapToRange(value, 0.49f, 0.51f);
         mState = 2;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             value = 1.0f - value;
         break;
     }
     case kThrowAngleSpecial: {
         value = 0.5f;
-        float direction = player->mRecord734.Get(kValue04);
+        float direction = player->mChooserValues.Get(kValue04);
         float diff;
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         diff = AngleBetween(heading, direction);
-        if (player->SceneSlot4()) {
+        if (player->IsLeftHanded()) {
             value = (diff + 3.1415927f - 0.7853982f) * 0.15915494f;
             value = 1.0f - value;
         } else
@@ -288,7 +288,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kThrowDist: {
-        float distance = player->mRecord734.Get(kValue05);
+        float distance = player->mChooserValues.Get(kValue05);
         int slot = player->mSlot;
         if (!player->mFlag71C_4000 && (slot >= 6 && slot <= 8))
             distance += 240.0f;
@@ -300,35 +300,35 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     }
     case kStartAngle: {
         noBlend = 0;
-        float direction = player->mRecord734.Get(kValue02);
+        float direction = player->mChooserValues.Get(kValue02);
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         float diff = AngleBetween(heading, direction);
         value = (diff + 3.1415927f) * 0.15915494f;
         value = SnapToRange(value, 0.49f, 0.51f);
         mState = 2;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             value = 1.0f - value;
         break;
     }
     case kStartSpeed:
         value = 0.05f;
-        value = player->mRecord734.GetInt(kValue03) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue03) * 0.1f;
         mState = 2;
         noBlend = 1;
         break;
     case kCatchPerformance:
-        value = player->mRecord734.GetInt(kValue37) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue37) * 0.1f;
         mState = 1;
         noBlend = 1;
         break;
     case kCatchExtension:
-        value = player->mRecord734.GetInt(kValue39) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue39) * 0.1f;
         mState = 1;
         noBlend = 1;
         break;
     case kLeadOffDist:
         value = 0.05f;
-        value = player->mRecord734.GetInt(kValue11) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue11) * 0.1f;
         mState = 1;
         noBlend = 1;
         break;
@@ -341,48 +341,48 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     case kStartAngleSnap: {
         noBlend = 1;
-        float direction = player->mRecord734.Get(kValue02);
+        float direction = player->mChooserValues.Get(kValue02);
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         float diff = AngleBetween(heading, direction);
         mState = 2;
         value = (diff + 3.1415927f) * 0.15915494f;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             value = 1.0f - value;
         break;
     }
     case kStrafeType:
-        value = player->mRecord734.GetInt(kValue13) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue13) * 0.1f;
         mState = 0;
         noBlend = 1;
         break;
     case kIdleIntensity:
-        value = player->mRecord734.Get(kValue12);
+        value = player->mChooserValues.Get(kValue12);
         mState = 1;
         noBlend = 1;
         break;
     case kIsBaseHome:
-        value = (unsigned int)player->mRecord734.GetInt(kValue30);
+        value = (unsigned int)player->mChooserValues.GetInt(kValue30);
         mState = 1;
         noBlend = 1;
         break;
     case kReadyToThrow:
-        value = player->mRecord734.GetInt(kValue15) ? 1.0f : 0.0f;
+        value = player->mChooserValues.GetInt(kValue15) ? 1.0f : 0.0f;
         mState = 2;
         noBlend = 1;
         break;
     case kOnPlaceRotation: {
         value = 0.5f;
-        float rotation = player->mRecord734.Get(kValue16);
+        float rotation = player->mChooserValues.Get(kValue16);
         if (rotation != 0.0f)
             value = (rotation + 3.1415927f) * 0.15915494f;
         mState = 2;
         noBlend = 1;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             value = 1.0f - value;
         break;
     }
     case kUmpireSignal:
-        switch (player->mRecord734.GetInt(kValue18)) {
+        switch (player->mChooserValues.GetInt(kValue18)) {
         case 0: value = 0.0f; break;
         case 1: value = 0.05f; break;
         case 2: value = 0.1f; break;
@@ -551,12 +551,12 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         }
         value = 0.5f;
         if (side == 0) {
-            if (player->SceneSlot4())
+            if (player->IsLeftHanded())
                 value = 0.901f;
             else
                 value = 0.102f;
         } else if (side == 1) {
-            if (player->SceneSlot4())
+            if (player->IsLeftHanded())
                 value = 0.102f;
             else
                 value = 0.901f;
@@ -569,7 +569,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kManualWallClimbRunning: {
-        int wall = player->mRecord734.GetInt(kValue35);
+        int wall = player->mChooserValues.GetInt(kValue35);
         COORD3 corner0 = { 90.0f, 1.0f, -2.0f };
         COORD3 corner1 = { 90.0f, 1.0f, 25.0f };
         COORD3 corner2 = { 90.0f, 1.0f, 90.0f };
@@ -599,9 +599,9 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
                 value = 0.063f;
         } else if (wall == 2) {
             if (zone == 0)
-                value = !player->SceneSlot4() ? 0.302f : 0.368f;
+                value = !player->IsLeftHanded() ? 0.302f : 0.368f;
             else
-                value = !player->SceneSlot4() ? 0.368f : 0.302f;
+                value = !player->IsLeftHanded() ? 0.368f : 0.302f;
         } else
             value = 0.36f;
         mState = 1;
@@ -609,7 +609,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kManualWallClimbStanding: {
-        int wall = player->mRecord734.GetInt(kValue35);
+        int wall = player->mChooserValues.GetInt(kValue35);
         COORD3 corner0 = { 90.0f, 1.0f, -2.0f };
         COORD3 corner1 = { 90.0f, 1.0f, 25.0f };
         COORD3 corner2 = { 90.0f, 1.0f, 90.0f };
@@ -634,7 +634,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             float angle = HeadingTo(player->mPosition, GetBasePosition(1));
             float turn = player->mNodes618[0]->GetHeading() +
                          AngleBetween(angle, player->mNodes618[0]->GetHeading());
-            player->Unk80244858(turn);
+            player->SetWrappedHeading(turn);
             if (stick >= 6 && stick <= 7)
                 value = 0.563f;
             else if (stick >= 1 && stick <= 2)
@@ -643,9 +643,9 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
                 value = 0.78f;
         } else if (wall == 3) {
             if (zone == 0)
-                value = !player->SceneSlot4() ? 0.057f : 0.162f;
+                value = !player->IsLeftHanded() ? 0.057f : 0.162f;
             else
-                value = !player->SceneSlot4() ? 0.162f : 0.057f;
+                value = !player->IsLeftHanded() ? 0.162f : 0.057f;
         } else
             value = 0.36f;
         mState = 1;
@@ -654,12 +654,12 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     }
     case kStopAngle: {
         value = 0.5f;
-        float angle = player->mRecord734.Get(kValue19);
+        float angle = player->mChooserValues.Get(kValue19);
         if (angle != 0.0f)
             value = (angle + 3.1415927f) * 0.15915494f;
         mState = 1;
         noBlend = 0;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             value = 1.0f - value;
         break;
     }
@@ -670,7 +670,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         float slow = walk * 0.5f;
         float medium = (walk + jog) * 0.5f;
         float fast = (jog + run) * 0.5f;
-        float speed = player->mRecord734.Get(kValue23);
+        float speed = player->mChooserValues.Get(kValue23);
         value = 0.0f;
         if (speed > slow)
             value = 0.2f;
@@ -683,28 +683,28 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kRunnerReachStyle:
-        value = player->mRecord734.GetInt(kValue20) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue20) * 0.1f;
         mState = 1;
         noBlend = 1;
         break;
     case kRunnerSlideStyle:
-        value = player->mRecord734.GetInt(kValue21) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue21) * 0.1f;
         mState = 1;
         noBlend = 1;
         break;
     case kShortReachDistance:
-        value = player->mRecord734.GetInt(kValue25) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue25) * 0.1f;
         mState = 1;
         noBlend = 1;
         break;
     case kStopAngleSnap: {
         value = 0.5f;
-        float angle = player->mRecord734.Get(kValue19);
+        float angle = player->mChooserValues.Get(kValue19);
         if (angle != 0.0f)
             value = (angle + 3.1415927f) * 0.15915494f;
         mState = 1;
         noBlend = 1;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             value = 1.0f - value;
         break;
     }
@@ -744,12 +744,12 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         noBlend = 1;
         break;
     case kOnPlaceRotationIntensity:
-        value = player->mRecord734.Get(kValue17);
+        value = player->mChooserValues.Get(kValue17);
         mState = 0;
         noBlend = 1;
         break;
     case kLeadRetreatStyle:
-        value = player->mRecord734.Get(kValue24);
+        value = player->mChooserValues.Get(kValue24);
         mState = 1;
         noBlend = 1;
         break;
@@ -757,18 +757,18 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         value = 0.5f;
         noBlend = 1;
         place = 1;
-        float direction = player->mRecord734.Get(kValue04);
+        float direction = player->mChooserValues.Get(kValue04);
         float diff;
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         diff = AngleBetween(heading, direction);
         mState = 2;
         value = (diff + 3.1415927f) * 0.15915494f;
-        if (player->SceneSlot4())
+        if (player->IsLeftHanded())
             value = 1.0f - value;
         break;
     }
     case kRunnerReachIntensity:
-        value = player->mRecord734.Get(kValue26);
+        value = player->mChooserValues.Get(kValue26);
         mState = 1;
         noBlend = 1;
         break;
@@ -797,24 +797,24 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         noBlend = 1;
         break;
     case kBullpenPitcherCatchType:
-        value = player->mRecord734.Get(kValue31);
+        value = player->mChooserValues.Get(kValue31);
         mState = 1;
         noBlend = 1;
         break;
     case kByTheWallType:
-        value = player->mRecord734.GetInt(kValue35) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue35) * 0.1f;
         mState = 1;
         noBlend = 1;
         break;
     case kFielderCallBall:
         value = 0.0f;
-        if (player->mRecord734.GetInt(kValue36))
+        if (player->mChooserValues.GetInt(kValue36))
             value = 1.0f;
         mState = 1;
         noBlend = 1;
         break;
     case kBareHandStyle:
-        value = player->mRecord734.GetInt(kValue41) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue41) * 0.1f;
         mState = 1;
         noBlend = 1;
         break;
@@ -876,14 +876,14 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     }
     case kIsBaserunner:
         value = 0.0f;
-        if (player->mRecord734.GetInt(kValue42))
+        if (player->mChooserValues.GetInt(kValue42))
             value = 1.0f;
         mState = 2;
         noBlend = 1;
         break;
     case kUseStartToStrafe:
         value = 0.0f;
-        if (player->mRecord734.GetInt(kValue43))
+        if (player->mChooserValues.GetInt(kValue43))
             value = 1.0f;
         mState = 2;
         noBlend = 1;
@@ -935,13 +935,13 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kTagBaseStyle:
-        value = player->mRecord734.GetInt(kValue44) * 0.1f;
+        value = player->mChooserValues.GetInt(kValue44) * 0.1f;
         mState = 2;
         noBlend = 1;
         break;
     case kUseOBStretchTag:
         value = 0.0f;
-        if (player->mRecord734.GetInt(kValue45))
+        if (player->mChooserValues.GetInt(kValue45))
             value = 1.0f;
         mState = 2;
         noBlend = 1;
@@ -974,12 +974,12 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kCatcherUrgentPlay:
-        value = (unsigned int)player->mRecord734.GetInt(kValue48);
+        value = (unsigned int)player->mChooserValues.GetInt(kValue48);
         mState = 1;
         noBlend = 1;
         break;
     case kDoublePlaySide:
-        switch (player->mRecord734.GetInt(kValue49)) {
+        switch (player->mChooserValues.GetInt(kValue49)) {
         case 2: value = 0.2f; break;
         case 1: value = 0.1f; break;
         case 0: value = 0.0f; break;

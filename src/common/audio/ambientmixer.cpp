@@ -90,7 +90,7 @@ cAmbientAudioMixer::ActionInfo cAmbientAudioMixer::sActions[NUM_AMBIENT_ACTIONS]
     {AMBIENT_LOSING_PITCHER, &cAmbientAudioMixer::AnnounceLosingPitcher},
     {AMBIENT_SAVING_PITCHER, &cAmbientAudioMixer::AnnounceSavingPitcher},
     {AMBIENT_GOODBYE, &cAmbientAudioMixer::SayGoodbye},
-    {AMBIENT_UNK_A, &cAmbientAudioMixer::AnnounceUnkA},
+    {AMBIENT_NEXT_VISITOR, &cAmbientAudioMixer::AnnounceNextVisitor},
     {AMBIENT_RESET, &cAmbientAudioMixer::ResetAction},
     {AMBIENT_FOUL, &cAmbientAudioMixer::AnnounceFoul},
     {AMBIENT_UNK_E, &cAmbientAudioMixer::AnnounceUnkE},
@@ -248,7 +248,7 @@ cTunables* cAmbientAudioMixer::Create()
 }
 
 // Nothing has to be put back when the records are read again.
-void cAmbientAudioMixer::Slot8(unsigned int nameHash)
+void cAmbientAudioMixer::OnLoaded(unsigned int nameHash)
 {
 }
 
@@ -289,9 +289,9 @@ void cAmbientAudioMixer::Update()
         if (mRallyTicks <= 0) {
             int roll = RollPercent();
             if ((mBallparkTeam == 3 || mBallparkTeam == TEAM_NUMBER_METS) && roll < 40) {
-                Speech_UnkA002(mBallparkTeam);
+                Speech_TeamRally(mBallparkTeam);
             } else if (roll < 50) {
-                Speech_Unk2015();
+                Speech_AnnounceRally();
             } else {
                 PlayRally();
             }
@@ -370,7 +370,7 @@ void cAmbientAudioMixer::ClearFielderCalls()
 // Before the pitch the fielders call the outs, and two seconds later the runners.
 void cAmbientAudioMixer::CallFielders()
 {
-    if (mScene->mUnk700->mPitcherAI->GetUnk8() <= 1) {
+    if (mScene->mUnk700->mPitcherAI->GetPhase() <= 1) {
         if (!mFielderCalls[FIELDER_CALL_OUTS]) {
             CallOuts();
             Delay(AMBIENT_FIELDER_CALLS, 120, mBattingSide, mBatter);
@@ -383,10 +383,10 @@ void cAmbientAudioMixer::CallFielders()
 // A fielder calls how many are out, if the last play made one.
 void cAmbientAudioMixer::CallOuts()
 {
-    if (mScene->mUnk700->mPitcherAI->GetUnk8() <= 1 && !mFielderCalls[FIELDER_CALL_OUTS]) {
+    if (mScene->mUnk700->mPitcherAI->GetPhase() <= 1 && !mFielderCalls[FIELDER_CALL_OUTS]) {
         if (mOutsOnLastPlay > 0) {
             int voice = 1 << (rand() % 10);
-            Speech_Unk4000(Unk80047218(mOuts), voice);
+            Speech_CallOuts(CalledOutsToMask(mOuts), voice);
         }
         mFielderCalls[FIELDER_CALL_OUTS] = true;
     }
@@ -395,13 +395,13 @@ void cAmbientAudioMixer::CallOuts()
 // A fielder calls which bases are taken, if that has changed since the last pitch.
 void cAmbientAudioMixer::CallRunners()
 {
-    if (mScene->mUnk700->mPitcherAI->GetUnk8() <= 1 && !mFielderCalls[FIELDER_CALL_RUNNERS]) {
+    if (mScene->mUnk700->mPitcherAI->GetPhase() <= 1 && !mFielderCalls[FIELDER_CALL_RUNNERS]) {
         int voice = 1 << (rand() % 10);
         if (mFirstWasTaken != mFirstTaken || mSecondWasTaken != mSecondTaken
             || mThirdWasTaken != mThirdTaken) {
-            int runners = Unk800471DC(mRunnerOnFirst, mRunnerOnSecond, mRunnerOnThird);
-            int outs = Unk80047218(mOuts);
-            Speech_Unk4001(runners, outs, GameTensionToMask(mScene), voice);
+            int runners = BasesTakenToMask(mRunnerOnFirst, mRunnerOnSecond, mRunnerOnThird);
+            int outs = CalledOutsToMask(mOuts);
+            Speech_CallRunners(runners, outs, GameTensionToMask(mScene), voice);
         }
         mFielderCalls[FIELDER_CALL_RUNNERS] = true;
     }
@@ -422,45 +422,45 @@ void cAmbientAudioMixer::CallDefense(const cDefenseChangeEvent* change)
     if (oldInfield != infield) {
         switch (infield) {
         case 9:
-            Speech_Unk4002(8, voice);
+            Speech_CallDefense(8, voice);
             break;
         case 10:
         case 11:
-            Speech_Unk4002(0x10, voice);
+            Speech_CallDefense(0x10, voice);
             break;
         case 12:
         case 13:
         case 14:
-            Speech_Unk4002(0x20, voice);
+            Speech_CallDefense(0x20, voice);
             break;
         case 15:
         case 16:
-            Speech_Unk4002(0x40, voice);
+            Speech_CallDefense(0x40, voice);
             break;
         }
     } else if (oldOutfield != outfield) {
         switch (outfield) {
         case 11:
-            Speech_Unk4002(1, voice);
+            Speech_CallDefense(1, voice);
             break;
         case 12:
         case 13:
-            Speech_Unk4002(4, voice);
+            Speech_CallDefense(4, voice);
             break;
         }
     } else if (oldUnk14 != unk18) {
         switch (unk18) {
         case 3:
-            Speech_Unk4002(0x20, voice);
+            Speech_CallDefense(0x20, voice);
             break;
         case 4:
         case 5:
-            Speech_Unk4002(0x80, voice);
+            Speech_CallDefense(0x80, voice);
             break;
         }
     } else if (oldUnk24 != unk28) {
         if (unk28 == 3) {
-            Speech_Unk4002(2, voice);
+            Speech_CallDefense(2, voice);
         }
     }
 }
@@ -920,7 +920,7 @@ void cAmbientAudioMixer::PlayEndOfGame(int unk)
     Delay(AMBIENT_LOSING_PITCHER, 480, mBattingSide, mBatter);
     Delay(AMBIENT_SAVING_PITCHER, 660, mBattingSide, mBatter);
     if (unk) {
-        Delay(AMBIENT_UNK_A, 840, mBattingSide, mBatter);
+        Delay(AMBIENT_NEXT_VISITOR, 840, mBattingSide, mBatter);
     }
     Delay(AMBIENT_GOODBYE, 1020, mBattingSide, mBatter);
     Delay(AMBIENT_RESET, 1200, mBattingSide, mBatter);
@@ -1018,7 +1018,7 @@ void cAmbientAudioMixer::PlaySteal()
             }
         }
         if (!said) {
-            Speech_Unk4008(1 << (rand() % 10));
+            Speech_CallSteal(1 << (rand() % 10));
         }
     }
 }
@@ -1162,7 +1162,7 @@ void cAmbientAudioMixer::HeckleBatter()
     if (number == 250 || number == 917) {
         hasName = false;
     }
-    int state = mScene->mUnk700->mPitcherAI->GetUnk8();
+    int state = mScene->mUnk700->mPitcherAI->GetPhase();
     if (state >= 1 && state <= 2 && Commentary::Get()->IsReady() == true && HasBothPlayers() == true) {
         if (mBattingSide == TEAM_HOME) {
             if (ChooseGeneralHeckle(GENERAL_HECKLE_HOME_BATTER_GENERAL) == true) {
@@ -1212,7 +1212,7 @@ void cAmbientAudioMixer::PlayVendor()
         int roll = RollPercent();
         if (GetStadiumBallpark(mScene->mBackend->mConditions->mStadium) == PARK_OWNER) {
             int count;
-            const int* items = mScene->mBackend->mConditions->GetUnk44(&count);
+            const int* items = mScene->mBackend->mConditions->GetStandGoods(&count);
             if (count > 0) {
                 SoundBankManager::Get()->Play(SOUND_vendor_create_ballpark,
                                               items[count > 0 ? rand() % count : 0] + 101, 0, 0, 0);
@@ -1262,7 +1262,7 @@ void cAmbientAudioMixer::PlayShortRally()
 {
     int state = StreamPlayer::Get()->GetState(STREAM_CHANNEL_MUSIC);
     if (Commentary::Get()->IsReady() == true && !state && RollPercent() <= mShortRally) {
-        Speech_Unk808A();
+        Speech_OrganShortRally();
     }
 }
 
@@ -1271,7 +1271,7 @@ void cAmbientAudioMixer::PlayRally()
 {
     int state = StreamPlayer::Get()->GetState(STREAM_CHANNEL_MUSIC);
     if (Commentary::Get()->IsReady() == true && !state) {
-        Speech_Unk8089();
+        Speech_OrganRally();
     }
 }
 
@@ -1314,8 +1314,8 @@ void cAmbientAudioMixer::IntroduceBatter(int entry)
         position = -1;
     }
     int positionBit = PositionToBit(position);
-    int sideMask = Unk80044820(mBattingSide);
-    Speech_Unk2008(positionBit, number, sideMask, BoolToMask(recorded));
+    int sideMask = TeamSideToMask(mBattingSide);
+    Speech_IntroduceBatter(positionBit, number, sideMask, BoolToMask(recorded));
 }
 
 // The crowd sings the batter's name, once the organ is quiet and if the same batter is still up.
@@ -1578,64 +1578,64 @@ void cAmbientAudioMixer::SingChant(int always)
         SoundBankManager::Get();
         switch (mChant) {
         case CHANT_HOME_TEAM_INTENSITY_1:
-            Speech_Unk6075(mHomeTeam, 2);
+            Speech_ChantHomeTeam(mHomeTeam, 2);
             break;
         case CHANT_HOME_TEAM_INTENSITY_2:
-            Speech_Unk6075(mHomeTeam, 2);
+            Speech_ChantHomeTeam(mHomeTeam, 2);
             break;
         case CHANT_HOME_PLAYER_TYPE_1_INTENSITY_1:
-            Speech_Unk6077(mChantName, 1, 2);
+            Speech_ChantPlayerType1(mChantName, 1, 2);
             break;
         case CHANT_HOME_PLAYER_TYPE_1_INTENSITY_2:
-            Speech_Unk6077(mChantName, 1, 2);
+            Speech_ChantPlayerType1(mChantName, 1, 2);
             break;
         case CHANT_HOME_PLAYER_TYPE_2_INTENSITY_1:
-            Speech_Unk6079(mChantName, 1, 2);
+            Speech_ChantPlayerType2(mChantName, 1, 2);
             break;
         case CHANT_HOME_PLAYER_TYPE_2_INTENSITY_2:
-            Speech_Unk6079(mChantName, 1, 2);
+            Speech_ChantPlayerType2(mChantName, 1, 2);
             break;
         case CHANT_HOME_PLAYER_MVP:
-            Speech_Unk607B(2);
+            Speech_ChantMvp(2);
             break;
         case CHANT_ROAD_TEAM_GOODBYE:
             sung = false;
             break;
         case CHANT_ROAD_PLAYER_OVERRATED:
-            Speech_Unk607D(2);
+            Speech_ChantOverrated(2);
             break;
         case CHANT_HOME_TEAM_ANA_RALLY_MONKEY_1_INTENSITY_1:
-            Speech_Unk6087(2);
+            Speech_ChantRallyMonkey(2);
             break;
         case CHANT_HOME_TEAM_ANA_RALLY_MONKEY_1_INTENSITY_2:
-            Speech_Unk6087(2);
+            Speech_ChantRallyMonkey(2);
             break;
         case CHANT_HOME_TEAM_ANA_RALLY_MONKEY_2_INTENSITY_1:
-            Speech_Unk6087(2);
+            Speech_ChantRallyMonkey(2);
             break;
         case CHANT_HOME_TEAM_ANA_RALLY_MONKEY_2_INTENSITY_2:
-            Speech_Unk6087(2);
+            Speech_ChantRallyMonkey(2);
             break;
         case CHANT_HOME_TEAM_ATL_TOMAHAWK:
-            Speech_Unk607E(2);
+            Speech_ChantTomahawk(2);
             break;
         case CHANT_ROAD_PLAYER_NYM_LARRY_INTENSITY_1:
-            Speech_Unk607F(2);
+            Speech_ChantLarry(2);
             break;
         case CHANT_ROAD_PLAYER_NYM_LARRY_INTENSITY_2:
-            Speech_Unk607F(2);
+            Speech_ChantLarry(2);
             break;
         case CHANT_ROAD_TEAM_ANTI_LA_INTENSITY_1:
-            Speech_Unk6083(2);
+            Speech_ChantAntiLA(2);
             break;
         case CHANT_ROAD_TEAM_ANTI_LA_INTENSITY_2:
-            Speech_Unk6083(2);
+            Speech_ChantAntiLA(2);
             break;
         case CHANT_ROAD_TEAM_ANTI_ARI_INTENSITY_1:
-            Speech_Unk6085(2);
+            Speech_ChantAntiARI(2);
             break;
         case CHANT_ROAD_TEAM_ANTI_ARI_INTENSITY_2:
-            Speech_Unk6085(2);
+            Speech_ChantAntiARI(2);
             break;
         default:
             sung = false;
@@ -1694,7 +1694,7 @@ int cAmbientAudioMixer::HasBothPlayers()
 void cAmbientAudioMixer::PlayHomeRunShow()
 {
     if (Commentary::Get()->IsReady() == true && HasBothPlayers() == true) {
-        Speech_UnkC000(mHomeTeam, 1);
+        Speech_HomeRunShow(mHomeTeam, 1);
     }
 }
 
@@ -1747,9 +1747,9 @@ void cAmbientAudioMixer::PlayInningBreak()
                 StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_MUSIC, 1200);
             }
             if (inning == 1) {
-                Speech_UnkE006();
+                Speech_FirstInningBreakMusic();
             } else {
-                Speech_UnkE001();
+                Speech_InningBreakMusic();
             }
         }
     }
@@ -1759,14 +1759,14 @@ void cAmbientAudioMixer::PlayInningBreak()
 // Plays the music for the start of a half-inning.
 void cAmbientAudioMixer::PlayHalfInningMusic(int entry)
 {
-    Speech_UnkE000();
+    Speech_HalfInningMusic();
 }
 
 // The announcer has something to say about a great throw.
 void cAmbientAudioMixer::AnnounceGreatThrow(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        Speech_Unk201A();
+        Speech_AnnounceGreatThrow();
     }
 }
 
@@ -1774,7 +1774,7 @@ void cAmbientAudioMixer::AnnounceGreatThrow(int entry)
 void cAmbientAudioMixer::AnnounceFoul(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        Speech_Unk2016();
+        Speech_AnnounceFoul();
     }
 }
 
@@ -1790,7 +1790,7 @@ void cAmbientAudioMixer::AnnounceUnkE(int entry)
 void cAmbientAudioMixer::AnnounceCollision(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        Speech_Unk2019();
+        Speech_AnnounceCollision();
     }
 }
 
@@ -1799,9 +1799,9 @@ void cAmbientAudioMixer::AnnounceError(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
         if (RollPercent() < 50) {
-            Speech_Unk201F();
+            Speech_AnnounceErrorOther();
         } else {
-            Speech_Unk2017();
+            Speech_AnnounceError();
         }
     }
 }
@@ -1810,7 +1810,7 @@ void cAmbientAudioMixer::AnnounceError(int entry)
 void cAmbientAudioMixer::AnnounceHitBatter(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        Speech_Unk201B();
+        Speech_AnnounceHitBatter();
     }
 }
 
@@ -1818,7 +1818,7 @@ void cAmbientAudioMixer::AnnounceHitBatter(int entry)
 void cAmbientAudioMixer::AnnouncePickoffs(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        Speech_Unk201D();
+        Speech_AnnouncePickoffs();
         ++mPickoffCalls;
     }
 }
@@ -1827,7 +1827,7 @@ void cAmbientAudioMixer::AnnouncePickoffs(int entry)
 void cAmbientAudioMixer::AnnounceStrikeout(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        Speech_Unk2018();
+        Speech_AnnounceStrikeout();
     }
 }
 
@@ -1847,7 +1847,7 @@ void cAmbientAudioMixer::CallCrowdedFlyBall()
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
         int voice = 1 << (rand() % 10);
         int otherVoice = 1 << ((voice + rand() % 9 + 1) % 10);
-        Speech_Unk4004(voice, otherVoice);
+        Speech_CallCrowdedFlyBall(voice, otherVoice);
     }
 }
 
@@ -1855,7 +1855,7 @@ void cAmbientAudioMixer::CallCrowdedFlyBall()
 void cAmbientAudioMixer::CallFlyBall(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        Speech_Unk4006(1 << (rand() % 10));
+        Speech_CallFlyBall(1 << (rand() % 10));
     }
 }
 
@@ -1867,12 +1867,12 @@ void cAmbientAudioMixer::CallFieldersAction(int entry)
     }
 }
 
-// A fielder calls where to throw the ball, once in a play.
-void cAmbientAudioMixer::CallUnk8()
+// The fielder who takes the relay throw calls for the ball, once in a play.
+void cAmbientAudioMixer::CallRelay()
 {
-    if (HasBothPlayers() && !mFielderCalls[FIELDER_CALL_UNK6]) {
-        Speech_Unk4007(8, 1 << (rand() % 10));
-        mFielderCalls[FIELDER_CALL_UNK6] = true;
+    if (HasBothPlayers() && !mFielderCalls[FIELDER_CALL_RELAY]) {
+        Speech_CallThrow(8, 1 << (rand() % 10));
+        mFielderCalls[FIELDER_CALL_RELAY] = true;
     }
 }
 
@@ -1881,7 +1881,7 @@ void cAmbientAudioMixer::CallThrow(int base)
 {
     if (HasBothPlayers()) {
         int voice = 1 << (rand() % 10);
-        Speech_Unk4007(Unk800473D4(base), voice);
+        Speech_CallThrow(ThrowBaseToMask(base), voice);
     }
 }
 
@@ -2091,7 +2091,7 @@ void cAmbientAudioMixer::PlayBadCall()
 // The announcer welcomes the fans of the home team.
 void cAmbientAudioMixer::Welcome(int entry)
 {
-    Speech_Unk200D(mScene->mBackend->mGame.mState->GetTeam(TEAM_HOME)->mTeamInfo.ReadInt(2, 0));
+    Speech_AnnounceWelcome(mScene->mBackend->mGame.mState->GetTeam(TEAM_HOME)->mTeamInfo.ReadInt(2, 0));
 }
 
 // It is time for the seventh-inning stretch.
@@ -2106,7 +2106,7 @@ void cAmbientAudioMixer::PlaySeventhInningMusic(int entry)
     if (StreamPlayer::Get()->GetState(STREAM_CHANNEL_MUSIC) == STREAM_PLAYING) {
         StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_MUSIC, 1200);
     }
-    Speech_Unk808F();
+    Speech_SeventhInningMusic();
 }
 
 // The announcer reads the final score.
@@ -2122,7 +2122,7 @@ void cAmbientAudioMixer::AnnounceFinalScore(int entry)
     int losingTeam = game->mGame.mState->GetTeam(loser)->mTeamInfo.ReadInt(2, 0);
     int winningRuns = mScene->mBackend->mGame.mState->GetTeam(winner)->GetRuns();
     int losingRuns = mScene->mBackend->mGame.mState->GetTeam(loser)->GetRuns();
-    Speech_Unk200C(winningTeam, losingTeam, winningRuns, losingRuns);
+    Speech_AnnounceFinalScore(winningTeam, losingTeam, winningRuns, losingRuns);
 }
 
 // The announcer names the pitcher who takes the loss.
@@ -2141,8 +2141,8 @@ void cAmbientAudioMixer::AnnounceLosingPitcher(int entry)
             if (recorded) {
                 number -= 20000;
             }
-            int sideMask = Unk80044820(pitcher->mInt708);
-            Speech_Unk2011(number, sideMask, BoolToMask(recorded));
+            int sideMask = TeamSideToMask(pitcher->mInt708);
+            Speech_AnnounceLosingPitcher(number, sideMask, BoolToMask(recorded));
         }
     }
 }
@@ -2163,8 +2163,8 @@ void cAmbientAudioMixer::AnnounceWinningPitcher(int entry)
             if (recorded) {
                 number -= 20000;
             }
-            int sideMask = Unk80044820(pitcher->mInt708);
-            Speech_Unk2012(number, sideMask, BoolToMask(recorded));
+            int sideMask = TeamSideToMask(pitcher->mInt708);
+            Speech_AnnounceWinningPitcher(number, sideMask, BoolToMask(recorded));
         }
     }
 }
@@ -2185,8 +2185,8 @@ void cAmbientAudioMixer::AnnounceSavingPitcher(int entry)
             if (recorded) {
                 number -= 20000;
             }
-            int sideMask = Unk80044820(pitcher->mInt708);
-            Speech_Unk2013(number, sideMask, BoolToMask(recorded));
+            int sideMask = TeamSideToMask(pitcher->mInt708);
+            Speech_AnnounceSavingPitcher(number, sideMask, BoolToMask(recorded));
         }
     }
 }
@@ -2194,16 +2194,16 @@ void cAmbientAudioMixer::AnnounceSavingPitcher(int entry)
 // The announcer thanks the fans for coming.
 void cAmbientAudioMixer::SayGoodbye(int entry)
 {
-    Speech_Unk2014();
+    Speech_AnnounceGoodbye();
 }
 
-// Says a line about the home team and the club that comes to its park next.
-void cAmbientAudioMixer::AnnounceUnkA(int entry)
+// Invites the fans to the next games in this park, against the club that comes next.
+void cAmbientAudioMixer::AnnounceNextVisitor(int entry)
 {
     cBackend* game = mScene->mBackend;
     int team = game->mGame.mState->GetTeam(TEAM_HOME)->mTeamInfo.ReadInt(2, 0);
     if (game->mGame.mState->mNextVisitor > 0) {
-        Speech_Unk200F(team, game->mGame.mState->mNextVisitor);
+        Speech_AnnounceNextVisitor(team, game->mGame.mState->mNextVisitor);
     }
 }
 

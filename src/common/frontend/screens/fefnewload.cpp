@@ -58,10 +58,10 @@ void cFEFNewLoad::OnExit() {
 void cFEFNewLoad::OnExited() {}
 
 // Nothing to do.
-void cFEFNewLoad::Unk238() {}
+void cFEFNewLoad::OnBeginFrame() {}
 
 // Nothing to do.
-void cFEFNewLoad::Unk240() {}
+void cFEFNewLoad::OnEndFrame() {}
 
 // Leaves the screen the way it was entered.
 bool cFEFNewLoad::OnBack(int pad) {
@@ -120,10 +120,10 @@ void cFEFNewLoad::GetNextScreen(char* name) {
     if (!strcmp(screen, "NEWOWNER")) {
         strcpy(screen, "NEWFRANCHISE");
     } else if (!strcmp(screen, "LOADFRANCHISE")) {
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD, DYNASTY_SECTIONS, 0,
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_LOAD, DYNASTY_SECTIONS, 0,
                                             fileName);
     } else if (!strcmp(screen, "LOADOWNER")) {
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD, OWNER_SECTIONS, 0,
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_LOAD, OWNER_SECTIONS, 0,
                                             fileName);
         strcpy(screen, "LOADFRANCHISE");
     }

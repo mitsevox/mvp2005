@@ -8,7 +8,7 @@ void cMoveGoal::Reset() {
     mEvent = 5;
     mFlag31 = 0;
     mFlag30 = 0;
-    mFlag29 = 0;
+    mHasSpeedScale = 0;
     mFlag28 = 0;
     mFlag27 = 0;
     mFlag26 = 0;
@@ -17,8 +17,8 @@ void cMoveGoal::Reset() {
     mFlag23 = 0;
     mFlag22 = 0;
     mFlag21 = 0;
-    mFlag20 = 0;
-    mFlag19 = 0;
+    mHasArrivalTime = 0;
+    mUsesRunRate = 0;
     mFlag18 = 0;
     mFlag17 = 0;
     mFlag16 = 0;
@@ -27,10 +27,10 @@ void cMoveGoal::Reset() {
     mRunRate = -1000.0f;
     mTurn = -1000.0f;
     mSelectedMode = 26;
-    mUnk78 = 0;
+    mRunnerToTag = 0;
     mBase = -1;
     mDistanceAhead = -1000.0f;
-    mUnk70 = -1.0f;
+    mArrivalTime = -1.0f;
     mHasOffset = 0;
     mFlag13 = 0;
 }
@@ -136,37 +136,37 @@ cMoveGoal* cMoveGoal::SetMode3() {
     return SetMode(3);
 }
 
-// Records a positive fielding value and enables its use, or clears that enable bit.
-void cMoveGoal::SetUnk70(float value) {
-    if (value > 0.0f) {
-        mUnk70 = value;
-        mFlag20 = 1;
+// Has the player be there at a scene time. 0 or less leaves the time to the player.
+void cMoveGoal::SetArrivalTime(float time) {
+    if (time > 0.0f) {
+        mArrivalTime = time;
+        mHasArrivalTime = 1;
     } else {
-        mFlag20 = 0;
+        mHasArrivalTime = 0;
     }
 }
 
-// Records the same positive fielding value and enables it with the alternate option.
-void cMoveGoal::SetUnk70WithFlag19(float value) {
-    if (value > 0.0f) {
-        mUnk70 = value;
-        mFlag20 = 1;
-        mFlag19 = 1;
+// The same, but the player is never slower than in the run that the action asks for.
+void cMoveGoal::SetArrivalTimeAtRunRate(float time) {
+    if (time > 0.0f) {
+        mArrivalTime = time;
+        mHasArrivalTime = 1;
+        mUsesRunRate = 1;
     } else {
-        mFlag20 = 0;
+        mHasArrivalTime = 0;
     }
 }
 
-// Carries the fielding task's word into movement mode 20.
-cMoveGoal* cMoveGoal::SetUnk78(cPlayer* player) {
-    mUnk78 = player;
+// Names the runner that the fielder tags on the way.
+cMoveGoal* cMoveGoal::SetRunnerToTag(cPlayer* player) {
+    mRunnerToTag = player;
     return this;
 }
 
-// Supplies the same motion override to both this goal and the embedded movement request.
-cMoveGoal* cMoveGoal::SetUnk74(float value) {
-    mFlag29 = 1;
-    mUnk74 = value;
-    mMovement->SetUnk80(value);
+// Sets what the player's running speed is multiplied by.
+cMoveGoal* cMoveGoal::SetSpeedScale(float value) {
+    mHasSpeedScale = 1;
+    mSpeedScale = value;
+    mMovement->SetSpeedScale(value);
     return this;
 }

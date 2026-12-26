@@ -30,12 +30,12 @@ public:
     virtual bool OnLeftReleased(int pad);
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
-    virtual bool Unk248(cFEElement* element);
+    virtual bool OnClick(cFEElement* element);
     virtual void GetNextScreen(char* name);
 
     void Unk804DE138();
-    void Unk804DE13C();
-    void Unk804DE558();
+    void OnChoiceChanged();
+    void DiscardChanges();
     static void OnDiscardAnswer(int choice, cFEMenuScreen* owner);
     // The question of OnBack has to be answered.
     static bool MayNotLeave() { return false; }

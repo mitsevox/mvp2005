@@ -1,5 +1,3 @@
-// Both SN maps place these card block calculations in gc_blockcalculator.cpp.
-// The ownership of the following function remains provisional.
 #include "gc_blockcalculator.h"
 
 namespace Realmc {

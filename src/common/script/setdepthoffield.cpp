@@ -18,7 +18,7 @@ void cSetDepthOfField::Register()
 }
 
 // Leaves the configured depth-of-field record name in place.
-void cSetDepthOfField::Slot8(unsigned int nameHash)
+void cSetDepthOfField::OnLoaded(unsigned int nameHash)
 {
 }
 

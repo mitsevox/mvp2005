@@ -163,7 +163,7 @@ bool SphereMapManager::SetupSphereMaps() {
 
     if (mModelFilename) {
         mModelData = FILE_load(mModelFilename, 0);
-        mModelSize = MEM_getblocksize(mModelData);
+        mModelSize = MEM_size(mModelData);
     } else if (!mModelData) {
         mDynamicModel = new DynamicModel;
         mMesh = new GeoPrim_IrradGouraudOnHemisphere;

@@ -116,7 +116,7 @@ public:
     // The wipes that open and close a replay.
     void AddTransitionIn() { Add("ar_transition_in", 0, 0, 0, 0, kNoArguments, 1); }
     void AddTransitionOut() { Add("ar_transition_out", 0, 0, 0, 0, kNoArguments, 1); }
-    bool Unk80169DC4();
+    bool HasReplayRequest();
 
     ScriptRequest mRequests[8];
 };
@@ -140,7 +140,7 @@ public:
     bool StartsWithTransition();
     int IsTransitionDropped();
     void DropTransition();
-    bool Unk8016DBF0();
+    bool HasReplayRequest();
     cScriptRequestList RemoveFirst();
     void Clear();
     void RecordReason(const cScriptRequestList& list);

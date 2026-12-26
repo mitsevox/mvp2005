@@ -322,7 +322,7 @@ bool cFEIndCareerStats::OnDownReleased(int pad) {
 
 // The pointer picks a season and opens the player information bar. The first row holds the
 // headings.
-bool cFEIndCareerStats::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEIndCareerStats::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mCell && row > 0) {
         mCell->SetRow(row);
         OnNavBar(COMMAND_SHOW_INFO, GetId());

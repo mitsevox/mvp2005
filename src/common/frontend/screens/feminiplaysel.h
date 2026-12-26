@@ -115,7 +115,7 @@ public:
         return used;
     }
     // The pointer lets go of a cell, which does nothing here.
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column) { return true; }
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column) { return true; }
 
 private:
     void ShowPlayer();

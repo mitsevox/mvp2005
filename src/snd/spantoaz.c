@@ -1,5 +1,3 @@
-// Both SN maps place the pan lookup in spantoaz.o. The following object remains provisional.
-
 // The angle of each pan position from hard left to hard right, where 65536 is a full turn.
 unsigned short sndpantoazimuthtab[128] = {
     49152, 49159, 49174, 49199, 49234, 49278, 49333, 49397, 49471, 49554, 49647, 49750, 49862, 49984, 50115, 50255,

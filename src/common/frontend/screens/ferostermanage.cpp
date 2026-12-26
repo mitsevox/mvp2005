@@ -78,7 +78,7 @@ bool cFERosterManage::OnBack(int pad) {
         }
     } else {
         SetNextScreen("BACK");
-        SetUnk130(0);
+        SetQuiet(0);
         cFEManager::Get()->GoToNextScreen(this);
     }
     return true;
@@ -119,13 +119,13 @@ bool cFERosterManage::RunSelected() {
     const char* entry = mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName;
     const unsigned short* fileName = gLocale->GetText(1551);
     if (!strcmp(entry, "SAVEROSTERS")) {
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_SAVE, SECTION_ROSTERS, 0,
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_SAVE, SECTION_ROSTERS, 0,
                                             fileName);
     } else if (!strcmp(entry, "LOADROSTERS")) {
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_LOAD, SECTION_ROSTERS, 0,
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_LOAD, SECTION_ROSTERS, 0,
                                             fileName);
     } else if (!strcmp(entry, "DELETEROSTERS")) {
-        cFESettings::Get()->mData.SetUnk4C4(cFECardAccess::ACTION_DELETE, SECTION_ROSTERS, 0,
+        cFESettings::Get()->mData.SetCardAccess(cFECardAccess::ACTION_DELETE, SECTION_ROSTERS, 0,
                                             fileName);
     } else if (!strcmp(entry, "RESETROSTERS")) {
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
@@ -162,7 +162,7 @@ void cFERosterManage::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
         break;
     case 1:
         screen->SetNextScreen("BACK");
-        screen->SetUnk130(1);
+        screen->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(screen);
         break;
     }

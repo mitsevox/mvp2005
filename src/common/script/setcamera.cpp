@@ -16,7 +16,7 @@ void cSetCamera::Register()
 }
 
 // Leaves the configured camera name in place.
-void cSetCamera::Slot8(unsigned int nameHash)
+void cSetCamera::OnLoaded(unsigned int nameHash)
 {
 }
 

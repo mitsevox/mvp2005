@@ -17,7 +17,7 @@ public:
     virtual int GetHatNodeIndex() = 0;
     virtual int GetHeadNodeIndex() = 0;
     virtual int GetNeckNodeIndex() = 0;
-    virtual int Unk802CB768() = 0;
+    virtual int GetFirstFaceNodeIndex() = 0;
     virtual int GetLeftEyeNodeIndex() = 0;
     virtual int GetRightEyeNodeIndex() = 0;
     virtual int GetHipsNodeIndex() = 0;
@@ -25,9 +25,9 @@ public:
     virtual int GetChooserRecordIndex() = 0;
     virtual int GetLeftThumbNodeIndex() = 0;
     virtual int GetRightThumbNodeIndex() = 0;
-    virtual int Unk802CB778() = 0;
-    virtual int Unk802CB7A8() = 0;
-    virtual int Unk802CB790() = 0;
+    virtual int GetFaceNodeCount() = 0;
+    virtual int GetLeftFingerNodeCount() = 0;
+    virtual int GetRightFingerNodeCount() = 0;
 };
 
 // The game's provider, set when it starts.

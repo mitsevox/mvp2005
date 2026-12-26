@@ -28,8 +28,8 @@ public:
     // Finds the records the entries name, once.
     void Resolve();
     // Picks the entry whose range holds value, or blends it with the entry below; a player with
-    // fixed animations uses mFixedValue, and with place set the list then calls Unk8024D178(player)
-    // and Unk8024D1A4 with the point 1080 from the player's position along the angle between the
+    // fixed animations uses mFixedValue, and with place set the list then calls SetThrowReceiver(player)
+    // and SetThrowAimPoint with the point 1080 from the player's position along the angle between the
     // player's +0x618 node and (value * 2 - 1) * pi. Returns 0 for an empty list, else 1.
     int Choose(cPlayer* player, float value, cChoice* choice, int place);
 
@@ -107,8 +107,8 @@ public:
     virtual const char* GetName() { return sName; }
     virtual unsigned int GetTypeId() { return 0xF8EB0036; }
     virtual cTunables* Create();
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context);
-    virtual int ChooserSlot14(cChoice* choice, cChooseContext* context);
+    virtual int UpdateChoice(cChoice* choice, cChooseContext* context);
+    virtual int ChooseAgain(cChoice* choice, cChooseContext* context);
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
     // True when the ball is farther than the context's player from the object the scene's +0x54C

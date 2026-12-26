@@ -1,4 +1,3 @@
-// Both SN maps place the packetized PCM unpacker in suppf.o.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/cmn/sndunpack.h"
@@ -37,7 +36,7 @@ int SFILTER_unpackpf(void *state, int count, void *, void *output, int) {
         }
         if (unpack->unpack) {
             const unsigned char *samples = (const unsigned char *)unpack->samples;
-            lbl_806AA2D4.decode16(frames, (const short *)(samples + ((unsigned int)unpack->frame << 1)), dest);
+            sndmix.decode16(frames, (const short *)(samples + ((unsigned int)unpack->frame << 1)), dest);
         }
         dest += frames;
         unpack->frame += frames;

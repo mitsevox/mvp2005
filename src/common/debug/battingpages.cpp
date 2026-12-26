@@ -541,7 +541,7 @@ void WriteDebugSettings(char* text)
         stadium->GetBaseWind(baseWindSpeed, baseWindDirection);
     }
 
-    int pitch = scene->mUnk700->mPitcherAI->GetUnkC();
+    int pitch = scene->mUnk700->mPitcherAI->GetPitch();
     if (pitch < 1 || pitch > 15) {
         pitch = 15;
         int pitches = scene->mBackend->mConditions->mPitchLog->GetCount();

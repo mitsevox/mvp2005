@@ -28,11 +28,12 @@
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realcodec/refpack.h"
+#include "realcore/realfile/locatbig.h"
 #include "realcore/realmath.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realgraph/realfont/font.h"
 #include "realgraph/realshape/shape.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -43,7 +44,6 @@ void FONT_drawtextfa(FONT* font, float x, float y, const char* format, ...);
 int SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay);
 void DCStoreRange(void* address, unsigned long size);
 void ReleaseResourceArchiveBuffer(void* buffer, int archive);
-const void* BIG_entrydata(const void* header, const char* filename);
 int SHAPE_createsize(int width, int height, int bpp, int mipmaps, int clutbpp, int commentSize, int metalSize);
 int PollPlatformResetAndDrive(int, int);
 void VISetBlack(int black);
@@ -342,7 +342,7 @@ extern "C" void* AllocateRenderMemory(unsigned int size, const char* name)
 // Marks the full allocation before releasing it, using the size stored by the memory manager.
 extern "C" void FreeRenderMemory(void* memory, unsigned int)
 {
-    MEM_fill(memory, 0xDD55DD55u, MEM_getblocksize(memory));
+    MEM_fill(memory, 0xDD55DD55u, MEM_size(memory));
     MEM_free(memory);
 }
 
@@ -1548,14 +1548,14 @@ void cRenderManager::ShowGameLoadingScreen()
     char pictureName[256];
     mLoadingScreens.GetGameScreen(archiveName, 256, pictureName, 256);
     void* archive = LoadResource(archiveName, 0x500, 14, 0);
-    const void* packed = BIG_entrydata(archive, pictureName);
+    const void* packed = BIG_pointer(archive, pictureName);
     int size = unpacksizez(packed);
     SHAPEFILE* shapes = (SHAPEFILE*)MEM_alloc("game->fe loading scr", size, 0x500);
     unpackz(packed, shapes);
     ReleaseResourceArchiveBuffer(archive, 14);
     DCStoreRange(shapes, size);
     EAGL::RenderContextExtension::SetScreenClearOptimization(false);
-    gLoadingScreenTime = TIMER_getticks();
+    gLoadingScreenTime = TIMER_gettick();
     EAGL::TAR* texture = new EAGL::TAR(INLINESHAPE_pointer(shapes, 0));
     gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
     gRenderManager->DrawTexture(texture, 0.0f, 0.0f, 1.0f, 1.0f, 1, 1);
@@ -1573,7 +1573,7 @@ void cRenderManager::ShowFrontendLoadingScreen()
     char pictureName[256];
     mLoadingScreens.GetFrontendScreen(archiveName, 256, pictureName, 256);
     void* archive = LoadResource(archiveName, 0x500, 14, 0);
-    const void* packed = BIG_entrydata(archive, pictureName);
+    const void* packed = BIG_pointer(archive, pictureName);
     int size = unpacksizez(packed);
     SHAPEFILE* shapes = (SHAPEFILE*)MEM_alloc("game->fe loading scr", size, 0x500);
     unpackz(packed, shapes);
@@ -1597,7 +1597,7 @@ void cRenderManager::ShowBootScreen()
     char pictureName[256];
     mLoadingScreens.GetBootScreen(archiveName, 256, pictureName, 256);
     void* archive = LoadResource(archiveName, 0x500, 14, 0);
-    const void* packed = BIG_entrydata(archive, pictureName);
+    const void* packed = BIG_pointer(archive, pictureName);
     int size = unpacksizez(packed);
     SHAPEFILE* shapes = (SHAPEFILE*)MEM_alloc("firstscr tex", size, 0x500);
     unpackz(packed, shapes);
@@ -1612,7 +1612,7 @@ void cRenderManager::ShowBootScreen()
     gRenderManager->EndPicture(cPresentationView::kScreenView);
     delete texture;
     MEM_free(shapes);
-    gBootScreenTime = TIMER_getticks();
+    gBootScreenTime = TIMER_gettick();
 }
 
 // Restores clearing the embedded framebuffer on subsequent presentation.
@@ -1652,9 +1652,9 @@ void cRenderManager::DrawLoadingProgress(int bar, float progress)
         mLoadingBarTexture = new EAGL::TAR(INLINESHAPE_pointer(mLoadingBarShapes, 0));
     }
     if (mLoadingBar == bar) {
-        static int startTime = TIMER_getticks();
+        static int startTime = TIMER_gettick();
         ReportDebugMessage("DrawLoadingProgress: %d, %.3f @ %.3f seconds\n", bar, progress,
-                    (float)(TIMER_getticks() - startTime) / (float)TIMER_getfrequency());
+                    (float)(TIMER_gettick() - startTime) / (float)TIMER_getfrequency());
         EAGL::TAR* texture = mLoadingBarTexture;
         if (progress > 1.0f)
             progress = 1.0f;

@@ -268,7 +268,7 @@ class cOverlayManagerPMG : public cOverlayManager {
 public:
     cOverlayManagerPMG(cTPScene** scenes, int count);
     virtual ~cOverlayManagerPMG() {}
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
     virtual int IsPMG() { return 1; }
     virtual void Reset();

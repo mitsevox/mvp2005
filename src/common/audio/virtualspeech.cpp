@@ -59,7 +59,7 @@ void cSpeechDB::SayBuntPreCc1(SpeechRequest* request, PlayState* play)
     float speed = play->mBatter->GetNormalized(PLAYERATTRIB_SPEED);
     cInGameTeam* team = gGameStore->mGames[0]->GetTeam(play->mBatter->mInt708);
     int hand = team->GetBattingHand(team->GetRosterIndex(play->mBatter->GetRosterID()));
-    Speech_bunt_pre_cc(4, Unk80045F88(speed), Unk80045FEC(hand), 0, play->GetGameThirdMask(), play->GetRunnersMask());
+    Speech_bunt_pre_cc(4, BatterSpeedToMask(speed), BatsToMask(hand), 0, play->GetGameThirdMask(), play->GetRunnersMask());
 }
 
 // They might bunt a runner over.
@@ -87,14 +87,14 @@ void cSpeechDB::SayHitBehindRunnerCcOffence(SpeechRequest* request, PlayState* p
 void cSpeechDB::SayStealPreCcBaseStealing(SpeechRequest* request, PlayState* play)
 {
     request->mEvent = SPEECH_EVENT_steal_pre_cc;
-    Speech_steal_pre_cc(1, Unk8004390C(play->Unk8001D204(play->mPitcher->Get(PLAYERATTRIB_STARPOWER))), 0);
+    Speech_steal_pre_cc(1, CaseToMask(play->IsLowStarPower(play->mPitcher->Get(PLAYERATTRIB_STARPOWER))), 0);
 }
 
 // The same, seen from the side at bat.
 void cSpeechDB::SayStealPreCcOffence(SpeechRequest* request, PlayState* play)
 {
     request->mEvent = SPEECH_EVENT_steal_pre_cc;
-    Speech_steal_pre_cc(0, Unk8004390C(play->Unk8001D204(play->mPitcher->Get(PLAYERATTRIB_STARPOWER))), 1);
+    Speech_steal_pre_cc(0, CaseToMask(play->IsLowStarPower(play->mPitcher->Get(PLAYERATTRIB_STARPOWER))), 1);
 }
 
 // A sacrifice fly would score a run. It looks for an outfielder with a strong arm, from right to left field.
@@ -377,13 +377,13 @@ void cSpeechDB::SayBatterPrevAvgHrRbi(SpeechRequest* request, PlayState* play)
     int homeRuns;
     int runsBattedIn;
     if (cFESettings::Get()->IsFranchise()) {
-        average = (int)((batter->Unk80253F54(BATTING_AVERAGE, ALL_STAT_SPLITS, STATS_LAST_SEASON) + 0.0005f) * 1000.0f);
-        homeRuns = batter->Unk80253F0C(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_LAST_SEASON);
-        runsBattedIn = batter->Unk80253F0C(BATTING_RUNS_BATTED_IN, ALL_STAT_SPLITS, STATS_LAST_SEASON);
+        average = (int)((batter->GetBattingSplitAverage(BATTING_AVERAGE, ALL_STAT_SPLITS, STATS_LAST_SEASON) + 0.0005f) * 1000.0f);
+        homeRuns = batter->GetBattingSplitStat(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_LAST_SEASON);
+        runsBattedIn = batter->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, ALL_STAT_SPLITS, STATS_LAST_SEASON);
     } else {
-        average = (int)((batter->Unk80253F54(BATTING_AVERAGE, ALL_STAT_SPLITS, STATS_SEASON) + 0.0005f) * 1000.0f);
-        runsBattedIn = batter->Unk80253F0C(BATTING_RUNS_BATTED_IN, ALL_STAT_SPLITS, STATS_SEASON);
-        homeRuns = batter->Unk80253F0C(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_SEASON);
+        average = (int)((batter->GetBattingSplitAverage(BATTING_AVERAGE, ALL_STAT_SPLITS, STATS_SEASON) + 0.0005f) * 1000.0f);
+        runsBattedIn = batter->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, ALL_STAT_SPLITS, STATS_SEASON);
+        homeRuns = batter->GetBattingSplitStat(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_SEASON);
     }
     Speech_batter_previous_avg_hr_rbi(0x260, average - 200, runsBattedIn, homeRuns);
 }
@@ -448,7 +448,7 @@ void cSpeechDB::SayAllPostPlayCc(SpeechRequest* request, PlayState* play)
 void cSpeechDB::SayStrikeoutFocusOnPitcher(SpeechRequest* request, PlayState* play)
 {
     Speech_strikeout_level_1_pitcher(play->GetCheckedSwingMask(), play->GetGameThirdMask(),
-                                     play->GetAccuracyMask(), play->GetPitchTypeMask(), play->Unk8001E31C(),
+                                     play->GetAccuracyMask(), play->GetPitchTypeMask(), play->GetPitcherNameNumber(),
                                      play->GetPitchZoneMask(), play->GetInningStateMask());
     Speech_strikeout_level_1(play->GetAccuracyMask(), play->GetPitchTypeMask(), play->GetCheckedSwingMask(),
                              play->GetPitchZoneMask());
@@ -458,7 +458,7 @@ void cSpeechDB::SayStrikeoutFocusOnPitcher(SpeechRequest* request, PlayState* pl
 void cSpeechDB::SayStrikeoutFocusOnBatter(SpeechRequest* request, PlayState* play)
 {
     Speech_strikeout_level_1_batter(play->GetCheckedSwingMask(), play->GetInningStateMask(),
-                                    play->Unk8001E2EC(), play->GetPitchTypeMask(), play->GetPitchZoneMask());
+                                    play->GetBatterNameNumber(), play->GetPitchTypeMask(), play->GetPitchZoneMask());
     Speech_strikeout_level_1(play->GetAccuracyMask(), play->GetPitchTypeMask(), play->GetCheckedSwingMask(),
                              play->GetPitchZoneMask());
 }
@@ -481,7 +481,7 @@ void cSpeechDB::SayStrikeFocusOnPitcher(SpeechRequest* request, PlayState* play)
 {
     Speech_strike_level_1_pitcher(play->GetCheckedSwingMask(), play->GetCountBit(), play->GetCountMask(),
                                   play->GetPitchZoneMask(), play->GetAimMask(), play->GetPitchTypeMask(),
-                                  play->Unk8001E31C(), play->GetPitchSpeedMask());
+                                  play->GetPitcherNameNumber(), play->GetPitchSpeedMask());
     Speech_strike_level_1(play->GetPitchLocationMask(), play->GetCheckedSwingMask(), play->GetPitchTypeMask(),
                           play->GetPitchZoneMask(), play->GetPitchSpeedMask(), play->GetCountBit(),
                           play->GetCountMask());
@@ -492,8 +492,8 @@ void cSpeechDB::SayStrikeFocusOnBatter(SpeechRequest* request, PlayState* play)
 {
     Speech_strike_level_1_batter(play->GetCheckedSwingMask(), play->GetCountBit(), play->GetCountMask(),
                                  play->GetPitchSpeedMask(), play->GetPitchTypeMask(), play->GetAimMask(),
-                                 play->GetPitchLocationMask(), play->GetPitchZoneMask(), play->Unk8001DDD8(),
-                                 play->Unk8001E2EC());
+                                 play->GetPitchLocationMask(), play->GetPitchZoneMask(), play->GetSwingTimingMask(),
+                                 play->GetBatterNameNumber());
     Speech_strike_level_1(play->GetPitchLocationMask(), play->GetCheckedSwingMask(), play->GetPitchTypeMask(),
                           play->GetPitchZoneMask(), play->GetPitchSpeedMask(), play->GetCountBit(),
                           play->GetCountMask());
@@ -526,7 +526,7 @@ void cSpeechDB::SayStrikeoutCcFocusOnBatter(SpeechRequest* request, PlayState* p
     int milestone = 0;
     if (cFESettings::Get()->IsFranchise() && play->mPitcher->mScene->mBackend->mConditions->mUnk1C == 2) {
         cFESeries series = cFESettings::Get()->mSeries;
-        if (series.mRound == -1 && play->mBatter->Unk80253F9C(BATTING_GAMES) > 4) {
+        if (series.mRound == -1 && play->mBatter->GetSeasonBattingStat(BATTING_GAMES) > 4) {
             milestone = play->GetBatterStrikeoutMilestoneMask();
         }
     }
@@ -554,7 +554,7 @@ void cSpeechDB::SayBallFocusOnPitcher(SpeechRequest* request, PlayState* play)
 {
     Speech_ball_level_1_pitcher(play->GetCheckedSwingMask(), play->GetAccuracyMask(),
                                 play->GetPitchLocationMask(), play->GetPitchTypeMask(),
-                                play->GetRepeatedPitchMask(), play->GetPitchSpeedMask(), play->Unk8001E31C(),
+                                play->GetRepeatedPitchMask(), play->GetPitchSpeedMask(), play->GetPitcherNameNumber(),
                                 play->GetCountBit(), play->GetCountMask());
     Speech_ball_level_1(play->GetPitchLocationMask(), play->GetPitchTypeMask(), play->GetAimMask(),
                         play->GetCheckedSwingMask(), play->GetAccuracyMask(), play->GetPitchSpeedMask(),
@@ -565,7 +565,7 @@ void cSpeechDB::SayBallFocusOnPitcher(SpeechRequest* request, PlayState* play)
 void cSpeechDB::SayBallFocusOnBatter(SpeechRequest* request, PlayState* play)
 {
     Speech_ball_level_1_batter(play->GetCheckedSwingMask(), play->GetCountBit(), play->GetPitchLocationMask(),
-                               play->GetCountMask(), play->Unk8001E2EC(), play->Unk8001F904(),
+                               play->GetCountMask(), play->GetBatterNameNumber(), play->Unk8001F904(),
                                play->GetPitchTypeMask(), play->GetAccuracyMask(), play->GetAimMask());
     Speech_ball_level_1(play->GetPitchLocationMask(), play->GetPitchTypeMask(), play->GetAimMask(),
                         play->GetCheckedSwingMask(), play->GetAccuracyMask(), play->GetPitchSpeedMask(),
@@ -603,7 +603,7 @@ void cSpeechDB::SayBallCcFocusOnBatter(SpeechRequest* request, PlayState* play)
     Speech_ball_cc(play->GetPitchLocationMask(), play->GetBatterStrengthsMask(), play->GetAimMask(),
                    play->GetAccuracyMask(), play->GetPitchTypeMask(), play->GetCheckedSwingMask(),
                    play->GetGameThirdMask(), play->GetCountMask(), play->GetPitchSpeedMask(),
-                   play->GetPitchZoneMask(), play->Unk8001D850(), play->GetCountBit());
+                   play->GetPitchZoneMask(), play->GetFatigueLevelMask(), play->GetCountBit());
 }
 
 // More about a ball, seen from the pitcher.
@@ -612,12 +612,12 @@ void cSpeechDB::SayBallCcFocusOnPitcher(SpeechRequest* request, PlayState* play)
     Speech_ball_cc_pitcher(play->GetCheckedSwingMask(), play->GetCountMask(), play->GetAimMask(),
                            play->GetGameThirdMask(), play->GetAccuracyMask(), play->GetPitchTypeMask(),
                            play->GetPitchLocationMask(), play->GetBatterStrengthsMask(),
-                           play->GetPitchSpeedMask(), play->GetPitchQualityMask(), play->Unk8001D850(),
+                           play->GetPitchSpeedMask(), play->GetPitchQualityMask(), play->GetFatigueLevelMask(),
                            play->GetCountBit());
     Speech_ball_cc(play->GetPitchLocationMask(), play->GetBatterStrengthsMask(), play->GetAimMask(),
                    play->GetAccuracyMask(), play->GetPitchTypeMask(), play->GetCheckedSwingMask(),
                    play->GetGameThirdMask(), play->GetCountMask(), play->GetPitchSpeedMask(),
-                   play->GetPitchZoneMask(), play->Unk8001D850(), play->GetCountBit());
+                   play->GetPitchZoneMask(), play->GetFatigueLevelMask(), play->GetCountBit());
 }
 
 // More about a strike, seen from the batter.
@@ -626,13 +626,13 @@ void cSpeechDB::SayStrikeCcFocusOnBatter(SpeechRequest* request, PlayState* play
     Speech_strike_cc_batter(play->GetAimMask(), play->Unk8001F904(), play->GetGameThirdMask(),
                             play->GetPitchZoneMask(), play->GetPitchTypeMask(), play->GetAccuracyMask(),
                             play->GetPitchSpeedMask(), play->GetLeadMask(), play->GetCheckedSwingMask(),
-                            play->Unk8001DDD8(), play->GetPitchLocationMask(), play->GetBatterStrengthsMask(),
+                            play->GetSwingTimingMask(), play->GetPitchLocationMask(), play->GetBatterStrengthsMask(),
                             play->GetCountMask());
     Speech_strike_cc(play->GetPitchLocationMask(), play->GetCheckedSwingMask(), play->GetAimMask(),
                      play->GetAccuracyMask(), play->GetPitchTypeMask(), play->GetGameThirdMask(),
                      play->GetPitchZoneMask(), play->Unk8001F904(), play->GetPitchQualityMask(),
                      play->GetLeadMask(), play->GetPitchSpeedMask(), play->GetCountMask(),
-                     play->GetCountBit(), play->Unk8001DDD8());
+                     play->GetCountBit(), play->GetSwingTimingMask());
 }
 
 // More about a strike, seen from the pitcher. A pitch that missed its target is not called a miss when it
@@ -655,11 +655,11 @@ void cSpeechDB::SayStrikeCcFocusOnPitcher(SpeechRequest* request, PlayState* pla
     Speech_strike_cc_pitcher(aim, play->GetRepeatedPitchMask(), play->GetGameThirdMask(), zone,
                              play->GetPitchTypeMask(), accuracy, play->GetPitchSpeedMask(),
                              play->GetPitchQualityMask(), play->GetLeadMask(), play->GetCheckedSwingMask(), location,
-                             play->GetCountMask(), play->GetCountBit(), play->Unk8001DDD8());
+                             play->GetCountMask(), play->GetCountBit(), play->GetSwingTimingMask());
     Speech_strike_cc(location, play->GetCheckedSwingMask(), aim, accuracy, play->GetPitchTypeMask(),
                      play->GetGameThirdMask(), zone, play->GetRepeatedPitchMask(), play->GetPitchQualityMask(),
                      play->GetLeadMask(), play->GetPitchSpeedMask(), play->GetCountMask(), play->GetCountBit(),
-                     play->Unk8001DDD8());
+                     play->GetSwingTimingMask());
 }
 
 // A strikeout on a bunt that missed.
@@ -887,12 +887,12 @@ void cSpeechDB::SayPitcherPitchList(SpeechRequest* request, PlayState* play)
     }
 }
 
-// What the pitcher is good at. The first of the strengths is left out while mUnk290 of the pitcher's side is 0.
+// What the pitcher is good at. The first of the strengths is left out while mIsStarter of the pitcher's side is 0.
 void cSpeechDB::SayPhaseOnePitcherComment(SpeechRequest* request, PlayState* play)
 {
     request->mEvent = SPEECH_EVENT_phase1_pitcher_comment;
     int strengths = play->GetPitcherStrengthsMask();
-    if (play->mUnk290[play->mPitcher->mInt708] == 0 && (strengths & 1)) {
+    if (play->mIsStarter[play->mPitcher->mInt708] == 0 && (strengths & 1)) {
         strengths &= ~1;
     }
     Speech_phase1_pitcher_comment(play->GetPitcherHandMask(), strengths);
@@ -903,7 +903,7 @@ void cSpeechDB::SayPitcherEra(SpeechRequest* request, PlayState* play)
 {
     request->mEvent = SPEECH_EVENT_pitcherERA;
     Speech_pitcherERA(
-        (int)((play->mPitcher->Unk80253E38(PITCHING_EARNED_RUN_AVERAGE, STATS_SEASON) + 0.05f) * 10.0f));
+        (int)((play->mPitcher->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, STATS_SEASON) + 0.05f) * 10.0f));
 }
 
 // The count.
@@ -927,7 +927,7 @@ void cSpeechDB::SayBatterCurrent2b(SpeechRequest* request, PlayState* play)
     cPlayer* batter = play->mBatter;
     int doubles = -1;
     if (cFESettings::Get()->IsFranchise()) {
-        doubles = batter->Unk80253F0C(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_SEASON);
+        doubles = batter->GetBattingSplitStat(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_SEASON);
     }
     Speech_batter_current_2b(4, doubles - 10);
 }
@@ -939,7 +939,7 @@ void cSpeechDB::SayBatterCurrent3b(SpeechRequest* request, PlayState* play)
     cPlayer* batter = play->mBatter;
     int triples = -1;
     if (cFESettings::Get()->IsFranchise()) {
-        triples = batter->Unk80253F0C(BATTING_TRIPLES, ALL_STAT_SPLITS, STATS_SEASON);
+        triples = batter->GetBattingSplitStat(BATTING_TRIPLES, ALL_STAT_SPLITS, STATS_SEASON);
     }
     Speech_batter_current_3b(8, triples - 5);
 }
@@ -951,7 +951,7 @@ void cSpeechDB::SayBatterCurrentHits(SpeechRequest* request, PlayState* play)
     cPlayer* batter = play->mBatter;
     int hits = -1;
     if (cFESettings::Get()->IsFranchise()) {
-        hits = (int)batter->Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_SEASON);
+        hits = (int)batter->GetBattingSplitAverage(BATTING_HITS, ALL_STAT_SPLITS, STATS_SEASON);
     }
     Speech_batter_current_hits(1, hits - 75);
 }
@@ -963,7 +963,7 @@ void cSpeechDB::SayBatterCurrentRunsScored(SpeechRequest* request, PlayState* pl
     cPlayer* batter = play->mBatter;
     int runs = -1;
     if (cFESettings::Get()->IsFranchise()) {
-        runs = batter->Unk80253DB0(BATTING_RUNS, STATS_SEASON);
+        runs = batter->GetBattingStat(BATTING_RUNS, STATS_SEASON);
     }
     Speech_batter_current_runs_scored(0x10, runs - 30);
 }
@@ -975,7 +975,7 @@ void cSpeechDB::SayBatterCurrentStolenBases(SpeechRequest* request, PlayState* p
     cPlayer* batter = play->mBatter;
     int steals = -1;
     if (cFESettings::Get()->IsFranchise()) {
-        steals = batter->Unk80253DB0(BATTING_STEALS, STATS_SEASON);
+        steals = batter->GetBattingStat(BATTING_STEALS, STATS_SEASON);
     }
     Speech_batter_current_stolen_bases(2, steals);
 }
@@ -989,11 +989,11 @@ void cSpeechDB::SayBatterCurrentAvgHrRbi(SpeechRequest* request, PlayState* play
     int homeRuns = -1;
     cPlayer* batter = play->mBatter;
     if (cFESettings::Get()->IsFranchise()) {
-        float hits = batter->Unk80253F54(BATTING_HITS, ALL_STAT_SPLITS, STATS_SEASON);
-        float atBats = batter->Unk80253F54(BATTING_AT_BATS, ALL_STAT_SPLITS, STATS_SEASON);
+        float hits = batter->GetBattingSplitAverage(BATTING_HITS, ALL_STAT_SPLITS, STATS_SEASON);
+        float atBats = batter->GetBattingSplitAverage(BATTING_AT_BATS, ALL_STAT_SPLITS, STATS_SEASON);
         average = (int)((hits / atBats + 0.0005f) * 1000.0f);
-        runsBattedIn = batter->Unk80253F0C(BATTING_RUNS_BATTED_IN, ALL_STAT_SPLITS, STATS_SEASON);
-        homeRuns = batter->Unk80253F0C(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_SEASON);
+        runsBattedIn = batter->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, ALL_STAT_SPLITS, STATS_SEASON);
+        homeRuns = batter->GetBattingSplitStat(BATTING_HOME_RUNS, ALL_STAT_SPLITS, STATS_SEASON);
     }
     Speech_batter_current_avg_hr_rbi(0x260, average - 200, runsBattedIn, homeRuns);
 }

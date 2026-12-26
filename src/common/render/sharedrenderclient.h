@@ -15,7 +15,7 @@ class cSharedRenderClient : public cAnimClient {
 public:
     cSharedRenderClient(int capacity);
     virtual ~cSharedRenderClient();
-    virtual void ClientSlot5() {}
+    virtual void UpdateFrame() {}
     virtual void Update() {}
     // Draws the quads of a scene.
     virtual void Draw(void* scene);

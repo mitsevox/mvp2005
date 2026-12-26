@@ -1,4 +1,3 @@
-// The FIFA and UEFA SN maps place this body in memcopy.cpp. The preceding unit's end is provisional.
 #include "realcore/realmem.h"
 
 // Copies forward using the widest loads the source and destination can share.

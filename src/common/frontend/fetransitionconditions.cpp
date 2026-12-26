@@ -189,7 +189,7 @@ bool cFERoundIs::Check(const cFEScreenName&)
 {
     if (!IsSet())
         return true;
-    return mRound == GetPlayoffRound(cFESettings::Get()->mData.mUnk600);
+    return mRound == GetPlayoffRound(cFESettings::Get()->mData.mTeamLevel);
 }
 
 // The switch, then the name of a round.
@@ -231,7 +231,7 @@ bool cFERoundIsNot::Check(const cFEScreenName&)
     if (!IsSet())
         return true;
     bool holds = true;
-    if (mRound == GetPlayoffRound(cFESettings::Get()->mData.mUnk600))
+    if (mRound == GetPlayoffRound(cFESettings::Get()->mData.mTeamLevel))
         holds = false;
     return holds;
 }

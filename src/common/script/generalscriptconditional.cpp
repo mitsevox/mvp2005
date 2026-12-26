@@ -80,7 +80,7 @@ void cGeneralScriptConditional::Begin(cScriptCommandContext* context, int track,
     if (mOnHandedness) {
         cPlayer* actor = context->FindActor(mHandActor);
         if (actor)
-            passed = mHand == (actor->SceneSlot4() == false);
+            passed = mHand == (actor->IsLeftHanded() == false);
     } else if (mOnOdds) {
         if (context->mScene->RandomFloat(1.0f,
                 "/mvp2004/source/common/script/generalscriptconditional.cpp", 175) < mOddsValue)
@@ -113,7 +113,7 @@ void cGeneralScriptConditional::Begin(cScriptCommandContext* context, int track,
         }
     } else if (mOnStarLevel) {
         cPlayer* actor = context->FindActor(mStarLevelActor);
-        if (actor && actor->Unk8023F1EC() == mIsStar)
+        if (actor && actor->IsStar() == mIsStar)
             passed = 1;
     } else if (mOnStarHead) {
         cPlayer* actor = context->FindActor(mStarHeadActor);

@@ -48,7 +48,7 @@ public:
 
     virtual void FillTextureKey(AssetTextureKey* key, int slot);
     virtual void ResetPlayer();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
 
     // The steps of a game, which the umpire AI passes on.
     virtual void EnterGame();

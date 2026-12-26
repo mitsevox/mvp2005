@@ -64,7 +64,9 @@ struct MEMHOOKS {
     }
 };
 
-extern MEMHOOKS gMemHooks;
+namespace Realmem {
+extern MEMHOOKS gAllocFreeCallbacks;
+}
 extern MEMCLASS* memclass[64];
 extern int mb_default;
 
@@ -72,8 +74,8 @@ void* MEM_allocaligna(const char* name, int size, int alignment, int offset, int
                      bool mode);
 int MEM_initblock(MEMBLOCK* block, const char* name, int size, int blockOverhead,
                   unsigned short tag, int classFlags, MEMBLOCK* previous, MEMBLOCK* next);
-const char* MEM_getblockname(const void* pointer);
-int MEM_getblockoverhead(const void* pointer, int memoryClass);
+const char* MEM_name(const void* pointer);
+int MEM_tailsize(char* pointer, int memoryClass);
 void FREE_add(MEMCLASS* heap, MEMBLOCK* block);
 void FREE_remove(MEMBLOCK* block);
 MEMBLOCK* FREE_find(MEMCLASS* heap, int size, int backwards, int offset, unsigned int mask,

@@ -516,7 +516,7 @@ void cTPScene::CopyControllerSlots(int resetPitch)
 
 // The camera stays on the play from the pitch on. Around it a menu's inset, a script or the debug
 // camera can look anywhere.
-bool cTPScene::Unk801A2400()
+bool cTPScene::CanSeeOffField()
 {
     return mFrameCount < 10 || mBullpenMenuOpen || mBenchMenuOpen || mPinchHitMenuOpen ||
         mManagerMenuOpen || GetLayerCamera(kMainLayer)->mDebugCameraOn ||
@@ -588,11 +588,11 @@ void cTPScene::UpdateDebugControls()
 
 // The first half of a frame at 30 frames a second: samples the controls and moves the batter and
 // the pitcher, who answer them most directly, a sixtieth of a second on.
-void cTPScene::ClientSlot6()
+void cTPScene::UpdateFirstHalf()
 {
     if (mMode != 1) {
         if (mFrameCount == 0) {
-            ClientSlot7();
+            UpdateSecondHalf();
         } else {
             gFrameStep = 1;
             ClearLatchedControls();
@@ -607,7 +607,7 @@ void cTPScene::ClientSlot6()
 }
 
 // The second half: the same again, then everything else for both halves at once.
-void cTPScene::ClientSlot7()
+void cTPScene::UpdateSecondHalf()
 {
     if (mMode != 1) {
         gFrameStep = 1;
@@ -618,12 +618,12 @@ void cTPScene::ClientSlot7()
                 mUnk700->mPitcherAI->UpdateDelivery();
         }
         gFrameStep = 2;
-        ClientSlot5();
+        UpdateFrame();
     }
 }
 
 // Moves the game on by a frame.
-void cTPScene::ClientSlot5()
+void cTPScene::UpdateFrame()
 {
     if (mMode != 1) {
         UpdateDebugControls();
@@ -840,7 +840,7 @@ void cTPScene::DrawDebugStates()
             const float line = 0.03f;
             float x = gStatesTextLeft;
             float y = gStatesTextTop;
-            if (GetCurrentBatter() && !GetCurrentBatter()->SceneSlot4())
+            if (GetCurrentBatter() && !GetCurrentBatter()->IsLeftHanded())
                 x = gStatesTextRight;
 
             char text[128];
@@ -854,7 +854,7 @@ void cTPScene::DrawDebugStates()
             sprintf(text, "B (%d,%d)", manager->mUnk3A4->IsReadyForPitch(), manager->mUnk3A4->mState);
             PrintDebugText(x, y, text);
             y -= line;
-            sprintf(text, "P (%d,%d,%.1f)", manager->mPitcherAI->mUnk60, manager->mPitcherAI->GetUnk8(),
+            sprintf(text, "P (%d,%d,%.1f)", manager->mPitcherAI->mUnk60, manager->mPitcherAI->GetPhase(),
                     manager->mPitcherAI->GetCountdownSeconds());
             PrintDebugText(x, y, text);
             y -= line;
@@ -897,7 +897,7 @@ void cTPScene::ShowInset()
     cPresentationView* inset = GetLayer(kInsetLayer);
     if (inset) {
         cPlayer* batter = GetCurrentBatter();
-        if (batter && batter->SceneSlot4())
+        if (batter && batter->IsLeftHanded())
             inset->SetViewport("bullpenpipleft");
         else
             inset->SetViewport("bullpenpipright");
@@ -1084,7 +1084,7 @@ void cTPScene::LoadActorTextures()
         const float start = 0.95f;
         const float end = 1.0f;
         float progress = 0.0f;
-        int now = TIMER_getticks();
+        int now = TIMER_gettick();
         int last = now;
         int nextUpdate = now + 30;
         while (gLoadingScreenTime + 300 > now) {
@@ -1093,7 +1093,7 @@ void cTPScene::LoadActorTextures()
                 progress = start + (now - gLoadingScreenTime) * ((end - start) / 300.0f);
                 gRenderManager->DrawLoadingProgress(1, progress);
             }
-            now = TIMER_getticks();
+            now = TIMER_gettick();
             if (now != last) {
                 last = now;
                 SYNCTASK_run(0);
@@ -1295,7 +1295,7 @@ void cTPScene::RefreshRosterPlayers()
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         unsigned int count = GetRosterCount(side);
         for (unsigned int i = 0; i < count; ++i)
-            mRosterPlayers[side][i]->Unk8024C0D0();
+            mRosterPlayers[side][i]->RefreshFromRatings();
     }
 }
 
@@ -1327,7 +1327,7 @@ void cTPScene::ResetRosterPlayerScale()
         for (int slot = 0; slot < 25; ++slot) {
             cPlayer* player = mRosterPlayers[side][slot];
             if (player)
-                player->Unk80242E28(1.0f);
+                player->SetRunRateScale(1.0f);
         }
     }
 }
@@ -2015,7 +2015,7 @@ void cTPScene::SetUpPlayAgain()
 {
     int state = GetCurrentID();
     if (state == kStateSetUpPlay || state == kStateStartOfPlay) {
-        mUnk700->mPitcherAI->ClearUnk18();
+        mUnk700->mPitcherAI->ReleasePitcherControl();
         Select(kStateSetUpPlay);
     }
 }
@@ -2278,7 +2278,7 @@ int cTPScene::DidBattingSideGain()
     for (ePlayerSlot slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {
         cPlayer* runner = GetPlayer((int)slot);
         if (runner) {
-            cPlayerPart58C& movement = *runner;
+            cPlayerRunner& movement = *runner;
             if (movement.GetFlag04_2())
                 gained = 0;
             else
@@ -2294,7 +2294,7 @@ int cTPScene::CountRunnersAtHome()
     for (int i = 0; i < 4; ++i) {
         cPlayer* runner = GetPlayer(kSlotBatter + i);
         if (runner) {
-            cPlayerPart58C& movement = *runner;
+            cPlayerRunner& movement = *runner;
             if (movement.mInt40 == 3 && movement.mInt44 == 0)
                 ++count;
         }
@@ -2434,7 +2434,7 @@ int cSceneReplay::CanReplay()
     cTimelineSamples& samples = mScene->mSamples;
     if (!samples.HasReplay())
         return 0;
-    if (!mScene->GetLayerPlayback(cTPScene::kMainLayer)->Unk8016AEEC())
+    if (!mScene->GetLayerPlayback(cTPScene::kMainLayer)->AllowsReplay())
         return 0;
     float pitchTime = GetPitchTime();
     if (pitchTime < 0.0f)
@@ -2550,7 +2550,7 @@ void cSceneReplay::UpdateSpeed(int controller)
     }
 
     bool toggle = (int)ReadControllerValue(controller, 0x38) != 0;
-    if (mButtonPressed && mButtonDeadline <= (int)TIMER_getticks()) {
+    if (mButtonPressed && mButtonDeadline <= (int)TIMER_gettick()) {
         if (mScreen) {
             mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, false);
             mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, false);
@@ -2857,7 +2857,7 @@ void cSceneReplay::PressPlayButton()
 {
     mButtonPressed = 1;
     int delay = TIMER_getfrequency() / 10;
-    mButtonDeadline = TIMER_getticks() + delay;
+    mButtonDeadline = TIMER_gettick() + delay;
     if (mScreen) {
         mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, mPlaying);
         mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, !mPlaying);

@@ -456,7 +456,7 @@ bool cFEJerseyPanel::OnRight(int pad)
 }
 
 // Nothing here changes with the other parts of the screen.
-void cFEJerseyPanel::Unk238()
+void cFEJerseyPanel::OnBeginFrame()
 {
 }
 

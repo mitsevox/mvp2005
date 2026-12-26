@@ -29,7 +29,7 @@ void cFETSSwitcher::OnEnter() {
     } else {
         GetScreenName(name.mText, FindMovie());
     }
-    SetUnk130(1);
+    SetQuiet(1);
     cFEManager::Get()->GoToScreen(name.mText, this);
 }
 

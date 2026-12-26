@@ -83,7 +83,7 @@ void cTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cChooseCont
 {
     cPlayer* player = context->GetPlayer();
     if (!choice->mFit.mHasRate) {
-        choice->mFit.mRate = player->mRecord734.Get(kValue09);
+        choice->mFit.mRate = player->mChooserValues.Get(kValue09);
         if (choice->mFit.mRate > 0.0f
             && (choice->mFit.mRate <= 0.9999f || choice->mFit.mRate >= 1.0001f)) {
             choice->mFit.mHasRate = 1;
@@ -111,7 +111,7 @@ void cTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cChooseCont
             }
         }
     } else {
-        choice->mFit.mRate = player->mRecord734.Get(kValue09);
+        choice->mFit.mRate = player->mChooserValues.Get(kValue09);
         if (choice->mFit.mRate <= 0.0f)
             choice->mFit.mHasRate = 0;
         if (choice->mFit.mRate > 0.9999f && choice->mFit.mRate < 1.0001f)
@@ -155,7 +155,7 @@ void cGenericTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cCho
         return;
     switch (mMode) {
     case 0: {
-        float speed = player->mRecord734.Get(kValue01) / 393.7008f;
+        float speed = player->mChooserValues.Get(kValue01) / 393.7008f;
         float ratio = GetRunSpeedRatio(player);
         float rate = speed / ratio;
         float scale = player->mModelScaleFactor;
@@ -264,11 +264,11 @@ void cCycleTimeSpaceWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice,
         return;
     float rate = 1.0f;
     if (mTimeSpace) {
-        float stretch = player->mRecord734.Get(kValue27);
+        float stretch = player->mChooserValues.Get(kValue27);
         if (stretch > 0.0f)
             rate = 1.0f / stretch;
     } else if (mTime) {
-        float asked = player->mRecord734.Get(kValue09);
+        float asked = player->mChooserValues.Get(kValue09);
         if (asked > 0.0f)
             rate = asked;
     }
@@ -290,7 +290,7 @@ void cCycleTimeSpaceWarp::Apply(cWarpPlayback*, cChoice* choice, cChooseContext*
     if (player->mAnimFixed)
         return;
     if (mTimeSpace) {
-        float stretch = player->mRecord734.Get(kValue27);
+        float stretch = player->mChooserValues.Get(kValue27);
         if (stretch != 1.0f) {
             COORD3 position = player->mPosition;
             float heading = player->mNodes618[0]->GetHeading();
@@ -302,15 +302,15 @@ void cCycleTimeSpaceWarp::Apply(cWarpPlayback*, cChoice* choice, cChooseContext*
             COORD3 end = Add(mStartPosition, way);
             float endHeading = mStartHeading + turn;
             player->SetPosition(end);
-            player->Unk80244858(endHeading);
+            player->SetWrappedHeading(endHeading);
         }
     } else if (mDirection) {
-        float direction = player->mRecord734.Get(kValue34);
+        float direction = player->mChooserValues.Get(kValue34);
         float across = sinf(direction);
         float along = cosf(direction);
         COORD3 position = player->mPosition;
         float distance = Length(Subtract(position, mStartPosition));
-        float speed = player->mRecord734.Get(kValue10);
+        float speed = player->mChooserValues.Get(kValue10);
         if (speed > 0.0f) {
             speed = CLAMP(speed, 0.1f, 2.5f);
             distance = gSideStepShare * (gSideStepLength * speed)

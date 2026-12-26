@@ -66,7 +66,7 @@ bool cFEIngameSettings::OnBack(int pad) {
         if (!mIsChanged) {
             cFEScreenName name;
             name = "BACK";
-            SetUnk130(0);
+            SetQuiet(0);
             cFEManager::Get()->GoToScreen(name.mText, this);
         } else {
             cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
@@ -84,7 +84,7 @@ void cFEIngameSettings::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
         ((cFEIngameSettings*)owner)->Restore();
         cFEScreenName name;
         name = "BACK";
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, owner);
     }
 }
@@ -546,7 +546,7 @@ void cFEIngameSettings::SetEnabled(bool enabled) {
 
 // The arrows of a line change it. A new difficulty for the side in the field also picks
 // how much of the fielding the user does.
-bool cFEIngameSettings::Unk248(cFEElement* element) {
+bool cFEIngameSettings::OnClick(cFEElement* element) {
     if (!strcmp(element->mName, "PREV") || !strcmp(element->mName, "NEXT")) {
         if (mPage == PAGE_GAMEPLAY) {
             int difficulty = GetChoices(mGrid, mFieldingRow)->GetIndex();

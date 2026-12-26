@@ -67,7 +67,7 @@ bool cFEVideoOptions::OnButton2(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEVideoOptions::Unk248(cFEElement* element) {
+bool cFEVideoOptions::OnClick(cFEElement* element) {
     return false;
 }
 
@@ -75,7 +75,7 @@ bool cFEVideoOptions::Unk248(cFEElement* element) {
 void cFEVideoOptions::Unk804DE138() {}
 
 // Does nothing.
-void cFEVideoOptions::Unk804DE13C() {}
+void cFEVideoOptions::OnChoiceChanged() {}
 
 // Moves up in the list of options.
 bool cFEVideoOptions::OnUp(int pad) {
@@ -107,7 +107,7 @@ bool cFEVideoOptions::OnLeft(int pad) {
     if (mCell->GetRow() == 0) {
         mLastChoice = mChoice;
         mChoice = (mChoice + (mChoiceCount - 1)) % mChoiceCount;
-        Unk804DE13C();
+        OnChoiceChanged();
     } else {
         mCell->GetSelectedCell()->AsGroup()->Get("SG", true)->AsSpinGroup()->OnPrevious(true);
     }
@@ -126,7 +126,7 @@ bool cFEVideoOptions::OnRight(int pad) {
     if (mCell->GetRow() == 0) {
         mLastChoice = mChoice;
         mChoice = (mChoice + 1) % mChoiceCount;
-        Unk804DE13C();
+        OnChoiceChanged();
     } else {
         mCell->GetSelectedCell()->AsGroup()->Get("SG", true)->AsSpinGroup()->OnNext(true);
     }
@@ -145,7 +145,7 @@ bool cFEVideoOptions::OnRightReleased(int pad) {
 void cFEVideoOptions::GetNextScreen(char* name) {}
 
 // Does nothing.
-void cFEVideoOptions::Unk804DE558() {}
+void cFEVideoOptions::DiscardChanges() {}
 
 // The second answer leaves without keeping what was changed.
 void cFEVideoOptions::OnDiscardAnswer(int choice, cFEMenuScreen* owner) {
@@ -153,7 +153,7 @@ void cFEVideoOptions::OnDiscardAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1: {
-        ((cFEVideoOptions*)owner)->Unk804DE558();
+        ((cFEVideoOptions*)owner)->DiscardChanges();
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name, owner);

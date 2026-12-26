@@ -249,7 +249,7 @@ void cFEDemo::PrepareSoloGame(int gameMode)
         game->mGame.GetState()->SetupMatchup(home, away, pitcher, hitter);
         break;
     case GAMEMODE_PITCHINGMINIGAME:
-        game->mGame.GetState()->Unk80081088(home, away, pitcher, hitter);
+        game->mGame.GetState()->SetupPitchingMatchup(home, away, pitcher, hitter);
         break;
     }
     int homeIndex = cFESettings::FindTeam(home);
@@ -717,7 +717,7 @@ void cFEDemo::PutRunnerOn(int base, int slot)
     }
     if (runner) {
         scene->AssignPlayerSlot(runner, slot);
-        cPlayerPart58C* movement = runner;
+        cPlayerRunner* movement = runner;
         movement->SaveCurrentBase(false);
         runner->SetModelNoPose(0);
         runner->SetPosition(GetBasePosition(base));

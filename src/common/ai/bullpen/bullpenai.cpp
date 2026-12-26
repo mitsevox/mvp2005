@@ -209,7 +209,7 @@ void cBullpenAI::OnBallEvent(cBallActor* ball) {
 void cBullpenAI::Update() {
     if (mScene->mBackend->IsGameOver())
         Reset();
-    if (mScene->Unk801A2400()) {
+    if (mScene->CanSeeOffField()) {
         mFrames += gFrameStep;
         for (int i = 0; i < NUM_PAIRS; ++i)
             mPairs[i].AdvancePitch();
@@ -286,7 +286,7 @@ void cBullpenPair::PrepareCatcher() {
     float heading = GetHeading(Scale(mPitchDirection, -1.0f));
     PlacePlayer(mCatcher, mCatcherSpot, &heading);
     cPlayerAction* action = mCatcher->TakePooledActions(1);
-    cActionGoalUnk2* stand = action->StartStand();
+    cStandGoal* stand = action->StartStand();
     stand->SetPose(kPoseCatcherStand);
     stand->StoreDestination(mCatcherSpot);
     stand->SetDirection(Scale(mPitchDirection, -1.0f));
@@ -300,7 +300,7 @@ void cBullpenPair::PreparePitcher(int placePitcher) {
     if (placePitcher)
         PlacePlayer(mPitcher, mMound, 0);
     mPitcher->SetVec320(mMound);
-    mPitcher->Unk80244858(GetHeading(mPitchDirection));
+    mPitcher->SetWrappedHeading(GetHeading(mPitchDirection));
     mBall->AttachToPlayer(mPitcher);
     mPitcher->SetModelNoPose(0);
     SendPitcherToMound();
@@ -369,7 +369,7 @@ void cBullpenPair::ClearPlayerActions(cPlayer* player) {
         player->mNodes618[0]->ReleaseAnimations();
         player->mNodes618[0]->StartState(0, 0.0f, 0);
         player->mWatchedBall = 0;
-        player->Unk8024D178(0);
+        player->SetThrowReceiver(0);
         player->mThrowKind = kThrowNone;
     }
 }
@@ -480,7 +480,7 @@ void cBullpenPair::PrepareWalkToMound(cPlayerAction* walk) {
     move->SetUnk38(1);
     move->SetUnk34(1);
 
-    cActionGoalUnk2* stand = walk->mNext->StartStand();
+    cStandGoal* stand = walk->mNext->StartStand();
     stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
     stand->SetUnk38(1);
@@ -501,15 +501,15 @@ void cBullpenPair::QueuePitch() {
 #line 900
     float height = mCatcher->mScene->RandomFloat(36.0f, __FILE__, __LINE__) + 12.0f;
     target.y += height;
-    mCatcher->Unk8024D1A4(target);
+    mCatcher->SetThrowAimPoint(target);
     mCatcher->mWatchedBall = mBall;
-    mPitcher->Unk8024D178(mCatcher);
+    mPitcher->SetThrowReceiver(mCatcher);
     mPitcher->mThrowKind = kThrowWarmUp;
 #line 908
     mPitcher->SetThrowSpeed(mPitcher->mScene->RandomFloat(176.0f, __FILE__, __LINE__) + 1408.0f);
 
     cPlayerAction* pitch = mPitcher->TakePooledActions(1);
-    cActionGoal1* windup = pitch->StartWindup();
+    cDeliveryGoal* windup = pitch->StartWindup();
     windup->SetDirection(mPitchDirection);
 #line 919
     float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
@@ -517,7 +517,7 @@ void cBullpenPair::QueuePitch() {
     InstallOwnedAction(pitch);
 
     cPlayerAction* crouch = mCatcher->TakePooledActions(1);
-    cActionGoalUnk2* stand = crouch->StartStand();
+    cStandGoal* stand = crouch->StartStand();
     stand->SetPose(kPoseCatcherCrouch);
     stand->StoreDestination(mCatcherSpot);
     stand->SetDirection(Scale(mPitchDirection, -1.0f));
@@ -548,7 +548,7 @@ void cBullpenPair::PlanReturnCatch(COORD3* point, float* time) {
 // Finds where the ball leaves the catcher's hand in the return throw, and how long after it starts.
 void cBullpenPair::PlanReturnThrow(COORD3* point, float* time) {
     cPlayerAction* action = mCatcher->TakePooledActions(1);
-    cActionGoalUnk5* goal = action->StartThrow();
+    cThrowGoal* goal = action->StartThrow();
     goal->SetDirection(Scale(mPitchDirection, -1.0f));
     goal->SelectAnimation(16);
     action->PredictEvent(3, time, point, 0, 0);
@@ -562,9 +562,9 @@ void cBullpenPair::QueueReturnThrow() {
     float catchTime;
     PlanReturnCatch(&target, &catchTime);
     mPitcher->SetFloat904(catchTime);
-    mPitcher->Unk8024D1A4(target);
+    mPitcher->SetThrowAimPoint(target);
     mPitcher->mWatchedBall = mBall;
-    mCatcher->Unk8024D178(mPitcher);
+    mCatcher->SetThrowReceiver(mPitcher);
     mCatcher->mThrowKind = kThrowWarmUp;
 
     float releaseTime = 0.0f;
@@ -575,16 +575,16 @@ void cBullpenPair::QueueReturnThrow() {
     mCatcher->SetThrowSpeed(speed);
 
     cPlayerAction* first = mCatcher->TakePooledActions(3);
-    cActionGoal9* wait = first->StartGoal9();
+    cWaitGoal* wait = first->StartWait();
     float timeLeft = catchTime - mScene->mUnk700->mBullpenAI->GetTime();
     wait->SetLength(timeLeft - flightTime - releaseTime);
 
     cPlayerAction* action = first->mNext;
-    cActionGoalUnk5* goal = action->StartThrow();
+    cThrowGoal* goal = action->StartThrow();
     goal->SetDirection(Scale(mPitchDirection, -1.0f));
     goal->SelectAnimation(16);
 
-    cActionGoalUnk2* stand = action->mNext->StartStand();
+    cStandGoal* stand = action->mNext->StartStand();
     stand->SetPose(kPoseCatcherStand);
     stand->SetDirection(Scale(mPitchDirection, -1.0f));
     stand->SetUnk38(1);
@@ -628,7 +628,7 @@ void cBullpenPair::PrepareReturnCatch() {
     goal->SetUnk40(9);
     goal->SelectAnimation8();
 
-    cActionGoalUnk2* stand = first->mNext->StartStand();
+    cStandGoal* stand = first->mNext->StartStand();
     stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
     stand->SetUnk38(1);

@@ -41,7 +41,7 @@ public:
 
     cRenderClientPool(int maxPrimary, int maxAlternate, int textLength, int maxTexts);
     virtual ~cRenderClientPool();
-    virtual void ClientSlot5() {}
+    virtual void UpdateFrame() {}
     // Draws everything that waits, in the order of the layers.
     virtual void Update();
 

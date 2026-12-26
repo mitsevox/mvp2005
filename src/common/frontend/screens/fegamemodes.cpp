@@ -52,7 +52,7 @@ void cFEGameModes::OnManagerAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToScreen(name.mText, owner);
         break;
     }

@@ -17,7 +17,7 @@
 #include "common/deleteandclear.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/screens/fefrightbar.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 
 #include <string.h>
 

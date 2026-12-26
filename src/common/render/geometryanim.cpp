@@ -113,7 +113,7 @@ cGeometryAnimRecord::~cGeometryAnimRecord()
 
 // Moves the models that were started, then the ones that always move. A model that is not started
 // waits at the start of its path. One that stays when it is over is never marked as over.
-void cGeometryAnims::ClientSlot5()
+void cGeometryAnims::UpdateFrame()
 {
     float time = ((cTPScene*)mOwner)->GetFrameTime();
     int i;

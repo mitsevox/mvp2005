@@ -1,4 +1,3 @@
-// Both SN maps place the packet-player API in spktplay.o.
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/satospkr.h"

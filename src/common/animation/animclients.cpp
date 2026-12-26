@@ -246,9 +246,9 @@ void UpdateAnimClients(const int* kinds, int count, int owner)
             if (client) {
                 gFrameStep = 1;
                 if (!gIsSecondHalfFrame)
-                    client->ClientSlot6();
+                    client->UpdateFirstHalf();
                 else
-                    client->ClientSlot7();
+                    client->UpdateSecondHalf();
                 next = entry->next;
             }
             index = next;
@@ -529,7 +529,7 @@ void RefreshAnimClients()
                 int next = 0;
                 cAnimClient* client = entry->client;
                 if (client) {
-                    client->ClientSlot13();
+                    client->RefreshClient();
                     next = entry->next;
                 }
                 index = next;

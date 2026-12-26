@@ -56,7 +56,7 @@ void cFECsPriceList::OnEnter()
 {
     int page = PAGE_NEXT_GAME;
     cFEMenuScreen::OnEnter();
-    cFESettings::Get()->mData.SetUnk600(0);
+    cFESettings::Get()->mData.SetTeamLevel(0);
     Get("TITLE", true)->AsText()->SetTextId(mPrices->GetName());
     PlaceTitle(Get("TITLE", true)->AsText(), Get("SH1", true)->AsShape());
     cFEGridGroup* titles = Get("LASTFOUR", true)->AsGroup()->Get("LAST4", true)->AsGridGroup();
@@ -553,7 +553,7 @@ unsigned int cFECsPriceList::GetNextOpponent()
     if (game == kNoGame)
         team = 0;
     else
-        team = cSeason::Get()->mCalendar->GetOpponent(cFESettings::Get()->mData.mUnk600, game,
+        team = cSeason::Get()->mCalendar->GetOpponent(cFESettings::Get()->mData.mTeamLevel, game,
                                                       GetTeam());
     return team;
 }

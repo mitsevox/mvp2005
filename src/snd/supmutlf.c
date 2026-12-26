@@ -1,4 +1,3 @@
-// Both SN maps place the looping MT unpacker in supmutlf.o.
 #include "snd/cmn/sndunpack.h"
 
 // Reports the current frame within the looping MT source.

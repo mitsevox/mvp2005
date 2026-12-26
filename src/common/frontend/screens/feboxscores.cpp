@@ -60,14 +60,14 @@ void cFEBoxScores::OnExit() {
 void cFEBoxScores::OnExited() {}
 
 // Remembers which part of the box score is in view.
-void cFEBoxScores::Unk238() {
+void cFEBoxScores::OnBeginFrame() {
     cFEGridGroup* grid = Get("CELL", true)->AsGridGroup();
     mRow = grid->GetFirstVisibleRow();
     mColumn = grid->GetFirstVisibleColumn();
 }
 
 // Scrolls the first column to the row that is in view, after the box score itself has scrolled.
-void cFEBoxScores::Unk240() {
+void cFEBoxScores::OnEndFrame() {
     int row = Get("CELL", true)->AsGridGroup()->GetFirstVisibleRow();
     if (row != mRow) {
         cFEGridGroup* grid = Get("FIRSTCELL", true)->AsGridGroup();
@@ -112,6 +112,6 @@ bool cFEBoxScores::OnDownReleased(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEBoxScores::Unk248(cFEElement* element) {
+bool cFEBoxScores::OnClick(cFEElement* element) {
     return false;
 }

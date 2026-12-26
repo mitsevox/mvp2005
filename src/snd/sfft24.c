@@ -1,4 +1,3 @@
-// Both SN maps place these converter routines in sfft24.o.
 #include "snd/cmn/sndfilter.h"
 
 // Clips the floating samples to the symmetric 16-bit amplitude range and writes integer samples.

@@ -35,7 +35,7 @@ public:
     void ClearLog();
     void SetStadium(int stadium);
     void Unk8006F918(int roll);
-    int* GetUnk44(int* count);
+    int* GetStandGoods(int* count);
     void SetAttendance(float attendance) { mAttendance = attendance; }
     void SetVisitorStrength(float strength) { mVisitorStrength = strength; }
     void SetHomeRunFactor(float value) { mHomeRunFactor = value; }
@@ -58,8 +58,8 @@ public:
     int mWindDirection;                // 0x034 one of 16; 16 when built, 0 for a new game
     int mUnk38;                        // 0x038
     int mCapacity;                     // 0x03C seats in the park
-    int mUnk40;                        // 0x040 entries in the next member
-    int mUnk44[13];                    // 0x044
+    int mStandGoodCount;               // 0x040 entries in the next member
+    int mStandGoods[13];               // 0x044 what the stands in the owner's park have in stock
     int mUnk78;                        // 0x078
     PackedCalendarDate mDate;          // 0x07C
     int mTimeOfDay;                    // 0x080

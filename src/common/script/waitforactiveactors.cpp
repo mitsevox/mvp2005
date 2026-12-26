@@ -17,7 +17,7 @@ void cWaitForActiveActors::Register()
 }
 
 // The actor selection requires no sanitizing after its settings are loaded.
-void cWaitForActiveActors::Slot8(unsigned int nameHash)
+void cWaitForActiveActors::OnLoaded(unsigned int nameHash)
 {
 }
 

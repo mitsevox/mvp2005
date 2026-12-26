@@ -1,4 +1,3 @@
-// Both SN maps place the looping PCM unpacker in suplf.o.
 #include "snd/cmn/sndunpack.h"
 
 // Reports the current frame within the looping PCM source.
@@ -20,7 +19,7 @@ int SFILTER_unpacklf(void *state, int count, void *, void *output, int) {
             }
             if (unpack->unpack) {
                 const unsigned char *samples = (const unsigned char *)unpack->samples;
-                lbl_806AA2D4.decode16(available, (const short *)(samples + (frame << 1)), dest);
+                sndmix.decode16(available, (const short *)(samples + (frame << 1)), dest);
             }
             dest += available;
             unpack->frame += available;

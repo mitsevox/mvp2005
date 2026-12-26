@@ -1,5 +1,3 @@
-// Both SN maps place the audio RAM allocator in saramman.o.
-// The preceding retail function at 0x803B5A18 has unresolved ownership.
 #include "snd/cmn/sndarammem.h"
 #include "snd/cmn/sndcmn.h"
 

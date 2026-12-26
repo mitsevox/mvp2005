@@ -1,5 +1,3 @@
-// Both SN maps place the locale routines in locale.cpp. The preceding
-// realmath tail and the following file boundary remain provisional.
 #include "locale.h"
 
 #include <stdlib.h>

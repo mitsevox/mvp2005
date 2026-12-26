@@ -97,7 +97,7 @@ public:
 
     cPitchMeter(cTPScene* scene);
     virtual ~cPitchMeter();
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 
     // Hides everything, for a new game.
@@ -225,7 +225,7 @@ public:
     virtual unsigned int GetTypeId() { return 0x71B43039; }
     virtual cTunables* Create();
     // Turns the colours, which go to 255, into the interface's.
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     // Red, green, blue and alpha.
     float mBorderCol[4]; // 0x04
@@ -246,7 +246,7 @@ public:
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0x7A17F3A4; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     static const char* sClassName;
 };
@@ -259,7 +259,7 @@ public:
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     static const char* sClassName;
     static unsigned int sTypeId;
@@ -272,7 +272,7 @@ public:
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     static const char* sClassName;
     static unsigned int sTypeId;

@@ -143,8 +143,8 @@ bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode16To19(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode14Or19(cPlayer* player, cChooseTarget* target);
-bool Unk8026DB3C(cPlayer* player, cChooseTarget* target);
-bool Unk8026DC5C(cPlayer* player, cChooseTarget* target);
+bool IsStandingAnimation(cPlayer* player, cChooseTarget* target);
+bool IsRunningAnimation(cPlayer* player, cChooseTarget* target);
 
 // Which side of a base a point is on, and the base a player stands by (choicehelpers.cpp).
 int IsNearerPreviousBase(int base, const COORD3* point);

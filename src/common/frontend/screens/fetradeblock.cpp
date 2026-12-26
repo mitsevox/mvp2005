@@ -37,7 +37,7 @@ void cFETradeBlock::OnEnter() {
     mNavBar->Attach(this);
     mNavBar->AddBack(COMMAND_BACK);
     mActiveGrid = mTeam;
-    SetTeam(cFESettings::Get()->mData.GetUnk600Payload());
+    SetTeam(cFESettings::Get()->mData.GetLevelTeam());
     SetActiveGrid(mActiveGrid);
     if (cFESettings::Get()->mData.mUnk590) {
         int player = cFESettings::Get()->mData.mUnk594;
@@ -91,12 +91,12 @@ bool cFETradeBlock::OnPointer(cFEElement* element, int cell, int row, int column
 }
 
 // Shows the trade block of another team.
-void cFETradeBlock::Unk230(int value, int value2) {
+void cFETradeBlock::OnTopBarChange(int value, int value2) {
     SetTeam(value2);
 }
 
 // Nothing to do.
-void cFETradeBlock::Unk240() {}
+void cFETradeBlock::OnEndFrame() {}
 
 // Moves up in the list that is in use.
 bool cFETradeBlock::OnUp(int pad) {

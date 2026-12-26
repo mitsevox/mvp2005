@@ -213,7 +213,7 @@ void cFEPlayersPanel::CloseForward()
     mInfo->SetVisible(false);
     if (mList->Get("TOPBAR", true)->AsGroup()->Get("HR", true)->AsText()->GetTextId() == 6554)
         hand = HAND_RIGHT;
-    cFESettings::Get()->mData.SetUnk65C(hand);
+    cFESettings::Get()->mData.SetPitcherHand(hand);
 }
 
 // Shows the players of the club that was chosen.

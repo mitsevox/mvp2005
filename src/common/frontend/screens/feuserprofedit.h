@@ -33,7 +33,7 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk240();
+    virtual void OnEndFrame();
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
 
     static void OnNameTakenAnswer(int choice, cFEMenuScreen* owner);

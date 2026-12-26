@@ -848,8 +848,8 @@ int GetBattingTotal(int stat, cPlayer* player) {
     int allStar = backend->IsSeasonAllStarGame();
     bool derby = cFESettings::Get()->IsHomeRunDerby();
     if (allStar || playNow || derby)
-        return player->Unk80253DB0(stat, STATS_SEASON);
-    return player->Unk80253F9C(stat);
+        return player->GetBattingStat(stat, STATS_SEASON);
+    return player->GetSeasonBattingStat(stat);
 }
 
 // Those that are kept for each hand of the pitchers.
@@ -859,8 +859,8 @@ int GetBattingSplitTotal(int stat, cPlayer* player, int split) {
     int allStar = backend->IsSeasonAllStarGame();
     bool derby = cFESettings::Get()->IsHomeRunDerby();
     if (allStar || playNow || derby)
-        return player->Unk80253F0C(stat, split, STATS_SEASON);
-    return player->Unk802540E4(stat, split);
+        return player->GetBattingSplitStat(stat, split, STATS_SEASON);
+    return player->GetSeasonBattingSplitStat(stat, split);
 }
 
 // Those that are averages.
@@ -871,9 +871,9 @@ float GetBattingRate(int stat, cPlayer* player, int split) {
     int allStar = backend->IsSeasonAllStarGame();
     bool derby = cFESettings::Get()->IsHomeRunDerby();
     if (allStar || playNow || derby)
-        value = player->Unk80253F54(stat, split, STATS_SEASON);
+        value = player->GetBattingSplitAverage(stat, split, STATS_SEASON);
     else
-        value = player->Unk80254128(stat, split);
+        value = player->GetSeasonBattingSplitAverage(stat, split);
     return value;
 }
 
@@ -884,8 +884,8 @@ int GetPitchingTotal(int stat, cPlayer* player) {
     int allStar = backend->IsSeasonAllStarGame();
     bool derby = cFESettings::Get()->IsHomeRunDerby();
     if (allStar || playNow || derby)
-        return player->Unk80253DF4(stat, STATS_SEASON);
-    return player->Unk80253FDC(stat);
+        return player->GetPitchingStat(stat, STATS_SEASON);
+    return player->GetSeasonPitchingStat(stat);
 }
 
 // Those that are averages.
@@ -896,9 +896,9 @@ float GetPitchingRate(int stat, cPlayer* player) {
     int allStar = backend->IsSeasonAllStarGame();
     bool derby = cFESettings::Get()->IsHomeRunDerby();
     if (allStar || playNow || derby)
-        value = player->Unk80253E38(stat, STATS_SEASON);
+        value = player->GetPitchingAverage(stat, STATS_SEASON);
     else
-        value = player->Unk8025401C(stat);
+        value = player->GetSeasonPitchingAverage(stat);
     return value;
 }
 
@@ -909,8 +909,8 @@ int GetPitchingSplitTotal(int stat, cPlayer* player) {
     int allStar = backend->IsSeasonAllStarGame();
     bool derby = cFESettings::Get()->IsHomeRunDerby();
     if (allStar || playNow || derby)
-        return player->Unk80253E7C(stat, ALL_STAT_SPLITS, STATS_SEASON);
-    return player->Unk8025405C(stat, ALL_STAT_SPLITS);
+        return player->GetPitchingSplitStat(stat, ALL_STAT_SPLITS, STATS_SEASON);
+    return player->GetSeasonPitchingSplitStat(stat, ALL_STAT_SPLITS);
 }
 
 // The averages of those.
@@ -921,9 +921,9 @@ float GetPitchingSplitRate(int stat, cPlayer* player) {
     int allStar = backend->IsSeasonAllStarGame();
     bool derby = cFESettings::Get()->IsHomeRunDerby();
     if (allStar || playNow || derby)
-        value = player->Unk80253EC4(stat, ALL_STAT_SPLITS, STATS_SEASON);
+        value = player->GetPitchingSplitAverage(stat, ALL_STAT_SPLITS, STATS_SEASON);
     else
-        value = player->Unk802540A0(stat, ALL_STAT_SPLITS);
+        value = player->GetSeasonPitchingSplitAverage(stat, ALL_STAT_SPLITS);
     return value;
 }
 

@@ -47,10 +47,10 @@ public:
     virtual bool OnPreviousReleased(int pad);
     virtual bool OnNext(int pad);
     virtual bool OnNextReleased(int pad);
-    virtual void Unk238();
-    virtual void Unk240();
-    virtual bool Unk248(cFEElement* element);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual void OnBeginFrame();
+    virtual void OnEndFrame();
+    virtual bool OnClick(cFEElement* element);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
 
     // Selects a side. With panels, nothing happens without the second value when no light changes.
     virtual void SelectSide(int side, bool always);

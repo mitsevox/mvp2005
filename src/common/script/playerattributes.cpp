@@ -21,7 +21,7 @@ void cPlayerAttributes::Register()
 }
 
 // The three flags require no sanitizing after their settings are loaded.
-void cPlayerAttributes::Slot8(unsigned int nameHash)
+void cPlayerAttributes::OnLoaded(unsigned int nameHash)
 {
 }
 

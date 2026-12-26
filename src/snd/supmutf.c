@@ -1,4 +1,3 @@
-// Both SN maps place the one-shot MT unpacker in supmutf.o.
 #include "snd/cmn/sndunpack.h"
 #include <string.h>
 

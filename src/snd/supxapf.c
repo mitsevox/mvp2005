@@ -1,4 +1,3 @@
-// Both SN maps place the packetized EA XA unpacker in supxapf.o.
 #include "snd/cmn/sndunpack.h"
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"

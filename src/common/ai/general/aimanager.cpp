@@ -350,7 +350,7 @@ void cAIManager::DrawDebugText()
     if (mScene->mMode == 0)
         mBullpenAI->UpdateSecondary();
     mBenchAI->DrawDebugText();
-    mRunnerAI->Unk802570E0();
+    mRunnerAI->DrawDebugText();
     DrawGameStateText(mScene);
     DrawCatchStatsText(mScene);
 }
@@ -476,7 +476,7 @@ void cAIManager::SetUpPlay()
 void cAIManager::OnBatterChange()
 {
     mUnk3A4->OnNewBatter();
-    mPitcherAI->Unk8023533C();
+    mPitcherAI->OnBatterChange();
     mDefStrategy->RefreshDefaultAlignments();
     if (mScene->mMode == 0) {
         mDefSubstitution->CheckPitcherSubstitutions();
@@ -537,7 +537,7 @@ void cAIManager::PrepareFieldingForPlay()
     mDefStrategy->CheckFielderSpots();
     mFielderAI->BeginMode4();
     mRunnerAI->Unk80258E64();
-    mPitcherAI->ClearUnk8();
+    mPitcherAI->ResetPhase();
 }
 
 // Selects the fielding AI's mode seven.
@@ -681,7 +681,7 @@ void cAIManager::OnBallPutInPlay()
     mUmpireAI->OnBallPutInPlay();
     mFielderAI->Unk801DBC6C();
     mRunnerAI->OnBallPutInPlay();
-    mPitcherAI->Unk8023590C();
+    mPitcherAI->OnBallPutInPlay();
     mUnk3A4->OnBallPutInPlay();
 }
 
@@ -754,7 +754,7 @@ void cAIManager::CleanUpPlay()
 void cAIManager::EndHalfInning()
 {
     mUmpireAI->EndHalfInning();
-    mPitcherAI->ClearUnkCAndUnk18();
+    mPitcherAI->EndHalfInning();
     mFielderAI->Unk801DBD5C();
     mRunnerAI->RemoveRunnersFromPlay();
     mDefStrategy->ResetForDefensivePlay();
@@ -881,7 +881,7 @@ void cAIManager::SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned 
             opponent->AddRun(0);
     }
 
-    unsigned int counted = pitcher->Unk80253DF4(5, 0);
+    unsigned int counted = pitcher->GetPitchingStat(5, 0);
     if (counted < runsAllowed) {
         for (i = counted; i < runsAllowed; ++i) {
             team->AddPitchingSplitStat(7, pitcher->mByte70C, 1, 1, STATS_THIS_GAME);
@@ -889,14 +889,14 @@ void cAIManager::SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned 
             team->AddPitchingStat(5, pitcher->mByte70C, 1, STATS_THIS_GAME);
         }
     }
-    unsigned int innings = pitcher->Unk80253DF4(1, 0);
+    unsigned int innings = pitcher->GetPitchingStat(1, 0);
     if (innings < setup->mGame.mState->mState.mInning) {
         for (i = innings; i < setup->mGame.mState->mState.mInning; ++i)
             team->AddPitchingStat(PITCHING_INNINGS, pitcher->mByte70C, 1, STATS_THIS_GAME);
     }
 
     unsigned int outs = 0;
-    unsigned int out = pitcher->Unk80253DF4(2, 0);
+    unsigned int out = pitcher->GetPitchingStat(2, 0);
     if (side == 1 && setup->mGame.mState->mState.mBattingSide == 1) {
     } else if (side == 0 && setup->mGame.mState->mState.mBattingSide == 0) {
         team->AddPitchingStat(PITCHING_INNINGS, pitcher->mByte70C, 1, STATS_THIS_GAME);
@@ -958,7 +958,7 @@ int cAIManager::RestoreLineup()
 void cAIManager::ClearPitcherFlag()
 {
     mUnk418 = 1;
-    mPitcherAI->ClearUnk18();
+    mPitcherAI->ReleasePitcherControl();
 }
 
 // A player who has moved to another slot takes up the job that goes with it.
@@ -1261,7 +1261,7 @@ void cAIManager::VisitMound(int byPlayer)
     mVisitPitcher = scene->GetPlayer(kSlotPitcher);
     mVisitBatter = scene->GetCurrentBatter();
     mVisitInning = inning;
-    mPitcherAI->Unk80235F7C();
+    mPitcherAI->OnMoundVisit();
 }
 
 // The steps from the windup to the end of the play leave the managers no room.
@@ -1662,7 +1662,7 @@ void cAIManager::SettleRunners()
         for (int slot = 12; slot > 9; --slot) {
             cPlayer* runner = mScene->GetPlayer(slot);
             if (runner) {
-                cPlayerPart58C& movement = *runner;
+                cPlayerRunner& movement = *runner;
                 movement.SetTargetBase(movement.Unk8035E318(), 0);
                 movement.mInt30 = movement.Unk8035E318();
                 runner->SetModelNoPose(0);
@@ -1674,7 +1674,7 @@ void cAIManager::SettleRunners()
 
     cUmpireAI* umpire = mUmpireAI;
     if (batter) {
-        cPlayerPart58C& movement = *batter;
+        cPlayerRunner& movement = *batter;
         bool turnOver = false;
         int slot = movement.mTargetBase != -1 ? BaseToRunnerSlot(movement.mTargetBase) : 9;
         if (movement.mFlag04_2)
@@ -1709,7 +1709,7 @@ void cAIManager::SettleRunners()
     for (int slot = 12; slot > 8; --slot) {
         cPlayer* runner = mScene->GetPlayer(slot);
         if (runner) {
-            cPlayerPart58C& movement = *runner;
+            cPlayerRunner& movement = *runner;
             int base = movement.mTargetBase;
             if (movement.mInt44 == 2 || movement.mFlag04_2
                 || mScene->mBackend->mGame.mState->mState.mOuts == 3) {
@@ -1928,7 +1928,7 @@ cTunables* cEmotionMixer::Create()
 }
 
 // This tuning record needs no work in the inherited callback.
-void cEmotionMixer::Slot8(unsigned int nameHash)
+void cEmotionMixer::OnLoaded(unsigned int nameHash)
 {
 }
 
@@ -2365,7 +2365,7 @@ bool ReleaseRestoredRunner(cPlayer* runner)
 {
     if (!runner)
         return false;
-    cPlayerPart58C& movement = *runner;
+    cPlayerRunner& movement = *runner;
     int base = movement.Unk8035E318();
     if (unsigned(base) <= 2)
         runner->mScene->mBackend->mGame.mState->ClearBaseRunner((FieldBase)base);
@@ -2391,7 +2391,7 @@ cPlayer* RestoreBaseRunner(cTPScene* scene, int base, int slot, int playerID)
         runner = FindUnassignedLineupPlayer(scene);
     cPlayer* current = scene->GetPlayer(slot);
     cPlayer* pitcher = scene->GetPlayer(0);
-    cPlayerPart58C& movement = *runner;
+    cPlayerRunner& movement = *runner;
     int earned = 0;
     if (movement.mFlag04_0)
         earned = 1;
@@ -2481,7 +2481,7 @@ cPlayer* RestoreBatter(cTPScene* scene, int playerID)
         scene->AdvanceBattingOrder();
         current = scene->GetCurrentBatter();
     }
-    cPlayerPart58C& movement = *batter;
+    cPlayerRunner& movement = *batter;
     movement.SaveCurrentBase(false);
     batter->SetModelNoPose(0);
     return batter;

@@ -84,7 +84,7 @@ void cFEFFarmTeam::OnGridMove(cFEGridGroup* grid) {
 }
 
 // Keeps the selection on the second column, and has the navigation bar follow it.
-void cFEFFarmTeam::Unk240() {
+void cFEFFarmTeam::OnEndFrame() {
     if (mSelectedGrid->GetRowCount() > 0 && mSelectedGrid->GetColumn() != 1)
         mSelectedGrid->SetColumn(1);
     UpdateNavBar();
@@ -354,7 +354,7 @@ bool cFEFFarmTeam::OnPointer(cFEElement* element, int cell, int row, int column)
 }
 
 // The pointer selects a player and opens the player information bar.
-bool cFEFFarmTeam::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEFFarmTeam::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mActiveGrid || element == mInactiveGrid) {
         cFEGridGroup* grid = (cFEGridGroup*)element;
         SetActiveGrid(grid);

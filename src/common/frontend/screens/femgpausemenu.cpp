@@ -151,7 +151,7 @@ void cFEMGPauseMenu::Leave() {
         screen = "CONTROLLER";
         break;
     case CHOICE_REMATCH:
-        SetUnk130(true);
+        SetQuiet(true);
         gFirstGameLoop->mExitCode = choice;
         switch (GetSceneType()) {
         case kSceneTypeHomeRunShowdown:
@@ -184,7 +184,7 @@ void cFEMGPauseMenu::Leave() {
                 }
             }
         }
-        SetUnk130(true);
+        SetQuiet(true);
         screen = "QUIT";
         break;
     }

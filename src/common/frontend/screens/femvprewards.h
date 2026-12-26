@@ -34,7 +34,7 @@ public:
     virtual bool OnLeftReleased(int pad);
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
-    virtual void Unk240();
+    virtual void OnEndFrame();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
 private:

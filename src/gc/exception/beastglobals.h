@@ -15,7 +15,7 @@ public:
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0xA22DD41B; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 private:
     static const char* sClassName;
 };

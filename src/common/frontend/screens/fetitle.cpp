@@ -8,7 +8,7 @@
 #include "common/render/native_render_api.h"
 #include "eagl/rendercontext.h"
 #include "realcore/realsystem/inittmr.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 
 #include <stdlib.h>
 
@@ -72,7 +72,7 @@ bool cFETitle::OnAccept(int pad) {
 }
 
 // A click does what the start button does.
-bool cFETitle::Unk248(cFEElement* element) {
+bool cFETitle::OnClick(cFEElement* element) {
     return OnButton4(-1);
 }
 
@@ -155,7 +155,7 @@ void cFETitle::NextStep() {
         EAGL::RenderContextExtension::SetScreenClearOptimization(false);
         SetVisible(true);
         mLegalFrame = cFEManager::sFrameCount;
-        gLegalStart = TIMER_getticks();
+        gLegalStart = TIMER_gettick();
         Get("LEGAL", true)->SetVisible(true);
         break;
     }

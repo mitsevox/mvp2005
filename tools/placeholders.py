@@ -12,7 +12,7 @@ docs/placeholders.tsv, and the count moves where a reviewer sees it.
 
 What counts as a placeholder:
 - a class, struct or union defined in game source (src/, imported units excluded) whose name holds `Unk`
-  (`cPitcherAIUnk440`, `cPitcherAIUnkList`) or ends in an offset: a capitalised word, then two or
+  (`cAIManagerUnk8`, `cFielderAIUnkC4`) or ends in an offset: a capitalised word, then two or
   more uppercase hex digits with at least one digit (`cPlayerPart580`, `cSub5F4`, `cPlayerNode618`);
 - a named function or global in config/<target>/symbols.txt whose own name holds `Unk` or names a
   vtable slot (`Unk801D7FCC`, `GetUnk28`, `OnSetUnk40`, `Slot8`, `ChooserSlot13`). Members of a

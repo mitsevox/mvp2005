@@ -1,15 +1,13 @@
-// The FIFA and UEFA maps place the diagnostic in abortmsg.cpp.
-// The following retail function at 0x80400498 has unresolved ownership.
 #include "realcore/realsystem/realsystem.h"
 
 #include <stdarg.h>
 #include <stdio.h>
 
 #include "printstr.h"
+#include "systemvars.h"
 
-extern void (*lbl_806EEAEC)(const char* format, ...);
-extern const char* lbl_806EEAC0;
-extern int lbl_806EEAC4;
+extern const char* REALabortfilename;
+extern int REALabortlinenum;
 
 // Sends a formatted abort diagnostic through the installed RealCore handler.
 void REAL_abortmessage(const char* format, ...) {
@@ -22,7 +20,7 @@ void REAL_abortmessage(const char* format, ...) {
     } else {
         message[0] = 0;
     }
-    lbl_806EEAEC("%s", message);
+    REALabortmessage("%s", message);
 }
 
 // Prints a fatal error and any recorded source location before leaving RealSystem.
@@ -36,9 +34,9 @@ extern "C" void SYSTEM_abortmessage(const char* format, ...) {
     } else {
         message[0] = 0;
     }
-    PRINT_printf(2, "ERROR: %s", message);
-    if (lbl_806EEAC0) {
-        PRINT_printf(2, "FILE %s LINE %d\n", lbl_806EEAC0, lbl_806EEAC4);
+    PRINT_string(2, "ERROR: %s", message);
+    if (REALabortfilename) {
+        PRINT_string(2, "FILE %s LINE %d\n", REALabortfilename, REALabortlinenum);
     }
     REAL_exit();
 }

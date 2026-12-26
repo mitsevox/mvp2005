@@ -341,7 +341,7 @@ int cFEText::DrawWrapped(bool draw)
             ++text;
         if (draw)
             mHasDrawnLine = true;
-        float lineHeight = FONT_getlineadvance(gAssetManager->GetFont(mFont));
+        float lineHeight = FONT_getheight(gAssetManager->GetFont(mFont));
         lineHeight += mLineSpacing;
         y += lineHeight;
     }

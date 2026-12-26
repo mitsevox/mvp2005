@@ -1,6 +1,6 @@
 // The memory that the game keeps in the audio RAM and reads through pages in main memory.
 #include "common/main/tp.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/ai/general/basedirections.h"
 #include "common/assetmanager/framecount.h"
 #include "gamelib/gamelib.h"

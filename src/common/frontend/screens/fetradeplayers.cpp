@@ -112,10 +112,10 @@ void cFETradePlayers::OnEnter() {
             mUser.SelectTeam(cFESettings::GetUserTeamKey());
         }
         if (cFESettings::Get()->GetStamp() == FE_STAMP_EMAIL) {
-            unsigned int team = gDatabase->GetPlayerTeam(cFESettings::Get()->mData.mUnk070);
+            unsigned int team = gDatabase->GetPlayerTeam(cFESettings::Get()->mData.mEmailPlayer);
             if (team) {
                 mOpp.SelectTeam(team);
-                cFESettings::Get()->mData.SetUnk070(0);
+                cFESettings::Get()->mData.SetEmailPlayer(0);
             } else {
                 mOpp.SelectTeam(cFESettings::GetDefaultTeamKey());
             }
@@ -209,7 +209,7 @@ void cFETradePlayers::SelectSide(int side) {
 
 // Keeps the selection in the column of the names. The details follow it to the new player when
 // they show one of the same side.
-void cFETradePlayers::Unk240() {
+void cFETradePlayers::OnEndFrame() {
     if (mSide->mRosterGrid->GetColumn() != 1)
         mSide->mRosterGrid->SetColumn(1);
     if (mSide == &mOpp) {
@@ -506,7 +506,7 @@ bool cFETradePlayers::OnPointer(cFEElement* element, int cell, int row, int colu
 }
 
 // The same with the button for the details: selects the player and opens or closes the details.
-bool cFETradePlayers::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFETradePlayers::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mOpp.mRosterGrid) {
         SelectSide(SIDE_OPPONENT);
         ((cFEGridGroup*)element)->SetRow(row);
@@ -828,7 +828,7 @@ void cFETradePlayers::OnTradeAnswer(int choice, cFEMenuScreen* owner) {
 void cFETradePlayers::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 1) {
         ((cFETradePlayers*)owner)->mLeaves = 1;
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEManager::Get()->GoToNextScreen(owner);
     }
 }

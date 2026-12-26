@@ -64,7 +64,7 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
 
     void SetActiveList(int list);
     void Refresh(int fill, int group, int player);

@@ -45,11 +45,11 @@ void cScriptRequestQueue::DropTransition()
     }
 }
 
-// Applies the same script test to every waiting list.
-bool cScriptRequestQueue::Unk8016DBF0()
+// Whether a replay waits in one of the lists.
+bool cScriptRequestQueue::HasReplayRequest()
 {
     for (int i = 0; i < mCount; ++i) {
-        if (mLists[i].Unk80169DC4())
+        if (mLists[i].HasReplayRequest())
             return true;
     }
     return false;

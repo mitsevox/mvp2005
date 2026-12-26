@@ -14,11 +14,11 @@ public:
     virtual void Register();
     virtual cTunables* Create();
     // Chooses again for event d with 2 as the first number.
-    virtual int ChooserSlot12(cChoice* choice, cChooseContext* context, int d) {
+    virtual int ChooseForEvent(cChoice* choice, cChooseContext* context, int d) {
         return Choose(choice, context, 2, 0, 0, d);
     }
     // Chooses again with 3 as the first number.
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) {
+    virtual int UpdateChoice(cChoice* choice, cChooseContext* context) {
         return Choose(choice, context, 3, 0, 0, 0);
     }
     virtual const char* GetName() { return sName; }

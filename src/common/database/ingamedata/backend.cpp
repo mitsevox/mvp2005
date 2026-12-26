@@ -1615,7 +1615,7 @@ void cGameConditions::SetStadium(int stadium)
     mStadium = stadium;
     mPark = GetStadiumBallpark(stadium);
     mCapacity = 0;
-    mUnk40 = 0;
+    mStandGoodCount = 0;
     mUnk78 = 0;
     if (mPark == PARK_OWNER) {
         if (gDatabase->GetOwnerStadium()->IsBuilt()) {
@@ -1633,8 +1633,8 @@ void cGameConditions::SetStadium(int stadium)
                         && gDatabase->GetOwnerFinances()->GetStands()->GetStandStock(i, j) > 0
                         && !found[i]) {
                         found[i] = 1;
-                        mUnk44[mUnk40] = i;
-                        ++mUnk40;
+                        mStandGoods[mStandGoodCount] = i;
+                        ++mStandGoodCount;
                     }
                 }
             }
@@ -1703,9 +1703,9 @@ void cGameConditions::Unk8006F918(int roll)
     mUnk38 = roll < chance;
 }
 
-// The items the owner has built in the park, and how many there are.
-int* cGameConditions::GetUnk44(int* count)
+// The goods that the stands in the owner's park have in stock, and how many kinds there are.
+int* cGameConditions::GetStandGoods(int* count)
 {
-    *count = mUnk40;
-    return mUnk44;
+    *count = mStandGoodCount;
+    return mStandGoods;
 }

@@ -1,4 +1,3 @@
-// Both SN maps place the filter design in sfir.o.
 #include "snd/satospkr.h"
 #include "snd/cmn/sndfilter.h"
 

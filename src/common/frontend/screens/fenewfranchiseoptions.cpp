@@ -69,6 +69,6 @@ void cFENewFranchiseOptions::OnWaitOver(cFEMenuScreen* screen) {
 
 // The box is gone and the menu can go on.
 void cFENewFranchiseOptions::OnWaitDone(cFEMenuScreen* screen) {
-    screen->SetUnk130(1);
+    screen->SetQuiet(1);
     ((cFENewFranchiseOptions*)screen)->Start();
 }

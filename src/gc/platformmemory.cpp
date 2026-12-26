@@ -1,7 +1,7 @@
 // The game's memory at the start: the arena, the functions that other libraries allocate with, and the
 // progressive-scan setting of the TV picture.
 #include "common/main/tp.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/ai/general/basedirections.h"
 #include "realcore/realmem.h"
 #include <dolphin/os/OSReset.h>

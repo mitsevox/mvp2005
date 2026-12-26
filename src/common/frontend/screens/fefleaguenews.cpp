@@ -129,7 +129,7 @@ void cFEFLeagueNews::OnEnter() {
     if (cFESettings::Get()->GetStamp() == FE_STAMP_EMAIL) {
         int topic;
         int team;
-        cFESettings::Get()->mData.GetUnk07C(&topic, &team);
+        cFESettings::Get()->mData.GetLeagueNews(&topic, &team);
         mTeamLogos->SelectTeam(team, false);
         mTeamList->SelectTeam(team, false);
         mLevelList->SelectValue(gDatabase->GetTeamLevel(team));

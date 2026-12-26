@@ -1,4 +1,3 @@
-// Both SN maps place the one-shot PCM unpacker in supf.o.
 #include "snd/cmn/sndunpack.h"
 #include <string.h>
 
@@ -21,13 +20,13 @@ int SFILTER_unpackf(void *state, int count, void *, void *output, int) {
     if (unpack->frame < frames) {
         if (unpack->unpack) {
             const unsigned char *samples = (const unsigned char *)unpack->samples;
-            lbl_806AA2D4.decode16(count, (const short *)(samples + (frame << 1)), dest);
+            sndmix.decode16(count, (const short *)(samples + (frame << 1)), dest);
         }
     } else {
         int available = frames - frame;
         if (unpack->unpack) {
             const unsigned char *samples = (const unsigned char *)unpack->samples;
-            lbl_806AA2D4.decode16(available, (const short *)(samples + (frame << 1)), dest);
+            sndmix.decode16(available, (const short *)(samples + (frame << 1)), dest);
         }
         memset(dest + available, 0, (count - available) * sizeof(*dest));
     }

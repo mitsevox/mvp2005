@@ -1,5 +1,3 @@
-// Both SN maps place the two resource callbacks in fontcreate.cpp. The
-// neighboring fontdraw.cpp routines leave the object's end provisional.
 #include "font.h"
 
 // Lets the active driver prepare a font before it is used.

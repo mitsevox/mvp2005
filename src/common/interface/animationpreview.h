@@ -14,7 +14,7 @@ public:
     cAnimationPreview();
     virtual ~cAnimationPreview() {}
     // Does what the state asks for.
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
     // Takes the page off the screen.
     virtual void Stop();

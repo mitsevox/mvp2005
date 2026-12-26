@@ -1,4 +1,3 @@
-// Both SN maps place the looping EA XA unpacker in supxalf.o.
 #include "snd/cmn/sndunpack.h"
 
 // Preserves XA predictor history at the loop point so later passes restart cleanly.

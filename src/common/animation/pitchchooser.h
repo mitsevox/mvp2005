@@ -15,9 +15,9 @@ public:
     virtual ~cPitchChooser();
     virtual void Register();
     virtual cTunables* Create();
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) { return 0; }
+    virtual int UpdateChoice(cChoice* choice, cChooseContext* context) { return 0; }
     // Chooses again with 1 as the first number.
-    virtual int ChooserSlot14(cChoice* choice, cChooseContext* context) {
+    virtual int ChooseAgain(cChoice* choice, cChooseContext* context) {
         return Choose(choice, context, 1, 0, 0, 0);
     }
     virtual const char* GetName() { return sName; }

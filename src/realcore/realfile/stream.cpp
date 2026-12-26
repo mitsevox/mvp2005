@@ -1,4 +1,3 @@
-// Provisional file scope runs from the validator to the last buffer-size getter.
 #include "stream.h"
 #include "syncfile.h"
 #include "realcore/realmem.h"

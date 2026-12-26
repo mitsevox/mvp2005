@@ -109,7 +109,7 @@ void cFEStandings::OnSpin(cFESpinGroup* spin, bool next) {
 void cFEStandings::OnGridMove(cFEGridGroup* grid) {}
 
 // Another league was chosen: shows its table from the first column on.
-void cFEStandings::Unk230(int value, int value2) {
+void cFEStandings::OnTopBarChange(int value, int value2) {
     mCell->SetColumn(mCell->GetFirstColumn());
     ListDivisions();
     UpdateStandings();
@@ -208,20 +208,20 @@ void cFEStandings::ListDivisions() {
         mTeamList->Add(16474, 1);
         mTeamList->Add(16474, 1);
         mTeamList->Add(16474, 1);
-        unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
+        unsigned int team = cFESettings::Get()->mData.GetLevelTeam();
         unsigned int organization = gDatabase->GetOrganization(team);
         int league = gDatabase->ReadPayloadValueByKey(ORG_SPRING, organization);
         mTeamList->SelectValue(league);
         mCell->SetColumnCount(20, false);
     } else if (cFESettings::Get()->IsFranchise() == true) {
         mKind = KIND_FRANCHISE;
-        int level = cFESettings::Get()->mData.mUnk600;
+        int level = cFESettings::Get()->mData.mTeamLevel;
         int first = NUM_DIVISIONS;
         int last = NUM_DIVISIONS;
         GetLevelDivisions(level, &first, &last);
         for (eDivision division = (eDivision)first; division <= last; ++division)
             mTeamList->Add(GetDivisionText(division), division);
-        unsigned int team = cFESettings::Get()->mData.GetUnk600Payload();
+        unsigned int team = cFESettings::Get()->mData.GetLevelTeam();
         int current = gDatabase->ReadLookupIntByKey(TEAM_DIVISION, team);
         mTeamList->SelectValue(current);
         if (cFESettings::Get()->mStamp == FE_STAMP_STANDINGS_FRANCHISE_STATIC)

@@ -1,5 +1,3 @@
-// Both SN maps place this routine in validadr.cpp. The neighboring routines
-// at 0x80400E84 and 0x80400EF8 have provisional file ownership.
 #include <dolphin/types.h>
 
 // Accept addresses inside the cached, uncached and special memory windows.

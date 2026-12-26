@@ -1,5 +1,3 @@
-// GoldenEye names both transform passes here and the UEFA map anchors idctcompute.
-// The next retail function at 0x803912F8 has unresolved ownership.
 #include "madidct.h"
 #include "realcore/realmath.h"
 

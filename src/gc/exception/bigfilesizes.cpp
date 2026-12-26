@@ -35,8 +35,8 @@ void MeasureBigFile(void* archive, int which)
     case BIGFILE_UNK3:
         entry.mPacked = 0;
     }
-    for (int i = 0; i < BIG_entrycount(archive); ++i) {
-        const char* found = BIG_find(archive, 0, i, 0, &entry.mSize);
+    for (int i = 0; i < BIG_count(archive); ++i) {
+        const char* found = BIG_locate(archive, 0, i, 0, &entry.mSize);
         entry.mIndex = i;
         if (entry.mPacked)
             total += unpacksize(found);

@@ -214,7 +214,7 @@ The class says "In progress" in its comment. A class is **not done** until they 
 that only touches known fields can still be DONE.
 
 **Placeholder names (owner, 2026-12-01).** The same holds for classes and functions. One whose
-role is not known yet may be named by its offset or address (`cPitcherAIUnk440`, `cPlayerPart580`,
+role is not known yet may be named by its offset or address (`cAIManagerUnk8`, `cFielderAIUnkC4`,
 `Unk801D7FCC`, `GetUnk28`), a name nobody can mistake for a claim, with a T4 row. A descriptive
 name the code does not settle is a guess and needs its T4 `guess:` row like any other (rule 1).
 So placeholders are not forgotten, every placeholder class and function is listed in
@@ -224,7 +224,7 @@ date, so a PR that adds or removes one shows it in its diff, with the count. Run
 function of it, still has a placeholder name.
 
 - Allowed (#49): `char mPad10[0x20];` in `Geom`, because no matched unit touches 0x10..0x2F yet.
-- Allowed: `cPitcherAIUnk440`, the member at 0x440 whose role is not read yet, listed in
+- Allowed: `cAIManagerUnk8`, the member at 0x8 whose role is not read yet, listed in
   `docs/placeholders.tsv`.
 - Not allowed: naming those bytes from a guess to make the class look finished.
 

@@ -1,4 +1,3 @@
-// Both SN maps place patch resolution in sresopat.o. The following split remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 int SNDPLATFORM_asyncresolvetimbre(SNDIPATCHHEADER *pph, char *pdata, int *pfirstoffset);

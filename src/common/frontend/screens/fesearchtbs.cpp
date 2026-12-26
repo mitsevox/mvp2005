@@ -49,7 +49,7 @@ void cFESearchTbs::OnEnter() {
     mSpinList->Add(23066, TEAMS_A);
     unsigned int player = 0;
     if (cFESettings::Get()->mStamp == FE_STAMP_EMAIL) {
-        player = cFESettings::Get()->mData.mUnk070;
+        player = cFESettings::Get()->mData.mEmailPlayer;
         unsigned int team = gDatabase->GetPlayerTeam(player);
         mSpinList->SetIndex(gDatabase->GetTeamLevel(team) + 1);
         ListPlayers();

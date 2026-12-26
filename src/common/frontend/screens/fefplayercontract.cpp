@@ -490,7 +490,7 @@ void cFEFPlayerContract::OnSigned(int choice, cFEMenuScreen* owner) {
         next = "EMPTY";
     cFEScreenName name;
     name = next;
-    owner->SetUnk130(1);
+    owner->SetQuiet(1);
     cFEManager::Get()->GoToScreen(name.mText, owner);
 }
 

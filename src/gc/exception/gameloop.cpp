@@ -37,7 +37,7 @@
 #include "common/render/native_render_api.h"
 #include "common/input/controllers.h"
 #include "common/input/padinputmanager.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/debug/debugsettings.h"
 #include <stdio.h>
 
@@ -179,7 +179,7 @@ cTunables* cBeastGlobals::Create()
 }
 
 // There is nothing of its own to put back.
-void cBeastGlobals::Slot8(unsigned int nameHash) {}
+void cBeastGlobals::OnLoaded(unsigned int nameHash) {}
 
 // The loop starts with no scenes. The first one made is also the one the rest of the game asks for.
 cGameLoop::cGameLoop()
@@ -571,7 +571,7 @@ void cGameLoop::RunFrame()
     gTicksInWindow += frameTicks;
     ++gFramesInWindow;
 
-    unsigned int seconds = TIMER_getticks() / TIMER_getfrequency();
+    unsigned int seconds = TIMER_gettick() / TIMER_getfrequency();
     unsigned int hours = (unsigned int)(seconds * (1.0f / 3600.0f));
     unsigned int minutes = (unsigned int)((seconds - hours * 3600) * (1.0f / 60.0f));
     unsigned int secondsLeft = seconds - hours * 3600 - minutes * 60;
@@ -826,7 +826,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
 void cGameLoop::UnloadGameAssets(cBackend* setup)
 {
     cOnDemandManager::Get()->ReleaseFinished();
-    gUnloadStartTime = TIMER_getticks();
+    gUnloadStartTime = TIMER_gettick();
     int sceneType = setup->mSettings->mSceneType;
     cAssetManager* assetManager = gAssetManager;
     gRenderManager->ReleaseTextureTarget();

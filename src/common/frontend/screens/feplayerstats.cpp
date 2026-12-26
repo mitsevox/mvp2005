@@ -187,7 +187,7 @@ void cFEPlayerStats::OnEnter() {
     mTeamNames->SetExtraTeams(false);
     int level = kTeamLevelMajor;
     if (cFESettings::Get()->IsFranchise())
-        level = cFESettings::Get()->mData.mUnk600;
+        level = cFESettings::Get()->mData.mTeamLevel;
     int title = 5000;
     mLeagueList->SelectValue(level);
     OnLeagueChanged();
@@ -211,7 +211,7 @@ void cFEPlayerStats::OnEnter() {
                slide->GetType(FEELEMENT_SHAPE, true)->AsShape());
     ((cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR"))->HideTeam();
     if (cFESettings::Get()->IsFranchise() == true) {
-        cFESettings::Get()->mData.SetUnk600(kTeamLevelMajor);
+        cFESettings::Get()->mData.SetTeamLevel(kTeamLevelMajor);
         mLeagueSpin->SetArrowsVisible(!cSeason::Get()->IsSpringTraining() &&
                                       !cSeason::Get()->IsPlayoffs());
         mLeagueSpin->SetEnabled(!cSeason::Get()->IsSpringTraining() &&
@@ -1027,7 +1027,7 @@ bool cFEPlayerStats::OnRightReleased(int pad) {
 
 // The list moved while the player information bar is up: the bar goes on to the player who is
 // selected now, or closes when the row has none.
-void cFEPlayerStats::Unk240() {
+void cFEPlayerStats::OnEndFrame() {
     if (mCell->GetRowCount() > 0) {
         unsigned int shown = mPlayerInfoBar->GetPlayer2();
         unsigned int player = mPlayers[mCell->GetRow()];
@@ -1113,7 +1113,7 @@ bool cFEPlayerStats::OnNext2Released(int pad) {
 }
 
 // The pointer picks a player and opens the player's card. The first row holds the headings.
-bool cFEPlayerStats::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFEPlayerStats::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mCell && row > 0) {
         mCell->SetRow(row);
         OnNavBar(COMMAND_SHOW_PLAYER, GetId());
@@ -1329,7 +1329,7 @@ unsigned short* cFEPlayerStats::FormatTitle(unsigned short* text, int kind, int 
 // for last year or the regular season.
 int cFEPlayerStats::GetYear(int page) {
     bool isPlayoffs = cFESettings::Get()->IsFranchise() &&
-                      GetPlayoffRound(cFESettings::Get()->mData.mUnk600) > PLAYOFF_ROUND_NONE;
+                      GetPlayoffRound(cFESettings::Get()->mData.mTeamLevel) > PLAYOFF_ROUND_NONE;
     bool isFirst = true;
     switch (page) {
     case 0:

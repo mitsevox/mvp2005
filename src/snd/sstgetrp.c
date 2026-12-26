@@ -1,4 +1,3 @@
-// Both SN maps place the request search in sstgetrp.o. The following split remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 // Finds the allocated request for a handle. Its low byte selects the stream.

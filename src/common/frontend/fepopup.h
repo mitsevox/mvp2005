@@ -43,7 +43,7 @@ public:
     virtual void Open();
     virtual void Close();
     // How much memory the text takes.
-    virtual int GetTextSize() { return mText ? MEM_getblocksize(mText) : 0; }
+    virtual int GetTextSize() { return mText ? MEM_size(mText) : 0; }
 
     // Sets the box up; Open shows it. The texts are ids in the language file, 0 for none. A width
     // of -1 leaves it to the box.

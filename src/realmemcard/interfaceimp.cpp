@@ -1,4 +1,3 @@
-// The FIFA and UEFA map entries and retail version parser place this unit.
 #include "interfaceimp.h"
 #include "locale.h"
 

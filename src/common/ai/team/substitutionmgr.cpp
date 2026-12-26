@@ -726,8 +726,8 @@ int cSubstitutionMgr::HasPlatoonAdvantage(cPlayer* pitcher, cPlayer* batter) {
         if (batter)
             opponent = batter;
         if (opponent) {
-            if ((opponent->mAppearance.mBats == HAND_RIGHT && pitcher->Unk80256A90() == 0) ||
-                (opponent->mAppearance.mBats == HAND_LEFT && pitcher->Unk80256A90() == 1))
+            if ((opponent->mAppearance.mBats == HAND_RIGHT && pitcher->IsLeftHandedPitcher() == 0) ||
+                (opponent->mAppearance.mBats == HAND_LEFT && pitcher->IsLeftHandedPitcher() == 1))
                 return 1;
         }
     }

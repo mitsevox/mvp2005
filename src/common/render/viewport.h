@@ -18,7 +18,7 @@ public:
     virtual unsigned int GetTypeId() { return 0xE33E6A08; }
     virtual cTunables* Create();
     // Keeps every number between 0 and 1.
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     static cViewport* Find(const char* name);
     static cViewport* Find(unsigned int nameHash);

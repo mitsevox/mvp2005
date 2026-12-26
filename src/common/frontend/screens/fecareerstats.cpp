@@ -272,7 +272,7 @@ bool cFECareerStats::OnPointer(cFEElement* element, int cell, int row, int colum
 }
 
 // The pointer picks a player and opens the player's card.
-bool cFECareerStats::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFECareerStats::OnRightClick(cFEElement* element, int cell, int row, int column) {
     if (element == mPlayerGrid) {
         mActiveList = ACTIVE_PLAYERS;
         mPlayerGrid->SetRow(row);

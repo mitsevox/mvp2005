@@ -1,4 +1,3 @@
-// Both SN maps place the RC low-pass filter in sflpf.o.
 #include "snd/cmn/sndfilter.h"
 
 // Smooths each input toward the previous output and carries the final sample forward.

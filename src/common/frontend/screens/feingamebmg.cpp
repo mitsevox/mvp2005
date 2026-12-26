@@ -113,7 +113,7 @@ void cFEIngameBMG::OnExit() {
 inline bool cFEIngameBMG::CanShowPitchTypes() {
     bool can = false;
     cPitcherAI* pitcher = GetSceneAt(0)->mUnk700->mPitcherAI;
-    if (pitcher->GetUnk8() == 0 || pitcher->GetUnk8() == 1)
+    if (pitcher->GetPhase() == 0 || pitcher->GetPhase() == 1)
         can = true;
     if (GetSceneAt(0)->cStateRegistry::IsBetweenPlays())
         can = false;
@@ -349,7 +349,7 @@ void cFEIngameBMG::ShowHitGoal(int goal) {
     int direction = GOAL_NONE;
     int hitType = GOAL_NONE;
     int line = GOAL_LINE_NONE;
-    bool leftHanded = GetSceneAt(0)->GetCurrentBatter()->SceneSlot4();
+    bool leftHanded = GetSceneAt(0)->GetCurrentBatter()->IsLeftHanded();
     switch (goal) {
     case HIT_GOAL_NONE:
         break;

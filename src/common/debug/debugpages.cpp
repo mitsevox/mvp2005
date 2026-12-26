@@ -37,7 +37,7 @@
 #include "common/render/actorrenderclient.h"
 #include "common/render/fog.h"
 #include "common/render/native_render_api.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/render/rain.h"
 #include "common/render/scenerenderer.h"
 #include "common/render/stadiumanims.h"

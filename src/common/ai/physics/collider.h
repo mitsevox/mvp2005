@@ -179,9 +179,9 @@ class cColliderManager : public cAnimClient {
 public:
     cColliderManager(cTPScene* scene);
     virtual ~cColliderManager() {}
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update() {}
-    virtual void ClientSlot13();
+    virtual void RefreshClient();
     // Forgets the players.
     virtual void Clear();
 

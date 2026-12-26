@@ -79,9 +79,9 @@ public:
     virtual void Register();
 
     // This chooser has no separate answer for the retry query.
-    virtual int ChooserSlot13(cChoice*, cChooseContext*) { return 0; }
+    virtual int UpdateChoice(cChoice*, cChooseContext*) { return 0; }
     // This chooser has no selection for the event query.
-    virtual int ChooserSlot12(cChoice*, cChooseContext*, int) { return 0; }
+    virtual int ChooseForEvent(cChoice*, cChooseContext*, int) { return 0; }
 
     // Look up the tuning record by its class name.
     virtual const char* GetName() { return sName; }

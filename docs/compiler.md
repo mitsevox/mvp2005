@@ -137,7 +137,7 @@ constants out of each file's range; the unit needs no extra flag (evidence.tsv, 
 
 **EAGL (2026-12-21, EA's graphics library `libeaglSNz.a`, `src/eagl/`):** the whole library is
 ProDG 3.9.3 at `-O3 -G0` (`cflags_eagl`), without `-ffloat-store`. Its animation library, EAGLAnim
-(`eagl/Unk803BD944.cpp` and `eagl/Unk803BA9DC.cpp`), is `-O2 -G0` (`cflags_eaglanim`). Earlier notes
+(`eagl/eaglanim.cpp` and `eagl/skeleton.cpp`), is `-O2 -G0` (`cflags_eaglanim`). Earlier notes
 had three files at `-O2`; the order of the functions in each object settled it.
 
 At `-O3` GCC 2.95 inlines small functions that nobody declared `inline`. It keeps every such
@@ -171,9 +171,9 @@ both objects have); dlopen, fonteagl and profiler_cmn again on 2026-12-23:
 | singledraw.cpp | 16/31 | 31/31 | differs | same |
 | state.cpp | 32/32 | 32/32 | differs | same |
 | transform.cpp | 25/31 | 31/31 | differs | same |
-| Unk803BD944.cpp (EAGLAnim), counts of 2026-12-23 | 225/234 | 190/234 | differs | differs |
+| eaglanim.cpp (EAGLAnim), counts of 2026-12-23 | 225/234 | 190/234 | differs | differs |
 
-Unk803D7868, base, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
+modelinstance, base, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
 printmessage, spheremapmanager (from the utility library `libeaglutilSNz.a`), symbolinit and
 sympool give the same counts and the same order at both levels, so they do not tell.
 Counts are of the functions in the original's split, instruction by instruction with relocated

@@ -147,15 +147,15 @@ void Commentary::Abort()
 bool Commentary::StartLibrary()
 {
     bool started = true;
-    SPCHHostCallbacks* host = SPCH_GetHostCallbacks();
+    SPCHHostCallbacks* host = SPCH_GetExtVecs();
     host->abort = Abort;
     host->print = ReportDiagnostic;
-    host->getTick = (int (*)(int))TIMER_getticks;
-    SPCH_SetMemoryCallbacks(AllocCsis, FreeCsis);
+    host->getTick = (int (*)(int))TIMER_gettick;
+    SPCH_SetMemCallbacks(AllocCsis, FreeCsis);
     mSampleDataRate = SPCH_GetSampleDataRate(22050, 16, COMPRESSION_TEN_TO_ONE);
     SPCH_Init(RequestSample, mCycle, mSampleDataRate);
-    SPCH_SetRuleCallbacks(IsNewParameterValue, SaveParameterValue);
-    SPCH_SetEventFilter(Unk80044C10);
+    SPCH_InitRuleCallbacks(IsNewParameterValue, SaveParameterValue);
+    SPCH_InitEventRuleCallback(ExpireParameterValues);
     SPCH_ClearEventQueue();
     gSpeechBankLimit = CountBanks();
     gPlayerNames = new PlayerNames;
@@ -163,7 +163,7 @@ bool Commentary::StartLibrary()
     mBanks = new ((cMemHeap*)0x400) Bank[gSpeechBankLimit];
     MEM_validateclasses();
     if (mBanks) {
-        mBankMemorySize = SPCH_GetBankMemorySize(gSpeechBankLimit);
+        mBankMemorySize = SPCH_GetBankPtrMemSize(gSpeechBankLimit);
         mBankMemory = new ((cMemHeap*)0x400) char[mBankMemorySize];
         MEM_validateclasses();
         if (mBankMemory) {
@@ -189,7 +189,7 @@ bool Commentary::StartLibrary()
 void Commentary::StopLibrary()
 {
     SPCH_ClearEventQueue();
-    SPCH_Shutdown();
+    SPCH_Deinit();
     for (int i = 0; i < NUM_STREAMS; i++) {
         FreeEvents(i);
     }
@@ -499,7 +499,7 @@ void Commentary::FreeBanks(int stream)
         mStreams[stream].mBankHeaders = 0;
     }
     for (int i = mStreams[stream].mFirstBank; i < mStreams[stream].mFirstBank + mStreams[stream].mBankCount; i++) {
-        SPCH_RemoveBank(mBanks[i].mHandle);
+        SPCH_FreeBank(mBanks[i].mHandle);
         gSpeechBankCount--;
         mBanks[i].mHandle = -1;
     }

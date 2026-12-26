@@ -21,7 +21,7 @@ void cDebugPrint::Begin(cScriptCommandContext*, int, float, float, float)
 }
 
 // Keeps the text terminated after loading its authored value.
-void cDebugPrint::Slot8(unsigned int nameHash)
+void cDebugPrint::OnLoaded(unsigned int nameHash)
 {
     mText[sizeof(mText) - 1] = '\0';
 }

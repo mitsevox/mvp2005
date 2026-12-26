@@ -1,4 +1,3 @@
-// Both SN maps place these client operations in ssysserv.o. The preceding split remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 // Appends a client to the queue serviced by the sound system.

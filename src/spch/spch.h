@@ -242,31 +242,31 @@ typedef int (*SPCHAddEventCallback)(int event, int parmCount, ...);
 
 extern SPCHAllocateCallback gSpchAllocate;
 extern SPCHReleaseCallback gSpchRelease;
-extern SPCHHostCallbacks gSpchHost;
-extern int gSpchInitialized;
-extern SPCHBankEntry* gSpchBanks;
-extern int gSpchNextBankHandle;
-extern int gSpchBankCapacity;
-extern int gSpchBankCount;
-extern int gSpchUseCycles;
+extern SPCHHostCallbacks gExtVecs;
+extern int gSPCH_Initialized;
+extern SPCHBankEntry* gVoxBanks;
+extern int gUniqueBankHandle;
+extern int gNumBanks;
+extern int gBankCount;
+extern int gClearCycle;
 extern int gSpchAddingEvent;
 extern int gSpchPlaying;
 extern int gSpchPickWeightScales[8];
-extern unsigned int gSpchRandomState[6];
-extern int gSpchRandomHistoryHead;
-extern char gSpchVersion[];
-extern SPCHCallbacks gSpchCallbacks;
-extern EventDatInfo gSpchEventDats[SPCH_CHANNELS];
-extern SPCHEventQueue gSpchQueue;
-extern SPCHChannelHistory gSpchHistory[SPCH_CHANNELS];
-extern unsigned int gSpchCycle;
-extern int gSpchBytesPerSecond;
-extern int gSpchChannelFilters[SPCH_CHANNELS];
-extern unsigned int gSpchQueueLookahead;
-extern unsigned int gSpchLastEventTick;
-extern unsigned short gSpchLastEventSequence;
+extern unsigned int seedX[6];
+extern int gRandArrayIndex;
+extern char spchlibauthor[];
+extern SPCHCallbacks gCallbacks;
+extern EventDatInfo gEventDats[SPCH_CHANNELS];
+extern SPCHEventQueue gVoxEvents;
+extern SPCHChannelHistory gVoxInGame[SPCH_CHANNELS];
+extern unsigned int gGameNum;
+extern int gDataRate;
+extern int gFilterSetting[SPCH_CHANNELS];
+extern unsigned int gPreLoadTicks;
+extern unsigned int gLastTick;
+extern unsigned short gLastSubTick;
 extern SPCHSentenceChoice gSpchChoices[SPCH_CHANNELS];
-extern SPCHRandomPick gSpchRandomHistory[32];
+extern SPCHRandomPick gRandArray[32];
 
 // Returns the stored match values of a database, which follow its event offsets.
 inline unsigned char* iSPCH_GetGlobalMatchParms(VoxData* data) {
@@ -377,14 +377,14 @@ inline void iSPCH_ResetSentenceChoice(unsigned int channel) {
     }
 }
 
-extern SPCHAddEventCallback SPCH_AddEvent;
+extern SPCHAddEventCallback gSPCH_AddEvent;
 
 int SPCHEXT_gettick(void);
 void* iSPCH_MemAlloc(unsigned int size);
 void iSPCH_MemFree(void* memory);
 
-void iSPCH_InitBankTable(void);
-void iSPCH_ResetBankTable(void);
+void iSPCH_InitBanks(void);
+void iSPCH_DisposeBanks(void);
 short iSPCH_FindBank(unsigned short bank, int& handle);
 short iSPCH_FindSubBank(unsigned short bank, unsigned short subBank, int& handle);
 int iSPCH_TestSubBankBounds(int bank, unsigned int sample);
@@ -392,17 +392,17 @@ int iSPCH_FindBankIndexFromHandle(int handle);
 void iSPCHBank_AddToQueue(VOXBANKHDR* header, int sample);
 int iSPCHBank_GetSampleTimeInQueue(VOXBANKHDR* header, int sample);
 void iSPCH_ClearCycleBits(VOXBANKHDR* header);
-unsigned int iSPCH_CycleBoundary(unsigned int group, int sampleCount, int groupCount);
+unsigned int iSPCH_GetStartSample(unsigned int group, int sampleCount, int groupCount);
 void iSPCH_SetCycleBits(VOXBANKHDR* header);
 void SPCH_SetCycle(unsigned int cycle);
-unsigned int SPCH_GetBankMemorySize(unsigned int count);
+unsigned int SPCH_GetBankPtrMemSize(unsigned int count);
 void SPCH_InitBankMem(int count, char* memory);
-void SPCH_RemoveBank(int handle);
+void SPCH_FreeBank(int handle);
 int SPCH_AddBank(char* data);
 unsigned char* iSPCH_GetSampleParmAddr(VOXBANKHDR* header, int sample);
 int iSPCH_GetSampleSizeData(VOXBANKHDR* header, int sample, unsigned int* offset, unsigned int* size);
 
-unsigned int iSPCH_PackEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event);
+unsigned int SPCH_MakeEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event);
 VoxEvent* iSPCH_SearchEventDat(VoxData* data, int event);
 int iSPCH_FindEventDatInfo(EventSpec* event, EventDatInfo** info);
 VoxEvent* iSPCH_FindEvent(EventSpec* event);
@@ -413,14 +413,14 @@ void iSPCH_InitEventDat(void);
 int iSPCH_GetFilterLength(EventSpec* event);
 void iSPCH_InitEventQueue(void);
 int iSPCH_FindEventSlot(unsigned int priority, unsigned int channel);
-int iSPCH_HasLastEvent(unsigned int channel);
+int iSPCH_CheckLastEventIndex(unsigned int channel);
 void iSPCH_InitFollowData(SPCHType_FollowData* followData);
 int iSPCH_EventInFollowGroup(unsigned short event, SPCHType_FollowData* followData);
 int iSPCH_ChooseEventSearch(SPCHType_FollowData* followData, unsigned int channel);
 int iSPCH_ChooseEvent(unsigned int channel);
 int iSPCH_GetQueuedEventCount(unsigned int channel);
 void iSPCH_ClearOldEvents(int slot);
-int iSPCH_AllowEvent(EventSpec* event);
+int iSPCH_Callback_EventRule(EventSpec* event);
 int SPCH_Play(unsigned int channel);
 int iSPCH_AddEvent(unsigned int* parameters);
 int SPCH_AddEventV(int event, int parmCount, ...);
@@ -429,21 +429,21 @@ void iSPCH_ClearEvent(int slot);
 void SPCH_PlayLastEvent(unsigned int channel);
 int SPCH_Choose(unsigned int channel);
 
-void SPCH_SetMemoryCallbacks(SPCHAllocateCallback allocate, SPCHReleaseCallback release);
+void SPCH_SetMemCallbacks(SPCHAllocateCallback allocate, SPCHReleaseCallback release);
 int SPCH_GetSampleDataRate(int sampleRate, int sampleBits, CompressionType compression);
-SPCHHostCallbacks* SPCH_GetHostCallbacks(void);
+SPCHHostCallbacks* SPCH_GetExtVecs(void);
 int SPCH_AddEventDB(char* data, unsigned int channel);
 
-void SPCH_SetRuleCallbacks(SPCHRuleTestCallback testRule, SPCHRuleSetCallback setRule);
-void SPCH_SetEventFilter(SPCHEventFilterCallback filter);
-void SPCH_Shutdown(void);
-void iSPCH_ClearCallbacks(void);
+void SPCH_InitRuleCallbacks(SPCHRuleTestCallback testRule, SPCHRuleSetCallback setRule);
+void SPCH_InitEventRuleCallback(SPCHEventFilterCallback filter);
+void SPCH_Deinit(void);
+void iSPCH_InitCallbacks(void);
 int SPCH_Init(SPCHSampleRequestCallback requestSample, unsigned int seed, int bytesPerSecond);
 void iSPCH_InitInGame(void);
-void iSPCH_GetDataKeys(VoxData* data, unsigned int* bankKey, unsigned int* dataId);
+void SPCH_GetEventDatInfo(VoxData* data, unsigned int* bankKey, unsigned int* dataId);
 int iSPCH_RepeatEvent(VoxEvent* event, unsigned int channel);
-void iSPCH_RandomizeSentences(VoxEvent* event, unsigned char* order);
-void iSPCH_InitSentencePicks(SentencePickInfo* picks);
+void iSPCH_OrderSentences(VoxEvent* event, unsigned char* order);
+void iSPCH_InitSentencePickInfo(SentencePickInfo* picks);
 int iSPCH_SentenceGetChoices(SentencePickInfo* picks, VoxSentence* sentence, unsigned int* parameters, int status);
 int iSPCH_SentenceMakeChoice(EventSpec* event, SentencePickInfo* picks, VoxSentence* sentence, int status,
                              int maxLength);
@@ -456,13 +456,13 @@ void iSPCH_ClearSentenceChoiceChannel(unsigned int channel);
 void iSPCH_InitSentenceChoice(void);
 void iSPCH_SaveChosenSentence(SentencePickInfo* picks, unsigned int channel, VoxEvent* event,
                               VoxSentence* sentence, int sentenceIndex, unsigned int* parameters);
-int iSPCH_HasChosenSentence(unsigned int channel);
+int iSPCH_OneChosen(unsigned int channel);
 int iSPCH_PlayChosen(unsigned int channel);
 int iSPCH_SentenceIsContextMatch(VoxEvent* event, VoxSentence* sentence, unsigned int* parameters);
 int iSPCH_ChooseSentence(unsigned int* parameters);
 int iSPCH_ChooseSingleSentence(int slot);
 
-void SPCH_SetQueueLookahead(unsigned int ticks);
+void SPCH_SetPreLoadTicks(unsigned int ticks);
 void iSPCH_EACseedrandom(unsigned int seed);
 unsigned int iSPCH_EACrandom(void);
 void iSPCH_AddRandToQueue(unsigned short value, unsigned short group);

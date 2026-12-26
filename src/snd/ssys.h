@@ -9,9 +9,11 @@ struct DeferredOutputMode {
     int pending;
 };
 
-extern void *gSoundHeap;
+namespace Snd {
+extern void *pheap;
+}
 extern Snd::OutputMode gOutputMode;
-extern char gSoundVersion[];
+extern char sndlibauthor[];
 
 // A voice count set for a device while the sound system runs.
 struct DeferredVoiceCount {

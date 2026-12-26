@@ -1,5 +1,3 @@
-// The FIFA 2005 and UEFA maps place these interfaces in libcsisgcz.a(csis.o).
-// The first Set wrapper's ownership remains provisional.
 #include "csis_internal.h"
 
 #include <dolphin/os.h>
@@ -7,10 +5,10 @@
 
 namespace Csis {
 
-static RegistryList sRegistries;
-static EA::Allocator::IAllocator* sAllocator;
-static OSMutex sMutex; // Held while the published interfaces are searched or changed.
-static bool sInitialized = false;
+RegistryList gSystems;
+EA::Allocator::IAllocator* gpAllocator;
+OSMutex gMutexHandle; // Held while the published interfaces are searched or changed.
+bool gIsInited = false;
 static unsigned short sGeneration = 0; // The number in the latest handle key.
 
 // Resolves a function handle under the interface lock.
@@ -27,7 +25,7 @@ Result FunctionHandle::SetFast(const InterfaceId* pInterfaceId)
 {
     bool matchAnySystem = false;
 search:
-    RegistryLink* pLink = sRegistries.pHead;
+    RegistryLink* pLink = gSystems.pHead;
     while (pLink) {
         Registry* pRegistry = RegistryFromLink(pLink);
         FunctionEntry* pTable = pRegistry->pFunctions;
@@ -84,7 +82,7 @@ Result ClassHandle::SetFast(const InterfaceId* pInterfaceId)
 {
     bool matchAnySystem = false;
 search:
-    RegistryLink* pLink = sRegistries.pHead;
+    RegistryLink* pLink = gSystems.pHead;
     while (pLink) {
         Registry* pRegistry = RegistryFromLink(pLink);
         ClassEntry* pTable = pRegistry->pClasses;
@@ -141,7 +139,7 @@ Result GlobalVariableHandle::SetFast(const InterfaceId* pInterfaceId)
 {
     bool matchAnySystem = false;
 search:
-    RegistryLink* pLink = sRegistries.pHead;
+    RegistryLink* pLink = gSystems.pHead;
     while (pLink) {
         Registry* pRegistry = RegistryFromLink(pLink);
         VariableEntry* pTable = pRegistry->pVariables;
@@ -189,15 +187,15 @@ void ClassData::SendParameters(Parameter* pParameters)
 // Installs the allocator used by CSIS instances.
 Result System::SetAllocator(EA::Allocator::IAllocator* pAllocator)
 {
-    sAllocator = pAllocator;
+    gpAllocator = pAllocator;
     return RESULT_OK;
 }
 
 // Reports the installed allocator; a null pointer means initialization is incomplete.
 Result System::GetAllocator(EA::Allocator::IAllocator** ppAllocator)
 {
-    *ppAllocator = sAllocator;
-    if (!sAllocator)
+    *ppAllocator = gpAllocator;
+    if (!gpAllocator)
         return RESULT_ERR_UNINITIALIZED;
     return RESULT_OK;
 }
@@ -205,30 +203,30 @@ Result System::GetAllocator(EA::Allocator::IAllocator** ppAllocator)
 // Starts an empty interface registry and initializes its mutex.
 Result System::Init()
 {
-    OSInitMutex(&sMutex);
-    sRegistries.pHead = 0;
-    sInitialized = true;
+    OSInitMutex(&gMutexHandle);
+    gSystems.pHead = 0;
+    gIsInited = true;
     return RESULT_OK;
 }
 
 // Clears the system's initialized state.
 Result System::Restore()
 {
-    sInitialized = false;
+    gIsInited = false;
     return RESULT_OK;
 }
 
 // Takes the registry mutex before touching published interfaces or callbacks.
 Result System::Lock()
 {
-    OSLockMutex(&sMutex);
+    OSLockMutex(&gMutexHandle);
     return RESULT_OK;
 }
 
 // Releases the registry mutex after updating or dispatching an interface.
 Result System::Unlock()
 {
-    OSUnlockMutex(&sMutex);
+    OSUnlockMutex(&gMutexHandle);
     return RESULT_OK;
 }
 
@@ -263,7 +261,7 @@ Result System::Subscribe(void* pInterface)
         pRegistry->pVariables[i].key.parts.generation = sGeneration;
     }
 
-    LinkClient(sRegistries.pHead, &pRegistry->link);
+    LinkClient(gSystems.pHead, &pRegistry->link);
     return RESULT_OK;
 }
 
@@ -277,7 +275,7 @@ Result System::Unsubscribe(void* pInterface)
         pRegistry->pClasses[i].key.value = -1;
     for (int i = 0; i < pRegistry->numVariables; ++i)
         pRegistry->pVariables[i].key.value = -1;
-    UnlinkClient(sRegistries.pHead, &pRegistry->link);
+    UnlinkClient(gSystems.pHead, &pRegistry->link);
     return RESULT_OK;
 }
 
@@ -345,7 +343,7 @@ Result Class::CreateInstanceFast(ClassHandle* pClassHandle, void* pMemberData, C
     Result result = pClassHandle->Valid();
     if (result < 0)
         return result;
-    ClassData* pData = (ClassData*)sAllocator->Alloc(sizeof(ClassData), NULLALLOCTVP);
+    ClassData* pData = (ClassData*)gpAllocator->Alloc(sizeof(ClassData), NULLALLOCTVP);
     if (!pData)
         return RESULT_ERR_MEM;
 
@@ -382,7 +380,7 @@ Result Class::ReleaseFast()
         pClient = pNext;
     }
     if (--pData->refCount == 0)
-        sAllocator->Free(pData, 0);
+        gpAllocator->Free(pData, 0);
     return RESULT_OK;
 }
 
@@ -405,7 +403,7 @@ Result Class::DecRef()
 {
     ClassData* pData = (ClassData*)this;
     if (--pData->refCount == 0)
-        sAllocator->Free(pData, 0);
+        gpAllocator->Free(pData, 0);
     return RESULT_OK;
 }
 
@@ -462,7 +460,7 @@ Result Class::UnsubscribeDestructorFast(ClassDestructorClient* pClient)
     ClassData* pData = (ClassData*)this;
     UnlinkClient(pData->pDestructorClients, pClient);
     if (--pData->refCount == 0)
-        sAllocator->Free(pData, 0);
+        gpAllocator->Free(pData, 0);
     return RESULT_OK;
 }
 
@@ -481,7 +479,7 @@ Result Class::UnsubscribeMemberDataFast(MemberDataClient* pClient)
     ClassData* pData = (ClassData*)this;
     UnlinkClient(pData->pMemberClients, pClient);
     if (--pData->refCount == 0)
-        sAllocator->Free(pData, 0);
+        gpAllocator->Free(pData, 0);
     return RESULT_OK;
 }
 

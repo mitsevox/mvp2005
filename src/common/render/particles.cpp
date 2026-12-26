@@ -195,7 +195,7 @@ cTunables* cParticleEmitter::Create()
 }
 
 // The emitter stops sooner when it would send out too many particles.
-void cParticleEmitter::Slot8(unsigned int nameHash)
+void cParticleEmitter::OnLoaded(unsigned int nameHash)
 {
     float total = mEmissionRate * mDuration;
     float maximum = MAX_PARTICLES;
@@ -323,7 +323,7 @@ void cFxSystem::CopyOwnedDataTo(cTunables* destination)
 }
 
 // The colours of the records are half as bright as the ones that are shown.
-void cFxSystem::Slot8(unsigned int nameHash)
+void cFxSystem::OnLoaded(unsigned int nameHash)
 {
     for (int i = 0; i < mNumEmitters; ++i) {
         if (mEmitters[i].mColours.mNumColours > 2)
@@ -445,7 +445,7 @@ void cParticleManager::Start(int effect)
 }
 
 // Finds out which effects are going on. One that loops starts again at its end.
-void cParticleManager::ClientSlot5()
+void cParticleManager::UpdateFrame()
 {
     float time = ((cTPScene*)mOwner)->GetFrameTime();
     for (int i = 0; i < NUM_FX; ++i) {

@@ -48,8 +48,8 @@ cFEFMgrDecision::cFEFMgrDecision(const char* name, bool visible, bool enabled, i
 // Settles whose turn it is when nobody has been chosen yet.
 void cFEFMgrDecision::Init() {
     cFEMenuScreen::Init();
-    if (!cFESettings::Get()->mData.GetUnk644())
-        cFESettings::Get()->mData.SetUnk644ToCurrent();
+    if (!cFESettings::Get()->mData.GetDecisionDay())
+        cFESettings::Get()->mData.SetDecisionDayToCurrent();
 }
 
 // Lights up the menu of the mode that is played, and names its first command after what comes
@@ -59,7 +59,7 @@ void cFEFMgrDecision::OnEnter() {
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     unsigned int organization = gDatabase->GetLabelRowWord(0);
     mTeamToFix = 0;
-    if (cFESettings::Get()->mData.GetUnk644() < cFESettings::Get()->mData.GetDay()) {
+    if (cFESettings::Get()->mData.GetDecisionDay() < cFESettings::Get()->mData.GetDay()) {
         if (FindAnim("DATECHANGE"))
             FindAnim("DATECHANGE")->Start();
         if (FindAnim("ENTER"))
@@ -119,7 +119,7 @@ void cFEFMgrDecision::OnEnter() {
         info = mFranchiseGrid->GetCell(6, 0)->AsGroup();
 
     int race = RACE_OPEN;
-    int round = GetPlayoffRound(cFESettings::Get()->mData.mUnk600);
+    int round = GetPlayoffRound(cFESettings::Get()->mData.mTeamLevel);
     if ((round >= PLAYOFF_ROUND_DIVISION && round <= PLAYOFF_ROUND_FINAL) ||
         cSeason::Get()->IsRegularSeasonOver() == true) {
         race = RACE_ELIMINATED;
@@ -135,7 +135,7 @@ void cFEFMgrDecision::OnEnter() {
     }
 
     OnDayChanged();
-    cFESettings::Get()->mData.SetUnk644ToCurrent();
+    cFESettings::Get()->mData.SetDecisionDayToCurrent();
     PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
     int lastYear = 2005;
     if (cFESettings::Get()->IsDynasty() == true)
@@ -207,7 +207,7 @@ void cFEFMgrDecision::OnEnter() {
     if (round >= PLAYOFF_ROUND_DIVISION && round <= PLAYOFF_ROUND_FINAL)
         info->Get("INFOMENU", true)->AsTextButton()->SetTextId(14423);
 
-    Unk8046D9E8();
+    DoStartDayTasks();
     if (cSeason::Get()->IsPlayoffs() && !cFESettings::Get()->mData.mWasPlayoffsStartShown) {
         bool isStart = true;
         for (int level = 0; level < kTeamLevelCount; ++level) {
@@ -230,7 +230,7 @@ void cFEFMgrDecision::OnEnter() {
         PlaceTitle(title, plate);
         ((cFEFRightBar*)cFEManager::Get()->FindScreen("FRIGHTBAR"))->SetUnk144(0);
         cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
-        cFESettings::Get()->mData.SetUnk600(0);
+        cFESettings::Get()->mData.SetTeamLevel(0);
         topBar->ShowTeam();
         topBar->SetVisible(false);
     }
@@ -242,8 +242,8 @@ void cFEFRightBar::OnExit() {
 }
 
 // Has the simulation deal with what the day that is on begins with. Its popup stays hidden.
-void cFEFMgrDecision::Unk8046D9E8() {
-    mSimulation->Unk80470710(0);
+void cFEFMgrDecision::DoStartDayTasks() {
+    mSimulation->DoStartDayTasksHidden(0);
 }
 
 // Writes today's date and the date of the day that was shown before.
@@ -252,7 +252,7 @@ void cFEFMgrDecision::UpdateDates() {
     cFEText* date = mFranchiseGroup->Get("DATE", true)->AsText();
     cFEText* previousDate = mFranchiseGroup->Get("PREVDATE", true)->AsText();
     PackedCalendarDate today = GetDayDate(cSeason::Get()->GetCurrentDay());
-    PackedCalendarDate previous = GetDayDate(cFESettings::Get()->mData.GetUnk644());
+    PackedCalendarDate previous = GetDayDate(cFESettings::Get()->mData.GetDecisionDay());
     FormatDate(&today, text, FEDATE_WEEKDAY);
     date->SetText(text);
     FormatDate(&previous, text, FEDATE_WEEKDAY);
@@ -331,7 +331,7 @@ void cFEFMgrDecision::RunCommand() {
         if (cFESettings::Get()->mGoesToOffseason)
             mNextStep = STEP_START_OFFSEASON;
         FrontendAudio::Get()->Play(157);
-        SetUnk130(1);
+        SetQuiet(1);
         switch (mNextStep) {
         case STEP_PLAY_GAME:
             SetNextScreen("PLAY");
@@ -412,8 +412,8 @@ void cFEFMgrDecision::OnFixRosterAnswer(int choice, cFEMenuScreen* owner) {
             if (!season->CheckRosters()) {
                 screen->AskToLiftBudget();
             } else {
-                screen->SetUnk130(1);
-                screen->Unk8046D9E8();
+                screen->SetQuiet(1);
+                screen->DoStartDayTasks();
             }
         }
         break;
@@ -424,7 +424,7 @@ void cFEFMgrDecision::OnFixRosterAnswer(int choice, cFEMenuScreen* owner) {
 void cFEFMgrDecision::OnBudgetAnswer(int choice, cFEMenuScreen* owner) {
     if (choice == 0)
         gDatabase->GetSavedGameOptions()->mUsesBudget = false;
-    ((cFEFMgrDecision*)owner)->Unk8046D9E8();
+    ((cFEFMgrDecision*)owner)->DoStartDayTasks();
 }
 
 // Goes on without asking again: for yes, for no, or for the third answer, which has the computer
@@ -434,7 +434,7 @@ void cFEFMgrDecision::OnRostersAnswer(int choice, cFEMenuScreen* owner) {
     switch (choice) {
     case 0:
         gDatabase->SetPayloadHighFlag(gDatabase->GetLabelRowWord(0), false);
-        screen->SetUnk130(1);
+        screen->SetQuiet(1);
         break;
     case 1:
         gDatabase->SetPayloadHighFlag(gDatabase->GetLabelRowWord(0), false);
@@ -442,10 +442,10 @@ void cFEFMgrDecision::OnRostersAnswer(int choice, cFEMenuScreen* owner) {
     case 2:
         gDatabase->SetPayloadHighFlag(gDatabase->GetLabelRowWord(0), false);
         FixRosters(gDatabase->GetLabelRowWord(0));
-        screen->SetUnk130(1);
+        screen->SetQuiet(1);
         break;
     }
-    screen->Unk8046D9E8();
+    screen->DoStartDayTasks();
 }
 
 // Remembers who pressed the button, and runs the selected command.
@@ -498,11 +498,11 @@ void cFEFMgrDecision::UpdateMenu() {
                 latestDay = gDatabase->GetCompactRow(i)->GetDay();
         }
     }
-    cFESettings::Get()->mData.SetUnk064(0, latestDay);
+    cFESettings::Get()->mData.SetInboxRead(0, latestDay);
     cFEElement* icon = mFranchiseGrid->GetCell(1, 0)->Find("EMAILICON", true);
     if (icon) {
         cFEShape* shape = icon->AsShape();
-        if (cFESettings::Get()->mData.mUnk064 == 0 && hasEmail) {
+        if (cFESettings::Get()->mData.mIsInboxRead == 0 && hasEmail) {
             sIsEmailIconShown = true;
         } else {
             if (sIsEmailIconShown) {
@@ -524,7 +524,7 @@ void cFEFMgrDecision::GetNextScreen(char* name) {
         SetNextScreen(
             mFranchiseGrid->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName);
         if (!strcmp(mNextScreen, "SCOUTINGREPORT")) {
-            int round = GetPlayoffRound(cFESettings::Get()->mData.mUnk600);
+            int round = GetPlayoffRound(cFESettings::Get()->mData.mTeamLevel);
             if (round == PLAYOFF_ROUND_OVER)
                 SetNextScreen("PLAYOFFAWARDS");
             else if (round == PLAYOFF_ROUND_NONE &&
@@ -585,7 +585,7 @@ void cFEFMgrDecision::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
         break;
     case 1:
         cSeason::Get()->End(1);
-        owner->SetUnk130(1);
+        owner->SetQuiet(1);
         cFEScreenName name;
         name = "QUIT";
         cFEManager::Get()->GoToScreen(name.mText, owner);
@@ -665,21 +665,21 @@ void cFEFMgrDecision::StartOffseason() {
         SetNextScreen("OFFSEASON");
     else
         SetNextScreen("OM_OFFSEASON");
-    SetUnk130(1);
+    SetQuiet(1);
     mSimulation->PlayOffseason();
 }
 
 // Goes on to the playoffs.
 void cFEFMgrDecision::StartPlayoffs() {
     SetNextScreen("BEGINPLAYOFFS");
-    SetUnk130(1);
+    SetQuiet(1);
     mSimulation->PlayRegularSeason();
 }
 
 // Simulates what is left and shows how the players have come on.
 void cFEFMgrDecision::ShowPlayerProgress() {
     SetNextScreen("PLAYERPROGRESS");
-    SetUnk130(1);
+    SetQuiet(1);
     mSimulation->FixOtherRosters();
 }
 
@@ -728,7 +728,7 @@ void cFEFMgrDecision::OnNavBar(int command, int pad) {
 }
 
 // Offers the user profile on the navigation bar.
-void cFEFMgrDecision::Unk290() {
+void cFEFMgrDecision::OfferProfile() {
     AddProfileButton((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"), 0);
 }
 

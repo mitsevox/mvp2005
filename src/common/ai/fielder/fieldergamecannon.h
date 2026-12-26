@@ -31,7 +31,7 @@ public:
     virtual ~cThrowTargets();
 
     // Knocks a target down when the ball goes through it, and puts it back a second later.
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     // The game draws nothing for the targets.
     virtual void Update();
 
@@ -58,7 +58,7 @@ public:
     virtual ~cFielderGameCannon();
 
     // Turns the barrel while the cannon is taking aim.
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 
     void Restart();

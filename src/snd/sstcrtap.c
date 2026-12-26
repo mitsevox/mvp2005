@@ -1,4 +1,3 @@
-// Both SN maps place the tap creator in sstcrtap.o. Neighboring ownership remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 // Creates a sound stream backed by an existing file stream.

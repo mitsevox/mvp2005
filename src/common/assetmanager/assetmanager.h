@@ -23,7 +23,7 @@ class cBallparkGeometry;
 class cInGameTeam;
 class cCollider;
 class cPlayer;
-struct cPlayerChoice628;
+struct cPlayerModel;
 class cStadium;
 class cStadiumScoreboard;
 class cTPScene;
@@ -653,8 +653,8 @@ public:
     void ReleaseBuffers();
     void LoadModels();
     void LightModels();
-    cPlayerChoice628* GetPlayerModel(cPlayer* player, int level, const AssetTextureKey* key);
-    void LoadHead(int series, const AssetTextureKey* key, cPlayerChoice628* model, int isAhead);
+    cPlayerModel* GetPlayerModel(cPlayer* player, int level, const AssetTextureKey* key);
+    void LoadHead(int series, const AssetTextureKey* key, cPlayerModel* model, int isAhead);
     virtual ~cPackedAssetCache();
 
     enum { kShadowCount = 2 };
@@ -666,8 +666,8 @@ private:
     void LoadHeads();
     void LoadHeads(int count, int level, ResourceLoaderHandle* handle, const char* name,
                    ResourceLoaderHandle* handle2004, const char* name2004);
-    void UnpackHead(const AssetTextureKey* key, cPackedAssetBuffer* buffer, cPlayerChoice628* model);
-    void FindHeadPoints(cPlayerChoice628* model);
+    void UnpackHead(const AssetTextureKey* key, cPackedAssetBuffer* buffer, cPlayerModel* model);
+    void FindHeadPoints(cPlayerModel* model);
 
     enum { kHighDetailCount = 6 };
 
@@ -678,7 +678,7 @@ private:
     ResourceLoaderHandle mStagingHandles[kHighDetailCount]; // the heads of the nearest detail level
     RenderModelSnapshot mShadows[kShadowCount];
     cPackedAssetBuffer* mBuffers;
-    cPlayerChoice628* mModels[kModelLevelCount];
+    cPlayerModel* mModels[kModelLevelCount];
     unsigned char mBufferCount;
 };
 
@@ -758,7 +758,7 @@ struct StadiumAnimatedModel {
 class cCameraFlashes : public cAnimClient {
 public:
     cCameraFlashes(cTPScene* scene);
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
 
     void Start(int amount, float duration);
@@ -1197,12 +1197,12 @@ public:
     virtual int GetHipsNodeIndex() { return gHipsNode; }
     virtual int GetTrajectoryNodeIndex() { return gTrajectoryNode; }
     virtual int GetChooserRecordIndex() { return gNoNode; } // No bone.
-    virtual int Unk802CB768() { return gHatNode; } // The Hat bone too.
-    virtual int Unk802CB778() { return 15; }
+    virtual int GetFirstFaceNodeIndex() { return gHatNode; } // The Hat bone too.
+    virtual int GetFaceNodeCount() { return 15; }
     virtual int GetRightThumbNodeIndex() { return gRThumbNode; }
-    virtual int Unk802CB790() { return 8; }
+    virtual int GetRightFingerNodeCount() { return 8; }
     virtual int GetLeftThumbNodeIndex() { return gLThumbNode; }
-    virtual int Unk802CB7A8() { return 8; }
+    virtual int GetLeftFingerNodeCount() { return 8; }
     virtual ~cAssetManager();
 
     void LoadPreloadAssets();

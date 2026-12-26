@@ -313,7 +313,7 @@ bool cFELineupPinchHitter::OnPointer(cFEElement* element, int cell, int row, int
 }
 
 // The player information button of the pointer: selects the row and opens or closes the bar for it.
-bool cFELineupPinchHitter::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFELineupPinchHitter::OnRightClick(cFEElement* element, int cell, int row, int column) {
     cFEGridGroup* grid = (cFEGridGroup*)element;
     if (grid == mCell1) {
         SetActiveGrid(grid);

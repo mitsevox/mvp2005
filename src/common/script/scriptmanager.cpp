@@ -387,7 +387,7 @@ void cScriptManager::StartPracticeReplay()
         } else {
             view->mPlayback->StartScript("batterreplay_top_hit", 0, 0, kNoArguments, 0);
         }
-        if (batter->SceneSlot4())
+        if (batter->IsLeftHanded())
             view->SetViewport("batterreplayleft");
         else
             view->SetViewport("batterreplayright");
@@ -408,7 +408,7 @@ void cScriptManager::StartFoulReplay()
     if (batter) {
         mReplayShown = 1;
         cPresentationView* view = mScene->GetLayer(cTPScene::kInsetLayer);
-        if (batter->SceneSlot4()) {
+        if (batter->IsLeftHanded()) {
             view->SetViewport("batterreplayleft");
             view->mPlayback->StartScript("batterreplay_left_foul", 0, 0, kNoArguments, 0);
         } else {
@@ -475,7 +475,7 @@ bool cScriptManager::StartPitchReplay()
             view->mPlayback->StartScript("batterreplay_top_ball", 0, 0, kNoArguments, 0);
         else
             view->mPlayback->StartScript("batterreplay_side_ball", 0, 0, kNoArguments, 0);
-        if (batter->SceneSlot4())
+        if (batter->IsLeftHanded())
             view->SetViewport("batterreplayleft");
         else
             view->SetViewport("batterreplayright");
@@ -524,7 +524,7 @@ void cScriptManager::StartCheckSwingCall(int swung, int strikeout)
     if (overlays->AsGame() && !overlays->AsGame()->IsScreenOpen())
         return;
     if (batter) {
-        int first = batter->SceneSlot4() ^ 1;
+        int first = batter->IsLeftHanded() ^ 1;
         cScriptRequestList list;
         ScriptId script;
         if (first) {
@@ -1123,7 +1123,7 @@ ReplayReason cScriptManager::GetStealReplay(const TimelineEvent& event)
 // Whether the batter bats left-handed.
 int cScriptManager::IsBatterLeftHanded()
 {
-    return mScene->GetCurrentBatter()->SceneSlot4();
+    return mScene->GetCurrentBatter()->IsLeftHanded();
 }
 
 // Starts the replay of the last play in the first six minutes of recording. The last play of a game
@@ -1789,7 +1789,7 @@ bool cScriptManager::StartPitcherChange()
     if (withManager) {
         cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
         int side = pitcher->mInt708;
-        int leftHanded = pitcher->Unk80256A90();
+        int leftHanded = pitcher->IsLeftHandedPitcher();
         ScriptId script;
         if (mScene->mStadium->IsDugoutAtThirdBase(side))
             script = leftHanded ? SCRIPT_PITCHERSUB_MGR_THIRD_LEFT : SCRIPT_PITCHERSUB_MGR_THIRD_RIGHT;

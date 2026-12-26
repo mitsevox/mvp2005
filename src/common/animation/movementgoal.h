@@ -30,7 +30,7 @@ public:
     void Reset(cPlayerAction* action);
     void SetDirection(COORD3 direction);
     cPlayerAction* GetNextAction();
-    float GetUnk38Fraction();
+    float GetPaceFraction();
     int MeasureFromStart(cPlayer* player, unsigned int animation, unsigned int event, float* time,
                          COORD3* position, COORD3* angles, int option);
     int MeasureFromPlayer(cPlayer* player, unsigned int animation, unsigned int event, float* time,
@@ -149,7 +149,7 @@ public:
     cGoalMovement* SetDestination(COORD3 destination);
     cGoalMovement* SetBase(int base);
     cGoalMovement* SetDirection(COORD3 direction);
-    cGoalMovement* SetUnk74(float value);
+    cGoalMovement* SetTimeToArrive(float value);
     void SetUnk78(float value) { mUnk78 = value; }
     // The scene time to set off at: 0 for at once, -1 for when the movement works it out.
     void SetSetOffTime(float time) { mSetOffTime = time; }
@@ -157,12 +157,12 @@ public:
         mUnk8C = direction;
         mUnkFlag11 = 1;
     }
-    // The value given, or -1 without one.
-    float GetUnk74() const { return mUseUnk74 ? mUnk74 : -1.0f; }
-    cGoalMovement* SetUnk80(float value);
-    float GetUnk80() const { return mUseUnk80 ? mUnk80 : -1.0f; }
+    // What was asked for, or -1 when nothing was.
+    float GetTimeToArrive() const { return mHasTimeToArrive ? mTimeToArrive : -1.0f; }
+    cGoalMovement* SetSpeedScale(float value);
+    float GetSpeedScale() const { return mHasSpeedScale ? mSpeedScale : -1.0f; }
     void SetFlag13(int value) { mFlag13 = value; }
-    cGoalMovement* SetUnk84(float value);
+    cGoalMovement* SetTimeLimit(float value);
     bool IsFinished(cPlayer* player, cChooseTarget* target);
     bool HasUnkNodeKind();
     bool HasSameMovement(cGoalMovement* other, cPlayer* player, cChooseTarget* target);
@@ -193,11 +193,11 @@ public:
     char mPad60[0xC];    // 0x60: remaining movement state
     float mStartTime;    // 0x6C: when the movement started, in seconds
     float mSetOffTime;   // 0x70: when to set off to be there on time, -1 when not asked for
-    float mUnk74;        // 0x74: positive override used in request comparison
+    float mTimeToArrive; // 0x74: the scene time to be there, used while mHasTimeToArrive is set
     float mUnk78;        // 0x78: movement measure copied from the owning player
     float mUnk7C;        // 0x7C: initially -1
-    float mUnk80;        // 0x80: value propagated from a goal that supplies the override
-    float mUnk84;        // 0x84: movement measure used in request comparison
+    float mSpeedScale;   // 0x80: what the running speed is multiplied by, with mHasSpeedScale
+    float mTimeLimit;    // 0x84: the seconds the movement may take, -1 for no limit
     float mAnimationSpeed; // 0x88: how fast the mode's animation moves by itself, in inches a second
     COORD3 mUnk8C;       // 0x8C: a direction, used while mUnkFlag11 is set
     cPlayer* mRunnerToTag; // 0x98: the runner a fielder tags on the way, or 0
@@ -218,8 +218,8 @@ public:
     unsigned int mSuppressAlternateMovement : 1;
     unsigned int mHasAlternateDirection : 1;
     unsigned int mUnkFlag11 : 1;
-    unsigned int mUseUnk74 : 1;
-    unsigned int mUseUnk80 : 1;
+    unsigned int mHasTimeToArrive : 1;
+    unsigned int mHasSpeedScale : 1;
     unsigned int mUnkFlag14 : 1;
     unsigned int mUnkFlag15 : 1;
     unsigned int mUnkFlag17 : 1;
@@ -272,8 +272,8 @@ inline void cMovementRequest::PassFlag13(int value) { mMovement->mFlag13 = value
 inline void cMovementRequest::PassUseUnk7C(int value) { mMovement->mUseUnk7C = value; }
 inline void cMovementRequest::PassUnk7C(float value) { mMovement->mUnk7C = value; }
 
-// The payload initialized by animation action kind 0. In progress.
-class cActionGoal0 : public cMovementRequest {
+// Action kind 0: the batter swings the bat or checks the swing. In progress.
+class cSwingGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
@@ -288,8 +288,8 @@ private:
     int mUnk4C;            // 0x4C: stage of the selected animation
 };
 
-// The payload initialized by animation action kind 1. In progress.
-class cActionGoal1 : public cMovementRequest {
+// Action kind 1: the pitcher's windup and pitch. In progress.
+class cDeliveryGoal : public cMovementRequest {
 public:
     void Reset() {
         mEvent = 3;
@@ -305,8 +305,8 @@ private:
     int mUnk48;            // 0x48: 1 or 2 for the two deliveries, 3 to wait; cleared at reset
 };
 
-// The payload initialized by animation action kind 3. In progress.
-class cActionGoal3 : public cMovementRequest {
+// Action kind 3: the player is taken out of sight. In progress.
+class cHideGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
@@ -318,29 +318,29 @@ private:
     int mUnk48;            // 0x48: reset to zero and tested by the goal update
 };
 
-// The payload initialized by animation action kind 11. In progress.
-class cActionGoal11 : public cMovementRequest {
+// Action kind 11: the player does one given animation. In progress.
+class cAnimationGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
     void SetActionKey(unsigned int key);
-    bool HasSameActionKey(const cActionGoal11& other);
+    bool HasSameActionKey(const cAnimationGoal& other);
 
 private:
     unsigned int mAnimation; // 0x48: selector read by the goal update
     int mStarted;            // 0x4C: latch set when the animation is applied
 };
 
-// The payload initialized by animation action kind 12. In progress.
-class cActionGoal12 : public cMovementRequest {
+// Action kind 12: a runner leads off the base and gets back to it. In progress.
+class cLeadOffGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
-    bool HasSameGoal(const cActionGoal12* other, cPlayer* player);
+    bool HasSameGoal(const cLeadOffGoal* other, cPlayer* player);
     int IsFinished(cPlayer*) { return 0; }
     int IsSliding() const { return mReturnKind > 3; }
 
@@ -348,11 +348,11 @@ public:
     void SetPlayRate(float rate);
     // Each sends the runner somewhere in one way and returns the goal. time is how many seconds
     // the move is to take, -1 for as long as its animation does.
-    cActionGoal12* ReturnToBase(const int& base, int kind, float time);
-    cActionGoal12* StepOff(const COORD3& destination, float time);
-    cActionGoal12* TakeSecondaryLead(const COORD3& destination, float time);
-    cActionGoal12* StepBack(const COORD3& destination, float time);
-    cActionGoal12* WalkBack(const COORD3& destination, float time);
+    cLeadOffGoal* ReturnToBase(const int& base, int kind, float time);
+    cLeadOffGoal* StepOff(const COORD3& destination, float time);
+    cLeadOffGoal* TakeSecondaryLead(const COORD3& destination, float time);
+    cLeadOffGoal* StepBack(const COORD3& destination, float time);
+    cLeadOffGoal* WalkBack(const COORD3& destination, float time);
 
 private:
     // How the runner moves about the base (mMove).
@@ -387,8 +387,8 @@ private:
     int mUnk70;            // 0x70: 1 once the animation 0x7873C72B has played
 };
 
-// The payload initialized by animation action kind 8, which does nothing. In progress.
-class cActionGoal8 : public cMovementRequest {
+// Action kind 8, for the debug menu's preview of an animation. It does nothing. In progress.
+class cPreviewGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
@@ -397,23 +397,23 @@ public:
                         COORD3* points, int* selection, int pointCount);
 };
 
-// The payload initialized by animation action kind 9, a wait. In progress.
-class cActionGoal9 : public cMovementRequest {
+// Action kind 9: the player waits a number of seconds. In progress.
+class cWaitGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
-    bool HasSameGoal(const cActionGoal9* other);
-    cActionGoal9* SetLength(float seconds);
+    bool HasSameGoal(const cWaitGoal* other);
+    cWaitGoal* SetLength(float seconds);
 
 private:
     float mUnk48;          // 0x48: seconds the goal adds to the time it takes
     float mUnk4C;          // 0x4C: set with mUnk48 at reset
 };
 
-// The goal of action kind 15: an umpire gives a signal. In progress.
-class cActionGoal15 : public cMovementRequest {
+// Action kind 15: an umpire gives a signal. In progress.
+class cUmpireSignalGoal : public cMovementRequest {
 public:
     void Reset() { mSignal = 0; }
     int Update(cPlayer* player);
@@ -425,8 +425,8 @@ private:
     int mSignal;           // 0x48: an UmpireSignal, 0 once it is given
 };
 
-// The payload initialized by animation action kind 17, a batter's step in the box. In progress.
-class cActionGoal17 : public cMovementRequest {
+// Action kind 17: a batter's step in the box. In progress.
+class cBatterStepGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
@@ -443,18 +443,18 @@ private:
     int mUnk50;            // 0x50: cleared at reset
 };
 
-// The payload initialized by animation action kind 13. In progress.
-class cActionGoal13 : public cMovementRequest {
+// Action kind 13: the player goes where another player goes. In progress.
+class cFollowGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    cActionGoal13* SetAlternatePlayer(cPlayer* player, int enabled);
-    cActionGoal13* SetDestination(COORD3 destination);
+    cFollowGoal* SetAlternatePlayer(cPlayer* player, int enabled);
+    cFollowGoal* SetDestination(COORD3 destination);
     int GetUnk48() const { return mUnk48; }
     COORD3 GetAlternateDestination() const { return mUnk50; }
-    cActionGoal13* SetDirection(COORD3 direction);
+    cFollowGoal* SetDirection(COORD3 direction);
     int UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
-    bool HasSameAlternateMovement(const cActionGoal13* other) const;
+    bool HasSameAlternateMovement(const cFollowGoal* other) const;
     void SelectMovement(cPlayer*, cChooseTarget* target, int, float, COORD3* points, int* selection,
                         int pointCount);
 
@@ -472,54 +472,54 @@ private:
     int mUnk6C;            // 0x6C: cleared at reset
 };
 
-// The payload initialized by animation action kind 16. In progress.
-class cActionGoal16 : public cMovementRequest {
+// Action kind 16: the player does one of nine short animations, chosen by its number. In progress.
+class cGestureGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    bool HasSameGoal(const cActionGoal16* other);
+    bool HasSameGoal(const cGestureGoal* other);
     void SetUnk48(int value) { mUnk48 = value; }
 
 private:
     int mUnk48;            // 0x48: 8 or 9, supplied by fielding
 };
 
-// The payload initialized by animation action kind 7. In progress.
-class cActionGoal7 : public cMovementRequest {
+// Action kind 7: the player is at the destination at once, with no way to go. In progress.
+class cPlaceGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
-    bool HasSameGoal(const cActionGoal7& other);
+    bool HasSameGoal(const cPlaceGoal& other);
 };
 
-// The movement payload for animation action kind 4. In progress.
-class cMovementGoal4 : public cMovementRequest {
+// Action kind 4: the player runs to a point. In progress.
+class cRunGoal : public cMovementRequest {
 public:
     void Reset();
-    cMovementGoal4* SetDestination(COORD3 destination);
-    cMovementGoal4* SetBase(int base);
-    cMovementGoal4* SetDugoutDestination(int side, const COORD3* point);
-    cMovementGoal4* EnableFlag13();
-    cMovementGoal4* SetDirection(COORD3 direction);
-    cMovementGoal4* SetUnk4C(float value);
-    cMovementGoal4* SetUnk54(float value);
-    cMovementGoal4* SetUnk5C(float value);
+    cRunGoal* SetDestination(COORD3 destination);
+    cRunGoal* SetBase(int base);
+    cRunGoal* SetDugoutDestination(int side, const COORD3* point);
+    cRunGoal* EnableFlag13();
+    cRunGoal* SetDirection(COORD3 direction);
+    cRunGoal* SetTimeToArrive(float value);
+    cRunGoal* SetSpeedScale(float value);
+    cRunGoal* SetTimeLimit(float value);
     bool IsFinished(cPlayer* player, cChooseTarget* target);
     bool HasUnkNodeKind();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
-    bool HasSameMovement(const cMovementGoal4& other, cPlayer* player, cChooseTarget* target);
+    bool HasSameMovement(const cRunGoal& other, cPlayer* player, cChooseTarget* target);
 
 private:
     int mBase;            // 0x48: requested base, -1 when absent
-    float mUnk4C;        // 0x4C: positive motion override
-    int mUseUnk4C;       // 0x50: whether the override is active
-    float mUnk54;        // 0x54: movement value forwarded to the inner request
-    int mHasUnk54;       // 0x58: whether that value was supplied
-    float mUnk5C;        // 0x5C: movement value forwarded to the inner request, default -1
+    float mTimeToArrive; // 0x4C: the scene time to be there
+    int mHasTimeToArrive; // 0x50: whether one was given
+    float mSpeedScale;   // 0x54: what the running speed is multiplied by
+    int mHasSpeedScale;  // 0x58: whether that was given
+    float mTimeLimit;    // 0x5C: the seconds the run may take, -1 for no limit
     int mFlag13;          // 0x60: 1 when inner movement flag 13 is set
 };
 

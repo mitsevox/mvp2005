@@ -98,11 +98,11 @@ void cFEGroup::SetAlpha(float alpha)
 }
 
 // What is in the group fades with it.
-void cFEGroup::Unk0A8(float value)
+void cFEGroup::SetBlendAlpha(float value)
 {
-    cFEElement::Unk0A8(value);
+    cFEElement::SetBlendAlpha(value);
     for (cFEElement* child = mFirstChild; child; child = child->mNextSibling)
-        child->Unk0A8(value);
+        child->SetBlendAlpha(value);
 }
 
 // What is in the group keeps its place in it.

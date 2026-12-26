@@ -164,8 +164,8 @@ void cFENotifiedSimProg::PlayToYearEnd(int withDates, int value2, int value3) {
     Start(withDates, value2, title, value3);
 }
 
-// Plays the next day behind the scenes: the popup stays hidden.
-void cFENotifiedSimProg::Unk80470710(int value) {
+// Does what the day that is on begins with, before its games. The popup stays hidden.
+void cFENotifiedSimProg::DoStartDayTasksHidden(int value) {
     cSeason* season = cSeason::Get();
     mValue = value;
     mUnk338 = 1;
@@ -179,7 +179,7 @@ void cFENotifiedSimProg::Unk80470710(int value) {
 }
 
 // Only deals with what is left to do after a game. The popup stays hidden.
-void cFENotifiedSimProg::Unk804707B8(int value) {
+void cFENotifiedSimProg::DoAfterGameTasksHidden(int value) {
     mValue = value;
     mUnk338 = 1;
     mCancelled = 0;
@@ -532,7 +532,7 @@ void cFENotifiedSimProg::Update() {
 }
 
 // The pointer on CANCEL stops the season.
-bool cFENotifiedSimProg::Unk248(cFEElement* element) {
+bool cFENotifiedSimProg::OnClick(cFEElement* element) {
     if (element->mType == FEELEMENT_GROUP && strcmp(element->mName, "CANCEL") == 0)
         Cancel();
     return false;

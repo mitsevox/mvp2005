@@ -57,7 +57,7 @@ void cFEFResults::OnEnter() {
     unsigned int organization = database->GetLabelRowWord(0);
     unsigned int majorTeam = database->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
     if (organization) {
-        mTeam = cFESettings::Get()->mData.GetUnk600Payload();
+        mTeam = cFESettings::Get()->mData.GetLevelTeam();
         if (game->IsSeasonAllStarGame() == 1) {
             mTeam = GetAllStarTeam(database->ReadLookupIntByKey(TEAM_LEAGUE, mTeam));
             int team = cFESettings::FindTeam(majorTeam);
@@ -134,7 +134,7 @@ bool cFEFResults::OnAccept(int pad) {
             int level = database->GetTeamLevel(game->mGame.GetState()->GetTeam(TEAM_HOME)->GetTeamID());
             if (!database->IsGamePlayed(seasonGame, level))
                 season->FinishGame();
-            mSimProg->Unk804707B8(0);
+            mSimProg->DoAfterGameTasksHidden(0);
             mSimProg->SetEndCallback(OnSimulationDone);
         } else {
             name = command;

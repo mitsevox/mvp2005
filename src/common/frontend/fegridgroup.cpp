@@ -887,7 +887,7 @@ bool cFEGridGroup::CheckPointer(cFEScreen* screen)
                     if (pressed)
                         return screen->OnPointer(this, (int)cell, row, column);
                     if (released)
-                        return screen->Unk258(this, (int)cell, row, column);
+                        return screen->OnRightClick(this, (int)cell, row, column);
                     return false;
                 }
             }
@@ -1059,7 +1059,7 @@ void cFEGridGroup::SetSelection(int row, int column)
     mColumn = column;
     if (!CanSelect(row, column))
         MoveRow(true);
-    Unk3C0();
+    OnSelectionMoved();
     SetHighlighted(true);
     mScreen->OnGridMove(this);
 }
@@ -1422,7 +1422,7 @@ void cFEGridGroup::SelectPreviousRow()
     MoveRow(true);
     if (row != mRow)
         PlaySound(SOUND_PREVIOUS);
-    Unk3C0();
+    OnSelectionMoved();
     SetHighlighted(true);
 }
 
@@ -1434,12 +1434,12 @@ void cFEGridGroup::SelectNextRow()
     MoveRow(false);
     if (row != mRow)
         PlaySound(SOUND_NEXT);
-    Unk3C0();
+    OnSelectionMoved();
     SetHighlighted(true);
 }
 
 // Called when the selection has moved. Does nothing for this table.
-void cFEGridGroup::Unk3C0() {}
+void cFEGridGroup::OnSelectionMoved() {}
 
 // A table can be silent.
 void cFEGridGroup::PlaySound(int sound)

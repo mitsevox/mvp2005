@@ -11,7 +11,7 @@
 #include "gc/cardsession.h"
 #include "realcore/realstd/locale.h"
 #include "realcore/realstd/ustr.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 
 #include <stdio.h>
 #include <string.h>

@@ -15,7 +15,7 @@ public:
     // Identifies the celebration command in the tuning list.
     virtual unsigned int GetTypeId() { return 0xECDFF60E; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
 };
 

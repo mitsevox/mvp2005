@@ -1,9 +1,40 @@
 // The rules by which an event chooses between its sentences, which the game answers and is told about.
 #include "spch.h"
 
+// Tells whether any phrase of the sentence depends on one of the event's parameters.
+int iSPCH_SentenceUsesParm(VoxSentence* sentence, int parm) {
+    int uses = 0;
+    int phraseCount = sentence->phraseCountAndRule >> 2;
+    for (int i = 0; i < phraseCount; i++) {
+        VoxPhrase* phrase = iSPCH_GetPhrase(sentence, i);
+        if (phrase->bankParm == parm) {
+            uses = 1;
+            break;
+        }
+        int parmCount = phrase->parmCount;
+        for (int j = 0; j < parmCount; j++) {
+            if (iSPCH_GetMatchParm(phrase, j)->source == parm) {
+                uses = 1;
+                break;
+            }
+        }
+    }
+    return uses;
+}
+
+// Returns the number of the rule at a position in the event's rule table.
+int iSPCH_GetRuleID(VoxEvent* event, int index) {
+    VoxRule rule;
+    unsigned char* rules = iSPCH_GetEventRules(event);
+    rule.id = rules[3 * index];
+    rule.parm = rules[3 * index + 1];
+    rule.type = rules[3 * index + 2];
+    return rule.id;
+}
+
 // Tells the game which of the event's rules the chosen sentence just used, and with what values.
 void iSPCH_RuleSet(EventSpec* spec, VoxEvent* event, int sentence, unsigned int* parameters) {
-    if (gSpchCallbacks.setRule != 0) {
+    if (gCallbacks.setRule != 0) {
         unsigned int dataId;
         VoxSentence* chosen;
         unsigned char* rules;
@@ -23,7 +54,7 @@ void iSPCH_RuleSet(EventSpec* spec, VoxEvent* event, int sentence, unsigned int*
             case 0:
             case 3:
                 if (iSPCH_SentenceUsesParm(chosen, parm)) {
-                    gSpchCallbacks.setRule(spec, id, parameters[parm], dataId);
+                    gCallbacks.setRule(spec, id, parameters[parm], dataId);
                 }
                 break;
             case 1:
@@ -59,8 +90,8 @@ unsigned int iSPCH_GetRuleSettings(EventSpec* spec, VoxEvent* event, unsigned in
             int answer;
             unsigned int value = parameters[parm];
             unsigned int bit = 1 << (31 - i);
-            if (gSpchCallbacks.testRule != 0) {
-                answer = gSpchCallbacks.testRule(spec, rule.id, value, dataId);
+            if (gCallbacks.testRule != 0) {
+                answer = gCallbacks.testRule(spec, rule.id, value, dataId);
             } else {
                 answer = -1;
             }
@@ -84,8 +115,8 @@ unsigned int iSPCH_GetRuleSettings(EventSpec* spec, VoxEvent* event, unsigned in
         if (parm == 0) {
             int answer;
             unsigned int bit = 1 << (31 - i);
-            if (gSpchCallbacks.testRule != 0) {
-                answer = gSpchCallbacks.testRule(spec, rule.id, 0, dataId);
+            if (gCallbacks.testRule != 0) {
+                answer = gCallbacks.testRule(spec, rule.id, 0, dataId);
             } else {
                 answer = -1;
             }

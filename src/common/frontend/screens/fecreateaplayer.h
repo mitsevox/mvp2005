@@ -176,8 +176,8 @@ public:
     virtual bool OnNextReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk240();
-    virtual bool Unk248(cFEElement* element);
+    virtual void OnEndFrame();
+    virtual bool OnClick(cFEElement* element);
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 

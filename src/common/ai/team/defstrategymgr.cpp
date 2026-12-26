@@ -371,7 +371,7 @@ void cDefStrategyMgr::SetDefaultAlignments(int allTeams) {
                 int outfieldPairs[5][2] = { { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 }, { 12, 13 } };
                 int from;
                 int to;
-                if (batter->Unk80256AF8() == 1) {
+                if (batter->IsLeftHandedBatter() == 1) {
                     from = 0;
                     to = 1;
                 } else {
@@ -610,7 +610,7 @@ int cDefStrategyMgr::IsSlapHitter() {
 int cDefStrategyMgr::IsBaseHitBunter() {
     int bunter = 0;
     cPlayer* batter = GetOpposingBatter(2);
-    if (batter && batter->Unk80256AF8() == 1) {
+    if (batter && batter->IsLeftHandedBatter() == 1) {
         cBattingRatings& ratings = batter->mBattingRatings;
         if (ratings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) <= 0.6f &&
             ratings.GetContact(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) >= 0.8f &&

@@ -13,7 +13,6 @@ struct HANDLE_def;
 
 // A tuning record. Each class passes its type id (HashString of its class name) to the
 // constructor and returns it from GetTypeId; the constructor adds the record to the game's list.
-// In progress: five virtuals are named by their vtable slot (Slot6..Slot10).
 class cTunables {
     friend class cCameraHandheldSettings;
 
@@ -34,14 +33,15 @@ public:
     // A new record of the same class, from gMainHeap.
     virtual cTunables* Create() = 0;
 
-    // Five more virtuals, empty in the base (the last returns 0). What Slot6, Slot9 and Slot10 are
-    // for is unknown. Slot8 is called once a record's values are read, with the hash of the record's
-    // name: overrides convert the values to the game's units, limit them or pass them on.
-    virtual void Slot6();
+    // Called before a record of the type is looked for and its values are read.
+    virtual void ResetValues();
     virtual void CopyOwnedDataTo(cTunables* destination);
-    virtual void Slot8(unsigned int nameHash);
+    // Called once a record's values are read, with the hash of the record's name: overrides convert
+    // the values to the game's units, limit them or pass them on.
+    virtual void OnLoaded(unsigned int nameHash);
     virtual void Slot9();
-    virtual int Slot10();
+    // Whether the tuning menu lists the type.
+    virtual int IsSelectable();
 
     // Register's calls. They are public because a member that is a class of its own adds itself to
     // the record it belongs to (cFEAction::Register).

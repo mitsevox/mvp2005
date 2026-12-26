@@ -20,7 +20,7 @@ cFEInfoMenu::cFEInfoMenu(const char* name, bool visible, bool enabled, int x, in
 // Shows the menu for the part of the year, and the title for it.
 void cFEInfoMenu::OnEnter() {
     cFEMenuScreen::OnEnter();
-    int round = GetPlayoffRound(cFESettings::Get()->mData.mUnk600);
+    int round = GetPlayoffRound(cFESettings::Get()->mData.mTeamLevel);
     unsigned int lastGame = gDatabase->CountGames(kTeamLevelMajor) - 1;
     cFEText* title = cFEManager::Get()->GetScreen("TITLETEXT")->Get("TITLE", true)->AsText();
     if (cFESettings::Get()->IsTournament()) {
@@ -115,7 +115,7 @@ bool cFEInfoMenu::OnPointer(cFEElement* element, int row, int column, int value)
 // The line is named for its screen. In the playoffs the first one is the tree instead of the
 // standings.
 void cFEInfoMenu::GetNextScreen(char* name) {
-    int round = GetPlayoffRound(cFESettings::Get()->mData.mUnk600);
+    int round = GetPlayoffRound(cFESettings::Get()->mData.mTeamLevel);
     if (!cFESettings::Get()->IsTournament() && !mMenu->GetRow() && round > -1)
         strncpy(name, "PLAYOFFTREE", 16);
     else

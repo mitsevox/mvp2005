@@ -91,7 +91,7 @@ static const int sLevelRatings[] = {
 // The debug menu's switches for the players, and the counts and settings of the drawing.
 bool gDisplayBoneEvents = false;
 int gModelsPrepared = 0; // the models made ready so far
-int gUnk8061D2B0 = 0;
+int gAnimationsOff = 0;
 bool gDisableHeadTracking = false;
 bool gJamesOptimizationTest = false;
 
@@ -597,7 +597,7 @@ cPlayerInjuryTuning* cPlayer::GetInjuryTuning()
 // per-slot tables and resets the player for play.
 cPlayer::cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C)
     : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
-      cPlayerStatistics(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
+      cPlayerStatistics(this), cPlayerRatings(this), cPlayerRunner(this), mInt704(int704),
       mInt708(int708), mByte70C(byte70C), mBattingRatings(this)
 {
     gPlayerCount++;
@@ -606,7 +606,7 @@ cPlayer::cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C)
     for (int i = 0; i < 3; i++)
         mNodes618[i] = 0;
     for (int i = 0; i < 6; i++) {
-        mChoices628[i] = 0;
+        mModels[i] = 0;
         mShownLevels[i].mShown = 4;
         mShownLevels[i].mWanted = 4;
         mShownLevels[i].mChangeFrame = 0;
@@ -629,7 +629,7 @@ void cPlayer::Init()
     cPlayerActor::Init();
     cPlayerPitcher::Reset();
     cPlayerRunnerWatch::Reset();
-    cPlayerPart58C::Reset();
+    cPlayerRunner::Reset();
     mBattingRatings.Reset();
     mRepeatedCatch.Reset();
     mFloat614 = 0.0f;
@@ -652,54 +652,54 @@ void cPlayer::Init()
     mFloat728 = 220.7f;
     mFloat72C = 263.2f;
     mInt730 = -1;
-    mRecord734.Set(kValue00, 0.0f);
-    mRecord734.Set(kValue01, mFloat728);
-    mRecord734.Set(kValue02, 0.0f);
-    mRecord734.Set(kValue03, 2);
-    mRecord734.Set(kValue04, 0.0f);
-    mRecord734.Set(kValue05, 0.0f);
-    mRecord734.Set(kValue06, 0.0f);
-    mRecord734.Set(kValue07, 0.0f);
-    mRecord734.Set(kValueCatchDirection, 0.0f);
-    mRecord734.Set(kValue09, -1.0f);
-    mRecord734.Set(kValue10, -1.0f);
-    mRecord734.Set(kValue11, 0);
-    mRecord734.Set(kValue12, 0.0f);
-    mRecord734.Set(kValue13, 1);
-    mRecord734.Set(kValue15, 0);
-    mRecord734.Set(kValue16, 0.0f);
-    mRecord734.Set(kValue17, 0.0f);
-    mRecord734.Set(kValue18, 0);
-    mRecord734.Set(kValue19, 0.0f);
-    mRecord734.Set(kValue20, 0);
-    mRecord734.Set(kValue21, 0);
-    mRecord734.Set(kValue22, 0.0f);
-    mRecord734.Set(kValue23, 0.0f);
-    mRecord734.Set(kValue24, 0.0f);
-    mRecord734.Set(kValue25, 0);
-    mRecord734.Set(kValue26, 0.0f);
-    mRecord734.Set(kValue27, 1.0f);
-    mRecord734.Set(kValueStepDirection, 0.0f);
-    mRecord734.Set(kValueStepFacing, 0.0f);
-    mRecord734.Set(kValue30, 0);
-    mRecord734.Set(kValueMedDistDirection, 0.0f);
-    mRecord734.Set(kValueStrafeDirection, 0.0f);
-    mRecord734.Set(kValue34, 0.0f);
-    mRecord734.Set(kValue35, 0);
-    mRecord734.Set(kValue36, 0);
-    mRecord734.Set(kValue37, 0);
-    mRecord734.Set(kValue38, 0.0f);
-    mRecord734.Set(kValue39, 5);
-    mRecord734.Set(kValueDiveDirection, 0.0f);
-    mRecord734.Set(kValue41, 0);
-    mRecord734.Set(kValue42, 0);
-    mRecord734.Set(kValue43, 0);
-    mRecord734.Set(kValue44, 0);
-    mRecord734.Set(kValue45, 0);
-    mRecord734.Set(kValue46, -1000.0f);
-    mRecord734.Set(kValue47, -1000.0f);
-    mRecord734.Set(kValue48, 0.0f);
-    mRecord734.Set(kValue49, 0);
+    mChooserValues.Set(kValue00, 0.0f);
+    mChooserValues.Set(kValue01, mFloat728);
+    mChooserValues.Set(kValue02, 0.0f);
+    mChooserValues.Set(kValue03, 2);
+    mChooserValues.Set(kValue04, 0.0f);
+    mChooserValues.Set(kValue05, 0.0f);
+    mChooserValues.Set(kValue06, 0.0f);
+    mChooserValues.Set(kValue07, 0.0f);
+    mChooserValues.Set(kValueCatchDirection, 0.0f);
+    mChooserValues.Set(kValue09, -1.0f);
+    mChooserValues.Set(kValue10, -1.0f);
+    mChooserValues.Set(kValue11, 0);
+    mChooserValues.Set(kValue12, 0.0f);
+    mChooserValues.Set(kValue13, 1);
+    mChooserValues.Set(kValue15, 0);
+    mChooserValues.Set(kValue16, 0.0f);
+    mChooserValues.Set(kValue17, 0.0f);
+    mChooserValues.Set(kValue18, 0);
+    mChooserValues.Set(kValue19, 0.0f);
+    mChooserValues.Set(kValue20, 0);
+    mChooserValues.Set(kValue21, 0);
+    mChooserValues.Set(kValue22, 0.0f);
+    mChooserValues.Set(kValue23, 0.0f);
+    mChooserValues.Set(kValue24, 0.0f);
+    mChooserValues.Set(kValue25, 0);
+    mChooserValues.Set(kValue26, 0.0f);
+    mChooserValues.Set(kValue27, 1.0f);
+    mChooserValues.Set(kValueStepDirection, 0.0f);
+    mChooserValues.Set(kValueStepFacing, 0.0f);
+    mChooserValues.Set(kValue30, 0);
+    mChooserValues.Set(kValueMedDistDirection, 0.0f);
+    mChooserValues.Set(kValueStrafeDirection, 0.0f);
+    mChooserValues.Set(kValue34, 0.0f);
+    mChooserValues.Set(kValue35, 0);
+    mChooserValues.Set(kValue36, 0);
+    mChooserValues.Set(kValue37, 0);
+    mChooserValues.Set(kValue38, 0.0f);
+    mChooserValues.Set(kValue39, 5);
+    mChooserValues.Set(kValueDiveDirection, 0.0f);
+    mChooserValues.Set(kValue41, 0);
+    mChooserValues.Set(kValue42, 0);
+    mChooserValues.Set(kValue43, 0);
+    mChooserValues.Set(kValue44, 0);
+    mChooserValues.Set(kValue45, 0);
+    mChooserValues.Set(kValue46, -1000.0f);
+    mChooserValues.Set(kValue47, -1000.0f);
+    mChooserValues.Set(kValue48, 0.0f);
+    mChooserValues.Set(kValue49, 0);
     mFloat8D0 = 0.0f;
     mInt8D4 = 0;
     mInt8D8 = 0;
@@ -713,7 +713,7 @@ void cPlayer::Init()
     mInt914 = 0;
     mCatchGoal910 = 0;
     mFloat90C = 0.0f;
-    mPlayer918 = 0;
+    mThrowReceiver = 0;
     mPos91C = gNoCoords;
     mTagRunner = 0;
     mHitBodyPart = BODYPART_NONE;
@@ -795,7 +795,7 @@ void cPlayer::Init()
             LoadManagerAppearance();
         else {
             LoadAppearance();
-            Unk8024C0D0();
+            RefreshFromRatings();
             CheckSpecialNames();
         }
     }
@@ -832,13 +832,13 @@ void cPlayer::SetModelScaleFromSize(float sizeInches)
 void cPlayer::ResetPlayer()
 {
     Init();
-    ClientSlot13();
+    RefreshClient();
 }
 
 // Clears the state owned by the player's baserunning part.
 void cPlayer::ResetRunningState()
 {
-    cPlayerPart58C::Reset();
+    cPlayerRunner::Reset();
 }
 
 // Frees what the player holds; the last player to go frees the action pool.
@@ -882,26 +882,26 @@ int cPlayer::GetUpdateHalf()
 
 // Updates the batter, who moves every frame, and the first half of the other players, who move two
 // frames at a time.
-void cPlayer::ClientSlot6()
+void cPlayer::UpdateFirstHalf()
 {
     if (mSlot == 9) {
         gFrameStep = 1;
-        ClientSlot5();
+        UpdateFrame();
     } else if (mUpdateHalf) {
         gFrameStep = 2;
-        ClientSlot5();
+        UpdateFrame();
     }
 }
 
 // The same for the second half of the players.
-void cPlayer::ClientSlot7()
+void cPlayer::UpdateSecondHalf()
 {
     if (mSlot == 9) {
         gFrameStep = 1;
-        ClientSlot5();
+        UpdateFrame();
     } else if (!mUpdateHalf) {
         gFrameStep = 2;
-        ClientSlot5();
+        UpdateFrame();
     }
 }
 
@@ -909,14 +909,14 @@ void cPlayer::ClientSlot7()
 // camera can see them, and only the batter and the runners go on while a play is simulated to its
 // end. The player works at the action they are on, goes to the next one when it is done, and stays
 // on the ground, which is not flat everywhere.
-void cPlayer::ClientSlot5()
+void cPlayer::UpdateFrame()
 {
     if ((mSlot == 13 || mSlot == 17 || IsBullpenPitcher() || IsBullpenCatcher())
-            && !mScene->Unk801A2400())
+            && !mScene->CanSeeOffField())
         return;
     if (mIntB68)
         mIntB68 -= gFrameStep;
-    mRecord734.UsePlan();
+    mChooserValues.UsePlan();
     if (mScene) {
         if (mScene->mSimulateToEndOfPlay && !(mSlot >= 9 && mSlot <= 12))
             return;
@@ -936,8 +936,8 @@ void cPlayer::ClientSlot5()
             if (mSlot >= 9 && mSlot <= 12)
                 mInt938 = 1;
             COORD3 before = mPosition;
-            cAnimActor::ClientSlot5();
-            mRecord734.UseLive();
+            cAnimActor::UpdateFrame();
+            mChooserValues.UseLive();
             cPlayerAction* action = mActions;
             if (action && !gChooseCache.FindOwner(this)) {
                 int result = action->Update();
@@ -1137,7 +1137,7 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
         break;
     }
     key->mUnk5C = 0;
-    key->mLeftHanded = SceneSlot5(1);
+    key->mLeftHanded = IsTrackLeftHanded(1);
     if (gShowDirtOnUniform) {
         key->mLayerOverride[1].mOn = 0;
         key->mLayerOverride[2].mOn = 0;
@@ -1214,7 +1214,7 @@ bool cPlayer::IsLeftHanded(int batHand, int throwHand)
 }
 
 // Whether the player is left-handed in the pose a track is showing.
-int cPlayer::SceneSlot5(int track)
+int cPlayer::IsTrackLeftHanded(int track)
 {
     return GetTrack(track)->mFlag != 0;
 }
@@ -1239,8 +1239,9 @@ void cPlayer::RefreshHandedness()
     mLeftHanded = leftHanded;
 }
 
-// Gives the chooser a point from the best occupied slot, or zero without a scene or choice.
-void cPlayer::Unk8023ECD4(int index, COORD3* point)
+// Where one of the eyes or the hat is on the head of the player's nearest model. Zero without a
+// scene or a model.
+void cPlayer::GetHeadPoint(int index, COORD3* point)
 {
     cTPScene* scene = mScene;
     point->x = point->y = point->z = 0.0f;
@@ -1248,16 +1249,16 @@ void cPlayer::Unk8023ECD4(int index, COORD3* point)
         return;
 
     int priority = 4;
-    cPlayerChoice628* best = 0;
+    cPlayerModel* best = 0;
     for (int slot = 0; slot < 6; ++slot) {
-        cPlayerChoice628* choice = mChoices628[slot];
-        if (choice && choice->mPriority < priority) {
-            priority = choice->mPriority;
-            best = choice;
+        cPlayerModel* model = mModels[slot];
+        if (model && model->mPriority < priority) {
+            priority = model->mPriority;
+            best = model;
         }
     }
     if (best)
-        *point = best->mPoints[index];
+        *point = best->mHeadPoints[index];
 }
 
 // More of the debug menu's switches.
@@ -1415,19 +1416,19 @@ bool cPlayer::HasOwnFace()
     return mAppearance.mFace < GENERIC_FACE;
 }
 
-// Whether the player is good enough for the best moves: true but for a bench player, and for one
-// with a poor record in the field.
-int cPlayer::Unk8023F1EC()
+// Whether the player is a star, for the scripts: by their star power, or with more than two hits or two
+// runs batted in in this game. Never someone on the bench.
+int cPlayer::IsStar()
 {
-    if (mSlot == 17)
+    if (mSlot == kSlotBench)
         return 0;
     int starPower = Get(PLAYERATTRIB_STARPOWER);
     if (starPower == 3 || starPower == 4)
         return 1;
-    float value = Unk80253F54(0, 2, 0);
+    float value = GetBattingSplitAverage(0, 2, 0);
     if (value > 2.0f)
         return 1;
-    return Unk80253F0C(1, 2, 0) > 2;
+    return GetBattingSplitStat(1, 2, 0) > 2;
 }
 
 // This actor hook leaves player state alone.
@@ -1474,7 +1475,7 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
         scale.m[0] *= mModelScaleFactor;
         scale.m[5] *= mModelScaleFactor;
         scale.m[10] *= mModelScaleFactor;
-        if (SceneSlot4())
+        if (IsLeftHanded())
             scale.m[0] = -scale.m[0];
         MATRIX4_mult(&scale, &place.m, &place.m);
         float* pose = mNodeAB8->GetPose();
@@ -1546,7 +1547,7 @@ static inline GeomVec4 v4normalized(const COORD4& v)
 void cPlayer::PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place)
 {
     MATRIX4 world = place->m;
-    if (SceneSlot4()) {
+    if (IsLeftHanded()) {
         MATRIX4 mirror = kIdentityMatrix;
         mirror.m[0] = -1.0f;
         mirror.m[5] = 1.0f;
@@ -1667,9 +1668,9 @@ void cPlayer::Update()
                 isHidden = 1;
         }
         COORD3 centre = shown->mPosition;
-        cPlayerChoice628* choice = mChoices628[track];
+        cPlayerModel* model = mModels[track];
         centre.y += 42.0f;
-        if (choice && !isHidden && choice->mLastShown[track] == gFrameCount
+        if (model && !isHidden && model->mLastShown[track] == gFrameCount
             && view->mViewPort->IsSphereInView(centre, 42.0f)) {
             float time = view->GetTime();
             if (mPosedTime != time) {
@@ -1678,7 +1679,7 @@ void cPlayer::Update()
                 if (!gIsPitcherShowdown
                     && (view->mReplay || scene->mReplay->IsActive() || gReplayActive)) {
                     unsigned int layers;
-                    if (SceneSlot5(track)) {
+                    if (IsTrackLeftHanded(track)) {
                         layers = 1;
                         layers |= (mShownAppearance.mDirtLeftButt ^ 1) << 2;
                         layers |= (mShownAppearance.mDirtRightButt ^ 1) << 1;
@@ -1709,7 +1710,7 @@ void cPlayer::Update()
                         layers |= (mShownAppearance.mIsMinorLeague || mShownAppearance.mOldUniform)
                             << 12;
                     }
-                    if (choice->mTextureId.mFields.mLayerOverride != layers)
+                    if (model->mTextureId.mFields.mLayerOverride != layers)
                         MarkModelChanged(track);
                 }
             }
@@ -1719,37 +1720,37 @@ void cPlayer::Update()
             int isBallShown = mShownBall != 0;
             int hasBat = bat && bat->mDrawnPlayer == this;
             int hasSecondBat = secondBat && secondBat->mDrawnPlayer == this;
-            if (choice) {
-                int isFar = choice->mPriority == 3;
+            if (model) {
+                int isFar = model->mPriority == 3;
                 if (gDisplayLodStats) {
                     switch (track) {
                     case cSceneBase::kJumboLayer:
                         PrintDebugText(0.1f, gLodStatsY, "JUMBO: %s[%d],%d", mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     case cSceneBase::kMainLayer:
                         PrintDebugText(0.1f, gLodStatsY, "MAIN: %s[%d],%d", mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     case cSceneBase::kFirstPiPLayer:
                     case cSceneBase::kFirstPiPLayer + 1:
                     case cSceneBase::kLastPiPLayer:
                         PrintDebugText(0.1f, gLodStatsY, "PIP[%d]: %s[%d],%d", track - 1,
                                        mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     case cSceneBase::kInsetLayer:
                         PrintDebugText(0.1f, gLodStatsY, "SCRIPT: %s[%d],%d", mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     default:
                         PrintDebugText(0.1f, gLodStatsY, "UNKNOWN: %s[%d],%d", mAppearance.mLastName,
-                                       mAppearance.mJerseyNumber, choice->mPriority);
+                                       mAppearance.mJerseyNumber, model->mPriority);
                         break;
                     }
                     gLodStatsY += 0.025f;
                 }
-                int isAnimated = IsAnimatedThisFrame(choice->mPriority);
+                int isAnimated = IsAnimatedThisFrame(model->mPriority);
                 if (mLookedTime != time || gFirstGameLoop->IsPaused()) {
                     if (isAnimated) {
                         for (int i = 0; i < 3; ++i)
@@ -1760,7 +1761,7 @@ void cPlayer::Update()
                     }
                     mLookedTime = time;
                 }
-                mNodeAB8->PlaceFace(choice->mPriority);
+                mNodeAB8->PlaceFace(model->mPriority);
                 if (mNodes618[0]->IsPlaying()) {
                     EAGL::TevStage::SetPS2StyleOverBright(true, false);
                     if (hasBat)
@@ -1768,25 +1769,25 @@ void cPlayer::Update()
                     if (hasSecondBat)
                         secondBat->Draw();
                     cActorRenderClient* body = GetBodyPart();
-                    body->SetModel(choice->mBody);
+                    body->SetModel(model->mBody);
                     cActorRenderClient* head = GetHeadPart();
-                    head->SetModel(*choice->mSelected);
+                    head->SetModel(*model->mSelected);
                     cActorRenderClient* shadow = GetShadowPart();
                     int isBelowGround = shown->mPosition.y < -2.0f;
                     if (track == cSceneBase::kJumboLayer || isBelowGround || !mHasShadow[track])
                         shadow->ClearModel();
                     else {
-                        shadow->SetModel(*choice->mShadowModel);
+                        shadow->SetModel(*model->mShadowModel);
                         if (WearsGlove(slot))
-                            choice->mShadowModel->GetGroupSlots()->Enable(15);
+                            model->mShadowModel->GetGroupSlots()->Enable(15);
                         else
-                            choice->mShadowModel->GetGroupSlots()->Disable(15);
+                            model->mShadowModel->GetGroupSlots()->Disable(15);
                     }
                     int isRight = 1;
                     if (shown->mFrame == 9)
-                        isRight = SceneSlot5(track) == 0;
+                        isRight = IsTrackLeftHanded(track) == 0;
                     cBeastLight* light = cBeastLight::Get();
-                    unsigned int area = mArea[choice->mPriority];
+                    unsigned int area = mArea[model->mPriority];
                     if (area >= NUM_LIGHT_AREAS)
                         area = LIGHT_AREA_FIELD;
                     if (!mIsNearMound)
@@ -1794,9 +1795,9 @@ void cPlayer::Update()
                     COORD4 colour = head->GetLight();
                     body->SetDiffuse(body->GetModel(), colour);
                     light->LightPlayer(body, head, area, isRight, view, track, 0, 0.0f);
-                    mDrawnLevel = choice->mPriority;
+                    mDrawnLevel = model->mPriority;
                     cAnimActor::Update();
-                    choice->mLastDrawn = gFrameCount;
+                    model->mLastDrawn = gFrameCount;
                     mFaceTextures->mLastUsed = gFrameCount;
                     if (mIsNearMound == 1 && view->mKind == cPresentationView::kScreenView)
                         DrawMoundShadow();
@@ -1848,35 +1849,35 @@ int cPlayer::IsAnimatedThisFrame(int level)
 }
 
 // Refreshes which hand the player uses, when they are updated and the height of the ground.
-void cPlayer::ClientSlot13()
+void cPlayer::RefreshClient()
 {
     RefreshHandedness();
     mUpdateHalf = GetUpdateHalf();
     RefreshGroundHeight();
 }
 
-// Records where the model for the choice's detail level stands. The catcher is always on the
+// Records where the model of the detail level stands. The catcher is always on the
 // field; the dugouts are below ground, one on each side of the diamond.
-void cPlayer::RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* choice)
+void cPlayer::RefreshArea(int slot, const cAnimTrack* track, cPlayerModel* model)
 {
     int belowGround = track->mPosition.y < -2.0f;
     int leftSide = track->mPosition.x <= 0.0f;
     switch (slot) {
     case 1:
-        mArea[choice->mPriority] = LIGHT_AREA_FIELD;
+        mArea[model->mPriority] = LIGHT_AREA_FIELD;
         break;
     case 15:
     case 16:
-        mArea[choice->mPriority] = LIGHT_AREA_BULLPEN;
+        mArea[model->mPriority] = LIGHT_AREA_BULLPEN;
         break;
     default:
         if (belowGround) {
             if (leftSide)
-                mArea[choice->mPriority] = LIGHT_AREA_LEFT_DUGOUT;
+                mArea[model->mPriority] = LIGHT_AREA_LEFT_DUGOUT;
             else
-                mArea[choice->mPriority] = LIGHT_AREA_RIGHT_DUGOUT;
+                mArea[model->mPriority] = LIGHT_AREA_RIGHT_DUGOUT;
         } else {
-            mArea[choice->mPriority] = LIGHT_AREA_FIELD;
+            mArea[model->mPriority] = LIGHT_AREA_FIELD;
         }
         break;
     }
@@ -1948,13 +1949,13 @@ void cPlayer::PrepareModel(int track)
                 mShownLevel = GetShownLevel(current);
                 if (mShownLevel != 4) {
                     ++gModelsPrepared;
-                    cPlayerChoice628* choice = mChoices628[current];
+                    cPlayerModel* playerModel = mModels[current];
                     static AssetTextureKey key;
                     FillTextureKey(&key, slot);
                     if (!gKeepModelTextures)
                         gAssetManager->GetTextureCache()->BindModelTextures(
-                            choice->mBody.mModel, mFaceTextures, choice->mPriority, &key);
-                    HideModelParts(choice);
+                            playerModel->mBody.mModel, mFaceTextures, playerModel->mPriority, &key);
+                    HideModelParts(playerModel);
 
                     int hideLegs = 0;
                     if (slot == 1) {
@@ -1970,16 +1971,16 @@ void cPlayer::PrepareModel(int track)
                                 hideLegs = 1;
                         }
                     }
-                    ShowUniform(choice, hideLegs, slot, &key);
-                    ShowHat(choice, slot, &key);
-                    ShowHands(choice, isBallShown, hasBat, slot, &key);
+                    ShowUniform(playerModel, hideLegs, slot, &key);
+                    ShowHat(playerModel, slot, &key);
+                    ShowHands(playerModel, isBallShown, hasBat, slot, &key);
                     if (slot == 1 || slot == 16)
-                        ShowCatcherGear(choice, hideLegs, slot, &key);
+                        ShowCatcherGear(playerModel, hideLegs, slot, &key);
 
                     // The camera's view is copied here, but nothing uses the copy.
                     EAGL::Transform transform;
                     view->mCameraView->CopyViewTransform(&transform);
-                    RefreshArea(slot, shown, choice);
+                    RefreshArea(slot, shown, playerModel);
                     cBeastLight* light = cBeastLight::Get();
                     if (gDrawReflections) {
                         EAGLUtil::SphereMapManager* maps = scene->mSphereMaps;
@@ -1987,7 +1988,7 @@ void cPlayer::PrepareModel(int track)
 
                         // Where GetValue fails it has cleared values already; both places clear it again.
                         float* values = 0;
-                        const EAGL::Model* model = choice->mSelected->mModel;
+                        const EAGL::Model* model = playerModel->mSelected->mModel;
                         EAGL::Model::VariableTable::iterator variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
                         if (variable != model->GetVariableTable().end()) {
@@ -1999,7 +2000,7 @@ void cPlayer::PrepareModel(int track)
                             maps->GetUVOffset(0, values[2], values[3]);
                         }
 
-                        model = choice->mBody.mModel;
+                        model = playerModel->mBody.mModel;
                         variable =
                             model->GetVariableTable().find_first("Coordinate4::SphereMapScaleOffset");
                         if (variable != model->GetVariableTable().end()) {
@@ -2025,32 +2026,32 @@ void cPlayer::PrepareModel(int track)
     }
 }
 
-// Releases this choice from every slot and clears its applied texture.
-void cPlayer::ClearAnimationChoice(cPlayerChoice628* choice)
+// Takes a model from every slot that shows it, and the face from the model.
+void cPlayer::ClearModel(cPlayerModel* model)
 {
     for (int slot = 0; slot < 6; ++slot) {
-        if (mChoices628[slot] == choice) {
-            mChoices628[slot] = 0;
-            --choice->mRefCount;
+        if (mModels[slot] == model) {
+            mModels[slot] = 0;
+            --model->mRefCount;
         }
     }
-    choice->SetFaceTexture(0);
+    model->SetFaceTexture(0);
 }
 
-// Releases every occupied choice slot when clearing its recorded owner.
-void cPlayer::ClearAnimationChoicesForOwner(AssetTextureCacheRecord* owner)
+// Lets go of every model when their textures are given to another player.
+void cPlayer::ClearModelsWithTextures(AssetTextureCacheRecord* textures)
 {
     int slot = 0;
-    if (mFaceTextures != owner)
+    if (mFaceTextures != textures)
         return;
 
     mFaceTextures = 0;
     for (; slot < 6; ++slot) {
-        cPlayerChoice628* choice = mChoices628[slot];
-        if (choice) {
-            choice->SetFaceTexture(0);
-            mChoices628[slot] = 0;
-            --choice->mRefCount;
+        cPlayerModel* model = mModels[slot];
+        if (model) {
+            model->SetFaceTexture(0);
+            mModels[slot] = 0;
+            --model->mRefCount;
         }
     }
 }
@@ -2075,8 +2076,8 @@ void cPlayer::ShowModel(int track, int level)
     int shown = 4;
     cShownLevel* last = &mShownLevels[track];
     last->mWanted = level;
-    if (mChoices628[track])
-        shown = mChoices628[track]->mPriority;
+    if (mModels[track])
+        shown = mModels[track]->mPriority;
     if (gOverrideHead || gOverrideRightFielderUniform)
         mModelChanged[track] = 1;
     if (shown != level || mModelChanged[track]) {
@@ -2094,9 +2095,9 @@ void cPlayer::ShowModel(int track, int level)
             int slot = GetTrack(track)->mFrame;
             AssetTextureKey key;
             FillTextureKey(&key, slot);
-            if (shown != level || !mChoices628[track] || mModelChanged[track])
+            if (shown != level || !mModels[track] || mModelChanged[track])
                 needsModel = 1;
-            else if (!(mChoices628[track]->mTextureId == ModelTextureId(&key)))
+            else if (!(mModels[track]->mTextureId == ModelTextureId(&key)))
                 needsModel = 1;
             if (!mFaceTextures || mModelChanged[track])
                 needsTextures = 1;
@@ -2110,7 +2111,7 @@ void cPlayer::ShowModel(int track, int level)
                         FaceTextureId id(wanted);
                         if (!id.IsSamePlayer(mFaceTextures->mId) || track == 1) {
                             needsModel = 1;
-                            ClearAnimationChoicesForOwner(mFaceTextures);
+                            ClearModelsWithTextures(mFaceTextures);
                             mFaceTextures = textures;
                         }
                     } else {
@@ -2120,22 +2121,22 @@ void cPlayer::ShowModel(int track, int level)
                 changed = 1;
             }
             if (needsModel) {
-                cPlayerChoice628* choice = gAssetManager->GetPackedAssetCache()->GetPlayerModel(this, level, &key);
-                if (mChoices628[track] != choice) {
-                    if (mChoices628[track]) {
-                        if (mChoices628[track]->mRefCount == 1)
-                            ClearAnimationChoice(mChoices628[track]);
+                cPlayerModel* model = gAssetManager->GetPackedAssetCache()->GetPlayerModel(this, level, &key);
+                if (mModels[track] != model) {
+                    if (mModels[track]) {
+                        if (mModels[track]->mRefCount == 1)
+                            ClearModel(mModels[track]);
                         else
-                            --mChoices628[track]->mRefCount;
+                            --mModels[track]->mRefCount;
                     }
-                    if (choice) {
-                        ++choice->mRefCount;
-                        choice->mOwner = this;
-                        mShownLevels[track].mShown = choice->mPriority;
+                    if (model) {
+                        ++model->mRefCount;
+                        model->mOwner = this;
+                        mShownLevels[track].mShown = model->mPriority;
                     } else {
                         mShownLevels[track].mShown = 4;
                     }
-                    mChoices628[track] = choice;
+                    mModels[track] = model;
                 }
                 changed = 1;
             }
@@ -2145,31 +2146,31 @@ void cPlayer::ShowModel(int track, int level)
     } else if (level != 4) {
         mModelReady[track] = 1;
     }
-    if (mChoices628[track])
-        mChoices628[track]->mLastShown[track] = gFrameCount;
+    if (mModels[track])
+        mModels[track]->mLastShown[track] = gFrameCount;
     if (mFaceTextures && mShownLevels[track].mShown != 4)
         mFaceTextures->mLastUsed = gFrameCount;
-    if (changed && mChoices628[track]) {
-        EAGL::Model* model = mChoices628[track]->mSelected->mModel;
+    if (changed && mModels[track]) {
+        EAGL::Model* model = mModels[track]->mSelected->mModel;
         if (gDebugEnabled && gOverrideHead)
             mAppearance.mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex);
-        if (mChoices628[track]->mPriority)
-            mChoices628[track]->SelectModelVariant(mAppearance.mFace2004Style);
-        mChoices628[track]->SetFaceTexture(mFaceTextures->mVariant.mShape);
+        if (mModels[track]->mPriority)
+            mModels[track]->SelectModelVariant(mAppearance.mFace2004Style);
+        mModels[track]->SetFaceTexture(mFaceTextures->mVariant.mShape);
         model->SetTexture("mout", gAssetManager->GetTextureCache()->GetMouthTexture());
         model->SetTexture("teet", gAssetManager->GetTextureCache()->GetTeethTexture());
         PrepareModel(track);
     }
 }
 
-// The detail level of the choice a track showed this frame, 4 when it showed none.
+// The detail level of the model a track showed this frame, 4 when it showed none.
 int cPlayer::GetShownLevel(int track)
 {
     if (track != -1) {
-        cPlayerChoice628* choice = mChoices628[track];
+        cPlayerModel* model = mModels[track];
         int level = 4;
-        if (choice && choice->mLastShown[track] == gFrameCount)
-            level = choice->mPriority;
+        if (model && model->mLastShown[track] == gFrameCount)
+            level = model->mPriority;
         return level;
     }
     return mShownLevel;
@@ -2182,13 +2183,13 @@ int cPlayer::GetDrawnLevel() const
 }
 
 // Finds the best priority across the occupied slots, stopping at priority zero.
-int cPlayer::GetBestChoicePriority()
+int cPlayer::GetBestModelPriority()
 {
     int priority = 4;
     for (int slot = 0; slot < 6; ++slot) {
-        cPlayerChoice628* choice = mChoices628[slot];
-        if (choice && choice->mPriority < priority) {
-            priority = choice->mPriority;
+        cPlayerModel* model = mModels[slot];
+        if (model && model->mPriority < priority) {
+            priority = model->mPriority;
             if (priority == 0)
                 break;
         }
@@ -2368,11 +2369,11 @@ void cPlayer::DrawMoundShadow()
     }
 }
 
-// Hides every piece of the model a choice shows, before the ones this player wears are shown.
-void cPlayer::HideModelParts(cPlayerChoice628* choice)
+// Hides every piece of a model, before the ones this player wears are shown.
+void cPlayer::HideModelParts(cPlayerModel* model)
 {
-    HideModelParts(choice->mBody.GetGroupSlots());
-    HideModelParts(choice->mShadowModel->GetGroupSlots());
+    HideModelParts(model->mBody.GetGroupSlots());
+    HideModelParts(model->mShadowModel->GetGroupSlots());
 }
 
 void cPlayer::HideModelParts(RenderModelGroupSlots* parts)
@@ -2382,12 +2383,12 @@ void cPlayer::HideModelParts(RenderModelGroupSlots* parts)
         parts->Disable(i);
 }
 
-// Shows the uniform on the choice's body and on the model of its shadow.
-void cPlayer::ShowUniform(cPlayerChoice628* choice, int hideLegs, int slot,
+// Shows the uniform on the model's body and on the one of its shadow.
+void cPlayer::ShowUniform(cPlayerModel* model, int hideLegs, int slot,
                           const AssetTextureKey* key)
 {
-    ShowUniform(choice->mBody.GetGroupSlots(), hideLegs, slot, key);
-    ShowUniform(choice->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
+    ShowUniform(model->mBody.GetGroupSlots(), hideLegs, slot, key);
+    ShowUniform(model->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
 }
 
 // The maker's mark for the sleeve of the jacket or shirt the player has on, on their throwing arm's
@@ -2457,12 +2458,12 @@ void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
     }
 }
 
-// Shows the hands, gloves and guards on the choice's body and on the model of its shadow.
-void cPlayer::ShowHands(cPlayerChoice628* choice, int unused, int holdingBat, int slot,
+// Shows the hands, gloves and guards on the model's body and on the one of its shadow.
+void cPlayer::ShowHands(cPlayerModel* model, int unused, int holdingBat, int slot,
                         const AssetTextureKey* key)
 {
-    ShowHands(choice->mBody.GetGroupSlots(), unused, holdingBat, slot, 0, key);
-    ShowHands(choice->mShadowModel->GetGroupSlots(), unused, holdingBat, slot, 1, key);
+    ShowHands(model->mBody.GetGroupSlots(), unused, holdingBat, slot, 0, key);
+    ShowHands(model->mShadowModel->GetGroupSlots(), unused, holdingBat, slot, 1, key);
 }
 
 // Shows the player's hands, with a glove on the left one in the field, then the batter's shin and
@@ -2518,13 +2519,13 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
     case 0:
         break;
     case 1:
-        if (SceneSlot5(1))
+        if (IsTrackLeftHanded(1))
             parts->Enable(PART_WRISTBLR);
         else
             parts->Enable(PART_WRISTBL);
         break;
     case 2:
-        if (SceneSlot5(1))
+        if (IsTrackLeftHanded(1))
             parts->Enable(PART_WRISTBL);
         else
             parts->Enable(PART_WRISTBLR);
@@ -2534,13 +2535,13 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
         parts->Enable(PART_WRISTBLR);
         break;
     case 4:
-        if (SceneSlot5(1))
+        if (IsTrackLeftHanded(1))
             parts->Enable(PART_WRISTBSR);
         else
             parts->Enable(PART_WRISTBS);
         break;
     case 5:
-        if (SceneSlot5(1))
+        if (IsTrackLeftHanded(1))
             parts->Enable(PART_WRISTBS);
         else
             parts->Enable(PART_WRISTBSR);
@@ -2555,13 +2556,13 @@ void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat
 // Shows what is on the player's head: a helmet for the batter, the runners and the player on deck,
 // once there were helmets; a mask for the umpire behind the plate; a cap for everybody else. With
 // nothing on it, the head's hair shows. The catchers' headgear is part of their gear.
-void cPlayer::ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey* key)
+void cPlayer::ShowHat(cPlayerModel* model, int slot, const AssetTextureKey* key)
 {
     if (slot == 1 || slot == 16)
         return;
 
-    RenderModelGroupSlots* parts = choice->mBody.GetGroupSlots();
-    RenderModelGroupSlots* head = choice->mSelected->GetGroupSlots();
+    RenderModelGroupSlots* parts = model->mBody.GetGroupSlots();
+    RenderModelGroupSlots* head = model->mSelected->GetGroupSlots();
     int wearingHat = 1;
     if (gOverrideHatDecision)
         wearingHat = gWearingHat;
@@ -2600,15 +2601,15 @@ void cPlayer::ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey*
     }
 }
 
-// Shows the catcher's gear on the choice's body and on the model of its shadow. The helmet with a
+// Shows the catcher's gear on the model's body and on the one of its shadow. The helmet with a
 // cage leaves the hair showing.
-void cPlayer::ShowCatcherGear(cPlayerChoice628* choice, int hideLegs, int slot,
+void cPlayer::ShowCatcherGear(cPlayerModel* model, int hideLegs, int slot,
                               const AssetTextureKey* key)
 {
-    ShowCatcherGear(choice->mBody.GetGroupSlots(), hideLegs, slot, key);
+    ShowCatcherGear(model->mBody.GetGroupSlots(), hideLegs, slot, key);
     if (mAppearance.mCatcherMask)
-        choice->mSelected->GetGroupSlots()->Enable(HEAD_PART_HAIR);
-    ShowCatcherGear(choice->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
+        model->mSelected->GetGroupSlots()->Enable(HEAD_PART_HAIR);
+    ShowCatcherGear(model->mShadowModel->GetGroupSlots(), hideLegs, slot, key);
 }
 
 // Shows the mask or helmet, the chest protector and the shin guards.
@@ -2627,7 +2628,7 @@ void cPlayer::ShowCatcherGear(RenderModelGroupSlots* parts, int hideLegs, int sl
         parts->Enable(PART_SHIN);
 }
 
-void cPlayer::Unk80242E28(float value)
+void cPlayer::SetRunRateScale(float value)
 {
     float old = mFloat8EC;
     mFloat8EC = value;
@@ -2705,13 +2706,13 @@ void cPlayer::ClearTrack(int track)
         SetNoPose(1);
         mShownSlot = 13;
     }
-    if (mModelNoPose == 0 && (mSlot == 13 || mSlot == 17 || mSlot == 16 || gUnk8061D2B0)) {
+    if (mModelNoPose == 0 && (mSlot == 13 || mSlot == 17 || mSlot == 16 || gAnimationsOff)) {
         cAnimTrack* empty = &mTracks[track];
         empty->mWeight = 0.0f;
         empty->mNoPose = 0;
         empty->mPosition = mPosition;
         empty->mFrame = mSlot;
-        empty->mFlag = SceneSlot4();
+        empty->mFlag = IsLeftHanded();
     }
 }
 
@@ -2771,12 +2772,12 @@ static inline void WritePosition(unsigned int** stream, COORD3 position)
 int cPlayer::SavePose(unsigned int** stream)
 {
     if (mModelNoPose == 0 &&
-        !((mSlot == 13 || mSlot == 17 || mSlot == 16 || gUnk8061D2B0) && !mFlag71C_1000)) {
+        !((mSlot == 13 || mSlot == 17 || mSlot == 16 || gAnimationsOff) && !mFlag71C_1000)) {
         cPlayerPoseHeader header;
         header.mNoPose = mModelNoPose;
         header.mMode = 0;
         header.mSlot = mSlot;
-        header.mLeftHanded = SceneSlot4();
+        header.mLeftHanded = IsLeftHanded();
         COORD3 place = GetVec320();
         place.y = GetVec32C().y;
         cPlayerPoseState state;
@@ -2858,13 +2859,13 @@ int cPlayer::SavePose(unsigned int** stream)
 }
 
 // The first optional player test used by the presentation code is off in retail.
-bool cPlayer::Unk80243944()
+bool cPlayer::IsReplayPrimaryFielder()
 {
     return false;
 }
 
 // The second optional player test used by the presentation code is off in retail.
-bool cPlayer::Unk8024394C()
+bool cPlayer::IsReplaySecondaryFielder()
 {
     return false;
 }
@@ -2883,14 +2884,14 @@ void cPlayer::SetTrack(int track, const unsigned int* from, const unsigned int* 
     cAnimTrack* shown = &mTracks[track];
     int oldSlot = shown->mFrame;
     int wasLeftHanded = shown->mFlag;
-    if (gUnk8061D2B0) {
+    if (gAnimationsOff) {
         shown->mWeight = weight;
         shown->mNoPose = 0;
         shown->mPosition = mPosition;
         shown->mFrame = mSlot;
         if (oldSlot != shown->mFrame)
             MarkModelChanged(track);
-        shown->mFlag = SceneSlot4();
+        shown->mFlag = IsLeftHanded();
         if (wasLeftHanded != shown->mFlag)
             MarkModelChanged(track);
         mShownSlot = shown->mFrame;
@@ -2928,7 +2929,7 @@ void cPlayer::SetTrack(int track, const unsigned int* from, const unsigned int* 
     }
 }
 
-float gUnk8061D488 = 3.0f; // in feet
+float gCatcherStandBackFeet = 3.0f; // in feet
 
 // Places the player's model where a track has them. In the main view the catcher stands back a
 // little while the camera is close behind them, and the pitcher moves with the ball as a replay is
@@ -2942,8 +2943,8 @@ void cPlayer::ApplyTrack(int track)
         if (shown->mFrame == 1 && !mScene->mReplay->IsActive()) {
             cPresentationCamera* camera = mScene->GetLayerCamera(1);
             if (camera && camera->GetTunables() && camera->GetTunables()->IsCatcherMoved()) {
-                position.x -= gUnk8061D488 * 12.0f;
-                position.z -= gUnk8061D488 * 12.0f;
+                position.x -= gCatcherStandBackFeet * 12.0f;
+                position.z -= gCatcherStandBackFeet * 12.0f;
                 shown->mPosition = position;
             }
         }
@@ -2968,9 +2969,9 @@ struct cUnpackedLook {
 void cPlayer::UpdatePose(int track)
 {
     cAnimTrack* shown = GetTrack(track);
-    if (shown->mFrame == 13 || shown->mFrame == 17 || shown->mFrame == 16 || gUnk8061D2B0) {
+    if (shown->mFrame == 13 || shown->mFrame == 17 || shown->mFrame == 16 || gAnimationsOff) {
         mShownAppearance = mAppearance;
-        shown->mFlag = SceneSlot4();
+        shown->mFlag = IsLeftHanded();
         cAnimationNode** nodes = mNodes618;
         cAnimationNode* node0 = nodes[0];
         cAnimationNode* node1 = nodes[1];
@@ -3090,7 +3091,7 @@ void cPlayer::UpdatePose(int track)
 }
 
 // Wraps the requested facing angle to within half a turn of zero.
-void cPlayer::Unk80244858(float angle)
+void cPlayer::SetWrappedHeading(float angle)
 {
     float heading = AngleBetween(angle, 0.0f);
     mNodes618[0]->SetHeading(heading);
@@ -3393,7 +3394,7 @@ void cPlayer::OnEvent(int event, cGameEvent* payload, int value)
         isHandled = 1;
         break;
     case ANIMEVENT_DROPBALL:
-        Unk8024D178(0);
+        SetThrowReceiver(0);
         mPos91C = gNoCoords;
         break;
     case ANIMEVENT_LAUNCHTWOMANMOVE: {
@@ -3507,7 +3508,7 @@ void cPlayer::SetRepeatedCatch(float frames, int kind, int difficulty, int isJug
 }
 
 // Schedules a selection with an optional catch goal, or clears the active word.
-void cPlayer::Unk802456C8(float delay, int active, cCatchGoal* goal)
+void cPlayer::SetCatchWindow(float delay, int active, cCatchGoal* goal)
 {
     if (active == 1) {
         mFloat90C = delay + mScene->GetFrameTime();
@@ -3816,7 +3817,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         int isOut = mScene->mUnk700->mUmpireAI->OnBallCaught(ball, this, &outBase);
         ball->Catch(this, fraction);
         SetFloat74(mScene->GetFrameTime());
-        mRecord734.SetInUse(kValue15, 1);
+        mChooserValues.SetInUse(kValue15, 1);
         cCaughtEvent event;
         int eventKind = GetCatchEventKind(kind);
         event.Set(this, ball->mThrower, eventKind, ball->mAction);
@@ -3971,7 +3972,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         mScene->mUnk700->mFielderAI->ReleaseThrow(this);
     mScene->mUnk700->mFielderAI->ForgetBaseTimes();
     for (cPlayerAction* action = mActions; action; action = action->mNext) {
-        if (action->mKind == 5 && ((cActionGoalUnk5*)action->mPayload)->GetUnk54() == 2) {
+        if (action->mKind == 5 && ((cThrowGoal*)action->mPayload)->GetUnk54() == 2) {
             RollDoublePlayThrowInjury();
             break;
         }
@@ -3983,7 +3984,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
     COORD3 target = gNoCoords;
     float distance = 0.0f;
     int isAimed = 1;
-    cPlayer* receiver = mPlayer918;
+    cPlayer* receiver = mThrowReceiver;
     if (receiver) {
         target = receiver->mPos8F8;
         distance = Length(Subtract(hand, target));
@@ -4022,7 +4023,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mScene->mUnk700->NotifyBullpenBallEvent(ball);
     } else if (mThrowKind == kThrowFielder) {
-        cActionGoalUnk5* goal = GetThrow();
+        cThrowGoal* goal = GetThrow();
         unsigned int difficulty = goal ? goal->GetThrowDifficultyForPlayer(this) : 0;
         const float lowDepth = 24.0f;
         mThrowDifficulty = difficulty;
@@ -4121,7 +4122,7 @@ float gUnk8061D4A0 = 3.0f;
 float gUnk8061D4A4 = 0.2f;
 float gUnk8061D4A8 = 0.5f;
 float gUnk8061D4AC = 1.0f;
-float gUnk8061D4B0 = 0.1f;
+float gOutfieldWaitStartTime = 0.1f;
 
 // How long the player would take to run a distance, in seconds, from the start given or, without
 // one, from the way they are now.
@@ -4140,7 +4141,7 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
         rate = *runRate;
     else
         rate = GetRunRate(mode);
-    bool isRunning = isStarting || Unk8026DC5C(this, start);
+    bool isRunning = isStarting || IsRunningAnimation(this, start);
     float turn = 0.0f;
     if (facing)
         turn = Abs(AngleBetween(*facing, heading));
@@ -4251,7 +4252,7 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
                     break;
                 }
                 if (isWaiting && IsAnimationCode4(this, start))
-                    startTime += gUnk8061D4B0;
+                    startTime += gOutfieldWaitStartTime;
                 distance -= (1.0f - done) * startDistance;
                 time += distance / rate;
                 time += (1.0f - done) * startTime;
@@ -4438,7 +4439,7 @@ int cPlayer::MustSlowDownFor(const COORD3& point)
 // already.
 float cPlayer::GetTimeToBase(int base, int mode, int)
 {
-    mRecord734.UsePlan();
+    mChooserValues.UsePlan();
     SetPlaySpeed(-1.0f);
     COORD3 point = kBasePositions[base];
     COORD3 from = mPosition;
@@ -4465,7 +4466,7 @@ float cPlayer::GetTimeToBase(int base, int mode, int)
         part = GetRunTime(&start, point, mode, 6, 0);
         time += part;
     }
-    mRecord734.Restore();
+    mChooserValues.Restore();
     return time;
 }
 
@@ -4530,7 +4531,7 @@ float cPlayer::GetRunSpeed()
 {
     float fast = GetFastRunSpeed();
     float slow = GetSlowRunSpeed();
-    cPlayerPart58C* running = this;
+    cPlayerRunner* running = this;
     float progress = running->mFloat4C;
     if (mSlot == 9 && running->mTargetBase < 0) {
         cAIManager* manager = mScene->mUnk700;
@@ -5020,7 +5021,7 @@ void cPlayer::KeepOffWalls()
     if (IsAnimationCode20To27(this, 0)) {
         unsigned int kind = mNodes618[0]->mKindId;
         if (kind == 0x51A70327) {
-            int value = mRecord734.GetInt(kValue35);
+            int value = mChooserValues.GetInt(kValue35);
             if (value == 1 || value == 3 || value == 4 || value == 5 || value == 6 || value == 7
                 || value == 8)
                 scale = 0.1f;
@@ -5034,7 +5035,7 @@ void cPlayer::KeepOffWalls()
         } else if (kind == 0x61469778 || kind == 0x0B0B3C8F) {
             scale = 0.7f;
         }
-    } else if (Unk8026DC5C(this, 0) || IsAnimationCode13To15(this, 0)) {
+    } else if (IsRunningAnimation(this, 0) || IsAnimationCode13To15(this, 0)) {
         if (mScene->mBall->mAttachedPlayer == this) {
             running = 18.0f;
             holding = 18.0f;
@@ -5167,7 +5168,7 @@ void cPlayer::SetFieldSlot(int slot)
         SetModelNoPose(1);
     if (mSlot != slot) {
         mSlot = slot;
-        ClientSlot13();
+        RefreshClient();
     }
 }
 
@@ -5226,10 +5227,10 @@ int cPlayer::GetBodyType(unsigned int boneProfile)
 }
 
 // Refreshes the settings cached by the player's running, pitching and rating parts.
-void cPlayer::Unk8024C0D0()
+void cPlayer::RefreshFromRatings()
 {
     RefreshRunScale();
-    Unk802526D8();
+    RefreshPitcherRatings();
     RefreshRunnerRatings();
     mBattingRatings.RefreshRatings();
 }
@@ -5551,15 +5552,15 @@ int cPlayer::HasNoController()
     return mScene->GetControllerSlot(mInt708) == -1;
 }
 
-// Starts with an unset position when recording the player selected by the chooser.
-void cPlayer::Unk8024D178(cPlayer* player)
+// Says who the next throw goes to. Where it goes is not known yet.
+void cPlayer::SetThrowReceiver(cPlayer* player)
 {
-    mPlayer918 = player;
+    mThrowReceiver = player;
     mPos91C = gNoCoords;
 }
 
 // Keeps the position supplied by the animation chooser.
-void cPlayer::Unk8024D1A4(const COORD3& point)
+void cPlayer::SetThrowAimPoint(const COORD3& point)
 {
     mPos8F8 = point;
 }
@@ -5597,7 +5598,7 @@ int cPlayer::IsMovingWithPlayer()
         if (pickup && pickup->GetRunner())
             return 1;
         cMoveGoal* move = (cMoveGoal*)GetAction10Data();
-        if (move && move->GetUnk78())
+        if (move && move->GetRunnerToTag())
             return 1;
     }
     return 0;
@@ -5764,7 +5765,7 @@ int cPlayer::IsStepping(int* closer, float* timeLeft)
     if (timeLeft)
         *timeLeft = 0.0f;
     if (action) {
-        cActionGoal17* step = action->GetStep();
+        cBatterStepGoal* step = action->GetStep();
         if (step) {
             int direction = step->GetUnk48();
             if ((direction == 1 || direction == 2) && step->GetUnk4C()) {
@@ -5792,7 +5793,7 @@ bool cPlayer::GetSpecialSignature(int* signature)
     bool hasSignature = false;
     int stance = Get(PLAYERATTRIB_BATTINGSTANCE);
     int name = Get(PLAYERATTRIB_AUDIOID);
-    if (SceneSlot4()) {
+    if (IsLeftHanded()) {
         if (stance == 37 && name == 461) {
             *signature = 2;
             hasSignature = true;

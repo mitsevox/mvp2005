@@ -1,5 +1,3 @@
-// Both SN maps place this approximation in sndi_sin.o.
-
 // Approximates sine for an angle in radians using terms through the thirteenth power.
 float SNDI_sin(float angle) {
     const float turn = 6.2831855f;

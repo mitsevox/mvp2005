@@ -20,7 +20,7 @@ public:
     // Identifies camera transition commands in the tuning list.
     virtual unsigned int GetTypeId() { return 0xFFA19369; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
     virtual int Update(cScriptCommandContext*, int, float, float, float);
     virtual float GetRemainingTime(float elapsed);

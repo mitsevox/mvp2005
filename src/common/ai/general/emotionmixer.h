@@ -19,7 +19,7 @@ public:
     virtual unsigned int GetTypeId() { return 0xEF8A9748; }
     virtual cTunables* Create();
     // Inherited tuning hook. The original parameter list is unresolved.
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     // The class name presented to the tuning system.
     static const char* ClassName() { return "cEmotionMixer"; }

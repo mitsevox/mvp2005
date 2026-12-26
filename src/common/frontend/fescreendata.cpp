@@ -16,9 +16,9 @@ cFEScreenData::cFEScreenData()
 // Called when a game mode is picked, so that a mode starts with no choices left from another.
 void cFEScreenData::SetToDefaults()
 {
-    ResetUnk000();
-    ResetUnk010();
-    ResetUnk014();
+    ResetCalendarMonth();
+    ResetRightBarPage();
+    ResetPlayoffSeries();
     ResetTicker();
     mContractPlayer = 0;
     mUnk038 = 0;
@@ -27,25 +27,25 @@ void cFEScreenData::SetToDefaults()
     mEmailFolder = 0;
     mEmailPlace = 0;
     mDeletesEmail = 0;
-    mUnk064 = 0;
-    mUnk068 = 0;
+    mIsInboxRead = 0;
+    mInboxReadDay = 0;
     mUnk06C = 0;
-    mUnk070 = 0;
-    mUnk074 = 0;
+    mEmailPlayer = 0;
+    mPlayerInfoPage = 0;
     mUnk078 = 0;
-    mUnk07C = 0;
-    mUnk080 = 0;
-    mUnk084 = 1;
-    mUnk088 = 0;
+    mLeagueNewsTopic = 0;
+    mLeagueNewsTeam = 0;
+    mLeadersAreBatters = 1;
+    mLeadersStat = 0;
     ClearDatabaseLinkRow(&mLinkRow);
     mOfferedTeam = 0;
     mIsFired = 0;
     mPickList.Clear();
     mUnk4C0 = 0;
-    mUnk4C4 = 6;
-    mUnk4C8 = 0;
+    mCardAction = 6;
+    mCardSections = 0;
     mUnk4CC = 0;
-    mUnk4D0 = 0;
+    mCardFileName = 0;
     mSaveAction = 6;
     mSaveSections = 0;
     mSaveFileName = 0;
@@ -93,13 +93,13 @@ void cFEScreenData::SetToDefaults()
     mUnk590 = 0;
     mUnk594 = 0;
     SetUnk59C(0, 0);
-    mUnk600 = 0;
+    mTeamLevel = 0;
     mUnk604 = 0;
     mUnk608 = -1;
     mUnk60C = 0;
     mUnk610 = -1;
-    mUnk614 = 0;
-    mUnk618 = 5;
+    mReturnsToProfiles = 0;
+    mProfilesPad = 5;
     mMoundVisit = MOUND_VISIT_NO_EFFECT;
     mPlayerToReplace = 0;
     mIsStealOrdered = 0;
@@ -110,13 +110,13 @@ void cFEScreenData::SetToDefaults()
     mIsRetirement = 0;
     mGamesToPlay = 0;
     mDay = 0;
-    mUnk644 = 0;
+    mDecisionDay = 0;
     mShowsGameStats = 0;
     mStadiumUpgrade = 6;
     mPromotionGame = -1;
     mPromotionSecondGame = -1;
     mUnk658 = 24;
-    mUnk65C = 0;
+    mPitcherHand = 0;
     mContractStaff = 0;
     mContractPosition = 0;
     mIsContractFromStaff = 0;
@@ -124,125 +124,128 @@ void cFEScreenData::SetToDefaults()
     mPayrollLevel = 4;
 }
 
-// A date before every season stands for none.
-void cFEScreenData::ResetUnk000()
+// The calendar starts with the first month. A date before every season stands for none.
+void cFEScreenData::ResetCalendarMonth()
 {
-    mUnk000 = 1;
-    mUnk004 = 0;
-    mUnk008 = 0;
+    mCalendarMonth = 1;
+    mCalendarSquare = 0;
+    mCalendarMonthIndex = 0;
     mDate.day = 1;
     mDate.month = 1;
     mDate.year = 1000;
 }
 
-// Stores three values that travel together; the date is not touched.
-void cFEScreenData::SetUnk000(int a, int b, int c)
+// Remembers the month the calendar shows, the square that is lit up in it and the place of the
+// month in the list, for when the screen comes back. The date is not touched.
+void cFEScreenData::SetCalendarMonth(int month, int square, int monthIndex)
 {
-    mUnk000 = a;
-    mUnk004 = b;
-    mUnk008 = c;
+    mCalendarMonth = month;
+    mCalendarSquare = square;
+    mCalendarMonthIndex = monthIndex;
 }
 
-// Reads the three values that SetUnk000 stores.
-void cFEScreenData::GetUnk000(int* a, int* b, int* c)
+// Tells where the calendar was left.
+void cFEScreenData::GetCalendarMonth(int* month, int* square, int* monthIndex)
 {
-    *a = mUnk000;
-    *b = mUnk004;
-    *c = mUnk008;
+    *month = mCalendarMonth;
+    *square = mCalendarSquare;
+    *monthIndex = mCalendarMonthIndex;
 }
 
-// Clears the second group of three values.
-void cFEScreenData::ResetUnk014()
+// Goes back to the first series of the first round of the playoffs.
+void cFEScreenData::ResetPlayoffSeries()
 {
-    mUnk014 = 0;
-    mUnk018 = 0;
-    mUnk01C = 0;
+    mPlayoffRound = 0;
+    mPlayoffPlace = 0;
+    mPlayoffLeague = 0;
 }
 
-// Stores the second group of three values.
-void cFEScreenData::SetUnk014(int a, int b, int c)
+// Remembers the series that is lit up in the playoff tree: its round, its place in the round and
+// the league.
+void cFEScreenData::SetPlayoffSeries(int round, int place, int league)
 {
-    mUnk014 = a;
-    mUnk018 = b;
-    mUnk01C = c;
+    mPlayoffRound = round;
+    mPlayoffPlace = place;
+    mPlayoffLeague = league;
 }
 
-// Reads the second group of three values.
-void cFEScreenData::GetUnk014(int* a, int* b, int* c)
+// Tells which series of the playoffs was lit up.
+void cFEScreenData::GetPlayoffSeries(int* round, int* place, int* league)
 {
-    *a = mUnk014;
-    *b = mUnk018;
-    *c = mUnk01C;
+    *round = mPlayoffRound;
+    *place = mPlayoffPlace;
+    *league = mPlayoffLeague;
 }
 
-// Stores the number that the round of the playoffs is looked up with (cFERoundIs).
-void cFEScreenData::SetUnk600(int value)
+// Chooses the level, majors to A, whose club in the user's organization the screens show.
+void cFEScreenData::SetTeamLevel(int level)
 {
-    mUnk600 = value;
+    mTeamLevel = level;
 }
 
-// Looks the number up in the database's first label row.
-int cFEScreenData::GetUnk600Payload()
+// Finds the club of the user's organization that plays at the chosen level.
+int cFEScreenData::GetLevelTeam()
 {
-    return GetAffiliate(gDatabase->GetLabelRowWord(0), mUnk600);
+    return GetAffiliate(gDatabase->GetLabelRowWord(0), mTeamLevel);
 }
 
-// Clears the value beside the date.
-void cFEScreenData::ResetUnk010()
+// The bar at the right of the franchise screens starts on its first page.
+void cFEScreenData::ResetRightBarPage()
 {
-    mUnk010 = 0;
+    mRightBarPage = 0;
 }
 
-// A zero value needs a higher key than the one kept, and does not change the key.
-void cFEScreenData::SetUnk064(int value, int key)
+// The inbox counts as unread again only when there is a message of a later day than the last one
+// that was there when the user left it.
+void cFEScreenData::SetInboxRead(int isRead, int day)
 {
-    if (value == 0) {
-        if (key > mUnk068)
-            mUnk064 = 0;
+    if (isRead == 0) {
+        if (day > mInboxReadDay)
+            mIsInboxRead = 0;
     } else {
-        mUnk064 = value;
-        mUnk068 = key;
+        mIsInboxRead = isRead;
+        mInboxReadDay = day;
     }
 }
 
-// Stores one value that screens hand on.
-void cFEScreenData::SetUnk074(int value)
+// Chooses the page of the player info bar that DEPTHCHART opens for the player of an email.
+void cFEScreenData::SetPlayerInfoPage(int page)
 {
-    mUnk074 = value;
+    mPlayerInfoPage = page;
 }
 
-// Reads the value that SetUnk074 stores; 0 when no screen has set it.
-int cFEScreenData::GetUnk074()
+// Tells which page to open the bar on; 0 when no email has chosen one.
+int cFEScreenData::GetPlayerInfoPage()
 {
-    return mUnk074;
+    return mPlayerInfoPage;
 }
 
-// Stores a pair of values that screens hand on.
-void cFEScreenData::SetUnk07C(int a, int b)
+// Chooses the topic and the team that the league news opens on.
+void cFEScreenData::SetLeagueNews(int topic, int team)
 {
-    mUnk07C = a;
-    mUnk080 = b;
+    mLeagueNewsTopic = topic;
+    mLeagueNewsTeam = team;
 }
 
-// Reads the pair that SetUnk07C stores.
-void cFEScreenData::GetUnk07C(int* a, int* b)
+// Tells what the league news opens on.
+void cFEScreenData::GetLeagueNews(int* topic, int* team)
 {
-    *a = mUnk07C;
-    *b = mUnk080;
+    *topic = mLeagueNewsTopic;
+    *team = mLeagueNewsTeam;
 }
 
-// Stores another pair, which starts out as 1 and 0.
-void cFEScreenData::SetUnk084(int a, int b)
+// Chooses whether the screen of the leaders shows batters or pitchers, and in which statistic.
+void cFEScreenData::SetLeagueLeaders(int areBatters, int stat)
 {
-    mUnk084 = a;
-    mUnk088 = b;
+    mLeadersAreBatters = areBatters;
+    mLeadersStat = stat;
 }
 
-// Reads the pair that SetUnk084 stores.
-void cFEScreenData::GetUnk084(int* a, int* b)
+// Tells what the screen of the leaders opens on.
+void cFEScreenData::GetLeagueLeaders(int* areBatters, int* stat)
 {
-    *a = mUnk084;
-    *b = mUnk088;
+    *areBatters = mLeadersAreBatters;
+    *stat = mLeadersStat;
 }
 
 // The line of FTICKER starts from the beginning again.
@@ -288,14 +291,15 @@ int cFEScreenData::GetDay() const
     return mDay;
 }
 
-// Remembers the season's current day a second time, apart from the day to show.
-void cFEScreenData::SetUnk644ToCurrent()
+// Remembers the current day as the one the menu of the franchise was last shown on. The menu plays
+// its change of date when the day to show is later.
+void cFEScreenData::SetDecisionDayToCurrent()
 {
-    mUnk644 = cSeason::Get()->GetCurrentDay();
+    mDecisionDay = cSeason::Get()->GetCurrentDay();
 }
 
-// Reads the day that SetUnk644ToCurrent remembered.
-int cFEScreenData::GetUnk644() const
+// Tells on which day the menu of the franchise was last shown.
+int cFEScreenData::GetDecisionDay() const
 {
-    return mUnk644;
+    return mDecisionDay;
 }

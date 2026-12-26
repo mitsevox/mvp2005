@@ -9,7 +9,7 @@
 #include "common/delimitedtext.h"
 #include "common/render/native_render_api.h"
 #include "common/render/native_render_resources.h"
-#include "eagl/Unk803D7868.h"
+#include "eagl/modelinstance.h"
 #include "eagl/device.h"
 #include "eagl/tar.h"
 #include "eagl/tevstage.h"
@@ -125,7 +125,7 @@ void cFlagRender::SetWindSpeed(float speed)
 }
 
 // Moves both animations on by the frames that have gone by, and shows them as they are now.
-void cFlagRender::ClientSlot5()
+void cFlagRender::UpdateFrame()
 {
     float step = gFrameStep * (1.0f / 60.0f);
     float smallChange =

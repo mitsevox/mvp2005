@@ -101,7 +101,7 @@ void cFELineupPitching::OnEnter() {
     mLineupList->SetVisible(false);
     unsigned int team;
     if (isFranchise)
-        team = cFESettings::Get()->mData.GetUnk600Payload();
+        team = cFESettings::Get()->mData.GetLevelTeam();
     else
         team = cFESettings::GetUserTeamKey();
     int lineup = cFESettings::Get()->mData.mUnk4C0;
@@ -454,7 +454,7 @@ void cFELineupPitching::OnSpin(cFESpinGroup* spin, bool next) {
 }
 
 // Shows the given team and its selected player.
-void cFELineupPitching::Unk230(int league, int team) {
+void cFELineupPitching::OnTopBarChange(int league, int team) {
     ShowTeam(team);
     ShowSelectedPlayer();
 }
@@ -476,7 +476,7 @@ bool cFELineupPitching::OnPointer(cFEElement* element, int cell, int row, int co
 }
 
 // The player information button of the pointer: selects the row and opens or closes the bar for it.
-bool cFELineupPitching::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFELineupPitching::OnRightClick(cFEElement* element, int cell, int row, int column) {
     cFEGridGroup* grid = (cFEGridGroup*)element;
     if (grid == mCell1) {
         SetActiveGrid(grid);

@@ -24,7 +24,7 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual void Unk230(int value, int value2);
+    virtual void OnTopBarChange(int value, int value2);
 
     // Fills the list with the suspended players of the team.
     void UpdateList();

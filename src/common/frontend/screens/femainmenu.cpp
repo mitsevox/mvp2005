@@ -176,7 +176,7 @@ void cFEMainMenu::Update() {
 
 // A pointer that moved would keep the demonstration from starting: its last place is compared with
 // 0. The GameCube has no pointer.
-void cFEMainMenu::Unk240() {
+void cFEMainMenu::OnEndFrame() {
     int x = 0;
     int y = 0;
     GetControllerBackendWord(GetId());
@@ -300,7 +300,7 @@ void cFEMainMenu::OnNavBar(int command, int pad) {
 }
 
 // The list of profiles was closed: its button comes back.
-void cFEMainMenu::Unk290() {
+void cFEMainMenu::OfferProfile() {
     mDemo.ResetIdleTime();
     AddProfileButton((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"), 0);
 }

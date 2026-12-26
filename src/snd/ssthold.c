@@ -1,4 +1,3 @@
-// Both SN maps place the hold setter in ssthold.o. The preceding and following ownership remain provisional.
 #include "snd/cmn/sndcmn.h"
 
 // Updates the request's signed hold time under the audio critical section.

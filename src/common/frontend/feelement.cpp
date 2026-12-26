@@ -305,7 +305,7 @@ void cFEElement::Blend(cFEElement* from, cFEElement* to, float amount)
     SetY(y);
     SetWidth(width);
     SetHeight(height);
-    Unk0A8(alpha);
+    SetBlendAlpha(alpha);
 }
 
 // The id goes to everything below the element too.

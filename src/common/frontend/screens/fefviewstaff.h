@@ -33,10 +33,10 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void OnGridMove(cFEGridGroup* grid);
-    virtual void Unk230(int value, int value2) {}
-    virtual void Unk240();
+    virtual void OnTopBarChange(int value, int value2) {}
+    virtual void OnEndFrame();
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column);
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
     eStaffPosition GetSelectedPosition();

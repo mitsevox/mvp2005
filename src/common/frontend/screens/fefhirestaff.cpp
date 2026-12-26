@@ -220,7 +220,7 @@ void cFEFHireStaff::OnGridMove(cFEGridGroup* grid) {
 // Makes the pick for an organization that the computer runs, and for the user's once the computer
 // finishes the draft: the manager of the major league team comes first, then any open job,
 // and one of the four best people for it is hired.
-void cFEFHireStaff::Unk238() {
+void cFEFHireStaff::OnBeginFrame() {
     cDatabaseTableManager* tables = gDatabase;
     if (mIsDraft && (mOrganization != tables->GetLabelRowWord(0) || mIsFinishing) && !mIsOver) {
         eStaffPosition openPositions[STAFF_POSITION_COUNT];

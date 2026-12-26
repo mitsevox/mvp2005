@@ -18,7 +18,7 @@ void cPlayerPitcher::Unk802526D4()
 }
 
 // Reads the pitcher's ratings into the pitching part as they join the play.
-void cPlayerPitcher::Unk802526D8()
+void cPlayerPitcher::RefreshPitcherRatings()
 {
     mForm = PITCHFORM_SHARP;
     Unk802526D4();
@@ -327,5 +327,5 @@ int cPlayerPitcher::IsRightHanded()
 {
     if (!mPlayer)
         return 1;
-    return mPlayer->Unk80256A90() != 1;
+    return mPlayer->IsLeftHandedPitcher() != 1;
 }

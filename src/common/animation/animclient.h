@@ -47,18 +47,18 @@ public:
     cAnimClient(int kind, void* owner);
     virtual ~cAnimClient();
 
-    // Vtable slots 5..16 (_vt.10cAnimActor.11cAnimClient). The ones the actor overrides are named
-    // for what its versions do; the others are unknown. A client that is not an actor has no pose
-    // and no tracks.
-    virtual void ClientSlot5() = 0;
-    virtual void ClientSlot6() { ClientSlot5(); }
-    virtual void ClientSlot7() { ClientSlot5(); }
+    // The work of a frame. At 30 frames a second it may be split in two halves of a sixtieth.
+    virtual void UpdateFrame() = 0;
+    virtual void UpdateFirstHalf() { UpdateFrame(); }
+    virtual void UpdateSecondHalf() { UpdateFrame(); }
+    // A client that is not an actor has no pose and no tracks.
     virtual int SavePose(unsigned int** stream) { return 0; }
     virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight) {}
     virtual void ApplyTrack(int track) {}
     virtual void ClearTrack(int track) {}
     virtual void Update() = 0;
-    virtual void ClientSlot13() {}
+    // Works out again what depends on the client's place in the scene.
+    virtual void RefreshClient() {}
     virtual void PrepareModel(int track) {}
     virtual void SetOwner(void* owner) { mOwner = owner; }
     virtual void CopyTrack(int track) {}

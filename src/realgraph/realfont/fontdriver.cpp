@@ -1,5 +1,3 @@
-// The SN maps place the two driver installers together at this address.
-// The next target function is outside the candidate fontdriver.cpp extent.
 #include "font.h"
 #include "realcore/realmem.h"
 

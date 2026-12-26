@@ -268,17 +268,17 @@ public:
     int IsPlayingBullpen();
     int IsPlayingMoundVisit();
     int IsPlayingChargeMound();
-    int Unk8016AEEC();
+    int AllowsReplay();
     int IsPlayingArgumentWalkup();
     int IsPlayingManagerArgument();
-    void Unk8016B148();
+    void ShowScriptOverlay();
     bool IsTransitionNext();
     void UpdateContexts();
     void UpdatePlayback();
     void Update();
     void StartConcurrentScript(unsigned int scriptHash);
     void SkipTransition();
-    bool Unk8016B9F4();
+    bool HasReplayRequest();
     void StartScript(unsigned int scriptHash, int unk8, int team,
                      ScriptDispatchArguments arguments, int keepArguments);
     void StartScript(const char* name, int unk8, int team, ScriptDispatchArguments arguments,

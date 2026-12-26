@@ -48,7 +48,7 @@ public:
     virtual void SetEnabled(bool enabled);
     virtual void OnEnter();
     virtual void OnNavBar(int command, int pad);
-    virtual void Unk230(int league, int team);
+    virtual void OnTopBarChange(int league, int team);
     virtual void OnMonthShown();
     virtual void OnDayPicked(cFECalendarCell* cell);
     virtual void SetUpMonths();

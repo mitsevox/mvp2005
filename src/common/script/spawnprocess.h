@@ -20,7 +20,7 @@ public:
     virtual unsigned int GetTypeId() { return gSpawnProcessType; }
     virtual cTunables* Create();
     // The registered script name requires no adjustment after loading.
-    virtual void Slot8(unsigned int nameHash) {}
+    virtual void OnLoaded(unsigned int nameHash) {}
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
 
 private:

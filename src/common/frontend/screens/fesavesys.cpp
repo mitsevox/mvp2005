@@ -22,10 +22,10 @@ cFESaveSys::cFESaveSys(const char* name, bool visible, bool enabled, int x, int 
     : cFESaveBase(name, visible, enabled, x, y, width, height, layer, false), mNextScreen(0),
       mFiles(0), mKeyboard(0), mIsTyping(0), mIsLeaving(0) {
     cFEScreenData* data = &cFESettings::Get()->mData;
-    mAction = data->mUnk4C4;
-    mSections = data->mUnk4C8;
+    mAction = data->mCardAction;
+    mSections = data->mCardSections;
     mUnk2C = data->mUnk4CC;
-    const unsigned short* fileName = data->mUnk4D0;
+    const unsigned short* fileName = data->mCardFileName;
     USTR_strcpy(mFileName, fileName);
     SetUpDriver();
     Prepare();
@@ -91,7 +91,7 @@ void cFESaveSys::Update() {
             }
         }
         if (source->GetMode() == cTextRecordSource::MODE_DONE) {
-            SetUnk130(1);
+            SetQuiet(1);
             cFESettings::Get()->mData.mUnk4F0 = 1;
             if (mAction == ACTION_LOAD) {
                 ReadData();
@@ -162,8 +162,8 @@ void cFESaveSys::Update() {
         }
         if (source->GetMode() == cTextRecordSource::MODE_STOPPED) {
             if (!mIsLeaving)
-                SetUnk130(1);
-            int action = cFESettings::Get()->mData.mUnk4C4;
+                SetQuiet(1);
+            int action = cFESettings::Get()->mData.mCardAction;
             cFESettings::Get()->mData.mUnk4F0 = 0;
             if (action == ACTION_LOAD_NAMED)
                 GoTo("BACK");
@@ -353,7 +353,7 @@ void cFESaveSys::Proceed() {
     mNextScreen = "PROCEED";
     if (mSections & SECTIONS_SEASON) {
         if (!mUnk2C)
-            cFESettings::Get()->mData.SetUnk600(0);
+            cFESettings::Get()->mData.SetTeamLevel(0);
         GoTo("PROCEED");
     } else {
         GoTo("CANCEL");

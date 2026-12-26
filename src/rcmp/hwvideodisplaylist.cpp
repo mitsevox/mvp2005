@@ -1,4 +1,3 @@
-// The aligned UEFA and FIFA 2005 maps corroborate the existing librcmpvdz.a object edges.
 #include "hwvideodisplaylist.h"
 
 #include "eagl/rendercontext.h"

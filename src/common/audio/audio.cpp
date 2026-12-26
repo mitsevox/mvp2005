@@ -12,7 +12,7 @@
 #include "common/render/debugtext.h"
 #include "common/render/native_render_api.h"
 
-extern "C" int TIMER_getticks();
+extern "C" int TIMER_gettick();
 extern "C" int SNDSYS_vectortoreal();
 
 AudioSystem* gAudioSystem = 0;
@@ -187,7 +187,7 @@ void AudioSystem::LeaveMode(int mode)
 }
 
 // Runs once a frame. gAudioStartDelay holds the audio still for that many frames.
-void AudioSystem::ClientSlot5()
+void AudioSystem::UpdateFrame()
 {
     if (gAudioStartDelay > 0) {
         gAudioStartDelay--;
@@ -208,7 +208,7 @@ void AudioSystem::ClientSlot5()
 void AudioSystem::Update()
 {
     if (gShowTimerTicks == true) {
-        PrintDebugText(0.05f, 0.3f, "Timer Ticks = %d", TIMER_getticks());
+        PrintDebugText(0.05f, 0.3f, "Timer Ticks = %d", TIMER_gettick());
     }
 }
 

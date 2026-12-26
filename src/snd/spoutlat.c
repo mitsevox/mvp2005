@@ -1,4 +1,3 @@
-// Both SN maps place this query in spoutlat.o. The preceding split remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 int SNDPLATFORM_outputlatency();

@@ -112,7 +112,7 @@ void cRunnerInsets::FindRunners()
                 mWanted[base] = runner;
             } else {
                 for (int i = base; i >= 0; --i) {
-                    if (!mWanted[i] || !mWanted[i]->cPlayerPart58C::IsLiveRunner()) {
+                    if (!mWanted[i] || !mWanted[i]->cPlayerRunner::IsLiveRunner()) {
                         mWanted[i] = runner;
                         break;
                     }
@@ -128,7 +128,7 @@ bool cRunnerInsets::IsOnLeft()
 {
     if (mScene->GetLayerCamera(cSceneBase::kMainLayer)->IsBattingView()) {
         sWasBattingView = 1;
-        if (mScene->GetCurrentBatter()->Unk80256AF8())
+        if (mScene->GetCurrentBatter()->IsLeftHandedBatter())
             sOnLeft = true;
         else
             sOnLeft = false;
@@ -248,7 +248,7 @@ bool cRunnerInsets::CanShow()
 }
 
 // Follows the runners, and hides their pictures when it is not the moment for them.
-void cRunnerInsets::ClientSlot5()
+void cRunnerInsets::UpdateFrame()
 {
     bool show = CanShow();
     if (!show) {
@@ -460,7 +460,7 @@ void cRunnerInsets::DrawRunnerMarks()
     };
     memcpy(bases, corners, sizeof(bases));
     while (runner) {
-        if (!runner->cPlayerPart58C::IsLiveRunner()) {
+        if (!runner->cPlayerRunner::IsLiveRunner()) {
             runner = runnerAI->GetRunnerBehind(runner, 0);
             continue;
         }

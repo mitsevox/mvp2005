@@ -26,7 +26,7 @@ public:
     virtual const char* GetName() { return ClassName(); }
     virtual unsigned int GetTypeId() { return 0x6D896082; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
 
     static const char* ClassName() { return "cFEBEASTMomentumLogic"; }
 

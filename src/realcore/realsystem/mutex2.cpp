@@ -1,5 +1,3 @@
-// Both SN maps place these routines in mutex2.cpp. Ownership of the next routine
-// at 0x80400870 remains unresolved.
 #include "realcore/realmem.h"
 #include "realcore/realsystem/realsystem.h"
 

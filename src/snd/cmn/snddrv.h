@@ -58,7 +58,7 @@ enum {
 
 // For each of 256 azimuths, the levels of the four Pro Logic II speakers: left, right, left surround
 // and right surround.
-extern unsigned short gPanVolumes[256][4];
+extern unsigned short SNDDRV_dolbypl2balances[256][4];
 
 void SNDDRV_DSPMixerInit(int mode);
 void SNDDRV_DSPMixerInitChannel(_AXVPB *voice, unsigned long flags, int volume, unsigned short auxA,
@@ -141,7 +141,7 @@ struct SNDDRVSTATE {
     unsigned char padC078[0x40]; // Driver state after the output pointers.
 };
 
-extern SNDDRVSTATE lbl_8069E200;
+extern SNDDRVSTATE snddrv;
 
 extern "C" {
 void MIX_filteradd(int voice, int channel, SNDFILTERDEF *filter);

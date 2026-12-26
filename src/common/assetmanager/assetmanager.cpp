@@ -55,7 +55,7 @@
 #include "common/render/beastlight.h"
 #include "common/render/renderclientpool.h"
 #include "common/testhash.h"
-#include "unk/platformruntime.h"
+#include "gc/platformruntime.h"
 #include "common/render/rain.h"
 #include "common/render/scenerender.h"
 #include "common/debug/debugsettings.h"
@@ -96,8 +96,8 @@ extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int st
 ResourceArchiveRecord* FindArchiveRecordByEntryName(ResourceArchiveCache* cache, const char* name);
 extern "C" void UnpackArchiveRecordBuffers(void* destination, const ResourceArchiveRecord* record);
 extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const char* name);
-void LoadUnk802B8F6C(const char* path);
-void ReleaseUnk802B8FC0();
+void LoadStadiumArchive(const char* path);
+void ReleaseStadiumArchive();
 void LoadStartupArchiveBuffer();
 void LoadPurgeArchiveBuffer();
 
@@ -1837,7 +1837,7 @@ void ResourceTagStore::CullModel(EAGL::Model* model, ResourceModelVisibility* vi
 }
 
 // The flashes have nothing to do between the frames.
-void cCameraFlashes::ClientSlot5()
+void cCameraFlashes::UpdateFrame()
 {
 }
 
@@ -2948,7 +2948,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     gRenderManager->DrawLoadingProgress(1, 3.9f / 17.0f);
     gRenderManager->DrawLoadingProgress(3, 13.0f / 35.0f);
     gRenderManager->DrawLoadingProgress(5, 39.0f / 113.0f);
-    LoadUnk802B8F6C(path);
+    LoadStadiumArchive(path);
     int unused[kFileCount]; // Only cleared.
     void* images[kFileCount];
     int sizes[kFileCount];
@@ -3020,7 +3020,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
         }
     }
     RefreshHeapFreeSpaceSamples();
-    ReleaseUnk802B8FC0();
+    ReleaseStadiumArchive();
 
     mRemovableLoader.mImage = images[kFileRemovableModel];
     mCamAlignedLoader.mImage = images[kFileCamAlignedModel];

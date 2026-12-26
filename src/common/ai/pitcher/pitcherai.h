@@ -17,8 +17,8 @@ class cPitchMeter;
 class cAIManager;
 class cPitcherAI;
 class cPitcherAIState;
-class cPitcherAIUnk38;
-class cPitcherAIUnk440;
+class cPitchTables;
+class cPitcherAICPU;
 class cPitcherTunables;
 class cBallActor;
 class cGameEvent;
@@ -100,10 +100,8 @@ extern int gPitchSelectionPitchCounts[2];
 extern float gPitchRatingScaleAtOne;
 extern float gPitchRatingScaleAtSeven;
 
-// In progress: the classes below are named for where they sit until what they hold is read.
-
-// One of the 11 entries of cPitcherAIUnkList (0x34 bytes, vtable 0x80660E48).
-class cPitcherAIUnkEntry {
+// One of the zones in and around the plate that a pitch is aimed at.
+class cPitchZone {
 public:
     int mRegion;            // 0x00 region the zone starts in
     int mZone;              // 0x04 one of ePitcherZone
@@ -111,16 +109,15 @@ public:
     COORD2 mCorners[4];    // 0x0C target bounds
     int mUnk2C;             // 0x2C flag stored by setup
 
-    cPitcherAIUnkEntry() {}
-    virtual ~cPitcherAIUnkEntry() {}
+    cPitchZone() {}
+    virtual ~cPitchZone() {}
     void FinishSetup();
     void SetZoneBounds(COORD2 first, COORD2 opposite, int zone, int region, int flags);
     void ChooseTarget(cTPScene* scene, COORD2* target, bool useBounds);
 };
 
-// Part of cPitcherAIUnk440 (0x2D8 bytes, vtable 0x80660E30): where the batter is hot, warm and cold,
-// and the 11 zones a pitch is aimed at.
-class cPitcherAIUnkList {
+// Where the batter is hot, warm and cold, and the 11 zones a pitch is aimed at.
+class cPitchZones {
 public:
     int mHotZones[11];                  // 0x000 zones the batter hits well, then -1
     int mWarmZones[11];                 // 0x02C
@@ -129,23 +126,23 @@ public:
     int mWarmCount;                     // 0x088
     int mColdCount;                     // 0x08C
     cTPScene* mScene;                   // 0x090
-    cPitcherAIUnkEntry mEntries[11];    // 0x094
-    cPitcherAIUnk440* mOwner;           // 0x2D0
+    cPitchZone mEntries[11];    // 0x094
+    cPitcherAICPU* mOwner;           // 0x2D0
 
-    cPitcherAIUnkList(cTPScene* scene)
+    cPitchZones(cTPScene* scene)
     {
         mScene = scene;
         Clear();
     }
-    virtual ~cPitcherAIUnkList() {}
+    virtual ~cPitchZones() {}
 
     void Clear();
     void RebuildZoneLists();
-    void SetBounds(COORD2 inner, COORD2 outer, cPitcherAIUnk440* owner);
-    cPitcherAIUnkEntry* GetBallZone();
-    cPitcherAIUnkEntry* GetUIIWBallZone();
-    cPitcherAIUnkEntry* ChooseAlternateZone(int region);
-    cPitcherAIUnkEntry* ChooseZone(int region);
+    void SetBounds(COORD2 inner, COORD2 outer, cPitcherAICPU* owner);
+    cPitchZone* GetBallZone();
+    cPitchZone* GetUIIWBallZone();
+    cPitchZone* ChooseAlternateZone(int region);
+    cPitchZone* ChooseZone(int region);
     COORD2 ChooseTarget(int region);
     int GetEntryIndex(int cell);
 };
@@ -180,20 +177,19 @@ inline void cPitchSituation::Set(cPlayer* batter, int first, int second, int thi
     mStrikes = strikes;
 }
 
-// A member of cPitcherAIState at 0x440 (0x2F4 bytes, vtable 0x80660E00); its constructor is
-// 0x802376A0.
-class cPitcherAIUnk440 {
+// How the computer pitches: which pitch it throws to a batter and where it aims it.
+class cPitcherAICPU {
 public:
     int mUnk0;                  // 0x000
-    cPitcherAIUnkList mList;    // 0x004
+    cPitchZones mList;          // 0x004
     cPitcherAIState* mState;    // 0x2DC
     cPitcherAI* mAI;            // 0x2E0
     cTPScene* mScene;           // 0x2E4
     float mUnk2E8;              // 0x2E8
     int mUnk2EC;                // 0x2EC
 
-    cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cTPScene* scene);
-    virtual ~cPitcherAIUnk440() {}
+    cPitcherAICPU(cPitcherAIState* state, cPitcherAI* ai, cTPScene* scene);
+    virtual ~cPitcherAICPU() {}
 
     // Stores the effectiveness used when mode 7 prepares a delivery.
     void SetSelectionEffectiveness(float value) { mUnk2E8 = value; }
@@ -325,20 +321,20 @@ public:
     bool IsNotGoodAccuracy();
     int IsPitchout();
     void SetUnk60(int value);
-    int GetUnk18();
-    void SetUnk18();
-    void ClearUnk18();
+    int HasPitcherControl();
+    void TakePitcherControl();
+    void ReleasePitcherControl();
     COORD2 GetPitchTarget();
-    COORD2 GetUnk20();
+    COORD2 GetChosenAim();
     COORD2 GetAim();
-    int GetUnk8();
+    int GetPhase();
     // The controller input for the current delivery.
     DeliveryInput* GetDelivery() { return &mDelivery; }
-    cPitcherAIUnk38* GetPitchTables();
+    cPitchTables* GetPitchTables();
     void UpdateState3();
     void HandleEvent(int event, cGameEvent* payload, int value);
-    void ClearUnk8();
-    void ClearUnkCAndUnk18();
+    void ResetPhase();
+    void EndHalfInning();
     void OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing);
     void SetSelectionEffectiveness(float value);
     bool IsBatterTransitionReady();
@@ -353,18 +349,18 @@ public:
     int GetWindupTime(float* time);
     void ResetPitchList();
     void DisablePitcherModelPoseInMode2();
-    void Unk8023533C();
+    void OnBatterChange();
     void StartPitchCountdown();
     void OnPickoffThrow(const cPickoffThrowEvent* event);
     void OnReleasePitch(const COORD3&);
     void NotifyRosterPitchers(int amount, int value, int skipCurrent);
     void OnEvent8017B6C0(int, int);
-    void Unk8023590C();
+    void OnBallPutInPlay();
     void RearmPitchCountdown();
     void OnRunnerIncreasesLead();
     COORD3 GetPitchDirection();
-    void Unk80235EDC(float speed, int spot);
-    void Unk80235F7C();
+    void RollPitchInjury(float speed, int spot);
+    void OnMoundVisit();
     void RefreshPitchList();
     void OrderPitchList(int* ordered, const int* pitches);
     void OnSetupPlay();
@@ -376,15 +372,14 @@ public:
     float GetEffectiveness();
     float GetBasePitchScore(int side, int pitch);
     int GetPitchEventWord(int side, int pitch);
-    int GetUnkC();
-    int GetUnk4C(int unused, int index);
-    int FindUnk4C(int unused, int value);
+    int GetPitch();
+    int GetDeliveryPitch(int unused, int index);
+    int FindDeliveryPitch(int unused, int value);
     cTPScene* GetScene();
 };
 
-// The state's member at +0x38 (0x3F8 bytes): a pointer back to the state, two 0x1F8-byte
-// blocks, then the scene. Its constructor is at 0x8022FF2C.
-class cPitcherAIUnk38 {
+// The pitches of both sides' pitchers: how well each is thrown and how often it is chosen.
+class cPitchTables {
 public:
     // One 0x2C-byte pitch table entry. In progress: the omitted fields are marked below.
     struct PitchEntry {
@@ -478,7 +473,7 @@ public:
     PitchTable mTables[2];     // 0x004
     cTPScene* mScene;           // 0x3F4
 
-    cPitcherAIUnk38(cPitcherAIState* state);
+    cPitchTables(cPitcherAIState* state);
     void SetState(cPitcherAIState* state, int side);
     int GetPitchCount(int side);
     int GetGroup1Count(int side) { return mTables[side].mGroup1Count; }
@@ -498,12 +493,12 @@ public:
     void Refresh(int side);
 };
 
-// The state's member at +0x734 (4 bytes): it keeps the scene. Its constructor is at 0x802361C0.
-class cPitcherAIUnk734 {
+// Decides whether a pitcher gets hurt, by a pitch that comes back at them or by being tired.
+class cPitcherInjuries {
 public:
     cTPScene* mScene;           // 0x0
 
-    cPitcherAIUnk734(cTPScene* scene);
+    cPitcherInjuries(cTPScene* scene);
     void Reset();
     void RollPitchInjury(float speed, int spot);
     void CheckPitcherStaminaInjury(float threshold);
@@ -514,34 +509,36 @@ class cPitcherAIState {
 public:
     cTPScene* mScene;           // 0x000
     cPitcherAI* mAI;            // 0x004
-    int mUnk8;                  // 0x008 0 on reset; other pitcherai.cpp code sets it
-    int mUnkC;                  // 0x00C
+    // 0x008 how far the next pitch has come: 0 everyone gets into place, 1 it is chosen and aimed,
+    // 2 the windup, 3 the ball has been thrown, 4 the batter is walked on purpose.
+    int mPhase;
+    int mPitch;                 // 0x00C the chosen pitch, or 0
     float mEffectiveness;       // 0x010 the pitch's effectiveness
     float mAccuracy;            // 0x014 the pitch's accuracy; signed, and readers use its size
-    int mUnk18;                 // 0x018 0 on reset
-    int mUnk1C;                 // 0x01C
-    COORD2 mUnk20;              // 0x020
+    int mHasControl;            // 0x018 the pitcher does the pitching, and the fielders leave them alone
+    int mHasReleased;           // 0x01C the ball has left the hand
+    COORD2 mChosenAim;          // 0x020 where the user or the CPU aims
     COORD2 mTarget;             // 0x028 where the pitch goes
-    COORD2 mAim;                // 0x030 +0x20 copied in; the pitch checks compare it with mTarget
-    cPitcherAIUnk38 mUnk38;     // 0x038
+    COORD2 mAim;                // 0x030 mChosenAim copied in; the pitch checks compare it with mTarget
+    cPitchTables mPitchTables;  // 0x038
     int mPitchout;              // 0x430 this pitch is a pitchout
     int mThrowAtBatter;         // 0x434 this pitch is thrown at the batter
     cCountdown mCountdown;      // 0x438
-    cPitcherAIUnk440 mUnk440;   // 0x440
-    cPitcherAIUnk734 mUnk734;   // 0x734
+    cPitcherAICPU mCPU;         // 0x440
+    cPitcherInjuries mInjuries; // 0x734
     cPitcherTunables* mTunables; // 0x738 the record named "pitcher"
 
     cPitcherAIState(cPitcherAI* ai, cTPScene* scene);
     void Clear();
     void Reset();
-    void SetUnk8(int value);
+    void SetPhase(int phase);
     cBallActor* GetBall();
-    bool IsUnk1COne();
+    bool HasReleasedPitch();
     void InitiatePitch();
     int UpdatePitchSelection();
     void PrepareDelivery();
     cPlayerAction* CreateWindupActions();
-    bool Unk80232084();
+    bool ReactsToStealOfHome();
     void ChooseUnusedPitch(int side, int* pitch, float* speed, float* angle);
     void FillRepertoire(int side, cPlayer* pitcher);
     void RefreshSide(int side);
@@ -553,16 +550,16 @@ public:
     void PrepareCPUPitch();
     int UpdateMeterAim();
     void UpdateDeliveryMeter();
-    bool GetMistakeOffset(cPitcherAIUnk38::PitchEntry* entry, COORD2* offset);
-    bool ThrowMistake(cPitcherAIUnk38::PitchEntry* entry, COORD2* target);
-    void MissTarget(cPitcherAIUnk38::PitchEntry* entry);
+    bool GetMistakeOffset(cPitchTables::PitchEntry* entry, COORD2* offset);
+    bool ThrowMistake(cPitchTables::PitchEntry* entry, COORD2* target);
+    void MissTarget(cPitchTables::PitchEntry* entry);
     void ReleasePitch(const COORD3& position);
     void ChooseHittableTarget(COORD2* target);
     bool IsPitcherReady();
     void TirePitcher();
     void BuildDefaultPitchRepertoire(cPlayer* pitcher);
     // Keeps the delivery override with the CPU's other selection state.
-    void SetSelectionEffectiveness(float value) { mUnk440.SetSelectionEffectiveness(value); }
+    void SetSelectionEffectiveness(float value) { mCPU.SetSelectionEffectiveness(value); }
 
     // The pitch's accuracy, or the debug menu's while its "Override Pitch Accuracy" is on.
     float GetAccuracy() {

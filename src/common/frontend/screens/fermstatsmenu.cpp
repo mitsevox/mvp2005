@@ -40,10 +40,10 @@ void cFERmStatsMenu::OnExit() {
 void cFERmStatsMenu::OnExited() {}
 
 // Nothing to do.
-void cFERmStatsMenu::Unk238() {}
+void cFERmStatsMenu::OnBeginFrame() {}
 
 // Nothing to do.
-void cFERmStatsMenu::Unk240() {}
+void cFERmStatsMenu::OnEndFrame() {}
 
 // Goes on to the next screen.
 bool cFERmStatsMenu::OnAccept(int pad) {

@@ -1,4 +1,3 @@
-// Both SN maps place the pitch setter in sstpmult.o. The following split remains provisional.
 #include "snd/cmn/sndcmn.h"
 
 // Updates the stream's pitch multiplier and applies it to its voice immediately.

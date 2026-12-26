@@ -1,4 +1,3 @@
-// Both SN maps place the five list routines in slinklst.o. Neighboring files remain provisional.
 #include "snd/cmn/sndcmn.h"
 
 // Starts an empty list with no head or tail.

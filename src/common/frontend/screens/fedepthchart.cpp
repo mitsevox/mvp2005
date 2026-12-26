@@ -92,7 +92,7 @@ void cFEDepthchart::Init() {
                             ->GetCell(0, 1)
                             ->Get("METERBAR", true)
                             ->mWidth;
-    SetTeam(cFESettings::Get()->mData.GetUnk600Payload());
+    SetTeam(cFESettings::Get()->mData.GetLevelTeam());
     mBackArt = GetPath("LEFTOVERLAY/BACKART1/ART/RT2");
 }
 
@@ -118,17 +118,17 @@ void cFEDepthchart::OnEnter() {
         if (cFESettings::Get()->mData.mUnk590)
             cFESettings::Get()->mData.mUnk590 = 0;
         cFESettings::Get()->mData.mUnk06C = 1;
-        unsigned int player = cFESettings::Get()->mData.mUnk070;
+        unsigned int player = cFESettings::Get()->mData.mEmailPlayer;
         if (player) {
-            int page = cFESettings::Get()->mData.GetUnk074();
+            int page = cFESettings::Get()->mData.GetPlayerInfoPage();
             unsigned int team = gDatabase->GetPlayerTeam(player);
             unsigned int organization = gDatabase->GetLabelRowWord(0);
             if (!team || !IsAffiliate(organization, team)) {
                 DoStep(STEP_BACK, false);
-                SetUnk130(1);
+                SetQuiet(1);
             } else {
                 ((cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR"))->SetTeam(team);
-                cFESettings::Get()->mData.SetUnk600(gDatabase->GetTeamLevel(team));
+                cFESettings::Get()->mData.SetTeamLevel(gDatabase->GetTeamLevel(team));
                 SetTeam(team);
                 mPlayerInfoBar->SetPlayer2(player);
                 mPlayerInfoBar->SelectSide(cFEPlayerInfoBar::SIDE_RIGHT, false);
@@ -207,7 +207,7 @@ bool cFEDepthchart::OnBack(int pad) {
 }
 
 // The pointer is over the frame of a position: that position becomes the selected one.
-bool cFEDepthchart::Unk248(cFEElement* element) {
+bool cFEDepthchart::OnClick(cFEElement* element) {
     if (element->GetElementType() == FEELEMENT_FRAME) {
         for (int i = 0; i < NUM_PLACES; ++i) {
             if (mGroups[i]->Get("FC2", false) == element) {
@@ -391,7 +391,7 @@ bool cFEDepthchart::OnDownReleased(int pad) {
 }
 
 // Shows the given team from its first player on.
-void cFEDepthchart::Unk230(int value, int team) {
+void cFEDepthchart::OnTopBarChange(int value, int team) {
     SetTeam(team);
     cFEGridGroup* grid = mLeftOverlay->Get("PLAYERGRID", true)->AsGridGroup();
     if (grid->IsVisible())
@@ -456,7 +456,7 @@ void cFEDepthchart::DoStep(int step, bool playSound) {
     if (mIsFromEmail && step == STEP_BACK) {
         cFEScreenName name;
         cFESettings::Get()->mData.mUnk06C = 0;
-        cFESettings::Get()->mData.SetUnk070(0);
+        cFESettings::Get()->mData.SetEmailPlayer(0);
         name = "EMAIL";
         cFEManager::Get()->GoToScreen(name.mText, this);
     } else if (mState == STATE_POSITIONS && step == STEP_BACK) {

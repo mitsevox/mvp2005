@@ -22,7 +22,7 @@ public:
     // A marker without settings has no tunable fields.
     virtual void Register();
     // Supplies the inherited tuning hook's default value of one.
-    virtual int Slot10();
+    virtual int IsSelectable();
 
     // Supplies the code dispatched to an event listener.
     virtual int GetEventType() = 0;

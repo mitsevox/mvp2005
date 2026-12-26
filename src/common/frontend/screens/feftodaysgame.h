@@ -32,11 +32,11 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
-    virtual void Unk230(int value, int team);
+    virtual void OnTopBarChange(int value, int team);
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);
     virtual void GetNextScreen(char* name);
 
-    static void Unk804A7284();
+    static void OnInfoBarClosed();
     void FindGame(int team);
     void ShowOpponent();
     void ShowPage(int page);

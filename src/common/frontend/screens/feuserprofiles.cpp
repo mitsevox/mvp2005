@@ -48,9 +48,9 @@ void cFEUserProfiles::Init() {
     USTR_sprintf(text, gLocale->GetText(16333), MAX_PROFILES);
     mReplace->Get("MSG", true)->AsText()->SetText(text);
     cFEScreenData* data = &cFESettings::Get()->mData;
-    if (data->mUnk614) {
-        int pad = data->mUnk618;
-        data->mUnk614 = 0;
+    if (data->mReturnsToProfiles) {
+        int pad = data->mProfilesPad;
+        data->mReturnsToProfiles = 0;
         if (data->mUnk4F0)
             UseProfile(gDatabase->GetSelectedStoredRow(), pad);
     }
@@ -220,13 +220,13 @@ void cFEUserProfiles::OnNavBar(int command, int pad) {
         }
         if (strcmp("SAVE", action)) {
             if (!strcmp("LOAD", action)) {
-                cFESettings::Get()->mData.SetUnk614(1, pad);
+                cFESettings::Get()->mData.SetReturnsToProfiles(1, pad);
                 cFEScreenData* data = &cFESettings::Get()->mData;
-                data->SetUnk4C4(cFECardAccess::ACTION_LOAD, SECTION_PROFILE_HEADERS, 0,
+                data->SetCardAccess(cFECardAccess::ACTION_LOAD, SECTION_PROFILE_HEADERS, 0,
                                 gLocale->GetText(1549));
             } else if (!strcmp("DELETE", action)) {
                 cFEScreenData* data = &cFESettings::Get()->mData;
-                data->SetUnk4C4(cFECardAccess::ACTION_DELETE, SECTION_PROFILE_HEADERS, 0,
+                data->SetCardAccess(cFECardAccess::ACTION_DELETE, SECTION_PROFILE_HEADERS, 0,
                                 gLocale->GetText(1549));
             }
         }

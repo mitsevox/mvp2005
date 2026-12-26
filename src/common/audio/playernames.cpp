@@ -10,11 +10,11 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/femanager.h"
+#include "realcore/realfile/locatbig.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
 #include "spch/spch.h"
 
-extern "C" int BIG_entryoffset(const void* header, const char* filename);
 extern "C" void* LoadResourceFile(const char* path, int* length, int flags);
 extern "C" int ReportDebugMessage(const char* format, ...);
 
@@ -155,7 +155,7 @@ bool PlayerNames::LoadBank(const char* name, void* archive, Bank* bank)
             bank->mHandle = SPCH_AddBank(bank->mpHeader);
             gSpeechBankCount++;
         }
-        bank->mOffset = BIG_entryoffset(archive, data);
+        bank->mOffset = BIG_locateoffset(archive, data);
         result = true;
     }
     return result;
@@ -313,7 +313,7 @@ void PlayerNames::LoadPbpStadiums()
 void PlayerNames::UnloadBank(Bank* bank)
 {
     if (bank->mHandle != -1) {
-        SPCH_RemoveBank(bank->mHandle);
+        SPCH_FreeBank(bank->mHandle);
         gSpeechBankCount--;
         bank->mHandle = -1;
     }

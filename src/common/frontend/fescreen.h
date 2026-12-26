@@ -101,7 +101,8 @@ public:
     virtual bool Unk1F8(int pad) { return false; }
     virtual bool Unk200(int pad) { return false; }
     virtual bool Unk208(int pad) { return false; }
-    virtual bool Unk210(int pad) { return OnAccept(pad); }
+    // The menu goes through its screens by itself: does what the button to accept does.
+    virtual bool OnAutoAdvance(int pad) { return OnAccept(pad); }
 
     // A button of the navigation bar was pressed; command is what the screen gave the button.
     virtual void OnNavBar(int command, int pad) {}
@@ -109,13 +110,17 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next) {}
     // The selection of a table of the screen moved.
     virtual void OnGridMove(cFEGridGroup* grid) {}
-    virtual void Unk230(int value, int value2) {}
-    virtual void Unk238() {}
-    virtual void Unk240() {}
-    virtual bool Unk248(cFEElement* element) { return false; }
+    // The bar at the top turned to another level or team.
+    virtual void OnTopBarChange(int level, int team) {}
+    // Before and after the work of a frame, in which the buttons are handled.
+    virtual void OnBeginFrame() {}
+    virtual void OnEndFrame() {}
+    // The pointer clicked an element of the screen.
+    virtual bool OnClick(cFEElement* element) { return false; }
     // The pointer picked an element of the screen; row and column are the cell of a grid.
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column) { return false; }
-    virtual bool Unk258(cFEElement* element, int cell, int row, int column) { return false; }
+    // The same with the pointer's other button.
+    virtual bool OnRightClick(cFEElement* element, int cell, int row, int column) { return false; }
     // Counts to the depth of every element. What it printed is gone.
     virtual void PrintElements();
     // Whether the screen has no arrangements to look for.
@@ -168,18 +173,20 @@ public:
     cFEMenuScreen(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
                   int layer)
         : cFEScreen(name, visible, enabled, x, y, width, height, layer) {
-        mUnk130 = 0;
+        mQuiet = 0;
     }
 
     // Writes the name of the screen to go on to; empty when there is none.
     virtual void GetNextScreen(char* name) { name[0] = 0; }
-    virtual void SetUnk130(int value) { mUnk130 = value; }
-    virtual int GetUnk130() { return mUnk130; }
-    virtual void Unk290() {}
+    // Whether the way out of the screen makes no sound.
+    virtual void SetQuiet(int value) { mQuiet = value; }
+    virtual int GetQuiet() { return mQuiet; }
+    // Puts the button for the user profiles on the navigation bar.
+    virtual void OfferProfile() {}
     virtual void Unk298() {}
 
 private:
-    int mUnk130;
+    int mQuiet;
 };
 
 #endif

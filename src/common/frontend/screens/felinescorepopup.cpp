@@ -89,6 +89,6 @@ void cFELineScorePopup::OnNavBar(int command, int pad) {
 }
 
 // The popup does not use this.
-bool cFELineScorePopup::Unk258(cFEElement* element, int cell, int row, int column) {
+bool cFELineScorePopup::OnRightClick(cFEElement* element, int cell, int row, int column) {
     return false;
 }

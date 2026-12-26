@@ -21,7 +21,7 @@ public:
     cFEManager();
     virtual ~cFEManager();
 
-    virtual void ClientSlot5();
+    virtual void UpdateFrame();
     virtual void Update();
     // Deletes the one manager.
     virtual void Destroy();

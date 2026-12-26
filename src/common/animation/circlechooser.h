@@ -62,8 +62,8 @@ public:
     virtual const char* GetName() { return sName; }
     virtual unsigned int GetTypeId() { return 0x3DF2690D; }
     virtual cTunables* Create();
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context);
-    virtual int ChooserSlot14(cChoice* choice, cChooseContext* context);
+    virtual int UpdateChoice(cChoice* choice, cChooseContext* context);
+    virtual int ChooseAgain(cChoice* choice, cChooseContext* context);
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
     // "cCircleChooser".

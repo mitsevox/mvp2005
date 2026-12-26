@@ -16,7 +16,7 @@ public:
     // Identifies replay commands in the tuning list.
     virtual unsigned int GetTypeId() { return 0x2916F5EA; }
     virtual cTunables* Create();
-    virtual void Slot8(unsigned int nameHash);
+    virtual void OnLoaded(unsigned int nameHash);
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
     virtual int Update(cScriptCommandContext*, int, float, float, float);
 

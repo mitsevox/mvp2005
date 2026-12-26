@@ -5,12 +5,12 @@ void InitAlarm();
 void ttDoTimerMsg();
 void ttDoVTimerMsg();
 
-extern void (*gTimerCallbacks[8])();
+extern void (*tmrsub[8])();
 
 extern "C" {
 int TIMER_init(int frequency);
 void TIMER_restore();
-int TIMER_getticks();
+int TIMER_gettick();
 int TIMER_getfrequency();
 void TIMER_removecallback(void (*callback)());
 }
