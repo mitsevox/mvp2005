@@ -203,7 +203,7 @@ void GCInterface::UpdateTaskTrcLoadFile() {
         switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
             mTaskMsg.LC_SetMessage(kTextLoadNotice, kOptionOK, mTaskTrcLoadFile.mTaskID,
-                                 mTaskTrcLoadFile.mCard.mChannel);
+                                   mTaskTrcLoadFile.mCard.mChannel);
             mUserMsg = kUserMessageNone;
             mTaskTrcLoadFile.mStep = kStateNoticeAnswer;
             break;
@@ -250,7 +250,7 @@ void GCInterface::UpdateTaskTrcLoadFile() {
         switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
             mTaskMsg.LC_SetMessage(kTextLoading, kOptionNone, mTaskTrcLoadFile.mTaskID,
-                                 mTaskTrcLoadFile.mCard.mChannel);
+                                   mTaskTrcLoadFile.mCard.mChannel);
             mMsgTimer.Start();
             mTaskTrcLoadFile.mStep = kStateLoading;
             break;
@@ -303,12 +303,12 @@ void GCInterface::UpdateTaskTrcLoadFile() {
             }
             if (mTaskTrcLoadFile.mResult == kTaskFileDamaged) {
                 mTaskMsg.LC_SetMessage(kTextFileDamaged, kOptionRetry | kOptionContinue | kOptionDelete,
-                                     mTaskTrcLoadFile.mTaskID, mTaskTrcLoadFile.mFileInfo.mGameTitle,
-                                     mTaskTrcLoadFile.mFileInfo.mNameText, mTaskTrcLoadFile.mCard.mChannel);
+                                       mTaskTrcLoadFile.mTaskID, mTaskTrcLoadFile.mFileInfo.mGameTitle,
+                                       mTaskTrcLoadFile.mFileInfo.mNameText, mTaskTrcLoadFile.mCard.mChannel);
                 mUserMsg = kUserMessageNone;
             } else {
                 mTaskMsg.LC_SetMessage(kTextLoadFailed, kOptionRetry | kOptionContinue,
-                                     mTaskTrcLoadFile.mTaskID, mTaskTrcLoadFile.mCard.mChannel);
+                                       mTaskTrcLoadFile.mTaskID, mTaskTrcLoadFile.mCard.mChannel);
                 mUserMsg = kUserMessageNone;
             }
             mTaskTrcLoadFile.mStep = kStateLoadFailedAnswer;
@@ -355,7 +355,7 @@ void GCInterface::UpdateTaskTrcLoadFile() {
         switch (mTaskTrcLoadFile.mStep) {
         case kStateStart:
             mTaskMsg.LC_SetMessage(kTextAskDelete, kOptionRetry | kOptionContinue | kOptionDelete,
-                                 kTaskTrcDeleteFile);
+                                   kTaskTrcDeleteFile);
             mUserMsg = kUserMessageNone;
             mTaskTrcLoadFile.mStep = kStateDeleteAnswer;
             break;
@@ -380,7 +380,7 @@ void GCInterface::UpdateTaskTrcLoadFile() {
         break;
     case kStateDeleteFile:
         mTaskMsg.LC_SetMessage(kTextDeleting, kOptionNone, mTaskTrcLoadFile.mTaskID,
-                             mTaskTrcLoadFile.mCard.mChannel);
+                               mTaskTrcLoadFile.mCard.mChannel);
         mMsgTimer.Start();
         mTaskTrcLoadFile.mDeleteResult =
             mpDriver->DeleteFile(mTaskTrcLoadFile.mCard, &mTaskTrcLoadFile.mFileInfo);
@@ -404,10 +404,10 @@ void GCInterface::UpdateTaskTrcLoadFile() {
         case kStateStart:
             if (mTaskTrcLoadFile.mResult == kTaskCardIOError) {
                 mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, mTaskTrcLoadFile.mTaskID,
-                                     mTaskTrcLoadFile.mCard.mChannel);
+                                       mTaskTrcLoadFile.mCard.mChannel);
             } else {
                 mTaskMsg.LC_SetMessage(kTextDeleteFailed, kOptionRetry | kOptionContinue, kTaskTrcDeleteFile,
-                                     mTaskTrcLoadFile.mCard.mChannel);
+                                       mTaskTrcLoadFile.mCard.mChannel);
             }
             mUserMsg = kUserMessageNone;
             mTaskTrcLoadFile.mStep = kStateDeleteFailedAnswer;
@@ -431,7 +431,7 @@ void GCInterface::UpdateTaskTrcLoadFile() {
         break;
     case kStateCardRemoved:
         mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, mTaskTrcLoadFile.mTaskID,
-                             mTaskTrcLoadFile.mCard.mChannel);
+                               mTaskTrcLoadFile.mCard.mChannel);
         mTaskTrcLoadFile.SetState(kStateNoCardAnswer);
         mUserMsg = kUserMessageNone;
         break;
@@ -545,8 +545,8 @@ void GCInterface::UpdateTaskTrcSaveFile() {
         switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
             mTaskMsg.LC_SetMessage(kTextAskOverwrite, kOptionYes | kOptionNo, mTaskTrcSaveFile.mTaskID,
-                                 mTaskTrcSaveFile.mFileInfo.mGameTitle, mTaskTrcSaveFile.mFileInfo.mTypeText,
-                                 mTaskTrcSaveFile.mFileInfo.mNameText, mTaskTrcSaveFile.mCard.mChannel);
+                                   mTaskTrcSaveFile.mFileInfo.mGameTitle, mTaskTrcSaveFile.mFileInfo.mTypeText,
+                                   mTaskTrcSaveFile.mFileInfo.mNameText, mTaskTrcSaveFile.mCard.mChannel);
             mUserMsg = kUserMessageNone;
             mTaskTrcSaveFile.mStep = kStateOverwriteAnswer;
             break;
@@ -574,7 +574,7 @@ void GCInterface::UpdateTaskTrcSaveFile() {
         switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
             mTaskMsg.LC_SetMessage(kTextSaveNotice, kOptionOK, mTaskTrcSaveFile.mTaskID,
-                                 mTaskTrcSaveFile.mCard.mChannel);
+                                   mTaskTrcSaveFile.mCard.mChannel);
             mUserMsg = kUserMessageNone;
             mTaskTrcSaveFile.mStep = kStateNoticeAnswer;
             break;
@@ -589,7 +589,7 @@ void GCInterface::UpdateTaskTrcSaveFile() {
         switch (mTaskTrcSaveFile.mStep) {
         case kStateStart:
             mTaskMsg.LC_SetMessage(kTextSaving, kOptionNone, mTaskTrcSaveFile.mTaskID,
-                                 mTaskTrcSaveFile.mCard.mChannel);
+                                   mTaskTrcSaveFile.mCard.mChannel);
             mTaskTrcSaveFile.mStep = kStateOpenFile;
             mMsgTimer.Start();
             break;
@@ -654,10 +654,10 @@ void GCInterface::UpdateTaskTrcSaveFile() {
             if (mTaskTrcSaveFile.mOpenResult == CardIOError) {
                 mTaskTrcSaveFile.mResult = kTaskCardIOError;
                 mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, mTaskTrcSaveFile.mTaskID,
-                                     mTaskTrcSaveFile.mCard.mChannel);
+                                       mTaskTrcSaveFile.mCard.mChannel);
             } else {
                 mTaskMsg.LC_SetMessage(kTextSaveFailed, kOptionRetry | kOptionContinue,
-                                     mTaskTrcSaveFile.mTaskID, mTaskTrcSaveFile.mCard.mChannel);
+                                       mTaskTrcSaveFile.mTaskID, mTaskTrcSaveFile.mCard.mChannel);
             }
             mUserMsg = kUserMessageNone;
             mTaskTrcSaveFile.mStep = kStateSaveFailedAnswer;
@@ -682,7 +682,7 @@ void GCInterface::UpdateTaskTrcSaveFile() {
         break;
     case kStateCardRemoved:
         mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, mTaskTrcSaveFile.mTaskID,
-                             mTaskTrcSaveFile.mCard.mChannel);
+                               mTaskTrcSaveFile.mCard.mChannel);
         mTaskTrcSaveFile.SetState(kStateNoCardAnswer);
         mUserMsg = kUserMessageNone;
         break;
@@ -787,7 +787,7 @@ void GCInterface::UpdateTaskTrcDeleteFile() {
         switch (mTaskTrcDeleteFile.mStep) {
         case kStateStart:
             mTaskMsg.LC_SetMessage(kTextAskDelete, kOptionRetry | kOptionContinue | kOptionDelete,
-                                 mTaskTrcDeleteFile.mTaskID);
+                                   mTaskTrcDeleteFile.mTaskID);
             mUserMsg = kUserMessageNone;
             mTaskTrcDeleteFile.mStep = kStateDeleteAnswer;
             break;
@@ -813,7 +813,7 @@ void GCInterface::UpdateTaskTrcDeleteFile() {
         break;
     case kStateDeleteFile:
         mTaskMsg.LC_SetMessage(kTextDeleting, kOptionNone, mTaskTrcDeleteFile.mTaskID,
-                             mTaskTrcDeleteFile.mCard.mChannel);
+                               mTaskTrcDeleteFile.mCard.mChannel);
         mMsgTimer.Start();
         mTaskTrcDeleteFile.mDeleteResult =
             mpDriver->DeleteFile(mTaskTrcDeleteFile.mCard, &mTaskTrcDeleteFile.mFileInfo);
@@ -858,10 +858,10 @@ void GCInterface::UpdateTaskTrcDeleteFile() {
             }
             if (mTaskTrcDeleteFile.mResult == kTaskCardIOError) {
                 mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
-                                     mTaskTrcDeleteFile.mCard.mChannel);
+                                       mTaskTrcDeleteFile.mCard.mChannel);
             } else {
                 mTaskMsg.LC_SetMessage(kTextDeleteFailed, kOptionRetry | kOptionContinue,
-                                     mTaskTrcDeleteFile.mTaskID, mTaskTrcDeleteFile.mCard.mChannel);
+                                       mTaskTrcDeleteFile.mTaskID, mTaskTrcDeleteFile.mCard.mChannel);
             }
             mUserMsg = kUserMessageNone;
             mTaskTrcDeleteFile.mStep = kStateDeleteFailedAnswer;
@@ -886,7 +886,7 @@ void GCInterface::UpdateTaskTrcDeleteFile() {
         break;
     case kStateCardRemoved:
         mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, mTaskTrcDeleteFile.mTaskID,
-                             mTaskTrcDeleteFile.mCard.mChannel);
+                               mTaskTrcDeleteFile.mCard.mChannel);
         mTaskTrcDeleteFile.SetState(kStateNoCardAnswer);
         mUserMsg = kUserMessageNone;
         break;
@@ -1016,7 +1016,7 @@ void GCInterface::UpdateTaskTrcMountCard() {
             break;
         case kOptionFormatDamaged:
             mTaskMsg.LC_SetMessage(kTextAskFormat, kOptionRetry | kOptionContinue | kOptionFormat,
-                                 mTaskTrcMountCard.mAskingTask);
+                                   mTaskTrcMountCard.mAskingTask);
             mTaskTrcMountCard.SetState(kStateFormatAnswer);
             mUserMsg = kUserMessageNone;
             break;
@@ -1039,7 +1039,7 @@ void GCInterface::UpdateTaskTrcMountCard() {
                 mUserMsg, kOptionRetry | kOptionContinue | kOptionFormat, mTaskTrcMountCard.mAskingTask);
             if (mTaskTrcMountCard.mOption == kOptionFormat) {
                 mTaskMsg.LC_SetMessage(kTextFormatting, kOptionNone, mTaskTrcMountCard.mAskingTask,
-                                     mTaskTrcMountCard.mCard.mChannel);
+                                       mTaskTrcMountCard.mCard.mChannel);
                 mMsgTimer.Start();
                 mTaskTrcMountCard.mFormatResult = mpDriver->FormatCard(mTaskTrcMountCard.mCard);
                 mTaskTrcMountCard.SetState(kStateFormatDone);
@@ -1065,7 +1065,7 @@ void GCInterface::UpdateTaskTrcMountCard() {
             case CardIOError:
             default:
                 mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue,
-                                     mTaskTrcMountCard.mAskingTask, mTaskTrcMountCard.mCard.mChannel);
+                                       mTaskTrcMountCard.mAskingTask, mTaskTrcMountCard.mCard.mChannel);
                 mTaskTrcMountCard.SetState(kStateFormatFailedAnswer);
                 mUserMsg = kUserMessageNone;
                 break;
@@ -1093,7 +1093,7 @@ void GCInterface::UpdateTaskTrcMountCard() {
     case kStateCardRemoved:
         mTaskTrcMountCard.mResult = kTaskFailure;
         mTaskMsg.LC_SetMessage(kTextCardRemoved, kOptionOK, mTaskTrcMountCard.mTaskID,
-                             mTaskTrcMountCard.mCard.mChannel);
+                               mTaskTrcMountCard.mCard.mChannel);
         mTaskTrcMountCard.SetState(kStateCardRemovedAnswer);
         mUserMsg = kUserMessageNone;
         break;
@@ -1104,7 +1104,7 @@ void GCInterface::UpdateTaskTrcMountCard() {
         break;
     case kStateNoCard:
         mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue, mTaskTrcMountCard.mAskingTask,
-                             mTaskTrcMountCard.mCard.mChannel);
+                               mTaskTrcMountCard.mCard.mChannel);
         mTaskTrcMountCard.SetState(kStateNoCardAnswer);
         mUserMsg = kUserMessageNone;
         break;
@@ -1192,8 +1192,8 @@ void GCInterface::UpdateTaskTrcMountCardOperation() {
         if (mTaskTrcMountCardOperation.mWrongDevice) {
             mTaskTrcMountCardOperation.mMountResult = CardWrongDevice;
             mTaskMsg.LC_SetMessage(kTextWrongDevice, kOptionRetry | kOptionContinue,
-                                 mTaskTrcMountCardOperation.mAskingTask,
-                                 mTaskTrcMountCardOperation.mCard.mChannel);
+                                   mTaskTrcMountCardOperation.mAskingTask,
+                                   mTaskTrcMountCardOperation.mCard.mChannel);
             mTaskTrcMountCardOperation.SetState(kStateFindCardAnswer);
             mUserMsg = kUserMessageNone;
         } else if (mTaskTrcMountCardOperation.mFoundCard) {
@@ -1201,8 +1201,8 @@ void GCInterface::UpdateTaskTrcMountCardOperation() {
         } else {
             mTaskTrcMountCardOperation.mMountResult = CardNotPresent;
             mTaskMsg.LC_SetMessage(kTextNoCard, kOptionRetry | kOptionContinue,
-                                 mTaskTrcMountCardOperation.mAskingTask,
-                                 mTaskTrcMountCardOperation.mCard.mChannel);
+                                   mTaskTrcMountCardOperation.mAskingTask,
+                                   mTaskTrcMountCardOperation.mCard.mChannel);
             mTaskTrcMountCardOperation.SetState(kStateFindCardAnswer);
             mUserMsg = kUserMessageNone;
         }
@@ -1229,20 +1229,20 @@ void GCInterface::UpdateTaskTrcMountCardOperation() {
         case CardUnknownError:
             mTaskTrcMountCardOperation.mCardError = true;
             mTaskMsg.LC_SetMessage(kTextCardError, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
-                                 mTaskTrcMountCardOperation.mCard.mChannel);
+                                   mTaskTrcMountCardOperation.mCard.mChannel);
             mTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
             break;
         case CardWrongDevice:
             mTaskTrcMountCardOperation.mWrongDevice = true;
             mTaskMsg.LC_SetMessage(kTextWrongDevice, kOptionRetry | kOptionContinue, kTaskTrcSaveFile,
-                                 mTaskTrcMountCardOperation.mCard.mChannel);
+                                   mTaskTrcMountCardOperation.mCard.mChannel);
             mTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
             break;
         case CardBroken:
         case CardEncoding:
             mTaskTrcMountCardOperation.mMounted = true;
             mTaskMsg.LC_SetMessage(kTextDamagedCard, kOptionRetry | kOptionFormatDamaged | kOptionContinue,
-                                 kTaskTrcSaveFile, mTaskTrcMountCardOperation.mCard.mChannel);
+                                   kTaskTrcSaveFile, mTaskTrcMountCardOperation.mCard.mChannel);
             mTaskTrcMountCardOperation.SetState(kStateMountFailedAnswer);
             break;
         case CardNotPresent:
@@ -1436,8 +1436,8 @@ void GCInterface::UpdateTaskTrcCheckSpace() {
         if (noSpace) {
             if (mTaskTrcCheckSpace.mFileInfo.mGameAddsSizes) {
                 mTaskMsg.LC_SetMessage(kTextNoSpaceNoSizes, kOptionRetry | kOptionContinue | kOptionManageCard,
-                                     mTaskTrcCheckSpace.mCard.mChannel,
-                                     mTaskTrcCheckSpace.mFileInfo.mGameTitle, mTaskTrcCheckSpace.mAskingTask);
+                                       mTaskTrcCheckSpace.mCard.mChannel,
+                                       mTaskTrcCheckSpace.mFileInfo.mGameTitle, mTaskTrcCheckSpace.mAskingTask);
             } else if (mTaskTrcStartGame.mStartGameInfo.mUsesBackup) {
                 mTaskMsg.LC_SetMessage(
                     kTextNoSpaceWithBackup, kOptionRetry | kOptionContinue | kOptionManageCard,
@@ -1447,9 +1447,9 @@ void GCInterface::UpdateTaskTrcCheckSpace() {
                     mTaskTrcCheckSpace.mBackupBlocks, mTaskTrcCheckSpace.mAskingTask);
             } else {
                 mTaskMsg.LC_SetMessage(kTextNoSpace, kOptionRetry | kOptionContinue | kOptionManageCard,
-                                     mTaskTrcCheckSpace.mCard.mChannel,
-                                     mTaskTrcCheckSpace.mFileInfo.mGameTitle, mTaskTrcCheckSpace.mFilesNeeded,
-                                     mTaskTrcCheckSpace.mBlocksNeeded, mTaskTrcCheckSpace.mAskingTask);
+                                       mTaskTrcCheckSpace.mCard.mChannel,
+                                       mTaskTrcCheckSpace.mFileInfo.mGameTitle, mTaskTrcCheckSpace.mFilesNeeded,
+                                       mTaskTrcCheckSpace.mBlocksNeeded, mTaskTrcCheckSpace.mAskingTask);
             }
             mUserMsg = kUserMessageNone;
             mTaskTrcCheckSpace.SetState(kStateNoSpaceAnswer);

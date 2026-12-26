@@ -2,6 +2,11 @@ library	object	kind	name	uefa_size	fifa05_size	mvp_address
 libc	sn_buf.obj	section		0x50	0x50	
 libc	sn_buf.obj	section		0x4	0x4	
 libc	sn_buf.obj	symbol	_sn_IO_buf_ptr	0x4	0x4	0x806EEB28
+libc	sn_malloc.obj	section		0x78	0x3C	
+libc	sn_malloc.obj	section		0x1FC	0x1FC	
+libc	sn_malloc.obj	section		0x8	0x8	
+libc	sn_malloc.obj	symbol	malloc	0x3C	0x3C	
+libc	sn_malloc.obj	symbol	free	0x3C		0x8040ABC4
 libcsisgcz	csis.o	section		0x10D8	0x10D8	
 libcsisgcz	csis.o	section		0x4	0x4	
 libcsisgcz	csis.o	section		0x4	0x4	
@@ -84,6 +89,8 @@ librcmpz	rcmpbase.o	symbol	RCMP::RCMP_SYSTEM::~RCMP_SYSTEM(void)	0x34	0x34
 librcmpz	rcmpbase.o	symbol	RCMP::RCMP_SYSTEM virtual table	0x18	0x18	
 librcmpz	rcmpbase.o	symbol	RCMP::DECODER virtual table	0x18	0x18	
 librcmpz	rcmpbase.o	symbol	RCMP::rcmp_sys	0x10	0x10	0x80699B94
+librealcodecz	refdecode.cpp	section		0x298	0x298	
+librealcodecz	refdecode.cpp	symbol	REF_decode(void *, void *, int *)	0x298	0x298	0x80401924
 librealfilez	filedev.cpp	section		0x9E4	0x9E4	
 librealfilez	filedev.cpp	section		0x44	0x44	
 librealfilez	filedev.cpp	section		0xA420	0xA420	
@@ -98,8 +105,57 @@ librealfilez	filedev.cpp	symbol	deletefile(char *)	0x8	0x8	0x803FF848
 librealfilez	filedev.cpp	symbol	ReadFileThreadMsgQ	0x20	0x20	0x806B8238
 librealfilez	filedev.cpp	symbol	ReadFileThreadMsgData	0x80	0x80	0x806B8258
 librealfilez	filedev.cpp	symbol	gCurRead	0x8060	0x8060	0x806ADEC0
-librealfilez	filedev.cpp	symbol	ReadFileThreadStack	0x4	0x4	0x806B6238
-librealfilez	filedev.cpp	symbol	ReadFileThreadStackSize	0x4	0x4	
+librealfilez	filedev.cpp	symbol	ReadFileThreadStack	0x4	0x4	0x806EEAAC
+librealfilez	filedev.cpp	symbol	ReadFileThreadStackSize	0x4	0x4	0x806EEAA8
+librealfilez	filesys.cpp	section		0x1918	0x1918	
+librealfilez	filesys.cpp	section		0xB8	0xB8	
+librealfilez	filesys.cpp	section		0x40	0x40	
+librealfilez	filesys.cpp	section		0x8	0x8	
+librealfilez	filesys.cpp	symbol	FILESYS_open	0x90	0x90	0x803F9C58
+librealfilez	filesys.cpp	symbol	FILESYS_waitop	0x98	0x98	0x803F99E8
+librealfilez	filesys.cpp	symbol	FILESYS_completeop	0x148	0x148	0x803F9A80
+librealfilez	filesys.cpp	symbol	FILESYS_size	0x6C	0x6C	0x803F9E90
+librealfilez	filesys.cpp	symbol	FILESYS_read	0x98	0x98	0x803F9D74
+librealfilez	filesys.cpp	symbol	FILESYS_close	0x8C	0x8C	0x803F9CE8
+librealfilez	filesys.cpp	symbol	FILESYS_callbackop	0x7C	0x7C	0x803F96B0
+librealfilez	filesys.cpp	symbol	FILESYS_setmemcallbacks	0x14	0x14	
+librealfilez	filesys.cpp	symbol	FILESYS_init	0xB0	0xB0	0x803F9494
+librealfilez	filesys.cpp	symbol	FILESYS_bypassqueuefileinfo	0x194	0x194	0x803FAB68
+librealfilez	filesys.cpp	symbol	FILESYS_overhead	0x28	0x28	0x803F963C
+librealfilez	filesys.cpp	symbol	FILESYS_initadr	0xF8	0xF8	0x803F9544
+librealfilez	filesys.cpp	symbol	FILESYS_opstatus	0x4C	0x4C	0x803F9664
+librealfilez	filesys.cpp	symbol	FILESYS_priorityop	0x158	0x158	0x803F972C
+librealfilez	filesys.cpp	symbol	FILESYS_cancelop	0x164	0x164	0x803F9884
+librealfilez	filesys.cpp	symbol	FILESYS_exists	0x90	0x90	0x803F9BC8
+librealfilez	filesys.cpp	symbol	FILESYS_write	0x84	0x84	0x803F9E0C
+librealfilez	filesys.cpp	symbol	iFILE_addbigreadcallback(int, int, void *)	0x16C	0x16C	0x803F9EFC
+librealfilez	filesys.cpp	symbol	iFILE_addbigopencallback(int, int, void *)	0x98	0x98	0x803FA068
+librealfilez	filesys.cpp	symbol	FILESYS_addbig	0x114	0x114	0x803FA100
+librealfilez	filesys.cpp	symbol	iFILE_delbigclosecallback(int, int, void *)	0x34	0x34	0x803FA214
+librealfilez	filesys.cpp	symbol	FILESYS_delbig	0x16C	0x16C	0x803FA248
+librealfilez	filesys.cpp	symbol	FILESYS_atomic	0x5C	0x5C	0x803FA3B4
+librealfilez	filesys.cpp	symbol	iFILE_CommandCompleteCallback(int)	0xC0	0xC0	0x803FA888
+librealfilez	filesys.cpp	symbol	gFileDevice	0x28	0x28	0x806ADE4C
+librealfilez	hlafile.cpp	section		0xA60	0xA60	
+librealfilez	hlafile.cpp	section		0x1C	0x1C	
+librealfilez	hlafile.cpp	section		0x1C	0x1C	
+librealfilez	hlafile.cpp	section		0x8	0x8	
+librealfilez	hlafile.cpp	section		0x10	0x10	
+librealfilez	hlafile.cpp	symbol	ASYNCFILE_init	0xD4	0xD4	0x803FB3DC
+librealfilez	hlafile.cpp	symbol	ASYNCFILE_release	0x124	0x124	0x803FB764
+librealfilez	hlafile.cpp	symbol	ASYNCFILE_loadat	0xB0	0xB0	0x803FB64C
+librealfilez	hlafile.cpp	symbol	ASYNCFILE_setcallback	0x7C	0x7C	
+librealfilez	hlafile.cpp	symbol	ASYNCFILE_getstatus	0x68	0x68	0x803FB6FC
+librealfilez	hlafile.cpp	symbol	ASYNCFILE_cancel	0xCC	0xCC	0x803FB888
+librealfilez	hlafile.cpp	symbol	ASYNCFILE_load	0xB0	0xB0	0x803FB59C
+librealfilez	hlsfile.cpp	section		0x5B4	0x5B4	
+librealfilez	hlsfile.cpp	section		0x8	0x8	
+librealfilez	hlsfile.cpp	symbol	FILE_size	0x40	0x40	0x803FB9E8
+librealfilez	hlsfile.cpp	symbol	FILE_loadat	0x50	0x50	0x803FBD28
+librealfilez	hlsfile.cpp	symbol	FILE_load	0x44	0x44	0x803FBB04
+librealfilez	hlsfile.cpp	symbol	FILE_exists	0x24	0x24	0x803FB954
+librealfilez	hlsfile.cpp	symbol	FILE_loadbigheader	0x44	0x44	0x803FBF10
+librealfilez	hlsfile.cpp	symbol	FILE_loadsizez	0x60	0x60	0x803FBC34
 librealfilez	loadpack.cpp	section		0x12C	0x12C	
 librealfilez	loadpack.cpp	symbol	FILE_loadpackz	0x12C	0x12C	0x803FC064
 librealfilez	locatbig.cpp	section		0x944	0x944	
@@ -114,6 +170,26 @@ librealfilez	locatbig.cpp	symbol	BIG_pointer	0x50	0x50	0x803FC480
 librealfilez	locatbig.cpp	symbol	BIG_typeofheader	0x84	0x84	0x803FC300
 librealfilez	locatbig.cpp	symbol	BIG_sizeofheader	0x8C	0x8C	0x803FC360
 librealfilez	locatbig.cpp	symbol	BIG_locateoffset	0x40	0x40	0x803FC438
+librealfilez	stream.cpp	section		0x1D48	0x1D48	
+librealfilez	stream.cpp	section		0x4	0x4	
+librealfilez	stream.cpp	symbol	STREAM_create	0x23C	0x23C	0x803FD964
+librealfilez	stream.cpp	symbol	STREAM_setpriority	0x50	0x50	0x803FDD28
+librealfilez	stream.cpp	symbol	STREAM_setfilter	0xBC	0xBC	0x803FDBC4
+librealfilez	stream.cpp	symbol	STREAM_queuefile	0xF4	0xF4	0x803FDEC0
+librealfilez	stream.cpp	symbol	STREAM_queuemem	0x1A0	0x1A0	0x803FDFB4
+librealfilez	stream.cpp	symbol	STREAM_taphandle	0x6C	0x6C	0x803FDE54
+librealfilez	stream.cpp	symbol	STREAM_destroy	0xA8	0xA8	0x803FDC80
+librealfilez	stream.cpp	symbol	STREAM_get	0x180	0x180	0x803FE660
+librealfilez	stream.cpp	symbol	STREAM_release	0x134	0x134	0x803FE7E0
+librealfilez	stream.cpp	symbol	STREAM_isendofstream	0x5C	0x5C	0x803FE994
+librealfilez	stream.cpp	symbol	STREAM_gettable	0x40	0x40	0x803FE914
+librealfilez	stream.cpp	symbol	STREAM_state	0x40	0x40	0x803FE954
+librealfilez	stream.cpp	symbol	STREAM_buffersize	0x48	0x48	0x803FE9F0
+librealfilez	stream.cpp	symbol	STREAM_kill	0x244	0x244	0x803FE418
+librealfilez	stream.cpp	symbol	STREAM_overhead	0x20	0x20	0x803FD944
+librealfilez	stream.cpp	symbol	STREAM_setgreedylevel	0x74	0x74	0x803FDD78
+librealfilez	stream.cpp	symbol	STREAM_setgreedystate	0x68	0x68	0x803FDDEC
+librealfilez	stream.cpp	symbol	STREAM_cancelrequest	0x2C4	0x2C4	0x803FE154
 librealfontz	fontheight.cpp	section		0x8	0x8	
 librealfontz	fontheight.cpp	symbol	FONT_getheight	0x8	0x8	0x803EB558
 librealfontz	fontnull.cpp	section		0x4	0x4	
@@ -121,6 +197,145 @@ librealfontz	fontnull.cpp	section		0x14	0x14
 librealfontz	fontnull.cpp	symbol	FONTnulldriver	0x14	0x14	0x8062C788
 librealmathz	mathvars.cpp	section		0x40	0x40	
 librealmathz	mathvars.cpp	symbol	identitymatrix4	0x40	0x40	
+librealmemcardz	gc_driver.cpp	section		0x22D8		
+librealmemcardz	gc_driver.cpp	section		0xB8		
+librealmemcardz	gc_driver.cpp	section		0x6C		
+librealmemcardz	gc_driver.cpp	section		0xC		
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::GCDriver(Realmc::SystemInterface *)	0x200	0x200	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::GetSectorSize(Realmc::CardID &)	0x138	0x138	0x803F7604
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::IsCardPresent(void)	0x8	0x8	0x803F8944
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::CardExists(Realmc::CardID &)	0xA4	0xA4	0x803F74E0
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::GetFreeCardSpace(Realmc::CardID &, int *, int *)	0x78	0x78	0x803F8730
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::Mount(Realmc::CardID &)	0x184	0x184	0x803F7748
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::Unmount(Realmc::CardID &)	0x8C	0x8C	0x803F78CC
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::OpenFile(Realmc::CardID &, Realmc::FileInfo *, Realmc::FileOpenMode, Realmc::OpenFileDescriptor **)	0x2B4	0x2B4	0x803F7958
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::CloseFile(Realmc::OpenFileDescriptor *)	0x124	0x124	0x803F8604
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::ReadFile(Realmc::OpenFileDescriptor *, void *, int, int *)	0x1D0	0x1D0	0x803F8434
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::WriteFile(Realmc::OpenFileDescriptor *, void *, int, int *)	0x208	0x208	0x803F7EE4
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::Seek(Realmc::OpenFileDescriptor *, int, Realmc::SeekFrom)	0x11C	0x11C	0x803F8B24
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::FlushWriteBuffer(Realmc::OpenFileDescriptor *)	0x100	0x100	0x803F80EC
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::DeleteFile(Realmc::CardID &, Realmc::FileInfo *)	0xB4	0xB4	0x803F87A8
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::SetAttributes(Realmc::CardID, char *, Realmc::FileAttribute)	0x70	0x70	0x803F8C44
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::FindFirst(Realmc::CardID &, Realmc::FindInfoStruct *)	0x80	0x80	0x803F89B0
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::FindNext(void)	0x104	0x104	0x803F8A2C
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::GetOpenFileSize(Realmc::OpenFileDescriptor *)	0x24	0x24	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::IsOurFile(char *, char *)	0x64	0x64	0x803F894C
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::FormatCard(Realmc::CardID &)	0x6C	0x6C	0x803F88D8
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::GetFileBlocks(Realmc::CardID &, Realmc::FileInfo *, unsigned int *)	0x88	0x88	0x803F7584
+librealmemcardz	gc_driver.cpp	symbol	Realmc::CmnFileDescriptor::Clear(void)	0x48	0x48	0x803F9234
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GcFileHeader::Clear(void)	0x18	0x18	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GcFileDescriptor::Clear(void)	0x88	0x88	0x803F92D8
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::~GCDriver(void)	0xA0	0xA0	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::ConvertCardResult(int)	0x100	0x100	0x803F73B0
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::FindFreeFileDescriptor(void)	0x28	0x28	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::ConvertFileHandleToDescriptor(Realmc::OpenFileDescriptor *)	0x8	0x8	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::GetIconSize(Realmc::FileInfo *)	0x30	0x30	0x803F7EB4
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::GetBannerSize(Realmc::FileInfo *)	0x1C	0x1C	0x803F7E98
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::CardRemovalCallback(long, long)	0xC	0xC	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::NGCSportsBioCreate(Realmc::GcFileDescriptor *)	0x11C	0x11C	0x803F8FF8
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::FindFileNumber(char *, int *)	0xD8	0xD8	0x803F8CB4
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::WriteHeaderData(Realmc::GcFileDescriptor *)	0x1A8	0x1A8	0x803F7BE8
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::VerifyIplDataChecksum(Realmc::GcFileDescriptor *)	0xDC	0xD4	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::RecordIplDataChecksum(Realmc::GcFileDescriptor *)	0x108	0x108	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::NGCSportsBioWrite(Realmc::GcFileDescriptor *, void *, int, int *)	0xDC	0xDC	0x803F8EA4
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::SetHeaderInfo(Realmc::GcFileDescriptor *)	0x248	0x248	0x803F81F4
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::NGCSportsBioRead(Realmc::GcFileDescriptor *, void *, int, int *)	0xC8	0xC8	0x803F8DDC
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::NGCSportsBioClose(Realmc::GcFileDescriptor *)	0x78	0x78	0x803F8F80
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::NGCSportsBioSeek(Realmc::GcFileDescriptor *, int, Realmc::SeekFrom)	0x50	0x50	0x803F8D8C
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GcFileDescriptor::Init(Realmc::CardID &, Realmc::FileInfo &, Realmc::FileOpenMode)	0xA4	0xA4	0x803F9350
+librealmemcardz	gc_driver.cpp	symbol	Realmc::CmnFileDescriptor::Init(Realmc::CardID &, Realmc::FileInfo &, Realmc::FileOpenMode)	0x5C	0x5C	0x803F927C
+librealmemcardz	gc_driver.cpp	symbol	Realmc::DeviceDriver::~DeviceDriver(void)	0x38	0x38	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver virtual table	0x18	0x18	0x8060E690
+librealmemcardz	gc_driver.cpp	symbol	Realmc::CmnFileDescriptor virtual table	0x20	0x20	0x8060E6C8
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GcFileDescriptor virtual table	0x20	0x20	0x8060E6A8
+librealmemcardz	gc_driver.cpp	symbol	Realmc::DeviceDriver virtual table	0x18	0x18	
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::MEMCARD_SECTOR_SIZE	0x4	0x4	0x806EEA80
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::mIsCardPresent	0x4	0x4	0x806EEA88
+librealmemcardz	gc_driver.cpp	symbol	Realmc::GCDriver::mMounted	0x4	0x4	0x806EEA84
+librealmemcardz	gc_interface.cpp	section		0x1760		
+librealmemcardz	gc_interface.cpp	section		0x4		
+librealmemcardz	gc_interface.cpp	section		0x4		
+librealmemcardz	gc_interface.cpp	section		0x2C0		
+librealmemcardz	gc_interface.cpp	section		0x83C		
+librealmemcardz	gc_interface.cpp	section		0x1C		
+librealmemcardz	gc_interface.cpp	section		0x4		
+librealmemcardz	gc_interface.cpp	section		0x4		
+librealmemcardz	gc_interface.cpp	symbol	Realmc::Interface::CreateInstance(Realmc::SystemInterface &)	0x80	0x80	0x803EE8F8
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::GCInterface(Realmc::SystemInterface &)	0x18C	0x18C	
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::TaskThread(void *)	0x2B4	0x2C4	0x803EEC20
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::~GCInterface(void)	0x118	0x118	
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::GetMessage(int)	0x170	0x170	0x803EEEE0
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::SendMessage(Realmc::UserMessage, int)	0x78	0x78	0x803EF05C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::ConvertUmsgToOption(Realmc::UserMessage, int, Realmc::TaskID)	0xD8	0xD8	0x803EF0F0
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::CheckCard(Realmc::CardID &)	0x2C	0x2C	0x803EF1C8
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::ClearTask(void)	0x3C	0x3C	0x803EF1FC
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::IsBusy(void)	0x1C	0x1C	0x803EFE90
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::GetBlockSize(Realmc::CardID &)	0x24	0x24	0x803EFEAC
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::GetBlockCalculator(void)	0xC	0xC	0x803EFED0
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GcTask::Init(bool)	0x28	0x28	0x803EFC00
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrc::Clear(void)	0x14	0x14	0x803EFC20
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcStartGame::Clear(void)	0x54	0x54	0x803EFC34
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcGetCardInfo::Clear(void)	0x40	0x40	0x803EFC80
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcSaveFile::Clear(void)	0x5C	0x5C	0x803EFCC0
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcLoadFile::Clear(void)	0x50	0x50	0x803EFD7C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcDeleteFile::Clear(void)	0x4C	0x4C	0x803EFDD4
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcListFiles::Clear(void)	0x50	0x50	0x803EFD30
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrc::Init(bool)	0x68	0x68	0x803F0014
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskManager::StartTask(Realmc::Task *)	0x90	0x90	0x803EFF10
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskManager::EndTask(Realmc::Task *)	0x70	0x70	0x803EFFA0
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskManager::UpdateCurrentTask(void)	0x4	0x4	0x803F0010
+librealmemcardz	gc_interface.cpp	symbol	Realmc::BlockCalculator::~BlockCalculator(void)	0x34	0x34	
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskManager::TrcSingletonAssert(Realmc::Task *)	0x1C	0x8	0x803F009C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskManager::IsPublicTrcTask(Realmc::Task *)	0x3C	0x28	0x803F0074
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface virtual table	0x100	0x100	0x8060E120
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskManager virtual table	0x28	0x28	0x8060E330
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GcTask virtual table	0x18	0x18	0x8060E318
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrc virtual table	0x20	0x20	0x8060E2F8
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcStartGame virtual table	0x20	0x20	0x8060E2D8
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcGetCardInfo virtual table	0x20	0x20	0x8060E2B8
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcSaveFile virtual table	0x20	0x20	0x8060E298
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcLoadFile virtual table	0x20	0x20	0x8060E258
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcDeleteFile virtual table	0x20	0x20	0x8060E238
+librealmemcardz	gc_interface.cpp	symbol	Realmc::TaskTrcListFiles virtual table	0x20	0x20	0x8060E278
+librealmemcardz	gc_interface.cpp	symbol	Realmc::BlockCalculator virtual table	0x30	0x30	0x8060E358
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskMsg	0x78	0x78	0x806AB4C8
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskManager	0x50	0x50	0x806AADAC
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcStartGame	0x7C	0x78	0x806AAEB0
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcCardExists	0x30	0x30	0x806AAF2C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcGetCardInfo	0x3C	0x3C	0x806AAF58
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcSaveFile	0x74	0x70	0x806AAF90
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcLoadFile	0x64	0x64	0x806AB010
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcDeleteFile	0x64	0x64	0x806AB074
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcListFiles	0x68	0x64	0x806AB0DC
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcMount	0x34	0x34	
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcFormat	0x34	0x34	
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskShowCardStatusMsg	0x34	0x34	
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskTrcCheckSpace	0x88	0x88	0x806AB434
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskCardExists	0x28	0x28	0x806AB158
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskGetCardInfo	0x24	0x24	0x806AB17C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskMount	0x24	0x24	0x806AB19C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskUnmount	0x24	0x24	0x806AB1BC
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskOpen	0x2C	0x2C	0x806AB1DC
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskClose	0x28	0x28	0x806AB204
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskRead	0x34	0x34	0x806AB228
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskWrite	0x34	0x34	0x806AB258
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskSeek	0x30	0x30	0x806AB288
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskFlush	0x28	0x28	0x806AB2B4
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskDelete	0x48	0x48	0x806AB2D8
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskSetAttribute	0x4C	0x4C	0x806AB31C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mTaskFind	0x4C	0x4C	0x806AB364
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mFindResult	0x9C	0x9C	0x806AADFC
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mMsgTimer	0x10	0x10	0x806AAD9C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mBlockCalculator	0x18	0x18	0x806AAD84
+librealmemcardz	gc_interface.cpp	symbol	Realmc::FILENAME_ALL_FILES	0x4	0x4	0x806EEA1C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mpNewTaskMsg	0x4	0x4	0x806EEA40
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mpDriver	0x4	0x4	0x806EEA2C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mUserMsg	0x4	0x4	0x806EEA30
+librealmemcardz	gc_interface.cpp	symbol	Realmc::GCInterface::mExitThread	0x4	0x4	0x806EEA3C
+librealmemcardz	gc_interface.cpp	symbol	Realmc::gInterfaceThread	0x4	0x4	0x806EEA34
+librealmemcardz	gc_interface.cpp	symbol	Realmc::gInterfaceMutex	0x4	0x4	0x806EEA38
+librealmemcardz	gc_interface.cpp	symbol	Realmc::MAX_COMMENT_LENGTH	0x4	0x4	
+librealmemcardz	gc_interface.cpp	symbol	Realmc::gDefaultCardID		0x4	0x806EF460
 librealmemcardz	gc_tasks.cpp	section		0x11A8		
 librealmemcardz	gc_tasks.cpp	section		0x1C		
 librealmemcardz	gc_tasks.cpp	section		0x20		
@@ -155,6 +370,25 @@ librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcMount(v
 librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcFormat(void)	0x4A8	0x480	
 librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskShowCardStatusMessage(void)	0x34C	0x288	
 librealmemcardz	gc_trctasks.cpp	symbol	Realmc::GCInterface::UpdateTaskTrcCheckSpace(void)	0x464	0x470	0x803F5C90
+librealmemcardz	interfaceimp.cpp	section		0x380		
+librealmemcardz	interfaceimp.cpp	section		0x1E8		
+librealmemcardz	interfaceimp.cpp	section		0x4		
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::InterfaceImp::InterfaceImp(Realmc::SystemInterface &)	0xE8	0xE8	
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::InterfaceImp::~InterfaceImp(void)	0xC8	0xC8	
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::InterfaceImp::AddRef(void)	0x14	0x14	0x803F6A04
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::InterfaceImp::Release(void)	0x8C	0x8C	0x803F6A18
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::InterfaceImp::CheckMessageCompatibility(void)	0x88	0x88	
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::BaseInterface::~BaseInterface(void)	0x34	0x34	
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::InterfaceImp virtual table	0x100	0x100	0x8060E3F8
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::BaseInterface virtual table	0xE8	0xE8	0x8060E4F8
+librealmemcardz	interfaceimp.cpp	symbol	Realmc::gInterface	0x4	0x4	0x806EEA60
+librealmemd	aramalloc.cpp	section		0xCB0		
+librealmemd	aramalloc.cpp	section		0x298		
+librealmemd	aramalloc.cpp	section		0x4		
+librealmemd	aramalloc.cpp	symbol	ARAM_free	0x78		
+librealmemd	aramalloc.cpp	symbol	ARAM_largestunused	0xE4		
+librealmemd	aramalloc.cpp	symbol	ARAM_alloc	0xD0		
+librealmemd	aramalloc.cpp	symbol	ARAM_poolman	0x4		0x806EE9EC
 librealmemd	mbdefault.cpp	section		0x4		
 librealmemd	mbdefault.cpp	symbol	mb_default	0x4		0x806EE9F0
 librealmemd	memalloc.cpp	section		0xC44		
@@ -198,11 +432,26 @@ librealmemd	memvalid.cpp	symbol	MEM_validate	0xA8
 librealmemd	memvalid.cpp	symbol	checksentinel(MEMBLOCK *)	0x188		0x803EE4B8
 librealmemd	memvars.cpp	section		0x100		
 librealmemd	memvars.cpp	symbol	memclass	0x100		0x806AABF4
+librealmemz	aramalloc.cpp	section			0x59C	
+librealmemz	aramalloc.cpp	section			0x178	
+librealmemz	aramalloc.cpp	section			0x4	
+librealmemz	aramalloc.cpp	symbol	ARAM_free		0x22C	
+librealmemz	aramalloc.cpp	symbol	ARAM_largestunused		0x50	
+librealmemz	aramalloc.cpp	symbol	ARAM_alloc		0x70	
+librealmemz	aramalloc.cpp	symbol	ARAM_poolman		0x4	0x806EE9EC
+librealmemz	aramalloc_debug.cpp	section			0x1C0	
+librealmemz	bmem.cpp	section			0x18	
+librealmemz	bmem.cpp	section			0xC	
+librealmemz	bmem.cpp	symbol	BFree		0x18	
 librealshapez	shpdepth.cpp	section		0x2C	0x2C	
 librealshapez	shpdepth.cpp	section		0x80	0x80	
 librealshapez	shpdepth.cpp	symbol	SHAPE_depth	0x18	0x18	0x803EC03C
 librealshapez	shpdepth.cpp	symbol	SHAPE_depth(int)	0x14	0x14	0x803EC03C
 librealshapez	shpdepth.cpp	symbol	shapetypetobpp	0x80	0x80	0x8062E4A0
+librealshapez	shpmemalloc.cpp	section		0xC	0xC	
+librealshapez	shpmemalloc.cpp	symbol	SHAPE_memalloc	0x4	0x4	0x806EE9E0
+librealshapez	shpmemalloc.cpp	symbol	SHAPE_memallocalign	0x4	0x4	0x806EE9E4
+librealshapez	shpmemalloc.cpp	symbol	SHAPE_memfree	0x4	0x4	0x806EE9E8
 librealstdz	ustrspf.cpp	section		0xB7C	0xB7C	
 librealstdz	ustrspf.cpp	section		0x28	0x28	
 librealstdz	ustrspf.cpp	symbol	USTR_sprintf	0x94	0x94	0x80403DE4
@@ -214,6 +463,18 @@ librealsystemz	abortmsg.cpp	symbol	REAL_abortmessage	0xDC	0xDC	0x804002BC
 librealsystemz	abortmsg.cpp	symbol	SYSTEM_abortmessage	0x100	0x100	0x80400398
 librealsystemz	abortmsg.cpp	symbol	REALabortfilename	0x4	0x4	0x806EEAC0
 librealsystemz	abortmsg.cpp	symbol	REALabortlinenum	0x4	0x4	0x806EEAC4
+librealsystemz	crc.cpp	section		0x40	0x40	
+librealsystemz	crc.cpp	section		0x200	0x200	
+librealsystemz	crc.cpp	symbol	MEM_crc16	0x40	0x40	0x80400520
+librealsystemz	crc.cpp	symbol	crctab	0x200	0x200	0x8062E520
+librealsystemz	inittmr.cpp	section		0x214	0x214	
+librealsystemz	inittmr.cpp	section		0x18	0x18	
+librealsystemz	inittmr.cpp	section		0x28	0x28	
+librealsystemz	inittmr.cpp	section		0x8	0x8	
+librealsystemz	inittmr.cpp	symbol	TIMER_init	0x10C	0x10C	0x803FF888
+librealsystemz	inittmr.cpp	symbol	InitAlarm(void)	0x38	0x38	0x803FF850
+librealsystemz	inittmr.cpp	symbol	TIMER_restore	0x40	0x40	0x803FF994
+librealsystemz	inittmr.cpp	symbol	ttDoTimerMsg(void)	0x6C	0x6C	0x803FF9D4
 librealsystemz	initvblt.cpp	section		0x128	0x128	
 librealsystemz	initvblt.cpp	section		0x8	0x8	
 librealsystemz	initvblt.cpp	symbol	VBLTIMER_init	0x54	0x54	
@@ -251,6 +512,17 @@ librealsystemz	systemvars.cpp	symbol	libticks	0x4	0x4	0x806EEAE4
 librealsystemz	systemvars.cpp	symbol	vblticks	0x4	0x4	0x806EEAD4
 librealsystemz	systemvars.cpp	symbol	REALabortmessage	0x4	0x4	0x806EEAEC
 librealsystemz	systemvars.cpp	symbol	debugexit	0x4	0x4	0x806EEAD8
+librealsystemz	threads.cpp	section		0x3C0	0x3C0	
+librealsystemz	threads.cpp	section		0x4	0x4	
+librealsystemz	threads.cpp	symbol	THREAD_destroy	0x54	0x54	0x803FFEB8
+librealsystemz	threads.cpp	symbol	THREAD_createparam	0x7C	0x7C	0x803FFE3C
+librealsystemz	threads.cpp	symbol	THREAD_waitexit	0x48	0x48	0x80400114
+librealsystemz	threads.cpp	symbol	THREAD_yield	0x60	0x60	0x803FFFA8
+librealsystemz	threads.cpp	symbol	THREAD_setpriority	0x60	0x60	0x80400068
+librealsystemz	threads.cpp	symbol	THREAD_iscurrent	0x60	0x60	0x80400008
+librealsystemz	threads.cpp	symbol	THREAD_init	0x28	0x28	0x803FFE14
+librealsystemz	threads.cpp	symbol	THREAD_testexit	0x4C	0x4C	0x804000C8
+librealsystemz	threads.cpp	symbol	g_thMain	0x4	0x4	0x806EF47C
 librealsystemz	timer.cpp	section		0x98	0x98	
 librealsystemz	timer.cpp	section		0x4	0x4	
 librealsystemz	timer.cpp	symbol	TIMER_gettick	0x8	0x8	0x80400DA4
