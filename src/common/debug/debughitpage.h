@@ -8,6 +8,36 @@
 #include "common/debug/debughit.h"
 #include "common/debug/debugmenu.h"
 
+// Prints the settings that would play the last hit and pitch again.
+void DumpCurrentValues();
+// Takes such settings from the options file.
+void ReadDebugSettings();
+
+// The pitch that is thrown in place of the pitcher's own, and the step of its lines.
+extern float gPitchSpeed;
+extern COORD2 gPitchTarget;
+extern COORD2 gDefaultPitchTarget;
+extern float gPitchTuningIncrement;
+
+// The wind, and what it changes around.
+extern bool gWindActive;
+extern COORD2 gCurrentWind;
+extern COORD2 gBaselineWind;
+
+// The steps of the lines that set a step, and of those that are only shown. Each object that reads
+// this header has its own two.
+static float gIncrementStep = 0.1f;
+static float gNoStep = 0.0f;
+
+extern const int kDebugHitVariances[3];
+static const COORD2 kLowestPitchTarget = {-35.0f, -35.0f};
+static const COORD2 kHighestPitchTarget = {35.0f, 35.0f};
+static const COORD3 kDefaultContactPoint = {12.0f, 36.0f, 12.0f};
+static const COORD3 kLowestHitCoord = {-1000000.0f, -1000000.0f, -1000000.0f};
+static const COORD3 kHighestHitCoord = {1000000.0f, 1000000.0f, 1000000.0f};
+static const COORD2 kLowestWind = {-1000000.0f, -1000000.0f};
+static const COORD2 kHighestWind = {1000000.0f, 1000000.0f};
+
 // The pitch that is thrown instead of the one chosen, and how well pitches are thrown.
 class cPitchingPage : public cMenuPages {
 public:
@@ -77,7 +107,23 @@ public:
     virtual ~cDebugHitVariancePage() {}
     virtual void HandleButton(int button);
 
-    void AddItems();
+    // Lays out the page.
+    void AddItems()
+    {
+        AddItem(new (0) cMenuKeyedChoice("DebugHitVariance", &gDebugHitVariance,
+                                         gDebugHitVarianceNames, kDebugHitVariances, 3, 0));
+        AddItem(new (0) cMenuFloat("LeftRightAngleVariance", &gLeftRightAngleVariance,
+                                   &gVarianceIncrement, 0.0f, 0.0f, 180.0f));
+        AddItem(new (0) cMenuFloat("UpDownAngleVariance", &gUpDownAngleVariance,
+                                   &gVarianceIncrement, 0.0f, 0.0f, 180.0f));
+        AddItem(new (0) cMenuFloat("VelocityMPHVariance", &gVelocityMPHVariance,
+                                   &gVarianceIncrement, 0.0f, 0.0f, 150.0f));
+        AddItem(new (0) cMenuFloat("Increment", &gVarianceIncrement, &gIncrementStep, 1.0f, 0.0f,
+                                   10.0f));
+        AddItem(new (0) cMenuInt("LeftRightSweepSteps", &gLeftRightSweepSteps, 1, 1, 1, 10));
+        AddItem(new (0) cMenuInt("UpDownSweepSteps", &gUpDownSweepSteps, 1, 1, 1, 10));
+        AddItem(new (0) cMenuInt("VelocitySweepSteps", &gVelocitySweepSteps, 1, 1, 1, 10));
+    }
 };
 
 // A hit with set values in place of the batter's, with the pitch and the wind.
@@ -89,94 +135,45 @@ public:
     virtual void Leave();
     virtual void HandleButton(int button);
 
-    void AddItems();
+    // Lays out the page.
+    void AddItems()
+    {
+        cMenuPages* menu = this;
+        menu->AddItem(new (0) cMenuAction("DumpCurrentValues", DumpCurrentValues));
+        ADD_PAGE(menu, "Debug Pitch", cPitchingPage);
+        menu = menu->GetParent();
+        menu->AddItem(new (0) cMenuYesNo("DebugHitActive", &gDebugHitActive, false));
+        menu->AddItem(new (0) cMenuFloat("LeftRightAngleToHit", &gLeftRightAngleToHit,
+                                         &gDebugHitIncrement, gLeftRightAngleToHit, -180.0f,
+                                         180.0f));
+        menu->AddItem(new (0) cMenuFloat("UpDownAngleToHit", &gUpDownAngleToHit,
+                                         &gDebugHitIncrement, gUpDownAngleToHit, -180.0f, 180.0f));
+        menu->AddItem(new (0) cMenuFloat("VelocityMPHToHit", &gVelocityMPHToHit,
+                                         &gDebugHitIncrement, gVelocityMPHToHit, 0.0f, 150.0f));
+        menu->AddItem(new (0) cMenuFloat("Increment", &gDebugHitIncrement, &gIncrementStep,
+                                         gDebugHitIncrement, 0.0f, 10.0f));
+        menu->AddItem(new (0) cMenuCoord3("HitSpin", &gHitSpin, 0, &gDebugHitIncrement, 2,
+                                          gDefaultHitSpin, kLowestHitCoord, kHighestHitCoord));
+        ADD_PAGE(menu, "DebugHitVariance", cDebugHitVariancePage);
+        menu = menu->GetParent();
+        menu->AddItem(new (0) cMenuFloat("LastLeftRightAngle", &gLastLeftRightAngle, &gNoStep,
+                                         gLastLeftRightAngle, -180.0f, 180.0f));
+        menu->AddItem(new (0) cMenuFloat("LastUpDownAngle", &gLastUpDownAngle, &gNoStep,
+                                         gLastUpDownAngle, -180.0f, 180.0f));
+        menu->AddItem(new (0) cMenuFloat("LastVelocityMPH", &gLastVelocityMPH, &gNoStep,
+                                         gLastVelocityMPH, 0.0f, 150.0f));
+        menu->AddItem(new (0) cMenuYesNo("UseContactPt", &gUseContactPt, false));
+        menu->AddItem(new (0) cMenuCoord3("ContactPt", &gContactPt, 0, &gDebugHitIncrement, 2,
+                                          kDefaultContactPoint, kLowestHitCoord, kHighestHitCoord));
+        ADD_PAGE(menu, "Defensive Strategy", cDefensiveStrategiesPage);
+        menu = menu->GetParent();
+        menu->AddItem(new (0) cMenuYesNo("WindActive", &gWindActive, false));
+        menu->AddItem(new (0) cMenuCoord2("CurrentWind", &gCurrentWind, 0, &gDebugHitIncrement,
+                                          gZeroCoord2, kLowestWind, kHighestWind));
+        menu->AddItem(new (0) cMenuCoord2("BaselineWind", &gBaselineWind, 0, &gDebugHitIncrement,
+                                          gZeroCoord2, kLowestWind, kHighestWind));
+        menu->AddItem(new (0) cMenuYesNo("BatAlwaysBreaks", &gBatAlwaysBreaks, false));
+    }
 };
-
-// Prints the settings that would play the last hit and pitch again.
-void DumpCurrentValues();
-// Takes such settings from the options file.
-void ReadDebugSettings();
-
-// The pitch that is thrown in place of the pitcher's own, and the step of its lines.
-extern float gPitchSpeed;
-extern COORD2 gPitchTarget;
-extern COORD2 gDefaultPitchTarget;
-extern float gPitchTuningIncrement;
-
-// The wind, and what it changes around.
-extern bool gWindActive;
-extern COORD2 gCurrentWind;
-extern COORD2 gBaselineWind;
-
-// The steps of the lines that set a step, and of those that are only shown. Each object that reads
-// this header has its own two.
-static float gIncrementStep = 0.1f;
-static float gNoStep = 0.0f;
-
-extern const int kDebugHitVariances[3];
-static const COORD2 kLowestPitchTarget = {-35.0f, -35.0f};
-static const COORD2 kHighestPitchTarget = {35.0f, 35.0f};
-static const COORD3 kDefaultContactPoint = {12.0f, 36.0f, 12.0f};
-static const COORD3 kLowestHitCoord = {-1000000.0f, -1000000.0f, -1000000.0f};
-static const COORD3 kHighestHitCoord = {1000000.0f, 1000000.0f, 1000000.0f};
-static const COORD2 kLowestWind = {-1000000.0f, -1000000.0f};
-static const COORD2 kHighestWind = {1000000.0f, 1000000.0f};
-
-// Lays out the page.
-inline void cDebugHitVariancePage::AddItems()
-{
-    AddItem(new (0) cMenuKeyedChoice("DebugHitVariance", &gDebugHitVariance, gDebugHitVarianceNames,
-                                     kDebugHitVariances, 3, 0));
-    AddItem(new (0) cMenuFloat("LeftRightAngleVariance", &gLeftRightAngleVariance,
-                               &gVarianceIncrement, 0.0f, 0.0f, 180.0f));
-    AddItem(new (0) cMenuFloat("UpDownAngleVariance", &gUpDownAngleVariance, &gVarianceIncrement,
-                               0.0f, 0.0f, 180.0f));
-    AddItem(new (0) cMenuFloat("VelocityMPHVariance", &gVelocityMPHVariance, &gVarianceIncrement,
-                               0.0f, 0.0f, 150.0f));
-    AddItem(new (0) cMenuFloat("Increment", &gVarianceIncrement, &gIncrementStep, 1.0f, 0.0f,
-                               10.0f));
-    AddItem(new (0) cMenuInt("LeftRightSweepSteps", &gLeftRightSweepSteps, 1, 1, 1, 10));
-    AddItem(new (0) cMenuInt("UpDownSweepSteps", &gUpDownSweepSteps, 1, 1, 1, 10));
-    AddItem(new (0) cMenuInt("VelocitySweepSteps", &gVelocitySweepSteps, 1, 1, 1, 10));
-}
-
-// Lays out the page.
-inline void cDebugHitPage::AddItems()
-{
-    cMenuPages* menu = this;
-    menu->AddItem(new (0) cMenuAction("DumpCurrentValues", DumpCurrentValues));
-    ADD_PAGE(menu, "Debug Pitch", cPitchingPage);
-    menu = menu->GetParent();
-    menu->AddItem(new (0) cMenuYesNo("DebugHitActive", &gDebugHitActive, false));
-    menu->AddItem(new (0) cMenuFloat("LeftRightAngleToHit", &gLeftRightAngleToHit,
-                                     &gDebugHitIncrement, gLeftRightAngleToHit, -180.0f, 180.0f));
-    menu->AddItem(new (0) cMenuFloat("UpDownAngleToHit", &gUpDownAngleToHit, &gDebugHitIncrement,
-                                     gUpDownAngleToHit, -180.0f, 180.0f));
-    menu->AddItem(new (0) cMenuFloat("VelocityMPHToHit", &gVelocityMPHToHit, &gDebugHitIncrement,
-                                     gVelocityMPHToHit, 0.0f, 150.0f));
-    menu->AddItem(new (0) cMenuFloat("Increment", &gDebugHitIncrement, &gIncrementStep,
-                                     gDebugHitIncrement, 0.0f, 10.0f));
-    menu->AddItem(new (0) cMenuCoord3("HitSpin", &gHitSpin, 0, &gDebugHitIncrement, 2,
-                                      gDefaultHitSpin, kLowestHitCoord, kHighestHitCoord));
-    ADD_PAGE(menu, "DebugHitVariance", cDebugHitVariancePage);
-    menu = menu->GetParent();
-    menu->AddItem(new (0) cMenuFloat("LastLeftRightAngle", &gLastLeftRightAngle, &gNoStep,
-                                     gLastLeftRightAngle, -180.0f, 180.0f));
-    menu->AddItem(new (0) cMenuFloat("LastUpDownAngle", &gLastUpDownAngle, &gNoStep,
-                                     gLastUpDownAngle, -180.0f, 180.0f));
-    menu->AddItem(new (0) cMenuFloat("LastVelocityMPH", &gLastVelocityMPH, &gNoStep,
-                                     gLastVelocityMPH, 0.0f, 150.0f));
-    menu->AddItem(new (0) cMenuYesNo("UseContactPt", &gUseContactPt, false));
-    menu->AddItem(new (0) cMenuCoord3("ContactPt", &gContactPt, 0, &gDebugHitIncrement, 2,
-                                      kDefaultContactPoint, kLowestHitCoord, kHighestHitCoord));
-    ADD_PAGE(menu, "Defensive Strategy", cDefensiveStrategiesPage);
-    menu = menu->GetParent();
-    menu->AddItem(new (0) cMenuYesNo("WindActive", &gWindActive, false));
-    menu->AddItem(new (0) cMenuCoord2("CurrentWind", &gCurrentWind, 0, &gDebugHitIncrement,
-                                      gZeroCoord2, kLowestWind, kHighestWind));
-    menu->AddItem(new (0) cMenuCoord2("BaselineWind", &gBaselineWind, 0, &gDebugHitIncrement,
-                                      gZeroCoord2, kLowestWind, kHighestWind));
-    menu->AddItem(new (0) cMenuYesNo("BatAlwaysBreaks", &gBatAlwaysBreaks, false));
-}
 
 #endif

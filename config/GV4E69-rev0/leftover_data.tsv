@@ -450,8 +450,6 @@ common/debug/debug_all.cpp	.rodata	filler	0x805F0220	0x805F0220	our object pads 
 common/debug/debug_all.cpp	.rodata	leftover	0x805F2FC0	0x805F3010	texts UnknownTime and UnknownDate and the format of a line with the inning, the outs and the score, of a function the linker dropped
 common/debug/debug_all.cpp	.rodata	leftover	0x805F3044	0x805F3068	nine floats, 0.5, 3, 0.333333, 0.25, 3, 0, -1, 1 and 3, of functions the linker dropped, between the constants of CubicHermiteSegment and VectorHermiteCurve
 common/debug/debug_all.cpp	.rodata	filler	0x805F3070	0x805F3070	our object pads 4 bytes before the int-to-float double at 0x805F3070; with the leftovers in place it needs none
-common/debug/debug_all.cpp	.rodata	leftover	0x805F30E0	0x805F30EC	floats 0, 6 and 0 of a function the linker dropped, after the constants of GetCurvature
-common/debug/debug_all.cpp	.rodata	filler	0x805F3230	0x805F3230	our object pads 4 bytes before the int-to-float double at 0x805F3230; with the leftovers in place it needs none
 common/debug/debug_all.cpp	.rodata	leftover	0x805F3284	0x805F3288	a zero word of a function the linker dropped, after the constants of cDebugHitPage
 common/debug/debug_all.cpp	.rodata	filler	0x805F3568	0x805F3568	our object pads 4 bytes at its end; with the leftovers in place it needs none
 vp6/quantize.c	.rodata	leftover	0x80607668	0x80607A68	four more tables of 64 step sizes, which no code left in the game reads

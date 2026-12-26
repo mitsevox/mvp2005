@@ -997,7 +997,7 @@ config.libs = [
             GameObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
             GameObject(Matching, "common/camera/camera_all.cpp"),
             GameObject(Matching, "common/input/input_all.cpp"),
-            GameObject(NonMatching, "common/interface/interface_all.cpp"),
+            GameObject(Matching, "common/interface/interface_all.cpp"),
             GameObject(Matching, "common/render/render_all.cpp"),
             GameObject(Matching, "common/headersonly3.cpp"),
             GameObject(Matching, "common/replay/timelinesamples.cpp"),

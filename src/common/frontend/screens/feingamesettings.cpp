@@ -324,7 +324,7 @@ void cFEIngameSettings::StoreVisual() {
     backend->mSettings->mShowPitchTrail = GetChoices(mGrid, 5)->GetIndex();
     backend->mSettings->mUnk130 = GetChoices(mGrid, 6)->GetIndex();
     if (mGrid->GetCell(7, 0)->mEnabled)
-        backend->mSettings->mUnk38 = GetChoices(mGrid, 7)->GetIndex();
+        backend->mSettings->mLandingSpotShown = GetChoices(mGrid, 7)->GetIndex();
     backend->mSettings->mUnk12C = GetChoices(mGrid, 8)->GetIndex();
     backend->mSettings->mUnk134 = GetChoices(mGrid, 9)->GetIndex();
     backend->mSettings->mUnk138 = GetChoices(mGrid, 10)->GetIndex();
@@ -441,7 +441,7 @@ void cFEIngameSettings::ShowVisual() {
     SetChoice(mGrid, 4, backend->mSettings->mUnk50);
     SetChoice(mGrid, 5, backend->mSettings->mShowPitchTrail);
     SetChoice(mGrid, 6, backend->mSettings->mUnk130);
-    SetChoice(mGrid, 7, backend->mSettings->mUnk38);
+    SetChoice(mGrid, 7, backend->mSettings->mLandingSpotShown);
     SetChoice(mGrid, 8, backend->mSettings->mUnk12C);
     SetChoice(mGrid, 9, backend->mSettings->mUnk134);
     SetChoice(mGrid, 10, backend->mSettings->mUnk138);

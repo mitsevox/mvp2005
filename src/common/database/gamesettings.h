@@ -127,6 +127,8 @@ public:
     // Which of the four distances wins the home run showdown for a side.
     int GetShowdownGoal(int side) const { return mShowdownGoal[side]; }
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
+    // Whether the ring is drawn where the ball comes down.
+    bool IsLandingSpotShown() const { return mLandingSpotShown == 1; }
     int GetController(int side) const { return mControllerSlots[side]; }
     // Gives a side a controller, or -1 for none, and its player a name.
     void SetController(int side, int controller);
@@ -179,7 +181,7 @@ public:
     int mDesignatedHitterRule;      // 0x02C when he bats for the pitcher, a DH_ number
     int mUnk30;                     // 0x030 to 0x04C, each a choice of the options menus
     int mUnk34;                     // 0x034
-    int mUnk38;                     // 0x038
+    int mLandingSpotShown;          // 0x038
     int mUnk3C;                     // 0x03C
     int mUnk40;                     // 0x040
     int mBatterCard;                // 0x044 what the card of a batter has, an eBatterCard
