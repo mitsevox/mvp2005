@@ -11,7 +11,13 @@ variant.
 | an unsigned count | 107 for 107, 97.2% |
 | the states through an `int*` | 79.3% |
 | a local for the state, stored after the loop | 91.6% |
+| the loop inside a `do { ... } while (0)` | 107 for 107, 99.1%: the store and the count are right, the address of the states comes last |
+| the same with the states through a `const int*` set before it | 107 for 107, 99.1%: all three are in order, but the first state is read at a fixed distance from the object |
+| `mState = AUDIO_STATE_NONE;` in both arms of the test of the library's flag | 107 for 107, 99.1%, as with the `do` |
 | without `== true` on the library's flag | 106 for 107, 63.8% |
 
-One group of three instructions differs: the target clears the count, takes the address of the states and
-then stores `mState`; the retained form stores first. What makes it do so is unknown.
+One group of three instructions differs. The target takes the address of the states, stores `mState` and then
+clears the count; the retained form clears the count, stores, and takes the address last. The compiler sorts
+the three on its own, and its log says that they come close to the target's order when the store and the loop
+are not in one block of code. None of the forms above that part them is identical, and nothing shows one of
+them in EA's source. 17,760 random rewrites of the retained form gave nothing better.

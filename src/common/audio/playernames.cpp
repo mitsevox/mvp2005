@@ -104,21 +104,22 @@ void PlayerNames::Load()
 void PlayerNames::FindPlayers()
 {
     int numTeams = NUM_TEAM_SIDES;
-    cInGameTeam* teams = gGameStore->mGames[0]->mGame.mState->mTeams;
-    cInGameTeam* other = &teams[1];
-    if (teams[0].GetTeamID() == other->GetTeamID()) {
+    cInGameState* state = gGameStore->mGames[0]->mGame.mState;
+    cInGameTeam* home = state->GetTeam(TEAM_HOME);
+    cInGameTeam* away = state->GetTeam(TEAM_AWAY);
+    if (state->GetHomeTeamID() == state->GetAwayTeamID()) {
         numTeams = 1;
     }
     mNumPlayers = numTeams * ROSTER_SIZE;
     for (int i = 0; i < ROSTER_SIZE; i++) {
-        mpPlayers[i] = teams->GetPlayerRating(PLAYERATTRIB_AUDIOID, i);
+        mpPlayers[i] = home->GetPlayerRating(PLAYERATTRIB_AUDIOID, i);
         if (mpPlayers[i] >= 20000) {
             mpPlayers[i] -= 20000;
         }
     }
     if (numTeams > 1) {
         for (int i = ROSTER_SIZE; i < MAX_PLAYERS; i++) {
-            mpPlayers[i] = other->GetPlayerRating(PLAYERATTRIB_AUDIOID, i - ROSTER_SIZE);
+            mpPlayers[i] = away->GetPlayerRating(PLAYERATTRIB_AUDIOID, i - ROSTER_SIZE);
             if (mpPlayers[i] >= 20000) {
                 mpPlayers[i] -= 20000;
             }
