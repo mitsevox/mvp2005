@@ -233,6 +233,19 @@ common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAE50	0x805EAED0	six for
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF28	0x805EAF6C	path string of FnPoseBlender.h, from the assert of an inline the game never uses
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EAF6C	0x805EAF70	the text 0, the condition of the same assert
 common/replay/timelinesamples.cpp	.rodata	leftover	0x805EBA5C	0x805EBA60	the padding before the int-to-float double at 0x805EBA60, which our object needs only once the leftovers are in place
+common/interface/interface_all.cpp	.rodata	leftover	0x805E5984	0x805E59B4	path string of geomsphere.h, from an inline the game never uses
+common/interface/interface_all.cpp	.rodata	leftover	0x805E59B4	0x805E59E8	path string of geomspheremesh.h, from an inline the game never uses
+common/interface/interface_all.cpp	.rodata	leftover	0x805E59E8	0x805E5A18	path string of geomskeleton.h, from an inline the game never uses
+common/interface/interface_all.cpp	.rodata	leftover	0x805E5AB8	0x805E5AD8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
+common/interface/interface_all.cpp	.rodata	leftover	0x805E5AD8	0x805E5B58	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names
+common/interface/interface_all.cpp	.rodata	leftover	0x805E5BB0	0x805E5BF4	path string of FnPoseBlender.h, from the assert of an inline the game never uses
+common/interface/interface_all.cpp	.rodata	shared	0x805E5BF4	0x805E5BF8	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
+common/interface/interface_all.cpp	.rodata	filler	0x805E6838	0x805E6838	our object pads 4 bytes before the int-to-float double; with the leftovers in place it needs none
+common/interface/interface_all.cpp	.rodata	leftover	0x805E746C	0x805E7470	the padding before the int-to-float double at 0x805E7470, which our object needs only once the leftovers are in place
+common/interface/interface_all.cpp	.rodata	leftover	0x805E7630	0x805E7674	floats of a function the linker dropped between DrawLandingSpot and ShowRelayMan: the four corners of a square 30 wide and 2 high up, as DrawFielderRing has them, then 0, 1, 0.6, 15 and 2
+common/interface/interface_all.cpp	.rodata	leftover	0x805E76B4	0x805E76B8	the padding before the int-to-float double at 0x805E76B8, which our object needs only once the leftovers are in place
+common/interface/interface_all.cpp	.rodata	leftover	0x805E7788	0x805E779C	floats 100, 12, 0, -1000 and 1 of a function the linker dropped behind FindEvent, the last of animationpreview.cpp
+common/interface/interface_all.cpp	.rodata	filler	0x805E7850	0x805E7850	our object pads 4 bytes at its end; with the leftovers in place it ends at a multiple of 8
 common/database/database_all.cpp	.rodata	leftover	0x805B2BBC	0x805B2BEC	path string of geomsphere.h, from an inline the database never uses
 common/database/database_all.cpp	.rodata	leftover	0x805B2BEC	0x805B2C20	path string of geomspheremesh.h, from an inline the database never uses
 common/database/database_all.cpp	.rodata	leftover	0x805B2C20	0x805B2C50	path string of geomskeleton.h, from an inline the database never uses
@@ -250,19 +263,6 @@ common/database/database_all.cpp	.rodata	leftover	0x805B4088	0x805B4090	an int-t
 common/database/database_all.cpp	.rodata	leftover	0x805B586C	0x805B5884	string user_does_resting_too of a function the linker dropped
 common/database/database_all.cpp	.rodata	leftover	0x805B58C0	0x805B58D0	a float 0, padding and an int-to-float double of a function the linker dropped
 common/database/database_all.cpp	.rodata	leftover	0x805B6278	0x805B6288	an int-to-float double and the floats 1e-6 and 1 of an inline the linker dropped, before the tables at the end
-common/interface/interface_all.cpp	.rodata	leftover	0x805E5984	0x805E59B4	path string of geomsphere.h, from an inline the game never uses
-common/interface/interface_all.cpp	.rodata	leftover	0x805E59B4	0x805E59E8	path string of geomspheremesh.h, from an inline the game never uses
-common/interface/interface_all.cpp	.rodata	leftover	0x805E59E8	0x805E5A18	path string of geomskeleton.h, from an inline the game never uses
-common/interface/interface_all.cpp	.rodata	leftover	0x805E5AB8	0x805E5AD8	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
-common/interface/interface_all.cpp	.rodata	leftover	0x805E5AD8	0x805E5B58	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names
-common/interface/interface_all.cpp	.rodata	leftover	0x805E5BB0	0x805E5BF4	path string of FnPoseBlender.h, from the assert of an inline the game never uses
-common/interface/interface_all.cpp	.rodata	shared	0x805E5BF4	0x805E5BF8	the text 0, which stands behind the path of FnPoseBlender.h in every object that has it: the condition of the same assert
-common/interface/interface_all.cpp	.rodata	filler	0x805E6838	0x805E6838	our object pads 4 bytes before the int-to-float double; with the leftovers in place it needs none
-common/interface/interface_all.cpp	.rodata	leftover	0x805E746C	0x805E7470	the padding before the int-to-float double at 0x805E7470, which our object needs only once the leftovers are in place
-common/interface/interface_all.cpp	.rodata	leftover	0x805E7630	0x805E7674	floats of a function the linker dropped between DrawLandingSpot and ShowRelayMan: the four corners of a square 30 wide and 2 high up, as DrawFielderRing has them, then 0, 1, 0.6, 15 and 2
-common/interface/interface_all.cpp	.rodata	leftover	0x805E76B4	0x805E76B8	the padding before the int-to-float double at 0x805E76B8, which our object needs only once the leftovers are in place
-common/interface/interface_all.cpp	.rodata	leftover	0x805E7788	0x805E779C	floats 100, 12, 0, -1000 and 1 of a function the linker dropped behind FindEvent, the last of animationpreview.cpp
-common/interface/interface_all.cpp	.rodata	filler	0x805E7850	0x805E7850	our object pads 4 bytes at its end; with the leftovers in place it ends at a multiple of 8
 vp6/quantize.c	.rodata	leftover	0x80607668	0x80607A68	four more tables of 64 step sizes, which no code left in the game reads
 vp6/quantize.c	.rodata	leftover	0x80607B68	0x80608068	step size tables, which no code left in the game reads
 vp6/quantize.c	.rodata	leftover	0x80608268	0x80608390	a zigzag order of 64 positions and five doubles for number conversions, of functions the game does not have
