@@ -108,7 +108,6 @@ void RefreshHeapFreeSpaceSamples();
 void RegisterFrontEndStates();
 void StartResetPolling();
 void REAL_addexit(void (*callback)());
-void Unk8032D36C();
 void EnsureRenderClientPool(int alternate);
 }
 
@@ -617,7 +616,7 @@ int StartGame()
         lbl_8061B99C = new ((cMemHeap*)0) cDebugMenu;
         lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B99C, 0);
     }
-    Unk8032D36C();
+    ReadDebugSettings();
     renderManager->mLoadingBar = 0;
     cFEManager::Get()->Init(FE_GAMESTATE_INGAME);
     renderManager->RestoreScreenClear();

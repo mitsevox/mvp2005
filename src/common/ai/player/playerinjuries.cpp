@@ -7,6 +7,7 @@
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/ai/general/gameevent.h"
+#include "common/debug/debugpages.h"
 #include "gamelib/animlib/animgraph.h"
 
 // The hash of the name of one of the pitchers' animations; the name itself is not known.
