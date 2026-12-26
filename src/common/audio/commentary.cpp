@@ -470,9 +470,7 @@ int Commentary::LoadBanks(int stream)
             int headerOffset = 0;
             int sampleOffset = 0;
             int size = 0;
-            i = mStreams[stream].mFirstBank;
-            end = i + mStreams[stream].mBankCount;
-            for (; i < end; i++) {
+            for (i = mStreams[stream].mFirstBank, end = i + mStreams[stream].mBankCount; i < end; i++) {
                 ReadDelimitedIntInRange(&headerCursor, &headerLength, &headerOffset, 0, kMaxListValue, ',');
                 char* header = mStreams[stream].mBankHeaders + headerOffset;
                 ReadDelimitedIntInRange(&headerCursor, &headerLength, &size, 0, kMaxListValue, ',');

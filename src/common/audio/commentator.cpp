@@ -2177,8 +2177,8 @@ void Commentator::RecapTaggedOut(int entry, PlayState* play)
             int why = 0;
             if (FindPrevious(entry, SITUATION_PITCHOUT) >= 0) {
                 int thrown = FindNext(mPlayStart, SITUATION_THROW);
-                if (thrown != -1) {
-                    why = mEvents[thrown].mDetails.mThrow.mThrower->mInt460 == POSITION_CATCHER ? 2 : 0;
+                if (thrown != -1 && mEvents[thrown].mDetails.mThrow.mThrower->mInt460 == POSITION_CATCHER) {
+                    why = 2;
                 }
             }
             if (FindPrevious(entry, SITUATION_HIT) >= 0) {
@@ -3665,10 +3665,10 @@ void Commentator::OnOnDeckScene(int entry, PlayState* play)
     int today = 0;
     // The reasons that cScriptManager::StartOnDeckBatter gives its seven scenes.
     switch (mEvents[entry].mDetails.mUnk00) {
-    case 13: // They bat as the tying run, or as the one that takes the lead.
+    case 13: // They bat as the tying run.
         today = 0;
         break;
-    case 14:
+    case 14: // They bat as the run that takes the lead.
         break;
     case 15: // They hit much better than the batter, or very badly.
         rating = 4;

@@ -73,9 +73,8 @@ public:
              unsigned char otherKind, unsigned char otherStrength, unsigned char otherChance)
     {
         mChance = chance;
-        int sound = combine << 6;
-        int level = (strength & 0xF) << 4;
-        mSound = level | sound | kind;
+        int combineBits = combine << 6;
+        mSound = (strength & 0xF) << 4 | combineBits | kind;
         mOtherSound = otherStrength << 4 | otherKind;
         mOtherChance = otherChance;
     }
