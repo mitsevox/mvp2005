@@ -943,7 +943,7 @@ void cPlayer::UpdateFrame()
                 int result = action->Update();
                 if (!mModelNoPose) {
                     while (result == 2) {
-                        cPlayerAction* next = action->mNext;
+                        cPlayerAction* next = action->GetNext();
                         action->mSkip = 1;
                         if (!next)
                             break;
@@ -951,7 +951,7 @@ void cPlayer::UpdateFrame()
                         action = next;
                     }
                     if (!mModelNoPose && (result == 0 || result == 3)) {
-                        cPlayerAction* next = action->mNext;
+                        cPlayerAction* next = action->GetNext();
                         if (next) {
                             action->mNext = 0;
                             next->mPrev = 0;
@@ -1030,7 +1030,7 @@ void cPlayer::RefreshGroundHeight()
             height = mScene->mStadium->GetBullpenSpot(mInt708, BULLPEN_PLATE_LEFT).y;
     } else if (mSlot == 13 || mSlot == 17) {
         int standing = 1;
-        for (cPlayerAction* action = mActions; action; action = action->mNext) {
+        for (cPlayerAction* action = mActions; action; action = action->GetNext()) {
             if (action->mKind == 4) {
                 standing = 0;
                 break;
@@ -3106,13 +3106,13 @@ cPlayerAction* cPlayer::TakePooledActions(int count)
         last = sFreeActions;
         last->mOwner = 0;
         last->mSkip = 0;
-        sFreeActions = last->mNext;
+        sFreeActions = last->GetNext();
     }
     if (sFreeActions)
         sFreeActions->mPrev = 0;
     first->mPrev = 0;
     last->mNext = 0;
-    for (cPlayerAction* action = first; action; action = action->mNext)
+    for (cPlayerAction* action = first; action; action = action->GetNext())
         action->mOwner = this;
     return first;
 }
@@ -3179,8 +3179,8 @@ void cPlayer::SetActions(cPlayerAction* actions, int keep)
                     keepOldList = false;
                     break;
                 }
-                oldAction = oldAction->mNext;
-                newAction = newAction->mNext;
+                oldAction = oldAction->GetNext();
+                newAction = newAction->GetNext();
             }
         }
     }
@@ -3190,8 +3190,8 @@ void cPlayer::SetActions(cPlayerAction* actions, int keep)
         mActions = old;
     } else {
         if (matchedAny) {
-            cPlayerAction* newTail = matchedNew->mNext;
-            cPlayerAction* oldTail = matchedOld->mNext;
+            cPlayerAction* newTail = matchedNew->GetNext();
+            cPlayerAction* oldTail = matchedOld->GetNext();
             matchedOld->mNext = newTail;
             if (newTail)
                 newTail->mPrev = matchedOld;
@@ -3239,7 +3239,7 @@ cPlayerAction* cPlayer::GetFirstAction()
 {
     cPlayerAction* action = mActions;
     while (action != 0 && action->mSkip == 1)
-        action = action->mNext;
+        action = action->GetNext();
     return action;
 }
 
@@ -3529,7 +3529,7 @@ bool cPlayer::TakeCatchWindow()
             return false;
         cMovementRequest* goal = mActions->GetGoal();
         if (mActions->mSkip == 1)
-            goal = mActions->mNext->GetGoal();
+            goal = mActions->GetNext()->GetGoal();
         if (mCatchGoal910) {
             cPlayerAction* action = goal->mAction;
             void* data = action->mKind == 6 ? action->mPayload : 0;
@@ -3971,7 +3971,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
     if (mThrowKind == kThrowFielder)
         mScene->mUnk700->mFielderAI->ReleaseThrow(this);
     mScene->mUnk700->mFielderAI->ForgetBaseTimes();
-    for (cPlayerAction* action = mActions; action; action = action->mNext) {
+    for (cPlayerAction* action = mActions; action; action = action->GetNext()) {
         if (action->mKind == 5 && ((cThrowGoal*)action->mPayload)->GetUnk54() == 2) {
             RollDoublePlayThrowInjury();
             break;
@@ -5569,7 +5569,7 @@ void cPlayer::SetThrowAimPoint(const COORD3& point)
 void* cPlayer::FindAction6Data()
 {
     void* data = 0;
-    for (cPlayerAction* action = GetFirstAction(); action != 0; action = action->mNext) {
+    for (cPlayerAction* action = GetFirstAction(); action != 0; action = action->GetNext()) {
         if (action->mKind == 6) {
             data = action->mPayload;
             break;

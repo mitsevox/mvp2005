@@ -25,5 +25,7 @@ The percentages are from trial.py, except the objdiff figures.
 | `IsEnabled(i)` and `Disable(i, state)` on the options object, over `Set` | 76.0%, 74 instructions, as the `Set` of the option gives. |
 | `Get(i)` returning the option by pointer or by reference | 53.7%, 73 instructions. |
 | Without the `beaten` array | 58.9%, 70 instructions. |
+| Both in one condition, the first as `GetEnabled()` | 97.4%, 76 instructions; only the test of `mEnabled` differs, against 0 where the target has 1. |
+| The same with `GetEnabled() == 1` | 59.6%, 75 instructions. |
 
-The first form is kept.
+The first form is kept, as it makes the target's test of `mEnabled`.

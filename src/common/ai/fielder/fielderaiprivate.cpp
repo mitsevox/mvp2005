@@ -1623,7 +1623,7 @@ cPlayerAction* TurnFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* c
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
@@ -1648,7 +1648,7 @@ cPlayerAction* RunFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* co
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
         goal->SetDirection(command->GetDirection());
@@ -1672,7 +1672,7 @@ cPlayerAction* MoveFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* c
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
         goal->SetDirection(command->GetDirection());
@@ -1693,7 +1693,7 @@ cPlayerAction* MoveFielderAction7(cTPScene*, cPlayer* fielder, cFielderCommand* 
     first->SetUnk34(1);
     first->SetUnk40(4);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
@@ -1717,7 +1717,7 @@ cPlayerAction* MoveFielderAction8(cTPScene*, cPlayer* fielder, cFielderCommand* 
     first->SetUnk34(2);
     first->SetUnk40(10);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
@@ -1739,7 +1739,7 @@ cPlayerAction* MoveFielderAction9(cTPScene*, cPlayer* fielder, cFielderCommand* 
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
@@ -1759,7 +1759,7 @@ cPlayerAction* ReturnToRubberAction(cTPScene*, cPlayer* fielder, cFielderCommand
     first->SetUnk34(1);
     first->SetUnk40(10);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     action->StartStand()->SetPose(kPoseMound)->SetDirection(kMoundToHome);
     action->SetUnk38(1);
     action->SetUnk34(1);
@@ -1784,7 +1784,7 @@ cPlayerAction* CoverBaseAction(cTPScene*, cPlayer* fielder, cFielderCommand* com
         first->SetUnk34(command->mUnk08);
         first->SetUnk40(command->mUnk18);
 
-        action = first->mNext;
+        action = first->GetNext();
         cStandGoal* goal = action->StartStand();
         goal->SetPose(kPoseHoldGlove)->SetDirection(command->GetDirection());
         goal->SetBasePoint(command->mBase, command->GetDestination());
@@ -1805,7 +1805,7 @@ cPlayerAction* CoverBaseAction(cTPScene*, cPlayer* fielder, cFielderCommand* com
         first->SetUnk34(command->mUnk08);
         first->SetUnk40(command->mUnk18);
 
-        action = first->mNext;
+        action = first->GetNext();
         cStandGoal* goal = action->StartStand();
         goal->SetPose(ChooseStandPose(fielder, gNoCoords));
         if (command->mHasDirection == 1)
@@ -1829,7 +1829,7 @@ cPlayerAction* FaceBallAction12(cTPScene* scene, cPlayer* fielder, cFielderComma
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(kPoseStand);
     goal->SetDirection(direction);
@@ -1851,7 +1851,7 @@ cPlayerAction* FaceBallAction13(cTPScene* scene, cPlayer* fielder, cFielderComma
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(kPoseStand);
     goal->SetDirection(direction);
@@ -1908,7 +1908,7 @@ cPlayerAction* CatchBallAction14(cTPScene* scene, cPlayer* fielder, cFielderComm
     action->SetUnk34(3);
     action->SetUnk40(9);
 
-    action = action->mNext;
+    action = action->GetNext();
     action->StartStand()->SetPose(kPoseCatcherCrouch);
     return first;
 }
@@ -1928,7 +1928,7 @@ cPlayerAction* CatchBallAction15(cTPScene*, cPlayer* fielder, cFielderCommand* c
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
         goal->SetDirection(command->GetDirection());
@@ -1953,7 +1953,7 @@ cPlayerAction* CatchBallAction(cTPScene*, cPlayer* fielder, cFielderCommand* com
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(action->mOwner, gNoCoords));
     if (command->mHasDirection == 1)
@@ -1980,7 +1980,7 @@ cPlayerAction* CatchBallAction20(cTPScene*, cPlayer* fielder, cFielderCommand* c
     if (command->mHasDirection)
         catchGoal->SetFacing(command->GetDirection(), command->GetVelocity());
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal =
         action->StartStand()->SetPose(ChooseStandPose(action->mOwner, gNoCoords));
     if (command->mHasDirection)
@@ -2005,7 +2005,7 @@ cPlayerAction* CatchBallAction21(cTPScene*, cPlayer* fielder, cFielderCommand* c
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal =
         action->StartStand()->SetPose(ChooseStandPose(action->mOwner, gNoCoords));
     if (command->mHasDirection == 1)
@@ -2026,7 +2026,7 @@ cPlayerAction* MoveFielderAction22(cTPScene*, cPlayer* fielder, cFielderCommand*
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
         goal->SetDirection(command->GetDirection());
@@ -2048,7 +2048,7 @@ cPlayerAction* CatchBallAction23(cTPScene*, cPlayer* fielder, cFielderCommand* c
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection)
         goal->SetDirection(command->GetDirection());
@@ -2075,7 +2075,7 @@ cPlayerAction* ThrowToPlayerAction(cTPScene* scene, cPlayer* fielder, cFielderCo
         target->SetThrowAimPoint(point);
     }
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     return first;
@@ -2093,7 +2093,7 @@ cPlayerAction* ThrowToPointAction(cTPScene*, cPlayer* fielder, cFielderCommand* 
     fielder->mThrowKind = kThrowFielder;
     fielder->mPos91C = point;
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     return first;
@@ -2139,7 +2139,7 @@ cPlayerAction* PlayAtBaseAction(cTPScene*, cPlayer* fielder, cFielderCommand* co
             move->SetMode1();
         }
         move->SetArrivalTime(command->mTime - (lead + extraLead));
-        action = action->mNext;
+        action = action->GetNext();
     }
 
     cCatchGoal* catchGoal = action->StartCatch();
@@ -2162,11 +2162,11 @@ cPlayerAction* PlayAtBaseAction(cTPScene*, cPlayer* fielder, cFielderCommand* co
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
 
-    action = action->mNext;
+    action = action->GetNext();
     if (returnToBase == 1) {
         cMoveGoal* move = action->StartMove();
         move->SetDestination(kBasePositions[command->mBase]);
-        action = action->mNext;
+        action = action->GetNext();
     }
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
@@ -2190,7 +2190,7 @@ cPlayerAction* ThrowAnimationAction(cTPScene*, cPlayer* fielder, cFielderCommand
     throwGoal->SelectAnimation(command->mAnimation);
     throwGoal->SetUnk60(1);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     return first;
@@ -2216,7 +2216,7 @@ cPlayerAction* MoveAndCatchAction(cTPScene*, cPlayer* fielder, cFielderCommand* 
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(4);
 
-    action = action->mNext;
+    action = action->GetNext();
     cCatchGoal* catchGoal = action->StartCatch();
     catchGoal->SetTime(command->mTime);
     catchGoal->SetDestination(command->GetCatchPoint());
@@ -2241,7 +2241,7 @@ cPlayerAction* MoveAndCatchAction(cTPScene*, cPlayer* fielder, cFielderCommand* 
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
         goal->SetDirection(command->GetDirection());
@@ -2263,7 +2263,7 @@ cPlayerAction* MeetPlayerAction(cTPScene*, cPlayer* fielder, cFielderCommand* co
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(6);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     action->StartPlayerMove()->SetDestination(destination)
         ->SetDirection(direction)
         ->SetAlternatePlayer(command->mTargetPlayer, 0);
@@ -2271,7 +2271,7 @@ cPlayerAction* MeetPlayerAction(cTPScene*, cPlayer* fielder, cFielderCommand* co
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(6);
 
-    cPlayerAction* last = action->mNext;
+    cPlayerAction* last = action->GetNext();
     cStandGoal* goal = last->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     last->SetUnk38(command->mUnk0C);
     last->SetUnk34(command->mUnk08);
@@ -2291,7 +2291,7 @@ cPlayerAction* FollowPlayerAction(cTPScene*, cPlayer* fielder, cFielderCommand* 
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(6);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords))
         ->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
@@ -2320,7 +2320,7 @@ cPlayerAction* RunToBaseAction32(cTPScene*, cPlayer* fielder, cFielderCommand* c
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(6);
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1) {
         goal->SetDirection(command->GetDirection());
@@ -2366,7 +2366,7 @@ cPlayerAction* AwaitBallAction(cTPScene* scene, cPlayer* fielder, cFielderComman
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(11);
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(key);
     if (hasPoint == 1)
@@ -2393,7 +2393,7 @@ cPlayerAction* MoveFielderAction34(cTPScene*, cPlayer* fielder, cFielderCommand*
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
         goal->SetDirection(command->GetDirection());
@@ -2414,7 +2414,7 @@ cPlayerAction* MoveFielderAction35(cTPScene*, cPlayer* fielder, cFielderCommand*
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(kPoseStand);
     if (command->mHasDirection == 1)
@@ -2436,7 +2436,7 @@ cPlayerAction* MoveFielderAction36(cTPScene*, cPlayer* fielder, cFielderCommand*
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(kPoseStand);
     if (command->mHasDirection == 1)
@@ -2458,7 +2458,7 @@ cPlayerAction* MoveFielderAction37(cTPScene*, cPlayer* fielder, cFielderCommand*
     first->SetUnk34(2);
     first->SetUnk40(10);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
@@ -2487,7 +2487,7 @@ cPlayerAction* PickUpBallAction39(cTPScene*, cPlayer* fielder, cFielderCommand* 
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection)
         goal->SetDirection(command->GetDirection());
@@ -2507,7 +2507,7 @@ cPlayerAction* MoveToBaseAction40(cTPScene*, cPlayer* fielder, cFielderCommand* 
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(6);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
         goal->SetDirection(command->GetDirection());
@@ -2533,7 +2533,7 @@ cPlayerAction* CatchBallAction41(cTPScene*, cPlayer* fielder, cFielderCommand* c
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(action->mOwner, gNoCoords));
     return first;
@@ -2556,7 +2556,7 @@ cPlayerAction* PickUpBallAction42(cTPScene* scene, cPlayer* fielder, cFielderCom
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     return first;
@@ -2576,7 +2576,7 @@ cPlayerAction* CatchBallAction43(cTPScene*, cPlayer* fielder, cFielderCommand* c
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(action->mOwner, gNoCoords));
     return first;
@@ -2601,7 +2601,7 @@ cPlayerAction* RunToBaseAction44(cTPScene*, cPlayer* fielder, cFielderCommand* c
     else if (command->mMoveMode == 23)
         move->SetMode23();
 
-    action = action->mNext;
+    action = action->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(ChooseStandPose(fielder, gNoCoords));
     if (command->mHasDirection == 1)
         goal->SetDirection(command->GetDirection());
@@ -2627,7 +2627,7 @@ cPlayerAction* PickUpBallAction45(cTPScene*, cPlayer* fielder, cFielderCommand* 
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
 
-    cPlayerAction* action = first->mNext;
+    cPlayerAction* action = first->GetNext();
     cStandGoal* goal = action->StartStand();
     goal->SetPose(ChooseStandPose(fielder, gNoCoords));
     return first;
@@ -2644,7 +2644,7 @@ cPlayerAction* StartGestureAction(cTPScene*, cPlayer* fielder, cFielderCommand* 
     else
         goal->SetUnk48(9);
 
-    action = action->mNext;
+    action = action->GetNext();
     action->StartStand();
     return first;
 }

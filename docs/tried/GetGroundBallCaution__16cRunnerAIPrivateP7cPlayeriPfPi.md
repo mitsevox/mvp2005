@@ -22,5 +22,9 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | The two first tests as two ifs, and the alignment in a local | 97.8%, 230 instructions. |
 | The alignment as `>= 9 && <= 14` in place | 74.4%, 224 instructions of 230. |
 | `return true` in the block | 70.1%, 232 instructions of 230. |
+| `decided |= true` | 96.3%, 235 instructions of 230. |
+| `decided` as an int that counts up | 96.8%, 233 instructions of 230. |
+| `decided \|= false;` at the end of the block | Identical, 230 instructions. |
 
-The first form is kept.
+The first form is kept. The last one is not used, as it does nothing. It shows that the target reads
+`decided` once more in that block.

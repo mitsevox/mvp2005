@@ -62,7 +62,7 @@ void cMovementRequest::SetDirection(COORD3 direction)
 cPlayerAction* cMovementRequest::GetNextAction()
 {
     if (mAction != 0)
-        return mAction->mNext;
+        return mAction->GetNext();
     return 0;
 }
 
@@ -566,7 +566,7 @@ bool cMovementRequest::TagRunner(cPlayer* player, cPlayer* runner)
     case 0xDB410FF7:
     case 0xF469A7C1: {
         int moving = 0;
-        for (cPlayerAction* action = mAction; action; action = action->mNext) {
+        for (cPlayerAction* action = mAction; action; action = action->GetNext()) {
             cFollowGoal* move = action->GetPlayerMove();
             if (move && move->GetUnk48() == 0) {
                 moving = 1;
@@ -864,7 +864,7 @@ void cPlayerAction::Predict(int event, cChooseTarget* target, float time, COORD3
     cPlayerAction* first = (cPlayerAction*)FindActionChainFirst(this, -1);
     cPlayerAction* current = player->mActions;
     player->mChooserValues.UsePlan();
-    for (cPlayerAction* action = first; action; action = action->mNext) {
+    for (cPlayerAction* action = first; action; action = action->GetNext()) {
         int goalEvent;
         if (time >= 0.0f || action == this)
             goalEvent = event;
@@ -961,7 +961,7 @@ int CountLinkedActions(cPlayerAction* action)
 {
     int count = 0;
     while (action != 0) {
-        action = action->mNext;
+        action = action->GetNext();
         ++count;
     }
     return count;
@@ -972,7 +972,7 @@ int cPlayerAction::IsSliding(int* mode)
 {
     cPlayerAction* action = FindActionListHead(this, -1);
     while (action && action->mSkip)
-        action = action->mNext;
+        action = action->GetNext();
     if (action) {
         cMoveGoal* move = action->GetMoveGoal();
         if (move) {

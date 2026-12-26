@@ -833,8 +833,12 @@ bool cPitcherAICPU::ShouldWalkBatter()
     return inning < 5 || inning > 6;
 }
 
-// Whether the game calls for an intentional walk: a winning run on in the last inning, or a
-// dangerous hitter up in a close game with first base open and an easier one on deck.
+// Whether the game calls for an intentional walk. In the last inning that takes the home team at
+// bat, a tie, nobody out and a runner on third, or on second with first open. Past the fifth, with
+// at most three runs between the teams and first open, there are three more reasons: a hitter at
+// 0.98 or above in both power and contact, with the bases empty or a margin of 0 or -1; and with
+// any other margin and a runner on, a hitter above 0.94 in both, or an easier one on deck. The last
+// needs one or two out, where the pitcher on deck counts too, or both second and third taken.
 bool cPitcherAICPU::IsWalkSituation()
 {
     cTPScene* scene = mScene;
@@ -862,8 +866,8 @@ bool cPitcherAICPU::IsWalkSituation()
         return false;
     if (strikes == 2)
         return false;
-    if (inningsLeft <= 0 && mScene->mBackend->mGame.mState->mState.mBattingSide == 0 && tied && outs == 0
-        && (third || (second && !first)))
+    if (inningsLeft <= 0 && mScene->mBackend->mGame.mState->mState.mBattingSide == TEAM_HOME && tied
+        && outs == 0 && (third || (first && third) || (second && !first == true)))
         return true;
 
     bool easierOnDeck = false;
@@ -879,29 +883,31 @@ bool cPitcherAICPU::IsWalkSituation()
     if (game->mGame.mState->GetInning() > 4 && abs(lead) <= 3) {
         const float greatPower = 0.98f;
         const float greatContact = 0.98f;
-        if (!first && !second && !third) {
-            if (power < greatPower || contact < greatContact)
-                return false;
-            return true;
-        } else if (!first) {
-            if (margin == 0) {
-                if (power < 0.98f || contact < 0.98f)
+        if (!first) {
+            if (!second == true && !third == true) {
+                if (power < greatPower || contact < greatContact)
                     return false;
                 return true;
-            } else if (margin == -1) {
-                if (power < 0.98f || contact < 0.98f)
-                    return false;
-                return true;
-            } else {
-                if (power > 0.94f && contact > 0.94f)
+            } else if (!first == true) {
+                if (margin == 0) {
+                    if (power < 0.98f || contact < 0.98f)
+                        return false;
                     return true;
-                if (outs == 0 && second && third && easierOnDeck)
+                } else if (margin == -1) {
+                    if (power < 0.98f || contact < 0.98f)
+                        return false;
                     return true;
-                if ((outs == 1 || outs == 2) && (second || third)) {
-                    if (position == 0)
+                } else {
+                    if (power > 0.94f && contact > 0.94f)
                         return true;
-                    if (easierOnDeck)
+                    if (outs == 0 && second && third && easierOnDeck)
                         return true;
+                    if ((outs == 1 || outs == 2) && (second || third)) {
+                        if (position == 0)
+                            return true;
+                        if (easierOnDeck)
+                            return true;
+                    }
                 }
             }
         }

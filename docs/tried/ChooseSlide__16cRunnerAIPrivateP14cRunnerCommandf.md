@@ -18,5 +18,7 @@ figure.
 | `IsStaying()` | 99.2%, 240 instructions. |
 | Both read from the runner, without the reference | 84.3%, 239 instructions of 240. |
 | `move` set inside the block | 84.8%, 241 instructions of 240. |
+| An empty `do { } while (0);` between the two loads, as a debug macro that is compiled out leaves | Identical, 240 instructions. |
 
-The first form is kept.
+The first form is kept. The last one is not used: nothing in the binary shows a debug check in this
+place, and the loop alone is only there for the order of the two loads.
