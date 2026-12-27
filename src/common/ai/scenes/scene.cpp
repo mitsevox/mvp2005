@@ -1,7 +1,6 @@
 // The scene supplies gameplay AI with controller, roster and player state.
 // EA's scene.cpp path appears at 0x801A0B04. The file's extent within ai_all is still open.
 #include "common/main/tp.h"
-#include "common/ai/physics/collidermanager.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/bench/benchai.h"
@@ -13,6 +12,8 @@
 #include "common/ai/general/stadium.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/physics/bat.h"
+#include "common/ai/physics/collider.h"
+#include "common/ai/physics/collidermanager.h"
 #include "common/ai/fielder/fieldergamecannon.h"
 #include "common/ai/player/player.h"
 #include "common/ai/team/substitutionmgr.h"
