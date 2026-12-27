@@ -15,7 +15,7 @@ instructions behind, so they were plain structures, an array, or locals of code 
 | the call alone | 0x8 |
 | `char unused[0x220]`, or `COORD4 unused[34]` | 0x228 |
 | behind `if (false)`: a `cSceneObject` turned by `mDirection` | 0xB0 |
-| the body of `cHeadingWarp::Apply` with `mDirection` | 0xF0 |
+| the body of `cHeadingWarp::Apply` with `mDirection`, by how it is adapted | 0xE8 to 0x100 |
 | the body's movement since the last frame (two `cSceneObject` from `GetMovement`) | 0x148 |
 | the same two, and the way between them added to the player's position | 0x178 |
 | the same two, and the way turned by a third `cSceneObject` with `mDirection`, then added | 0x228 |
