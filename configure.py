@@ -1011,7 +1011,7 @@ config.libs = [
         [
             GameObject(NonMatching, "common/ai/ai_all.cpp"),
             GameObject(Matching, "common/ai/batter/batter_all.cpp"),
-            GameObject(NonMatching, "common/ai/fielder/fielder_all.cpp"),
+            GameObject(Matching, "common/ai/fielder/fielder_all.cpp"),
             GameObject(Matching, "common/ai/pitcher/pitcher_all.cpp"),
             GameObject(NonMatching, "common/ai/player/player_all.cpp"),
             GameObject(NonMatching, "common/ai/runner/runner_all.cpp"),

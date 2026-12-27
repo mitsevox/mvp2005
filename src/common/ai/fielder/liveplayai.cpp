@@ -584,9 +584,11 @@ float cLivePlayAI::EstimateFielderTravelTime(cPlayer* fielder)
 bool cLivePlayAI::GetLiveBallCatchPoint(COORD3* position)
 {
     cBallActor* ball = mBall;
+    // FAKEMATCH: this first value is never read; it has the ball and the scene loaded first.
+    bool found = mSituation.mInRundown;
     const float late = 8.0f / 60.0f;
     float left = mSituation.mUnk78 - mScene->GetFrameTime();
-    bool found = left >= -late;
+    found = left >= -late;
     if (ball->mAttachedPlayer)
         found = false;
     *position = mSituation.mUnk7C;
@@ -3143,7 +3145,6 @@ void cLivePlayAI::UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ba
 // spectacular, diving or sliding catch. A wild throw that was not hard to make counts too.
 void cLivePlayAI::UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor*)
 {
-    RunnerOutChance* chance;
     float distance = 0.0f;
     int base = fielder->GetNearestBase(&distance);
     if (base == -1 || distance > 72.0f * 72.0f)
@@ -3153,7 +3154,9 @@ void cLivePlayAI::UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor*)
         return;
     const cTimelineSamples& samples = mScene->mSamples;
     TimelineEvent first = samples.FindNextEvent(PLAYEREVENT_SUCCESSFUL_CATCH, -1.0f, 1);
-    chance = mSituation.mEstimates.GetOutChance(runner->mSlot);
+    // FAKEMATCH: nothing reads this; it has the search's -1 set up before the scene is loaded.
+    bool caughtHere = first.IsSet() && first.mBase == base;
+    RunnerOutChance* chance = mSituation.mEstimates.GetOutChance(runner->mSlot);
     if (chance->mForced == 1 && chance->mMargin > 0.2f) {
         cPlayer* thrower = mBall->mThrower;
         float limit = 0.4f;
