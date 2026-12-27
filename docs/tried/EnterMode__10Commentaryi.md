@@ -18,6 +18,8 @@ variant.
 | the states through `const int* states = mModeStates;` before the store | 107 for 107, 98.1% |
 | `int state = mModeStates[mode];` before the store, which nothing reads (retained, a labelled fake match) | identical |
 | `mState = mModeStates[mode];` there, or an empty `if` on `mModeStates[mode]` | identical |
+| the same local with `mModeStates[mode + 1]` or `mModeStates[mCycle]` | identical |
+| the same local with `mModeStates[0]` or `mModeStates[1]` | 107 for 107, 98.1% |
 
 One group of three instructions differs. The target takes the address of the states, stores `mState` and then
 clears the count; the plausible form clears the count, stores, and takes the address last. The compiler sorts
@@ -25,5 +27,5 @@ the three on its own, and its log says that they come close to the target's orde
 are not in one block of code. None of the plausible forms that part them is identical, and 17,760 random rewrites
 of the best one gave nothing better.
 
-A read of one of the states in front of the store has the address worked out there, and the compiler then drops the
-read. So EA's source may have used the state of this mode at that point; for what is unknown.
+A read of a state in front of the store has the address worked out there when the compiler does not know the index,
+and the compiler then drops the read. So EA's source may have used the state of this mode at that point; for what is unknown.
