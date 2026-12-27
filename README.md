@@ -39,8 +39,9 @@ By area, at the same commit:
   it matches; until then the build uses the original's code for that file. EA compiled whole folders
   of game code as one object, so one near miss can hold back thousands of exact functions. That is why
   linked is far below exact.
-- **Near misses** stay unmatched until a form turns up that EA could plausibly have written. Code
-  written only to force the bytes is not accepted. The attempts are logged in
+- **Near misses** stay unmatched until a form turns up that EA could plausibly have written. Where none
+  does, a line or a few written only to force the bytes may close the function, labelled
+  `// FAKEMATCH:` in the source ([the limits](docs/fidelity.md)). The attempts are logged in
   [docs/tried/](docs/tried/).
 - **Names** are EA's own where the binary or a related EA build proves them, and ours otherwise. The
   address-style names still in the code are listed in [docs/placeholders.tsv](docs/placeholders.tsv).
