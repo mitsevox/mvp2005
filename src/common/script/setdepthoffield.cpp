@@ -35,5 +35,5 @@ void cSetDepthOfField::Begin(cScriptCommandContext* context, int, float, float, 
 // Allocates a new depth-of-field command from the game heap.
 cTunables* cSetDepthOfField::Create()
 {
-    return new (gMainHeap) cSetDepthOfField;
+    return new (cMemHeap::sMain) cSetDepthOfField;
 }

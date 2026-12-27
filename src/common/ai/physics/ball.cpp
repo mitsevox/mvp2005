@@ -2743,7 +2743,7 @@ cBall* cBall::Find(const char* name)
 
 cTunables* cBall::Create()
 {
-    return new (gMainHeap) cBall;
+    return new (cMemHeap::sMain) cBall;
 }
 
 cBallTunables::cBallTunables() : cTunables(0xDA319B21) {}
@@ -2774,7 +2774,7 @@ cBallTunables* cBallTunables::Find(unsigned int nameHash)
 
 cTunables* cBallTunables::Create()
 {
-    return new (gMainHeap) cBallTunables;
+    return new (cMemHeap::sMain) cBallTunables;
 }
 
 // What the kinds of pitches are called, in the order of ePitchType.

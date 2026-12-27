@@ -496,6 +496,9 @@ public:
     // Both clubs and the situation of the game.
     cInGameState* GetRoster() { return mBackend->mGame.mState; }
 
+    // The number of innings the game is scheduled for.
+    int GetInningLimit() const { return mBackend->GetInningLimit(); }
+
     // The side at bat, 0 or 1, and the side in the field.
     unsigned char GetBattingSide() {
         return mBackend->mGame.mState->GetBattingSide();

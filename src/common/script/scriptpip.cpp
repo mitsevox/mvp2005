@@ -42,5 +42,5 @@ int cScriptPIP::Update(cScriptCommandContext*, int, float start, float duration,
 // Allocates a picture-in-picture command from the game heap.
 cTunables* cScriptPIP::Create()
 {
-    return new (gMainHeap) cScriptPIP;
+    return new (cMemHeap::sMain) cScriptPIP;
 }

@@ -59,5 +59,5 @@ int cPause::Update(cScriptCommandContext* context, int, float start, float, floa
 // Allocates a new pause command on the game heap.
 cTunables* cPause::Create()
 {
-    return new (gMainHeap) cPause;
+    return new (cMemHeap::sMain) cPause;
 }

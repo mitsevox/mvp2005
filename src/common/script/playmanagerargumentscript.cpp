@@ -84,5 +84,5 @@ int cPlayManagerArgumentScript::Update(cScriptCommandContext*, int, float, float
 // Allocates an argument command on the main heap.
 cTunables* cPlayManagerArgumentScript::Create()
 {
-    return new (gMainHeap) cPlayManagerArgumentScript;
+    return new (cMemHeap::sMain) cPlayManagerArgumentScript;
 }

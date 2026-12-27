@@ -35,5 +35,5 @@ void cActorScriptConditional::Begin(cScriptCommandContext* context, int track, f
 // Allocates an actor condition on the game heap.
 cTunables* cActorScriptConditional::Create()
 {
-    return new (gMainHeap) cActorScriptConditional;
+    return new (cMemHeap::sMain) cActorScriptConditional;
 }

@@ -106,7 +106,7 @@ void cAssetWeightList::Parse(const char* text, int size) {
         }
         if (pass == 0) {
             delete[] mAssetWeights;
-            mAssetWeights = new (gMainHeap) cAssetWeight[count];
+            mAssetWeights = new (cMemHeap::sMain) cAssetWeight[count];
             mNumAssets = count;
         }
     }
@@ -123,7 +123,7 @@ cRandom::~cRandom() {
 }
 
 cTunables* cRandom::Create() {
-    return new (gMainHeap) cRandom;
+    return new (cMemHeap::sMain) cRandom;
 }
 
 // The first call sums the weights; with one entry it is the choice, with equal weights each is

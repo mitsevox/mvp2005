@@ -31,5 +31,5 @@ void cScriptUmpireSignal::Begin(cScriptCommandContext* context, int track, float
 // Creates an umpire command on the main heap.
 cTunables* cScriptUmpireSignal::Create()
 {
-    return new (gMainHeap) cScriptUmpireSignal;
+    return new (cMemHeap::sMain) cScriptUmpireSignal;
 }

@@ -255,5 +255,5 @@ cManagerArgumentTunables* cManagerArgumentTunables::Get() {
 
 // Allocates another record for loading the manager's argument settings.
 cTunables* cManagerArgumentTunables::Create() {
-    return new (gMainHeap) cManagerArgumentTunables;
+    return new (cMemHeap::sMain) cManagerArgumentTunables;
 }

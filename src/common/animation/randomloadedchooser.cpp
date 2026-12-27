@@ -22,7 +22,7 @@ cRandomLoaded::~cRandomLoaded() {
 
 // Tunable instances use the main heap.
 cTunables* cRandomLoaded::Create() {
-    return new (gMainHeap) cRandomLoaded;
+    return new (cMemHeap::sMain) cRandomLoaded;
 }
 
 // Lists the entries whose animation is in memory, up to 100 of them, then draws one by weight.

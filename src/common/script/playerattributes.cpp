@@ -44,5 +44,5 @@ void cPlayerAttributes::Begin(cScriptCommandContext* context, int track, float, 
 // Creates a player-attribute command on the main heap.
 cTunables* cPlayerAttributes::Create()
 {
-    return new (gMainHeap) cPlayerAttributes;
+    return new (cMemHeap::sMain) cPlayerAttributes;
 }

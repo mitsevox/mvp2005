@@ -580,23 +580,25 @@ RingEntry* EntryRing::Previous(const RingEntry* entry)
     return previous;
 }
 
-// Search backward from a supplied slot or the newest entry, stopping at the read cursor.
-RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
+EntryRing* gSaidLineHistory;
+EntryRing* gSpeechEventHistory;
+
+// Notes when a line was said, in the game's seconds.
+void RecordSpeechEvent(int event)
 {
-    RingEntry* entry = Latest();
-    if (HasEntries()) {
-        if (firstIndex) {
-            entry = At(*firstIndex);
-        }
-        RingEntry* oldest = Oldest();
-        while (entry && entry->mKey != key && entry != oldest) {
-            entry = Previous(entry);
-        }
-        if (entry && entry->mKey != key) {
-            entry = 0;
-        }
+    if (gSpeechEventHistory) {
+        gSpeechEventHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
     }
-    return entry;
+}
+
+// Both histories must be clear of the requested key.
+bool IsKeyAbsentFromHistories(int key)
+{
+    bool found = false;
+    if (gSaidLineHistory->FindLatest(key, 0) || gSpeechEventHistory->FindLatest(key, 0)) {
+        found = true;
+    }
+    return !found;
 }
 
 // The part of the history to search for the play that is on: from the newest entry back to the last play that was
@@ -630,25 +632,23 @@ RingEntry* EntryRing::FindInLatestRange(int key)
     return current;
 }
 
-EntryRing* gSaidLineHistory;
-EntryRing* gSpeechEventHistory;
-
-// Notes when a line was said, in the game's seconds.
-void RecordSpeechEvent(int event)
+// Search backward from a supplied slot or the newest entry, stopping at the read cursor.
+RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
 {
-    if (gSpeechEventHistory) {
-        gSpeechEventHistory->Append(gFirstGameLoop->mScenes[0]->GetFrameTime(), event);
+    RingEntry* entry = Latest();
+    if (HasEntries()) {
+        if (firstIndex) {
+            entry = At(*firstIndex);
+        }
+        RingEntry* oldest = Oldest();
+        while (entry && entry->mKey != key && entry != oldest) {
+            entry = Previous(entry);
+        }
+        if (entry && entry->mKey != key) {
+            entry = 0;
+        }
     }
-}
-
-// Both histories must be clear of the requested key.
-bool IsKeyAbsentFromHistories(int key)
-{
-    bool found = false;
-    if (gSaidLineHistory->FindLatest(key, 0) || gSpeechEventHistory->FindLatest(key, 0)) {
-        found = true;
-    }
-    return !found;
+    return entry;
 }
 
 // The number that the database has for each event of SpeechEvent.

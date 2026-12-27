@@ -1,6 +1,6 @@
 // The sounds of a full game: follows the play, keeps what the commentary needs to know about it, and has
 // the crowd, the people in the ballpark and the commentators react. The file's name is ours.
-#include "common/audio/scenesounds.h"
+#include "common/audio/baseballsounds.h"
 
 #include "common/ai/batter/batterai.h"
 #include "common/ai/physics/ball.h"

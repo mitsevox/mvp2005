@@ -42,5 +42,5 @@ void cCycleTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cChoos
 
 // Builds a fresh cycle-time warp on the game's main heap.
 cTunables* cCycleTimeWarp::Create() {
-    return new (gMainHeap) cCycleTimeWarp;
+    return new (cMemHeap::sMain) cCycleTimeWarp;
 }

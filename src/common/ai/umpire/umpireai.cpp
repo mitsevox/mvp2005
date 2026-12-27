@@ -2200,7 +2200,7 @@ cBlownCallTunables* GetBlownCallTunables() {
 
 // Supplies another blown-call tuning record from the main game heap.
 cTunables* cBlownCallTunables::Create() {
-    return new (gMainHeap) cBlownCallTunables;
+    return new (cMemHeap::sMain) cBlownCallTunables;
 }
 
 // Other base indices have no probability of a missed call.

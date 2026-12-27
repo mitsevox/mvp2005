@@ -66,7 +66,7 @@ void cPitcherTunables::Register()
 
 cTunables* cPitcherTunables::Create()
 {
-    return new (gMainHeap) cPitcherTunables;
+    return new (cMemHeap::sMain) cPitcherTunables;
 }
 
 // Empty, as in the base.

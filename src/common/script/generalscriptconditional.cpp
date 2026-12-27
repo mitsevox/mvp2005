@@ -143,5 +143,5 @@ void cGeneralScriptConditional::Begin(cScriptCommandContext* context, int track,
 // Allocates a general condition on the game heap.
 cTunables* cGeneralScriptConditional::Create()
 {
-    return new (gMainHeap) cGeneralScriptConditional;
+    return new (cMemHeap::sMain) cGeneralScriptConditional;
 }

@@ -33,5 +33,5 @@ int cGoto::Update(cScriptCommandContext*, int, float, float, float)
 // Allocates a new transfer command on the game heap.
 cTunables* cGoto::Create()
 {
-    return new (gMainHeap) cGoto;
+    return new (cMemHeap::sMain) cGoto;
 }

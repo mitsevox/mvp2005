@@ -120,5 +120,5 @@ int cBlendCameras::Update(cScriptCommandContext* context, int, float start, floa
 // Allocates a camera transition command from the game heap.
 cTunables* cBlendCameras::Create()
 {
-    return new (gMainHeap) cBlendCameras;
+    return new (cMemHeap::sMain) cBlendCameras;
 }

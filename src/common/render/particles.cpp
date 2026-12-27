@@ -191,7 +191,7 @@ void cParticleEmitter::Register()
 // Supplies a new emitter record to the tuning registry.
 cTunables* cParticleEmitter::Create()
 {
-    return new (gMainHeap) cParticleEmitter;
+    return new (cMemHeap::sMain) cParticleEmitter;
 }
 
 // The emitter stops sooner when it would send out too many particles.
@@ -307,7 +307,7 @@ void cFxSystem::Register()
 // Supplies a new system record to the tuning registry.
 cTunables* cFxSystem::Create()
 {
-    return new (gMainHeap) cFxSystem;
+    return new (cMemHeap::sMain) cFxSystem;
 }
 
 // What a record that is loaded again takes over from the one before it.

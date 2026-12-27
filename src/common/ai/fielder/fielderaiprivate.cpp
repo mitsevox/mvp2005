@@ -2730,7 +2730,7 @@ cInfieldStrategyCoords::~cInfieldStrategyCoords() {}
 
 cTunables* cInfieldStrategyCoords::Create()
 {
-    return new (gMainHeap) cInfieldStrategyCoords;
+    return new (cMemHeap::sMain) cInfieldStrategyCoords;
 }
 
 void cInfieldStrategyCoords::Register()
@@ -2809,7 +2809,7 @@ cInfieldOverrideCoords::~cInfieldOverrideCoords() {}
 
 cTunables* cInfieldOverrideCoords::Create()
 {
-    return new (gMainHeap) cInfieldOverrideCoords;
+    return new (cMemHeap::sMain) cInfieldOverrideCoords;
 }
 
 void cInfieldOverrideCoords::Register()
@@ -2900,7 +2900,7 @@ cOutfieldStrategyCoords::~cOutfieldStrategyCoords() {}
 
 cTunables* cOutfieldStrategyCoords::Create()
 {
-    return new (gMainHeap) cOutfieldStrategyCoords;
+    return new (cMemHeap::sMain) cOutfieldStrategyCoords;
 }
 
 void cOutfieldStrategyCoords::Register()

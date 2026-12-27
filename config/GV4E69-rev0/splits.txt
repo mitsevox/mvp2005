@@ -73,8 +73,9 @@ gc/virtualmemory.cpp:
 
 common/audio/audio_all.cpp:
 	.text       start:0x8000F598 end:0x8006902C
+	.ctordtor   start:0x805A2BE0 end:0x805A2BE4 align:4
 	.rodata     start:0x805A4360 end:0x805B1DE8
-	.data       start:0x806164E0 end:0x80618FC0
+	.data       start:0x806164E0 end:0x80618FC0 align:4
 	.bss        start:0x80686CCC end:0x80687640
 	.bss        start:0x806E0270 end:0x806E02B8 align:4 common
 	.sbss       start:0x806EF990 end:0x806EF9B8 align:4 common
@@ -147,15 +148,16 @@ common/ai/batter/batter_all.cpp:
 
 common/ai/fielder/fielder_all.cpp:
 	.text       start:0x801D9774 end:0x8022E680
+	.ctordtor   start:0x805A2C08 end:0x805A2C0C align:4
 	.rodata     start:0x805D30F0 end:0x805D6808
-	.data       start:0x8061CC00 end:0x8061D150
+	.data       start:0x8061CC00 end:0x8061D14C align:4
 	.bss        start:0x8068C7E4 end:0x8068C898
 
 common/ai/pitcher/pitcher_all.cpp:
 	.text       start:0x8022E680 end:0x8023BD88
 	.ctordtor   start:0x805A2C0C end:0x805A2C10 align:4
 	.rodata     start:0x805D6808 end:0x805D7E18
-	.data       start:0x8061D150 end:0x8061D224
+	.data       start:0x8061D150 end:0x8061D224 align:4
 	.bss        start:0x8068C898 end:0x8068CA90
 
 common/ai/player/player_all.cpp:
