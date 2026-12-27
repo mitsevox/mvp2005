@@ -4,6 +4,7 @@
 
 #include "common/animation/animactor.h"
 #include "common/assetmanager/resource_model_banks.h"
+#include "common/assetmanager/skeletonnodes.h"
 
 namespace EAGL { class Model; }
 class cStadium;
@@ -14,7 +15,6 @@ class cWarpObject;
 void BuildShadowMatrix(const COORD3& light, MATRIX4& matrix, float height);
 
 // The bones of the actor being drawn, each as it moves the skin.
-enum { kPoseBoneCount = 90 };
 extern EAGL::Transform EAGLAnimationBuffer[kPoseBoneCount];
 
 // The colour that shadows are drawn in, and how much of what is under them they hide.

@@ -1,7 +1,8 @@
 # cRunnerAIPrivate::ChooseSlide (0x802601E0)
 
-Picks how a runner comes into the base. One pair of instructions differs: the target loads the base held
-(+0x30 of the movement part) and then the base bound for (+0x38), and the compiled code the other way round.
+Picks how a runner comes into the base. Exact since 2026-12-27 through one labelled fake match, an empty loop
+between two reads. EA's own form is still open. The target loads `mInt30` (0x80260298) and then `mTargetBase`
+(0x8026029C) of the movement part, and the plain forms do it the other way round.
 
 The percentages are from trial.py with the names of the data left out, except the first row's objdiff
 figure.
@@ -18,7 +19,8 @@ figure.
 | `IsStaying()` | 99.2%, 240 instructions. |
 | Both read from the runner, without the reference | 84.3%, 239 instructions of 240. |
 | `move` set inside the block | 84.8%, 241 instructions of 240. |
-| An empty `do { } while (0);` between the two loads, as a debug macro that is compiled out leaves | Identical, 240 instructions. |
+| Either one through a `const int&` | 84.3%, 239 instructions. |
+| An empty `do { } while (0);` between the two loads, `mInt30` first (used, `// FAKEMATCH:`) | Identical, 240 instructions. |
 
-The first form is kept. The last one is not used: nothing in the binary shows a debug check in this
-place, and the loop alone is only there for the order of the two loads.
+A debug macro that is compiled out leaves such a loop, but nothing in the binary shows a debug check in this
+place.

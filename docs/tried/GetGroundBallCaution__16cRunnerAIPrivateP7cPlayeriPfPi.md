@@ -1,7 +1,8 @@
 # cRunnerAIPrivate::GetGroundBallCaution (0x802609E8)
 
-How much more time a runner wants before running on a ground ball. Every instruction is there in order.
-The target keeps the runner and `decided` in the opposite two registers, r24 and r25.
+How much more time a runner wants before running on a ground ball. Exact since 2026-12-27 through one labelled
+fake match, a line that leaves `decided` as it is. EA's own form is still open. With the plain forms every
+instruction is there in order, but the runner and `decided` are in each other's registers, r24 and r25.
 
 The percentages are from trial.py, except the first row's objdiff figure.
 
@@ -24,7 +25,7 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | `return true` in the block | 70.1%, 232 instructions of 230. |
 | `decided |= true` | 96.3%, 235 instructions of 230. |
 | `decided` as an int that counts up | 96.8%, 233 instructions of 230. |
-| `decided \|= false;` at the end of the block | Identical, 230 instructions. |
+| `decided` cleared once more in the block for slot 12, or set only when it is not set yet | 97.8%, 230 instructions; 95.2%, 232. |
+| `decided \|= false;` at the end of the block for slot 12 (used, `// FAKEMATCH:`) | Identical, 230 instructions. |
 
-The first form is kept. The last one is not used, as it does nothing. It shows that the target reads
-`decided` once more in that block.
+The last form points to one more use of `decided` in that block of EA's code.
