@@ -3,6 +3,7 @@
 #include "common/animation/shortestpathchooser.h"
 
 const char* cShortestPathChooser::sName = "cShortestPathChooser";
+unsigned int cShortestPathChooser::sTypeId;
 
 // Derive this tuning type ID from the registered name.
 cShortestPathChooser::cShortestPathChooser() : cChooser(sName) {

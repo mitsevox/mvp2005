@@ -19,7 +19,7 @@ extern unsigned int lbl_806242B8;
 
 // Whether each set of the run list's animations has had its speeds measured, and the speeds.
 int gRunSpeedsMeasured[2] = { 0, 0 };
-extern float gRunSpeeds[2][5];
+float cGoalMovement::sRunSpeeds[2][5];
 // Not 0 to draw a runner's path, for debugging.
 int gDrawRunPath = 0;
 // 1 to fit the turn animation to its point every frame, not only as it starts, and how much faster
@@ -187,10 +187,10 @@ float GetRunAnimationSpeed(cPlayer* player, int run, int) {
             cSubContainer* container = (cSubContainer*)((cSignatureChooser*)chooser)->GetAnim(0);
             runs = (cMatrixChooser*)cTunablesList::Get()->FindValue(container->GetChooserListName());
         }
-        runs->FindRunSpeeds(player, gRunSpeeds[set]);
+        runs->FindRunSpeeds(player, cGoalMovement::sRunSpeeds[set]);
         gRunSpeedsMeasured[set] = 1;
     }
-    return gRunSpeeds[set][run];
+    return cGoalMovement::sRunSpeeds[set][run];
 }
 
 // Initializes the inner movement selection and its optional values for a new animation action.
