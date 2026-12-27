@@ -987,7 +987,7 @@ config.libs = [
             GameObject(Matching, "gc/headersonly.cpp"),
             GameObject(Matching, "gc/platformmemory.cpp"),
             GameObject(Matching, "gc/virtualmemory.cpp"),
-            GameObject(NonMatching, "common/audio/audio_all.cpp"),
+            GameObject(Matching, "common/audio/audio_all.cpp"),
             GameObject(Matching, "common/headersonly1.cpp"),
             GameObject(NonMatching, "common/database/database_all.cpp"),
             GameObject(NonMatching, "common/frontend/frontend_all.cpp"),

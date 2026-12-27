@@ -1,12 +1,15 @@
 // The sounds of the home run derby and of the batting, pitching and fielding minigames, and the link
 // between a scene and its sounds. The file's name is ours.
-#include "common/audio/scenesounds.h"
+#include "common/audio/minigamesounds.h"
 
+#include "common/ai/batter/batterai.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/ai/umpire/umpireactor.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/animationmarkers.h"
+#include "common/audio/audioaimixer.h"
+#include "common/audio/crowd.h"
 #include "common/frontend/ingame/feshowdownscore.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gc/exception/gameloop.h"
@@ -269,6 +272,10 @@ void DerbySounds::OnEvent(int scene, int event, cGameEvent* payload, int value)
                 }
             } else if (overWall->mRuling == cOverWallEvent::RULING_FOUL) {
                 COORD3 position = Scale(mBallActors[scene]->GetPosition(), 1.0f / 12.0f);
+                // FAKEMATCH: a test that does nothing, for the registers of the copy above.
+                if (position.x < 0.0f) {
+                    overWall = 0;
+                }
             }
             mOverWall[scene] = true;
             break;

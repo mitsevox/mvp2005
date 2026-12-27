@@ -148,7 +148,7 @@ void cSpline::Parse(const char* text, int size)
             mPoints = 0;
         }
         if (mCount) {
-            mPoints = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) cSplinePoint[mCount];
+            mPoints = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100)) cSplinePoint[mCount];
             for (int i = 0; i < mCount; ++i) {
                 CopyToken(text, size, token, sizeof(token), ',', &length);
                 float argument = atof(token);

@@ -53,5 +53,5 @@ void cScriptIdleGoal::Begin(cScriptCommandContext* context, int track, float, fl
 // Allocates an idle command from the game heap.
 cTunables* cScriptIdleGoal::Create()
 {
-    return new (gMainHeap) cScriptIdleGoal;
+    return new (cMemHeap::sMain) cScriptIdleGoal;
 }

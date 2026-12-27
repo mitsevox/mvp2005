@@ -715,7 +715,7 @@ void cStealTunables::Register()
 // Allocate a cStealTunables record on the tuning heap.
 cTunables* cStealTunables::Create()
 {
-    return new (gMainHeap) cStealTunables;
+    return new (cMemHeap::sMain) cStealTunables;
 }
 
 // The steal tuning record needs no work in the inherited lookup callback.
@@ -809,7 +809,7 @@ void cHitNRunTunables::Register()
 // Allocate a cHitNRunTunables record on the tuning heap.
 cTunables* cHitNRunTunables::Create()
 {
-    return new (gMainHeap) cHitNRunTunables;
+    return new (cMemHeap::sMain) cHitNRunTunables;
 }
 
 // The hit-and-run tuning record needs no work in the inherited lookup callback.

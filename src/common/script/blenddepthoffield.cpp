@@ -62,5 +62,5 @@ int cBlendDepthOfField::Update(cScriptCommandContext*, int, float start, float d
 // Allocates a depth-of-field blend command from the game heap.
 cTunables* cBlendDepthOfField::Create()
 {
-    return new (gMainHeap) cBlendDepthOfField;
+    return new (cMemHeap::sMain) cBlendDepthOfField;
 }

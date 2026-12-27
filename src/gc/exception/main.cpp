@@ -179,6 +179,7 @@ ResourceReadStatus gResourceReadStatus;
 static const int kMainHeapSize = 0x181BE0;
 
 char* cGameLoop::sMainHeapMemory;
+cMemHeap* cMemHeap::sMain;
 extern unsigned int g_nDvdDiscSize;
 extern int gDisableCheckSwings;
 extern int gReturnsToStart;
@@ -303,7 +304,7 @@ void CreateMainHeap()
 {
     cGameLoop::sMainHeapMemory = new ((cMemHeap*)0) char[kMainHeapSize];
     int memoryClass = MEMCLASS_findunused();
-    gMainHeap = (cMemHeap*)memoryClass;
+    cMemHeap::sMain = (cMemHeap*)memoryClass;
     MEMCLASS_create(memoryClass, "BEAST Mem Class", cGameLoop::sMainHeapMemory, kMainHeapSize, 4, 4, 0, 0, 0, 0);
 }
 

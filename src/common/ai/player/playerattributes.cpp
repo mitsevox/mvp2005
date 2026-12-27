@@ -588,7 +588,7 @@ void cThrowMeterTunables::Register()
 // Allocates a throw-meter record from the game's main heap.
 cTunables* cThrowMeterTunables::Create()
 {
-    return new (gMainHeap) cThrowMeterTunables;
+    return new (cMemHeap::sMain) cThrowMeterTunables;
 }
 
 // Discards the throw-meter error curve when the game resets its tuning.

@@ -32,5 +32,5 @@ void cPlayAnimation::Begin(cScriptCommandContext* context, int track, float, flo
 // Creates an animation command on the main heap.
 cTunables* cPlayAnimation::Create()
 {
-    return new (gMainHeap) cPlayAnimation;
+    return new (cMemHeap::sMain) cPlayAnimation;
 }

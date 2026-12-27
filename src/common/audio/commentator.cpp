@@ -1862,6 +1862,10 @@ void Commentator::OnHomeRunFlight(int entry, PlayState* play)
     if (FindNext(mPlayStart, SITUATION_HOME_RUN) >= 0) {
         int homeRuns = GetScore(entry, TEAM_HOME);
         int awayRuns = GetScore(entry, TEAM_AWAY);
+        // FAKEMATCH: a sum that nothing reads, so that play stays in a register.
+        if (play->mBattingSide == TEAM_HOME) {
+            homeRuns += play->mRunnersOn + 1;
+        }
     }
 }
 

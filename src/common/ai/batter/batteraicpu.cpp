@@ -1531,7 +1531,7 @@ void cBatterTunable::Register()
 
 cTunables* cBatterTunable::Create()
 {
-    return new (gMainHeap) cBatterTunable;
+    return new (cMemHeap::sMain) cBatterTunable;
 }
 
 void cBatterTunable::OnLoaded(unsigned int nameHash)

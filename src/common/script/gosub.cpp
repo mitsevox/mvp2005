@@ -34,5 +34,5 @@ int cGosub::Update(cScriptCommandContext* context, int track, float, float, floa
 // Allocates a new subroutine command on the game heap.
 cTunables* cGosub::Create()
 {
-    return new (gMainHeap) cGosub;
+    return new (cMemHeap::sMain) cGosub;
 }

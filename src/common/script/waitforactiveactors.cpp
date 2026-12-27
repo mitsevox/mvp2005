@@ -54,5 +54,5 @@ int cWaitForActiveActors::Update(cScriptCommandContext* context, int, float, flo
 // Creates an actor wait command on the main heap.
 cTunables* cWaitForActiveActors::Create()
 {
-    return new (gMainHeap) cWaitForActiveActors;
+    return new (cMemHeap::sMain) cWaitForActiveActors;
 }

@@ -30,7 +30,7 @@ public:
     virtual void Register() = 0;
     virtual const char* GetName() = 0;
     virtual unsigned int GetTypeId() = 0;
-    // A new record of the same class, from gMainHeap.
+    // A new record of the same class, from cMemHeap::sMain.
     virtual cTunables* Create() = 0;
 
     // Called before a record of the type is looked for and its values are read.

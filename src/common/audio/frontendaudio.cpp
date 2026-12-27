@@ -1,14 +1,13 @@
 // The sounds that the menus and the minigames ask for. The file's name is ours.
 #include "common/audio/audio.h"
 #include "common/audio/sndmixer.h"
-#include "common/audio/scenesounds.h"
-#include "common/audio/commentary.h"
 
 #include "common/ai/scenes/scene.h"
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "realcore/realmem.h"
+#include "common/audio/commentary.h"
 #include "common/audio/speechevents.h"
 
 // How each reaction of the crowd counts: 1 for a cheer, 0 for a sigh or a boo. The crowd does not react in the

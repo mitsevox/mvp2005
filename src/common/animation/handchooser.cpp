@@ -22,7 +22,7 @@ cHandChooser::~cHandChooser() {
 }
 
 cTunables* cHandChooser::Create() {
-    return new (gMainHeap) cHandChooser;
+    return new (cMemHeap::sMain) cHandChooser;
 }
 
 void cHandChooser::Resolve() {

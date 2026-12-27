@@ -106,7 +106,7 @@ cFinanceTweaker::~cFinanceTweaker() {}
 
 // Another record of the same kind.
 cTunables* cFinanceTweaker::Create() {
-    return new (gMainHeap) cFinanceTweaker;
+    return new (cMemHeap::sMain) cFinanceTweaker;
 }
 
 // Puts the values to use.

@@ -27,7 +27,7 @@ void cLocationObject::Register()
 // Allocates a new position record from the game heap.
 cTunables* cLocationObject::Create()
 {
-    return new (gMainHeap) cLocationObject;
+    return new (cMemHeap::sMain) cLocationObject;
 }
 
 // Looks up a named marker for stadium placement.

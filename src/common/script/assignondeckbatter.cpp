@@ -24,5 +24,5 @@ void cAssignOnDeckBatter::Begin(cScriptCommandContext* context, int, float, floa
 // Creates an on-deck assignment on the main heap.
 cTunables* cAssignOnDeckBatter::Create()
 {
-    return new (gMainHeap) cAssignOnDeckBatter;
+    return new (cMemHeap::sMain) cAssignOnDeckBatter;
 }

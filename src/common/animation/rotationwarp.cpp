@@ -27,7 +27,7 @@ void cGeneralRotationWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* conte
 
 // Builds a fresh heading warp on the game's main heap.
 cTunables* cGeneralRotationWarp::Create() {
-    return new (gMainHeap) cGeneralRotationWarp;
+    return new (cMemHeap::sMain) cGeneralRotationWarp;
 }
 
 const char* cSetPosRotWarp::sName = "cSetPosRotWarp";
@@ -67,7 +67,7 @@ void cSetPosRotWarp::Apply(cWarpPlayback* playback, cChoice* choice, cChooseCont
 
 // Builds a fresh saved-placement warp on the game's main heap.
 cTunables* cSetPosRotWarp::Create() {
-    return new (gMainHeap) cSetPosRotWarp;
+    return new (cMemHeap::sMain) cSetPosRotWarp;
 }
 
 const char* cFudgePosRotWarp::sName = "cFudgePosRotWarp";
@@ -228,5 +228,5 @@ void cFudgePosRotWarp::SetTarget(cChooseContext* context, cChooseTarget* target)
 
 // Builds a fresh event-driven warp on the game's main heap.
 cTunables* cFudgePosRotWarp::Create() {
-    return new (gMainHeap) cFudgePosRotWarp;
+    return new (cMemHeap::sMain) cFudgePosRotWarp;
 }

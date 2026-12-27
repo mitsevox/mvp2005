@@ -31,5 +31,5 @@ void cSetCamera::Begin(cScriptCommandContext* context, int, float, float, float)
 // Allocates a new camera selection command from the game heap.
 cTunables* cSetCamera::Create()
 {
-    return new (gMainHeap) cSetCamera;
+    return new (cMemHeap::sMain) cSetCamera;
 }

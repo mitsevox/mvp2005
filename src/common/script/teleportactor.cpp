@@ -68,5 +68,5 @@ void cTeleportActor::Begin(cScriptCommandContext* context, int track, float, flo
 // Allocates a teleport command from the game heap.
 cTunables* cTeleportActor::Create()
 {
-    return new (gMainHeap) cTeleportActor;
+    return new (cMemHeap::sMain) cTeleportActor;
 }

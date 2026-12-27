@@ -17,5 +17,5 @@ void cScriptStopSavingReplay::Begin(cScriptCommandContext* context, int, float, 
 // Allocates a new stop-saving command from the game heap.
 cTunables* cScriptStopSavingReplay::Create()
 {
-    return new (gMainHeap) cScriptStopSavingReplay;
+    return new (cMemHeap::sMain) cScriptStopSavingReplay;
 }

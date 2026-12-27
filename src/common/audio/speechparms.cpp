@@ -19,14 +19,26 @@ struct SaidBits {
     int mSaidNow;
 };
 
-// The value that each parameter had in the last line that used it, and what goes with it.
-extern int gLastParameterValues[18];
-extern SaidBits gUnk806EF990;
-extern SaidBits gUnk806EF998;
-extern SaidBits gUnk806EF9A0;
-extern int gUnk806EF9A8;
-extern int gUnk806EF9AC;
-extern int gUnk806EF9B0;
+// What the lines have said so far: the value that each parameter had in the last line that used it, and what goes
+// with it.
+class cParameterHistory {
+public:
+    static int sLastValues[18];
+    static SaidBits sParameter13;
+    static SaidBits sParameter17;
+    static SaidBits sParameter18;
+    static int sLinesWithParameter7;
+    static int sLinesWithParameter8;
+    static int sLastEvent; // The event of the last sample that the speech library asked for.
+};
+
+int cParameterHistory::sLastValues[18];
+SaidBits cParameterHistory::sParameter13;
+SaidBits cParameterHistory::sParameter17;
+SaidBits cParameterHistory::sParameter18;
+int cParameterHistory::sLinesWithParameter7;
+int cParameterHistory::sLinesWithParameter8;
+int cParameterHistory::sLastEvent;
 
 float gFirstBasemanAngle = 0.0f;
 float gSecondBasemanAngle = 0.0f;
@@ -412,6 +424,98 @@ int HitKindToMask(int kind)
     return mask;
 }
 
+// The batter means to bunt, or already has the bat out. One bit says why: to move a runner
+// over, to bring the runner on third home, or to get on base.
+int BuntToMask(const PlayState* play)
+{
+    int mask = 0;
+    if (play->mPitcher->mScene->mUnk700->mUnk3A4->GetOfferKind() == OFFER_BUNT_OFF_SWING) {
+        mask |= 8;
+    } else {
+        mask |= 0x10;
+    }
+    if (play->mRunnersOn == 0 || (play->mRunnersOn == 1 && play->mBases[1].mPlayer != 0)) {
+        mask |= 4;
+    } else if (play->mBases[2].mPlayer != 0) {
+        mask |= 2;
+    } else {
+        mask |= 1;
+    }
+    return mask;
+}
+
+// How the fielders have moved: only what is different from before gets a bit. A shift against a batter
+// who pulls the ball or slaps it counts when the infield and the outfield both make it.
+int PositioningToMask(const SpeechDetails::Defense* defense, bool skipDoublePlay)
+{
+    int mask = 0;
+    if (defense->mOverride != defense->mOldOverride && defense->mOldOverride != kOverrideUnset) {
+        switch (defense->mOverride) {
+        case kOverrideGuardLines:
+        case kOverrideGuardLines + 1:
+            mask |= 0x10;
+            break;
+        }
+    }
+    if (defense->mInfield != defense->mOldInfield && defense->mOldInfield != kInfieldUnset) {
+        switch (defense->mInfield) {
+        case kInfieldIn:
+            mask |= 0x80;
+            break;
+        case kInfieldDoublePlay:
+        case kInfieldDoublePlay + 1:
+            if (!skipDoublePlay) {
+                mask |= 8;
+            }
+            break;
+        case kInfieldSlapHitter:
+        case kInfieldSlapHitter + 1:
+            if (defense->mOutfield == kOutfieldSlapHitter || defense->mOutfield == kOutfieldSlapHitter + 1) {
+                mask |= 0x10000;
+            }
+            break;
+        case kInfieldPullHitter:
+        case kInfieldPullHitter + 1:
+            if (defense->mOutfield == kOutfieldPullHitter || defense->mOutfield == kOutfieldPullHitter + 1) {
+                mask |= 0x8000;
+            }
+            break;
+        case kInfieldExtremeShift:
+            mask |= 0x20;
+            break;
+        case kInfieldExtremeShift + 1:
+            mask |= 0x40;
+            break;
+        }
+    }
+    if (defense->mOutfield != defense->mOldOutfield && defense->mOldOutfield != kOutfieldUnset) {
+        switch (defense->mOutfield) {
+        case kOutfieldIn:
+            mask |= 0x800;
+            break;
+        case kOutfieldSlapHitter:
+        case kOutfieldSlapHitter + 1:
+            if (defense->mInfield == kInfieldSlapHitter || defense->mInfield == kInfieldSlapHitter + 1) {
+                mask |= 0x10000;
+            }
+            break;
+        case kOutfieldPullHitter:
+        case kOutfieldPullHitter + 1:
+            if (defense->mInfield == kInfieldPullHitter || defense->mInfield == kInfieldPullHitter + 1) {
+                mask |= 0x8000;
+            }
+            break;
+        case kOutfieldExtremeShift:
+            mask |= 0x200;
+            break;
+        case kOutfieldExtremeShift + 1:
+            mask |= 0x400;
+            break;
+        }
+    }
+    return mask;
+}
+
 // Whether a hit was pulled or went the other way. The sides are the field's, so it goes by the hand.
 int HitSideToMask(int side, int hand)
 {
@@ -529,98 +633,6 @@ int PitchCountToMask(int pitches)
         mask = 1 << (pitches - 1);
         if (pitches >= 4 && pitches <= 5) {
             mask |= 0x20;
-        }
-    }
-    return mask;
-}
-
-// The batter means to bunt, or already has the bat out. One bit says why: to move a runner
-// over, to bring the runner on third home, or to get on base.
-int BuntToMask(const PlayState* play)
-{
-    int mask = 0;
-    if (play->mPitcher->mScene->mUnk700->mUnk3A4->GetOfferKind() == OFFER_BUNT_OFF_SWING) {
-        mask |= 8;
-    } else {
-        mask |= 0x10;
-    }
-    if (play->mRunnersOn == 0 || (play->mRunnersOn == 1 && play->mBases[1].mPlayer != 0)) {
-        mask |= 4;
-    } else if (play->mBases[2].mPlayer != 0) {
-        mask |= 2;
-    } else {
-        mask |= 1;
-    }
-    return mask;
-}
-
-// How the fielders have moved: only what is different from before gets a bit. A shift against a batter
-// who pulls the ball or slaps it counts when the infield and the outfield both make it.
-int PositioningToMask(const SpeechDetails::Defense* defense, bool skipDoublePlay)
-{
-    int mask = 0;
-    if (defense->mOverride != defense->mOldOverride && defense->mOldOverride != kOverrideUnset) {
-        switch (defense->mOverride) {
-        case kOverrideGuardLines:
-        case kOverrideGuardLines + 1:
-            mask |= 0x10;
-            break;
-        }
-    }
-    if (defense->mInfield != defense->mOldInfield && defense->mOldInfield != kInfieldUnset) {
-        switch (defense->mInfield) {
-        case kInfieldIn:
-            mask |= 0x80;
-            break;
-        case kInfieldDoublePlay:
-        case kInfieldDoublePlay + 1:
-            if (!skipDoublePlay) {
-                mask |= 8;
-            }
-            break;
-        case kInfieldSlapHitter:
-        case kInfieldSlapHitter + 1:
-            if (defense->mOutfield == kOutfieldSlapHitter || defense->mOutfield == kOutfieldSlapHitter + 1) {
-                mask |= 0x10000;
-            }
-            break;
-        case kInfieldPullHitter:
-        case kInfieldPullHitter + 1:
-            if (defense->mOutfield == kOutfieldPullHitter || defense->mOutfield == kOutfieldPullHitter + 1) {
-                mask |= 0x8000;
-            }
-            break;
-        case kInfieldExtremeShift:
-            mask |= 0x20;
-            break;
-        case kInfieldExtremeShift + 1:
-            mask |= 0x40;
-            break;
-        }
-    }
-    if (defense->mOutfield != defense->mOldOutfield && defense->mOldOutfield != kOutfieldUnset) {
-        switch (defense->mOutfield) {
-        case kOutfieldIn:
-            mask |= 0x800;
-            break;
-        case kOutfieldSlapHitter:
-        case kOutfieldSlapHitter + 1:
-            if (defense->mInfield == kInfieldSlapHitter || defense->mInfield == kInfieldSlapHitter + 1) {
-                mask |= 0x10000;
-            }
-            break;
-        case kOutfieldPullHitter:
-        case kOutfieldPullHitter + 1:
-            if (defense->mInfield == kInfieldPullHitter || defense->mInfield == kInfieldPullHitter + 1) {
-                mask |= 0x8000;
-            }
-            break;
-        case kOutfieldExtremeShift:
-            mask |= 0x200;
-            break;
-        case kOutfieldExtremeShift + 1:
-            mask |= 0x400;
-            break;
         }
     }
     return mask;
@@ -1105,6 +1117,19 @@ int FoulAreaToMask(int area, int depth, int unknown)
     return mask;
 }
 
+// Contact and power against the pitcher at hand, as parts of the highest rating. A batter that the flag
+// is set for has two more ranges for each.
+int BatterStrengthsToMask(float a, float b, int unknown)
+{
+    int mask = ContactToMask(a);
+    mask |= PowerToMask(b);
+    if (unknown) {
+        mask |= ContactAgainstPitcherToMask(a);
+        mask |= PowerAgainstPitcherToMask(b);
+    }
+    return mask;
+}
+
 // 1 when the first number is the smaller one, 2 when it is the larger one.
 int CompareToMask(int a, int b)
 {
@@ -1152,6 +1177,182 @@ int TeamSideToMask(int side)
 int BoolToMask(int value)
 {
     return value == 0 ? 2 : 1;
+}
+
+// Whether a line may use this value for a parameter: it has not been said since the values were last
+// cleared, and it does not repeat what the line before it said in other words.
+int IsNewParameterValue(EventSpec*, int parameter, unsigned int value, unsigned int)
+{
+    int isNew = 0;
+    if (parameter <= 18) {
+        int last = cParameterHistory::sLastValues[parameter - 1];
+        if (parameter == 13) {
+            isNew = cParameterHistory::sParameter13.mSaid == 0;
+        } else if (parameter == 17) {
+            if (!(value & cParameterHistory::sParameter17.mSaid)) {
+                isNew = 1;
+            }
+        } else if (parameter == 18) {
+            if (!(value & cParameterHistory::sParameter18.mSaid)) {
+                isNew = 1;
+            }
+        } else if (parameter == 6) {
+            isNew = IsNewParameter6Value(value);
+        } else if (parameter == 5) {
+            isNew = IsNewParameter5Value(value);
+        } else if (parameter == 4) {
+            isNew = IsNewParameter4Value(value);
+        } else if (last != value) {
+            isNew = 1;
+        }
+    }
+    return isNew;
+}
+
+// A new batter: forgets what was said about the one before him.
+void ClearBatterParameterValues()
+{
+    cParameterHistory::sParameter17.mSaidNow = 0;
+    cParameterHistory::sLinesWithParameter7 = 0;
+    cParameterHistory::sLinesWithParameter8 = 0;
+    cParameterHistory::sParameter18.mSaid = 0;
+    cParameterHistory::sParameter18.mSaidNow = 0;
+    cParameterHistory::sParameter13.mSaid = 0;
+    cParameterHistory::sParameter13.mSaidNow = 0;
+    cParameterHistory::sParameter17.mSaid = 0;
+    cParameterHistory::sLastValues[4] = 0;
+    cParameterHistory::sLastValues[5] = 0;
+    cParameterHistory::sLastValues[7] = 0;
+    cParameterHistory::sLastValues[3] = 0;
+    cParameterHistory::sLastValues[17] = 0;
+}
+
+// Forgets the first two parameters.
+void ClearFirstParameterValues()
+{
+    cParameterHistory::sLastValues[0] = -1;
+    cParameterHistory::sLastValues[1] = -1;
+}
+
+// What was said while the line was put together counts from the next line on.
+void CommitSaidValues()
+{
+    cParameterHistory::sParameter18.mSaid = cParameterHistory::sParameter18.mSaidNow;
+    cParameterHistory::sParameter18.mSaidNow = 0;
+    cParameterHistory::sParameter13.mSaid = cParameterHistory::sParameter13.mSaidNow;
+    cParameterHistory::sParameter13.mSaidNow = 0;
+    cParameterHistory::sParameter17.mSaid = cParameterHistory::sParameter17.mSaidNow;
+    cParameterHistory::sParameter17.mSaidNow = 0;
+}
+
+// Forgets everything that was said.
+void ResetParameterValues()
+{
+    for (int i = 0; i < 18; i++) {
+        cParameterHistory::sLastValues[i] = -1;
+    }
+    cParameterHistory::sLinesWithParameter7 = 0;
+    cParameterHistory::sLinesWithParameter8 = 0;
+    cParameterHistory::sLastEvent = 1848;
+}
+
+// Whether a value for parameter 5 says something that the last value of parameter 4 did not say.
+// The two do not name their cases alike, so the bits are compared pair by pair.
+int IsNewParameter5Value(int value)
+{
+    int last = cParameterHistory::sLastValues[3];
+    int isNew = 1;
+    if (((value & 1) && (last & 4)) || ((value & 4) && (last & 0x20)) || ((value & 8) && (last & 4)) ||
+        ((value & 2) && (last & 8))) {
+        isNew = 0;
+    }
+    return isNew;
+}
+
+// The same for parameter 4, against the last values of parameters 5 and 6.
+int IsNewParameter4Value(int value)
+{
+    int last = cParameterHistory::sLastValues[4];
+    int last5 = cParameterHistory::sLastValues[5];
+    int isNew = 1;
+    if (((last & 1) && (value & 4)) || ((last & 4) && (value & 0x20)) || ((last & 8) && (value & 4)) ||
+        ((last & 2) && (value & 8))) {
+        isNew = 0;
+    }
+    if ((last5 & 0x20000D) && (value & 0x80)) {
+        isNew = 0;
+    }
+    if ((last5 & 0x404840) && (value & 0x100)) {
+        isNew = 0;
+    }
+    if ((last5 & 0x1120200) && (value & 0x40)) {
+        isNew = 0;
+    }
+    return isNew;
+}
+
+// The same for parameter 6, against the last value of parameter 4.
+int IsNewParameter6Value(int value)
+{
+    int last = cParameterHistory::sLastValues[3];
+    int isNew = 1;
+    if ((value & 0x20000D) && (last & 0x80)) {
+        isNew = 0;
+    }
+    if ((value & 0x404840) && (last & 0x100)) {
+        isNew = 0;
+    }
+    if ((value & 0x1120200) && (last & 0x40)) {
+        isNew = 0;
+    }
+    return isNew;
+}
+
+// Remembers a value that a line has used.
+void SaveParameterValue(EventSpec*, int parameter, unsigned int value, unsigned int)
+{
+    if (parameter <= 18) {
+        if (parameter == 17) {
+            cParameterHistory::sParameter17.mSaidNow |= 1;
+        } else if (parameter == 13) {
+            cParameterHistory::sParameter13.mSaidNow |= 1;
+        } else if (parameter == 18) {
+            cParameterHistory::sParameter18.mSaidNow |= value;
+        } else if (parameter != 7 && parameter != 8) {
+            cParameterHistory::sLastValues[parameter - 1] = value;
+        }
+    }
+}
+
+// Called for each line that may be said. Parameter 7 is remembered for one line and parameter 8 for
+// two.
+int ExpireParameterValues(EventSpec*)
+{
+    if (cParameterHistory::sLinesWithParameter7 == 1) {
+        cParameterHistory::sLastValues[6] = -1;
+        cParameterHistory::sLinesWithParameter7 = 0;
+    } else if (cParameterHistory::sLastValues[6] != -1) {
+        cParameterHistory::sLinesWithParameter7 = 1;
+    }
+    if (cParameterHistory::sLinesWithParameter8 == 2) {
+        cParameterHistory::sLastValues[7] = -1;
+        cParameterHistory::sLinesWithParameter8 = 0;
+    } else if (cParameterHistory::sLastValues[7] != -1) {
+        cParameterHistory::sLinesWithParameter8++;
+    }
+    return 1;
+}
+
+// The speech library wants part of a sample bank played. When the event is a new one, the choice of lines
+// is told that it was spoken.
+int RequestSample(SPCHType_SampleRequestData* request)
+{
+    int event = request->event.event;
+    if (event != cParameterHistory::sLastEvent) {
+        Commentary::Get()->GetSpeechDB()->OnEventSaid(event);
+        cParameterHistory::sLastEvent = event;
+    }
+    return Commentary::Get()->PlaySample(request->handle, request->offset, request->size, request->interrupt);
 }
 
 // Whether the batter has hit more than one single in this game.
@@ -1314,195 +1515,6 @@ int InningToBit(int inning)
         mask = 1 << (inning - 1);
     }
     return mask;
-}
-
-// Contact and power against the pitcher at hand, as parts of the highest rating. A batter that the flag
-// is set for has two more ranges for each.
-int BatterStrengthsToMask(float a, float b, int unknown)
-{
-    int mask = ContactToMask(a);
-    mask |= PowerToMask(b);
-    if (unknown) {
-        mask |= ContactAgainstPitcherToMask(a);
-        mask |= PowerAgainstPitcherToMask(b);
-    }
-    return mask;
-}
-
-// Whether a line may use this value for a parameter: it has not been said since the values were last
-// cleared, and it does not repeat what the line before it said in other words.
-int IsNewParameterValue(EventSpec*, int parameter, unsigned int value, unsigned int)
-{
-    int isNew = 0;
-    if (parameter <= 18) {
-        int last = gLastParameterValues[parameter - 1];
-        if (parameter == 13) {
-            isNew = gUnk806EF990.mSaid == 0;
-        } else if (parameter == 17) {
-            if (!(value & gUnk806EF998.mSaid)) {
-                isNew = 1;
-            }
-        } else if (parameter == 18) {
-            if (!(value & gUnk806EF9A0.mSaid)) {
-                isNew = 1;
-            }
-        } else if (parameter == 6) {
-            isNew = IsNewParameter6Value(value);
-        } else if (parameter == 5) {
-            isNew = IsNewParameter5Value(value);
-        } else if (parameter == 4) {
-            isNew = IsNewParameter4Value(value);
-        } else if (last != value) {
-            isNew = 1;
-        }
-    }
-    return isNew;
-}
-
-// A new batter: forgets what was said about the one before him.
-void ClearBatterParameterValues()
-{
-    gUnk806EF998.mSaidNow = 0;
-    gUnk806EF9A8 = 0;
-    gUnk806EF9AC = 0;
-    gUnk806EF9A0.mSaid = 0;
-    gUnk806EF9A0.mSaidNow = 0;
-    gUnk806EF990.mSaid = 0;
-    gUnk806EF990.mSaidNow = 0;
-    gUnk806EF998.mSaid = 0;
-    gLastParameterValues[4] = 0;
-    gLastParameterValues[5] = 0;
-    gLastParameterValues[7] = 0;
-    gLastParameterValues[3] = 0;
-    gLastParameterValues[17] = 0;
-}
-
-// Forgets the first two parameters.
-void ClearFirstParameterValues()
-{
-    gLastParameterValues[0] = -1;
-    gLastParameterValues[1] = -1;
-}
-
-// What was said while the line was put together counts from the next line on.
-void CommitSaidValues()
-{
-    gUnk806EF9A0.mSaid = gUnk806EF9A0.mSaidNow;
-    gUnk806EF9A0.mSaidNow = 0;
-    gUnk806EF990.mSaid = gUnk806EF990.mSaidNow;
-    gUnk806EF990.mSaidNow = 0;
-    gUnk806EF998.mSaid = gUnk806EF998.mSaidNow;
-    gUnk806EF998.mSaidNow = 0;
-}
-
-// Forgets everything that was said.
-void ResetParameterValues()
-{
-    for (int i = 0; i < 18; i++) {
-        gLastParameterValues[i] = -1;
-    }
-    gUnk806EF9A8 = 0;
-    gUnk806EF9AC = 0;
-    gUnk806EF9B0 = 1848;
-}
-
-// Whether a value for parameter 5 says something that the last value of parameter 4 did not say.
-// The two do not name their cases alike, so the bits are compared pair by pair.
-int IsNewParameter5Value(int value)
-{
-    int last = gLastParameterValues[3];
-    int isNew = 1;
-    if (((value & 1) && (last & 4)) || ((value & 4) && (last & 0x20)) || ((value & 8) && (last & 4)) ||
-        ((value & 2) && (last & 8))) {
-        isNew = 0;
-    }
-    return isNew;
-}
-
-// The same for parameter 4, against the last values of parameters 5 and 6.
-int IsNewParameter4Value(int value)
-{
-    int last = gLastParameterValues[4];
-    int last5 = gLastParameterValues[5];
-    int isNew = 1;
-    if (((last & 1) && (value & 4)) || ((last & 4) && (value & 0x20)) || ((last & 8) && (value & 4)) ||
-        ((last & 2) && (value & 8))) {
-        isNew = 0;
-    }
-    if ((last5 & 0x20000D) && (value & 0x80)) {
-        isNew = 0;
-    }
-    if ((last5 & 0x404840) && (value & 0x100)) {
-        isNew = 0;
-    }
-    if ((last5 & 0x1120200) && (value & 0x40)) {
-        isNew = 0;
-    }
-    return isNew;
-}
-
-// The same for parameter 6, against the last value of parameter 4.
-int IsNewParameter6Value(int value)
-{
-    int last = gLastParameterValues[3];
-    int isNew = 1;
-    if ((value & 0x20000D) && (last & 0x80)) {
-        isNew = 0;
-    }
-    if ((value & 0x404840) && (last & 0x100)) {
-        isNew = 0;
-    }
-    if ((value & 0x1120200) && (last & 0x40)) {
-        isNew = 0;
-    }
-    return isNew;
-}
-
-// Remembers a value that a line has used.
-void SaveParameterValue(EventSpec*, int parameter, unsigned int value, unsigned int)
-{
-    if (parameter <= 18) {
-        if (parameter == 17) {
-            gUnk806EF998.mSaidNow |= 1;
-        } else if (parameter == 13) {
-            gUnk806EF990.mSaidNow |= 1;
-        } else if (parameter == 18) {
-            gUnk806EF9A0.mSaidNow |= value;
-        } else if (parameter != 7 && parameter != 8) {
-            gLastParameterValues[parameter - 1] = value;
-        }
-    }
-}
-
-// Called for each line that may be said. Parameter 7 is remembered for one line and parameter 8 for
-// two.
-int ExpireParameterValues(EventSpec*)
-{
-    if (gUnk806EF9A8 == 1) {
-        gLastParameterValues[6] = -1;
-        gUnk806EF9A8 = 0;
-    } else if (gLastParameterValues[6] != -1) {
-        gUnk806EF9A8 = 1;
-    }
-    if (gUnk806EF9AC == 2) {
-        gLastParameterValues[7] = -1;
-        gUnk806EF9AC = 0;
-    } else if (gLastParameterValues[7] != -1) {
-        gUnk806EF9AC++;
-    }
-    return 1;
-}
-
-// The speech library wants part of a sample bank played. When the event is a new one, the choice of lines
-// is told that it was spoken.
-int RequestSample(SPCHType_SampleRequestData* request)
-{
-    int event = request->event.event;
-    if (event != gUnk806EF9B0) {
-        Commentary::Get()->GetSpeechDB()->OnEventSaid(event);
-        gUnk806EF9B0 = event;
-    }
-    return Commentary::Get()->PlaySample(request->handle, request->offset, request->size, request->interrupt);
 }
 
 // Two or three outs on one play, and how they came about.

@@ -864,10 +864,10 @@ int cTunablesList::LoadFallback()
 {
     int status = 0;
     if (!mFallback) {
-        cMemHeap* previousHeap = gMainHeap;
-        gMainHeap = gMenuHeap;
+        cMemHeap* previousHeap = cMemHeap::sMain;
+        cMemHeap::sMain = gMenuHeap;
         status = LoadTable(lbl_80605814, mFallback, gFallbackTableCapacity);
-        gMainHeap = previousHeap;
+        cMemHeap::sMain = previousHeap;
     }
     return status;
 }
@@ -1328,7 +1328,7 @@ void cAnimationEventList::Parse(const char* text, int size)
         mEntries = 0;
     }
     if (mCount)
-        mEntries = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) cAnimationEventEntry[mCount];
+        mEntries = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100)) cAnimationEventEntry[mCount];
     const char* cursor = text;
     int remaining = size;
     const char* token;
@@ -1530,7 +1530,7 @@ cAnimInfo::~cAnimInfo()
 // The tuning system uses the main heap for a new playback settings record.
 cTunables* cAnimInfo::Create()
 {
-    return new (gMainHeap) cAnimInfo;
+    return new (cMemHeap::sMain) cAnimInfo;
 }
 
 // Finds the playback settings for a named animation.
@@ -3146,7 +3146,7 @@ void cConnection::Register()
 // Allocates a new record on the main heap.
 cTunables* cConnection::Create()
 {
-    return new (gMainHeap) cConnection;
+    return new (cMemHeap::sMain) cConnection;
 }
 
 // Finds a registered connection by its name hash.
@@ -3218,7 +3218,7 @@ void cConduit::Register()
 // Allocates a new record on the main heap.
 cTunables* cConduit::Create()
 {
-    return new (gMainHeap) cConduit;
+    return new (cMemHeap::sMain) cConduit;
 }
 
 // Finds the first transition name registered for this key.
@@ -3303,7 +3303,7 @@ void cTransition::Register()
 // Allocates a new record on the main heap.
 cTunables* cTransition::Create()
 {
-    return new (gMainHeap) cTransition;
+    return new (cMemHeap::sMain) cTransition;
 }
 
 // Returns the four settings that control blend timing.
@@ -3348,7 +3348,7 @@ void cAnimation::OnLoaded(unsigned int nameHash)
 // The registry creates animation records on the main heap.
 cTunables* cAnimation::Create()
 {
-    return new (gMainHeap) cAnimation;
+    return new (cMemHeap::sMain) cAnimation;
 }
 
 // Copies the whole record; both share the connection list.
@@ -3555,7 +3555,7 @@ cState* cState::Find(unsigned int nameHash)
 // The registry creates graph states on the main heap.
 cTunables* cState::Create()
 {
-    return new (gMainHeap) cState;
+    return new (cMemHeap::sMain) cState;
 }
 
 // Copies the whole record; CopyOwnedDataTo then gives the copy its own lists.
@@ -3639,8 +3639,8 @@ unsigned int ParsePairs(char* text, int size, cHashTable** map, int keyedPairs, 
                 delete *map;
                 *map = 0;
             }
-            *map = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100))
-                cHashTable(count, (cMemHeap*)((unsigned int)gMainHeap | 0x100), 1, lbl_80605CEC, 100);
+            *map = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100))
+                cHashTable(count, (cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100), 1, lbl_80605CEC, 100);
             cursor = text;
             remaining = size;
             for (;;) {
@@ -3683,7 +3683,7 @@ void cAnimPairList::CopyFrom(const cAnimPairList& input)
             delete mMap;
             mMap = 0;
         }
-        mMap = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100))
+        mMap = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100))
             cHashTable(*input.mMap, (cMemHeap*)0x100, lbl_80605CEC, 170);
     }
     mDefaultName = input.mDefaultName;
@@ -3838,7 +3838,7 @@ int cSubContainer::Choose(cChoice* choice, cChooseContext* context, int mode, in
 // The registry creates subcontainer records on the main heap.
 cTunables* cSubContainer::Create()
 {
-    return new (gMainHeap) cSubContainer;
+    return new (cMemHeap::sMain) cSubContainer;
 }
 
 // Copies the chooser too, so the copy does not look it up again.
