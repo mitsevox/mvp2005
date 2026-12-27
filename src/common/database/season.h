@@ -490,7 +490,7 @@ public:
     virtual ~cSeason();
     // Goes on with the season for one frame.
     virtual void UpdateFrame();
-    virtual void Update() {}
+    virtual void Update();
 
     static cSeason* Get() { return sSeason; }
     static void Create();

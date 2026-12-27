@@ -61,10 +61,59 @@
 #include "common/database/season.cpp"
 #include "common/database/highscores.cpp"
 
+// The inline functions that the headers only declare, class by class.
+
 // The rows of the table by their keys.
 inline cHashTable* DatabaseTableDescriptor::GetLookup() const
 {
     return mState;
+}
+
+// The table has no numbers with a fraction.
+inline float DatabaseRow28Index::ReadFloat(int field, unsigned int row)
+{
+    return 0.0f;
+}
+
+// A checksum of the object itself, not of its rows.
+inline unsigned int DatabaseRow28Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// The pitches in the log.
+inline int cPitchLog::GetCount() const
+{
+    return mCount;
+}
+
+// The index of the last pitch in the log.
+inline int cPitchLog::GetLastIndex() const
+{
+    return mCount - 1;
+}
+
+// Notes what the plate appearance came to, and adds its last pitch to the history with that.
+inline void cPitchLog::SetPlayResult(int result)
+{
+    if (GetGameScene()) {
+        mAtBats.SetResult(result);
+        int side = mBackend->mGame.mState->mState.GetFieldingSide();
+        int pitch = 0;
+        COORD2 location = MakeCoord2(0.0f, 0.0f);
+        if (mCount) {
+            pitch = GetPitch(-1);
+            location = GetLocation(-1);
+        }
+        mHistory.AddPlayResult(side, pitch, result, location);
+    }
+}
+
+// Notes what the last pitch came to.
+inline void cPitchLog::SetPitchResult(int result)
+{
+    if (GetGameScene())
+        mPitches[mLastIndex].mResult = result;
 }
 
 // A random number below range, from the numbers of this game.
@@ -78,3 +127,6 @@ inline int cBackend::GetTeamAtBat() const
 {
     return GetBattingSide();
 }
+
+// The season has nothing to draw.
+inline void cSeason::Update() {}

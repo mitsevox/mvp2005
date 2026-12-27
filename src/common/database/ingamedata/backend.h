@@ -112,7 +112,7 @@ public:
     void SetTimeOfDay(int timeOfDay);
     int IsAllStarGame() const;
     int IsSeasonAllStarGame() const;
-    void Unk8006A1F4();
+    void ReadDebugGame();
     int OwnsConditions();
     void ClaimConditions();
     int GetWalks(int side);
