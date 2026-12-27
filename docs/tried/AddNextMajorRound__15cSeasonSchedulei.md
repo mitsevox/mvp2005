@@ -27,7 +27,9 @@ division series, `secondSeries` and `worldSeries`.
 | The starts in an array | 70.6%, 271 instructions. |
 | `firstDay` with `?:` instead of the if and else | 90.3%, 257 instructions. |
 
-On 2026-12-27 fake matches were tried too, about 240,000 forms: a copy of one end or start that is set again later,
-tests that do nothing, the start time or a member stored back into itself or set twice, in every place among the
-sums. None is identical. Each difference goes away in some of them, but not all in one, and the closest forms
-already stack several such lines, which is more than docs/fidelity.md allows for a fake match.
+On 2026-12-27 fake matches were tried too, about 280,000 forms: a copy of one end or start that is set again later,
+tests that do nothing, the start time or a member stored back into itself or set twice, or a pointer that nothing
+reads, in every place among the sums. Plain forms were tried again too, about 50,000: inline functions for the ends
+and starts, sums such as `(mDivisionSeriesGames * 2 + mLeagueSeriesGames) * 2` in each of them, and a maximum by
+value or by reference for `firstDay`. None is identical. Each difference goes away in some of the fake ones, but
+not all in one, and the closest already stack several such lines, which is more than docs/fidelity.md allows.

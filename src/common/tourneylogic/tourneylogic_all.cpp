@@ -13137,7 +13137,7 @@ static float GetClubHappiness(unsigned int team, int games, int isThisYear)
     cDatabaseTableManager* manager = gDatabase;
     if (gIsTeamHappinessKept && team == gKeptTeam)
         return gKeptTeamHappiness;
-    // FAKEMATCH: a second name for the global, so that the two branches store through one address.
+    // FAKEMATCH: a pointer that nothing reads, so that each branch works out the address of the global itself.
     float* kept = &gKeptTeamHappiness;
     if (games > 14) {
         unsigned int organization = manager->GetOrganization(team);
@@ -13163,7 +13163,7 @@ static float GetClubHappiness(unsigned int team, int games, int isThisYear)
         int happiness = kLastGameHappiness[interest][hasWon != 0] + kRecordHappiness[tier][step];
         gKeptTeamHappiness = happiness;
     } else {
-        *kept = kNewSeasonHappiness;
+        gKeptTeamHappiness = kNewSeasonHappiness;
     }
     gKeptTeam = team;
     return gKeptTeamHappiness;
@@ -17883,8 +17883,7 @@ void FixLineups(unsigned int team)
                 unsigned int starter = manager->GetStarter(team, i);
                 // FAKEMATCH: the place is a pointer that moves, so that the array's address is worked out again below.
                 unsigned int* place = starters;
-                place += i;
-                *place = starter;
+                *(place += i) = starter;
             }
             manager->AddStarter(team, pitcher);
             RestoreRotation(manager, team, starters, manager->GetNextStarter(team));
@@ -31385,7 +31384,7 @@ cOwnerPrices::Range* cOwnerPrices::GetRange(int index)
 }
 
 // Sets the prices that can be asked for something, and its name.
-void cOwnerPrices::SetRange(int index, float defaultPrice, float step, float highest, float lowest, int name)
+void cOwnerPrices::SetRange(int index, int name, float defaultPrice, float step, float highest, float lowest)
 {
     mRanges[index].mDefault = defaultPrice;
     mRanges[index].mStep = step;
@@ -31488,19 +31487,19 @@ float cConcessionStands::GetRating()
 cConcessionPrices::cConcessionPrices(cConcessionStands* stands, cOwnerLedger* ledger, int name)
     : cOwnerPrices(ledger, kNumConcessions, name), mStands(stands)
 {
-    SetRange(0, 3.5f, 0.5f, 9.0f, 1.0f, 0x5762);
-    SetRange(1, 4.0f, 0.5f, 9.0f, 1.0f, 0x5763);
-    SetRange(2, 3.5f, 0.5f, 9.0f, 1.0f, 0x5764);
-    SetRange(3, 3.5f, 0.5f, 9.0f, 1.0f, 0x5765);
-    SetRange(4, 3.0f, 0.5f, 9.0f, 1.0f, 0x5766);
-    SetRange(5, 4.5f, 0.5f, 9.0f, 1.0f, 0x5767);
-    SetRange(6, 4.0f, 0.5f, 9.0f, 1.0f, 0x5768);
-    SetRange(7, 6.0f, 0.5f, 9.0f, 1.0f, 0x5769);
-    SetRange(8, 5.5f, 0.5f, 9.0f, 1.0f, 0x576A);
-    SetRange(9, 4.0f, 0.5f, 9.0f, 1.0f, 0x576B);
-    SetRange(10, 5.0f, 0.5f, 9.0f, 1.0f, 0x576C);
-    SetRange(11, 4.5f, 0.5f, 9.0f, 1.0f, 0x576D);
-    SetRange(12, 4.5f, 0.5f, 9.0f, 1.0f, 0x576F);
+    SetRange(0, 0x5762, 3.5f, 0.5f, 9.0f, 1.0f);
+    SetRange(1, 0x5763, 4.0f, 0.5f, 9.0f, 1.0f);
+    SetRange(2, 0x5764, 3.5f, 0.5f, 9.0f, 1.0f);
+    SetRange(3, 0x5765, 3.5f, 0.5f, 9.0f, 1.0f);
+    SetRange(4, 0x5766, 3.0f, 0.5f, 9.0f, 1.0f);
+    SetRange(5, 0x5767, 4.5f, 0.5f, 9.0f, 1.0f);
+    SetRange(6, 0x5768, 4.0f, 0.5f, 9.0f, 1.0f);
+    SetRange(7, 0x5769, 6.0f, 0.5f, 9.0f, 1.0f);
+    SetRange(8, 0x576A, 5.5f, 0.5f, 9.0f, 1.0f);
+    SetRange(9, 0x576B, 4.0f, 0.5f, 9.0f, 1.0f);
+    SetRange(10, 0x576C, 5.0f, 0.5f, 9.0f, 1.0f);
+    SetRange(11, 0x576D, 4.5f, 0.5f, 9.0f, 1.0f);
+    SetRange(12, 0x576F, 4.5f, 0.5f, 9.0f, 1.0f);
     ResetPrices();
 }
 
@@ -31596,7 +31595,7 @@ void cConcessionPrices::SetLocalGood(int team)
     };
     for (int i = 0; i < 30; ++i) {
         if (team == teams[i]) {
-            cOwnerPrices::SetRange(kNumConcessions - 1, 4.5f, 0.5f, 9.0f, 1.0f, names[i]);
+            cOwnerPrices::SetRange(kNumConcessions - 1, names[i], 4.5f, 0.5f, 9.0f, 1.0f);
             break;
         }
     }
@@ -31681,20 +31680,20 @@ float cSouvenirStores::GetRating()
 cSouvenirPrices::cSouvenirPrices(cSouvenirStores* stores, cOwnerLedger* ledger, int name)
     : cOwnerPrices(ledger, kNumSouvenirs, name), mStores(stores)
 {
-    SetRange(0, 170.0f, 10.0f, 230.0f, 100.0f, 0x582C);
-    SetRange(1, 120.0f, 10.0f, 170.0f, 70.0f, 0x582D);
-    SetRange(2, 220.0f, 10.0f, 280.0f, 150.0f, 0x582E);
-    SetRange(3, 110.0f, 10.0f, 160.0f, 60.0f, 0x582F);
-    SetRange(4, 30.0f, 5.0f, 50.0f, 10.0f, 0x5830);
-    SetRange(5, 12.0f, 1.0f, 20.0f, 5.0f, 0x5831);
-    SetRange(6, 18.0f, 1.0f, 25.0f, 10.0f, 0x5832);
-    SetRange(7, 15.0f, 1.0f, 20.0f, 5.0f, 0x5833);
-    SetRange(8, 20.0f, 5.0f, 50.0f, 10.0f, 0x5834);
-    SetRange(9, 13.0f, 1.0f, 17.0f, 5.0f, 0x5835);
-    SetRange(10, 5.0f, 1.0f, 10.0f, 3.0f, 0x5836);
-    SetRange(11, 7.0f, 1.0f, 12.0f, 3.0f, 0x5837);
-    SetRange(12, 27.0f, 1.0f, 35.0f, 20.0f, 0x5838);
-    SetRange(13, 22.0f, 1.0f, 30.0f, 15.0f, 0x5839);
+    SetRange(0, 0x582C, 170.0f, 10.0f, 230.0f, 100.0f);
+    SetRange(1, 0x582D, 120.0f, 10.0f, 170.0f, 70.0f);
+    SetRange(2, 0x582E, 220.0f, 10.0f, 280.0f, 150.0f);
+    SetRange(3, 0x582F, 110.0f, 10.0f, 160.0f, 60.0f);
+    SetRange(4, 0x5830, 30.0f, 5.0f, 50.0f, 10.0f);
+    SetRange(5, 0x5831, 12.0f, 1.0f, 20.0f, 5.0f);
+    SetRange(6, 0x5832, 18.0f, 1.0f, 25.0f, 10.0f);
+    SetRange(7, 0x5833, 15.0f, 1.0f, 20.0f, 5.0f);
+    SetRange(8, 0x5834, 20.0f, 5.0f, 50.0f, 10.0f);
+    SetRange(9, 0x5835, 13.0f, 1.0f, 17.0f, 5.0f);
+    SetRange(10, 0x5836, 5.0f, 1.0f, 10.0f, 3.0f);
+    SetRange(11, 0x5837, 7.0f, 1.0f, 12.0f, 3.0f);
+    SetRange(12, 0x5838, 27.0f, 1.0f, 35.0f, 20.0f);
+    SetRange(13, 0x5839, 22.0f, 1.0f, 30.0f, 15.0f);
     ResetPrices();
 }
 
@@ -31753,11 +31752,11 @@ void cSouvenirPrices::RecordSales()
 // Sets the prices that can be asked for a seat in each section. The suites come last.
 cTicketPrices::cTicketPrices(cOwnerLedger* ledger, int name) : cOwnerPrices(ledger, kNumSeatSections, name)
 {
-    SetRange(0, 50.0f, 5.0f, 90.0f, 10.0f, 0x1612);
-    SetRange(1, 25.0f, 5.0f, 70.0f, 5.0f, 0x1613);
-    SetRange(2, 35.0f, 5.0f, 80.0f, 10.0f, 0x1614);
-    SetRange(3, 15.0f, 1.0f, 25.0f, 5.0f, 0x1615);
-    SetRange(4, 3000.0f, 500.0f, 7000.0f, 500.0f, 0x1616);
+    SetRange(0, 0x1612, 50.0f, 5.0f, 90.0f, 10.0f);
+    SetRange(1, 0x1613, 25.0f, 5.0f, 70.0f, 5.0f);
+    SetRange(2, 0x1614, 35.0f, 5.0f, 80.0f, 10.0f);
+    SetRange(3, 0x1615, 15.0f, 1.0f, 25.0f, 5.0f);
+    SetRange(4, 0x1616, 3000.0f, 500.0f, 7000.0f, 500.0f);
     ResetPrices();
 }
 
@@ -31818,9 +31817,9 @@ int cTicketPrices::GetPriceStep(int section)
 // Sets three prices of 1 that nothing uses.
 cUnkPrices::cUnkPrices(cOwnerLedger* ledger, int name) : cOwnerPrices(ledger, 3, name)
 {
-    SetRange(0, 1.0f, 1.0f, 1.0f, 1.0f, 0x5C6E);
-    SetRange(1, 1.0f, 1.0f, 1.0f, 1.0f, 0x5C6F);
-    SetRange(2, 1.0f, 1.0f, 1.0f, 1.0f, 0x5C70);
+    SetRange(0, 0x5C6E, 1.0f, 1.0f, 1.0f, 1.0f);
+    SetRange(1, 0x5C6F, 1.0f, 1.0f, 1.0f, 1.0f);
+    SetRange(2, 0x5C70, 1.0f, 1.0f, 1.0f, 1.0f);
     ResetPrices();
 }
 

@@ -11,9 +11,9 @@ figure.
 | C++ form | GV4E69-rev0 |
 | --- | --- |
 | `starters[i] = manager->GetStarter(team, i);`, the best plausible form | 97.4% objdiff; 95.4%, 195 instructions. |
-| The starter in a local, then a pointer set to `starters`, moved by `i` and written through (used, `// FAKEMATCH:`) | Identical. |
+| The starter in a local, then a pointer set to `starters`, moved by `i` and written through, `*(place += i) = starter` (used, `// FAKEMATCH:`) | Identical. |
 | The same with the pointer set to `starters + i` at once | 95.4%, 195 instructions. |
-| The same without the local, the call behind the pointer | 87.0%, 196 instructions. |
+| The same without the local, the call on the right of the pointer | 94.4%, 195 instructions. |
 | The outer loop as `while (CountStarters < 5)`, or with `if (...) break;` first | 91.8%, 195 instructions. The test of the loop moves to its end, and the target has it at the start. |
 | The outer loop as a goto | 95.4%, 195 instructions. |
 | The outer loop as a do loop with a flag | 84.3%, 199 instructions. |

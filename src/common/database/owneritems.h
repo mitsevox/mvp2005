@@ -184,8 +184,8 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual int GetName() { return mName; }
     virtual Range* GetRange(int index);
-    virtual void SetRange(int index, float defaultPrice, float step, float highest, float lowest,
-                          int name);
+    virtual void SetRange(int index, int name, float defaultPrice, float step, float highest,
+                          float lowest);
 
     float GetPrice(int index);
     void SetPrice(int index, float price);

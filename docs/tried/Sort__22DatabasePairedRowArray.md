@@ -5,7 +5,8 @@ labelled fake match, two pointers that move on for nothing. EA's own form is sti
 (`lhzx`) and of the header with the time (`lwzx`), have the row's offset before its base in the target. With
 `GetRow(i)`, the best plausible form, the base comes before the offset: 98.2%, 114 instructions of 114. The
 third use of the same address, for the copy of the row, is the same in both.
-The percentages are from trial.py, except the first row's objdiff figure.
+The percentages are from trial.py, except the first row's objdiff figure. The rows that are not about the two
+pointers were measured with `GetRow(i)` for the day and the time.
 
 | C++ form | GV4E69-rev0 |
 | --- | --- |
