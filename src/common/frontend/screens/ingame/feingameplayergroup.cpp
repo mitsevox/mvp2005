@@ -78,7 +78,7 @@ void cFEPlayerGrp::OnEnter() {
     ShowBatterPosition(player, team, group, "POSITION");
     if (team->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player->mByte70C, ALL_STAT_SPLITS,
                                   STATS_THIS_GAME) == 0) {
-        int card = backend->mSettings->mBatterCard;
+        int card = backend->mSettings->GetBatterCard();
         if (card == BATTER_CARD_EITHER)
 #line 122 "/mvp2004/source/common/frontend/screens/ingame/feingameplayergroup.cpp"
             card = GetSceneAt(0)->mRandom->Random(2, __FILE__, __LINE__);

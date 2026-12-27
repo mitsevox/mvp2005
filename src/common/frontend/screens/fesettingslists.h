@@ -7,9 +7,14 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 
-// The list of choices on a line of the page.
+// A line of the page. The grid has one column.
+inline cFEGroup* GetLine(cFEGridGroup* grid, int row) {
+    return grid->GetCell(row, 0);
+}
+
+// The list of choices on a line.
 inline cFETextList* GetChoices(cFEGridGroup* grid, int row) {
-    return grid->GetCell(row, 0)->Get("SG1", true)->AsSpinGroup()->Get("TL1", true)->AsTextList();
+    return GetLine(grid, row)->Get("SG1", true)->AsSpinGroup()->Get("TL1", true)->AsTextList();
 }
 
 #endif

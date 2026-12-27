@@ -129,6 +129,23 @@ public:
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
     // Whether the ring is drawn where the ball comes down.
     bool IsLandingSpotShown() const { return mLandingSpotShown == 1; }
+    // The choices of the options menus.
+    int GetUnk30() const { return mUnk30; }
+    int GetUnk34() const { return mUnk34; }
+    int GetLandingSpotSetting() const { return mLandingSpotShown; }
+    int GetBatterCard() const { return mBatterCard; }
+    int GetUnk50() const { return mUnk50; }
+    int GetUnk124() const { return mUnk124; }
+    int GetUnk128() const { return mUnk128; }
+    int GetUnk12C() const { return mUnk12C; }
+    int GetUnk130() const { return mUnk130; }
+    int GetUnk134() const { return mUnk134; }
+    int GetUnk138() const { return mUnk138; }
+    int GetReplaySetting() const { return mReplaySetting; }
+    int GetUnk140() const { return mUnk140; }
+    int GetUnk144() const { return mUnk144; }
+    int GetUnk150() const { return mUnk150; }
+    int GetPitchTrailSetting() const { return mShowPitchTrail; }
     int GetController(int side) const { return mControllerSlots[side]; }
     // Gives a side a controller, or -1 for none, and its player a name.
     void SetController(int side, int controller);

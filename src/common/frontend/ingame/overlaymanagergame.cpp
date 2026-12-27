@@ -11,8 +11,9 @@
 // A game has one scene and one handler.
 cOverlayManagerGame::cOverlayManagerGame(cTPScene** scenes, int count)
     : cOverlayManager(scenes, count) {
+    cFEEventHandlerGame* handler = 0;
     for (int i = 0; i < count; ++i) {
-        cFEEventHandlerGame* handler = new ((cMemHeap*)0x400) cFEEventHandlerGame(i, scenes[i]);
+        handler = new ((cMemHeap*)0x400) cFEEventHandlerGame(i, scenes[i]);
         AddHandler(i, (cFEEventHandler*)handler->GetInterface(FEHANDLER_EVENT_HANDLER));
     }
 }

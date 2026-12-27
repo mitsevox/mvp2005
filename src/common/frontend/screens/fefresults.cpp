@@ -224,7 +224,7 @@ void cFEFResults::ShowScore() {
 // The pitcher of a team who won the game, lost it or got the save, or 0 when there is none.
 unsigned int cFEFResults::FindPitcher(int side, int decision) {
     cInGameTeam* team = gGameStore->GetGame(0)->mGame.GetState()->GetTeam(side);
-    int count = team->mPitchersUsedCount;
+    int count = team->GetPitcherUsedCount();
     for (int i = 0; i < count; i++) {
         unsigned int pitcher = team->GetPitcherUsed(i);
         int row = team->FindRosterIndex(pitcher, 1);

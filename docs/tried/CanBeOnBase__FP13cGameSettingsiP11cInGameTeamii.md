@@ -1,17 +1,16 @@
 # CanBeOnBase (0x800F1DF4)
 
 GV4E69-rev0, `src/common/frontend/screens/fescenariooptions.cpp`. ProDG 3.9.3, `-Os -G0
--ffloat-store -ffast-math`.
+-ffloat-store -ffast-math`. Figures are `trial.py`'s, with our instructions for the original's 157.
 
-- 90.9% in objdiff, 155 instructions against 157.
-- The same copy as in ShowMatchup (0x80118F8C): four words are filled at +0x28 of the stack, copied to
-  +0x18 and then to +0x8, and the original reads the first set back from memory. Ours keeps some of
-  them in registers. The registers after it differ for that reason.
-- Three locals, each assigned from the one before, are closer (82.1% in trial.py, where the committed
-  form has 47.4%). Nobody would write that, so it is left out.
-- Reading the outs each time gives 157 instructions and 66.9%, but the original loads them once,
-  beside the inning. The count is right by accident.
-- Tried without a change: an early return for a place without a player.
-- Further off in trial.py: the runs (36.7%) or the inning (46.0%) read each time, the place in the
-  order as an int (46.8%). The bases as an initialiser: 51.3%, but only 147 instructions, for one of
-  the copies is gone.
+- 93.0% (157), 99.6% in objdiff. Four words are filled at +0x28 of the stack, copied to +0x18 and
+  then to +0x8, as in ShowMatchup (0x80118F8C), which matches with the same two locals. With one local
+  66.9% (151).
+- What is left: the player at bat and the side's place in the scores have each other's register (r5
+  and r7), the offset of the loop is in r12 and not in r6, and two loads and the stores of the last
+  two runners are in another order.
+- The four players set in all 24 orders: 94.3% at best, for first, third, second and the batter. The
+  registers still differ, and nothing speaks for that order.
+- About 5,000 more forms, none better: the three numbers read before, between and after the copies,
+  in every order and as const; the copies made through getters, by value and by reference; one counter
+  for all loops, for some of them, or one for each.

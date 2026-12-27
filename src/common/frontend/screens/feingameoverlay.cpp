@@ -374,13 +374,13 @@ void cFEIngameOverlay::ShowFielderAttributes() {
             mFielderGroup->SetVisible(false);
         }
     }
-    if (scene->mBackend->GetSettings()->mUnk134 != 1) {
+    if (scene->mBackend->GetSettings()->GetUnk134() != 1) {
         if (mFielderName)
             mFielderName->SetVisible(false);
         if (mFielderShadow)
             mFielderShadow->SetVisible(false);
     }
-    if (scene->mBackend->GetSettings()->mUnk138 != 1) {
+    if (scene->mBackend->GetSettings()->GetUnk138() != 1) {
         for (int i = 0; i < NUM_ATTRIBUTES; ++i) {
             if (mFielderIcons[i])
                 mFielderIcons[i]->SetVisible(false);
@@ -900,7 +900,7 @@ cFloatColor cFEIngameOverlay::GetResultColor(int result) {
 // Lists what the pitcher can throw beside the last pitches, but only when pitches leave a trail and
 // somebody plays the batter.
 void cFEIngameOverlay::ShowPitchTypeNames(cTPScene* scene) {
-    if (!scene->mBackend->GetSettings()->mShowPitchTrail ||
+    if (!scene->mBackend->GetSettings()->GetPitchTrailSetting() ||
         scene->mUnk700->mUnk3A4->HasNoBatterPad()) {
         mParts.mPitchHistory->AsGroup()->GetPath("PITCHTYPE")->AsGroup()->SetVisible(false);
     } else {
@@ -1152,7 +1152,7 @@ void cFEIngameOverlay::SetBatterNameShown(bool shown, cTPScene* scene) {
     cFEScreenAnim* anim = mHud->FindAnim("SHOWNAMES");
     if (shown) {
         bool newBatter = scene->GetCurrentBatter()->GetRosterID() != mLastNamedBatter;
-        if (scene->mBackend->GetSettings()->mUnk134 == 1 && newBatter) {
+        if (scene->mBackend->GetSettings()->GetUnk134() == 1 && newBatter) {
             if (anim->mPlaying)
                 anim->mPlaying = false;
             cFEGroup* nameGroup =
@@ -1167,7 +1167,7 @@ void cFEIngameOverlay::SetBatterNameShown(bool shown, cTPScene* scene) {
                     ->AsText()
                     ->SetCut(true, FETEXT_CUT_WITH_DOTS);
                 ShowPlayerName(scene->GetCurrentBatter(), nameGroup, "BATTERNAME", true);
-                if (settings->mUnk138 == 1) {
+                if (settings->GetUnk138() == 1) {
                     float speed = scene->GetCurrentBatter()->mFloat4C;
                     cPlayer* batter = scene->GetCurrentBatter();
                     float power = batter->mBattingRatings.GetPower(

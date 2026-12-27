@@ -1,18 +1,23 @@
 #include "common/frontend/feingame.h"
 
+#include "common/ai/batter/batterai.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/ai/team/defstrategymgr.h"
 #include "common/ai/team/defsubstitutionmgr.h"
 #include "common/ai/team/offsubstitutionmgr.h"
 #include "common/ai/team/offstrategymgr.h"
+#include "common/ai/umpire/umpireai.h"
 #include "common/camera/cameraview.h"
 #include "common/database/databasecolumns.h"
+#include "common/database/databaselocale.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/database/pitches.h"
 #include "common/frontend/febutton.h"
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/femeter.h"
 #include "common/frontend/feplayerdata.h"
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
@@ -174,16 +179,15 @@ void ShowWind(cFEGroup* group) {
 // The places in the batting order of the next three batters.
 struct cDueUp {
     int mSpots[3];
-};
 
-// Asks the lineup for each.
-static inline cDueUp GetDueUp(cInGameTeam* team) {
-    cDueUp next;
-    next.mSpots[0] = team->GetUpcomingBatter(1);
-    next.mSpots[1] = team->GetUpcomingBatter(2);
-    next.mSpots[2] = team->GetUpcomingBatter(3);
-    return next;
-}
+    cDueUp() {}
+    // Asks the lineup for each.
+    cDueUp(cInGameTeam* team) {
+        mSpots[0] = team->GetUpcomingBatter(1);
+        mSpots[1] = team->GetUpcomingBatter(2);
+        mSpots[2] = team->GetUpcomingBatter(3);
+    }
+};
 
 // Each batter with the average and a bar for the overall rating, and the pitcher with the earned
 // run average, a bar for the stamina and the pitches thrown.
@@ -198,7 +202,9 @@ void ShowMatchup(cFEGroup* group) {
     cInGameTeam* team = scene->mBackend->GetTeam(side);
     cFEGridGroup* dueUp = group->Get("DUEUP", true)->AsGridGroup();
     width = dueUp->GetCell(1, 2)->Get("BARBACK", true)->mWidth - 4;
-    next = GetDueUp(team);
+    cDueUp due;
+    due = cDueUp(team);
+    next = due;
     for (int i = 0; i < 3; ++i) {
         int id = team->GetBatter(next.mSpots[i]);
         cPlayer* player = scene->GetPlayerByID(side, id);
@@ -388,9 +394,11 @@ void ShowBattingAverage(cPlayer* player, cTPScene* scene, cFEGroup* group, const
                         int allPitchers) {
     char text[40] = "";
     bool left = player->Get(PLAYERATTRIB_THROWS) == HAND_LEFT;
-    int split = ALL_STAT_SPLITS;
-    if (!allPitchers)
-        split = !left;
+    int split;
+    if (allPitchers)
+        split = ALL_STAT_SPLITS;
+    else
+        split = left ? SPLIT_LEFT : SPLIT_RIGHT;
     float average = GetBattingRate(BATTING_AVERAGE, player, split);
     FormatAverage(text, average);
     group->Get(name, true)->AsText()->SetText(text);
@@ -829,8 +837,8 @@ int FindLosingPitcher(cInGameTeam* team, int* playerID) {
 // The first pitcher of this game who has some of a statistic. playerID is the last one looked at.
 static int FindPitcherWith(int stat, cInGameTeam* team, int* playerID) {
     int found = false;
-    for (int i = 0; i < team->mPitchersUsedCount; ++i) {
-        *playerID = team->mPitchersUsed[(unsigned char)i].mPlayerID;
+    for (int i = 0; i < team->GetPitcherUsedCount(); ++i) {
+        *playerID = team->GetPitcherUsed(i);
         int row = team->FindRosterIndex(*playerID, true);
         if (team->GetPitchingStat(stat, row, STATS_THIS_GAME) > 0) {
             found = true;

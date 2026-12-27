@@ -310,7 +310,7 @@ int cDefSubstitutionMgr::WarmUpReliever(cPlayer* pitcher, int reason) {
             int pitchers = team->mStaff.mClosers.GetCount() + team->mStaff.mSetupMen.GetCount() +
                            team->mStaff.mMiddleRelievers.GetCount() +
                            team->mStaff.mLongRelievers.GetCount();
-            if (team->mPitchersUsedCount >= pitchers)
+            if (team->GetPitcherUsedCount() >= pitchers)
                 reliever = ChooseReplacement(pitcher, 0, kReplaceEmergency, 0, 1, 1, 0);
         }
     }

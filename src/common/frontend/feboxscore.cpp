@@ -386,7 +386,7 @@ void cFEBoxScore::ShowWildPitches(int side)
     row++;
     USTR_strcpy(line, gLocale->GetText(0x1982));
     AppendText(line, ": ");
-    int count = team->mPitchersUsedCount;
+    int count = team->GetPitcherUsedCount();
     for (int i = 0; i < count; i++) {
         int player = team->mPitchersUsed[(unsigned char)i].mPlayerID;
         int index = team->FindRosterIndex(player, 1);
@@ -531,7 +531,7 @@ void cFEBoxScore::ShowPitchers(int side)
         { PITCHING_STRIKEOUTS, 6, PITCHINGCOLUMN_SPLIT_STAT },
         { PITCHING_HOME_RUNS, 7, PITCHINGCOLUMN_SPLIT_STAT },
     };
-    int count = team->mPitchersUsedCount;
+    int count = team->GetPitcherUsedCount();
     for (int i = 0; i < count; i++) {
         unsigned short name[32];
         char text[50];

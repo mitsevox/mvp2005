@@ -172,7 +172,7 @@ void cFEIngameBMG::Update() {
         cFEManager::Get()->GoToScreen(name.mText, this);
     }
     if (IsControllerControlActive(mController, CONTROL_PAST_PITCHES_OPEN)) {
-        if (!gFirstGameLoop->mPaused && scene->mBackend->mSettings->mShowPitchTrail == 1 &&
+        if (!gFirstGameLoop->mPaused && scene->mBackend->mSettings->GetPitchTrailSetting() == 1 &&
             CanShowPitchTypes()) {
             mPitchTypesShown = true;
             gFirstGameLoop->mPaused = true;

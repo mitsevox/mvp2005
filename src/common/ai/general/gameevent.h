@@ -222,7 +222,7 @@ enum eGameEvent {
 // has its own class.
 class cGameEvent {
 public:
-    cGameEvent(int code) : mCode(code) {}
+    cGameEvent(const int& code) : mCode(code) {}
     virtual ~cGameEvent() {}
     int GetCode() const { return mCode; }
 

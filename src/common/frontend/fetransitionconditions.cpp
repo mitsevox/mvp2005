@@ -282,8 +282,13 @@ bool cFECheckList::IsSet() const
     return true;
 }
 
-// Every chosen check must hold. This is not a demo that plays its movie, so ISDEMOMOVIE never
-// holds, and ISDEMOGAME is not looked at.
+// Always yes, so the check ISDEMOGAME never stops a change of screen.
+static inline bool IsDemoGame()
+{
+    return true;
+}
+
+// Every chosen check must hold. ISDEMOMOVIE never does.
 bool cFECheckList::Check(const cFEScreenName&)
 {
     if (IsSet()) {
@@ -295,6 +300,8 @@ bool cFECheckList::Check(const cFEScreenName&)
         if ((mChecks & (1 << 2)) && !gGameStore->mGames[0]->mSettings->mIsDemo)
             return false;
         if (mChecks & (1 << 3))
+            return false;
+        if ((mChecks & (1 << 4)) && !IsDemoGame())
             return false;
         if (mChecks & (1 << 5))
             return !cSeason::Get()->IsSpringTraining();

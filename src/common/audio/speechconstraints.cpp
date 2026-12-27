@@ -1131,7 +1131,7 @@ float cSpeechDB::NoHitterPossible(int trigger, int category, PlayState* play)
     cInGameTeam* team = play->mPitcher->mScene->mBackend->mGame.mState->GetTeam(play->mBattingSide == TEAM_HOME);
     unsigned int hits = play->mPitcher->GetPitchingSplitAverage(PITCHING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     unsigned int innings = play->mPitcher->mScene->mBackend->mSettings->mInningLimit;
-    if (innings > 8 && team->mPitchersUsedCount == 1 && hits == 0) {
+    if (innings > 8 && team->GetPitcherUsedCount() == 1 && hits == 0) {
         score = 100.0f;
     }
     return score;

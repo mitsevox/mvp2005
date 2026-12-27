@@ -38,33 +38,33 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_MODE:
         return settings->mMode;
     case OPTION_02:
-        return settings->mUnk124;
+        return settings->GetUnk124();
     case OPTION_03:
-        return settings->mUnk124;
+        return settings->GetUnk124();
     case OPTION_04:
-        return settings->mUnk128;
+        return settings->GetUnk128();
     case OPTION_05:
-        return settings->mUnk30;
+        return settings->GetUnk30();
     case OPTION_06:
-        return settings->mUnk34;
+        return settings->GetUnk34();
     case OPTION_07:
-        return settings->mUnk50;
+        return settings->GetUnk50();
     case OPTION_08:
-        return settings->mLandingSpotShown;
+        return settings->GetLandingSpotSetting();
     case OPTION_09:
-        return settings->mUnk12C;
+        return settings->GetUnk12C();
     case OPTION_0A:
-        return settings->mUnk130;
+        return settings->GetUnk130();
     case OPTION_0B:
-        return settings->mUnk134;
+        return settings->GetUnk134();
     case OPTION_0C:
-        return settings->mUnk138;
+        return settings->GetUnk138();
     case OPTION_0D:
-        return settings->mReplaySetting;
+        return settings->GetReplaySetting();
     case OPTION_0E:
-        return settings->mUnk140;
+        return settings->GetUnk140();
     case OPTION_0F:
-        return settings->mUnk144;
+        return settings->GetUnk144();
     case OPTION_INJURIES:
         return settings->mInjuries;
     case OPTION_SUSPENSIONS:
@@ -86,7 +86,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_1A:
         return settings->mHasOwnerNews;
     case OPTION_1B:
-        return settings->mBatterCard;
+        return settings->GetBatterCard();
     case OPTION_1C:
         return settings->mUnk4C;
     case OPTION_1D:
@@ -102,7 +102,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_22:
         return settings->mUnk190;
     case OPTION_23:
-        return settings->mShowPitchTrail;
+        return settings->GetPitchTrailSetting();
     case OPTION_24:
         return settings->mUnk188;
     case OPTION_13:
@@ -115,7 +115,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_28:
         return settings->mUnk230;
     case OPTION_29:
-        return settings->mUnk150;
+        return settings->GetUnk150();
     case OPTION_DIFFICULTY:
         return settings->mDifficulty[0];
     case OPTION_RUMBLE_1:

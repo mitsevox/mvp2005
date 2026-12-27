@@ -88,17 +88,16 @@ static int CountBattersUntil(int from, int to, int count) {
 // Who is at bat and who is on the bases.
 struct cScenarioBases {
     int mPlayers[4]; // the batter, then the runners from first to third
-};
 
-// Those of the scenario.
-static inline cScenarioBases GetScenarioBases(cGameSettings* settings) {
-    cScenarioBases bases;
-    bases.mPlayers[0] = settings->GetScenarioPlayer(kScenarioBatter);
-    bases.mPlayers[1] = settings->GetScenarioPlayer(kScenarioRunnerFirst);
-    bases.mPlayers[2] = settings->GetScenarioPlayer(kScenarioRunnerSecond);
-    bases.mPlayers[3] = settings->GetScenarioPlayer(kScenarioRunnerThird);
-    return bases;
-}
+    cScenarioBases() {}
+    // Takes them from the settings of the scenario.
+    cScenarioBases(cGameSettings* settings) {
+        mPlayers[0] = settings->GetScenarioPlayer(kScenarioBatter);
+        mPlayers[1] = settings->GetScenarioPlayer(kScenarioRunnerFirst);
+        mPlayers[2] = settings->GetScenarioPlayer(kScenarioRunnerSecond);
+        mPlayers[3] = settings->GetScenarioPlayer(kScenarioRunnerThird);
+    }
+};
 
 // Whether a player can be at bat (place 0) or on a base (1 to 3): not in another place too, not
 // from so long ago that there would be too few outs for it, and no runner ahead of one who batted
@@ -106,12 +105,15 @@ static inline cScenarioBases GetScenarioBases(cGameSettings* settings) {
 static bool CanBeOnBase(cGameSettings* settings, int side, cInGameTeam* team, int player,
                         int place) {
     if (player) {
-        cScenarioBases bases;
-        bases = GetScenarioBases(settings);
+        int i;
         int runs = settings->GetScenarioRuns(side);
         int outs = settings->GetScenarioOuts();
         int inning = settings->GetScenarioInning();
-        for (int i = 0; i < 4; ++i) {
+        cScenarioBases bases;
+        cScenarioBases atStart;
+        atStart = cScenarioBases(settings);
+        bases = atStart;
+        for (i = 0; i < 4; ++i) {
             if (i != place && player == bases.mPlayers[i])
                 return false;
         }
@@ -122,7 +124,7 @@ static bool CanBeOnBase(cGameSettings* settings, int side, cInGameTeam* team, in
         if (distance > place + outs)
             return false;
         int runners = 0;
-        for (int i = 1; i < 4; ++i) {
+        for (i = 1; i < 4; ++i) {
             if (bases.mPlayers[i])
                 ++runners;
         }
@@ -132,7 +134,7 @@ static bool CanBeOnBase(cGameSettings* settings, int side, cInGameTeam* team, in
             if (place == 0 && batter != (runners + runs + outs) % count)
                 return false;
         }
-        for (int i = place - 1; i > 0; --i) {
+        for (i = place - 1; i > 0; --i) {
             if (bases.mPlayers[i]) {
                 unsigned char other =
                     team->FindLineupSpot(team->FindRosterIndex(bases.mPlayers[i], 1));
@@ -140,7 +142,7 @@ static bool CanBeOnBase(cGameSettings* settings, int side, cInGameTeam* team, in
                     return false;
             }
         }
-        for (int i = place + 1; i < 4; ++i) {
+        for (i = place + 1; i < 4; ++i) {
             if (bases.mPlayers[i]) {
                 unsigned char other =
                     team->FindLineupSpot(team->FindRosterIndex(bases.mPlayers[i], 1));
@@ -193,7 +195,7 @@ static bool CanBatNext(cGameSettings* settings, int side, cInGameTeam* team) {
     return true;
 }
 
-// The players at bat and on the bases, in the order of GetScenarioBases.
+// The players at bat and on the bases, in the order of cScenarioBases.
 namespace {
 const int sBasePlayers[] = {kScenarioBatter, kScenarioRunnerFirst, kScenarioRunnerSecond,
                             kScenarioRunnerThird};
@@ -266,12 +268,10 @@ static void BringToBat(cInGameTeam* team, int player) {
 static void PlacePitcher(cGameSettings* settings, cInGameState* game, int side) {
     int pitcher = side == TEAM_HOME ? kScenarioFirstPitcher : kScenarioSecondPitcher;
     cInGameTeam* team = game->GetTeam(side);
-    int isPitching = 0;
-    if ((side == TEAM_HOME && settings->mScenarioBottom == 0) ||
-        (side == TEAM_AWAY && settings->mScenarioBottom == 1))
-        isPitching = 1;
+    const bool isPitching = (side == TEAM_HOME && settings->mScenarioBottom == 0) ||
+                            (side == TEAM_AWAY && settings->mScenarioBottom == 1);
     int runners = 0;
-    if (isPitching) {
+    if (isPitching == true) {
         for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
             if (game->GetBaseRunner(base)->mRosterIndex != NO_ROSTER_INDEX)
                 ++runners;
@@ -284,7 +284,7 @@ static void PlacePitcher(cGameSettings* settings, cInGameState* game, int side) 
         int other = !side;
         int batters = (settings->GetScenarioInning() - 1) * 3;
         int outs;
-        if (isPitching == 1)
+        if (isPitching == true)
             outs = settings->GetScenarioOuts();
         else
             outs = settings->mScenarioBottom == 1 ? 3 : 0;

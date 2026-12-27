@@ -168,12 +168,13 @@ void cFEScreen::BlendElements(cFEElement* element, const Blend* blends, int coun
         return;
     for (cFEElement* child = element; child; child = child->mNextSibling) {
         if (child->mUnkBit10) {
-            int i;
-            for (i = 0; i < count; ++i) {
+            cFEElement* from;
+            cFEElement* to;
+            for (int i = 0; i < count; ++i) {
                 cFEScreen* fromScreen = mArrangements[blends[i].mFrom];
                 cFEScreen* toScreen = mArrangements[blends[i].mTo];
-                cFEElement* from = fromScreen->Find(child->mName, true);
-                cFEElement* to = toScreen->Find(child->mName, true);
+                from = fromScreen->Find(child->mName, true);
+                to = toScreen->Find(child->mName, true);
                 if (from && to)
                     child->Blend(from, to, blends[i].mAmount);
             }
