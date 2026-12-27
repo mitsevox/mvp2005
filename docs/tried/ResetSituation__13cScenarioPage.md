@@ -1,9 +1,11 @@
 # cScenarioPage::ResetSituation (0x80339F60)
 
 Clears the bases, the count and the score, and shows on the page which play the CPU has been
-told to make on offence. 34 instructions against 35, 89.9% alike in trial.py, 97.0% in the
-report. The target loads `gForcedOffensiveStrategy` into r0 and copies it to r4 before the call
-of SetValue (0x80339FC0). Ours loads it straight into r4.
+told to make on offence. Exact since 2026-12-27 through one labelled fake match, the strategy stored
+back into itself in front of the call. EA's own form is still open. The target loads
+`gForcedOffensiveStrategy` into r0 and copies it to r4 before the call of SetValue (0x80339FC0). The
+plain call loads it straight into r4: 34 instructions against 35, 89.9% alike in trial.py, 97.0% in
+the report.
 
 Tried (trial.py):
 
@@ -16,11 +18,12 @@ Tried (trial.py):
 - the line through a pointer to it, or through an inline that takes one: 78.4%, 39
   instructions
 
-Identical, but not EA's code as far as the binary tells, so not used:
+Identical, but not EA's code as far as the binary tells:
 
 - an inline that returns `kStrategyUndecided` where the variable equals it and the variable
   otherwise: it always returns the variable, and any other constant is identical too
-- `gForcedOffensiveStrategy = gForcedOffensiveStrategy;` in front of the call, and a method of the
+- `gForcedOffensiveStrategy = gForcedOffensiveStrategy;` in front of the call (used, `// FAKEMATCH:`:
+  it takes one line and claims nothing about the game), and a method of the
   page that stores its argument in the variable and shows it, called with the variable's own value.
   The compiler drops the store and keeps the copy. Showing first and storing after: 50.7%, 36
   instructions
@@ -98,5 +101,5 @@ The same copy through r0 stands in 11 other functions of the game's own code, al
 of cFESaveSys, ShowPosition, Alloc of cMVPCsisAllocator). There the argument's register still holds
 something else when the value is loaded. Here r4 is free, so they do not explain this one.
 
-So an option probably decides the strategy shown here, but not which value it gives. It stays a near miss
-until something says that. With this function exact, debug_all links.
+So an option probably decides the strategy shown here, but nothing says which value it gives. A form that
+shows it can replace the fake match.
