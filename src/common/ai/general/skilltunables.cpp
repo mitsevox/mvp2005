@@ -77,6 +77,8 @@ cTunables* cSkillTunables::Create()
     return new (cMemHeap::sMain) cSkillTunables;
 }
 
+cSkillTunables* cSkillTunables::sProfiles[5];
+
 // Keeps the four difficulty profiles and the base settings available to the players' AI.
 void cSkillTunables::CacheProfiles()
 {

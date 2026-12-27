@@ -5,6 +5,7 @@
 // (docs/filemap.md). Built inside player_all.cpp. Its start is the object's first function
 // (0x8023BD88); its end is open.
 #include "common/main/tp.h"
+#include "common/ai/physics/collider.h"
 #include "common/script/scriptrequest.h"
 #include "common/script/scriptrecord.h"
 #include "common/assetmanager/resource_model_banks.h"

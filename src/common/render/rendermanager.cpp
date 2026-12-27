@@ -156,9 +156,7 @@ EAGL::TAR SphereMap;
 // The colour of the players' shadows.
 COORD4 gShadowColour = gZeroCoord4;
 
-// What the models' draw code reads: the colour that a model's colours are multiplied by, and the matrix
-// that lays a texture over a model.
-extern COORD4 GlobalDiffuse;
+// What the models' draw code reads: the matrix that lays a texture over a model.
 extern EAGL::Transform TextureProjectionMatrix;
 
 COORD4 cRenderManager::camera_position;
@@ -167,6 +165,7 @@ COORD4 cRenderManager::eye_vector2;
 COORD4 cRenderManager::eye_vector3;
 COORD4 cRenderManager::JumbotronTextureScaleFactors;
 COORD4 cRenderManager::eye_vector;
+COORD4 cRenderManager::GlobalDiffuse;
 
 // The fonts' EAGL driver.
 namespace EAGL {
@@ -398,7 +397,7 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, "eye_vector3") == 0)
         value = &cRenderManager::eye_vector3;
     if (strcmp(name, "GlobalDiffuse") == 0)
-        value = &GlobalDiffuse;
+        value = &cRenderManager::GlobalDiffuse;
     if (strcmp(name, "SphereMap") == 0)
         value = &SphereMap;
     static EAGL::GeoPrimState InstanceState;

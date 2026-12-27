@@ -58,26 +58,4 @@ protected:
     cTPScene* mScene;      // 0x08 the scene supplying players and game state
 };
 
-// The computer manager's chance to argue close or missed calls. Retail supplies the type name
-// and registers the three float fields from the CPUArguments group at 0x801B64F4.
-class cManagerArgumentTunables : public cTunables {
-public:
-    cManagerArgumentTunables();
-
-    void Register();
-    const char* GetName();
-    unsigned int GetTypeId();
-    cTunables* Create();
-    // The arguments record has its own empty hook.
-    void OnLoaded(unsigned int nameHash);
-    static cManagerArgumentTunables* Get();
-
-    void SetMinimumCloseCallTimeDelta(float seconds) { mMinimumCloseCallTimeDelta = seconds; }
-    void SetProbabilityOnCloseCalls(float probability) { mProbabilityOnCloseCalls = probability; }
-
-    float mMinimumCloseCallTimeDelta;
-    float mProbabilityOnCloseCalls;
-    float mProbabilityOnBlownCalls;
-};
-
 #endif

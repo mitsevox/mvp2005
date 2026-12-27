@@ -5,6 +5,7 @@
 // functions, from 0x802ACDB4, and the methods of the same two classes up to 0x802B8B34, where the
 // archive buffers start, are kept with it.
 #include "common/main/tp.h"
+#include "common/ai/physics/collider.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/render/stadiumrender.h"
 #include "common/script/scriptrecord.h"
