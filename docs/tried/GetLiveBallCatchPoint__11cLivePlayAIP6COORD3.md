@@ -16,3 +16,13 @@ them. `tools/match/trial.py` measured the forms below on 2026-12-25.
 | `found` started as false and set by an `if` | 83 instructions, 50.0% alike |
 | `left` in the test | 83 instructions, 53.6% alike |
 | `speed` in the test | 83 instructions, 51.2% alike |
+| `found` set to the ball's holder first, then to the test of `left` (2026-12-26) | 85 instructions, 96.5% alike; not used: the first value has no meaning |
+| The holder in a `bool` before `late` (2026-12-26) | 89 instructions, 86.2% alike |
+| `found` set to a flag of the live play first, such as `mInRundown`, then to the test of `left` (2026-12-26) | identical; not used: what was tested can't be known |
+
+What the last form shows: GCC's scheduler works on one stretch of code between branches, and the target's order needs a
+test before `late` whose result nobody uses. GCC removes such a test after it has put the instructions in order. `mInRundown`
+and `mUnk48` give the same code, so nothing says what EA tested, or why.
+
+On 2026-12-26 a script also tried 5,836 forms with inlines for the time left, the whole test, the ball, the scene and
+the ball's holder, and 14,400 random rewrites. None beat those above.

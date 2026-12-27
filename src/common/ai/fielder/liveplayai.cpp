@@ -27,7 +27,6 @@
 
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
-extern "C" int fn_801F3DB4(cLivePlayAI* ai, cPlayer* fielder, cBallActor* ball);
 int CompareAssignmentOptions(const void* left, const void* right);
 int CompareLivePlayScoresAndDistances(const void* left, const void* right);
 
@@ -406,6 +405,24 @@ int cLivePlayAI::UpdateLivePlay(cFielderCommandSet* commands)
     return 1;
 }
 
+// Gives the fielders their credit when a runner is put out: the put-out to the last one who had the
+// ball, fielder when there is one, and an assist to the one who had it before. Nobody gets any for
+// a strikeout. When the runner could be put out at a base without a tag, the fielders stop watching
+// the runners.
+void cLivePlayAI::CreditOut(cPlayer* runner, cPlayer* fielder, int kind)
+{
+    if (fielder)
+        mRecentFielders.Record(fielder->mInt460);
+    const int last = GetLastFielderSlot();
+    if (last != -1 && kind != OUT_STRIKEOUT)
+        GetDefender(last)->CreditPutOut(runner);
+    const int previous = GetPreviousFielderSlot();
+    if (previous != -1 && last != -1 && kind != OUT_STRIKEOUT)
+        GetDefender(previous)->CreditAssist(runner, GetDefender(last));
+    if (runner->mInt2C != -1)
+        NotifyRunnerWatches(runner);
+}
+
 // Hands the user's control from a middle infielder to the pitcher, when the pitcher is the fielder
 // given. Returns whether it changed.
 bool cLivePlayAI::SwitchToPitcher(cBallActor*, cPlayer* fielder)
@@ -593,7 +610,8 @@ cPlayer* cLivePlayAI::FindNearestOtherFielder(const COORD3& point, cPlayer** exc
         if (ranking.mRanks[i].mSlot == -1)
             continue;
         bool skip = false;
-        for (int j = 0; j < count; j++) {
+        int j = 0;
+        for (j = 0; j < count; j++) {
             if (ranking.mRanks[i].mSlot == excluded[j]->mInt460) {
                 skip = true;
                 break;
@@ -3125,6 +3143,7 @@ void cLivePlayAI::UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ba
 // spectacular, diving or sliding catch. A wild throw that was not hard to make counts too.
 void cLivePlayAI::UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor*)
 {
+    RunnerOutChance* chance;
     float distance = 0.0f;
     int base = fielder->GetNearestBase(&distance);
     if (base == -1 || distance > 72.0f * 72.0f)
@@ -3134,7 +3153,7 @@ void cLivePlayAI::UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor*)
         return;
     const cTimelineSamples& samples = mScene->mSamples;
     TimelineEvent first = samples.FindNextEvent(PLAYEREVENT_SUCCESSFUL_CATCH, -1.0f, 1);
-    RunnerOutChance* chance = mSituation.mEstimates.GetOutChance(runner->mSlot);
+    chance = mSituation.mEstimates.GetOutChance(runner->mSlot);
     if (chance->mForced == 1 && chance->mMargin > 0.2f) {
         cPlayer* thrower = mBall->mThrower;
         float limit = 0.4f;
@@ -3196,14 +3215,14 @@ void cLivePlayAI::UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball)
 }
 
 // Has the runner watch of a fielder who picks the ball up or catches it follow every runner.
-// Nothing happens on a foul ball, or while the fielder is in one of the twelve animations
-// fn_801F3DB4 tests for. Nor does it for a ball faster than 90 miles an hour, one caught up in
-// something, or a hit that is over the wall or has struck a foul pole before it came down.
+// Nothing happens on a foul ball, or while the fielder makes an all-out play for the ball. Nor does
+// it for a ball faster than 90 miles an hour, one caught up in something, or a hit that is over the
+// wall or has struck a foul pole before it came down.
 void cLivePlayAI::UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball)
 {
     if (mSituation.mUnk18 == 1)
         return;
-    if (fn_801F3DB4(this, fielder, ball))
+    if (IsPlayingAllOut(fielder, ball))
         return;
     cPlayerAction* action = fielder->GetFirstAction();
     cUserPickupBallGoal* pickup = action ? action->GetPickup() : 0;
@@ -3264,6 +3283,34 @@ bool cLivePlayAI::RollSlideTakesOutThrower(cPlayer* fielder)
     else if (skill > 0.0f)
         hurt = roll < 0.5f;
     return hurt;
+}
+
+// Whether the fielder is in one of the animations of an all-out play for the ball: a leap, a dive, a
+// slide, a climb at the wall, or a catch at full pace.
+bool cLivePlayAI::IsPlayingAllOut(cPlayer* fielder, cBallActor* ball)
+{
+    if (!fielder)
+        return false;
+    cAnimationNode* node = fielder->mNodes618[0];
+    if (!node)
+        return false;
+    switch (node->mKindId) {
+    case 0x0B0B3C8F:
+    case 0x0E246B08:
+    case 0x125671E2:
+    case 0x1D2A62BD:
+    case 0x5112B944:
+    case 0x60075EEA:
+    case 0x61469778:
+    case 0x7BF65171:
+    case 0x97DAA625:
+    case 0xA68012D3:
+    case 0xC3879806:
+    case 0xFBBC2A99:
+        return true;
+    default:
+        return false;
+    }
 }
 
 // Whether an outfielder's throw to a base, or to home plate for no base, is to go to the relay man,
@@ -3572,6 +3619,14 @@ bool cLivePlayAI::FindWallBetween(const COORD3* from, const COORD3* to, COORD3* 
     return found;
 }
 
+// Would change the way a user's stick sends a fielder, and say whether it has. It never does, so the
+// fielder goes where the stick points.
+bool cLivePlayAI::AdjustStickMove(cPlayer* fielder, COORD3* move, float* push)
+{
+    COORD3 points[15];
+    return false;
+}
+
 // Whether the way from one point to another is clear of the wall. It is meant to test the straight
 // line, and then a line 18 inches to each side, and to give a direction away from the wall it hits:
 // back, or back and to the other side. But it compares the length of a direction, which is 1 at
@@ -3709,11 +3764,11 @@ void cLivePlayAI::FinishRunnerWatches()
 }
 
 // Tells each fielder's runner watch that a runner is gone.
-void cLivePlayAI::NotifyRunnerWatches(int reason)
+void cLivePlayAI::NotifyRunnerWatches(cPlayer* runner)
 {
     for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
          it.GetPosition() != cPositionIterator::END; ++it)
-        GetDefender(it.GetPosition())->cRunnerWatch::EndRunnerWatch(reason);
+        GetDefender(it.GetPosition())->cRunnerWatch::EndRunnerWatch(runner);
 }
 
 // The debug menu's settings of the fielding page: every throw goes as wrong as this, and to this
@@ -4099,6 +4154,12 @@ void cLivePlayAI::ReleaseThrow(cPlayer* fielder)
         finalSpeed = hardest;
     fielder->SetThrowSpeed(finalSpeed);
     fielder->mPos91C = task->mUnk44;
+}
+
+// Called each frame for a fielder who waits at a base for a throw. It does nothing any more.
+void cLivePlayAI::UpdateBaseCatch(cPlayer* fielder, int base, FielderTask* task)
+{
+    float time;
 }
 
 // Checks a fielder's catch once, when the ball will fly as far as the point they are to catch it

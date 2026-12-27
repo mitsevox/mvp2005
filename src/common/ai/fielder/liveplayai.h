@@ -471,7 +471,7 @@ public:
     int UpdateLivePlay(cFielderCommandSet* commands);
     void OnBallDeflected(int event, cBallActor* ball, cPlayer* player);
     void ReplaceHurtFielder(cPlayer* fielder, int kind);
-    void Unk801EA03C(cPlayer* runner, cPlayer* fielder, int reason);
+    void CreditOut(cPlayer* runner, cPlayer* fielder, int kind);
     bool Unk801EA458();
     bool FindWayPastWall(const COORD3* from, const COORD3* to, COORD3* normal, COORD3* way);
     int CheckSlideIntoThrower(cPlayer* fielder);
@@ -489,6 +489,8 @@ public:
     // What the user does with the fielders' controls.
     cFielderAIUnkC4* GetBaseControls() { return &mBaseControls; }
     void ClearRecentFielderSlots();
+    // The slot of the last fielder who had the ball, or -1.
+    int GetLastFielderSlot() const { return mRecentFielders.mSlot; }
     // The slot of the fielder who had the ball before the last one, or -1.
     int GetPreviousFielderSlot() const { return mRecentFielders.mPreviousSlot; }
     void SetUnkBC();
@@ -543,10 +545,12 @@ protected:
     void EndPlayForThirdOut(int slot);
     cPlayer* GetBallPlayerFor(cBallActor* ball, cPlayer* player);
     bool RollSlideTakesOutThrower(cPlayer* fielder);
+    bool IsPlayingAllOut(cPlayer* fielder, cBallActor* ball);
     bool CanPutOutAtBase(cPlayer* runner, int base);
     float FindNearestBaseLinePoint(int base, int nextBase, COORD3 point, COORD3* nearest);
     bool FindWallBetween(const COORD3* from, const COORD3* to, COORD3* normal, COORD3* hit,
                          float radius);
+    bool AdjustStickMove(cPlayer* fielder, COORD3* move, float* push);
     COORD3 KeepOffBaseLines(const COORD3& point, const COORD3* from, float distance);
     COORD3 KeepOffBaseLine(int base, int nextBase, const COORD3* point, const COORD3* from,
                            float distance);
@@ -582,7 +586,7 @@ protected:
     bool IsOneFielderBusyAtMost();
     void Unk801F1CA0();
     void Unk801F7EA4();
-    void NotifyRunnerWatches(int reason);
+    void NotifyRunnerWatches(cPlayer* runner);
     void RollThrowError(cPlayer* fielder, COORD3 target, float meter, int animation, int play,
                         int sides, int* bias, int* severity, int* pullsOff);
     bool IsHardHitBall(cPlayer* unused, COORD3 velocity);
@@ -664,6 +668,7 @@ protected:
     void UpdateRunnerWatches();
     void FinishRunnerWatches();
     bool ShouldCancelThrow(cPlayer* fielder, FielderTask* task);
+    void UpdateBaseCatch(cPlayer* fielder, int base, FielderTask* task);
     void AdjustCatchPoint(cPlayer* fielder);
     void CoverBaseLeftForBall(int slot, float, const COORD3* point);
     void HaveFielderCoverFor(int slot, int base, int leavingSlot, const COORD3*);

@@ -12,3 +12,7 @@ right before its branch. `tools/match/trial.py` measured the forms below on 2026
 | The catcher tested first | 384 instructions, 97.1% alike |
 | The catcher's test in a `bool`, set before the times or after them | 387 instructions, 88.5% alike |
 | The time step in a local | 386 instructions, 80.3% alike |
+| `bool isCatcher = slot == INFIELD_CATCHER;` before the times, which nothing reads | identical, 2026-12-26 |
+
+The last form is not in the source: the target gives no reason for a value that nothing reads. The target probably
+worked the test out early and read it later, but no form that reads it has been found.

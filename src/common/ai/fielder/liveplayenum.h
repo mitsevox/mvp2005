@@ -21,4 +21,17 @@ public:
     int FindLeadingRunnerDestination(cPlayer** selected);
 };
 
+// Owns an array and what is probably its count. Nothing in the game makes one any more: only its
+// destructor and Clear are left. The name is ours; that it is what liveplayenum.cpp is named for is a
+// guess. In progress: what the array held is unknown.
+class LivePlayEnum {
+public:
+    virtual ~LivePlayEnum() { Clear(); }
+    void Clear();
+
+    int* mPlays;    // 0x00 the array, 0 for none
+    int mCount;     // 0x04 cleared with it
+    int mUnk8[3];   // 0x08 unknown
+};
+
 #endif
