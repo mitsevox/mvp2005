@@ -1,10 +1,9 @@
 # cRunnerBaseOptions::ApplyThrowReceiver (0x80269288)
 
-Rules out the bases a throw would beat the runner to. The target works out the address of the option once,
-as the object plus 28 times the index, and reads and writes the option's first two words at +0x4 and +0x8 of
-it. It loads a new 1 for `beaten`, and an option that is closed already goes straight to the next. The compiled
-code does the first two, but clears `slower` for a closed option and tests it. Without `slower` it goes straight
-on, but stores the `mEnabled` it has just tested as the 1, which takes one more saved register.
+Rules out the bases a throw would beat the runner to. Exact since 2026-12-27 through one labelled fake match,
+the test of `mEnabled` written one up. EA's own form is still open. The target compares `mEnabled` with 1,
+an option that is closed goes straight to the next, and `beaten` gets a 1 that is loaded for it. A plain test
+for 1 stores the `mEnabled` it has just tested as that 1, which takes one more saved register.
 
 The percentages are from trial.py, except the objdiff figures.
 
@@ -27,5 +26,9 @@ The percentages are from trial.py, except the objdiff figures.
 | Without the `beaten` array | 58.9%, 70 instructions. |
 | Both in one condition, the first as `GetEnabled()` | 97.4%, 76 instructions; only the test of `mEnabled` differs, against 0 where the target has 1. |
 | The same with `GetEnabled() == 1` | 59.6%, 75 instructions. |
+| The same with `GetEnabled() - 1 == 0` | 59.6%, 75 instructions. |
+| The same with `GetEnabled() + 1 == 2` (used, `// FAKEMATCH:`), or `-GetEnabled() == -1` | Identical, 76 instructions. |
+| The same with `mEnabled + 1` in an int, compared with 2 | 67.5%, 75 instructions. |
 
-The first form is kept, as it makes the target's test of `mEnabled`.
+About 5,000 more forms, made by a script from the lines above, a pointer or a reference to the option, locals of
+several types and empty loops, gave none that is plain and identical.
