@@ -99,7 +99,7 @@ void cFETSCelebrate::FillElement(cFEElement* element) {
         // FAKEMATCH: the first child stands apart from the loop, for the registers of this function.
         if (child) {
             FillElement(child);
-            while ((child = child->mNextSibling) != 0)
+            for (child = child->mNextSibling; child; child = child->mNextSibling)
                 FillElement(child);
         }
     }
