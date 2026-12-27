@@ -184,6 +184,9 @@ public:
     float CalculateMovementSpeed(cPlayer* player, cChooseTarget* target, int setup,
                                  float* measurement);
 
+    // The speeds of the run list's animations, a row for each set, slowest first.
+    static float sRunSpeeds[2][5];
+
     cMovementRequest* mGoal; // 0x48: the goal that asked for the movement
     int mMode;           // 0x4C: an eMovementMode, or 0 until one is chosen
     int mStartKind;      // 0x50: an eStartKind, -1 in a new request
