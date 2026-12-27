@@ -42,9 +42,9 @@ Do not manufacture a match through unsupported compiler or comparison manipulati
 
 Compiler versions and flags need evidence at the original compilation-unit or library level. A function-specific exception requires evidence that the original used it and the project owner's explicit approval. Originally handwritten assembly likewise requires provenance.
 
-A suspected fake match remains a local experiment, outside accepted source, unless the project owner explicitly authorizes a documented exception. A `fake match` label is not permission. Otherwise leave the original assembly linked and the recovery unresolved.
+A suspected fake match remains a local experiment, outside accepted source, unless the project owner explicitly authorizes a documented exception. This repository has one (owner, 2026-12-27): when no plausible form matches, a few odd lines may close out a function, labelled `// FAKEMATCH:`, within the limits in [docs/fidelity.md](docs/fidelity.md) (no per-function pragmas, no heavy compiler coaxing, no flag juggling, no change in behaviour). It relaxes only the third bullet above, for small helpers, harmless casts and control flow; everything else on the list stands. Past those limits a label is not permission: leave the original assembly linked and the recovery unresolved.
 
-Put compiler reasoning, exception evidence and matching experiments in metadata or the PR, not explanatory matching comments in reconstructed source. Preserve original assertions and diagnostics when the target requires them.
+Put compiler reasoning, exception evidence and matching experiments in metadata or the PR, not explanatory matching comments in reconstructed source; the `// FAKEMATCH:` label is the exception. Preserve original assertions and diagnostics when the target requires them.
 
 ## Evidence
 
@@ -58,7 +58,7 @@ Review all submitted reconstructed functions, including partial ones:
 
 | Check | Required result |
 | --- | --- |
-| Source fidelity | Behavior and source structure are supported by the target and references; no unsupported matching tricks. |
+| Source fidelity | Behavior and source structure are supported by the target and references; no unsupported matching tricks. A fake match is labelled `// FAKEMATCH:` and stays within the limits in [docs/fidelity.md](docs/fidelity.md). |
 | Compiler settings | Compiler and flags have evidence at the appropriate scope. Inspect per-function overrides and verify evidence and owner approval for any exception. |
 | Types and layouts | Declarations reflect available evidence, including sizes, offsets, signatures and shared ownership. Unknowns are explicit; no fabricated layouts or match-only substitutes. |
 | Provenance and licence | Imported code names its source repository, pinned commit and licence in `CREDITS.md` ("no licence" is stated, not omitted); a licence that requires its text has it under `licenses/`; copyright and licence notices in imported files are intact. Check the source repository itself, not only the PR's claim. |
