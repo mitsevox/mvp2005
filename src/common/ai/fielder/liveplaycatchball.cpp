@@ -1076,14 +1076,12 @@ bool FieldingPredictor::IsWinningRun(int slot)
 {
     if (slot == -1)
         return false;
-    cTPScene& scene = *mScene;
-    int innings = scene.mBackend->mSettings->mInningLimit;
-    cBackend* backend = scene.mBackend;
-    int inning = backend->mGame.mState->GetInning() + 1;
+    int innings = mScene->GetInningLimit();
+    cBackend* backend = mScene->mBackend;
+    int inning = backend->GetInning() + 1;
     bool home = mScene->GetPlayer(slot)->mInt708 == TEAM_HOME;
-    cInGameState* game = backend->mGame.mState;
-    int fielding = game->GetTeam(game->mState.GetFieldingSide())->GetRuns();
-    int batting = game->GetTeam(game->GetBattingSide())->GetRuns();
+    int fielding = backend->GetTeam(backend->GetFieldingSide())->GetRuns();
+    int batting = backend->GetTeam(backend->GetBattingSide())->GetRuns();
     if (inning >= innings && home == true && fielding == batting)
         return true;
     return false;

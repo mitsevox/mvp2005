@@ -23,8 +23,8 @@ search, and that form after it. `tools/match/trial.py` measured the forms below 
 
 The scheduler's own notes show why (2026-12-27). Both instructions have the same priority, and GCC takes the one that
 more instructions of the same stretch of code wait for. The load is ahead only because an address behind the call uses
-its register again. So in the target the stretch ends at the call: a label stood there, for a branch that went away after
-the instructions were put in order. Tests behind the call whose result nothing reads, all with `chance` declared where it
+its register again. So in the target the stretch probably ends at the call, as it does when a label stands there for a
+branch that goes away after the instructions are put in order. Tests behind the call whose result nothing reads, all with `chance` declared where it
 is set:
 
 | Form behind the first search | Measurement |
@@ -35,4 +35,5 @@ is set:
 | `first.IsSet()` alone | 140 instructions, 92.1% alike |
 | `first.IsSet() && IsDivingOrSlidingCatch(&first, 0)` | 151 instructions, 81.8% alike |
 
-So EA's code asked two things about the catch it had just found, and nothing says what the second one was.
+So EA's code likely tested two things there, the first of them about the catch it had just found. This is read off our
+own forms, and nothing shows what the second one was.
