@@ -26,7 +26,8 @@ struct cCatchPointList {
     unsigned int mLoaded : 1;   // 0x97
 };
 
-extern cCatchPointList gCatchPoints[];
+cCatchPointList cCatchGoal::sCatchPoints[kCatchPointGroups];
+
 extern unsigned int lbl_806242B0;
 extern unsigned int lbl_806242B4;
 extern bool gBobbleHitBallActive;
@@ -2575,15 +2576,15 @@ float cCatchGoal::GetCombinedTime() const
 void cCatchGoal::LoadCatchPoints(cPlayer* player)
 {
     for (int i = 0; i < kCatchPointGroups; i++) {
-        if (!gCatchPoints[i].mLoaded) {
+        if (!sCatchPoints[i].mLoaded) {
             cState* state = cState::Find(GetCatchState(i));
             cTunables* chooser =
                 (cTunables*)cTunablesList::Get()->FindValue(state->GetChooserListName());
             if (chooser->GetTypeId() == 0x42D34230) {
                 int count = ((cMatrixChooser*)chooser)->FindCatchPoints(player,
-                                                                        gCatchPoints[i].mPoints);
-                gCatchPoints[i].mCount = CLAMP(count, 0, 255);
-                gCatchPoints[i].mLoaded = 1;
+                                                                        sCatchPoints[i].mPoints);
+                sCatchPoints[i].mCount = CLAMP(count, 0, 255);
+                sCatchPoints[i].mLoaded = 1;
             }
         }
     }
@@ -2796,7 +2797,7 @@ cCatchSpot cCatchGoal::GetCatchSpot(cPlayer* player, int play, unsigned int side
                                     const float* heading, int)
 {
     int group = GetCatchGroup(play);
-    const cCatchPointList& list = gCatchPoints[group];
+    const cCatchPointList& list = sCatchPoints[group];
     int count = list.mCount;
     COORD2 wanted = GetSpot(group, sides, spot, miss);
     if (play == 7)
@@ -2825,10 +2826,10 @@ cCatchSpot cCatchGoal::GetCatchSpot(cPlayer* player, int play, unsigned int side
     cCatchSpot result;
     const float frame = 1.0f / 60.0f;
     const float step = 2.0f;
-    result.mTime = gCatchPoints[group].mPoints[best].mTime * frame;
-    result.mPoint.x = gCatchPoints[group].mPoints[best].mX * step;
-    result.mPoint.y = gCatchPoints[group].mPoints[best].mY * step;
-    result.mPoint.z = gCatchPoints[group].mPoints[best].mZ * step;
+    result.mTime = sCatchPoints[group].mPoints[best].mTime * frame;
+    result.mPoint.x = sCatchPoints[group].mPoints[best].mX * step;
+    result.mPoint.y = sCatchPoints[group].mPoints[best].mY * step;
+    result.mPoint.z = sCatchPoints[group].mPoints[best].mZ * step;
     if (spot >= 4 && spot <= 6) {
         if (miss >= 2 && miss <= 3)
             result.mPoint.y = -result.mPoint.y;

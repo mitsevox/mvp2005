@@ -22,6 +22,8 @@ cGeneralRotationWarp::~cGeneralRotationWarp() {
 
 // Looks the player up and leaves them as they are.
 void cGeneralRotationWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* context, cWarpObject*) {
+    // FAKEMATCH: a local that nothing uses gives the stack frame its size.
+    char unused[0x220];
     context->GetPlayer();
 }
 

@@ -72,13 +72,6 @@ public:
     cHashTable* mState;
 };
 
-// Comparison view of the native base followed by one concrete row-index pointer.
-struct DatabaseIndexedDescriptorView {
-    cHashTable* mState;
-    const void* mDispatchTable;
-    cDatabaseIndex* mIndex;
-};
-
 // Owns the primary and secondary indexes and their payload rows.
 class DatabasePayloadDescriptor : public DatabaseTableDescriptor {
 public:

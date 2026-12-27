@@ -697,7 +697,7 @@ int StartGame()
     DELETE_AND_CLEAR(gDebugMenuDisplay);
     DELETE_AND_CLEAR(gFEDebugMenu);
     cBackend* setup = gGameStore->mGames[0];
-    setup->Unk8006A1F4();
+    setup->ReadDebugGame();
     EnterGameMode();
     InitializeNewGame();
     renderManager->DrawLoadingProgress(1, 0.02f);
