@@ -126,16 +126,19 @@ int cBatMotion::FindContacts(const COORD3* from, const COORD3* to, int* count, B
 {
     *count = 0;
     cStadium* stadium = mScene->mStadium;
-    for (int i = 0; i < mPointCount; i++, from++, to++) {
-        COORD3 start = *from;
-        COORD3 end = *to;
+    const COORD3* before = from;
+    const COORD3* after = to;
+    BatContact* contact = contacts;
+    for (int i = 0; i < mPointCount; i++, before++, after++) {
+        COORD3 start = *before;
+        COORD3 end = *after;
         COORD3 point = gZeroCoord3;
         COORD3 normal = gZeroCoord3;
         float share = 0.0f;
         if (stadium->FindGround(start, end, &point, &normal, &share)) {
-            contacts->mTime = share;
-            contacts->mPosition = point;
-            contacts++;
+            contact->mTime = share;
+            contact->mPosition = point;
+            contact++;
             (*count)++;
         }
     }

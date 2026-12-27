@@ -6,6 +6,58 @@
 
 class cPlayer;
 
+// Weights and thresholds for the CPU hit-and-run.
+class cHitNRunTunables : public cTunables {
+public:
+    cHitNRunTunables();
+    virtual void Register();
+    // The tuning record name used to identify this class.
+    virtual const char* GetName() { return sClassName; }
+    // The type identifier used by the tuning list.
+    virtual unsigned int GetTypeId() { return 0xEA9F4BCE; }
+    virtual cTunables* Create();
+    // This record has a distinct implementation in the inherited tuning slot.
+    virtual void OnLoaded(unsigned int nameHash);
+
+    static cHitNRunTunables* Get();
+
+    static const char* sClassName;
+
+    float CH_Min;                    // 0x04
+    float CH_Max;                    // 0x08
+    float CL_Min;                    // 0x0C
+    float CL_Max;                    // 0x10
+    float P_Min;                     // 0x14
+    float P_Max;                     // 0x18
+    float HS_Min;                    // 0x1C
+    float HS_Max;                    // 0x20
+    float HSL_Min;                   // 0x24
+    float HSL_Max;                   // 0x28
+    float RSH_Min;                   // 0x2C
+    float RSH_Max;                   // 0x30
+    float RSL_Min;                   // 0x34
+    float RSL_Max;                   // 0x38
+    float RSTH_Min;                  // 0x3C
+    float RSTH_Max;                  // 0x40
+    float RSTL_Min;                  // 0x44
+    float RSTL_Max;                  // 0x48
+    int CH_Mod;                      // 0x4C
+    int CL_Mod;                      // 0x50
+    int HS_Mod;                      // 0x54
+    int HSL_Mod;                     // 0x58
+    int P_Mod;                       // 0x5C
+    int RSH_Mod;                     // 0x60
+    int RSL_Mod;                     // 0x64
+    int RSTH_Mod;                    // 0x68
+    int RSTL_Mod;                    // 0x6C
+    int I_Min;                       // 0x70
+    int I_Max;                       // 0x74
+    int I_Mod;                       // 0x78
+    int DP_Min;                      // 0x7C
+    int DP_Max;                      // 0x80
+    int DP_Mod;                      // 0x84
+};
+
 // Weights and thresholds for CPU steals.
 class cStealTunables : public cTunables {
 public:
@@ -67,58 +119,6 @@ public:
     int ScoreDiffBMin;               // 0xA8
     int ScoreDiffBMax;               // 0xAC
     int ScoreDiffBMod;               // 0xB0
-};
-
-// Weights and thresholds for the CPU hit-and-run.
-class cHitNRunTunables : public cTunables {
-public:
-    cHitNRunTunables();
-    virtual void Register();
-    // The tuning record name used to identify this class.
-    virtual const char* GetName() { return sClassName; }
-    // The type identifier used by the tuning list.
-    virtual unsigned int GetTypeId() { return 0xEA9F4BCE; }
-    virtual cTunables* Create();
-    // This record has a distinct implementation in the inherited tuning slot.
-    virtual void OnLoaded(unsigned int nameHash);
-
-    static cHitNRunTunables* Get();
-
-    static const char* sClassName;
-
-    float CH_Min;                    // 0x04
-    float CH_Max;                    // 0x08
-    float CL_Min;                    // 0x0C
-    float CL_Max;                    // 0x10
-    float P_Min;                     // 0x14
-    float P_Max;                     // 0x18
-    float HS_Min;                    // 0x1C
-    float HS_Max;                    // 0x20
-    float HSL_Min;                   // 0x24
-    float HSL_Max;                   // 0x28
-    float RSH_Min;                   // 0x2C
-    float RSH_Max;                   // 0x30
-    float RSL_Min;                   // 0x34
-    float RSL_Max;                   // 0x38
-    float RSTH_Min;                  // 0x3C
-    float RSTH_Max;                  // 0x40
-    float RSTL_Min;                  // 0x44
-    float RSTL_Max;                  // 0x48
-    int CH_Mod;                      // 0x4C
-    int CL_Mod;                      // 0x50
-    int HS_Mod;                      // 0x54
-    int HSL_Mod;                     // 0x58
-    int P_Mod;                       // 0x5C
-    int RSH_Mod;                     // 0x60
-    int RSL_Mod;                     // 0x64
-    int RSTH_Mod;                    // 0x68
-    int RSTL_Mod;                    // 0x6C
-    int I_Min;                       // 0x70
-    int I_Max;                       // 0x74
-    int I_Mod;                       // 0x78
-    int DP_Min;                      // 0x7C
-    int DP_Max;                      // 0x80
-    int DP_Mod;                      // 0x84
 };
 
 // The play the offense has on for a pitch. A steal of second can go with a steal of third or with

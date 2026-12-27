@@ -2,6 +2,7 @@
 // in the ballpark. The file name is ours: the functions stand between bat.cpp's last and the throw
 // solver's first, and no path of EA's covers them.
 #include "common/ai/physics/collider.h"
+#include "common/ai/physics/collidermanager.h"
 
 #include <math.h>
 #include <stdlib.h>

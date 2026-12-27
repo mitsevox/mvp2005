@@ -5,6 +5,7 @@
 #include "common/ai/batter/batterai.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/physics/bat.h"
+#include "common/ai/physics/collider.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"

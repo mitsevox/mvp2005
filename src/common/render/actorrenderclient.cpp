@@ -24,8 +24,6 @@
 // The skeleton of the actor that is being drawn.
 EAGL::Transform EAGLAnimationBuffer[kPoseBoneCount] __attribute__((aligned(32)));
 
-extern COORD4 GlobalDiffuse; // what a model's colours are multiplied by
-
 int gMirroringOff = 0; // left-handed players look right-handed; the setting MirrorTest
 // Whom the menus show (see SetMenuPlayer).
 int gIsMenuPlayerNew = 0;
@@ -163,7 +161,7 @@ void cActorRenderClient::UpdatePose()
 // The colour is the same for every model, so the model is not used.
 void cActorRenderClient::SetDiffuse(EAGL::Model*, const COORD4& colour)
 {
-    GlobalDiffuse = colour;
+    cRenderManager::GlobalDiffuse = colour;
 }
 
 // White without a pose and without a ballpark's shadow. A view of kind 1 would have it white too, but every

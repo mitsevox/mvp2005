@@ -8,6 +8,7 @@
 #include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/general/stadium.h"
+#include "common/ai/physics/collider.h"
 #include "common/ai/physics/throwsolver.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"
@@ -221,8 +222,6 @@ float gShortThrowLimit = 96.0f;
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 extern float gBatPlane;
-// What the renderer multiplies a model's colours by.
-extern COORD4 GlobalDiffuse;
 // How much of the way to its new place the ball in a hand is drawn, when it is smoothed.
 float gHeldBallSmoothing = 0.5f;
 
@@ -395,12 +394,12 @@ void cBallActor::Update()
         gRenderManager->GetDepthOfField().DrawQuad(gAssetManager->GetBallSpriteTexture(), area, a, b,
                                                  c, d, color);
     }
-    COORD4 diffuse = GlobalDiffuse;
+    COORD4 diffuse = cRenderManager::GlobalDiffuse;
     DrawTrail();
     EAGL::TevStage::SetPS2StyleOverBright(true, false);
     cAnimActor::Update();
     EAGL::TevStage::SetPS2StyleOverBright(false, false);
-    GlobalDiffuse = diffuse;
+    cRenderManager::GlobalDiffuse = diffuse;
     if (track == 1)
         DrawShadow();
 }
@@ -418,7 +417,7 @@ void cBallActor::TintNearSwing(const COORD3& point)
     plane.mDistance = 0.0f;
     plane.mNormal = Normalize(MakeCoords(1.0f, 0.0f, 1.0f));
     float offset = SignedPlaneOffset(point, plane);
-    GlobalDiffuse = grey;
+    cRenderManager::GlobalDiffuse = grey;
     if (offset > mSwingRange.x && offset < mSwingRange.z) {
         float share = 0.0f;
         if (offset >= mSwingRange.y)
@@ -426,7 +425,7 @@ void cBallActor::TintNearSwing(const COORD3& point)
         else
             share = (offset - mSwingRange.x) / (mSwingRange.y - mSwingRange.x);
         share = CLAMP(share, 0.0f, 1.0f);
-        GlobalDiffuse = green * share + yellow * (1.0f - share);
+        cRenderManager::GlobalDiffuse = green * share + yellow * (1.0f - share);
     }
 }
 
@@ -493,7 +492,7 @@ float cBallActor::DrawPath(int isTrail)
                 AddTo(point, GetPathOffset());
             float offset = SignedPlaneOffset(point, plane);
             if (offset > -36.0f) {
-                COORD4 diffuse = GlobalDiffuse;
+                COORD4 diffuse = cRenderManager::GlobalDiffuse;
                 EAGL::Transform place;
                 place.BuildIdentity();
                 place.BuildQT(mPitchPath[i].mOrientation.x, mPitchPath[i].mOrientation.y,
@@ -507,11 +506,11 @@ float cBallActor::DrawPath(int isTrail)
                     glow *= 0.1f;
                     if (first > count)
                         break;
-                    cFloatColor color(GlobalDiffuse, 1.0f);
+                    cFloatColor color(cRenderManager::GlobalDiffuse, 1.0f);
                     color.SetRed(color.GetRed() + glow);
                     color.SetGreen(color.GetGreen() + glow);
                     color.SetBlue(color.GetBlue() + glow);
-                    GlobalDiffuse = color.GetColor();
+                    cRenderManager::GlobalDiffuse = color.GetColor();
                     float sizeStep = 10.0f / count;
                     float size = sizeStep * drawn;
                     size *= 0.1f;
@@ -526,7 +525,7 @@ float cBallActor::DrawPath(int isTrail)
                 drawn++;
                 model->Draw(place.m);
                 EAGL::TevStage::SetPS2StyleOverBright(false, false);
-                GlobalDiffuse = diffuse;
+                cRenderManager::GlobalDiffuse = diffuse;
                 light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
                 if (drawn > count)
                     break;
@@ -670,15 +669,15 @@ void cBallActor::DrawTrail()
     if (!light)
         return;
     if (mTrailStrength <= 1.0f) {
-        GlobalDiffuse = color.GetColor();
+        cRenderManager::GlobalDiffuse = color.GetColor();
         float glow = DrawPath(1);
         color.SetRed(color.GetRed() + glow);
         color.SetGreen(color.GetGreen() + glow);
         color.SetBlue(color.GetBlue() + glow);
-        GlobalDiffuse = color.GetColor();
+        cRenderManager::GlobalDiffuse = color.GetColor();
         light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
     } else {
-        GlobalDiffuse = color.GetColor();
+        cRenderManager::GlobalDiffuse = color.GetColor();
         light->LightPlayer(part, 0, LIGHT_AREA_FIELD, 1, view, track, 0, 0.0f);
     }
 }
@@ -2369,10 +2368,10 @@ void cBallActor::Draw(cPlayer* player)
     mShownTransform = place;
     if (track == 1 && place.m.m44[3][1] < 14.0f)
         DrawShadow();
-    COORD4 diffuse = GlobalDiffuse;
+    COORD4 diffuse = cRenderManager::GlobalDiffuse;
     DrawTrail();
     cAnimActor::Update();
-    GlobalDiffuse = diffuse;
+    cRenderManager::GlobalDiffuse = diffuse;
 }
 
 // The shadow is black while the ball is in the air in the game itself, to show where it comes down.
@@ -2818,6 +2817,8 @@ cBallOutcome::cBallOutcome(int action) : mAction(action)
         break;
     }
     case BALL_HIT:
+        // FAKEMATCH: keeps a test of its own for each of the two.
+        do { } while (0);
     case BALL_PITCHED:
         mPlateTime = -1.0f;
         break;
@@ -3803,6 +3804,8 @@ int cBallFlight::FindPlaneCrossing(const cPlane& plane, COORD3& position, float&
     float crossing = 0.0f;
     int next;
     for (int i = mFirstSample; i != mNextSample; i = next, step++) {
+        // FAKEMATCH: the 0 does nothing. Both tests of the loop stand twice with it.
+        next = 0;
         next = (i + 1) % mSampleCapacity;
         if (next == mNextSample)
             break;
@@ -3817,6 +3820,8 @@ int cBallFlight::FindPlaneCrossing(const cPlane& plane, COORD3& position, float&
             isFound = 1;
             break;
         }
+        // FAKEMATCH: nothing reads it. mSampleCapacity is loaded for the next round before its first test.
+        bool isInRing = next < mSampleCapacity;
     }
     return isFound;
 }

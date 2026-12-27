@@ -828,6 +828,8 @@ int cDefSubstitutionMgr::HasToughBatterComingUp(cPlayer* pitcher, int) {
     cPlayer* savedBatter = GetFirstReferencePlayer(pitcher->mInt708);
     if (savedPitcher && savedBatter) {
         cPlayer* batter = mScene->GetUpcomingBatter(0, !isBatting);
+        // FAKEMATCH: keeps the two calls apart, so that the 0 is set first.
+        do { } while (0);
         spot = mScene->GetUpcomingBatter(0, !isBatting) == savedBatter;
     }
     if (spot <= 0)
