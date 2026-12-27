@@ -334,26 +334,26 @@ void cPitchLog::GetInningCounts(int* walks, int* hits, int* hitBatters)
 // the count stops at limit, or takes the whole game below 0.
 float cPitchLog::GetChaseRate(int side, int* swings, int limit) const
 {
-    if (mCount) {
-        if (limit < 0)
-            limit = mCount;
-        unsigned int balls = 0;
-        *swings = 0;
-        for (unsigned int i = 0; i < mCount; ++i) {
-            if (mPitches[i].mSide == side && !mPitches[i].mInStrikeZone) {
-                int swung = IsPitchSwungAt(mPitches[i].mResult, 0);
-                ++balls;
-                if (swung) {
-                    ++*swings;
-                    if (*swings >= limit)
-                        break;
-                }
+    if (!mCount)
+        return 0.0f;
+    if (limit < 0)
+        limit = mCount;
+    unsigned int balls = 0;
+    *swings = 0;
+    for (unsigned int i = 0; i < mCount; ++i) {
+        if (mPitches[i].mSide == side && !mPitches[i].mInStrikeZone) {
+            int swung = IsPitchSwungAt(mPitches[i].mResult, 0);
+            ++balls;
+            if (swung) {
+                ++*swings;
+                if (*swings >= limit)
+                    break;
             }
         }
-        if (balls)
-            return (float)*swings / (float)balls;
     }
-    return 0.0f;
+    if (!balls)
+        return 0.0f;
+    return (float)*swings / (float)balls;
 }
 
 // How many times a batter has come to the plate.
@@ -735,39 +735,4 @@ void cPitchHistory::AddPlayResult(int side, int pitch, int result, COORD2 locati
 cTPScene* cPitchLog::GetScene() const
 {
     return GetGameScene();
-}
-
-// The pitches in the log.
-inline int cPitchLog::GetCount() const
-{
-    return mCount;
-}
-
-// The index of the last pitch in the log.
-inline int cPitchLog::GetLastIndex() const
-{
-    return mCount - 1;
-}
-
-// Notes what the plate appearance came to, and adds its last pitch to the history with that.
-inline void cPitchLog::SetPlayResult(int result)
-{
-    if (GetGameScene()) {
-        mAtBats.SetResult(result);
-        int side = mBackend->mGame.mState->mState.GetFieldingSide();
-        int pitch = 0;
-        COORD2 location = MakeCoord2(0.0f, 0.0f);
-        if (mCount) {
-            pitch = GetPitch(-1);
-            location = GetLocation(-1);
-        }
-        mHistory.AddPlayResult(side, pitch, result, location);
-    }
-}
-
-// Notes what the last pitch came to.
-inline void cPitchLog::SetPitchResult(int result)
-{
-    if (GetGameScene())
-        mPitches[mLastIndex].mResult = result;
 }
