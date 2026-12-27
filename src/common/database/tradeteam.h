@@ -42,7 +42,7 @@ struct cTradeWeights {
     float mSalary;
     float mGrade;
     float mRating;
-    float mOther;  // for a part that nothing sets
+    float mOther;  // for a part that is always 0
 };
 
 // A team that takes part in a trade.

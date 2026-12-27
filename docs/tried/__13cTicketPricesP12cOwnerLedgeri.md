@@ -14,4 +14,5 @@ compiled form does it the other way round. The percentages are from trial.py, ex
 | 500 in a local for the lowest price only | 88.3%, 73 instructions. |
 | An empty `do { } while (0)`, as a removed debug macro leaves one, before the last call | 95.8%, 72 instructions. |
 
-The first form is kept.
+The first form is kept. On 2026-12-27 fake matches were tried too, about 6,400 forms with tests that do nothing and
+values set twice, in front of each call and in the constructor of the base: none is identical.

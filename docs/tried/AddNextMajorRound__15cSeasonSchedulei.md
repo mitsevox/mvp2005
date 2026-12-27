@@ -26,3 +26,8 @@ division series, `secondSeries` and `worldSeries`.
 | An empty `do { } while (0)`, as a removed debug macro leaves one, before `worldEnd` | 92.8%, 258 instructions; no other place gives more. |
 | The starts in an array | 70.6%, 271 instructions. |
 | `firstDay` with `?:` instead of the if and else | 90.3%, 257 instructions. |
+
+On 2026-12-27 fake matches were tried too, about 240,000 forms: a copy of one end or start that is set again later,
+tests that do nothing, the start time or a member stored back into itself or set twice, in every place among the
+sums. None is identical. Each difference goes away in some of them, but not all in one, and the closest forms
+already stack several such lines, which is more than docs/fidelity.md allows for a fake match.

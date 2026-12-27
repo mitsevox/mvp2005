@@ -947,8 +947,11 @@ void DatabasePairedRowArray::Sort()
     unsigned int i;
     for (i = 0; i < mCount; i++) {
         records[i].mIndex = i;
-        records[i].mKey = GetRow(i).GetDay();
-        records[i].mSecondKey = GetRow(i).GetTime();
+        // FAKEMATCH: the two pointers move on for nothing, so that each read copies the start of the table first.
+        DatabasePairedRow* dayRow = mRows;
+        records[i].mKey = dayRow++[i].GetDay();
+        DatabasePairedRow* timeRow = mRows;
+        records[i].mSecondKey = timeRow++[i].GetTime();
         rows[i] = GetRow(i);
     }
     SortByKeys(records, mCount, 1);
@@ -13134,6 +13137,8 @@ static float GetClubHappiness(unsigned int team, int games, int isThisYear)
     cDatabaseTableManager* manager = gDatabase;
     if (gIsTeamHappinessKept && team == gKeptTeam)
         return gKeptTeamHappiness;
+    // FAKEMATCH: a second name for the global, so that the two branches store through one address.
+    float* kept = &gKeptTeamHappiness;
     if (games > 14) {
         unsigned int organization = manager->GetOrganization(team);
         int tier = manager->ReadLookupIntByKey(TEAM_STRENGTH_TIER, manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
@@ -13158,7 +13163,7 @@ static float GetClubHappiness(unsigned int team, int games, int isThisYear)
         int happiness = kLastGameHappiness[interest][hasWon != 0] + kRecordHappiness[tier][step];
         gKeptTeamHappiness = happiness;
     } else {
-        gKeptTeamHappiness = kNewSeasonHappiness;
+        *kept = kNewSeasonHappiness;
     }
     gKeptTeam = team;
     return gKeptTeamHappiness;
@@ -17874,8 +17879,13 @@ void FixLineups(unsigned int team)
         if (manager->CountStarters(team) < NUM_ROTATION_PLACES) {
             unsigned int pitcher = BringPitcher(team, 1);
             unsigned int starters[NUM_ROTATION_PLACES];
-            for (int i = 0; i < NUM_ROTATION_PLACES; ++i)
-                starters[i] = manager->GetStarter(team, i);
+            for (int i = 0; i < NUM_ROTATION_PLACES; ++i) {
+                unsigned int starter = manager->GetStarter(team, i);
+                // FAKEMATCH: the place is a pointer that moves, so that the array's address is worked out again below.
+                unsigned int* place = starters;
+                place += i;
+                *place = starter;
+            }
             manager->AddStarter(team, pitcher);
             RestoreRotation(manager, team, starters, manager->GetNextStarter(team));
         } else {
@@ -25241,13 +25251,13 @@ float cTradeTeam::GetPlayerValue(int index, int tier) const
     // more at the rating.
     static const cTradeWeights kLowPayrollWeights = {0.1f, 0.1f, 0.05f, 0.7f, 0.05f};
     static const cTradeWeights kHighPayrollWeights = {0.05f, 0.05f, 0.05f, 0.8f, 0.05f};
-    float age = 1.0f - (mPlayers[index].mAge - 19.0f) * 0.04f;
-    float salary = 1.0f - mPlayers[index].mSalary
-                              / (gDatabase->mSalaryBase + gDatabase->mSalaryStep * 255.0f);
-    float grade = mPlayers[index].mGrade * 0.25f;
-    float rating = mPlayers[index].mTradeRating * mPlayers[index].mTradeRating;
-    float other = 0.0f;
-    float payroll = (5 - tier) * 0.2f;
+    const float age = 1.0f - (mPlayers[index].mAge - 19.0f) * 0.04f;
+    const float salary = 1.0f - mPlayers[index].mSalary
+                                    / (gDatabase->GetSalaryBase() + gDatabase->GetSalaryStep() * 255.0f);
+    const float grade = mPlayers[index].mGrade * 0.25f;
+    const float rating = mPlayers[index].mTradeRating * mPlayers[index].mTradeRating;
+    const float other = 0.0f;  // the last part has a weight and is always 0
+    const float payroll = (5 - tier) * 0.2f;
     cTradeWeights weights;
     weights.mAge = kLowPayrollWeights.mAge + payroll * (kHighPayrollWeights.mAge - kLowPayrollWeights.mAge);
     weights.mSalary = kLowPayrollWeights.mSalary
@@ -25259,7 +25269,7 @@ float cTradeTeam::GetPlayerValue(int index, int tier) const
     weights.mOther = kLowPayrollWeights.mOther
                        + payroll * (kHighPayrollWeights.mOther - kLowPayrollWeights.mOther);
     float value = age * weights.mAge + salary * weights.mSalary + grade * weights.mGrade
-                  + rating * weights.mRating;
+                  + rating * weights.mRating + other * weights.mOther;
     return value;
 }
 
