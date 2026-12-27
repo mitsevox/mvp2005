@@ -18,7 +18,8 @@ public:
             int borderHeight, int borderWidth, bool flag8, bool flag9, float alpha);
 
     virtual void Draw();
-    virtual void SetBlendAlpha(float value);
+    // Fades between nothing and the alpha the rectangle was made with.
+    virtual void SetBlendAlpha(float value) { SetAlpha(value * mFullAlpha); }
     // Gives the rectangle one of fifteen fill colours and a white border.
     virtual void SelectColor(int value);
 

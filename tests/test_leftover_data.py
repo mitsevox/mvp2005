@@ -388,6 +388,26 @@ class Unfinished(unittest.TestCase):
         self.assertIn("points elsewhere", self.fails(fill, BASE + 12, BASE))
         self.assertIn("where main.dol does", self.fails(fill, BASE + 12, BASE + 12))
 
+    def test_a_table_points_to_a_shared_text_in_a_linked_file(self):
+        def fill(readers, pointers):
+            """The text is read by readers instructions of ours and pointed to by a table in front of it; the
+            game's table has pointers to it."""
+            path = self.dir / "a.o"
+            elf(path, [(".text", 1, code(LIS_R9, ADDI_R4, LIS_R9, ADDI_R4)), (".rodata", 1, b"\0" * 8 + self.SAME)],
+                [("", 0, 0, 0, 3, 2)], {1: [(8 * i + 6, 4, 1, 8) for i in range(readers)], 2: [(0, 1, 1, 8)]})
+            obj = Elf(path.read_bytes())
+            table = struct.pack(">2I", *([BASE] * pointers + [0] * (2 - pointers)))
+            game = dol(self.dir / "main.dol", code(LIS_R9, ADDI_R4, BLR, BLR), self.SAME + table)
+            ranges = {".text": [(0x80010000, 0x80010010)], ".rodata": [(BASE, BASE + 12)]}
+            leftover_data.fill(obj, ".rodata", self.SHARED, ranges, game)
+            return bytes(obj.contents[obj.index(".rodata")])
+
+        self.assertEqual(fill(1, 1), self.SAME + b"\0" * 8)
+        # another number of pointers in the table, or another number of instructions that read it
+        self.assertIn("where main.dol does", self.fails(fill, 1, 2))
+        self.assertIn("where main.dol does", self.fails(fill, 0, 1))
+        self.assertIn("where main.dol does", self.fails(fill, 2, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -43,8 +43,8 @@ public:
     cFEState();
     virtual ~cFEState();
     virtual void Register();
-    virtual const char* GetName() { return ClassName(); }
     virtual unsigned int GetTypeId() { return 0x8CA866F4; }
+    virtual const char* GetName() { return ClassName(); }
     virtual cTunables* Create();
     virtual void CopyOwnedDataTo(cTunables* destination);
     // Keeps the record's name, and files a game state under its part of the game.

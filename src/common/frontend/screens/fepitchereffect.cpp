@@ -5,6 +5,7 @@
 #include "common/frontend/feingame.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
 
 // The parts are found when the screen comes up.

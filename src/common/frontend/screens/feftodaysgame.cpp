@@ -17,7 +17,7 @@
 #include "common/frontend/femeter.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
-#include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"

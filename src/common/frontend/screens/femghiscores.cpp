@@ -9,6 +9,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/ingame/feeventhandlerpmg.h"
 #include "common/frontend/ingame/overlaymanagerpmg.h"
 #include "gc/exception/gameloop.h"

@@ -432,8 +432,8 @@ private:
 
 public:
     // What the models' draw code asks for by these names: where the picture is seen from, four
-    // directions that nothing sets, what a place in the big screen's texture is multiplied by, and
-    // what a model's colours are multiplied by.
+    // directions that nothing sets, what a place in the big screen's texture is multiplied by, what a
+    // model's colours are multiplied by, and the matrix that lays a texture over a model.
     static COORD4 camera_position;
     static COORD4 eye_vector;
     static COORD4 eye_vector1;
@@ -441,6 +441,7 @@ public:
     static COORD4 eye_vector3;
     static COORD4 JumbotronTextureScaleFactors;
     static COORD4 GlobalDiffuse;
+    static EAGL::Transform TextureProjectionMatrix;
 };
 
 extern cRenderManager* gRenderManager;

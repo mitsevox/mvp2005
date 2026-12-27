@@ -1520,9 +1520,6 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
     return isFound;
 }
 
-// The joints that have a shape, for telling what hits the player.
-extern int gShapedNodes[];
-
 // Where a joint is.
 struct cJointMatrix {
     MATRIX4 matrix;
@@ -1559,7 +1556,7 @@ void cPlayer::PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place
     float* pose = mNodeAB8->GetPose();
     mNodeAB8->GetSkeleton()->PoseSQTToGlobal(pose, EAGLAnimationBuffer, 0);
     cJointMatrix matrices[kPoseBoneCount];
-    const int* joints = gShapedNodes;
+    const int* joints = cSkeletonNodes::sShapedNodes;
     for (int i = 0; i < gNumShapedNodes; i++) {
         int joint = joints[i];
         MATRIX4 product;
@@ -2240,7 +2237,6 @@ void cPlayer::DrawDebugText()
 int gHideMoundShadow = 0;      // nothing sets it
 float gMoundShadowHeight = 1.0f; // how far above the mound its shadow is drawn
 extern cActorRenderClient* gMoundPart; // the part of the ballpark's model that is the mound
-extern EAGL::Transform TextureProjectionMatrix;
 extern "C" {
 void GXInvalidateTexAll();
 void C_MTXLightPerspective(float m[3][4], float fovY, float aspect, float scaleS, float scaleT,
@@ -2311,7 +2307,7 @@ void cPlayer::DrawMoundShadow()
         static float farPlane = GetShadowFarPlane();
 
         viewPort->SetPerspective(fov, 4.0f / 3.0f, nearPlane, farPlane);
-        EAGL::Transform* projection = &TextureProjectionMatrix;
+        EAGL::Transform* projection = &cRenderManager::TextureProjectionMatrix;
         projection->BuildIdentity();
         C_MTXLightPerspective((float(*)[4])projection, fov, 1.0f, 0.5f, -0.5f, 0.5f, 0.5f);
         projection->Transpose();

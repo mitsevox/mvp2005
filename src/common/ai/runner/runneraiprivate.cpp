@@ -1839,7 +1839,8 @@ inline void cRunnerAIPrivate::UpdateLeads(cRunnerCommands* commands, int phase) 
     }
     cPlayer* runner;
     cRunnerCommand* command;
-    for (int i = 0; i < mRunnerCount; ++i) {
+    int i;
+    for (i = 0; i < mRunnerCount; ++i) {
         runner = mRunners[i];
         if (runner) {
             command = commands->Get(runner->mSlot);
@@ -1851,7 +1852,7 @@ inline void cRunnerAIPrivate::UpdateLeads(cRunnerCommands* commands, int phase) 
         UpdateUserControl(phase, commands);
     else
         ApplyStealStrategy();
-    for (int i = 0; i < mRunnerCount; ++i) {
+    for (i = 0; i < mRunnerCount; ++i) {
         runner = mRunners[i];
         command = commands->Get(runner->mSlot);
         if (command->mState != RUNASSIGNMENT_USERSTOP) {
@@ -2185,8 +2186,10 @@ int cRunnerAIPrivate::ChooseSlide(cRunnerCommand* command, float margin) {
         hook = mScene->mRandom->Random(100, __FILE__, __LINE__) < 33;
     if (hook) {
         cPlayerRunner& movement = *runner;
-        int last = movement.mTargetBase;
         move = movement.mInt30;
+        // FAKEMATCH: an empty loop, for the order of the two reads.
+        do { } while (0);
+        int last = movement.mTargetBase;
         if (last != move) {
             COORD3 from = GetBasePosition(last);
             COORD3 to = GetBasePosition(move);
@@ -2403,6 +2406,8 @@ bool cRunnerAIPrivate::GetGroundBallCaution(cPlayer* runner, int base, float* al
                         *allowance = willing;
                     }
                 }
+                // FAKEMATCH: changes nothing; for the registers of decided and the runner.
+                decided |= false;
             }
             decided = true;
         }
@@ -3502,7 +3507,9 @@ inline void cRunnerAIPrivate::UpdateReturn(cRunnerCommands* commands, int phase)
                     if (movement.mTargetBase != 3) {
                         movement.mInt30 = movement.mTargetBase;
                         command->mBase = movement.mTargetBase;
-                        if (phase == RUNPHASE_ENDPITCH) {
+                        // FAKEMATCH: the phase through a reference, so that it is compared again.
+                        const int& now = phase;
+                        if (now == RUNPHASE_ENDPITCH) {
                             FinishLead(runner);
                             if (mUnk450[runner->mSlot - 9])
 #line 4480
@@ -3536,11 +3543,12 @@ static inline bool IsInPose(cPlayer* runner) {
 // they are all there. One who has strayed is put down for the base their slot stands for.
 inline void cRunnerAIPrivate::UpdateFoulBall(cRunnerCommands* commands) {
     mEndPitchDelay.Update();
+    cPlayer* runner;
     int settled = 1;
     int strayed = 0;
     if (mEndPitchDelay.IsDone()) {
         for (int slot = 9; slot <= 12; ++slot) {
-            cPlayer* runner = mScene->GetPlayer(slot);
+            runner = mScene->GetPlayer(slot);
             if (runner) {
                 cPlayerRunner& movement = *runner;
                 if (!movement.mFlag04_2 && !runner->mModelNoPose) {
@@ -3570,7 +3578,7 @@ inline void cRunnerAIPrivate::UpdateFoulBall(cRunnerCommands* commands) {
     }
     if (!mEndPitchDelay.IsDone() || strayed) {
         for (int slot = 9; slot <= 12; ++slot) {
-            cPlayer* runner = mScene->GetPlayer(slot);
+            runner = mScene->GetPlayer(slot);
             cRunnerCommand* command = commands->Get(slot);
             command->Clear(runner, __FILE__, __LINE__);
             command->mUnk0 = RUNPHASE_FOULBALL;
@@ -4954,10 +4962,9 @@ void cRunnerBaseOptions::ApplyThrowReceiver() {
     float time = mOwner->EstimateBallTravelTime(receiver);
     for (int i = 0; i < 3; ++i) {
         mOptions[i].mEstimates[1] = time;
-        bool slower = false;
-        if (mOptions[i].mStatus.IsEnabled())
-            slower = IsThrowSlower(&mOptions[i], mRunner, receiver);
-        if (slower) {
+        // FAKEMATCH: tests for 1; written one up so that the 1 stored below is loaded again.
+        if (mOptions[i].mStatus.GetEnabled() + 1 == 2 &&
+            IsThrowSlower(&mOptions[i], mRunner, receiver)) {
             beaten[i] = true;
             mOptions[i].mStatus.Set(0, 4);
         }

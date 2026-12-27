@@ -87,8 +87,6 @@ public:
     // Callbacks for Set: one keeps the box until it is answered, the other does nothing with the
     // answer.
     static bool MayAlwaysStay();
-    // For Set too: the back button does nothing.
-    static bool IgnoreBack() { return false; }
     static void IgnoreAnswer(int choice, cFEMenuScreen* owner);
 
 private:

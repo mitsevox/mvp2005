@@ -5,7 +5,7 @@
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreenanim.h"
-#include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 
 // The wipe is found when the screen comes up.
 cFEReplayEnter::cFEReplayEnter(const char* name, bool visible, bool enabled, int x, int y,

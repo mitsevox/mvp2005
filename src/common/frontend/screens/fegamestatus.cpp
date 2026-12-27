@@ -5,6 +5,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 
 // The parts are found when the screen comes up.
 cFEGameStatus::cFEGameStatus(const char* name, bool visible, bool enabled, int x, int y, int width,

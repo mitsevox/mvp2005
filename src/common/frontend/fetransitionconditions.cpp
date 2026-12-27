@@ -2,11 +2,6 @@
 // target of the first of its transitions whose conditions all hold for the control that was used.
 #include "common/frontend/fetransitionconditions.h"
 
-#include "common/assetmanager/resource_model_banks.h"
-#include "common/animation/animationmarkers.h"
-#include "common/render/stadiumrender.h"
-#include "gamelib/animlib/animgraph.h"
-#include "common/frontend/febeastmomentumlogic.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"

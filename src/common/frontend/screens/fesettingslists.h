@@ -5,7 +5,7 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/fespingroup.h"
-#include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 
 // A line of the page. The grid has one column.
 inline cFEGroup* GetLine(cFEGridGroup* grid, int row) {

@@ -8,6 +8,7 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feplayerdata.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 
 // Has no state of its own.
 cFEBoxScores::cFEBoxScores(const char* name, bool visible, bool enabled, int x, int y, int width,

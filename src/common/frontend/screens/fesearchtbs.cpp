@@ -16,6 +16,7 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/fetbplayerinfo.h"
 

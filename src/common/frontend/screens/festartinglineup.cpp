@@ -7,6 +7,7 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/ondemandmanager.h"
 

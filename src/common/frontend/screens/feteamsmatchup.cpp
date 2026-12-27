@@ -7,7 +7,9 @@
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 
 #include <stdio.h>
 

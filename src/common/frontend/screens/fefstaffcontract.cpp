@@ -14,6 +14,7 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/festaffinfobar.h"
 #include "realcore/realstd/ustr.h"

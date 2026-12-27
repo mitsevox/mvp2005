@@ -1,9 +1,5 @@
 // fetransitionactions.cpp: the actions a front end transition performs. Each action reads its
 // choice from the transition's record and applies it to the game when the front end changes state.
-#include "common/main/tp.h"
-#include "common/database/ingamedata/ingameteam.h"
-#include "common/frontend/screens/fefrightbar.h"
-#include "common/frontend/festate.h"
 #include "common/frontend/fetransitionactions.h"
 
 #include "common/ai/general/basedirections.h"

@@ -19,9 +19,9 @@ public:
     virtual ~cFEEventHandlerGame() {}
 
     virtual void* GetInterface(int id);
+    virtual void Update() {}
     virtual int IsGame() { return 1; }
     virtual void Reset();
-    virtual void Update() {}
     virtual void OnScreenOpened();
     virtual void OnScreenClosed();
     virtual int OnEvent(int event, cGameEvent* payload, int value);

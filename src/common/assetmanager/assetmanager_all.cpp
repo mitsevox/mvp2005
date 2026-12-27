@@ -1312,9 +1312,8 @@ cCollisionResource* GetCollisionResource()
     return gCollisionResource;
 }
 
-// The bones that have a shape, in the order they were asked for.
+// How many bones have a shape.
 int gNumShapedNodes = 0;
-extern int gShapedNodes[];
 
 // The names of the parts of a body in a shape file, in the order of eBodyPart.
 const char* sBodyPartNames[BODYPART_NONE + 1] = {
@@ -1360,7 +1359,7 @@ static bool FindShapeName(int kind, const char* name, int* number, int* material
         // EA's mistake: a name that isn't above leaves *number as it was, and GeomLib has not set it.
         found = *number >= 0;
         if (found)
-            gShapedNodes[gNumShapedNodes++] = *number;
+            cSkeletonNodes::sShapedNodes[gNumShapedNodes++] = *number;
         break;
     case GEOM_NAME_MATERIAL: {
         GeomMaterial* candidate = gBodyMaterials;
@@ -5294,6 +5293,7 @@ cAssetSkeletonCache::~cAssetSkeletonCache()
     mSkeleton = 0;
 }
 
+int cSkeletonNodes::sShapedNodes[kPoseBoneCount];
 signed char cSkeletonNodes::sHips;
 signed char cSkeletonNodes::sBat;
 signed char cSkeletonNodes::sLConstraint;

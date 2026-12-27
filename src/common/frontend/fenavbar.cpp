@@ -2,6 +2,7 @@
 
 #include "common/database/databaselocale.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
 
 // Belongs to no screen yet.

@@ -10,6 +10,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/chooser.h"
+#include "common/frontend/ingame/feeventhandler.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptmanager.h"
 #include "gc/exception/gameloop.h"

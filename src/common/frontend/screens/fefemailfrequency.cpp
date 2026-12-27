@@ -8,7 +8,7 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
-#include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 
 // The modes that a kind of message belongs to.
 enum eEmailModes { MODE_DYNASTY, MODE_OWNER, MODE_BOTH };

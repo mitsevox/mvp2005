@@ -5,6 +5,7 @@
 
 #include "common/frontend/fepanel.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 
 // The pictures of the club's uniforms between two arrows. The name of a picture ends in a letter
 // for the uniform. Some have to be unlocked first. In progress.

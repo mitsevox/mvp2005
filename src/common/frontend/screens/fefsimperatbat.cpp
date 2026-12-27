@@ -19,6 +19,7 @@
 #include "common/frontend/fescroll.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"

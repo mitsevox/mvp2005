@@ -156,9 +156,6 @@ EAGL::TAR SphereMap;
 // The colour of the players' shadows.
 COORD4 gShadowColour = gZeroCoord4;
 
-// What the models' draw code reads: the matrix that lays a texture over a model.
-extern EAGL::Transform TextureProjectionMatrix;
-
 COORD4 cRenderManager::camera_position;
 COORD4 cRenderManager::eye_vector1;
 COORD4 cRenderManager::eye_vector2;
@@ -166,6 +163,7 @@ COORD4 cRenderManager::eye_vector3;
 COORD4 cRenderManager::JumbotronTextureScaleFactors;
 COORD4 cRenderManager::eye_vector;
 COORD4 cRenderManager::GlobalDiffuse;
+EAGL::Transform cRenderManager::TextureProjectionMatrix __attribute__((aligned(16)));
 
 // The fonts' EAGL driver.
 namespace EAGL {
@@ -432,8 +430,8 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, "LocalLightDirection") == 0)
         return &LocalLightDirection;
     if (strcmp(name, "TextureProjectionMatrix") == 0) {
-        TextureProjectionMatrix.BuildIdentity();
-        return &TextureProjectionMatrix;
+        cRenderManager::TextureProjectionMatrix.BuildIdentity();
+        return &cRenderManager::TextureProjectionMatrix;
     }
     if (strcmp(name, gScreenBufferTextureName) == 0 || strcmp(name, "JumbotronTAR") == 0)
         value = gAssetManager->GetJumbotronTexture();

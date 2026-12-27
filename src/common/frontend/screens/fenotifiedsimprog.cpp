@@ -14,6 +14,7 @@
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/happytrack.h"
 #include "common/frontend/screens/fefticker.h"
 #include "common/frontend/screens/feplayoffs.h"

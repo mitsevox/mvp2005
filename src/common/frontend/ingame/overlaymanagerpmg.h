@@ -13,6 +13,7 @@
 #include "realcore/realmath.h"
 #include "common/stateregistry.h"
 
+class cFEEventHandlerPMG;
 class cPitchingGrid;
 
 // What the last pitch did to the grid.
