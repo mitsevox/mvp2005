@@ -1,9 +1,10 @@
 # cBallFlight::FindPlaneCrossing (0x80196C50)
 
-**In the source: a labelled fake match, identical.** `int next = 0;` set in the next statement, and at
-the end of the loop a bool for `i < mSampleCapacity` that nothing reads. EA's own form is still wanted.
+**In the source: a labelled fake match, identical.** `next = 0;` in front of the line that works
+`next` out, and at the end of the loop a bool for `next < mSampleCapacity` that nothing reads. EA's own form is
+still wanted.
 
-The best plain form, one `next` worked out in the loop: 119 instructions against 123, 79.3% alike. The
+The best plain form, the same loop without the two lines: 119 instructions against 123, 79.3% alike. The
 target has both tests of the loop (no samples left, no next sample) twice, once before the loop and once
 at its end. This form has them once, at the end, and jumps there first. The saved registers differ with
 that.
@@ -18,5 +19,5 @@ endless loop with two breaks, both tests in the loop's condition, and the step l
 
 The target reads `mSampleCapacity` for the next round (0x80196E00) before it tests whether there is one
 (0x80196E04). The bool at the end of the loop is what is left of that read: a check that can never fail
-would do the same, but its text would be ours. Without the bool 115 instructions, 87.4%; with a plain
-`int next` 123, 87.0%.
+would do the same, but its text would be ours. Without the bool 115 instructions, 87.4%; without the
+0 123, 87.0%.

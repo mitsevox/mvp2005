@@ -3802,9 +3802,10 @@ int cBallFlight::FindPlaneCrossing(const cPlane& plane, COORD3& position, float&
     time = -1.0f;
     COORD3 point;
     float crossing = 0.0f;
-    for (int i = mFirstSample; i != mNextSample; step++) {
+    int next;
+    for (int i = mFirstSample; i != mNextSample; i = next, step++) {
         // FAKEMATCH: the 0 does nothing. Both tests of the loop stand twice with it.
-        int next = 0;
+        next = 0;
         next = (i + 1) % mSampleCapacity;
         if (next == mNextSample)
             break;
@@ -3819,9 +3820,8 @@ int cBallFlight::FindPlaneCrossing(const cPlane& plane, COORD3& position, float&
             isFound = 1;
             break;
         }
-        i = next;
-        // FAKEMATCH: nothing reads it. It goes with the 0 above.
-        bool isInRing = i < mSampleCapacity;
+        // FAKEMATCH: nothing reads it. mSampleCapacity is loaded for the next round before its first test.
+        bool isInRing = next < mSampleCapacity;
     }
     return isFound;
 }
