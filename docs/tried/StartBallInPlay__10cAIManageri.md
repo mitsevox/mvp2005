@@ -4,7 +4,7 @@
 of the code and the call for the runners, which nothing reads. EA's own form is still wanted.
 
 In every plain form one pair of instructions is in the other order: the target stores the code at +0x41C
-of the manager and then compares it with 12, at 0x8017B860, and the plain forms compare first. Everything
+of the manager and then compares it with 12, at 0x8017B870 and 0x8017B874, and the plain forms compare first. Everything
 else agrees.
 
 | Source form | Trial instructions | Trial similarity |

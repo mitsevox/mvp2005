@@ -24,7 +24,6 @@
 // The skeleton of the actor that is being drawn.
 EAGL::Transform EAGLAnimationBuffer[kPoseBoneCount] __attribute__((aligned(32)));
 
-
 int gMirroringOff = 0; // left-handed players look right-handed; the setting MirrorTest
 // Whom the menus show (see SetMenuPlayer).
 int gIsMenuPlayerNew = 0;
