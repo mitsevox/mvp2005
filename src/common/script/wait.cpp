@@ -138,5 +138,5 @@ int cWait::Update(cScriptCommandContext* context, int, float, float, float time)
 // Allocates a new event wait on the game heap.
 cTunables* cWait::Create()
 {
-    return new (gMainHeap) cWait;
+    return new (cMemHeap::sMain) cWait;
 }

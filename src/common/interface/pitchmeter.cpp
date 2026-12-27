@@ -1733,7 +1733,7 @@ void cBatterPitcher::Register()
 
 cTunables* cBatterPitcher::Create()
 {
-    return new (gMainHeap) cBatterPitcher;
+    return new (cMemHeap::sMain) cBatterPitcher;
 }
 
 void cBatterPitcher::OnLoaded(unsigned int nameHash)
@@ -1784,7 +1784,7 @@ void BPPitchTypes::Register()
 
 cTunables* BPPitchTypes::Create()
 {
-    return new (gMainHeap) BPPitchTypes;
+    return new (cMemHeap::sMain) BPPitchTypes;
 }
 
 void BPPitchTypes::OnLoaded(unsigned int nameHash)
@@ -1807,7 +1807,7 @@ void cBEASTBatterInterface::Register()
 
 cTunables* cBEASTBatterInterface::Create()
 {
-    return new (gMainHeap) cBEASTBatterInterface;
+    return new (cMemHeap::sMain) cBEASTBatterInterface;
 }
 
 void cBEASTBatterInterface::OnLoaded(unsigned int nameHash)
@@ -1830,7 +1830,7 @@ void cBEASTPitcherInterface::Register()
 
 cTunables* cBEASTPitcherInterface::Create()
 {
-    return new (gMainHeap) cBEASTPitcherInterface;
+    return new (cMemHeap::sMain) cBEASTPitcherInterface;
 }
 
 void cBEASTPitcherInterface::OnLoaded(unsigned int nameHash)

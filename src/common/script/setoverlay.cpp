@@ -34,5 +34,5 @@ void cSetOverlay::Begin(cScriptCommandContext* context, int, float, float, float
 // Allocates an overlay command from the game heap.
 cTunables* cSetOverlay::Create()
 {
-    return new (gMainHeap) cSetOverlay;
+    return new (cMemHeap::sMain) cSetOverlay;
 }

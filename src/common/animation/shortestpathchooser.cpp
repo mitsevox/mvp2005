@@ -16,7 +16,7 @@ void cShortestPathChooser::Register() {
 
 // Tunable instances use the main heap.
 cTunables* cShortestPathChooser::Create() {
-    return new (gMainHeap) cShortestPathChooser;
+    return new (cMemHeap::sMain) cShortestPathChooser;
 }
 
 // The chooser supplies no asset. Full blend weight is the default for the common chain.

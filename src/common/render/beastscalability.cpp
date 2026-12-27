@@ -101,7 +101,7 @@ void cBeastScalability::Register()
 // Supplies a new scalability record to the tuning registry.
 cTunables* cBeastScalability::Create()
 {
-    return new (gMainHeap) cBeastScalability;
+    return new (cMemHeap::sMain) cBeastScalability;
 }
 
 // Looks up the scalability record under the supplied name.

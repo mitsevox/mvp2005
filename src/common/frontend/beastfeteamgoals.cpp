@@ -184,7 +184,7 @@ cBEASTFETeamGoals* cBEASTFETeamGoals::Get(int tier)
 // Another record of the same kind.
 cTunables* cBEASTFETeamGoals::Create()
 {
-    return new (gMainHeap) cBEASTFETeamGoals;
+    return new (cMemHeap::sMain) cBEASTFETeamGoals;
 }
 
 // Writes a goal out for the menus, with its numbers and the level of the team it is for. EA writes a Y

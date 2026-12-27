@@ -74,7 +74,7 @@ cSkillTunables* cSkillTunables::Find(const char* name)
 // Supplies a skill record to the tuning system from the main game heap.
 cTunables* cSkillTunables::Create()
 {
-    return new (gMainHeap) cSkillTunables;
+    return new (cMemHeap::sMain) cSkillTunables;
 }
 
 // Keeps the four difficulty profiles and the base settings available to the players' AI.

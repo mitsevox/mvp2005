@@ -78,7 +78,7 @@ void cFitnessAnimList::Parse(const char* text, int size) {
         if (mEntries)
             delete[] mEntries;
         mCount = atoi(token);
-        mEntries = new (gMainHeap) cFitnessEntry[mCount * GetTurnCount() * GetMomentCount()];
+        mEntries = new (cMemHeap::sMain) cFitnessEntry[mCount * GetTurnCount() * GetMomentCount()];
         for (int i = 0; i < mCount * GetTurnCount() * GetMomentCount();) {
             SplitToken(&str, &len, '#', &token, &tokenLen);
             for (int j = 0; j < GetTurnCount() * GetMomentCount(); j++, i++)
@@ -355,7 +355,7 @@ cFitnessChooser::~cFitnessChooser() {
 
 // Tunable instances use the main heap.
 cTunables* cFitnessChooser::Create() {
-    return new (gMainHeap) cFitnessChooser;
+    return new (cMemHeap::sMain) cFitnessChooser;
 }
 
 // Picks one animation, or none when nothing fits.

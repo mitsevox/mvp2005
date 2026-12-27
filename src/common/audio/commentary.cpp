@@ -123,6 +123,8 @@ int Commentary::EnterMode(int mode)
         if (mLibraryStarted == true) {
             mModeStates[mode] = ToAudioState(LoadModeStreams(mode));
         }
+        // FAKEMATCH: a read for nothing, so that the address of the states is worked out before the store.
+        int state = mModeStates[mode];
         mState = AUDIO_STATE_NONE;
         for (int i = 0; i < NUM_AUDIO_MODES; i++) {
             if (mModeStates[i] >= AUDIO_STATE_PARTIAL) {

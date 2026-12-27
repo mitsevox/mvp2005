@@ -37,5 +37,5 @@ int cScriptViewport::Update(cScriptCommandContext*, int, float, float, float)
 // Allocates a viewport command from the game heap.
 cTunables* cScriptViewport::Create()
 {
-    return new (gMainHeap) cScriptViewport;
+    return new (cMemHeap::sMain) cScriptViewport;
 }

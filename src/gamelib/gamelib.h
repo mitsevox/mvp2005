@@ -7,17 +7,19 @@
 #ifndef GAMELIB_H
 #define GAMELIB_H
 
-// The memory heap game objects are allocated from. Its layout is unknown; code only passes it on.
-class cMemHeap;
+// A heap that memory is taken from. Its layout is unknown; code only passes it on.
+class cMemHeap {
+public:
+    static cMemHeap* sMain; // The heap that every game object is allocated from.
+};
 
 // Starts the pools for small blocks. Empty in this build.
 void InitHeapPools();
 
-// The heap every game object is allocated from.
-extern cMemHeap* gMainHeap;
+// The heap of the layouts.
 extern cMemHeap* gMenuHeap;
 
-// Allocation from a heap: new (gMainHeap) T. size is in bytes.
+// Allocation from a heap: new (cMemHeap::sMain) T. size is in bytes.
 void* operator new(unsigned int size, cMemHeap* heap);
 void* operator new[](unsigned int size, cMemHeap* heap);
 

@@ -28,5 +28,5 @@ void cHomerunCelebration::Begin(cScriptCommandContext* context, int, float, floa
 // Allocates a new celebration command from the game heap.
 cTunables* cHomerunCelebration::Create()
 {
-    return new (gMainHeap) cHomerunCelebration;
+    return new (cMemHeap::sMain) cHomerunCelebration;
 }

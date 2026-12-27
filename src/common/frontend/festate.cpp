@@ -31,7 +31,7 @@ cFEState::~cFEState()
 // A new, empty state for a record being read.
 cTunables* cFEState::Create()
 {
-    return new (gMainHeap) cFEState;
+    return new (cMemHeap::sMain) cFEState;
 }
 
 // The fields of a state record, by the names they have in the file.
@@ -98,7 +98,7 @@ void cFETransitionList::Parse(const char* text, int size)
         transitions[mCount] = HashString(name, length);
         ++mCount;
     }
-    mTransitions = new (gMainHeap) unsigned int[mCount];
+    mTransitions = new (cMemHeap::sMain) unsigned int[mCount];
     for (int index = 0; index < mCount; ++index)
         mTransitions[index] = transitions[index];
 }
@@ -141,7 +141,7 @@ cFEStateTransition::~cFEStateTransition() {}
 // A new, empty transition for a record being read.
 cTunables* cFEStateTransition::Create()
 {
-    return new (gMainHeap) cFEStateTransition;
+    return new (cMemHeap::sMain) cFEStateTransition;
 }
 
 // The conditions and the actions each get a group of their own in the editor.

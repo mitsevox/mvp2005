@@ -75,7 +75,7 @@ void cChoiceValueList::Parse(const char* text, int size) {
         mCount = atoi(token);
         if (mEntries)
             delete[] mEntries;
-        mEntries = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) cChoiceValueEntry[mCount];
+        mEntries = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100)) cChoiceValueEntry[mCount];
         for (i = 0; i < mCount && !bad; i++) {
             const char* name;
             int nameLen;
@@ -104,7 +104,7 @@ void cChoiceValueList::Parse(const char* text, int size) {
             mTriangles = 0;
         }
         if (mTriangleCount) {
-            mTriangles = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) unsigned char[mTriangleCount * 3];
+            mTriangles = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100)) unsigned char[mTriangleCount * 3];
             unsigned char* corner = mTriangles;
             for (i = 0; i < mTriangleCount && !bad; i++) {
                 const char* index;

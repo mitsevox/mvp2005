@@ -12,6 +12,7 @@
 #include "common/audio/audioaimixer.h"
 #include "common/debug/debugpages.h"
 #include "common/ai/general/basedirections.h"
+#include "common/audio/scenesounds.h"
 #include "common/audio/audiotables.h"
 #include "common/audio/crowd.h"
 #include "common/audio/speechdb.h"

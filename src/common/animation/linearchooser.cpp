@@ -40,7 +40,7 @@ void cLinearList::Parse(const char* text, int size) {
             delete[] mEntries;
             mEntries = 0;
         }
-        mEntries = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) cLinearEntry[mCount];
+        mEntries = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100)) cLinearEntry[mCount];
         int bad = 0;
         for (int i = 0; i < mCount && !bad; i++) {
             const char* name;
@@ -183,7 +183,7 @@ int cLinearChooser::ChooseAgain(cChoice* choice, cChooseContext* context) {
 }
 
 cTunables* cLinearChooser::Create() {
-    return new (gMainHeap) cLinearChooser;
+    return new (cMemHeap::sMain) cLinearChooser;
 }
 
 // Moves a value strictly inside (min, max) to the nearer end of the range.

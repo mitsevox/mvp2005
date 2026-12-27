@@ -34,5 +34,5 @@ void cScriptParticleEffect::Begin(cScriptCommandContext* context, int, float, fl
 // Allocates a new particle effect command from the game heap.
 cTunables* cScriptParticleEffect::Create()
 {
-    return new (gMainHeap) cScriptParticleEffect;
+    return new (cMemHeap::sMain) cScriptParticleEffect;
 }

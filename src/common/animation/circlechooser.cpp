@@ -35,7 +35,7 @@ void cCircleList::Parse(const char* text, int size) {
             delete[] mEntries;
             mEntries = 0;
         }
-        mEntries = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) cCircleEntry[mCount];
+        mEntries = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100)) cCircleEntry[mCount];
         int bad = 0;
         for (int i = 0; i < mCount && !bad; i++) {
             const char* name;
@@ -146,7 +146,7 @@ int cCircleChooser::ChooseAgain(cChoice* choice, cChooseContext* context) {
 }
 
 cTunables* cCircleChooser::Create() {
-    return new (gMainHeap) cCircleChooser;
+    return new (cMemHeap::sMain) cCircleChooser;
 }
 
 // Reads the angle the type names from the player's directions, as turns from 0 to 1 (mirrored

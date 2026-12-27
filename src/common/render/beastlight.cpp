@@ -178,7 +178,7 @@ void cBeastLight::Register()
 // Supplies a new light record to the tuning registry.
 cTunables* cBeastLight::Create()
 {
-    return new (gMainHeap) cBeastLight;
+    return new (cMemHeap::sMain) cBeastLight;
 }
 
 // Turns a colour from the text into one from 0 to 1.
@@ -415,7 +415,7 @@ cBeastIrradBlock::~cBeastIrradBlock()
 // Makes another record of the same kind.
 cTunables* cBeastIrradBlock::Create()
 {
-    return new (gMainHeap) cBeastIrradBlock;
+    return new (cMemHeap::sMain) cBeastIrradBlock;
 }
 
 // Lights the players again, with the ballpark's own light.

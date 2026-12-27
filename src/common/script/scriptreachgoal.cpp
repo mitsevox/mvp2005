@@ -83,5 +83,5 @@ void cScriptReachGoal::Begin(cScriptCommandContext* context, int track, float, f
 // Allocates a reach command from the game heap.
 cTunables* cScriptReachGoal::Create()
 {
-    return new (gMainHeap) cScriptReachGoal;
+    return new (cMemHeap::sMain) cScriptReachGoal;
 }

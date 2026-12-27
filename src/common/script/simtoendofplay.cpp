@@ -25,5 +25,5 @@ int cSimToEndOfPlay::Update(cScriptCommandContext* context, int, float, float, f
 // Allocates an end-of-play command on the main heap.
 cTunables* cSimToEndOfPlay::Create()
 {
-    return new (gMainHeap) cSimToEndOfPlay;
+    return new (cMemHeap::sMain) cSimToEndOfPlay;
 }

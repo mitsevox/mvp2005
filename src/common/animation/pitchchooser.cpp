@@ -23,7 +23,7 @@ cPitchChooser::~cPitchChooser() {
 }
 
 cTunables* cPitchChooser::Create() {
-    return new (gMainHeap) cPitchChooser;
+    return new (cMemHeap::sMain) cPitchChooser;
 }
 
 // When the scene's kind is 1 the player's fixed pitching signature decides; otherwise the pitcher's

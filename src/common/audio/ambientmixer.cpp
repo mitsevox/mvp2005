@@ -244,7 +244,7 @@ cAmbientAudioMixer* cAmbientAudioMixer::Find(unsigned int nameHash)
 // A new mixer for the list of tuning records.
 cTunables* cAmbientAudioMixer::Create()
 {
-    return new (gMainHeap) cAmbientAudioMixer;
+    return new (cMemHeap::sMain) cAmbientAudioMixer;
 }
 
 // Nothing has to be put back when the records are read again.

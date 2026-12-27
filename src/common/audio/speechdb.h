@@ -359,6 +359,9 @@ public:
     bool IsLoaded() const;
     bool Contains(E1 row, E2 column) const;
 
+    // Stores the column that has this number in the file.
+    void SetValue(int index, T2 id) { mpValues[index] = mpColumns->GetIndex(id); }
+
     cSpeechTable<E1, T1>* mpRows;
     cSpeechTable<E2, T2>* mpColumns;
     SpeechRange* mpRanges;
@@ -638,7 +641,8 @@ void cSpeechPivot<E1, T1, E2, T2>::Load(const char* path)
             }
             unsigned int columnId;
             ReadDelimitedUnsignedInRange(&text, &left, &columnId, 1, 1000000, '\r');
-            mpValues[value++] = mpColumns->GetIndex(columnId);
+            SetValue(value, columnId);
+            value++;
         }
         mpRanges[row].mEnd = value;
         ReleaseResourceArchiveBuffer(file, 12);
