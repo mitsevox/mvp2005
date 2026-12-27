@@ -128,5 +128,5 @@ inline int cBackend::GetTeamAtBat() const
     return GetBattingSide();
 }
 
-// The season does nothing when it is time to animate.
+// The season has nothing to draw.
 inline void cSeason::Update() {}
