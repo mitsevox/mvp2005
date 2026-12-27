@@ -21,6 +21,7 @@ trial comparison, 98.89% in the report.
 | removed checks, macros in a `do while`, conditions and helpers around the two stores, about 5,000 forms | 9 / 9 | 77.8% |
 | both stores through inlines that take the value by `const int&` | 12 / 9 | 66.7% |
 | an unread value from one of the two fields after the stores, or `Max` of the two | 9 / 9 | 77.8% |
-| an unread value from both fields after the stores: the larger of the two (used, `// FAKEMATCH:`), or their difference and a test of it | 9 / 9 | identical |
+| an unread value from both fields after the stores: the larger of the two (used, `// FAKEMATCH:`), or `bool b = mEntryInning - mEntryLead > 0;` | 9 / 9 | identical |
+| their difference in an int, and a bool that tests the int | 9 / 9 | 77.8% |
 
 Nothing in the binary shows that EA's function works such a value out.

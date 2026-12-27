@@ -5358,31 +5358,32 @@ bool cLivePlayAI::SwitchFielder(int slot, int assisted)
     if (!IsUserFielding() || (mSituation.mUnk18 == 1 && mSituation.mUnk78 == -1.0f))
         return false;
     if (mBall->mAttachedPlayer == 0) {
-        if (slot == -1) {
+        int next = slot;
+        if (next == -1) {
             float match;
-            slot = FindFielderNearSwitch(&match);
-            if (slot == -1) {
-                slot = mSituation.mSelectedFielderSlot;
-                if (slot == -1) {
-                    slot = mSituation.mUnkC;
-                    if (slot == -1)
-                        slot = INFIELD_SECONDBASE;
+            next = FindFielderNearSwitch(&match);
+            if (next == -1) {
+                next = mSituation.mSelectedFielderSlot;
+                if (next == -1) {
+                    next = mSituation.mUnkC;
+                    if (next == -1)
+                        next = INFIELD_SECONDBASE;
                 }
             }
         }
         int previous = mSituation.mSelectedFielderSlot;
         mFielderAI->ClearSecondaryFielderSlots();
         mFielderAI->ClearPrimaryFielderSlots();
-        mSituation.mSelectedFielderSlot = slot;
-        SelectFielderCatchPoint(slot);
+        mSituation.mSelectedFielderSlot = next;
+        SelectFielderCatchPoint(next);
         if (assisted == 0) {
-            mFielderAI->AddPrimaryFielderSlot(slot);
-            SelectTaskFielder(slot);
+            mFielderAI->AddPrimaryFielderSlot(next);
+            SelectTaskFielder(next);
             ClearSelectedTasks(0, 0);
             QueueTask42(0);
         } else {
-            mFielderAI->AddSecondaryFielderSlot(slot);
-            SelectTaskFielder(slot);
+            mFielderAI->AddSecondaryFielderSlot(next);
+            SelectTaskFielder(next);
             ClearSelectedTasks(0, 0);
             FieldBall();
         }
@@ -5776,6 +5777,8 @@ void cLivePlayAI::UpdateUserFielder()
         mTimes.mUseOptions = 0;
         return;
     }
+    // FAKEMATCH: nothing reads this; it puts the test for the catcher ahead of the two times.
+    bool isCatcher = slot == INFIELD_CATCHER;
     mTimes.mStickTime += gFrameStep * (1.0f / 60.0f);
     mTimes.mElapsed += gFrameStep * (1.0f / 60.0f);
     if (mTimes.mStickTime > mTimes.mStickStart
