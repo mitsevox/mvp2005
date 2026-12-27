@@ -2,7 +2,6 @@
 #define DATABASE_DESCRIPTOR_OPS_H
 
 #include "common/database/databaseindex.h"
-#include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmem.h"
 
@@ -1291,6 +1290,13 @@ struct DatabaseRecordBuffer {
     unsigned int mUnknown14;
     int mUnknown18;             // 0x18 unknown use: the third column of the club's record
     unsigned char mBytes[128];  // 0x1C runs scored in each inning
+};
+
+// Comparison view of the native base followed by one concrete row-index pointer.
+struct DatabaseIndexedDescriptorView {
+    cHashTable* mState;
+    const void* mDispatchTable;
+    cDatabaseIndex* mIndex;
 };
 
 // Clears all allocated rows before resetting the hash table's active range.

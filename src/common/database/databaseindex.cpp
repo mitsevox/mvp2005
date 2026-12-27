@@ -246,7 +246,7 @@ void DatabaseAuxiliaryTailRow16Index::Transfer(char*& cursor, DatabaseBufferTran
 cDataLookup* gColumns = 0;
 unsigned int gNumColumnUsers = 0;
 // What a column without text gives.
-const char* gEmptyText = "";
+const char* gEmptyText = "\0";
 
 // Borrows the row lookup and initializes the shared column dictionary on first use.
 cDatabaseIndex::cDatabaseIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)

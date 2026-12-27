@@ -7,9 +7,11 @@
 #include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/season.h"
+#include "common/inifile.h"
 #include "gc/exception/maingameloop.h"
 #include "common/render/native_render_api.h"
 #include "common/ai/general/fieldpoints.h"
+#include "common/ai/general/stadium.h"
 
 // Builds the scorekeeper with a fresh game and default settings.
 cBackend::cBackend(cGameConditions* conditions) : mConditions(conditions), mSettings(0)
@@ -85,6 +87,39 @@ int cBackend::IsSeasonAllStarGame() const
         || mSettings->GetGameMode() == GAMEMODE_OWNERMODE)
         return IsAllStarGame();
     return 0;
+}
+
+// Takes the "Debug Game" part of the options file, as WriteDebugSettings writes it: the stadium, who
+// plays, how hard the game is for each side, how the user fields and the two teams. A minigame's
+// stadium brings its minigame. The shipping game finds no option, so nothing is ever taken. What the
+// options go to is a guess from their names, and how a team was found by its text is not known.
+void cBackend::ReadDebugGame()
+{
+    char awayTeam[80];
+    char homeTeam[80];
+    int stadium = mConditions->mStadium;
+    if (gIniFile->GetInt("force_set_stadium", 0))
+        stadium = gIniFile->GetInt("set_stadium", 0);
+    int gameMode = mSettings->GetGameMode();
+    switch (stadium) {
+    case STADIUM_MIN1DAY:
+        gameMode = GAMEMODE_BATTINGMINIGAME2;
+        break;
+    case STADIUM_MIN2DAY:
+        gameMode = GAMEMODE_PITCHINGMINIGAME;
+        break;
+    }
+    if (gIniFile->GetInt("force_set_stadium", 0)) {
+        mConditions->SetStadium(stadium);
+        mSettings->SetGameMode(gameMode);
+        mSettings->SetController(TEAM_HOME, gIniFile->GetInt("home_controller", 0) ? 0 : -1);
+        mSettings->SetController(TEAM_AWAY, gIniFile->GetInt("away_controller", 0) ? 0 : -1);
+        mSettings->SetDifficulty(TEAM_HOME, gIniFile->GetInt("home_skill_level", 0) - 1);
+        mSettings->SetDifficulty(TEAM_AWAY, gIniFile->GetInt("away_skill_level", 0) - 1);
+        mSettings->mMode = gIniFile->GetInt("fielding_mode", 0);
+        gIniFile->GetString("away_team", awayTeam);
+        gIniFile->GetString("home_team", homeTeam);
+    }
 }
 
 // Whether this is the game the conditions are for.
