@@ -4,6 +4,9 @@
 #ifndef SKELETONNODES_H
 #define SKELETONNODES_H
 
+// How many bones a pose has room for.
+enum { kPoseBoneCount = 90 };
+
 // One number for each bone. The class's name is ours.
 class cSkeletonNodes {
 public:
@@ -55,6 +58,9 @@ public:
     static signed char sLRing;
     static signed char sRRingB;
     static signed char sLRingB;
+
+    // The bones that have a shape, in the order they were asked for; gNumShapedNodes counts them.
+    static int sShapedNodes[kPoseBoneCount];
 };
 
 // Stands where a bone number goes when no bone is meant.

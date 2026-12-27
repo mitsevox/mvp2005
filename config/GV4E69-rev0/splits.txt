@@ -162,23 +162,25 @@ common/ai/pitcher/pitcher_all.cpp:
 
 common/ai/player/player_all.cpp:
 	.text       start:0x8023BD88 end:0x80256F9C
+	.ctordtor   start:0x805A2C10 end:0x805A2C14 align:4
 	.rodata     start:0x805D7E18 end:0x805D9EA8
-	.data       start:0x8061D228 end:0x8061E4C8
+	.data       start:0x8061D228 end:0x8061E4C8 align:4
 	.bss        start:0x8068CA90 end:0x8068CD54
 	.bss        start:0x806E03EC end:0x806E07E0 align:4 common
 	.sbss       start:0x806EF9C6 end:0x806EF9CE align:1 common
 
 common/ai/runner/runner_all.cpp:
 	.text       start:0x80256F9C end:0x8026C65C
+	.ctordtor   start:0x805A2C14 end:0x805A2C18 align:4
 	.rodata     start:0x805D9EA8 end:0x805DBAD8
-	.data       start:0x8061E4C8 end:0x8061E638
+	.data       start:0x8061E4C8 end:0x8061E634 align:4
 	.bss        start:0x8068CD54 end:0x8068CE60
 
 common/animation/animation_all.cpp:
 	.text       start:0x8026C65C end:0x802ACDB4
 	.ctordtor   start:0x805A2C18 end:0x805A2C1C align:4
 	.rodata     start:0x805DBAD8 end:0x805DED88
-	.data       start:0x8061E638 end:0x8061E964
+	.data       start:0x8061E638 end:0x8061E964 align:4
 	.bss        start:0x8068CE60 end:0x8068D90C
 	.bss        start:0x806E07E0 end:0x806E0B98 align:4 common
 	.sbss       start:0x806EF9D0 end:0x806EF9DD align:4 common
