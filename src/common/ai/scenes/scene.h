@@ -10,8 +10,8 @@
 #include "common/ai/general/aibase.h"
 #include "common/ai/player/playerslots.h"
 #include "common/ai/general/aimanager.h"
-#include "common/ai/physics/collider.h"
 #include "common/ai/scenes/scenebase.h"
+#include "common/ai/scenes/scenepair.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
@@ -52,6 +52,7 @@ class cRunnerInsets;
 class cFielderGameCannon;
 class cThrowTargets;
 class cBatPhysicsActor;
+class cCollider;
 class cColliderManager;
 class cCrowdRender;
 class cFlagRender;
@@ -622,7 +623,12 @@ public:
     int Random(int range, const char* file, int line);
 
     // The player in one named field slot.
-    cPlayer* GetPlayer(ePlayerSlot slot);
+    cPlayer* GetPlayer(ePlayerSlot slot) {
+        static const int kFieldSlots = 13;
+        if (slot >= 0 && slot < kFieldSlots)
+            return mPlayers[slot];
+        return 0;
+    }
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {

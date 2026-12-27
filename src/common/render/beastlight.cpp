@@ -329,7 +329,8 @@ void cBeastLight::LightPlayer(cActorRenderClient* body, cActorRenderClient* head
 {
     EAGL::Irradiance light = ChooseLight(area, isRight, track, view);
     // Something darkened has no light along its edge.
-    if (GlobalDiffuse.x < 1.0f || GlobalDiffuse.y < 1.0f || GlobalDiffuse.z < 1.0f) {
+    if (cRenderManager::GlobalDiffuse.x < 1.0f || cRenderManager::GlobalDiffuse.y < 1.0f
+        || cRenderManager::GlobalDiffuse.z < 1.0f) {
         light.mCoefficients[7].w = 0.0f;
         light.mCoefficients[8].w = 0.0f;
         light.mCoefficients[9].w = 0.0f;

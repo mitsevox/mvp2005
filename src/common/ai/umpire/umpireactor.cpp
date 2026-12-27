@@ -213,11 +213,19 @@ void cUmpire::TrackFieldUmpireBall() {
     }
 }
 
+// One of the scene's players by field slot.
+// FAKEMATCH: the entry comes out of a call, so that its address is added up from two plain numbers.
+inline cPlayer*& GetPlayerEntry(cPlayer** players, int slot) {
+    return players[slot];
+}
+
 // Looks at one player a frame. When one within 30 feet is running at the umpire for the second
 // time in a row, the umpire hurries 8 feet out of the way.
 void cUmpire::TrackLivePlayActors() {
     if (mMotion->mTracksPlay && mScene->mUnk700->mUnk8.mUnkC && mCallDelay <= 0.0f) {
-        cPlayer* player = mScene->GetPlayer((int)mWatchedSlot);
+        int slot = mWatchedSlot;
+        cPlayer* player = slot >= kSlotPitcher && slot <= kSlotRunnerThird
+                              ? GetPlayerEntry(mScene->mPlayers, slot) : 0;
         ++mWatchedSlot;
         if (mWatchedSlot > kSlotRunnerThird)
             mWatchedSlot = kSlotPitcher;
@@ -652,13 +660,14 @@ cPlayerAction* CreateUmpireSignal(cPlayer* umpire, int signal, COORD3 facing) {
     float target = umpire->mNodes618[0]->GetHeading() +
                    AngleBetween(heading, umpire->mNodes618[0]->GetHeading());
     umpire->SetWrappedHeading(target);
-    cPlayerAction* first = umpire->TakePooledActions(2);
+    cPlayerAction* action;
+    cPlayerAction* first = action = umpire->TakePooledActions(2);
     COORD3 position = umpire->mPosition;
     COORD3 direction = Subtract(facing, position);
-    cUmpireSignalGoal* goal = first->StartUmpireSignal();
+    cUmpireSignalGoal* goal = action->StartUmpireSignal();
     goal->SetSignal(signal);
     goal->SetDirection(direction);
-    cPlayerAction* action = first->GetNext();
+    action = action->GetNext();
     action->StartStand()->SetPose(kUmpirePoseStand);
     action->SetUnk38(2);
     action->SetUnk34(2);

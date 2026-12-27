@@ -2123,6 +2123,8 @@ void cUmpireSignals::SignalThrownAway(cBallActor* ball) {
 // Has the umpire of the line that the ball crossed show that it is foul.
 void cUmpireSignals::SignalFoul(cBallActor* ball) {
     COORD3 position = ball->mPosition;
+    // FAKEMATCH: nothing reads it. z is loaded together with x.
+    const bool& isInFront = position.z > 0.0f;
     cUmpire* first = 0;
     cUmpire* third = 0;
     if (position.x <= 0.0f) {
@@ -2218,17 +2220,17 @@ float cBlownCallTunables::GetBaseProbability(int base) {
 }
 
 // Returns the registered text name for this tuning type.
-const char* cBlownCallTunables::GetName() {
+inline const char* cBlownCallTunables::GetName() {
     return gBlownCallTunablesClassName;
 }
 
 // Returns the type identifier used to look up the blown-call settings.
-unsigned int cBlownCallTunables::GetTypeId() {
+inline unsigned int cBlownCallTunables::GetTypeId() {
     return 0xD1E132A4;
 }
 
 // The optional tuning hook leaves the saved probabilities alone.
-void cBlownCallTunables::OnLoaded(unsigned int nameHash) {}
+inline void cBlownCallTunables::OnLoaded(unsigned int nameHash) {}
 
 // The phase saved with the umpire's last call.
 inline int cUmpireAI::GetDecisionPhase() {

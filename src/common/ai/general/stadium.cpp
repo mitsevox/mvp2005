@@ -952,8 +952,8 @@ static bool GetMoundHeight(COORD3* point, COORD3* normal, float* height)
     static const float moundRadius = 108.0f;
     static const float topRadius = 30.0f;
     static const float topHeight = 10.0f;
-    static COORD3 rubber = kMoundPosition;
-    static COORD3 center = Subtract(rubber, MakeCoords(25.256001f, 0.0f, 25.256001f));
+    static const COORD3 rubber = kMoundPosition;
+    static const COORD3 center = Subtract(rubber, MakeCoords(25.256001f, 0.0f, 25.256001f));
     point->y = 0.0f;
     *height = 0.0f;
     COORD3 offset = Subtract(*point, center);

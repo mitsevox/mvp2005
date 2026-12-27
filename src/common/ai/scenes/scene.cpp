@@ -1,6 +1,7 @@
 // The scene supplies gameplay AI with controller, roster and player state.
 // EA's scene.cpp path appears at 0x801A0B04. The file's extent within ai_all is still open.
 #include "common/main/tp.h"
+#include "common/ai/physics/collidermanager.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/bench/benchai.h"
@@ -1727,6 +1728,8 @@ void cTPScene::LoadDebugPitcher(int side)
         for (int i = 0; i < count; ++i) {
             sprintf(name, "debug_pitcher_%s_%d", side == TEAM_HOME ? "home" : "away", i);
             playerID = ReadDebugNumber(name);
+            // FAKEMATCH: the loop never runs, but the call keeps playerID on the stack.
+            memset(&playerID, 0, sizeof(playerID));
         }
     }
 }
@@ -2855,12 +2858,4 @@ void cSceneReplay::PressPlayButton()
         mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, mPlaying);
         mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, !mPlaying);
     }
-}
-
-// Returns the player in one named field slot.
-cPlayer* cTPScene::GetPlayer(ePlayerSlot slot)
-{
-    if (slot >= 0 && slot <= 12)
-        return mPlayers[slot];
-    return 0;
 }

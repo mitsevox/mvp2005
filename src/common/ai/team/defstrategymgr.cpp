@@ -35,14 +35,6 @@ const char* gOutfieldAlignmentNames[NUM_OUTFIELD_ALIGNMENTS] = {
     "of_extremeshift_rh", "of_extremeshift_lh",
 };
 
-// Convert the four infield positions to job indices, defaulting to index zero.
-unsigned int GetInfieldJobIndex(unsigned int position) {
-    unsigned int index = position - 2;
-    if (index <= 3)
-        return index;
-    return 0;
-}
-
 // Initializes the defensive choices before the teams take the field.
 cDefStrategyMgr::cDefStrategyMgr(cAIManager* manager, cTPScene* scene)
     : cTeamAI(manager, scene) {
@@ -55,6 +47,14 @@ cDefStrategyMgr::~cDefStrategyMgr() {}
 // Establishes default defensive choices for both clubs at game setup.
 void cDefStrategyMgr::Init() {
     Reset(1);
+}
+
+// Convert the four infield positions to job indices, defaulting to index zero.
+unsigned int GetInfieldJobIndex(unsigned int position) {
+    unsigned int index = position - 2;
+    if (index <= 3)
+        return index;
+    return 0;
 }
 
 // Restores the four standard alignment choices for both sides.

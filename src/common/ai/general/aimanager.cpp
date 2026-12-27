@@ -633,6 +633,8 @@ void cAIManager::StartBallInPlay(int code)
 {
     mUnk8.OnBallInPlay();
     mCatchCode = code;
+    // FAKEMATCH: nothing reads it. The code is stored before the switch tests it.
+    do { bool isNotPassedBall = code != 12; } while (0);
     mRunnerAI->StartBallInPlay();
     mFielderAI->StartBallInPlay(code);
     mUnk3A4->StartBallInPlay(code);

@@ -257,16 +257,3 @@ cManagerArgumentTunables* cManagerArgumentTunables::Get() {
 cTunables* cManagerArgumentTunables::Create() {
     return new (gMainHeap) cManagerArgumentTunables;
 }
-
-// The tuning system identifies the record with this class name.
-const char* cManagerArgumentTunables::GetName() {
-    return gManagerArgumentTunablesClassName;
-}
-
-// The type hash distinguishes the record from the other tunables in the list.
-unsigned int cManagerArgumentTunables::GetTypeId() {
-    return 0x575DF764;
-}
-
-// The argument tuning record needs no work in the inherited lookup callback.
-void cManagerArgumentTunables::OnLoaded(unsigned int nameHash) {}

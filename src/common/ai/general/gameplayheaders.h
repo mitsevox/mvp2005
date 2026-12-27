@@ -10,8 +10,9 @@
 #include "common/animation/animationmarkers.h"
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/render/stadiumrender.h"
-#include "common/animation/chooser.h"
 #include "gamelib/animlib/animgraph.h"
+#include "common/ai/scenes/scenebase.h"
 #include "common/ai/general/emotionmixer.h"
+#include "common/animation/chooser.h"
 
 #endif

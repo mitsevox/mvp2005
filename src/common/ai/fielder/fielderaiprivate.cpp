@@ -5,6 +5,7 @@
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/fielder/fieldersettings.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/physics/collider.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"
