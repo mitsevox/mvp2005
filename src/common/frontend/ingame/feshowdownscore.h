@@ -44,19 +44,38 @@ public:
         mDistance = total;
     }
     int GetShownDistance() const { return mShownDistance; }
-    // The number stays between 0 and the goal.
-    void SetShownDistance(int distance)
+    void SetShownDistance(int distance) { mShownDistance = distance; }
+    // The smaller of two distances.
+    static int Smaller(const int& a, const int& b)
     {
-        distance = CLAMP(distance, 0, mGoal);
-        mShownDistance = distance;
+        if (b < a)
+            return b;
+        return a;
     }
-    // Moves the number on the screen three feet closer to the real one.
+    // The larger of two distances.
+    static int Larger(const int& a, const int& b)
+    {
+        if (b > a)
+            return b;
+        return a;
+    }
+    // Moves the number on the screen three feet closer to the real one. It stays between 0 and the
+    // goal.
     void CountShownDistance()
     {
-        if (mDistance > mShownDistance)
-            SetShownDistance(MIN(mShownDistance + 3, mDistance));
-        else if (mDistance < mShownDistance)
-            SetShownDistance(MAX(mShownDistance - 3, mDistance));
+        int shown = mShownDistance;
+        int distance = mDistance;
+        if (distance > shown) {
+            shown += 3;
+            shown = Smaller(shown, distance);
+            shown = CLAMP(shown, 0, mGoal);
+            SetShownDistance(shown);
+        } else if (distance < shown) {
+            shown -= 3;
+            shown = Larger(shown, distance);
+            shown = CLAMP(shown, 0, mGoal);
+            SetShownDistance(shown);
+        }
     }
     int GetPitches() const { return mPitches; }
     void AddPitch() { ++mPitches; }

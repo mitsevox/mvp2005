@@ -10,6 +10,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"

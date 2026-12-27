@@ -1,5 +1,6 @@
 // fetextlist.cpp: a line of text that steps through several entries. See fetext.h.
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"

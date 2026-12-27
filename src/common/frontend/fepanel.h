@@ -25,8 +25,6 @@ public:
              int layer);
     virtual ~cFEPanel();
 
-    virtual int HasNoArrangements() { return 1; }
-
     // Puts the panel on the home side of a screen or on the other, for a team.
     virtual void Attach(cFEScreen* screen, int isHome, unsigned int team);
     // The user goes back to the panel before this one, or on to the next one.
@@ -50,6 +48,7 @@ public:
     // The extra panel in front of this one was closed.
     virtual void Refresh() {}
     virtual void SetController(int pad) { mController = pad; }
+    virtual int HasNoArrangements() { return 1; }
     // Only for extra panels, which open in front of the others.
     virtual void OpenExtra() {}
     virtual void CloseExtra() {}

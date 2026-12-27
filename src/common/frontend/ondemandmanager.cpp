@@ -8,6 +8,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/feplayerdata.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/filesys.h"

@@ -5,7 +5,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
-#include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/ondemandmanager.h"

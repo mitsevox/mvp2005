@@ -8,6 +8,7 @@
 #include "common/database/gamesettings.h"
 #include "common/frontend/febutton.h"
 #include "common/frontend/fechoices.h"
+#include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/femeter.h"
 #include "common/frontend/ferect.h"

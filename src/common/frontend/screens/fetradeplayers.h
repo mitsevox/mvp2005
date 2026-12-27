@@ -4,8 +4,9 @@
 #define FETRADEPLAYERS_H
 
 #include "common/frontend/fescreen.h"
-#include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 
 class cFEGridGroup;
 class cFENavBar;

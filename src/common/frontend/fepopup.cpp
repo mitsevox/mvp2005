@@ -75,11 +75,14 @@ void cFEPopup::OnEnter() {
     cFEOverlay::OnEnter();
 }
 
-// Remembers that the player has seen it: the time of a box that waits starts then.
+// Remembers whether the player sees it: the time of a box that waits starts when they do.
 void cFEPopup::Draw() {
     cFEOverlay::Draw();
-    if (IsVisible())
+    int visible = mVisible;
+    if (visible)
         mDrawn = 1;
+    else
+        mDrawn = 0;
 }
 
 // During a game the button picks a line as well.

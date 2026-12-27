@@ -101,6 +101,17 @@ void cFinanceTweaker::Register() {
     EndGroup("SponsorshipModifiers");
 }
 
+// The numbers in use, which Apply copies from the page.
+float cFinanceFactors::sFanHappiness[9];
+float cFinanceFactors::sGameImpact[6];
+float cFinanceFactors::sDrawPower[5];
+float cFinanceFactors::sConcessionShares[kNumConcessions];
+float cFinanceFactors::sSouvenirShares[kNumSouvenirs];
+float cFinanceFactors::sHappiness[3];
+float cFinanceFactors::sStadiumScore[4];
+float cFinanceFactors::sSponsorship[6];
+float cFinanceFactors::sPayroll[2];
+
 // Nothing of its own to let go of.
 cFinanceTweaker::~cFinanceTweaker() {}
 
@@ -118,38 +129,38 @@ void cFinanceTweaker::OnLoaded(unsigned int nameHash) {
 void cFinanceTweaker::Apply() {
     for (int i = 0; i < NUM_HAPPINESS_STEPS; i++) {
         float value = FanHappiness[i];
-        gFanHappinessFactors[i] = value;
+        cFinanceFactors::sFanHappiness[i] = value;
     }
     for (int i = 0; i < NUM_IMPACT_STEPS; i++) {
         float value = GameImpact[i];
-        gGameImpactFactors[i] = value;
+        cFinanceFactors::sGameImpact[i] = value;
     }
     for (int i = 0; i < NUM_DRAW_POWER_STEPS; i++) {
         float value = DrawPower[i];
-        gDrawPowerFactors[i] = value;
+        cFinanceFactors::sDrawPower[i] = value;
     }
     for (int i = 0; i < kNumConcessions; i++) {
         float value = ConcessionItems[i];
-        gConcessionShares[i] = value;
+        cFinanceFactors::sConcessionShares[i] = value;
     }
     for (int i = 0; i < kNumSouvenirs; i++) {
         float value = StoreItems[i];
-        gSouvenirShares[i] = value;
+        cFinanceFactors::sSouvenirShares[i] = value;
     }
     for (int i = 0; i < NUM_HAPPINESS_MODIFIERS; i++) {
         float value = HappinessModifiers[i];
-        gHappinessModifiers[i] = value;
+        cFinanceFactors::sHappiness[i] = value;
     }
     for (int i = 0; i < NUM_SCORE_MODIFIERS; i++) {
         float value = StadiumScoreModifiers[i];
-        gStadiumScoreModifiers[i] = value;
+        cFinanceFactors::sStadiumScore[i] = value;
     }
     for (int i = 0; i < NUM_SPONSOR_TIERS; i++) {
         float value = SponsorshipModifiers[i];
-        gSponsorshipModifiers[i] = value;
+        cFinanceFactors::sSponsorship[i] = value;
     }
     for (int i = 0; i < NUM_PAYROLL_MODIFIERS; i++) {
         float value = PayrollModifiers[i];
-        gPayrollModifiers[i] = value;
+        cFinanceFactors::sPayroll[i] = value;
     }
 }

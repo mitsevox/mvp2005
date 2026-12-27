@@ -26,7 +26,9 @@
 #include "common/frontend/feplayerdata.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fesmartoptions.h"
 #include "common/spline.h"
@@ -203,7 +205,12 @@ int GetWeekdayAbbreviationId(int weekday)
 }
 
 // The text that GetOrdinalText wrote last.
-extern unsigned short gOrdinalText[16];
+class cOrdinalText {
+public:
+    static unsigned short sText[16];
+};
+
+unsigned short cOrdinalText::sText[16];
 
 // Writes a place in an order, such as "21st". The text is there until the next call.
 unsigned short* GetOrdinalText(int number)
@@ -212,8 +219,8 @@ unsigned short* GetOrdinalText(int number)
     unsigned short suffix[8];
     USTR_frombytes(format, (const unsigned char*)"%d%s");
     if (number <= 0) {
-        USTR_frombytes(gOrdinalText, (const unsigned char*)"---");
-        return gOrdinalText;
+        USTR_frombytes(cOrdinalText::sText, (const unsigned char*)"---");
+        return cOrdinalText::sText;
     } else {
         switch (number) {
         case 11:
@@ -238,9 +245,9 @@ unsigned short* GetOrdinalText(int number)
             }
             break;
         }
-        USTR_sprintf(gOrdinalText, format, number, suffix);
+        USTR_sprintf(cOrdinalText::sText, format, number, suffix);
     }
-    return gOrdinalText;
+    return cOrdinalText::sText;
 }
 
 // Shows how a team ranks among the teams of its level: four upright meters, the higher the better,

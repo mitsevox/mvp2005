@@ -11,6 +11,7 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/ingame/feeventhandlerbmg2.h"
 #include "common/frontend/ingame/feeventhandlerpmg.h"
 #include "common/frontend/ingame/overlaymanagerpmg.h"

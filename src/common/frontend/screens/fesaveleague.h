@@ -27,6 +27,8 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
 private:
+    // For the pop-up box: the back button does nothing on a question.
+    static bool IgnoreBack() { return false; }
     void Pick();
     void AskToQuit();
     static void OnQuit(int choice, cFEMenuScreen* owner);

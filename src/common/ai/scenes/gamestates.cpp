@@ -10,6 +10,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
+#include "common/frontend/ingame/feeventhandler.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/script/scriptmanager.h"
 #include "gc/exception/gameloop.h"

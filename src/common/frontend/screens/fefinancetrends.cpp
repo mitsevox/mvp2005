@@ -10,6 +10,7 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/feutil.h"
 #include "common/audio/audio.h"
 #include "common/calendar.h"

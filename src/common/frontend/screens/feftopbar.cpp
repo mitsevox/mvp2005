@@ -6,8 +6,10 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 
 // Starts with nothing looked up or chosen.
 cFEFTopBar::cFEFTopBar(const char* name, bool visible, bool enabled, int x, int y, int width,

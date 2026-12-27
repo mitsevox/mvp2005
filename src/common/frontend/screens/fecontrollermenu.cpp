@@ -9,7 +9,9 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/feingamectrlrmenu.h"
 

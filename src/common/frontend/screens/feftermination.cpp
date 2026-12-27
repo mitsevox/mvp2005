@@ -7,6 +7,7 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 
 #include <string.h>
 

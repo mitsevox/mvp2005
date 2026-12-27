@@ -93,12 +93,6 @@ void cFERect::Draw()
     }
 }
 
-// Fades between nothing and the alpha the rectangle was made with.
-void cFERect::SetBlendAlpha(float value)
-{
-    SetAlpha(value * mFullAlpha);
-}
-
 // value picks one of 126 colors. Only the first 32 are filled in; the rest are black.
 void cFERect::SelectColor(int value)
 {

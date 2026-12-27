@@ -17,8 +17,8 @@ public:
     cFEStateTransition();
     virtual ~cFEStateTransition();
     virtual void Register();
-    virtual const char* GetName() { return ClassName(); }
     virtual unsigned int GetTypeId() { return 0x6A8513FF; }
+    virtual const char* GetName() { return ClassName(); }
     virtual cTunables* Create();
 
     static const char* ClassName() { return "cFEStateTransition"; }

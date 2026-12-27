@@ -13347,9 +13347,9 @@ float GetFanHappiness(unsigned int team, int isUpdate)
             stars = (stars - gSavedStarPower) / gSavedStarPower;
             stars += 0.5f;
             stars = MAX(MIN(stars, 1.0f), 0.0f);
-            happiness = gHappinessModifiers[0] * GetWinningHappiness(team)
-                        + gHappinessModifiers[1] * manager->GetOwnerFinances()->GetBallparkRating()
-                        + gHappinessModifiers[2] * stars;
+            happiness = cFinanceFactors::sHappiness[0] * GetWinningHappiness(team)
+                        + cFinanceFactors::sHappiness[1] * manager->GetOwnerFinances()->GetBallparkRating()
+                        + cFinanceFactors::sHappiness[2] * stars;
             happiness += GetRaceHappiness(team, happiness) * 0.2f;
             happiness = Max(Min(happiness, 1.0f), 0.0f);
             gFanHappiness = happiness;
@@ -30469,9 +30469,9 @@ float cOwnerFinances::GetBallparkRating()
 {
     float rating = 0.0f;
     cDatabaseTableManager* database = gDatabase;
-    rating = gStadiumScoreModifiers[0] * mStands->GetRating() + gStadiumScoreModifiers[1] * mStaff->GetRating()
-        + gStadiumScoreModifiers[2] * mStores->GetRating()
-        + gStadiumScoreModifiers[3] * database->GetOwnerStadium()->GetRating();
+    rating = cFinanceFactors::sStadiumScore[0] * mStands->GetRating() + cFinanceFactors::sStadiumScore[1] * mStaff->GetRating()
+        + cFinanceFactors::sStadiumScore[2] * mStores->GetRating()
+        + cFinanceFactors::sStadiumScore[3] * database->GetOwnerStadium()->GetRating();
     rating = Max(Min(rating, 1.0f), 0.0f);
     return rating;
 }
@@ -30524,9 +30524,9 @@ void cOwnerFinances::UpdatePayrollRevenue(int isNewSeason)
             mPayroll = payroll;
         } else if (change > 4000000.0f || change < -4000000.0f) {
             if (change > 0.0f)
-                revenue = change * gPayrollModifiers[0];
+                revenue = change * cFinanceFactors::sPayroll[0];
             else
-                revenue = change * gPayrollModifiers[1];
+                revenue = change * cFinanceFactors::sPayroll[1];
             if (!mWasWarned && cSeason::Get()->GetCurrentDay() != calendar->GetFirstDay()) {
                 inbox->SendOwnerNews(10);
                 mWasWarned = 1;
@@ -31529,16 +31529,16 @@ void cConcessionPrices::RecordSales()
             int sold = 0;
             float difference = GetPrice(good) - GetRange(good)->mDefault;
             if (difference == 0.0f) {
-                sold = (int)(attendance * gConcessionShares[good]);
+                sold = (int)(attendance * cFinanceFactors::sConcessionShares[good]);
             } else if (difference > 0.0f) {
                 int step = (int)(difference * 2.0f) - 1;
-                float wanted = gConcessionShares[good] * attendance;
+                float wanted = cFinanceFactors::sConcessionShares[good] * attendance;
                 const PriceEffect& effect = kDearerFood[step];
                 float change = rand() % 100;
                 change *= 0.01f;
                 change *= effect.mSpread;
                 sold = (int)(wanted
-                             - gConcessionShares[good]
+                             - cFinanceFactors::sConcessionShares[good]
                                  * (change + effect.mBase + effect.mExtra) * attendance);
             } else if (difference < 0.0f) {
                 int step = (int)(difference * -2.0f) - 1;
@@ -31546,7 +31546,7 @@ void cConcessionPrices::RecordSales()
                 float change = rand() % 100;
                 change *= 0.01f;
                 change *= effect.mSpread;
-                sold = (int)(gConcessionShares[good]
+                sold = (int)(cFinanceFactors::sConcessionShares[good]
                              * (change + effect.mBase + effect.mExtra) * attendance);
             }
             sold = Min(sold, stock);
@@ -31718,7 +31718,7 @@ void cSouvenirPrices::RecordSales()
     float wanted = 0.0f;
     for (int good = 0; good < kNumSouvenirs; ++good) {
         int sold = 0;
-        wanted = gSouvenirShares[good] * attendance;
+        wanted = cFinanceFactors::sSouvenirShares[good] * attendance;
         float difference = GetPrice(good) - GetRange(good)->mDefault;
         int step = (int)(difference / GetRange(good)->mStep - 1.0);
         int stock = mStores->GetStock(good);
@@ -32437,52 +32437,52 @@ float cOwnerAttendance::Fill(int)
 float cOwnerAttendance::GetHappinessFactor(float percentage)
 {
     if (percentage <= 20.0)
-        return gFanHappinessFactors[0];
+        return cFinanceFactors::sFanHappiness[0];
     if (percentage <= 30.0f)
-        return gFanHappinessFactors[1];
+        return cFinanceFactors::sFanHappiness[1];
     if (percentage <= 44.0f)
-        return gFanHappinessFactors[2];
+        return cFinanceFactors::sFanHappiness[2];
     if (percentage <= 55.0f)
-        return gFanHappinessFactors[3];
+        return cFinanceFactors::sFanHappiness[3];
     if (percentage <= 65.0f)
-        return gFanHappinessFactors[4];
+        return cFinanceFactors::sFanHappiness[4];
     if (percentage <= 75.0f)
-        return gFanHappinessFactors[5];
+        return cFinanceFactors::sFanHappiness[5];
     if (percentage <= 85.0f)
-        return gFanHappinessFactors[6];
+        return cFinanceFactors::sFanHappiness[6];
     if (percentage <= 94.0f)
-        return gFanHappinessFactors[7];
-    return gFanHappinessFactors[8];
+        return cFinanceFactors::sFanHappiness[7];
+    return cFinanceFactors::sFanHappiness[8];
 }
 
 // More fans come when they care about the club.
 float cOwnerAttendance::GetInterestFactor(int fanInterest)
 {
     if (fanInterest <= 2)
-        return gGameImpactFactors[0];
+        return cFinanceFactors::sGameImpact[0];
     if (fanInterest <= 4)
-        return gGameImpactFactors[1];
+        return cFinanceFactors::sGameImpact[1];
     if (fanInterest == 5)
-        return gGameImpactFactors[2];
+        return cFinanceFactors::sGameImpact[2];
     if (fanInterest <= 8)
-        return gGameImpactFactors[3];
+        return cFinanceFactors::sGameImpact[3];
     if (fanInterest <= 10)
-        return gGameImpactFactors[4];
-    return gGameImpactFactors[5];
+        return cFinanceFactors::sGameImpact[4];
+    return cFinanceFactors::sGameImpact[5];
 }
 
 // More fans come when the visitors are strong.
 float cOwnerAttendance::GetVisitorFactor(float strength)
 {
     if (strength <= 0.38f)
-        return gDrawPowerFactors[0];
+        return cFinanceFactors::sDrawPower[0];
     if (strength <= 0.54f)
-        return gDrawPowerFactors[1];
+        return cFinanceFactors::sDrawPower[1];
     if (strength <= 0.68f)
-        return gDrawPowerFactors[2];
+        return cFinanceFactors::sDrawPower[2];
     if (strength <= 0.88f)
-        return gDrawPowerFactors[3];
-    return gDrawPowerFactors[4];
+        return cFinanceFactors::sDrawPower[3];
+    return cFinanceFactors::sDrawPower[4];
 }
 
 // Saves or loads the last home game's fans.

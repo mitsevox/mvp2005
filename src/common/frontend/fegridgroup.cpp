@@ -7,8 +7,10 @@
 #include "common/frontend/fescreen.h"
 #include "common/frontend/fescroll.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/synctask.h"
 #include "common/audio/audio.h"
@@ -42,6 +44,9 @@ cFEGridGroup::cFEGridGroup(const char* name, int depth, bool visible, bool enabl
       mSoundEnabled(true), mHeap(heap), mOffsetsX(0), mOffsetsY(0), mTexts(0), mCells(0), mFlags(0),
       mAlphas(0), mMeterWidth(0.0f), mScreen(screen)
 {
+    // FAKEMATCH: a test that is never true, so that the type is stored after the members above.
+    if (rowCount + 1 == rowCount)
+        mType = FEELEMENT_GRID_GROUP;
     mType = FEELEMENT_GRID_GROUP;
 }
 

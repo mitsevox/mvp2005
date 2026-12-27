@@ -110,13 +110,11 @@ void cFEEventHandlerDistance::UpdateScore() {
     if (GetBall() && !GetBall()->IsMeasured()) {
         int counting = mDistanceAnim->mPlaying;
         int starting = mDistanceSet->mPlaying;
-        if (counting || starting) {
-            if (starting == 1 && !counting) {
-                mDistanceSet->mPlaying = 0;
-                mDistanceAnim->Start();
-            }
-        } else {
+        if (!counting && !starting) {
             findBall = true;
+        } else if (starting == 1 && !counting) {
+            mDistanceSet->mPlaying = 0;
+            mDistanceAnim->Start();
         }
     } else {
         findBall = true;

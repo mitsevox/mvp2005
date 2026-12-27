@@ -31,8 +31,12 @@ void cFEDefensivePos::ShowFielders() {
     const char* groups[] = {"PITCHERINFO", "CATCHERINFO", "FIRSTINFO",  "SECONDINFO", "THIRDINFO",
                             "SHORTINFO",   "LEFTINFO",    "CENTERINFO", "RIGHTINFO"};
     int side = !GetSceneAt(0)->GetRoster()->GetBattingSide();
-    cOnDemandManager::Get()->SetFileLimit(NUM_LINEUP_SPOTS);
-    for (int position = POSITION_PITCHER; position < NUM_LINEUP_SPOTS; ++position) {
+    int count = NUM_LINEUP_SPOTS;
+    cOnDemandManager::Get()->SetFileLimit(count);
+    int first = POSITION_PITCHER;
+    for (int i = 0; i < count; ++i) {
+        // FAKEMATCH: *& keeps the first position, a 0, in a register that is added each time.
+        int position = i + *&first;
         cFEGroup* group = Get(groups[position], true)->AsGroup();
         cPlayer* player = GetSceneAt(0)->GetLineupPlayer(side, position);
         ShowPlayerName(player, group, "NAME", true);

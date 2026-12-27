@@ -12,7 +12,7 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
-#include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/screens/fepausemenu.h"
 
 // The parts are found when the screen comes up.

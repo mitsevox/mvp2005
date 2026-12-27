@@ -4,7 +4,7 @@
 #define FETEAMPANEL_H
 
 #include "common/frontend/fepanel.h"
-#include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 
 class cFETextList;
 

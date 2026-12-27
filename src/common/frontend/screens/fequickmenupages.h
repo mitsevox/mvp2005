@@ -7,11 +7,9 @@
 #include "common/ai/scenes/scene.h"
 #include "common/database/databaselocale.h"
 #include "common/database/ingamedata/backend.h"
-#include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/fescreen.h"
 #include "common/frontend/fetext.h"
-#include "common/frontend/feutil.h"
 
 #include "realcore/realstd/ustr.h"
 
@@ -218,13 +216,13 @@ public:
     virtual ~cQuickAlignmentPage() {}
 
     virtual void Init(cFEQuickMenu* menu, cFEGroup* group);
-    // Nothing changes until another row is selected.
-    virtual void OnEnter() {}
     // Shows the choice of the row that is now selected.
     virtual void OnGridMove(cFEGridGroup* grid) {
         if (grid == mGrid)
             Apply();
     }
+    // Nothing changes until another row is selected.
+    virtual void OnEnter() {}
     virtual void SetShown(bool shown);
     // Shows the choice of the selected row on the picture.
     virtual void Apply() = 0;
