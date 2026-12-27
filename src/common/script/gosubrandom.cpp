@@ -66,5 +66,5 @@ int cGosubRandom::Update(cScriptCommandContext* context, int track, float, float
 // Allocates a random subroutine command on the game heap.
 cTunables* cGosubRandom::Create()
 {
-    return new (gMainHeap) cGosubRandom;
+    return new (cMemHeap::sMain) cGosubRandom;
 }

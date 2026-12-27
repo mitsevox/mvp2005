@@ -29,5 +29,5 @@ void cDebugPrint::OnLoaded(unsigned int nameHash)
 // Creates a text command on the main heap.
 cTunables* cDebugPrint::Create()
 {
-    return new (gMainHeap) cDebugPrint;
+    return new (cMemHeap::sMain) cDebugPrint;
 }

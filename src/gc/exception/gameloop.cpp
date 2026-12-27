@@ -175,7 +175,7 @@ void cBeastGlobals::Register()
 // Another record that lists the same globals.
 cTunables* cBeastGlobals::Create()
 {
-    return new (gMainHeap) cBeastGlobals;
+    return new (cMemHeap::sMain) cBeastGlobals;
 }
 
 // There is nothing of its own to put back.

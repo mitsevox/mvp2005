@@ -111,5 +111,5 @@ int cScriptReplay::Update(cScriptCommandContext* context, int, float start, floa
 // Allocates a replay command from the game heap.
 cTunables* cScriptReplay::Create()
 {
-    return new (gMainHeap) cScriptReplay;
+    return new (cMemHeap::sMain) cScriptReplay;
 }

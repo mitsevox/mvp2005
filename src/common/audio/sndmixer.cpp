@@ -162,7 +162,7 @@ cSndMixer* cSndMixer::Find(unsigned int nameHash)
 // Makes an empty record of the same kind.
 cTunables* cSndMixer::Create()
 {
-    return new (gMainHeap) cSndMixer;
+    return new (cMemHeap::sMain) cSndMixer;
 }
 
 // New volumes take effect at once.

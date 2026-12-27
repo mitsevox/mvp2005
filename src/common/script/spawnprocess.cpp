@@ -25,5 +25,5 @@ void cSpawnProcess::Begin(cScriptCommandContext* context, int, float, float, flo
 // Allocates a script-start command on the main heap.
 cTunables* cSpawnProcess::Create()
 {
-    return new (gMainHeap) cSpawnProcess;
+    return new (cMemHeap::sMain) cSpawnProcess;
 }

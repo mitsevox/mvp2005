@@ -104,7 +104,7 @@ cFEBEASTMomentumLogic* cFEBEASTMomentumLogic::Get()
 // Another record of the same kind.
 cTunables* cFEBEASTMomentumLogic::Create()
 {
-    return new (gMainHeap) cFEBEASTMomentumLogic;
+    return new (cMemHeap::sMain) cFEBEASTMomentumLogic;
 }
 
 // A club that has played no game gets the momentum everybody starts with. A record above one half

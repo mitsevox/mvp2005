@@ -2,15 +2,12 @@
 #define COMMENTARY_H
 
 #include "common/audio/audio.h"
+#include "common/audio/speechstate.h"
 #include "common/audio/entryring.h"
 #include "common/audio/soundbank.h"
 
-class PlayState;
-class cPlayer;
 class cPlayerRatings;
 class cSpeechDB;
-class cTPScene;
-struct PlayOut;
 
 // The situations of a game that the announcers may talk about. BaseballSounds names one to
 // Commentary::Say when it happens. The names are ours, from what makes each one happen, or from what is said

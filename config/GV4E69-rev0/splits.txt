@@ -73,8 +73,9 @@ gc/virtualmemory.cpp:
 
 common/audio/audio_all.cpp:
 	.text       start:0x8000F598 end:0x8006902C
+	.ctordtor   start:0x805A2BE0 end:0x805A2BE4 align:4
 	.rodata     start:0x805A4360 end:0x805B1DE8
-	.data       start:0x806164E0 end:0x80618FC0
+	.data       start:0x806164E0 end:0x80618FC0 align:4
 	.bss        start:0x80686CCC end:0x80687640
 	.bss        start:0x806E0270 end:0x806E02B8 align:4 common
 	.sbss       start:0x806EF990 end:0x806EF9B8 align:4 common
@@ -174,8 +175,9 @@ common/ai/runner/runner_all.cpp:
 
 common/animation/animation_all.cpp:
 	.text       start:0x8026C65C end:0x802ACDB4
+	.ctordtor   start:0x805A2C18 end:0x805A2C1C align:4
 	.rodata     start:0x805DBAD8 end:0x805DED88
-	.data       start:0x8061E638 end:0x8061E968
+	.data       start:0x8061E638 end:0x8061E964
 	.bss        start:0x8068CE60 end:0x8068D90C
 	.bss        start:0x806E07E0 end:0x806E0B98 align:4 common
 	.sbss       start:0x806EF9D0 end:0x806EF9DD align:4 common
@@ -184,7 +186,7 @@ common/assetmanager/assetmanager_all.cpp:
 	.text       start:0x802ACDB4 end:0x802CB808
 	.ctordtor   start:0x805A2C1C end:0x805A2C20 align:4
 	.rodata     start:0x805DED88 end:0x805E2430
-	.data       start:0x8061E968 end:0x8061ECA0
+	.data       start:0x8061E968 end:0x8061ECA0 align:4
 	.bss        start:0x8068D90C end:0x8068DAF4
 	.sbss       start:0x806EF9DD end:0x806EFA02 align:1 common
 

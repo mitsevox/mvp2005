@@ -3,7 +3,8 @@
 #include "common/audio/gamesounds.h"
 
 #include "realcore/realmem.h"
-#include "common/audio/scenesounds.h"
+#include "common/audio/baseballsounds.h"
+#include "common/audio/minigamesounds.h"
 
 int gNoGameSoundsSlot = -1;
 GameSounds* gGameSounds = 0;

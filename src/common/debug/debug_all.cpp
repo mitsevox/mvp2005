@@ -286,8 +286,8 @@ extern "C" void UpdateHeapFreeSpaceSamples()
     if (gDrawFPSCounter) {
         SampleHeapFreeSpace(0, &gDefaultHeapFree, &gDefaultHeapLargestFree, &gDefaultHeapMinimumFree,
                             &gDefaultHeapMinimumLargestFree);
-        if (gMainHeap != gMenuHeap) {
-            SampleHeapFreeSpace(reinterpret_cast<int>(gMainHeap), &gMainHeapFree, &gMainHeapLargestFree,
+        if (cMemHeap::sMain != gMenuHeap) {
+            SampleHeapFreeSpace(reinterpret_cast<int>(cMemHeap::sMain), &gMainHeapFree, &gMainHeapLargestFree,
                                 &gMainHeapMinimumFree, &gMainHeapMinimumLargestFree);
         }
         if (gMenuHeap) {

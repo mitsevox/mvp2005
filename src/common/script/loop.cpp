@@ -22,5 +22,5 @@ void cLoop::Begin(cScriptCommandContext* context, int track, float, float, float
 // Allocates a new loop command on the game heap.
 cTunables* cLoop::Create()
 {
-    return new (gMainHeap) cLoop;
+    return new (cMemHeap::sMain) cLoop;
 }

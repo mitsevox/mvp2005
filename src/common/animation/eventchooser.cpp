@@ -17,7 +17,7 @@ cEventChooser::~cEventChooser() {
 }
 
 cTunables* cEventChooser::Create() {
-    return new (gMainHeap) cEventChooser;
+    return new (cMemHeap::sMain) cEventChooser;
 }
 
 // The first call looks the list's names up; the event id is the last number, d.

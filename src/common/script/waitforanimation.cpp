@@ -30,5 +30,5 @@ int cWaitForAnimation::Update(cScriptCommandContext* context, int track, float, 
 // Allocates a new animation wait on the game heap.
 cTunables* cWaitForAnimation::Create()
 {
-    return new (gMainHeap) cWaitForAnimation;
+    return new (cMemHeap::sMain) cWaitForAnimation;
 }

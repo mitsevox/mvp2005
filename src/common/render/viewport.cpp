@@ -46,7 +46,7 @@ cViewport* cViewport::Find(unsigned int nameHash)
 // Supplies a new viewport record to the tuning registry.
 cTunables* cViewport::Create()
 {
-    return new (gMainHeap) cViewport;
+    return new (cMemHeap::sMain) cViewport;
 }
 
 // The record is given in fractions of the screen.

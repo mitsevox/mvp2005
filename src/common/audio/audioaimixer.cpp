@@ -142,7 +142,7 @@ cAudioAIMixer* cAudioAIMixer::Find(unsigned int nameHash)
 // Makes an empty record of the same kind.
 cTunables* cAudioAIMixer::Create()
 {
-    return new (gMainHeap) cAudioAIMixer;
+    return new (cMemHeap::sMain) cAudioAIMixer;
 }
 
 // The commentary uses only these four.

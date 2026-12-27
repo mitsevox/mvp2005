@@ -48,7 +48,7 @@ int cMatrixChooser::ChooseAgain(cChoice* choice, cChooseContext* context) {
 }
 
 cTunables* cMatrixChooser::Create() {
-    return new (gMainHeap) cMatrixChooser;
+    return new (cMemHeap::sMain) cMatrixChooser;
 }
 
 // Reads the pair of numbers the type names, mostly from the player's record, and lets the list

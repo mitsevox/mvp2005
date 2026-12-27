@@ -36,5 +36,5 @@ void cScriptWaitGoal::Begin(cScriptCommandContext* context, int track, float, fl
 // Allocates a new wait goal on the game heap.
 cTunables* cScriptWaitGoal::Create()
 {
-    return new (gMainHeap) cScriptWaitGoal;
+    return new (cMemHeap::sMain) cScriptWaitGoal;
 }

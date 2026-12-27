@@ -454,7 +454,7 @@ void cCameraBasic::OnLoaded(unsigned int nameHash) {}
 
 // Allocates a new basic camera tuning record from the game heap.
 cTunables* cCameraBasic::Create() {
-    return new (gMainHeap) cCameraBasic;
+    return new (cMemHeap::sMain) cCameraBasic;
 }
 
 // The location settings find the camera's place, and the target settings find its angles.
@@ -652,7 +652,7 @@ void cDebugCameraManual::DrawDebug(cCameraView*) {
 
 // Allocates a new manual camera tuning record from the game heap.
 cTunables* cDebugCameraManual::Create() {
-    return new (gMainHeap) cDebugCameraManual;
+    return new (cMemHeap::sMain) cDebugCameraManual;
 }
 
 // A pole 10 feet long that may grow to 20, with no offsets.
@@ -724,7 +724,7 @@ void cCameraPole::Register() {
 
 // Allocates a new pole camera tuning record from the game heap.
 cTunables* cCameraPole::Create() {
-    return new (gMainHeap) cCameraPole;
+    return new (cMemHeap::sMain) cCameraPole;
 }
 
 // Turns the lengths, which are set in feet, into inches.
@@ -936,7 +936,7 @@ void cRunnerCam::Register() {
 
 // Allocates a new runner camera tuning record from the game heap.
 cTunables* cRunnerCam::Create() {
-    return new (gMainHeap) cRunnerCam;
+    return new (cMemHeap::sMain) cRunnerCam;
 }
 
 // Stands at the runner the view tracks, moved over by the offset.

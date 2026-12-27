@@ -26,5 +26,5 @@ void cTransitionWipe::Begin(cScriptCommandContext*, int, float, float, float)
 // Creates a wipe command on the game heap.
 cTunables* cTransitionWipe::Create()
 {
-    return new (gMainHeap) cTransitionWipe;
+    return new (cMemHeap::sMain) cTransitionWipe;
 }

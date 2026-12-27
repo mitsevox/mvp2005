@@ -52,7 +52,7 @@ void cScriptTrackSequence::Parse(const char* text, int size)
         mCommands = 0;
     }
     if (mCommandCount)
-        mCommands = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100))
+        mCommands = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100))
             cScriptSequenceEntry[mCommandCount];
 
     const char* cursor = text;
@@ -221,7 +221,7 @@ void cScript::OnLoaded(unsigned int nameHash)
 // Creates an empty script record on the main heap.
 cTunables* cScript::Create()
 {
-    return new (gMainHeap) cScript;
+    return new (cMemHeap::sMain) cScript;
 }
 
 // Finds a named script in the tuning registry.

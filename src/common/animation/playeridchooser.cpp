@@ -58,11 +58,11 @@ void cPlayerIDList::Parse(const char* text, int size) {
         }
         if (pass == 0) {
             SAFE_DELETE_ARRAY(mIDs);
-            mIDs = new (gMainHeap) cPlayerIDEntry[count];
+            mIDs = new (cMemHeap::sMain) cPlayerIDEntry[count];
             SAFE_DELETE_ARRAY(mDefaults);
-            mDefaults = new (gMainHeap) int[count];
+            mDefaults = new (cMemHeap::sMain) int[count];
             SAFE_DELETE_ARRAY(mMatches);
-            mMatches = new (gMainHeap) int[count];
+            mMatches = new (cMemHeap::sMain) int[count];
             mNumIDs = count;
         }
     }
@@ -96,7 +96,7 @@ ICommonPlayerID::~ICommonPlayerID() {
 }
 
 cTunables* ICommonPlayerID::Create() {
-    return new (gMainHeap) ICommonPlayerID;
+    return new (cMemHeap::sMain) ICommonPlayerID;
 }
 
 // With one entry it is the choice; otherwise the player's signature id picks among its own
@@ -187,7 +187,7 @@ cSignatureChooser::~cSignatureChooser() {
 }
 
 cTunables* cSignatureChooser::Create() {
-    return new (gMainHeap) cSignatureChooser;
+    return new (cMemHeap::sMain) cSignatureChooser;
 }
 
 // Power swings and body types are chosen again with 3 as Choose's first number.
@@ -383,7 +383,7 @@ void cSignatureList::Parse(const char* text, int size) {
         if (pass == 0) {
             mCount = 0;
             mCapacity = count;
-            mIDs = new (gMainHeap) signed char[mCapacity * 9];
+            mIDs = new (cMemHeap::sMain) signed char[mCapacity * 9];
             SAFE_DELETE(mNames);
             mNames = (unsigned int*)mIDs;
             mAssets = (cAnimAsset**)(mNames + mCapacity);

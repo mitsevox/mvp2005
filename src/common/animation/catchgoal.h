@@ -17,6 +17,8 @@ enum eThrowZone {
     THROW_ZONE_CENTER = THROW_ZONE_MIDDLE | THROW_ZONE_CHEST
 };
 
+struct cCatchPointList;
+
 // What a play at a base hands its catch goal. The name is ours. In progress: the kinds of play and
 // the values passed with them are unresolved.
 struct cBasePlaySetup {
@@ -240,6 +242,8 @@ private:
     static cCatchSpot GetCatchSpot(cPlayer* player, int play, unsigned int sides, int spot,
                                    int miss, const float* heading, int);
     static void MirrorPoint(cPlayer* player, COORD3* point);
+
+    static cCatchPointList sCatchPoints[kCatchPointGroups];
 
     cBasePlaySetup mBasePlay; // 0x48: the play at a base, copied in by SetBasePlay
     int mAnimation;      // 0x78: the kind of catch, an eCatchKind

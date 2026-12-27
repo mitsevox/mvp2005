@@ -87,5 +87,5 @@ void cScriptRunGoal::StartRun(cPlayer* player)
 // Allocates a run command from the game heap.
 cTunables* cScriptRunGoal::Create()
 {
-    return new (gMainHeap) cScriptRunGoal;
+    return new (cMemHeap::sMain) cScriptRunGoal;
 }

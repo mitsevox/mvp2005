@@ -40,7 +40,7 @@ void cBeastStadiumRender::Register()
 // Makes another record of the same kind.
 cTunables* cBeastStadiumRender::Create()
 {
-    return new (gMainHeap) cBeastStadiumRender;
+    return new (cMemHeap::sMain) cBeastStadiumRender;
 }
 
 // The three numbers of the colour stand together in the text, so they are read apart from the rest.

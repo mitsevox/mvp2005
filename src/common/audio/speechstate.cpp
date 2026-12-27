@@ -977,12 +977,14 @@ int PlayState::GetPitcherControlMask()
             strikes += mInningStrikes[side][i];
             batters += mInningBatters[side][i];
         }
+        // FAKEMATCH: a second name for the side, so that it gets a register of its own from here on.
+        int team = side;
         float strikePart = (float)strikes / (float)(balls + strikes);
         float onBasePart = (float)(walks + hits) / (float)batters;
-        int manyWalks = mIsStarter[side] ? 4 : 3;
+        int manyWalks = mIsStarter[team] ? 4 : 3;
         if (walks >= manyWalks) {
             mask = 2;
-        } else if (strikePart > 0.7f && mUnk2F8[side] > 3 && onBasePart < 0.33f) {
+        } else if (strikePart > 0.7f && mUnk2F8[team] > 3 && onBasePart < 0.33f) {
             mask = 1;
         }
     }

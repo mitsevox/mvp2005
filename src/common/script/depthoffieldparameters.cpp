@@ -42,7 +42,7 @@ void cDepthOfFieldParameters::Register()
 // Allocates a new depth-of-field record from the game heap.
 cTunables* cDepthOfFieldParameters::Create()
 {
-    return new (gMainHeap) cDepthOfFieldParameters;
+    return new (cMemHeap::sMain) cDepthOfFieldParameters;
 }
 
 // Looks up the depth-of-field settings selected by a script command.

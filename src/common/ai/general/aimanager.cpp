@@ -1924,7 +1924,7 @@ cEmotionMixer* cEmotionMixer::Find(unsigned int nameHash)
 // Supplies a mixer record to the tuning system from the main game heap.
 cTunables* cEmotionMixer::Create()
 {
-    return new (gMainHeap) cEmotionMixer;
+    return new (cMemHeap::sMain) cEmotionMixer;
 }
 
 // This tuning record needs no work in the inherited callback.

@@ -53,7 +53,7 @@ void cSwingTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cChoos
 // Creates a swing warp on the game's main heap.
 cTunables* cSwingTimeWarp::Create()
 {
-    return new (gMainHeap) cSwingTimeWarp;
+    return new (cMemHeap::sMain) cSwingTimeWarp;
 }
 
 const char* cTimeWarp::sName = "cTimeWarp";
@@ -122,7 +122,7 @@ void cTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cChooseCont
 // Creates an event-bounded time warp on the game's main heap.
 cTunables* cTimeWarp::Create()
 {
-    return new (gMainHeap) cTimeWarp;
+    return new (cMemHeap::sMain) cTimeWarp;
 }
 
 const char* cGenericTimeWarp::sName = "cGenericTimeWarp";
@@ -216,7 +216,7 @@ void cGenericTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cCho
 // Creates a generic time warp on the game's main heap.
 cTunables* cGenericTimeWarp::Create()
 {
-    return new (gMainHeap) cGenericTimeWarp;
+    return new (cMemHeap::sMain) cGenericTimeWarp;
 }
 
 const char* cCycleTimeSpaceWarp::sName = "cCycleTimeSpaceWarp";
@@ -330,5 +330,5 @@ void cCycleTimeSpaceWarp::Apply(cWarpPlayback*, cChoice* choice, cChooseContext*
 // Creates a cycle time and space warp on the game's main heap.
 cTunables* cCycleTimeSpaceWarp::Create()
 {
-    return new (gMainHeap) cCycleTimeSpaceWarp;
+    return new (cMemHeap::sMain) cCycleTimeSpaceWarp;
 }

@@ -24,5 +24,5 @@ void cScriptCrowdCameraFlash::Begin(cScriptCommandContext* context, int, float, 
 // Allocates a new crowd flash command from the game heap.
 cTunables* cScriptCrowdCameraFlash::Create()
 {
-    return new (gMainHeap) cScriptCrowdCameraFlash;
+    return new (cMemHeap::sMain) cScriptCrowdCameraFlash;
 }

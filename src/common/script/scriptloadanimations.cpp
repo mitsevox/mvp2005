@@ -41,5 +41,5 @@ int cScriptLoadAnimations::Update(cScriptCommandContext*, int, float, float, flo
 // Allocates a new animation-bank command on the game heap.
 cTunables* cScriptLoadAnimations::Create()
 {
-    return new (gMainHeap) cScriptLoadAnimations;
+    return new (cMemHeap::sMain) cScriptLoadAnimations;
 }

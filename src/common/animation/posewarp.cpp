@@ -91,7 +91,7 @@ void cLimbLockWarp::Apply(cWarpPlayback* playback, cChoice* choice, cChooseConte
 
 // Makes a fresh limb-lock tuning record on the main heap.
 cTunables* cLimbLockWarp::Create() {
-    return new (gMainHeap) cLimbLockWarp;
+    return new (cMemHeap::sMain) cLimbLockWarp;
 }
 
 const char* cHeadingWarp::sName = "cHeadingWarp";
@@ -144,7 +144,7 @@ void cHeadingWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* context, cWar
 
 // Makes a fresh heading tuning record on the main heap.
 cTunables* cHeadingWarp::Create() {
-    return new (gMainHeap) cHeadingWarp;
+    return new (cMemHeap::sMain) cHeadingWarp;
 }
 
 const char* cTranslationWarp::sName = "cTranslationWarp";
@@ -190,5 +190,5 @@ void cTranslationWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* context, 
 
 // Makes a fresh translation tuning record on the main heap.
 cTunables* cTranslationWarp::Create() {
-    return new (gMainHeap) cTranslationWarp;
+    return new (cMemHeap::sMain) cTranslationWarp;
 }

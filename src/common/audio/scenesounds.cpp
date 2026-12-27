@@ -3,6 +3,7 @@
 #include "common/audio/scenesounds.h"
 
 #include "common/ai/batter/batterai.h"
+#include "common/ai/general/moundinfeet.h"
 #include "common/ai/general/zeropoints.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
@@ -10,6 +11,8 @@
 #include "common/camera/cameraview.h"
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/gameloop.h"
+#include "common/audio/audioaimixer.h"
+#include "common/audio/crowd.h"
 #include "common/audio/speechstate.h"
 
 // How an angle in radians becomes a number from 0 to 65535 for a full turn.

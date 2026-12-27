@@ -19,7 +19,7 @@ void cReleaseBall::Register()
 // Creates a marker on the main heap.
 cTunables* cReleaseBall::Create()
 {
-    return new (gMainHeap) cReleaseBall;
+    return new (cMemHeap::sMain) cReleaseBall;
 }
 
 // Registers the contact-phase marker with the tuning system.
@@ -28,7 +28,7 @@ cSwingContactPhase::cSwingContactPhase() : cAnimationMarker(TYPE_ID) {
 
 // Allocates a contact-phase marker on the game's main heap.
 cTunables* cSwingContactPhase::Create() {
-    return new (gMainHeap) cSwingContactPhase;
+    return new (cMemHeap::sMain) cSwingContactPhase;
 }
 
 // Registers the mistimed non-contact marker with the tuning system.
@@ -37,7 +37,7 @@ cSwingMisTimedNonContactPhase::cSwingMisTimedNonContactPhase() : cAnimationMarke
 
 // Allocates a mistimed non-contact marker on the game's main heap.
 cTunables* cSwingMisTimedNonContactPhase::Create() {
-    return new (gMainHeap) cSwingMisTimedNonContactPhase;
+    return new (cMemHeap::sMain) cSwingMisTimedNonContactPhase;
 }
 
 // Registers the sweet-spot marker with the tuning system.
@@ -46,7 +46,7 @@ cSwingSweetSpot::cSwingSweetSpot() : cAnimationMarker(TYPE_ID) {
 
 // Allocates a sweet-spot marker on the game's main heap.
 cTunables* cSwingSweetSpot::Create() {
-    return new (gMainHeap) cSwingSweetSpot;
+    return new (cMemHeap::sMain) cSwingSweetSpot;
 }
 
 // Registers the strike-plane marker with the tuning system.
@@ -55,7 +55,7 @@ cSwingBreaksStrikePlane::cSwingBreaksStrikePlane() : cAnimationMarker(TYPE_ID) {
 
 // Allocates a strike-plane marker on the game's main heap.
 cTunables* cSwingBreaksStrikePlane::Create() {
-    return new (gMainHeap) cSwingBreaksStrikePlane;
+    return new (cMemHeap::sMain) cSwingBreaksStrikePlane;
 }
 
 // Registers this marker's type with the animation tuning system.
@@ -66,7 +66,7 @@ cSwingComplete::cSwingComplete() : cAnimationMarker(TYPE_ID)
 // Creates this marker on the main heap.
 cTunables* cSwingComplete::Create()
 {
-    return new (gMainHeap) cSwingComplete;
+    return new (cMemHeap::sMain) cSwingComplete;
 }
 
 // Registers this marker under its class ID and constructs the inherited transform.
@@ -93,7 +93,7 @@ void cCatchBall::Register()
 // Creates a marker on the main heap.
 cTunables* cCatchBall::Create()
 {
-    return new (gMainHeap) cCatchBall;
+    return new (cMemHeap::sMain) cCatchBall;
 }
 
 // Records the duration when requested and delivers the event.
@@ -144,7 +144,7 @@ int cTouchBase::GetTransformLimb()
 // Creates a marker on the main heap.
 cTunables* cTouchBase::Create()
 {
-    return new (gMainHeap) cTouchBase;
+    return new (cMemHeap::sMain) cTouchBase;
 }
 
 // Registers the named marker with the animation tuning system.
@@ -160,7 +160,7 @@ void cFirstTouchBase::Register()
 // Creates the marker on the game's main heap.
 cTunables* cFirstTouchBase::Create()
 {
-    return new (gMainHeap) cFirstTouchBase;
+    return new (cMemHeap::sMain) cFirstTouchBase;
 }
 
 // Exposes the direction and spread allowed for the tag.
@@ -178,7 +178,7 @@ cTagRunner::cTagRunner() : cAnimationTransformMarker(TYPE_ID)
 // Creates a marker on the main heap.
 cTunables* cTagRunner::Create()
 {
-    return new (gMainHeap) cTagRunner;
+    return new (cMemHeap::sMain) cTagRunner;
 }
 
 // Registers the first blend point under its class hash.
@@ -189,7 +189,7 @@ cBlend1::cBlend1() : cAnimationMarker(TYPE_ID)
 // Creates a first blend marker on the game's main heap.
 cTunables* cBlend1::Create()
 {
-    return new (gMainHeap) cBlend1;
+    return new (cMemHeap::sMain) cBlend1;
 }
 
 // Registers the second blend point under its class hash.
@@ -200,7 +200,7 @@ cBlend2::cBlend2() : cAnimationMarker(TYPE_ID)
 // Creates a second blend marker on the game's main heap.
 cTunables* cBlend2::Create()
 {
-    return new (gMainHeap) cBlend2;
+    return new (cMemHeap::sMain) cBlend2;
 }
 
 // Registers the third blend point under its class hash.
@@ -211,7 +211,7 @@ cBlend3::cBlend3() : cAnimationMarker(TYPE_ID)
 // Creates a third blend marker on the game's main heap.
 cTunables* cBlend3::Create()
 {
-    return new (gMainHeap) cBlend3;
+    return new (cMemHeap::sMain) cBlend3;
 }
 
 // Starts the left marker with neutral speed and lean.
@@ -229,7 +229,7 @@ void cLeft::Register()
 // Creates the marker on the game's main heap.
 cTunables* cLeft::Create()
 {
-    return new (gMainHeap) cLeft;
+    return new (cMemHeap::sMain) cLeft;
 }
 
 // Registers the slide marker under its class hash.
@@ -240,7 +240,7 @@ cSlide::cSlide() : cAnimationMarker(TYPE_ID)
 // Creates a slide marker on the game's main heap.
 cTunables* cSlide::Create()
 {
-    return new (gMainHeap) cSlide;
+    return new (cMemHeap::sMain) cSlide;
 }
 
 // Registers this marker's type with the animation tuning system.
@@ -280,7 +280,7 @@ void cDirtEvent::Register()
 // Creates this marker on the main heap.
 cTunables* cDirtEvent::Create()
 {
-    return new (gMainHeap) cDirtEvent;
+    return new (cMemHeap::sMain) cDirtEvent;
 }
 
 // Registers this marker's type with the animation tuning system.
@@ -296,7 +296,7 @@ void cSpectacularAnimation::Register()
 // Creates this marker on the main heap.
 cTunables* cSpectacularAnimation::Create()
 {
-    return new (gMainHeap) cSpectacularAnimation;
+    return new (cMemHeap::sMain) cSpectacularAnimation;
 }
 
 // Registers this marker's type with the animation tuning system.
@@ -312,7 +312,7 @@ void cSignatureHRToFirstCelebration::Register()
 // Creates this marker on the main heap.
 cTunables* cSignatureHRToFirstCelebration::Create()
 {
-    return new (gMainHeap) cSignatureHRToFirstCelebration;
+    return new (cMemHeap::sMain) cSignatureHRToFirstCelebration;
 }
 
 // Registers this marker under its class ID and constructs the inherited transform.
@@ -329,7 +329,7 @@ void cAccessorize::Register()
 // Creates a marker on the main heap.
 cTunables* cAccessorize::Create()
 {
-    return new (gMainHeap) cAccessorize;
+    return new (cMemHeap::sMain) cAccessorize;
 }
 
 // Starts the right marker with neutral speed and lean.
@@ -347,7 +347,7 @@ void cRight::Register()
 // Creates the marker on the game's main heap.
 cTunables* cRight::Create()
 {
-    return new (gMainHeap) cRight;
+    return new (cMemHeap::sMain) cRight;
 }
 
 // Registers the named marker with the animation tuning system.
@@ -364,7 +364,7 @@ void cHitByPitch::Register()
 // Creates the marker on the game's main heap.
 cTunables* cHitByPitch::Create()
 {
-    return new (gMainHeap) cHitByPitch;
+    return new (cMemHeap::sMain) cHitByPitch;
 }
 
 // Registers the named marker with the animation tuning system.
@@ -375,7 +375,7 @@ cStartSwing::cStartSwing() : cAnimationMarker(TYPE_ID)
 // Creates the marker on the game's main heap.
 cTunables* cStartSwing::Create()
 {
-    return new (gMainHeap) cStartSwing;
+    return new (cMemHeap::sMain) cStartSwing;
 }
 
 unsigned int cEndSlide::sTypeId = HashString(ClassName(), 0);
@@ -388,7 +388,7 @@ cEndSlide::cEndSlide() : cAnimationMarker(sTypeId)
 // Creates this marker on the main heap.
 cTunables* cEndSlide::Create()
 {
-    return new (gMainHeap) cEndSlide;
+    return new (cMemHeap::sMain) cEndSlide;
 }
 
 // Registers the named marker with the animation tuning system.
@@ -399,7 +399,7 @@ cEndWarp::cEndWarp() : cAnimationMarker(TYPE_ID)
 // Creates the marker on the game's main heap.
 cTunables* cEndWarp::Create()
 {
-    return new (gMainHeap) cEndWarp;
+    return new (cMemHeap::sMain) cEndWarp;
 }
 
 unsigned int cBeginWarp::sTypeId = HashString(ClassName(), 0);
@@ -412,7 +412,7 @@ cBeginWarp::cBeginWarp() : cAnimationMarker(sTypeId)
 // Creates this marker on the main heap.
 cTunables* cBeginWarp::Create()
 {
-    return new (gMainHeap) cBeginWarp;
+    return new (cMemHeap::sMain) cBeginWarp;
 }
 
 // Registers the named marker with the animation tuning system.
@@ -435,7 +435,7 @@ void cFacialAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float
 // Creates the marker on the game's main heap.
 cTunables* cFacialAnim::Create()
 {
-    return new (gMainHeap) cFacialAnim;
+    return new (cMemHeap::sMain) cFacialAnim;
 }
 
 // The settings that stand for no hand animation.
@@ -466,7 +466,7 @@ void cHandAnim::OnLoaded(unsigned int nameHash)
 // Creates the hand marker on the main heap.
 cTunables* cHandAnim::Create()
 {
-    return new (gMainHeap) cHandAnim;
+    return new (cMemHeap::sMain) cHandAnim;
 }
 
 // Sends the hand animation state to the event listeners.
@@ -485,7 +485,7 @@ cHandAnimIdle::cHandAnimIdle() : cAnimationMarker(sTypeId)
 // Allocates the marker on the main heap.
 cTunables* cHandAnimIdle::Create()
 {
-    return new (gMainHeap) cHandAnimIdle;
+    return new (cMemHeap::sMain) cHandAnimIdle;
 }
 
 // Sends the marker without an extra numeric value.
@@ -504,7 +504,7 @@ cHandAnimClosed::cHandAnimClosed() : cAnimationMarker(sTypeId)
 // Allocates the marker on the main heap.
 cTunables* cHandAnimClosed::Create()
 {
-    return new (gMainHeap) cHandAnimClosed;
+    return new (cMemHeap::sMain) cHandAnimClosed;
 }
 
 // Sends the marker without an extra numeric value.
@@ -523,7 +523,7 @@ cHandAnimHoldBall::cHandAnimHoldBall() : cAnimationMarker(sTypeId)
 // Allocates the marker on the main heap.
 cTunables* cHandAnimHoldBall::Create()
 {
-    return new (gMainHeap) cHandAnimHoldBall;
+    return new (cMemHeap::sMain) cHandAnimHoldBall;
 }
 
 // Sends the marker without an extra numeric value.
@@ -551,7 +551,7 @@ void cHeadTracking::Register()
 // Allocates the marker on the main heap.
 cTunables* cHeadTracking::Create()
 {
-    return new (gMainHeap) cHeadTracking;
+    return new (cMemHeap::sMain) cHeadTracking;
 }
 
 // Sends the marker without an extra numeric value.
@@ -574,7 +574,7 @@ void cHatAnim::Register()
 // Creates the hat marker on the main heap.
 cTunables* cHatAnim::Create()
 {
-    return new (gMainHeap) cHatAnim;
+    return new (cMemHeap::sMain) cHatAnim;
 }
 
 // Sends the chosen notification with twice the whole-unit duration.
@@ -600,7 +600,7 @@ void cSwitchBallHand::Register()
 // Creates the marker on the game's main heap.
 cTunables* cSwitchBallHand::Create()
 {
-    return new (gMainHeap) cSwitchBallHand;
+    return new (cMemHeap::sMain) cSwitchBallHand;
 }
 
 // Registers the named marker with the animation tuning system.
@@ -622,7 +622,7 @@ void cEndCheckSwing::Dispatch(cWarpObject* target, cLibNode* listener, float, fl
 // Creates the marker on the game's main heap.
 cTunables* cEndCheckSwing::Create()
 {
-    return new (gMainHeap) cEndCheckSwing;
+    return new (cMemHeap::sMain) cEndCheckSwing;
 }
 
 // Registers the audio trigger with the shared tuning system.
@@ -642,7 +642,7 @@ void cAudioTrigger::Register()
 // Creates the audio marker on the main heap.
 cTunables* cAudioTrigger::Create()
 {
-    return new (gMainHeap) cAudioTrigger;
+    return new (cMemHeap::sMain) cAudioTrigger;
 }
 
 // Notifies listeners with the audio trigger record as the payload.
@@ -659,7 +659,7 @@ cLaunchTwoManMove::cLaunchTwoManMove() : cAnimationMarker(TYPE_ID), mAnimState(0
 // Creates the marker on the game's main heap.
 cTunables* cLaunchTwoManMove::Create()
 {
-    return new (gMainHeap) cLaunchTwoManMove;
+    return new (cMemHeap::sMain) cLaunchTwoManMove;
 }
 
 // Registers the animation state selected by this marker.
@@ -682,7 +682,7 @@ cDropBall::cDropBall() : cAnimationMarker(TYPE_ID)
 // Creates the marker on the game's main heap.
 cTunables* cDropBall::Create()
 {
-    return new (gMainHeap) cDropBall;
+    return new (cMemHeap::sMain) cDropBall;
 }
 
 // Registers the named marker with the animation tuning system.
@@ -693,7 +693,7 @@ cNoPlayerCollisions::cNoPlayerCollisions() : cAnimationMarker(TYPE_ID)
 // Creates the marker on the game's main heap.
 cTunables* cNoPlayerCollisions::Create()
 {
-    return new (gMainHeap) cNoPlayerCollisions;
+    return new (cMemHeap::sMain) cNoPlayerCollisions;
 }
 
 // Sends twice the whole-unit duration to the event listeners.
@@ -710,7 +710,7 @@ cLooseBall::cLooseBall() : cAnimationMarker(TYPE_ID)
 // Creates the marker on the game's main heap.
 cTunables* cLooseBall::Create()
 {
-    return new (gMainHeap) cLooseBall;
+    return new (cMemHeap::sMain) cLooseBall;
 }
 
 // Sends twice the whole-unit duration to the event listeners.
@@ -725,7 +725,7 @@ cLeaveToStand::cLeaveToStand() : cAnimationMarker(TYPE_ID) {
 
 // Creates the standing exit record on the main heap.
 cTunables* cLeaveToStand::Create() {
-    return new (gMainHeap) cLeaveToStand;
+    return new (cMemHeap::sMain) cLeaveToStand;
 }
 
 // Registers the running exit's type with the tuning system.
@@ -734,7 +734,7 @@ cLeaveToRun::cLeaveToRun() : cAnimationMarker(TYPE_ID) {
 
 // Creates the running exit record on the main heap.
 cTunables* cLeaveToRun::Create() {
-    return new (gMainHeap) cLeaveToRun;
+    return new (cMemHeap::sMain) cLeaveToRun;
 }
 
 // Registers the throwing exit's type with the tuning system.
@@ -743,7 +743,7 @@ cLeaveToThrow::cLeaveToThrow() : cAnimationMarker(TYPE_ID) {
 
 // Creates the throwing exit record on the main heap.
 cTunables* cLeaveToThrow::Create() {
-    return new (gMainHeap) cLeaveToThrow;
+    return new (cMemHeap::sMain) cLeaveToThrow;
 }
 
 // Registers the tagging exit's type with the tuning system.
@@ -752,7 +752,7 @@ cLeaveToTag::cLeaveToTag() : cAnimationMarker(TYPE_ID) {
 
 // Creates the tagging exit record on the main heap.
 cTunables* cLeaveToTag::Create() {
-    return new (gMainHeap) cLeaveToTag;
+    return new (cMemHeap::sMain) cLeaveToTag;
 }
 
 // Registers the named marker with the animation tuning system.
@@ -763,7 +763,7 @@ cEnterLate::cEnterLate() : cAnimationMarker(TYPE_ID)
 // Creates the marker on the game's main heap.
 cTunables* cEnterLate::Create()
 {
-    return new (gMainHeap) cEnterLate;
+    return new (cMemHeap::sMain) cEnterLate;
 }
 
 unsigned int cChangeActionState::sTypeId = HashString(ClassName(), 0);
@@ -776,7 +776,7 @@ cChangeActionState::cChangeActionState() : cAnimationMarker(sTypeId), mActionSta
 // Creates this marker on the main heap.
 cTunables* cChangeActionState::Create()
 {
-    return new (gMainHeap) cChangeActionState;
+    return new (cMemHeap::sMain) cChangeActionState;
 }
 
 // Exposes the action state to assign when this marker is dispatched.
@@ -799,5 +799,5 @@ cCollisionSyncPoint::cCollisionSyncPoint() : cAnimationMarker(TYPE_ID)
 // Creates this marker on the main heap.
 cTunables* cCollisionSyncPoint::Create()
 {
-    return new (gMainHeap) cCollisionSyncPoint;
+    return new (cMemHeap::sMain) cCollisionSyncPoint;
 }
