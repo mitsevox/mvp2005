@@ -27,8 +27,8 @@ whose plausible forms have been tried, to get a register or an instruction to la
   juggling of flags. Heavy coaxing is a body rebuilt around the compiler, or tricks stacked on each
   other: a fake match is a line or a few in a body that otherwise reads as EA's.
 - **The least odd form.** Of the forms that match, the one that takes the fewest odd lines and claims
-  the least about the game. A value stored back into its own variable claims nothing; an invented
-  setting or an invented default does.
+  the least about the game. A line that does nothing claims nothing; an invented setting or an
+  invented default does.
 - **Labelled.** `// FAKEMATCH:` stands on the line above the odd lines and says in a few words what they
   are for: `// FAKEMATCH: the value goes through r0 on its way to the call.`
 - **Recorded.** Its `source-form` row (rule 4) starts with `FAKEMATCH.` and gives the best plausible
@@ -139,16 +139,19 @@ a signal, not a cap: the reviewer reports the unit's `source-form` row count, an
 triggers a second look at whether a more natural form exists. The reviewer reports the count of
 `// FAKEMATCH:` labels beside it.
 
-**Only as a labelled fake match:** meaningless temporaries (`int tmp = x; use(tmp);` with no
-meaning), a value stored back into its own variable, a choice whose arms give the same value, aliases
-and bare blocks that exist only to order loads and stores, and inline helpers invented to push the
-compiler (a pass-through that no other code would call, around something that could be called directly).
+**Only as a labelled fake match:** small lines that do nothing. A redundant test
+(`if (x == K) return K; return x;`), a local that nothing reads, a start value that is always
+overwritten, a meaningless temporary (`int tmp = x; use(tmp);`), a value stored back into its own
+variable, a choice whose arms give the same value, aliases and bare blocks that exist only to order
+loads and stores, and inline helpers invented to push the compiler (a pass-through that no other code
+would call, around something that could be called directly).
 
 **Banned outright, with a label too:** pragmas and attributes for one function, flags changed for a
 match, raw offsets (`*(float*)((char*)this + 0x30)`), casts to a type the value is not
 (`(const COORD3&)base` where `base` is a `COORD4`: reinterpreting memory to steer codegen), inline
 asm without evidence that EA wrote that code in assembly, register variables or `register` hacks,
-`goto` as a match trick, and dead code kept for its bytes.
+`goto` as a match trick, and large dead code: a block or a whole function that never does anything,
+kept for its bytes.
 
 **Data of dropped functions** (owner, 2026-12-22). EA's linker dropped the functions the game never
 uses but kept their strings and constants, in every game object. Their source is gone, and a
