@@ -2444,6 +2444,8 @@ void cScenarioPage::ResetSituation()
         cLineupSnapshot snapshot(scene);
         snapshot.ReadDebugScenario();
         snapshot.Restore();
+        // FAKEMATCH: the strategy goes through r0 on its way to the call.
+        gForcedOffensiveStrategy = gForcedOffensiveStrategy;
         mCPUOffensiveStrategy.SetValue(gForcedOffensiveStrategy);
     }
 }
