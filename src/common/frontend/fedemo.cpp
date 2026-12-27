@@ -290,6 +290,23 @@ void cFEDemo::PrepareSoloGame(int gameMode)
     game->OnStartOfGame();
 }
 
+// A batting game, a pitching game or a home run derby.
+void cFEDemo::PrepareMiniGame()
+{
+    int game = rand() % 3;
+    switch (game) {
+    case 0:
+        PrepareSoloGame(GAMEMODE_BATTINGMINIGAME2);
+        break;
+    case 1:
+        PrepareSoloGame(GAMEMODE_PITCHINGMINIGAME);
+        break;
+    default:
+        PrepareShowdown(GAMEMODE_HRDERBY);
+        break;
+    }
+}
+
 // A game of two halves on one screen, each a game of its own: a home run derby, where each team's
 // pitcher throws to its own hitter, or a pitcher showdown, where both pitch to a third team. That one
 // is meant to differ from the first two, but the test only sends it back when all three are the same.
@@ -399,23 +416,6 @@ void cFEDemo::PrepareShowdown(int gameMode)
     }
     left->OnStartOfGame();
     right->OnStartOfGame();
-}
-
-// A batting game, a pitching game or a home run derby.
-void cFEDemo::PrepareMiniGame()
-{
-    int game = rand() % 3;
-    switch (game) {
-    case 0:
-        PrepareSoloGame(GAMEMODE_BATTINGMINIGAME2);
-        break;
-    case 1:
-        PrepareSoloGame(GAMEMODE_PITCHINGMINIGAME);
-        break;
-    default:
-        PrepareShowdown(GAMEMODE_HRDERBY);
-        break;
-    }
 }
 
 // Whether the game knows how the uniform is coloured.

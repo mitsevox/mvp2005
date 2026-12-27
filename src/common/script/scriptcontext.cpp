@@ -14,6 +14,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "common/frontend/feingame.h"
+#include "common/frontend/ingame/feeventhandler.h"
 #include "common/inifile.h"
 #include "gc/exception/maingameloop.h"
 #include "common/animation/animclientregistry.h"

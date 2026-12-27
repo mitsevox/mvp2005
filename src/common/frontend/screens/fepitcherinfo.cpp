@@ -6,6 +6,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
 #include "common/frontend/ingame/overlaymanager.h"
 #include "common/frontend/ondemandmanager.h"

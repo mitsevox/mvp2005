@@ -4,6 +4,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/fetext.h"

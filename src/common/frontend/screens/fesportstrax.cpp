@@ -11,6 +11,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/feutil.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "common/audio/audio.h"

@@ -125,6 +125,25 @@ class ComparableData(unittest.TestCase):
             make_comparable(obj, original)
             self.assertEqual(".data" in self.ends(obj), changed)
 
+    def test_a_label_gets_the_size_of_symbols_txt(self):
+        path = self.root / "a.o"
+        elf(path, [(".rodata", 1, bytes(12))],
+            [("", 0, 0, 0, 3, 1), ("lbl_80300004", 4, 0, 1, 0, 1), ("kOther", 8, 0, 1, 0, 1), ("sTable", 0, 4, 1, 1, 1)],
+            {})
+        obj = Elf(path.read_bytes())
+        obj.sections[obj.index(".rodata")][2] = ALLOC
+        comparable_data.size_labels(obj, {"lbl_80300004": 3, "sTable": 8})
+        self.assertEqual({name: s[2] for s, name in zip(*obj.symbols()) if name},
+                         {"lbl_80300004": 3, "kOther": 0, "sTable": 4})
+
+    def test_sizes_are_those_of_the_data(self):
+        config = self.root / "config" / strip_unused.VER
+        config.mkdir(parents=True)
+        (config / "symbols.txt").write_text(SYMBOLS)
+        with mock.patch.object(comparable_data, "ROOT", str(self.root)):
+            self.assertEqual(comparable_data.symbol_sizes(),
+                             {"lbl_80300000": 4, "lbl_80300004": 9, "kNext": 0x20, "sTable": 8})
+
     def test_originals_come_from_the_unit_alone(self):
         config = self.root / "config" / strip_unused.VER
         config.mkdir(parents=True)

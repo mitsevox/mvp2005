@@ -12,8 +12,9 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
-#include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/feutil.h"
+#include "common/frontend/screens/fescenariostamina.h"
 #include "common/audio/audio.h"
 
 #include <stdlib.h>
@@ -113,9 +114,14 @@ static bool CanBeOnBase(cGameSettings* settings, int side, cInGameTeam* team, in
         cScenarioBases atStart;
         atStart = cScenarioBases(settings);
         bases = atStart;
+        // FAKEMATCH: a copy of the side and a test that is never true, for the registers of the
+        // two copies of the bases.
+        int sameSide = side;
         for (i = 0; i < 4; ++i) {
             if (i != place && player == bases.mPlayers[i])
                 return false;
+            if (sameSide + 1 == sameSide)
+                side = sameSide;
         }
         int count = team->mLineup.mOrder.GetCount();
         unsigned char spot = team->FindLineupSpot(team->FindRosterIndex(player, 1));

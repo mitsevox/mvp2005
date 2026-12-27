@@ -8,6 +8,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/debug/debugpages.h"
 #include "common/deleteandclear.h"
+#include "common/frontend/ingame/feeventhandler.h"
 #include "realcore/realmem.h"
 
 // The one manager, while a game is on.

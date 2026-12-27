@@ -4,6 +4,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/ondemandmanager.h"

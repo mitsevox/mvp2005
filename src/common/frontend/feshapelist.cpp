@@ -1,5 +1,6 @@
 // feshapelist.cpp: a picture that shows one of several textures. See feshape.h.
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"

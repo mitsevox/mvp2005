@@ -9,6 +9,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/screens/fecontrollermenu.h"
 #include "gc/exception/gameloop.h"
 

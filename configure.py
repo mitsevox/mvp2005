@@ -990,7 +990,7 @@ config.libs = [
             GameObject(Matching, "common/audio/audio_all.cpp"),
             GameObject(Matching, "common/headersonly1.cpp"),
             GameObject(Matching, "common/database/database_all.cpp"),
-            GameObject(NonMatching, "common/frontend/frontend_all.cpp"),
+            GameObject(Matching, "common/frontend/frontend_all.cpp"),
             GameObject(Matching, "gc/exception/exception_all.cpp"),
             GameObject(Matching, "common/memorycard/memorycard_all.cpp"),
             GameObject(Matching, "common/headersonly2.cpp"),

@@ -456,7 +456,9 @@ def check_ours(elf, section, rows, dol, places):
 
 def find_shared(elf, index, start, end, dol, ranges, places=None):
     """Where our object has the shared text start..end: the offset that every instruction points to
-    whose twin in main.dol reads the text. places is given for an unfinished unit."""
+    whose twin in main.dol reads the text. places is given for an unfinished unit. A pointer in the
+    section that is being filled does not stand at its address yet, so of those only the number is
+    compared here; the check of main.dol holds their places."""
     wanted = dol.read(start, end)
     if not is_text(wanted):
         sys.exit(f"leftover_data: {start:#x}..{end:#x} is not one text, which a shared row needs")
@@ -478,7 +480,11 @@ def find_shared(elf, index, start, end, dol, ranges, places=None):
     def alike(users):
         if places:
             return places.read_alike(users, reads, dol, index)
-        return {ranges[elf.names[section]][0][0] + offset for section, offset in users} == reads
+        first, last = ranges[elf.names[index]][0]
+        inside = {where for where in reads if first <= where < last}
+        moving = {user for user in users if user[0] == index}
+        fixed = {ranges[elf.names[section]][0][0] + offset for section, offset in users - moving}
+        return fixed == reads - inside and len(moving) == len(inside)
 
     found = [offset for offset, users in ours.items() if alike(users)]
     if len(found) > 1:  # the other texts of a table without a name

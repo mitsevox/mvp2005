@@ -19,10 +19,11 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femeter.h"
 #include "common/frontend/fesettings.h"
-#include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/feutil.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realstd/ustr.h"
@@ -31,6 +32,11 @@
 #include <string.h>
 
 extern "C" char* strlwr(char* text);
+
+// The text list between the two arrows.
+inline cFETextList* cFEFRightBar::GetPageList() {
+    return GetPageSpin()->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
+}
 
 // The panel begins with today's game of the major league club.
 cFEFRightBar::cFEFRightBar(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -117,7 +123,7 @@ bool cFEFRightBar::OnPrevious(int pad) {
     int page = mPage;
     if (!Get("INFOMODE", true)->mEnabled)
         return false;
-    Get("INFOMODE", true)->AsSpinGroup()->OnPrevious(true);
+    GetPageSpin()->OnPrevious(true);
     do {
         if (--page < PAGE_TODAYS_GAME)
             page = PAGE_LAST;
@@ -132,7 +138,7 @@ bool cFEFRightBar::OnPrevious(int pad) {
 
 // Stops turning the pages back.
 bool cFEFRightBar::OnPreviousReleased(int pad) {
-    Get("INFOMODE", true)->AsSpinGroup()->OnPreviousReleased();
+    GetPageSpin()->OnPreviousReleased();
     return false;
 }
 
@@ -142,7 +148,7 @@ bool cFEFRightBar::OnNext(int pad) {
     int page = mPage;
     if (!Get("INFOMODE", true)->mEnabled)
         return false;
-    Get("INFOMODE", true)->AsSpinGroup()->OnNext(true);
+    GetPageSpin()->OnNext(true);
     do {
         if (page++ == PAGE_LAST)
             page = PAGE_TODAYS_GAME;
@@ -157,7 +163,7 @@ bool cFEFRightBar::OnNext(int pad) {
 
 // Stops turning the pages on.
 bool cFEFRightBar::OnNextReleased(int pad) {
-    Get("INFOMODE", true)->AsSpinGroup()->OnNextReleased();
+    GetPageSpin()->OnNextReleased();
     return false;
 }
 

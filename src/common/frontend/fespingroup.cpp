@@ -4,7 +4,9 @@
 #include "common/frontend/femeter.h"
 #include "common/frontend/fescreen.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/audio/audio.h"
 #include "common/input/controllers.h"
 

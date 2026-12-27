@@ -6,6 +6,7 @@
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/feutil.h"
 
 // The names that the layout gives to what is filled in.
@@ -94,8 +95,12 @@ void cFETSCelebrate::FillElement(cFEElement* element) {
         }
     } else if (element->GetElementType() == FEELEMENT_GROUP ||
                element->GetElementType() == FEELEMENT_GRID_GROUP) {
-        for (cFEElement* child = ((cFEGroup*)element)->mFirstChild; child;
-             child = child->mNextSibling)
+        cFEElement* child = ((cFEGroup*)element)->mFirstChild;
+        // FAKEMATCH: the first child stands apart from the loop, for the registers of this function.
+        if (child) {
             FillElement(child);
+            while ((child = child->mNextSibling) != 0)
+                FillElement(child);
+        }
     }
 }

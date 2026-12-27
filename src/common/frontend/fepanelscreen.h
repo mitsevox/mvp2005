@@ -19,12 +19,6 @@ public:
 
     virtual void Init();
     virtual void OnEnter();
-    // The bar at the bottom has these buttons.
-    virtual bool OnAccept(int pad) { return false; }
-    virtual bool OnBack(int pad) { return false; }
-    virtual bool OnButton2(int pad) { return false; }
-    virtual bool OnButton3(int pad) { return false; }
-    virtual bool OnButton4(int pad) { return false; }
     // What moves the selection goes to the panel of the controller, if it has one.
     virtual bool OnUp(int pad)
     {
@@ -128,6 +122,13 @@ public:
             return GetPanel(pad)->OnAutoAdvance(pad);
         return false;
     }
+
+    // The bar at the bottom has these buttons.
+    virtual bool OnAccept(int pad) { return false; }
+    virtual bool OnBack(int pad) { return false; }
+    virtual bool OnButton2(int pad) { return false; }
+    virtual bool OnButton3(int pad) { return false; }
+    virtual bool OnButton4(int pad) { return false; }
 
     // The panel the user of a controller is at.
     virtual cFEPanel* GetPanel(int pad) = 0;

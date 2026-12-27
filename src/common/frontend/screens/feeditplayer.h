@@ -3,9 +3,9 @@
 #ifndef FEEDITPLAYER_H
 #define FEEDITPLAYER_H
 
-#include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 #include "common/frontend/fespingroup.h"
-#include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 #include "common/frontend/screens/feplayergridscreen.h"
 
 class cFEBatPitchInfo;

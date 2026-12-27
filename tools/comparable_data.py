@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Let objdiff compare all the data of a ProDG object. No byte of the game changes.
 
-Two things in the objects of SN's compiler hide data that is the same as the original's:
+Three things in the objects of SN's compiler hide data that is the same as the original's:
 
   unnamed  objdiff compares a section up to the end of its last named symbol. GCC gives its strings and
            constants no names, so a section can count as empty. A symbol called data_end goes on the
@@ -11,6 +11,9 @@ Two things in the objects of SN's compiler hide data that is the same as the ori
   addends  SN's assembler writes the addend of a relocation into the section as well, where the
            original's objects have 0. The linker takes the addend from the relocation and overwrites the
            word, so the word becomes 0. objdiff compares the relocations themselves.
+  labels   linkonce_data.py names the constants that a pooled function uses, without a size. objdiff takes
+           such a label to reach to the next symbol, and a pointer to anything it covers for a pointer to
+           the label. So a label gets the size that symbols.txt gives it.
 
 objdiff gives a section 100% when each named symbol of the original's has an identical partner in ours,
 wherever that stands and whatever else ours holds. So a section is left as the compiler made it unless it
@@ -97,6 +100,22 @@ def add_ends(elf, ends):
     elf.add_objects([(END, section, end - 1, 1) for section, end in ends.items()])
 
 
+def symbol_sizes():
+    """{name: size} of the data symbols of symbols.txt that have a size."""
+    with open(os.path.join(ROOT, "config", VER, "symbols.txt")) as f:
+        found = re.findall(r"^(\S+) = \.\w+:0x\w+;.*\btype:object\b.*\bsize:0x(\w+)", f.read(), re.M)
+    return {name: int(size, 16) for name, size in found}
+
+
+def size_labels(elf, sizes):
+    """Give each label without a type and a size its size from sizes, {name: size}."""
+    table = elf.contents[elf.index(".symtab")]
+    sections = data_sections(elf)
+    for number, (entry, name) in enumerate(zip(*elf.symbols())):
+        if entry[5] in sections and not entry[2] and not entry[3] & 0xF and name in sizes:
+            struct.pack_into(">I", table, number * 16 + 8, sizes[name])
+
+
 def make_comparable(elf, originals):
     """Whether there was a section to change."""
     ends = {}
@@ -117,6 +136,7 @@ def main():
     args = ap.parse_args()
     with open(args.object, "rb") as f:
         elf = Elf(f.read())
+    size_labels(elf, symbol_sizes())
     if make_comparable(elf, originals(args.unit)):
         elf.write(args.object)
 

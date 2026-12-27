@@ -3,7 +3,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
-#include "common/frontend/feshape.h"
+#include "common/frontend/feshapelist.h"
 
 // Nothing of its own.
 cFEReplayExit::cFEReplayExit(const char* name, bool visible, bool enabled, int x, int y, int width,

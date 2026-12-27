@@ -9,6 +9,7 @@
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feelement.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/fetextlist.h"
 
 class cFEGridGroup;
 class cFESpinGroup;

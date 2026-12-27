@@ -6,11 +6,12 @@
 
 #include "common/ai/general/gameevent.h"
 #include "common/animation/animactor.h"
-#include "common/frontend/ingame/feeventhandler.h"
 
 class cOverlayManagerBMG;
 class cOverlayManagerGame;
 class cOverlayManagerPMG;
+class cFEEventHandler;
+class cFEEventHandlerGame;
 class cFEPitchDisplay;
 class cTPScene;
 class cBattingScores;
@@ -70,8 +71,6 @@ public:
     static void Destroy();
     virtual ~cOverlayManager();
     virtual void UpdateFrame();
-    // Does nothing: the work of a frame is in UpdateFrame.
-    virtual void Update() {}
 
     // Which mode's overlays they are.
     virtual int IsGame() { return 0; }
@@ -79,6 +78,8 @@ public:
     virtual int IsBMG() { return 0; }
     virtual int IsPMG() { return 0; }
 
+    // Does nothing: the work of a frame is in UpdateFrame.
+    virtual void Update() {}
     // Runs once, when the scenes are made.
     virtual void Init();
     // Runs before each game.
