@@ -230,7 +230,7 @@ void cPlayerPitcher::StartEntry()
     mEntryInning = mPlayer->mScene->mBackend->mGame.mState->mState.mInning;
     mInt38 = 0;
     // FAKEMATCH: nothing reads it; for the register of the 0 above.
-    int later = mEntryInning > mEntryLead ? mEntryInning : mEntryLead;
+    int unused = mEntryInning > mEntryLead ? mEntryInning : mEntryLead;
 }
 
 // Advances the counter and consumes the second flag if set.
