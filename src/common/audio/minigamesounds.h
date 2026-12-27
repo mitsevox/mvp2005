@@ -3,7 +3,6 @@
 #ifndef MINIGAMESOUNDS_H
 #define MINIGAMESOUNDS_H
 
-#include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
 #include "common/audio/scenesounds.h"
 
