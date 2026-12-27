@@ -3,6 +3,8 @@
 #ifndef AIMANAGER_H
 #define AIMANAGER_H
 
+#include "gamelib/tunables.h"
+
 class cEmotionMixer;
 class cGameEvent;
 class cPlayer;
@@ -113,6 +115,31 @@ private:
     int mPlayOffs;                 // 0x1F4
     int mWorldSeries;              // 0x1F8
     int mUnk1FC;                   // 0x1FC keeps the intensity level in game type 7
+};
+
+extern const char* gManagerArgumentTunablesClassName;
+
+// The computer manager's chance to argue close or missed calls.
+class cManagerArgumentTunables : public cTunables {
+public:
+    cManagerArgumentTunables();
+
+    void Register();
+    // The tuning record name used to identify this class.
+    const char* GetName() { return gManagerArgumentTunablesClassName; }
+    // The type identifier used by the tuning list.
+    unsigned int GetTypeId() { return 0x575DF764; }
+    cTunables* Create();
+    // Nothing has to be done once the record is loaded.
+    void OnLoaded(unsigned int nameHash) {}
+    static cManagerArgumentTunables* Get();
+
+    void SetMinimumCloseCallTimeDelta(float seconds) { mMinimumCloseCallTimeDelta = seconds; }
+    void SetProbabilityOnCloseCalls(float probability) { mProbabilityOnCloseCalls = probability; }
+
+    float mMinimumCloseCallTimeDelta;
+    float mProbabilityOnCloseCalls;
+    float mProbabilityOnBlownCalls;
 };
 
 // Saved lineup and game information used when the manager restores a scene.

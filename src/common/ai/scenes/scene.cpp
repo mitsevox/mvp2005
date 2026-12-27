@@ -12,6 +12,8 @@
 #include "common/ai/general/stadium.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/physics/bat.h"
+#include "common/ai/physics/collider.h"
+#include "common/ai/physics/collidermanager.h"
 #include "common/ai/fielder/fieldergamecannon.h"
 #include "common/ai/player/player.h"
 #include "common/ai/team/substitutionmgr.h"
@@ -1727,6 +1729,8 @@ void cTPScene::LoadDebugPitcher(int side)
         for (int i = 0; i < count; ++i) {
             sprintf(name, "debug_pitcher_%s_%d", side == TEAM_HOME ? "home" : "away", i);
             playerID = ReadDebugNumber(name);
+            // FAKEMATCH: the loop never runs, but the call keeps playerID on the stack.
+            memset(&playerID, 0, sizeof(playerID));
         }
     }
 }
@@ -2855,12 +2859,4 @@ void cSceneReplay::PressPlayButton()
         mScreen->PressButton(cFEIngameReplay::BUTTON_PLAY, mPlaying);
         mScreen->PressButton(cFEIngameReplay::BUTTON_PAUSE, !mPlaying);
     }
-}
-
-// Returns the player in one named field slot.
-cPlayer* cTPScene::GetPlayer(ePlayerSlot slot)
-{
-    if (slot >= 0 && slot <= 12)
-        return mPlayers[slot];
-    return 0;
 }

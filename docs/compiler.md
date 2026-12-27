@@ -249,6 +249,14 @@ Two build rules came with it (`GameObject` in `configure.py`):
   constants. `tools/leftover_data.py` copies those listed in `leftover_data.tsv` into the unit's
   object ([fidelity.md](fidelity.md) rule 4). It also drops the padding our object needs
   before a double only because the pieces before it are missing.
+- **Order of the inline members (2026-12-27).** The object ends with the bodies of its inline functions, in
+  the order in which the compiler reads their definitions: a class's where the class ends, one written
+  outside with `inline` where it stands. The class tables stand in the same order backwards, so the
+  tables of an object show in which order EA's headers came (`ai_all`: 0x80660548 down to 0x8065EF70).
+- **Inline functions that are always called (2026-12-27).** GCC 2.95 never takes a function in line that
+  has a static of its own. A `static const int` that is only used as a number is enough, and it leaves no
+  variable. `cTPScene::GetPlayer` (0x801C1638) stands among the class bodies and all 39 uses in its own
+  object call it: with a named constant for its bound they do, with a plain 12 none does.
 - **Strings of header inlines (2026-12-22).** Our own object has them too: ProDG writes the strings
   of every inline a file's headers define, used or not, at the start of its `.rodata` in definition
   order, and the arguments of a call to an empty inline stay as well. A run of unread strings there

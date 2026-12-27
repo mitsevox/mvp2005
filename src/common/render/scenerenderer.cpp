@@ -7,6 +7,7 @@
 #include "common/ai/general/stadium.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/physics/collider.h"
+#include "common/ai/physics/collidermanager.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
