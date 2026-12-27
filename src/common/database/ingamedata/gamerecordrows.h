@@ -19,18 +19,12 @@ public:
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
     // The table has no numbers with a fraction.
-    virtual float ReadFloat(int, unsigned int)
-    {
-        return 0.0f;
-    }
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* source, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     // A checksum of the object itself, not of its rows.
-    virtual unsigned int CalculateChecksum() const
-    {
-        return MEM_crc32(this, sizeof(*this));
-    }
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {

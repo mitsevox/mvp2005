@@ -88,8 +88,9 @@ common/headersonly1.cpp:
 
 common/database/database_all.cpp:
 	.text       start:0x80069F0C end:0x800A8910
+	.ctordtor   start:0x805A2BE8 end:0x805A2BEC align:4
 	.rodata     start:0x805B2B78 end:0x805B6E20
-	.data       start:0x80618FC8 end:0x80619968
+	.data       start:0x80618FC8 end:0x80619964
 	.bss        start:0x80687704 end:0x806878CC
 
 common/frontend/frontend_all.cpp:
