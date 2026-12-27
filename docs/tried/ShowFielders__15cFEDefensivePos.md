@@ -4,7 +4,8 @@ GV4E69-rev0, 0x80103920, `src/common/frontend/screens/fedefensivepos.cpp`. ProDG
 `-Os -G0 -ffloat-store -ffast-math`. Figures are `trial.py`'s, with our instructions for the
 original's 115. Exact since 2026-12-27 through one labelled fake match: the position is
 `i + *&first`, where `first` is the first position, 0, and the count is a local. EA's own form is
-still open. The best plausible form is the plain loop over the nine positions: 83.8% (114).
+still open. The best plausible form is the plain loop over the nine positions with a local for the
+count: 84.7% (114), and 83.8% (114) without the local.
 
 - The original has two values where ours has one: a counter that starts at 0, and a base that is
   added to it for the position. The base is 0 too, and it is never written as such: it is the
