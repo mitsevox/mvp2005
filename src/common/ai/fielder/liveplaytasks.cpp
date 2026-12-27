@@ -26,8 +26,6 @@
 
 int CompareLivePlayAngles(const void* left, const void* right);
 float AngleBetweenVectors(const COORD3& first, const COORD3& second);
-extern "C" bool fn_801F5394(cLivePlayAI* ai, cPlayer* fielder, COORD3* move, float* push);
-extern "C" void fn_801F7B60(cLivePlayAI* ai, cPlayer* fielder, int base, FielderTask* task);
 extern bool gDisableEndPlayTimer;
 
 // The play time at which a player's action picks the ball up, or -1 when they are not picking it up.
@@ -1439,7 +1437,7 @@ void cLivePlayAI::ChooseCloseFieldingTask(cPlayer* player, COORD3 target, int* t
 int cLivePlayAI::ChooseCatchPlay(cPlayer* catcher, int base, cPlayer* runner, int animation,
                                  float runnerTime, float ballTime)
 {
-    int play;
+    int play = 0;
     if (base == -1) {
         if (GetTrackedFielderSlot() == catcher->mInt460) {
             play = 8;
@@ -2869,7 +2867,7 @@ void cLivePlayAI::UpdateTask12(int slot, FielderTaskRecord* record)
         }
     } else if (ball->mAttachedPlayer == 0) {
         if (task.mUnk24 == 6)
-            fn_801F7B60(this, fielder, task.mTargetBase, &task);
+            UpdateBaseCatch(fielder, task.mTargetBase, &task);
         AdjustCatchPoint(fielder);
         if (mFielderAI->IsUserFielding() == 1)
             mFielderAI->WatchBaseControl(slot, -1);
@@ -3053,37 +3051,43 @@ void cLivePlayAI::UpdateTask35(int slot, FielderTaskRecord*)
     }
 }
 
-// Task 36 stands by for a throw to another fielder. A throw to home plate gets backed up, and after
-// any other the fielder covers first base if nobody does.
+// Task 36 stands by for a throw to another fielder, once somebody has or threw the ball. A throw to
+// home plate gets backed up, and after any other the fielder covers first base if nobody does.
 void cLivePlayAI::UpdateTask36(int slot, FielderTaskRecord*)
 {
     cPlayer* fielder = GetDefender(slot);
     cBallActor* ball = mBall;
-    if (ball->mAttachedPlayer == 0 && ball->mThrower == 0)
+    cPlayer* last = ball->mAttachedPlayer;
+    if (!last)
+        last = ball->mThrower;
+    if (!last)
         return;
     if (ball->mAttachedPlayer == fielder) {
         ClearAdditionalFielderSlot(slot);
         RefreshFielderAssignments(slot, 0);
-    } else if (ball->mAttachedPlayer == 0 && ball->mReceiver) {
-        SelectTaskFielder(slot);
-        if (mSituation.mBaseAssignments90.mSlots[BASE_HOME]
-            == ball->mReceiver->mInt460) {
-            if (IsUserFielding() == 1 && ball->mReceiver->mInt460 == INFIELD_CATCHER) {
-                ClearSelectedTasks(0, 0);
-                QueueTask48(BASE_HOME, ball->mThrower);
-            } else {
-                ClearSelectedTasks(0, 1);
-                QueueTask20(BASE_HOME, ball->mThrower);
-            }
-            QueueTask41();
-        } else {
-            ClearAdditionalFielderSlot(slot);
-            ClearSelectedTasks(0, 0);
-            QueueTask37(1.0f);
-            if (mSituation.mBaseAssignments90.mSlots[BASE_FIRST] == -1)
-                QueueBaseCoverTask(BASE_FIRST, 1);
-            else
+    } else {
+        cPlayer* receiver = ball->mReceiver;
+        if (!ball->mAttachedPlayer && receiver) {
+            SelectTaskFielder(slot);
+            if (mSituation.mBaseAssignments90.mSlots[BASE_HOME]
+                == ball->mReceiver->mInt460) {
+                if (IsUserFielding() == 1 && ball->mReceiver->mInt460 == INFIELD_CATCHER) {
+                    ClearSelectedTasks(0, 0);
+                    QueueTask48(BASE_HOME, ball->mThrower);
+                } else {
+                    ClearSelectedTasks(0, 1);
+                    QueueTask20(BASE_HOME, ball->mThrower);
+                }
                 QueueTask41();
+            } else {
+                ClearAdditionalFielderSlot(slot);
+                ClearSelectedTasks(0, 0);
+                QueueTask37(1.0f);
+                if (mSituation.mBaseAssignments90.mSlots[BASE_FIRST] == -1)
+                    QueueBaseCoverTask(BASE_FIRST, 1);
+                else
+                    QueueTask41();
+            }
         }
     }
 }
@@ -4881,9 +4885,8 @@ void cLivePlayAI::PlanBaseBackup(int slot, FielderTask* task)
             }
         } else {
             int other = -1;
-            if (mSituation.mInRundown == 1)
-                other = mSituation.mUnk654.GetOtherBase(base);
-            if (other != -1)
+            if (mSituation.mInRundown == 1
+                && (other = mSituation.mUnk654.GetOtherBase(base)) != -1)
                 from = GetBasePosition(other);
             else if (FlatDistanceSquared(ballPoint, basePoint) < FEET_SQUARED(6.0f))
                 from = kMoundPosition;
@@ -5519,16 +5522,16 @@ bool cLivePlayAI::StartUserCatch(int slot, float time, COORD3* point)
         SelectTaskFielder(slot);
         ClearSelectedTasks(0, 1);
         QueueTask42(0);
-    } else {
-        const float margin = 0.02f;
-        float left = time - mScene->GetFrameTime();
-        if (left + margin < assist)
-            assist = left + margin;
-        SetAssistTime(assist);
-        SelectTaskFielder(slot);
-        QueueTask49(point, 3, 4);
-        QueueWatchTask(-1.0f, 1, 2);
+        return true;
     }
+    const float margin = 0.02f;
+    float left = time - mScene->GetFrameTime();
+    if (left + margin < assist)
+        assist = left + margin;
+    SetAssistTime(assist);
+    SelectTaskFielder(slot);
+    QueueTask49(point, 3, 4);
+    QueueWatchTask(-1.0f, 1, 2);
     return true;
 }
 
@@ -6274,7 +6277,7 @@ void cLivePlayAI::UpdateTask43(int slot, FielderTaskRecord* record)
     int pushed = mFielderAI->ReadStickPoint(slot, &point, &push);
     if (pushed == 1) {
         COORD3 move = Subtract(point, fielder->mPosition);
-        if (fn_801F5394(this, fielder, &move, &push) == 1)
+        if (AdjustStickMove(fielder, &move, &push) == 1)
             point = Add(fielder->mPosition, move);
     }
     int base = -1;
@@ -6430,7 +6433,7 @@ void cLivePlayAI::UpdateTask42(int slot, FielderTaskRecord* record)
         task.mUnkB0 = 0;
     if (pushed == 1) {
         COORD3 move = Subtract(point, Flatten(fielder->mPosition));
-        if (fn_801F5394(this, fielder, &move, &push) == 1)
+        if (AdjustStickMove(fielder, &move, &push) == 1)
             point = Add(Flatten(fielder->mPosition), move);
     }
     if (catching == 1) {
