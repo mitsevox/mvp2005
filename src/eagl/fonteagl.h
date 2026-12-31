@@ -2,6 +2,7 @@
 #define EAGL_FONTEAGL_H
 
 #include <dolphin/gx/GXStruct.h>
+#include "eagl/viewport.h"
 #include "realgraph/realfont/font.h"
 
 struct SHAPE;
@@ -45,6 +46,8 @@ public:
     };
 
     static GeoPrimState savestate;
+    static ViewPort* gFontView; // The view port that was current when the font pass began,
+    static EAGLInternal::ProjectionType gFontProjectionType; // and its projection.
 
     static void drawarray(FONT* font, FONTCHARBUF* glyphs, int count);
     static void createfont(FONT* font);

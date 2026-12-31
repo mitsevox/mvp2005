@@ -138,7 +138,7 @@ constants out of each file's range; the unit needs no extra flag (evidence.tsv, 
 
 **EAGL (2026-12-21, EA's graphics library `libeaglSNz.a`, `src/eagl/`):** the whole library is
 ProDG 3.9.3 at `-O3 -G0` (`cflags_eagl`), without `-ffloat-store`. Its animation library, EAGLAnim
-(`eagl/eaglanim.cpp` and `eagl/skeleton.cpp`), is `-O2 -G0` (`cflags_eaglanim`). Earlier notes
+(`eagl/skeleton.cpp` and the 29 files of `eagl/anim/`), is `-O2 -G0` (`cflags_eaglanim`). Earlier notes
 had three files at `-O2`; the order of the functions in each object settled it.
 
 At `-O3` GCC 2.95 inlines small functions that nobody declared `inline`. It keeps every such
@@ -166,13 +166,13 @@ both objects have); dlopen, fonteagl and profiler_cmn again on 2026-12-23:
 | File | Exact at `-O2 -G0` | Exact at `-O3 -G0` | Order at `-O2` | Order at `-O3` |
 | --- | ---: | ---: | --- | --- |
 | dlopen.cpp | 19/21 | 21/21 | differs | same |
-| fonteagl.cpp | 8/9 | 8/9 | differs | same |
+| fonteagl.cpp, counts of 2026-12-31 | 9/9 | 9/9 | differs | same |
 | profiler_cmn.cpp | 11/13 | 13/13 | differs | same |
 | rendercontext.cpp | 54/61 | 61/61 | differs | same |
 | singledraw.cpp | 16/31 | 31/31 | differs | same |
 | state.cpp | 32/32 | 32/32 | differs | same |
 | transform.cpp | 25/31 | 31/31 | differs | same |
-| eaglanim.cpp (EAGLAnim), counts of 2026-12-23 | 225/234 | 190/234 | differs | differs |
+| anim/ (EAGLAnim, 29 files), counts of 2026-12-31 | 234/234 | 234/234 | same | differs in 4 files |
 
 modelinstance, base, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
 printmessage, spheremapmanager (from the utility library `libeaglutilSNz.a`), symbolinit and
@@ -180,6 +180,13 @@ sympool give the same counts and the same order at both levels, so they do not t
 Counts are of the functions in the original's split, instruction by instruction with relocated
 fields masked. A function order that still differs at `-O3` is a unit whose definitions are not all
 in EA's order yet.
+
+The animation library was one file per class (2026-12-31). ProDG writes the class tables of one object
+last class first; in the game the tables of the library's players go up in the order of their functions,
+so each player had an object of its own, and only the six players that MemoryPoolManager.cpp reads from
+headers and the six of FnDeltaChan.cpp stand the other way round. The code tells it too: GCC 2.95
+compiles FnStatelessQ::EvalSQT and FnStatelessF3::EvalSQT to the game's instructions only where they are
+the first functions of a file (evidence.tsv, unit rows).
 
 What the inlining looks like in the original, with the out-of-line copies still in the object:
 transform's Append* and PrependScale have the Build* and PostMult bodies and BuildRotate has

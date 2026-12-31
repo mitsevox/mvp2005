@@ -87,6 +87,15 @@ eagl/skeleton.cpp	.rodata	leftover	0x80609D40	0x80609D50	floats 0, 1, 0, 1, of f
 eagl/skeleton.cpp	.rodata	leftover	0x80609D58	0x80609D78	four pairs of the floats 0 and 1, of functions the linker dropped, before the constants of FnPoseBlender::EvalSQT
 eagl/skeleton.cpp	.rodata	leftover	0x80609D88	0x80609DAC	floats 0, 1, 57.2958, 0, 1, 0, 1, 0, 1, of functions the linker dropped, after the constants of FnPoseBlender::Eval
 eagl/skeleton.cpp	.rodata	leftover	0x80609DE8	0x80609E00	string "ScratchBuffer::mBuffer", from a function of ScratchBuffer that the linker dropped
+eagl/anim/FnPhaseChan.cpp	.rodata	leftover	0x8060A238	0x8060A258	float 0, the int-to-float double and the floats 255, 360, 180, 0.5 of a function the linker dropped, before Eval's constants: a byte turned into an angle, as PhaseChannel::GetAngle does it
+eagl/anim/FnRunBlender.cpp	.rodata	leftover	0x8060A2AC	0x8060A2B0	a zero word between the constants of SetWeight and those of EvalVel2D, a float 0 of a function the linker dropped
+eagl/anim/FnRunBlender.cpp	.rodata	leftover	0x8060A2B4	0x8060A2B8	the padding before EvalVel2D's int-to-float double, which our object needs only with the word at 0x8060A2AC in place
+eagl/anim/FnRunBlender.cpp	.rodata	leftover	0x8060A314	0x8060A320	a zero word and the int-to-float double of a function the linker dropped, between BlendFacing and ComputeRootQ
+eagl/anim/FnRunBlender.cpp	.rodata	filler	0x8060A330	0x8060A330	our object pads 4 bytes before WrapTime's int-to-float double; with the leftovers in place it needs none
+eagl/anim/FnRunBlender.cpp	.rodata	leftover	0x8060A338	0x8060A34C	floats 1, 0.5, 0, 10000000, -10000000 of functions the linker dropped, between WrapTime and ComputeStartRootQ
+eagl/anim/FnRunBlender.cpp	.rodata	filler	0x8060A350	0x8060A350	our object pads 4 bytes before ComputeEndRootQ's int-to-float double; with the leftovers in place it needs none
+eagl/anim/FnTurnBlender.cpp	.rodata	leftover	0x8060A468	0x8060A478	floats 1, 0.5, 0 and a zero word of functions the linker dropped, before WrapTime's constant
+eagl/anim/FnTurnBlender.cpp	.rodata	leftover	0x8060A480	0x8060A488	float 1 and a zero word of a function the linker dropped, after the last constant our code uses
 eagl/irradiance.cpp	.rodata	leftover	0x8060CA74	0x8060CA88	floats 0.5, 0, 20, 1, 20, of functions the linker dropped between UpdateCoeffs and AddScaled
 eagl/irradiance.cpp	.rodata	filler	0x8060CA88	0x8060CA88	our object pads 4 bytes before AddScaled's int-to-float double; with the leftovers in place it needs none
 eagl/irradiance.cpp	.rodata	leftover	0x8060CA94	0x8060CAB8	padding, two pairs of the int-to-float double and 255, and a zero word, of functions the linker dropped between AddScaled and Clear

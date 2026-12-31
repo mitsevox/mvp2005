@@ -1,11 +1,22 @@
-# FnRawStateChan::EvalState
+# FnRawStateChan::EvalState (0x803BE2E0)
 
-GV4E69-rev0, 0x803BE2E0, 0x1E0 bytes. It finds the key at or before a time, from the key found last, and unpacks it. The backward loop compares the time with the key's address read as a float (stw and lfs at stack +8), so it practically always stops at its first key.
+Finds the key at or before a time, from the key found last, and unpacks its state. Exact since 2026-12-31 through
+one labelled fake match, a copy of the key in the backward search. EA's own form is still open. That search
+compares the time with the bits of the key's address (stw and lfs at stack +8), so it practically always stops at
+its first key. The target keeps the key in a second register from before the test to the Decode call.
 
-| Form | Instruction trial | Finding |
-| --- | --- | --- |
-| `*(float*)channel->GetKey(i)` for the time and `channel->GetKey(i) + sizeof(float)` for the state, through two inline members, at every use | 129 instructions of 120 | The key's address isn't kept from the test to the Decode call. |
-| The key in a variable, GetKeys with both ends written out | 118 to 120 | Each arm of GetKeys adds up its own address inside the loops. The target adds once before the loop. |
-| The end of the fields from its own function (GetFieldsEnd) | 119 | The address moves out of both loops. |
-| key = GetKeys(), then key += offset (committed) | 120 instructions, 90.8% | In the backward loop the key size is still used from the first register instead of a copy, and the two start addresses change places. |
-| The float read in an inline function of its own | 119, 120 | No closer. |
+The percentages are from trial.py. In the first ten rows StateKey is a class with one pointer, as in the source.
+
+| C++ form | GV4E69-rev0 |
+| --- | --- |
+| GetKey makes a StateKey and returns it, no copy in the loop | 121 instructions of 120, 92.9%. |
+| The state's address in a local before the test | 124 instructions, 92.6%. |
+| GetKey returns the sum, no copy in the loop | 120 instructions, 90.0%. |
+| The backward search adds up GetKeys() and the offset itself, in one or two statements | 120 instructions, 90.0%. |
+| A StateKey declared in the loop | 120 instructions, 90.0%. |
+| The key's time, or the state's address after the test, in a local | 120 instructions, 90.0%. |
+| The key's own time, not its address | 118 instructions, 84.0%. |
+| mKeySize read directly | 119 instructions, 82.0%. |
+| A copy constructor for StateKey | 127 instructions, 41.3%. |
+| `StateKey found = key;` before the test, `found` given to Decode (used, `// FAKEMATCH:`) | Identical, 120 instructions. |
+| Plain pointers in place of StateKey, with or without the copy | 120 instructions, 90.0%. |

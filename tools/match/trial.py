@@ -55,11 +55,11 @@ def text_symbols(obj):
 
 
 def reloc_target(sym, names):
-    m = re.match(r"\.text\+0x([0-9a-f]+)$", sym)
+    m = re.match(r"\.text(?:\+0x([0-9a-f]+))?$", sym)
     if m:
         # A call to a function in this object, or a branch inside one (SN's assembler keeps a
         # relocation on some local branches): written as objdump writes the target's branches.
-        at = int(m.group(1), 16)
+        at = int(m.group(1) or "0", 16)
         starts = [s for s in names if s <= at]
         if starts:
             start = max(starts)

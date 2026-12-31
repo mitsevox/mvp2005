@@ -20,11 +20,11 @@ extern "C" int MEM_free(void* pointer);
 
 namespace EAGL {
 
-extern ViewPort* gFontView;
-extern EAGLInternal::ProjectionType gFontProjectionType;
-
 // Keeps the primitive settings used while drawing glyphs.
 GeoPrimState EAGLFont::savestate;
+
+ViewPort* EAGLFont::gFontView;
+EAGLInternal::ProjectionType EAGLFont::gFontProjectionType;
 
 // The GX format of each direct-colour font atlas.
 FontFormat TexConvTable[] = {
@@ -78,14 +78,16 @@ void EAGLFont::drawarray(FONT* font, FONTCHARBUF* glyphs, int count) {
     GXBegin(GX_QUADS, GX_VTXFMT7, count * 4);
     for (int i = 0; i < count; ++i) {
         const FONTCHAR* glyph = glyphs[i].ch;
-        float yScale = GetFloatState(states, Y_SCALE);
+        float x = glyphs[i].x - 0.5f;
+        float y = glyphs[i].y - 0.5f;
         float xScale = GetFloatState(states, X_SCALE);
-        float left = glyphs[i].x - 0.5f + glyph->xoffset * xScale;
-        float top = glyphs[i].y - 0.5f + glyph->yoffset * yScale;
+        float yScale = GetFloatState(states, Y_SCALE);
+        float left = x + glyph->xoffset * xScale;
+        float top = y + glyph->yoffset * yScale;
         float width = (float)glyph->width + 1.0f;
         float height = (float)glyph->height + 1.0f;
-        float bottom = top + height * yScale;
         float right = left + width * xScale;
+        float bottom = top + height * yScale;
 
         float u = (float)glyph->u + GetFloatState(states, U_OFFSET);
         float v = (float)glyph->v + GetFloatState(states, V_OFFSET);

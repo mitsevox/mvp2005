@@ -1,12 +1,17 @@
-# FnPoseAnim::EvalPose
+# FnPoseAnim::EvalPose (0x803D4B60)
 
-GV4E69-rev0, 0x803D4B60, 0x52C bytes. It blends two poses of a palette: it finds the keys around the time, then blends the positions and rotations of the bones. 329 instructions of 331, 60.9% alike. The target keeps a second copy of the key and of a frame number, multiplies the pose index in another order, and copies the count again before the rotation loop.
+Blends two poses of a palette: it finds the keys around the time, then blends the positions and rotations of the
+bones. Exact since 2026-12-31 through one labelled fake match, a second limit on the key that never acts. EA's own
+form is still open. The target copies the last key's number (lhz r0; mr r6,r0) and the address of the frame numbers
+(mr r5,r8) one after the other.
 
-| Form | Instruction trial | Finding |
-| --- | --- | --- |
-| The committed form | 329 instructions, 60.9% | Two copies are missing. |
-| The search in an inline function that takes the map, the player or the frame numbers | 60.9% or lower | No form has both copies. |
-| The search with a variable of its own | 330 instructions, 59.9% | One copy more, in another place. |
-| The frame numbers and the frame count from the members or from locals at the top | 60.9% or lower | The same. |
-| The next pose's index, the first index or both read where they are used; the factors swapped | 60.9% or lower | The product keeps its order. |
-| The rotations in a while loop | 328 instructions, 60.7% | |
+The percentages are from trial.py. Every row but the last leaves the second limit out.
+
+| C++ form | GV4E69-rev0 |
+| --- | --- |
+| `key = Max(start, 0)`, Max with `const int&` | 331 instructions of 331, 99.7%. Only the two copies change places. |
+| The same with the address of the frame numbers in a local | 330 instructions, 88.4%. |
+| No limit, the address in a local | 329 instructions, 87.9%. |
+| Max by value, or `if (start < 0) start = 0; key = start;` | 334 instructions, 74.6%. |
+| No limit, `?:`, or `if (key < 0) key = 0;` alone | 333 instructions, 74.4%. |
+| `Max(start, 0)`, then `if (key < 0) key = 0;` (used, `// FAKEMATCH:`) | Identical, 331 instructions. |
