@@ -8,11 +8,9 @@ void Snd::Util::ReallocBuf(void **buffer, int *curSize, int newMinSize, int size
         if (oldSize == 0) {
             *curSize = newMinSize;
         } else {
-            int newSize = oldSize;
-            while (newSize < newMinSize) {
-                newSize *= 2;
+            while (*curSize < newMinSize) {
+                *curSize *= 2;
             }
-            *curSize = newSize;
         }
         void *oldBuffer = *buffer;
         void *newBuffer = SNDMEMI_allocz(*curSize * sizeofDataType);

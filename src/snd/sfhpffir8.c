@@ -18,13 +18,13 @@ int SFILTER_hpfFIR8(void *state, int count, void *input, void *output, int) {
 
 // Starts the high-pass filter with no input history or connected filters.
 int SFILTER_createHPFFIR8(HPFSTATE *state) {
-    state->link.restore = 0;
-    state->link.filter = SFILTER_hpfFIR8;
     state->link.next = 0;
     state->link.unk0C = 0;
     state->link.prev = 0;
     state->link.unk14 = 0;
     state->link.unk1B = 0;
+    state->link.restore = 0;
+    state->link.filter = SFILTER_hpfFIR8;
     SNDI_fir8init(&state->fir);
     return 0;
 }

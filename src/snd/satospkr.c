@@ -29,6 +29,11 @@ void SNDI_aztospkrvol(int azimuth, float *levels) {
     }
 }
 
+// Packs a gain of 0 to 1 into the byte the speaker table keeps.
+static inline unsigned char GainToByte(float gain) {
+    return SNDI_ftoiround(gain * 255.0f);
+}
+
 // Works out each speaker's gain for 256 angles of a source around the listener. A source sounds from the
 // two speakers it stands between, and past the last speaker from the last and the first.
 void SNDI_precalcaztospkrvol() {
@@ -54,23 +59,23 @@ void SNDI_precalcaztospkrvol() {
         if (azimuth <= lbl_8069CBA8[0]) {
             if (sndgs.sso.set.outputchannels > 4) {
                 SNDI_equalpower(&gains, lbl_8069CBA8[0], lbl_8069CBA8[1], azimuth);
-                sndaztospkr[0][angle] = SNDI_ftoiround(gains.first * 255.0f);
-                sndaztospkr[1][angle] = SNDI_ftoiround(gains.second * 255.0f);
+                sndaztospkr[0][angle] = GainToByte(gains.first);
+                sndaztospkr[1][angle] = GainToByte(gains.second);
             } else {
                 SNDI_equalpower(&gains, lbl_8069CBA8[0], lbl_8069CBA8[sndgs.sso.set.outputchannels - 1] - 360.0f, azimuth);
-                sndaztospkr[0][angle] = SNDI_ftoiround(gains.first * 255.0f);
-                sndaztospkr[sndgs.sso.set.outputchannels - 1][angle] = SNDI_ftoiround(gains.second * 255.0f);
+                sndaztospkr[0][angle] = GainToByte(gains.first);
+                sndaztospkr[sndgs.sso.set.outputchannels - 1][angle] = GainToByte(gains.second);
             }
         } else if (azimuth >= lbl_8069CBA8[sndgs.sso.set.outputchannels - 1]) {
             SNDI_equalpower(&gains, lbl_8069CBA8[0], lbl_8069CBA8[sndgs.sso.set.outputchannels - 1] - 360.0f, azimuth - 360.0f);
-            sndaztospkr[0][angle] = SNDI_ftoiround(gains.first * 255.0f);
-            sndaztospkr[sndgs.sso.set.outputchannels - 1][angle] = SNDI_ftoiround(gains.second * 255.0f);
+            sndaztospkr[0][angle] = GainToByte(gains.first);
+            sndaztospkr[sndgs.sso.set.outputchannels - 1][angle] = GainToByte(gains.second);
         } else {
             for (i = 0; i < sndgs.sso.set.outputchannels; ++i) {
                 if (azimuth >= lbl_8069CBA8[i] && azimuth <= lbl_8069CBA8[i + 1]) {
                     SNDI_equalpower(&gains, lbl_8069CBA8[i], lbl_8069CBA8[i + 1], azimuth);
-                    sndaztospkr[i][angle] = SNDI_ftoiround(gains.first * 255.0f);
-                    sndaztospkr[i + 1][angle] = SNDI_ftoiround(gains.second * 255.0f);
+                    sndaztospkr[i][angle] = GainToByte(gains.first);
+                    sndaztospkr[i + 1][angle] = GainToByte(gains.second);
                 }
             }
         }
