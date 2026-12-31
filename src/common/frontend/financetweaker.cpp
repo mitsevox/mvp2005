@@ -1,3 +1,4 @@
+#include "common/database/financefactors.h"
 #include "common/frontend/financetweaker.h"
 
 // Everything is 0 until the record is read.

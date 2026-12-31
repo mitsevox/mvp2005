@@ -1,7 +1,7 @@
 #ifndef DATABASE_PACKING_H
 #define DATABASE_PACKING_H
 
-#include "common/database/databasedescriptorops.h"
+#include "common/database/databasetableindexes.h"
 
 // Makes a manager's row from its compact form.
 DatabaseWideRowIndex::Row* UnpackDatabaseTable0Row(DatabaseWideRowIndex::Row* destination,

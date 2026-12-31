@@ -1,10 +1,13 @@
 #include "common/frontend/screens/fecsassets.h"
 
+#include "common/database/concessionstands.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/ownerledger.h"
 #include "common/database/ownerstadium.h"
+#include "common/database/ownerstaff.h"
+#include "common/database/souvenirstores.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"

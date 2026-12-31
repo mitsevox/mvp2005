@@ -4,7 +4,7 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"
-#include "common/database/owneritems.h"
+#include "common/database/ownerpromotions.h"
 #include "common/database/season.h"
 #include "common/database/seasoncalendar.h"
 #include "common/frontend/fegridgroup.h"

@@ -2,8 +2,8 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/database/ownerfinances.h"
-#include "common/database/owneritems.h"
 #include "common/database/ownerstadium.h"
+#include "common/database/ticketprices.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
