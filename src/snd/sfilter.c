@@ -27,12 +27,10 @@ extern "C" void SFILTER_remove(SNDFILTERLINK **head, SNDFILTERLINK *filter) {
         *head = prev->next;
         return;
     }
-    SNDFILTERLINK *next = prev->next;
-    while (next && next != filter) {
-        prev = next;
-        next = prev->next;
+    while (prev->next && prev->next != filter) {
+        prev = prev->next;
     }
-    if (next && next == filter) {
+    if (prev->next && prev->next == filter) {
         if (filter->next) {
             filter->next->prev = prev;
         }

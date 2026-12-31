@@ -93,10 +93,10 @@ int SNDMIXI_volramp(SNDMIXVOICE *voice) {
         if (sndmix.fx[i]) {
             if (voice->previousWetGain[i] != voice->wetGain[i]) {
                 MIXI_interpolatemix(voice->previousWetGain[i], voice->wetGain[i], sndmix.work[1],
-                                    lbl_806AA2C4.inputs[i]);
+                                    gFxBuffers.inputs[i]);
                 voice->previousWetGain[i] = voice->wetGain[i];
             } else if (voice->wetGain[i] != 0.0f) {
-                sndmix.mixSamples(MIX_RAMP_FRAMES, sndmix.work[1], lbl_806AA2C4.inputs[i],
+                sndmix.mixSamples(MIX_RAMP_FRAMES, sndmix.work[1], gFxBuffers.inputs[i],
                                         voice->wetGain[i]);
             }
         }
@@ -345,7 +345,7 @@ extern "C" void MIX_audioslice(void **outputs, int frames) {
     // What the voices stopped since the last block left behind fades out first.
     for (i = 0; i < gFxBusCount; ++i) {
         if (sndmix.fx[i] && sndmix.wetHistory[i] != 0.0f) {
-            MIXI_interpolateto0(&sndmix.wetHistory[i], lbl_806AA2C4.inputs[i]);
+            MIXI_interpolateto0(&sndmix.wetHistory[i], gFxBuffers.inputs[i]);
         }
     }
     for (i = 0; i < sndmix.options.channels; ++i) {
@@ -380,9 +380,9 @@ extern "C" void MIX_audioslice(void **outputs, int frames) {
                     }
                     for (i = 0; i < gFxBusCount; ++i) {
                         if (sndmix.fx[i] && voice->wetGain[i] != 0.0f) {
-                            sndmix.mixSamples(produced, sndmix.work[1], lbl_806AA2C4.inputs[i] + ramp,
+                            sndmix.mixSamples(produced, sndmix.work[1], gFxBuffers.inputs[i] + ramp,
                                                     voice->wetGain[i]);
-                            lbl_806AA2C4.unk04 = 0;
+                            gFxBuffers.unk04 = 0;
                         }
                     }
                 }

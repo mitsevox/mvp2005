@@ -110,34 +110,34 @@ int filtermodsizetable[10] = {4, 8, 4, 4, 8, 8, 4, 8, 4, 4};
 int SNDMIXfxv2inited = 0;
 
 // The effects of each bus and the memory their buffers share.
-MIXFXNODE **lbl_806AA2C0;
+MIXFXNODE **gFxNodes;
 
-MIXFXBUFFERS lbl_806AA2C4;
+MIXFXBUFFERS gFxBuffers;
 
 // Finds the buffer that the voices sent to an effects bus are added up in.
 extern "C" float *MIX_getwetbuffer(int bus) {
-    return lbl_806AA2C4.inputs[bus];
+    return gFxBuffers.inputs[bus];
 }
 
 // Makes the lists of the mixer's effects buses and starts every bus silent and without an effect.
 extern "C" void MIX_createFxglobals() {
     int bytes = gFxBusCount * sizeof(float *) + gFxBusCount * sizeof(void *) + gFxBusCount * sizeof(float);
     void **lists = (void **)SNDMEMI_allocz(bytes);
-    lbl_806AA2C4.inputs = (float **)lists;
+    gFxBuffers.inputs = (float **)lists;
     sndmix.fx = lists + gFxBusCount;
     sndmix.wetHistory = (float *)(sndmix.fx + gFxBusCount);
     memset(lists, 0, bytes);
-    lbl_806AA2C0 = (MIXFXNODE **)SNDMEMI_allocz(gFxBusCount * sizeof(MIXFXNODE *));
-    memset(lbl_806AA2C0, 0, gFxBusCount * sizeof(MIXFXNODE *));
+    gFxNodes = (MIXFXNODE **)SNDMEMI_allocz(gFxBusCount * sizeof(MIXFXNODE *));
+    memset(gFxNodes, 0, gFxBusCount * sizeof(MIXFXNODE *));
     SNDMIXfxv2inited = 1;
 }
 
 // Releases the mixer effects lists and their shared gain allocation.
 extern "C" void MIX_destroyFxglobals() {
     if (SNDMIXfxv2inited) {
-        SNDMEMI_free(lbl_806AA2C4.inputs);
+        SNDMEMI_free(gFxBuffers.inputs);
         for (int i = 0; i < gFxBusCount; ++i) {
-            MIXFXNODE *node = lbl_806AA2C0[i];
+            MIXFXNODE *node = gFxNodes[i];
             if (node) {
                 MIXFXNODE *entry = node;
                 do {
@@ -147,7 +147,7 @@ extern "C" void MIX_destroyFxglobals() {
                 } while (entry);
             }
         }
-        SNDMEMI_free(lbl_806AA2C0);
+        SNDMEMI_free(gFxNodes);
         SNDMIXfxv2inited = 0;
     }
 }

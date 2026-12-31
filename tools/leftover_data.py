@@ -498,6 +498,8 @@ def find_shared(elf, index, start, end, dol, ranges, places=None):
 
 def fill(elf, section, rows, ranges, dol, places=None):
     """Put the rows into one section of the object and move what points into it."""
+    if section == ".rodata" and section not in elf.names:  # every constant of the file is a leftover
+        elf.add_section(section, 4)
     index = elf.index(section)
     extent = ranges[section][0]
     shared = []  # (offset in our object, size, offset in the game's section)

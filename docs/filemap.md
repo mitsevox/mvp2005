@@ -153,12 +153,13 @@ were left out above.
 What the EA-library pass left between the game code and libsn's FSasync.c, 0x803414A4..0x80406DCC
 (2,963 functions), is split into units, `.text` only. Each has a `unit` row in `evidence.tsv`.
 
-- **The linkonce pool**, 0x803414A4..0x80365C10 (1,649 functions): one unit, `linkonce/pool.s`
-  (docs/compiler.md "Compiler-made functions"). It has no source of its own: its compiled side is
-  gathered from the other objects (`tools/linkonce_pool.py`). It is not one EA object: ngcld kept
-  one copy of each weak function, in the link order of the objects that emitted them. It splits by
-  owning object once those objects are split. The class tables, the other weak sections, are split
-  that way: 31 units `linkonce/vtables/<object>.s`, 0x806492A8..0x80686860 of `.data`.
+- **The linkonce pool**, 0x803414A4..0x80365C10 (1,649 functions): 35 units, `linkonce/pool/<object>.s`
+  (docs/compiler.md "Compiler-made functions"). It is not one EA object: ngcld kept one copy of each
+  weak function, in the link order of the objects that emitted them, so each object has one run. The
+  units have no source of their own: the copies are taken out of those objects
+  (`tools/linkonce_pool.py`). The class tables, the other weak sections, are split the same way: 34 units
+  `linkonce/vtables/<object>.s`, 0x806492A8..0x80686860 of `.data`. A unit `<object>_unused.s` holds what
+  no object of ours makes.
 - **25 EAGL render methods**, 0x80365C10..0x80377048, 4 functions each, ending in a static
   initializer. Each static constructor registers the method with EAGL::RenderMethod under a name
   string ("Texture_Skin", "MVPField"), which is also the file's name in the disc's `libmatz.a`
@@ -406,7 +407,9 @@ The `.data` from 0x80624208 to the end of the C library's at 0x8062F908 has owne
 - **`snd/`.** The version text (0x806262B4) is a file without code, `author.cpp` in the maps. The table that
   nothing reads (0x806263F4) stands where `sdownmix.cpp` has its data. The names of the output modes and the
   constants around them (0x80609658, 0xA0 bytes, the size of `ssys.o`'s constants in the maps) are read by
-  nothing: the linker dropped the functions that used them. They stay in dtk's auto units.
+  nothing: the linker dropped the functions that used them. The 56 bytes between the constants of `sflpf.c` and
+  `sfrsf.c` (0x80609BB8) are the same case, with the sizes of `sflpffir8.o` and `sfreson.o` in the maps. They
+  stay in dtk's auto units.
 - **`fontstdf.cpp`** is the standard font alone, a file that the SN maps name. The build takes its bytes, and
   those of the "fail" picture in `eagl/tar.cpp`, from the original.
 

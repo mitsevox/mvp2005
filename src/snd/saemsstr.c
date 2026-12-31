@@ -181,6 +181,19 @@ AemsDef::PLAYERHANDLE SNDAEMSI_playerplaystream(AemsDef::PLAYERSTATE *player, Ae
     return handle;
 }
 
+// Releases the matching channel to the free list after purging its queued audio.
+void SNDAEMSI_playerstopstream(AemsDef::PLAYERSTATE *player) {
+    AemsDef::SNDAEMSSTREAMCHANNEL *stream = SNDAEMSI_getstreamchannel(player->settings.handle.u.streamhandle);
+    if (stream != 0) {
+        SNDSTRM_purge(stream->sndstrmhandle);
+        sndaems.allocatedstreams.Remove(&stream->ln);
+        sndaems.freestreams.Push(&stream->ln);
+        if (player->settings.prevplaycontrol[0] == 2) {
+            SNDAEMSI_playerunpausestream(player);
+        }
+    }
+}
+
 // Pause the stream only while the complete handle still identifies its channel.
 void SNDAEMSI_playerpausestream(AemsDef::PLAYERHANDLE player) {
     AemsDef::SNDAEMSSTREAMCHANNEL *stream = SNDAEMSI_getstreamchannel(player.u.streamhandle);
@@ -202,19 +215,6 @@ void SNDAEMSI_playerunpausestream(AemsDef::PLAYERSTATE *player) {
         }
         SNDAEMSI_streampitchmult(stream->sndstrmhandle, stream->input[STREAMINPUT_PITCHMULT]);
         SNDAEMSI_streamvol(stream->sndstrmhandle, stream->input[STREAMINPUT_VOL]);
-    }
-}
-
-// Releases the matching channel to the free list after purging its queued audio.
-void SNDAEMSI_playerstopstream(AemsDef::PLAYERSTATE *player) {
-    AemsDef::SNDAEMSSTREAMCHANNEL *stream = SNDAEMSI_getstreamchannel(player->settings.handle.u.streamhandle);
-    if (stream != 0) {
-        SNDSTRM_purge(stream->sndstrmhandle);
-        sndaems.allocatedstreams.Remove(&stream->ln);
-        sndaems.freestreams.Push(&stream->ln);
-        if (player->settings.prevplaycontrol[0] == 2) {
-            SNDAEMSI_playerunpausestream(player);
-        }
     }
 }
 

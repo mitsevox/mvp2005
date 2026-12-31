@@ -455,9 +455,9 @@ cflags_spch = ["-O2", "-G0", "-fno-strength-reduce"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
-# vtable and the functions the compiler writes itself stay in the DOL's asm and the object links
-# against them (tools/linkonce_data.py, which checks those functions against the original first,
-# and fails the build on a difference when the unit is Matching).
+# vtable and the functions the compiler writes itself are units of their own (LinkonceObject, below),
+# and the object links against them (tools/linkonce_data.py, which checks those functions against the
+# original first, and fails the build on a difference when the unit is Matching).
 # ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too. The strings
 # and constants it kept of the functions it dropped have no source: a unit gets the ones
 # config/<ver>/leftover_data.tsv lists from the original (tools/leftover_data.py). In a unit that is
@@ -481,17 +481,28 @@ def GameObject(status: bool, unit: str) -> Object:
     )
 
 
-# The vtables that one game object gave the original (tools/linkonce_vtables.py): a unit of their own,
-# gathered from the object we compile for that file. Matching when all of them are there and right.
-def VtablesObject(status: bool, source: str) -> Object:
-    unit = f"linkonce/vtables/{source.rsplit('.', 1)[0]}.s"
+# The vtables (tools/linkonce_vtables.py) or the pooled functions (tools/linkonce_pool.py) that one
+# game object gave the original: a unit of their own, gathered from the object we compile for that file.
+# Matching when all of them are there and right.
+# A run with one of a class that nothing in the game makes is cut there, because no object of ours has a
+# copy of it: "part" tells the pieces of the run apart, and UnusedPart is the one that stays asm. "also"
+# is another file whose object has what this file's lacks: EA's linker dropped the function of this file
+# that used it.
+def LinkonceObject(kind: str, status: bool, source: str, part: str, also: str) -> Object:
+    unit = f"linkonce/{kind}/{source.rsplit('.', 1)[0]}{part}.s"
+    sources = [source, *([also] if also else [])]
     return Object(
         status,
         unit,
-        gathered_by=Path("tools/linkonce_vtables.py"),
-        gathered_from=source,
-        progress_category="ealib" if source.startswith(("gamelib/", "eagl/")) else "game",
-        gather_args=["--unit", unit, *(["--strict"] if status else [])],
+        gathered_by=Path(f"tools/linkonce_{kind}.py"),
+        gathered_from=sources,
+        progress_category=linkonce_category(source),
+        gather_args=[
+            "--unit",
+            unit,
+            *(["--strict"] if status else []),
+            *([arg for name in sources for arg in ("--from", name)] if kind == "pool" else []),
+        ],
         post_build_implicit=[
             Path("tools/linkonce_pool.py"),
             Path("tools/linkonce_data.py"),
@@ -500,6 +511,26 @@ def VtablesObject(status: bool, source: str) -> Object:
             Path("config") / config.version / "splits.txt",
             Path("config") / config.version / "symbols.txt",
         ],
+    )
+
+
+def linkonce_category(source: str) -> str:
+    return "ealib" if source.startswith(("gamelib/", "eagl/", "realgraph/")) else "game"
+
+
+def VtablesObject(status: bool, source: str, part: str = "", also: str = "") -> Object:
+    return LinkonceObject("vtables", status, source, part, also)
+
+
+def PoolObject(status: bool, source: str, part: str = "", also: str = "") -> Object:
+    return LinkonceObject("pool", status, source, part, also)
+
+
+def UnusedPart(kind: str, source: str) -> Object:
+    return Object(
+        NonMatching,
+        f"linkonce/{kind}/{source.rsplit('.', 1)[0]}_unused.s",
+        progress_category=linkonce_category(source),
     )
 
 
@@ -1028,40 +1059,65 @@ config.libs = [
         ],
     ),
     # The compiler-made functions ngcld pooled after the game code (docs/compiler.md "Compiler-made
-    # functions"). The game links the asm; tools/linkonce_pool.py gathers the copies our objects
-    # hold, so objdiff can compare them.
+    # functions"): one run for each object, in link order.
     GameLib(
         "linkonce",
         [
-            Object(
-                NonMatching,
-                "linkonce/pool.s",
-                gathered_by=Path("tools/linkonce_pool.py"),
-                post_build_implicit=[
-                    Path("tools/linkonce_data.py"),
-                    Path("tools/literal_check.py"),
-                    Path("tools/strip_unused.py"),
-                    Path("config") / config.version / "splits.txt",
-                    Path("config") / config.version / "symbols.txt",
-                ],
-            ),
+            PoolObject(Matching, "gc/nativepad.cpp"),
+            PoolObject(Matching, "common/audio/audio_all.cpp"),
+            PoolObject(Matching, "common/database/database_all.cpp", also="common/frontend/frontend_all.cpp"),
+            PoolObject(Matching, "common/frontend/frontend_all.cpp"),
+            PoolObject(Matching, "gc/exception/exception_all.cpp"),
+            PoolObject(Matching, "common/script/script_all.cpp"),
+            PoolObject(Matching, "common/memorycard/memorycard_all.cpp"),
+            PoolObject(Matching, "common/ai/ai_all.cpp"),
+            PoolObject(Matching, "common/ai/batter/batter_all.cpp"),
+            PoolObject(Matching, "common/ai/fielder/fielder_all.cpp"),
+            UnusedPart("pool", "common/ai/fielder/fielder_all.cpp"),
+            PoolObject(Matching, "common/ai/fielder/fielder_all.cpp", part="_rest"),
+            PoolObject(Matching, "common/ai/pitcher/pitcher_all.cpp"),
+            PoolObject(Matching, "common/ai/player/player_all.cpp"),
+            PoolObject(Matching, "common/ai/runner/runner_all.cpp"),
+            PoolObject(Matching, "common/animation/animation_all.cpp"),
+            UnusedPart("pool", "common/animation/animation_all.cpp"),
+            PoolObject(Matching, "common/animation/animation_all.cpp", part="_rest"),
+            PoolObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
+            PoolObject(Matching, "common/camera/camera_all.cpp"),
+            PoolObject(Matching, "common/input/input_all.cpp"),
+            PoolObject(Matching, "common/geomlib/geomlib_all.cpp"),
+            PoolObject(Matching, "common/interface/interface_all.cpp"),
+            PoolObject(Matching, "common/render/render_all.cpp"),
+            PoolObject(Matching, "common/debug/debug_all.cpp"),
+            PoolObject(Matching, "common/frontend/screens/screens_all.cpp"),
+            PoolObject(Matching, "common/tourneylogic/tourneylogic_all.cpp"),
+            UnusedPart("pool", "gamelib/corelib/corelib_all.cpp"),
+            PoolObject(Matching, "gamelib/animlib/animlib_all.cpp"),
+            PoolObject(Matching, "eagl/skeleton.cpp"),
+            PoolObject(Matching, "eagl/eaglanim.cpp"),
+            PoolObject(Matching, "eagl/model.cpp"),
+            PoolObject(Matching, "eagl/rendercontext.cpp"),
+            PoolObject(Matching, "eagl/state.cpp"),
+            PoolObject(Matching, "realgraph/realfont/fontdraw.cpp"),
             # The vtables, which ngcld put after every object's .data: one run for each game object,
             # in link order (docs/compiler.md "Vtables").
             VtablesObject(Matching, "gc/cardsession.cpp"),
             VtablesObject(Matching, "gc/nativepad.cpp"),
             VtablesObject(Matching, "common/audio/audio_all.cpp"),
-            VtablesObject(NonMatching, "common/database/database_all.cpp"),
+            VtablesObject(Matching, "common/database/database_all.cpp", also="common/frontend/frontend_all.cpp"),
             VtablesObject(Matching, "common/frontend/frontend_all.cpp"),
             VtablesObject(Matching, "gc/exception/exception_all.cpp"),
             VtablesObject(Matching, "common/script/script_all.cpp"),
             VtablesObject(Matching, "common/memorycard/memorycard_all.cpp"),
             VtablesObject(Matching, "common/ai/ai_all.cpp"),
             VtablesObject(Matching, "common/ai/batter/batter_all.cpp"),
-            VtablesObject(NonMatching, "common/ai/fielder/fielder_all.cpp"),
+            VtablesObject(Matching, "common/ai/fielder/fielder_all.cpp"),
+            UnusedPart("vtables", "common/ai/fielder/fielder_all.cpp"),
+            VtablesObject(Matching, "common/ai/fielder/fielder_all.cpp", part="_rest"),
             VtablesObject(Matching, "common/ai/pitcher/pitcher_all.cpp"),
             VtablesObject(Matching, "common/ai/player/player_all.cpp"),
             VtablesObject(Matching, "common/ai/runner/runner_all.cpp"),
-            VtablesObject(NonMatching, "common/animation/animation_all.cpp"),
+            UnusedPart("vtables", "common/animation/animation_all.cpp"),
+            VtablesObject(Matching, "common/animation/animation_all.cpp"),
             VtablesObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
             VtablesObject(Matching, "common/camera/camera_all.cpp"),
             VtablesObject(Matching, "common/input/input_all.cpp"),
@@ -1311,14 +1367,14 @@ config.libs = [
             SndObject(Matching, "snd/cmn/sgetpvol.c"),
             SndObject(Matching, "snd/cmn/spatkey.c"),
             SndObject(Matching, "snd/cmn/sattrdef.c"),
-            SndObject(NonMatching, "snd/saemsamb.c"),
-            SndObject(NonMatching, "snd/saemstimupdt.c"),
+            StaticInitObject(Matching, "snd/saemsamb.c"),
+            SndObject(Matching, "snd/saemstimupdt.c"),
             SndObject(Matching, "snd/sbadd.c"),
-            SndObject(NonMatching, "snd/sevent.c"),
+            SndObject(Matching, "snd/sevent.c"),
             SndObject(Matching, "snd/sover.c"),
             SndObject(Matching, "snd/spoutlat.c"),
             Object(Matching, "snd/sdata.c"),
-            SndObject(NonMatching, "snd/srandom.c"),
+            SndObject(Matching, "snd/srandom.c"),
             SndObject(Matching, "snd/sresopat.c"),
             SndObject(Matching, "snd/ssine.c"),
             SndObject(Matching, "snd/sstcrtap.c"),
@@ -1332,8 +1388,8 @@ config.libs = [
             SndObject(Matching, "snd/ssysserv.c"),
             SndObject(Matching, "snd/ssysveccsismutex.c"),
             SndObject(Matching, "snd/ssysreal.c"),
-            Object(NonMatching, "snd/snddrv.c"),
-            Object(Matching, "snd/sfxrevc.c"),
+            Object(Matching, "snd/snddrv.c"),
+            GameObject(Matching, "snd/sfxrevc.c"),
             SndObject(Matching, "snd/slinkmix.c"),
             SndObject(Matching, "snd/sx87d16.c"),
             SndObject(Matching, "snd/sgetdata.c"),
@@ -1345,13 +1401,13 @@ config.libs = [
             SndObject(Matching, "snd/spantoaz.c"),
             SndObject(Matching, "snd/spktctoh.c"),
             SndObject(Matching, "snd/srrange.c"),
-            SndObject(NonMatching, "snd/saramman.c"),
+            SndObject(Matching, "snd/saramman.c"),
             SndObject(Matching, "snd/sfft24.c"),
-            SndObject(NonMatching, "snd/sfhpffir8.c"),
-            SndObject(NonMatching, "snd/sfir.c"),
+            SndObject(Matching, "snd/sfhpffir8.c"),
+            SndObject(Matching, "snd/sfir.c"),
             SndObject(Matching, "snd/sfir8.c"),
-            SndObject(NonMatching, "snd/sflpf.c"),
-            SndObject(NonMatching, "snd/sfrsf.c"),
+            SndObject(Matching, "snd/sflpf.c"),
+            SndObject(Matching, "snd/sfrsf.c"),
             SndObject(Matching, "snd/sinit16.c"),
             SndObject(Matching, "snd/sinitut.c"),
             SndObject(Matching, "snd/sinitxa.c"),
@@ -1363,17 +1419,17 @@ config.libs = [
             SndObject(Matching, "snd/supmutpf.c"),
             SndObject(Matching, "snd/suppf.c"),
             SndObject(Matching, "snd/supxaf.c"),
-            SndObject(NonMatching, "snd/supxalf.c"),
+            SndObject(Matching, "snd/supxalf.c"),
             SndObject(Matching, "snd/supxapf.c"),
             SndObject(Matching, "snd/sgparse.c"),
             SndObject(Matching, "snd/mtdecf.c"),
             SndObject(Matching, "snd/scrsfl.c"),
-            Object(NonMatching, "snd/saemsstr.c"),
+            Object(Matching, "snd/saemsstr.c"),
             Object(Matching, "snd/sbpatpre.c"),
             Object(Matching, "snd/sbremove.c"),
-            Object(NonMatching, "snd/splysdef.c"),
-            Object(NonMatching, "snd/sserver.c"),
-            Object(NonMatching, "snd/sst.c"),
+            Object(Matching, "snd/splysdef.c"),
+            StaticInitObject(Matching, "snd/sserver.c"),
+            Object(Matching, "snd/sst.c"),
             Object(Matching, "snd/sst3dpos.c"),
             Object(Matching, "snd/sstautov.c"),
             Object(Matching, "snd/sstfxlev.c"),
@@ -1385,13 +1441,13 @@ config.libs = [
             Object(Matching, "snd/ssttmul.c"),
             Object(Matching, "snd/sstvol.c"),
             Object(Matching, "snd/ssys.cpp"),
-            Object(NonMatching, "snd/ssysinit.c"),
+            Object(Matching, "snd/ssysinit.c"),
             Object(Matching, "snd/stagpat.c"),
             Object(Matching, "snd/stimemul.c"),
             Object(Matching, "snd/stpparse.c"),
             Object(Matching, "snd/svol.c"),
             Object(Matching, "snd/sdfx.c"),
-            Object(NonMatching, "snd/sdspmix.c"),
+            Object(Matching, "snd/sdspmix.c"),
             Object(Matching, "snd/smixer.c"),
             Object(Matching, "snd/smixfilt.c"),
             Object(Matching, "snd/smixfram.c"),
@@ -1399,9 +1455,9 @@ config.libs = [
             Object(Matching, "snd/smixlowp.c"),
             Object(Matching, "snd/smixptch.c"),
             Object(Matching, "snd/smixtmul.c"),
-            Object(NonMatching, "snd/stretch.c"),
+            Object(Matching, "snd/stretch.c"),
             Object(Matching, "snd/smixvec.c"),
-            Object(NonMatching, "snd/satospkr.c"),
+            Object(Matching, "snd/satospkr.c"),
             Object(Matching, "snd/sclcptch.c"),
             Object(Matching, "snd/sctlfilt.c"),
             Object(Matching, "snd/sexithndl.c"),
@@ -1410,15 +1466,15 @@ config.libs = [
             Object(Matching, "snd/slib.c"),
             Object(Matching, "snd/slowpass.c"),
             Object(Matching, "snd/spat2hdr.c"),
-            Object(NonMatching, "snd/spktplay.c"),
-            Object(NonMatching, "snd/sreallocbuf.cpp"),
-            Object(NonMatching, "snd/srender.c"),
+            Object(Matching, "snd/spktplay.c"),
+            Object(Matching, "snd/sreallocbuf.cpp"),
+            Object(Matching, "snd/srender.c"),
             Object(Matching, "snd/coda.cpp"),
             Object(Matching, "snd/setmemcpy.cpp"),
-            Object(NonMatching, "snd/sfilter.c"),
-            Object(NonMatching, "snd/eaxadecf.c"),
+            Object(Matching, "snd/sfilter.c"),
+            Object(Matching, "snd/eaxadecf.c"),
             Object(Matching, "snd/author.cpp"),
-            Object(NonMatching, "snd/sdownmix.cpp"),
+            Object(Matching, "snd/sdownmix.cpp"),
         ]
     ),
     SnLib(

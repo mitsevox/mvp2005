@@ -241,6 +241,15 @@ Two build rules came with it (`GameObject` in `configure.py`):
   object our source compiles to, so the report compares them, and a run whose tables are all there
   and right links from them. A table that our object lacks, or that differs from the original's in
   its size, a number or the function a pointer reaches, is left out and does not count.
+- **Runs with something that no object of ours makes (2026-12-31).** Nothing in the game makes an object
+  of some classes: a function that ngcld dropped did, and its object still had the class's table and
+  functions. We do not write such a function to get them ([fidelity.md](fidelity.md) rule 4). So the run
+  is cut there: `<object>_unused.s` stays the original's, and `<object>.s` and `<object>_rest.s` link from
+  ours. That is 12 pooled functions (of `fielder_all`, `animation_all` and corelib) and the two tables of
+  the first two. Corelib's run of tables, 336 bytes with 7 such tables between the others, is not cut and
+  stays the original's. Where another of our objects has the same class, its copy is used:
+  `cPlayerList<40>`'s destructor and table stand in `database_all`'s runs, and only later objects of
+  ours use the class (`also` in `configure.py`).
 - **Unused inline members.** GCC 2.95 emits every inline member of a class in the file holding its
   vtable; ngcld dropped the unused ones, as in SN's libraries, so `strip_unused.py --gcc` runs too.
   The dropped member's constants stay at the end of the object's `.rodata`, so extra constants there
@@ -311,16 +320,17 @@ Two build rules came with it (`GameObject` in `configure.py`):
   an array of members, then calls operator delete), and `fn_8035E47C` asserts with
   `runassignment.h`'s path, an inline from a game header. The pool ends at 0x80365C10, where
   the EAGL render methods start (docs/filemap.md "The leftover library code"); it holds the
-  libraries' copies too (EAGL inlines, realfont's `FONT_getrectx` template instances), and is one
-  unit, `linkonce/pool.s`, until the objects that own its copies are split. `tools/linkonce_data.py`
-  treats these sections like the vtables: the object keeps a reference, and the asm's copy, named by
-  its mangled name in `symbols.txt`, is what links. The game links the asm's copy, so main.dol: OK
-  says nothing about ours, and a wrong member layout in our headers would pass it. Two tools look at
-  the dropped copy. `tools/linkonce_pool.py` gathers the first copy of each from our objects into
-  the compiled side of `linkonce/pool.s`, so objdiff and `literal_check.py` compare it like any
-  other function and it counts as exact when it is. It leaves out, and names, a copy that calls
-  another function than the original's does, or uses a vtable or variable that `symbols.txt` does not
-  name, because neither tool sees that. And
+  libraries' copies too (EAGL inlines, realfont's `FONT_getrectx` template instances). Like the vtables,
+  the functions stand object by object in link order, and each run is a unit of its own,
+  `linkonce/pool/<object>.s` (`PoolObject` in `configure.py`, 2026-12-31). `tools/linkonce_data.py`
+  treats these sections like the vtables: the object keeps a reference, and the copy of that unit,
+  named by its mangled name in `symbols.txt`, is what links. `tools/linkonce_pool.py` takes that copy
+  out of the object our source compiles to, so the game links it and main.dol: OK proves it. What such a
+  function reads from its own object (a float, a string, a static) stays there, and the two tools give
+  the place the name that `symbols.txt` has for the address. The tool leaves out, and names, a copy that
+  reads another place, calls another function than the original's does, or uses a vtable or variable that
+  `symbols.txt` does not name. That is one copy of each function. The other objects' copies are dropped,
+  and a wrong member layout that only they see would go unnoticed, so
   `linkonce_data.py` diffs each dropped function against the original's bytes at its `symbols.txt`
   address first (instructions compared, the fields relocations fill masked, their targets not
   compared). It prints a difference, or a function `symbols.txt` does not name yet; for a Matching
@@ -342,7 +352,9 @@ Two build rules came with it (`GameObject` in `configure.py`):
   pool only from an object that has all of its virtual functions: with one declared and not defined
   there, the compiler expects another object to hold them. When that one is defined in the object,
   the inlines land in its own `.text`, after its other code (`cAnimClient`'s at 0x8033FA6C). `GeomPlane()`
-  (0x8035F4E4) is empty and called, which is not explained yet, so it is only declared.
+  (0x8035F4E4) and `GeomMatrix()` (0x8035F4E8) are empty and called, and why is not known: every empty
+  form is taken in line but one with a static of its own, which ours have as a labelled fake match
+  (docs/tried/__9GeomPlane.md).
 
 **realcore (2026-12-01, EA's base libraries `librealmathz.a`, `librealsystemz.a`, `librealfilez.a`,
 `librealmemz.a`, `librealcodecz.a`, `librealstdz.a`):**

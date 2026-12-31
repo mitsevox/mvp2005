@@ -104,6 +104,15 @@ class Check(unittest.TestCase):
         self.assertEqual(len(findings),2)
         self.assertIn('refers to timer+0x0; target reaches lbl_80300004',findings[0])
 
+    def test_the_splits_name_for_a_local_symbol_agrees(self):
+        """dtk calls a local symbol that another object uses by its name and address. The name must be the
+        one symbols.txt has there."""
+        for name,agrees in (('timer_80300100',True),('other_80300100',False)):
+            path=self.dir/'split.o'
+            elf(path,[('.text',1,code(LFS_F1,LFS_F0,FCMPU,BLR)),('.sdata2',1,struct.pack('>f',0.0))],
+                [('Check',0,16,1,2,1),('@12',0,4,0,1,2),(name,0,0,1,0,0)],{1:[(0,SDA21,2,0),(4,SDA21,3,0)]})
+            self.assertEqual(self.compare(Elf(path))==[],agrees)
+
     def test_different_code_is_not_exact(self):
         path=self.dir/'other.o'
         elf(path,[('.text',1,code(LFS_F0,LFS_F1,FCMPU,BLR)),('.sdata2',1,struct.pack('>f',0.0))],

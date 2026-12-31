@@ -5,23 +5,25 @@ int SFILTER_unpackxalf(void *state, int count, void *, void *output, int) {
     XAUNPACKLFSTATE *unpack = (XAUNPACKLFSTATE *)state;
     float *dest = (float *)output;
     int total = 0;
+    int decoded;
+    int leadFrames;  // frames in front of the loop: first its whole blocks, then those in the loop's first block
     if (unpack->format <= 2) {
         const int framesPerBlock = 28;
         const int bytesPerBlock = 15;
         if (!unpack->started) {
-            int frames = (unpack->sampleLoopStart / framesPerBlock) * framesPerBlock;
-            unpack->decoder->Feed(unpack->samples, frames * 4, frames);
+            leadFrames = (unpack->sampleLoopStart / framesPerBlock) * framesPerBlock;
+            unpack->decoder->Feed(unpack->samples, leadFrames * 4, leadFrames);
             unpack->started = 1;
         }
         while (count != 0) {
-            int decoded = unpack->decoder->Decode(&dest, count);
+            decoded = unpack->decoder->Decode(&dest, count);
             dest += decoded;
             total += decoded;
             unpack->frame += decoded;
             if (decoded < count) {
                 count -= decoded;
-                int skip = unpack->sampleLoopStart % framesPerBlock;
-                unpack->frame = unpack->sampleLoopStart - skip;
+                leadFrames = unpack->sampleLoopStart % framesPerBlock;
+                unpack->frame = unpack->sampleLoopStart - leadFrames;
                 int frames = unpack->sampleLoopEnd - unpack->frame + 1;
                 unsigned char *block = unpack->samples + (unpack->frame / framesPerBlock) * bytesPerBlock;
                 unpack->decoder->Feed(block, frames * 4, frames);
@@ -30,20 +32,20 @@ int SFILTER_unpackxalf(void *state, int count, void *, void *output, int) {
                     history = unpack->decoder->GetState();
                     unpack->loopState.history[0] = history.history[0];
                     unpack->loopState.history[1] = history.history[1];
-                    int loopDecoded = unpack->decoder->Decode(&dest, count);
-                    dest += loopDecoded;
-                    count -= loopDecoded;
-                    unpack->frame += loopDecoded;
-                    total += loopDecoded;
+                    decoded = unpack->decoder->Decode(&dest, count);
+                    dest += decoded;
+                    unpack->frame += decoded;
+                    total += decoded;
+                    count -= decoded;
                     unpack->savedLoopState = 1;
                 } else {
                     history.history[0] = unpack->loopState.history[0];
                     history.history[1] = unpack->loopState.history[1];
                     unpack->decoder->SetState(&history);
-                    float discarded[28];
-                    float *discard = discarded;
-                    int skipped = unpack->decoder->Decode(&discard, skip);
-                    unpack->frame += skipped;
+                    float discarded[30];  // laid out like the decoder's cache: two history samples, then a block
+                    float *discard = &discarded[2];
+                    decoded = unpack->decoder->Decode(&discard, leadFrames);
+                    unpack->frame += decoded;
                 }
             } else {
                 count -= decoded;
@@ -51,7 +53,7 @@ int SFILTER_unpackxalf(void *state, int count, void *, void *output, int) {
         }
     } else {
         while (count > 0) {
-            int decoded = unpack->decoder->Decode(&dest, count);
+            decoded = unpack->decoder->Decode(&dest, count);
             dest += decoded;
             count -= decoded;
             unpack->frame += decoded;

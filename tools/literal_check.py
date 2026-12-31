@@ -280,6 +280,8 @@ class Unit:
             return f'refers to {bname}{ba:+#x}; {there}'
         m=ADDRESSED.match(bname or '')
         if m and int(m.group(2),16)+ba==taddr:
+            if symbols.name(taddr-ba)==m.group(1):
+                return None  # what the split calls a local symbol that another object uses
             return f'refers to {bname}, a placeholder symbols.txt no longer has; {there}'
         code=bsym['type']==2 or self.base.sections[bsym['shndx']]['name'] in ('.text','.init') if 0<bsym['shndx']<0xFF00 else False
         data=None if code else self.compiled_data(bsym,ba)
