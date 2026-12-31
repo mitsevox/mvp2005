@@ -255,14 +255,14 @@ common/debug/debug_all.cpp:
 	.bss        start:0x806E2184 end:0x806E4678 align:4 common
 
 common/frontend/screens/screens_all.cpp:
-	.text       start:0x8043FDC0 end:0x8052A208
+	.text       start:0x8043FDC0 end:0x8052A220
 	.ctordtor   start:0x805A2C40 end:0x805A2C44 align:4
 	.rodata     start:0x805F3568 end:0x805FDA00
 	.data       start:0x806215B8 end:0x80622810
 	.bss        start:0x80691DFC end:0x80692668
 
 common/tourneylogic/tourneylogic_all.cpp:
-	.text       start:0x8052A208 end:0x805A2BC0
+	.text       start:0x8052A220 end:0x805A2BC0
 	.rodata     start:0x805FDA00 end:0x80602ED0
 	.data       start:0x80622810 end:0x80622E38
 	.bss        start:0x80692668 end:0x80693C98
@@ -1985,7 +1985,7 @@ realcore/realstd/ustrcore.cpp:
 	.text       start:0x80403060 end:0x80403534
 
 realcore/realstd/ustrspf.cpp:
-	.text       start:0x80403534 end:0x80403E78
+	.text       start:0x80403534 end:0x80403E80
 	.rodata     start:0x8060E9A8 end:0x8060E9D0
 
 libsn/crt0.s:
@@ -3086,5 +3086,5 @@ libgcc/eabi.s:
 	.text       start:0x8043EFC0 end:0x8043F058
 
 dolphin/vmbase/VMBase.c:
-	.text       start:0x8043F058 end:0x8043FDB8
+	.text       start:0x8043F058 end:0x8043FDC0
 	.sbss       start:0x806EF970 end:0x806EF98C

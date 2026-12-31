@@ -123,7 +123,7 @@
 .set TBU, 0x11d
 
 .text
-.balign 8
+.balign 32
 
 /* Copies r5 bytes from r4 to r3, by words if everything is aligned. Returns 1. If the copy touches memory
  * that is not there, DSIentry sends the processor to the end of this routine, and it returns 0. */
