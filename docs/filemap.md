@@ -153,13 +153,13 @@ were left out above.
 What the EA-library pass left between the game code and libsn's FSasync.c, 0x803414A4..0x80406DCC
 (2,963 functions), is split into units, `.text` only. Each has a `unit` row in `evidence.tsv`.
 
-- **The linkonce pool**, 0x803414A4..0x80365C10 (1,649 functions): 35 units, `linkonce/pool/<object>.s`
+- **The linkonce pool**, 0x803414A4..0x80365C10 (1,649 functions): 37 units, `linkonce/pool/<object>.s`
   (docs/compiler.md "Compiler-made functions"). It is not one EA object: ngcld kept one copy of each
   weak function, in the link order of the objects that emitted them, so each object has one run. The
   units have no source of their own: the copies are taken out of those objects
-  (`tools/linkonce_pool.py`). The class tables, the other weak sections, are split the same way: 34 units
-  `linkonce/vtables/<object>.s`, 0x806492A8..0x80686860 of `.data`. A unit `<object>_unused.s` holds what
-  no object of ours makes.
+  (`tools/linkonce_pool.py`). The class tables, the other weak sections, are split the same way: 49 units
+  `linkonce/vtables/<object>.s`, 0x806492A8..0x80686860 of `.data`. What the object of a run does not
+  make comes from another one (`also` in `configure.py`).
 - **25 EAGL render methods**, 0x80365C10..0x80377048, 4 functions each, ending in a static
   initializer. Each static constructor registers the method with EAGL::RenderMethod under a name
   string ("Texture_Skin", "MVPField"), which is also the file's name in the disc's `libmatz.a`

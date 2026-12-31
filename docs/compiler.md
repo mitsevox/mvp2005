@@ -248,17 +248,15 @@ Two build rules came with it (`GameObject` in `configure.py`):
   object our source compiles to, so the report compares them, and a run whose tables are all there
   and right links from them. A table that our object lacks, or that differs from the original's in
   its size, a number or the function a pointer reaches, is left out and does not count.
-- **Runs with something that no object of ours makes (2026-12-31).** Nothing in the game makes an object
-  of some classes: a function that ngcld dropped did, and its object still had the class's table and
-  functions. We do not write such a function to get them ([fidelity.md](fidelity.md) rule 4). So the run
-  is cut there: `<object>_unused.s` stays the original's, and `<object>.s` and `<object>_rest.s` link from
-  ours. That is 12 pooled functions (of `fielder_all`, `animation_all` and corelib) and the two tables of
-  the first two. Corelib's run of tables, 336 bytes with 7 such tables between the others, is not cut and
-  stays the original's. Where another of our objects has the same class, its copy is used:
-  `cPlayerList<40>`'s destructor and table stand in `database_all`'s runs, and only later objects of
-  ours use the class (`also` in `configure.py`). The original's functions of such a run still read the
-  constants of the object they came from. When that object links from our source, `tools/linkonce_data.py`
-  names the constant there, at the place where a linked function of ours uses the same address (corelib's
+- **Runs with something that the run's object does not make (2026-12-31).** A function that ngcld dropped
+  used the class, and its object still had the class's table and functions. Then the copy comes from
+  another object of ours (`also` in `configure.py`). `cPlayerList<40>`'s destructor and table stand in
+  `database_all`'s runs, and only later objects of ours use the class. Nine classes have no other user at
+  all: 12 pooled functions and nine tables, of `fielder_all`, `animation_all` and corelib. Their copies come from
+  `src/linkonce/unused_classes.cpp`, a stand-in of ours that the game does not link
+  ([fidelity.md](fidelity.md) rule 4, "Stand-in for unused classes"). Such a copy still reads the
+  constants of the run's object, as the original's does. `tools/linkonce_data.py` names the constant
+  there, at the place where a linked function of ours uses the same address (corelib's
   "soa allocator NEW", 0x80605478).
 - **Unused inline members.** GCC 2.95 emits every inline member of a class in the file holding its
   vtable; ngcld dropped the unused ones, as in SN's libraries, so `strip_unused.py --gcc` runs too.

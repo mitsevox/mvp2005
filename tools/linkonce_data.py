@@ -36,9 +36,9 @@ The unit with that copy names it as dtk does, and ours has no name that other ob
 in the original's instructions is in this unit's range (--unit, configure.py passes it for Matching
 units), our place gets the asm's name for it.
 
-A run of pooled functions that no object of ours makes stays the original's (linkonce/pool/<object>_unused.s,
-docs/compiler.md). Its code reads the constants of the object it came from too. We have no copy of those
-functions to find our place by, so a function of ours that is linked and uses the same address shows it.
+This object's run in the pool (linkonce/pool/<object>.s) can have functions that this object has no copy of,
+because the copy comes from another one (docs/compiler.md). They use the constants of this object too. We have
+no copy here to find our place by, so a function of ours that is linked and uses the same address shows it.
 
 usage: linkonce_data.py [--strict] [--unit <unit>] <object>
 """
@@ -147,12 +147,15 @@ def add_symbols(path, names):
 
 def kept_run_uses(elf, unit, dropped, addrs, read):
     """{(section, offset): address} of this object's places that the pooled functions of its run use, the ones
-    that no object of ours makes. A linked function of ours that uses the same address gives the place."""
-    kept = unit_ranges(f"linkonce/pool/{os.path.splitext(unit)[0]}_unused.s")
-    if not kept:
+    that it has no copy of. A linked function of ours that uses the same address gives the place."""
+    run = unit_ranges(f"linkonce/pool/{os.path.splitext(unit)[0]}.s")
+    if not run:
         return {}
-    needed = set().union(*(addresses_made(read(start, end - start)) for start, end in kept[".text"]))
     symbols, names = elf.symbols()
+    copies = {name for symbol, name in zip(symbols, names) if symbol[5]}
+    needed = set().union(*(addresses_made(read(address, size)) for name, (address, size) in addrs.items()
+                           if size and name not in copies
+                           and any(start <= address < end for start, end in run[".text"])))
     places = [(s[5], s[1]) for s in symbols]
     linked = {i for i, section in enumerate(elf.sections) if section[2] & SHF_ALLOC and i not in dropped}
     used = {}

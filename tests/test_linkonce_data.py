@@ -48,22 +48,24 @@ class AddressesMade(unittest.TestCase):
 class KeptRunUses(unittest.TestCase):
     TEXT, KEPT = 0x80377048, 0x80362998
 
-    def uses(self, kept_low, size=8, known_size=8):
-        """What a run at KEPT that makes 0x8060xxxx (kept_low) needs of an object with one function, F, that
-        makes 0x80605478 from the text 4 bytes into its .rodata."""
+    def uses(self, kept_low, size=8, known_size=8, kept="K"):
+        """What the function at KEPT in the run of lib/a, which makes 0x8060xxxx (kept_low), needs of an object
+        with one function, F, that makes 0x80605478 from the text 4 bytes into its .rodata."""
         path = str(Path(tempfile.mkdtemp()) / "a.o")
         elf(path, [(".text", 1, code(0x3C800000, 0x38840000)), (".rodata", 1, code(0, 0x736F6120))],
-            [("F", 0, size, 1, 2, 1), ("", 0, 0, 0, 3, 2)], {1: [(2, HA, 2, 4), (6, LO, 2, 4)]})
+            [("F", 0, size, 1, 2, 1), ("", 0, 0, 0, 3, 2), ("Copied", 0, 8, 1, 2, 1), ("Called", 0, 0, 1, 0, 0)],
+            {1: [(2, HA, 2, 4), (6, LO, 2, 4)]})
         original = {self.TEXT: code(0x3C808060, 0x38845478), self.KEPT: code(0x3C808060, 0x38840000 | kept_low)}
         ranges = linkonce_data.unit_ranges
         linkonce_data.unit_ranges = lambda unit: (
-            {".text": [(self.KEPT, self.KEPT + 8)]} if unit == "linkonce/pool/lib/a_unused.s" else None)
+            {".text": [(self.KEPT, self.KEPT + 8)]} if unit == "linkonce/pool/lib/a.s" else None)
         try:
             read = lambda address, n: original[address][:n]
             linked = Elf(Path(path).read_bytes())
             for section in linked.sections[1:3]:
                 section[2] = linkonce_data.SHF_ALLOC
-            return [linkonce_data.kept_run_uses(linked, unit, set(), {"F": (self.TEXT, known_size)}, read)
+            addresses = {kept: (self.KEPT, 8), "F": (self.TEXT, known_size)}
+            return [linkonce_data.kept_run_uses(linked, unit, set(), addresses, read)
                     for unit in ("lib/a.cpp", "lib/b.cpp")]
         finally:
             linkonce_data.unit_ranges = ranges
@@ -73,6 +75,12 @@ class KeptRunUses(unittest.TestCase):
 
     def test_address_the_run_does_not_make(self):
         self.assertEqual(self.uses(0x5480), [{}, {}])
+
+    def test_function_that_the_object_has(self):
+        self.assertEqual(self.uses(0x5478, kept="Copied"), [{}, {}])
+
+    def test_function_that_the_object_only_calls(self):
+        self.assertEqual(self.uses(0x5478, kept="Called"), [{(2, 4): 0x80605478}, {}])
 
     def test_function_of_another_size(self):
         self.assertEqual(self.uses(0x5478, known_size=12), [{}, {}])

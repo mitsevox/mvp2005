@@ -849,7 +849,7 @@ def generate_build_ninja(
 
     # An object with no source of its own, put together from the compiled ones (Object option
     # "gathered_by": the script that does it; "gathered_from": the units whose objects it is given;
-    # "gather_args": more arguments for it).
+    # "gather_args": more arguments for it). A source that is no unit of the game is compiled for this only.
     n.comment("Gather an object from compiled ones")
     n.rule(
         name="gather",
@@ -1282,10 +1282,15 @@ def generate_build_ninja(
             add_unit(unit, link_step)
         link_steps.append(link_step)
 
+        compiled = {unit["name"] for unit in build_config["units"]}
         for unit in build_config["units"]:
             obj = objects.get(unit["name"])
             if obj is not None and obj.options["gathered_by"] is not None:
                 sources = obj.options["gathered_from"]
+                for source in sources:
+                    if source not in compiled:
+                        c_build(objects[source], objects[source].src_path)
+                        compiled.add(source)
                 n.comment(f"{obj.name}: gathered from {', '.join(sources)}")
                 n.build(
                     outputs=obj.src_obj_path,
