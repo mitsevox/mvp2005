@@ -296,13 +296,7 @@ linkonce/pool/common/ai/batter/batter_all.s:
 	.text       start:0x8035B16C end:0x8035B53C
 
 linkonce/pool/common/ai/fielder/fielder_all.s:
-	.text       start:0x8035B53C end:0x8035B764
-
-linkonce/pool/common/ai/fielder/fielder_all_unused.s:
-	.text       start:0x8035B764 end:0x8035B7B0
-
-linkonce/pool/common/ai/fielder/fielder_all_rest.s:
-	.text       start:0x8035B7B0 end:0x8035D9F8
+	.text       start:0x8035B53C end:0x8035D9F8
 
 linkonce/pool/common/ai/pitcher/pitcher_all.s:
 	.text       start:0x8035D9F8 end:0x8035DD18
@@ -314,13 +308,7 @@ linkonce/pool/common/ai/runner/runner_all.s:
 	.text       start:0x8035E410 end:0x8035E98C
 
 linkonce/pool/common/animation/animation_all.s:
-	.text       start:0x8035E98C end:0x8035EC7C
-
-linkonce/pool/common/animation/animation_all_unused.s:
-	.text       start:0x8035EC7C end:0x8035ECB0
-
-linkonce/pool/common/animation/animation_all_rest.s:
-	.text       start:0x8035ECB0 end:0x8035ECE4
+	.text       start:0x8035E98C end:0x8035ECE4
 
 linkonce/pool/common/assetmanager/assetmanager_all.s:
 	.text       start:0x8035ECE4 end:0x8035EFD4
@@ -349,7 +337,7 @@ linkonce/pool/common/frontend/screens/screens_all.s:
 linkonce/pool/common/tourneylogic/tourneylogic_all.s:
 	.text       start:0x80361534 end:0x80362998
 
-linkonce/pool/gamelib/corelib/corelib_all_unused.s:
+linkonce/pool/gamelib/corelib/corelib_all.s:
 	.text       start:0x80362998 end:0x80362C2C
 
 linkonce/pool/gamelib/animlib/animlib_all.s:
@@ -2954,13 +2942,7 @@ linkonce/vtables/common/ai/batter/batter_all.s:
 	.data       start:0x80660650 end:0x80660760
 
 linkonce/vtables/common/ai/fielder/fielder_all.s:
-	.data       start:0x80660760 end:0x80660AA8
-
-linkonce/vtables/common/ai/fielder/fielder_all_unused.s:
-	.data       start:0x80660AA8 end:0x80660AC0
-
-linkonce/vtables/common/ai/fielder/fielder_all_rest.s:
-	.data       start:0x80660AC0 end:0x80660D68
+	.data       start:0x80660760 end:0x80660D68
 
 linkonce/vtables/common/ai/pitcher/pitcher_all.s:
 	.data       start:0x80660D68 end:0x80660E60
@@ -2971,11 +2953,8 @@ linkonce/vtables/common/ai/player/player_all.s:
 linkonce/vtables/common/ai/runner/runner_all.s:
 	.data       start:0x806617B8 end:0x80661880
 
-linkonce/vtables/common/animation/animation_all_unused.s:
-	.data       start:0x80661880 end:0x806618A0
-
 linkonce/vtables/common/animation/animation_all.s:
-	.data       start:0x806618A0 end:0x80664080
+	.data       start:0x80661880 end:0x80664080
 
 linkonce/vtables/common/assetmanager/assetmanager_all.s:
 	.data       start:0x80664080 end:0x806643D0

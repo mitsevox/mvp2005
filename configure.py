@@ -484,12 +484,10 @@ def GameObject(status: bool, unit: str) -> Object:
 # The vtables (tools/linkonce_vtables.py) or the pooled functions (tools/linkonce_pool.py) that one
 # game object gave the original: a unit of their own, gathered from the object we compile for that file.
 # Matching when all of them are there and right.
-# A run with one of a class that nothing in the game makes is cut there, because no object of ours has a
-# copy of it: "part" tells the pieces of the run apart, and UnusedPart is the one that stays asm. "also"
-# is another file whose object has what this file's lacks: EA's linker dropped the function of this file
-# that used it.
-def LinkonceObject(kind: str, status: bool, source: str, part: str, also: str) -> Object:
-    unit = f"linkonce/{kind}/{source.rsplit('.', 1)[0]}{part}.s"
+# "also" is another file whose object has what this file's lacks: EA's linker dropped the function of this
+# file that used it.
+def LinkonceObject(kind: str, status: bool, source: str, also: str) -> Object:
+    unit = f"linkonce/{kind}/{source.rsplit('.', 1)[0]}.s"
     sources = [source, *([also] if also else [])]
     return Object(
         status,
@@ -518,20 +516,18 @@ def linkonce_category(source: str) -> str:
     return "ealib" if source.startswith(("gamelib/", "eagl/", "realgraph/")) else "game"
 
 
-def VtablesObject(status: bool, source: str, part: str = "", also: str = "") -> Object:
-    return LinkonceObject("vtables", status, source, part, also)
+def VtablesObject(status: bool, source: str, also: str = "") -> Object:
+    return LinkonceObject("vtables", status, source, also)
 
 
-def PoolObject(status: bool, source: str, part: str = "", also: str = "") -> Object:
-    return LinkonceObject("pool", status, source, part, also)
+def PoolObject(status: bool, source: str, also: str = "") -> Object:
+    return LinkonceObject("pool", status, source, also)
 
 
-def UnusedPart(kind: str, source: str) -> Object:
-    return Object(
-        NonMatching,
-        f"linkonce/{kind}/{source.rsplit('.', 1)[0]}_unused.s",
-        progress_category=linkonce_category(source),
-    )
+# Not EA's: our stand-in for the dropped functions that used nine classes which nothing else uses
+# (docs/fidelity.md, "Stand-in for unused classes"). The game does not link its object: the runs above
+# only take those classes' pooled functions and tables from it.
+UNUSED_CLASSES = "linkonce/unused_classes.cpp"
 
 
 # An EAGLAnim file: in the EAGL library list, built with cflags_eaglanim.
@@ -1091,6 +1087,7 @@ config.libs = [
     GameLib(
         "linkonce",
         [
+            Object(NonMatching, UNUSED_CLASSES),
             PoolObject(Matching, "gc/nativepad.cpp"),
             PoolObject(Matching, "common/audio/audio_all.cpp"),
             PoolObject(Matching, "common/database/database_all.cpp", also="common/frontend/frontend_all.cpp"),
@@ -1100,15 +1097,11 @@ config.libs = [
             PoolObject(Matching, "common/memorycard/memorycard_all.cpp"),
             PoolObject(Matching, "common/ai/ai_all.cpp"),
             PoolObject(Matching, "common/ai/batter/batter_all.cpp"),
-            PoolObject(Matching, "common/ai/fielder/fielder_all.cpp"),
-            UnusedPart("pool", "common/ai/fielder/fielder_all.cpp"),
-            PoolObject(Matching, "common/ai/fielder/fielder_all.cpp", part="_rest"),
+            PoolObject(Matching, "common/ai/fielder/fielder_all.cpp", also=UNUSED_CLASSES),
             PoolObject(Matching, "common/ai/pitcher/pitcher_all.cpp"),
             PoolObject(Matching, "common/ai/player/player_all.cpp"),
             PoolObject(Matching, "common/ai/runner/runner_all.cpp"),
-            PoolObject(Matching, "common/animation/animation_all.cpp"),
-            UnusedPart("pool", "common/animation/animation_all.cpp"),
-            PoolObject(Matching, "common/animation/animation_all.cpp", part="_rest"),
+            PoolObject(Matching, "common/animation/animation_all.cpp", also=UNUSED_CLASSES),
             PoolObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
             PoolObject(Matching, "common/camera/camera_all.cpp"),
             PoolObject(Matching, "common/input/input_all.cpp"),
@@ -1118,7 +1111,7 @@ config.libs = [
             PoolObject(Matching, "common/debug/debug_all.cpp"),
             PoolObject(Matching, "common/frontend/screens/screens_all.cpp"),
             PoolObject(Matching, "common/tourneylogic/tourneylogic_all.cpp"),
-            UnusedPart("pool", "gamelib/corelib/corelib_all.cpp"),
+            PoolObject(Matching, "gamelib/corelib/corelib_all.cpp", also=UNUSED_CLASSES),
             PoolObject(Matching, "gamelib/animlib/animlib_all.cpp"),
             PoolObject(Matching, "eagl/skeleton.cpp"),
             PoolObject(Matching, "eagl/anim/MemoryPoolManager.cpp"),
@@ -1144,14 +1137,11 @@ config.libs = [
             VtablesObject(Matching, "common/memorycard/memorycard_all.cpp"),
             VtablesObject(Matching, "common/ai/ai_all.cpp"),
             VtablesObject(Matching, "common/ai/batter/batter_all.cpp"),
-            VtablesObject(Matching, "common/ai/fielder/fielder_all.cpp"),
-            UnusedPart("vtables", "common/ai/fielder/fielder_all.cpp"),
-            VtablesObject(Matching, "common/ai/fielder/fielder_all.cpp", part="_rest"),
+            VtablesObject(Matching, "common/ai/fielder/fielder_all.cpp", also=UNUSED_CLASSES),
             VtablesObject(Matching, "common/ai/pitcher/pitcher_all.cpp"),
             VtablesObject(Matching, "common/ai/player/player_all.cpp"),
             VtablesObject(Matching, "common/ai/runner/runner_all.cpp"),
-            UnusedPart("vtables", "common/animation/animation_all.cpp"),
-            VtablesObject(Matching, "common/animation/animation_all.cpp"),
+            VtablesObject(Matching, "common/animation/animation_all.cpp", also=UNUSED_CLASSES),
             VtablesObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
             VtablesObject(Matching, "common/camera/camera_all.cpp"),
             VtablesObject(Matching, "common/input/input_all.cpp"),
@@ -1162,7 +1152,7 @@ config.libs = [
             VtablesObject(Matching, "common/debug/debug_all.cpp"),
             VtablesObject(Matching, "common/frontend/screens/screens_all.cpp"),
             VtablesObject(Matching, "common/tourneylogic/tourneylogic_all.cpp"),
-            VtablesObject(NonMatching, "gamelib/corelib/corelib_all.cpp"),
+            VtablesObject(Matching, "gamelib/corelib/corelib_all.cpp", also=UNUSED_CLASSES),
             VtablesObject(Matching, "gamelib/animlib/animlib_all.cpp"),
             VtablesObject(Matching, "eagl/skeleton.cpp"),
             VtablesObject(Matching, "eagl/anim/MemoryPoolManager.cpp"),
