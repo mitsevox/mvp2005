@@ -7,9 +7,10 @@
 
 // The zero 4-component vector.
 extern const COORD4 gZeroCoord4;
-// The x and y axes as 4-component constants.
+// The axes as 4-component constants.
 extern const COORD4 kUnitX4;
 extern const COORD4 kUnitY4;
+extern const COORD4 kUnitZ4;
 
 // The product of the whole numbers up to n. It also prints a 1 to the standard output.
 int Factorial(int n);

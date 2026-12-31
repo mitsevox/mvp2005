@@ -31,6 +31,53 @@ class PlacesUsed(unittest.TestCase):
         self.assertEqual(linkonce_data.places_used([(2, HA, 1, 0), (6, LO, 1, 0)], theirs, SYMBOLS, {RODATA}), {})
 
 
+class AddressesMade(unittest.TestCase):
+    def test_load_and_addi(self):
+        # lis r9,0x8068; lis r4,0x8060; lwz r3,0x4234(r9); addi r4,r4,0x5478
+        found = linkonce_data.addresses_made(code(0x3D208068, 0x3C808060, 0x80694234, 0x38845478))
+        self.assertEqual(found, {0x80684234, 0x80605478})
+
+    def test_low_half_is_signed(self):
+        self.assertEqual(linkonce_data.addresses_made(code(0x3D20805B, 0xC029FFF8)), {0x805AFFF8})
+
+    def test_other_base(self):
+        # lwz r3,0x4234(r8) after a lis of r9; addis r9,r3,1 makes no high half
+        self.assertEqual(linkonce_data.addresses_made(code(0x3D208068, 0x80684234, 0x3D230001)), set())
+
+
+class KeptRunUses(unittest.TestCase):
+    TEXT, KEPT = 0x80377048, 0x80362998
+
+    def uses(self, kept_low, size=8, known_size=8):
+        """What a run at KEPT that makes 0x8060xxxx (kept_low) needs of an object with one function, F, that
+        makes 0x80605478 from the text 4 bytes into its .rodata."""
+        path = str(Path(tempfile.mkdtemp()) / "a.o")
+        elf(path, [(".text", 1, code(0x3C800000, 0x38840000)), (".rodata", 1, code(0, 0x736F6120))],
+            [("F", 0, size, 1, 2, 1), ("", 0, 0, 0, 3, 2)], {1: [(2, HA, 2, 4), (6, LO, 2, 4)]})
+        original = {self.TEXT: code(0x3C808060, 0x38845478), self.KEPT: code(0x3C808060, 0x38840000 | kept_low)}
+        ranges = linkonce_data.unit_ranges
+        linkonce_data.unit_ranges = lambda unit: (
+            {".text": [(self.KEPT, self.KEPT + 8)]} if unit == "linkonce/pool/lib/a_unused.s" else None)
+        try:
+            read = lambda address, n: original[address][:n]
+            linked = Elf(Path(path).read_bytes())
+            for section in linked.sections[1:3]:
+                section[2] = linkonce_data.SHF_ALLOC
+            return [linkonce_data.kept_run_uses(linked, unit, set(), {"F": (self.TEXT, known_size)}, read)
+                    for unit in ("lib/a.cpp", "lib/b.cpp")]
+        finally:
+            linkonce_data.unit_ranges = ranges
+
+    def test_place_of_our_function(self):
+        self.assertEqual(self.uses(0x5478), [{(2, 4): 0x80605478}, {}])
+
+    def test_address_the_run_does_not_make(self):
+        self.assertEqual(self.uses(0x5480), [{}, {}])
+
+    def test_function_of_another_size(self):
+        self.assertEqual(self.uses(0x5478, known_size=12), [{}, {}])
+
+
 class AsmNames(unittest.TestCase):
     def test_global(self):
         lines = ["lbl_8068B87C = .bss:0x8068B87C; // type:object size:0x4\n"]

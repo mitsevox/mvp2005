@@ -63,17 +63,20 @@ private:
     int FindListForSize(unsigned int size)
     {
         int list = 0;
-        while (size > mBlockSize[list]) {
+        const unsigned int* blockSize = mBlockSize;
+        while (size > blockSize[list]) {
             ++list;
         }
         return list;
     }
 
-    // Finds the list for a size, and takes a block from a heap slot when that list is empty.
-    void* AllocateIfEmpty(unsigned int size, int& list)
+    // Takes a block from a heap slot when a size's list is empty, and tells which list it looked at.
+    // FAKEMATCH: volatile, so that the list's number goes to the stack before the list is tested.
+    void* AllocateIfEmpty(unsigned int size, int list, volatile int& triedList)
     {
-        list = FindListForSize(size);
-        if (!mFree[list]) {
+        void* freeBlock = mFree[list];
+        triedList = list;
+        if (!freeBlock) {
             ++mMisses[list];
             return mEmptyListAllocator.Allocate(size);
         }
@@ -109,9 +112,10 @@ public:
         if (odd) {
             size += 4 - odd;
         }
-        int list;
-        void* block = AllocateIfEmpty(size, list);
+        int triedList;
+        void* block = AllocateIfEmpty(size, FindListForSize(size), triedList);
         if (!block) {
+            int list = triedList;
             block = mFree[list];
             mFree[list] = *(void**)block;
         }
