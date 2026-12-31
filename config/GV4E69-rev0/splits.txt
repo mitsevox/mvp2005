@@ -9,10 +9,14 @@ Sections:
 	.sbss       type:bss align:4
 	.sdata2     type:rodata align:4
 
+ngcld/ctor_list.s:
+	.ctordtor   start:0x805A2BC0 end:0x805A2BC4
+
 gc/arampool.cpp:
 	.text       start:0x800034A0 end:0x800042B0
 	.ctordtor   start:0x805A2BC4 end:0x805A2BC8 align:4
 	.rodata     start:0x805A2DA0 end:0x805A3060
+	.data       start:0x8060F120 end:0x8060F128
 	.bss        start:0x80686860 end:0x806868FC
 
 gc/graphicsconstants.cpp:
@@ -44,7 +48,7 @@ gc/nativepad.cpp:
 	.rodata     start:0x805A3818 end:0x805A3B38
 	.data       start:0x80615848 end:0x80615850
 	.bss        start:0x80686A4C end:0x80686AF8
-	.bss        start:0x806E0210 end:0x806E0270 align:4 common
+	.bss        start:0x806E01A8 end:0x806E0270 align:4 common
 
 gc/textscreen.cpp:
 	.text       start:0x8000C2C4 end:0x8000C840
@@ -68,14 +72,14 @@ gc/virtualmemory.cpp:
 	.text       start:0x8000E618 end:0x8000F598
 	.ctordtor   start:0x805A2BDC end:0x805A2BE0 align:4
 	.rodata     start:0x805A40D0 end:0x805A4360
-	.data       start:0x806164C0 end:0x806164DC
+	.data       start:0x806164C0 end:0x806164E0
 	.bss        start:0x80686C30 end:0x80686CCC
 
 common/audio/audio_all.cpp:
 	.text       start:0x8000F598 end:0x8006902C
 	.ctordtor   start:0x805A2BE0 end:0x805A2BE4 align:4
 	.rodata     start:0x805A4360 end:0x805B1DE8
-	.data       start:0x806164E0 end:0x80618FC0 align:4
+	.data       start:0x806164E0 end:0x80618FC0
 	.bss        start:0x80686CCC end:0x80687640
 	.bss        start:0x806E0270 end:0x806E02B8 align:4 common
 	.sbss       start:0x806EF990 end:0x806EF9B8 align:4 common
@@ -91,14 +95,14 @@ common/database/database_all.cpp:
 	.text       start:0x80069F0C end:0x800A8910
 	.ctordtor   start:0x805A2BE8 end:0x805A2BEC align:4
 	.rodata     start:0x805B2B78 end:0x805B6E20
-	.data       start:0x80618FC8 end:0x80619964
+	.data       start:0x80618FC8 end:0x80619968
 	.bss        start:0x80687704 end:0x806878CC
 
 common/frontend/frontend_all.cpp:
 	.text       start:0x800A8910 end:0x80147EBC
 	.ctordtor   start:0x805A2BEC end:0x805A2BF0 align:4
 	.rodata     start:0x805B6E20 end:0x805C3D68
-	.data       start:0x80619968 end:0x8061B874 align:4
+	.data       start:0x80619968 end:0x8061B878
 	.bss        start:0x806878CC end:0x80687CE4
 	.bss        start:0x806E02B8 end:0x806E03C8 align:4 common
 	.sbss       start:0x806EF9B8 end:0x806EF9C0 align:4 common
@@ -107,7 +111,7 @@ gc/exception/exception_all.cpp:
 	.text       start:0x80147EBC end:0x80150E1C
 	.ctordtor   start:0x805A2BF0 end:0x805A2BF4 align:4
 	.rodata     start:0x805C3D68 end:0x805C5FC0
-	.data       start:0x8061B878 end:0x8061BD78 align:4
+	.data       start:0x8061B878 end:0x8061BD78
 	.bss        start:0x80687CE4 end:0x8068B708
 	.sbss       start:0x806EF9C0 end:0x806EF9C4 align:4 common
 
@@ -144,28 +148,28 @@ common/ai/batter/batter_all.cpp:
 	.text       start:0x801C19B4 end:0x801D9774
 	.ctordtor   start:0x805A2C04 end:0x805A2C08 align:4
 	.rodata     start:0x805D0C10 end:0x805D30F0
-	.data       start:0x8061CBC0 end:0x8061CBFC
+	.data       start:0x8061CBC0 end:0x8061CC00
 	.bss        start:0x8068C358 end:0x8068C7E4
 
 common/ai/fielder/fielder_all.cpp:
 	.text       start:0x801D9774 end:0x8022E680
 	.ctordtor   start:0x805A2C08 end:0x805A2C0C align:4
 	.rodata     start:0x805D30F0 end:0x805D6808
-	.data       start:0x8061CC00 end:0x8061D14C align:4
+	.data       start:0x8061CC00 end:0x8061D150
 	.bss        start:0x8068C7E4 end:0x8068C898
 
 common/ai/pitcher/pitcher_all.cpp:
 	.text       start:0x8022E680 end:0x8023BD88
 	.ctordtor   start:0x805A2C0C end:0x805A2C10 align:4
 	.rodata     start:0x805D6808 end:0x805D7E18
-	.data       start:0x8061D150 end:0x8061D224 align:4
+	.data       start:0x8061D150 end:0x8061D228
 	.bss        start:0x8068C898 end:0x8068CA90
 
 common/ai/player/player_all.cpp:
 	.text       start:0x8023BD88 end:0x80256F9C
 	.ctordtor   start:0x805A2C10 end:0x805A2C14 align:4
 	.rodata     start:0x805D7E18 end:0x805D9EA8
-	.data       start:0x8061D228 end:0x8061E4C8 align:4
+	.data       start:0x8061D228 end:0x8061E4C8
 	.bss        start:0x8068CA90 end:0x8068CD54
 	.bss        start:0x806E03EC end:0x806E07E0 align:4 common
 	.sbss       start:0x806EF9C6 end:0x806EF9CE align:1 common
@@ -174,14 +178,14 @@ common/ai/runner/runner_all.cpp:
 	.text       start:0x80256F9C end:0x8026C65C
 	.ctordtor   start:0x805A2C14 end:0x805A2C18 align:4
 	.rodata     start:0x805D9EA8 end:0x805DBAD8
-	.data       start:0x8061E4C8 end:0x8061E634 align:4
+	.data       start:0x8061E4C8 end:0x8061E638 align:4
 	.bss        start:0x8068CD54 end:0x8068CE60
 
 common/animation/animation_all.cpp:
 	.text       start:0x8026C65C end:0x802ACDB4
 	.ctordtor   start:0x805A2C18 end:0x805A2C1C align:4
 	.rodata     start:0x805DBAD8 end:0x805DED88
-	.data       start:0x8061E638 end:0x8061E964 align:4
+	.data       start:0x8061E638 end:0x8061E968
 	.bss        start:0x8068CE60 end:0x8068D90C
 	.bss        start:0x806E07E0 end:0x806E0B98 align:4 common
 	.sbss       start:0x806EF9D0 end:0x806EF9DD align:4 common
@@ -190,7 +194,7 @@ common/assetmanager/assetmanager_all.cpp:
 	.text       start:0x802ACDB4 end:0x802CB808
 	.ctordtor   start:0x805A2C1C end:0x805A2C20 align:4
 	.rodata     start:0x805DED88 end:0x805E2430
-	.data       start:0x8061E968 end:0x8061ECA0 align:4
+	.data       start:0x8061E968 end:0x8061ECA0
 	.bss        start:0x8068D90C end:0x8068DAF4
 	.sbss       start:0x806EF9DD end:0x806EFA02 align:1 common
 
@@ -213,7 +217,7 @@ common/geomlib/geomlib_all.cpp:
 	.text       start:0x802DE370 end:0x802F3ABC
 	.ctordtor   start:0x805A2C28 end:0x805A2C2C align:4
 	.rodata     start:0x805E51C8 end:0x805E5940
-	.data       start:0x8061F680 end:0x8061F694
+	.data       start:0x8061F680 end:0x8061F698
 	.bss        start:0x8068DF38 end:0x8068DFB4
 	.bss        start:0x806E0B98 end:0x806E0DD8 align:4 common
 
@@ -221,7 +225,7 @@ common/interface/interface_all.cpp:
 	.text       start:0x802F3ABC end:0x80303AC4
 	.ctordtor   start:0x805A2C2C end:0x805A2C30 align:4
 	.rodata     start:0x805E5940 end:0x805E7850
-	.data       start:0x8061F698 end:0x8061F940 align:4
+	.data       start:0x8061F698 end:0x8061F940
 	.bss        start:0x8068DFB4 end:0x8068E1C0
 	.bss        start:0x806E0DD8 end:0x806E0FA4 align:4 common
 
@@ -243,14 +247,14 @@ common/replay/timelinesamples.cpp:
 	.text       start:0x803249D4 end:0x80328234
 	.ctordtor   start:0x805A2C38 end:0x805A2C3C align:4
 	.rodata     start:0x805EACB8 end:0x805EBAC0
-	.data       start:0x80620290 end:0x8062029C
+	.data       start:0x80620290 end:0x806202A0
 	.bss        start:0x80691550 end:0x80691614
 
 common/debug/debug_all.cpp:
 	.text       start:0x80328234 end:0x803414A4
 	.ctordtor   start:0x805A2C3C end:0x805A2C40 align:4
 	.rodata     start:0x805EBAC0 end:0x805F3568
-	.data       start:0x806202A0 end:0x806215B8 align:4
+	.data       start:0x806202A0 end:0x806215B8
 	.bss        start:0x80691614 end:0x80691DFC
 	.bss        start:0x806E2184 end:0x806E4678 align:4 common
 
@@ -613,9 +617,12 @@ rcmp/avplayer.cpp:
 	.text       start:0x8038D4E4 end:0x8038E534
 	.rodata     start:0x80605F88 end:0x80605FE0
 
+rcmp/avsubtitle.cpp:
+	.rodata     start:0x80605FE0 end:0x806060C0
+
 rcmp/audioplayer.cpp:
 	.text       start:0x8038E534 end:0x8038E748
-	.rodata     start:0x806060C0 end:0x806060D8
+	.rodata     start:0x806060C0 end:0x806060E4
 
 rcmp/rcmp2real.cpp:
 	.text       start:0x8038E748 end:0x8038E7B8
@@ -708,7 +715,7 @@ spch/spchcsis.cpp:
 
 vp6/allocator.cpp:
 	.text       start:0x803959D8 end:0x80395A94
-	.sdata      start:0x806EE9C0 end:0x806EE9C4
+	.sdata      start:0x806EE9C0 end:0x806EE9C8
 
 vp6/pb_globals.c:
 	.text       start:0x80395A94 end:0x80395E18
@@ -735,7 +742,8 @@ vp6/simpledeblocker.c:
 vp6/vfwpbdll_if.c:
 	.text       start:0x80397270 end:0x80397AB0
 	.rodata     start:0x80608490 end:0x806084B4
-	.sdata      start:0x806EE9C8 end:0x806EE9CC align:4
+	.sdata      start:0x806EE9C8 end:0x806EE9D0
+	.sdata2     start:0x806EFC48 end:0x806EFC50
 
 vp6/vputil.c:
 	.text       start:0x80397AB0 end:0x80398324
@@ -799,6 +807,8 @@ vp6/FrameIni.c:
 
 vp6/Huffman.c:
 	.text       start:0x8039F5CC end:0x8039F94C
+	.rodata     start:0x80608B28 end:0x80608F70
+	.sdata2     start:0x806EFC58 end:0x806EFC60
 
 vp6/loopfilter.c:
 	.text       start:0x8039F94C end:0x8039FE10
@@ -820,7 +830,7 @@ vp6/criticalpath.c:
 	.rodata     start:0x80609204 end:0x80609480
 	.data       start:0x80624F7C end:0x8062505C
 	.bss        start:0x8069C7A8 end:0x8069C838
-	.sdata      start:0x806EE9D0 end:0x806EE9D8 align:4
+	.sdata      start:0x806EE9D0 end:0x806EE9D8
 
 vp6/recon.c:
 	.text       start:0x803A4094 end:0x803A4214
@@ -990,6 +1000,7 @@ snd/sstvol.c:
 
 snd/ssys.cpp:
 	.text       start:0x803ABCB4 end:0x803AC214
+	.rodata     start:0x80609658 end:0x806096F8
 	.data       start:0x8062543C end:0x8062544C
 	.bss        start:0x8069CB5C end:0x8069CBA8
 
@@ -1033,7 +1044,7 @@ snd/sdspmix.c:
 	.text       start:0x803ADD08 end:0x803AE550
 	.rodata     start:0x80609730 end:0x80609734
 	.data       start:0x80625468 end:0x80625C68
-	.bss        start:0x8069CBC4 end:0x8069E1C8
+	.bss        start:0x8069CBC4 end:0x8069E1E0
 
 snd/snddrv.c:
 	.text       start:0x803AE550 end:0x803B1364
@@ -1182,11 +1193,21 @@ snd/coda.cpp:
 
 snd/setmemcpy.cpp:
 	.text       start:0x803B5A18 end:0x803B5A28
-	.data       start:0x80626518 end:0x8062651C
+	.data       start:0x80626518 end:0x80626520
 
 snd/saramman.c:
 	.text       start:0x803B5A28 end:0x803B5DCC
+	.rodata     start:0x80609A58 end:0x80609B28
 	.bss        start:0x806AA88C end:0x806AA89C
+
+snd/sfamplf.c:
+	.rodata     start:0x80609B28 end:0x80609B40
+
+snd/sfbpffir8.c:
+	.rodata     start:0x80609B40 end:0x80609B48
+
+snd/sfecho.c:
+	.rodata     start:0x80609B48 end:0x80609B60
 
 snd/sfft24.c:
 	.text       start:0x803B5DCC end:0x803B5E44
@@ -1209,6 +1230,12 @@ snd/sfir8.c:
 snd/sflpf.c:
 	.text       start:0x803B6514 end:0x803B66CC
 	.rodata     start:0x80609BA0 end:0x80609BB8
+
+snd/sflpffir8.c:
+	.rodata     start:0x80609BB8 end:0x80609BC0
+
+snd/sfreson.c:
+	.rodata     start:0x80609BC0 end:0x80609BF0
 
 snd/sfrsf.c:
 	.text       start:0x803B66CC end:0x803B6A08
@@ -1254,6 +1281,12 @@ snd/supxapf.c:
 	.text       start:0x803B7A94 end:0x803B7D08
 	.rodata     start:0x80609BF8 end:0x80609C00
 
+snd/sformat.c:
+	.rodata     start:0x80609C00 end:0x80609C7C
+
+snd/sndi_root1x.c:
+	.rodata     start:0x80609C7C end:0x80609CA0
+
 snd/cmn/sattrdef.c:
 	.text       start:0x803B7D08 end:0x803B7DA0
 
@@ -1263,7 +1296,7 @@ snd/sgparse.c:
 snd/eaxadecf.c:
 	.text       start:0x803B7FA8 end:0x803B84CC
 	.rodata     start:0x80609CA0 end:0x80609CB0
-	.data       start:0x80626520 end:0x80626940 align:4
+	.data       start:0x80626520 end:0x80626940
 
 snd/mtdecf.c:
 	.text       start:0x803B84CC end:0x803B9794
@@ -1283,7 +1316,7 @@ csis/csis.cpp:
 eagl/skeleton.cpp:
 	.text       start:0x803BA9DC end:0x803BD944
 	.ctordtor   start:0x805A2CC8 end:0x805A2CCC align:4
-	.rodata     start:0x80609D2C end:0x80609E00
+	.rodata     start:0x80609D28 end:0x80609E00
 	.data       start:0x80626DC8 end:0x80626DD4
 	.bss        start:0x806AA8BC end:0x806AA8E0 align:4
 
@@ -1379,7 +1412,7 @@ eagl/anim/FnRunBlender.cpp:
 eagl/anim/FnTurnBlender.cpp:
 	.text       start:0x803D1AB8 end:0x803D2D74
 	.rodata     start:0x8060A358 end:0x8060A488
-	.data       start:0x80627288 end:0x8062728C align:4
+	.data       start:0x80627288 end:0x80627290 align:4
 
 eagl/anim/AttributeBlock.cpp:
 	.text       start:0x803D2D74 end:0x803D2DFC
@@ -1404,21 +1437,22 @@ eagl/model.cpp:
 	.text       start:0x803D6144 end:0x803D7830
 	.ctordtor   start:0x805A2CCC end:0x805A2CD0 align:4
 	.rodata     start:0x8060AC70 end:0x8060AD70
-	.data       start:0x80627290 end:0x80627294 align:4
-	.bss        start:0x806AA900 end:0x806AA90C
+	.data       start:0x80627290 end:0x80627298
+	.bss        start:0x806AA900 end:0x806AA910
 
 eagl/platform_model.cpp:
 	.text       start:0x803D7830 end:0x803D7868
+	.rodata     start:0x8060AD70 end:0x8060ADCC
 
 eagl/modelinstance.cpp:
 	.text       start:0x803D7868 end:0x803D7B40
-	.rodata     start:0x8060AE28 end:0x8060AE6C
+	.rodata     start:0x8060ADCC end:0x8060AE6C
 
 eagl/device.cpp:
 	.text       start:0x803D7B40 end:0x803D7ED4
 	.ctordtor   start:0x805A2CD0 end:0x805A2CD4 align:4
 	.rodata     start:0x8060AE6C end:0x8060AF74
-	.data       start:0x80627298 end:0x806272BC align:4
+	.data       start:0x80627298 end:0x806272BC
 
 eagl/device_cmn.cpp:
 	.text       start:0x803D7ED4 end:0x803D8234
@@ -1431,20 +1465,21 @@ eagl/rendercontext.cpp:
 	.ctordtor   start:0x805A2CD8 end:0x805A2CDC align:4
 	.rodata     start:0x8060B110 end:0x8060B878
 	.data       start:0x806272C0 end:0x806279B8
+	.bss        start:0x806AA91C end:0x806AA920 align:4
 	.bss        start:0x806E9938 end:0x806EE938 align:4 common
 
 eagl/rendercontext_cmn.cpp:
 	.text       start:0x803D9FE8 end:0x803DA188
 	.ctordtor   start:0x805A2CDC end:0x805A2CE0 align:4
 	.rodata     start:0x8060B878 end:0x8060B880
-	.data       start:0x806279B8 end:0x806279BC
+	.data       start:0x806279B8 end:0x806279C0
 	.bss        start:0x806AA920 end:0x806AA938 align:4
 
 eagl/rendermethod.cpp:
 	.text       start:0x803DA188 end:0x803DA4EC
 	.ctordtor   start:0x805A2CE0 end:0x805A2CE4 align:4
-	.rodata     start:0x8060B888 end:0x8060BCB0
-	.data       start:0x806279C0 end:0x80627A78 align:4
+	.rodata     start:0x8060B880 end:0x8060BCB0
+	.data       start:0x806279C0 end:0x80627A78
 	.bss        start:0x806AA938 end:0x806AA940
 
 eagl/state.cpp:
@@ -1452,6 +1487,7 @@ eagl/state.cpp:
 	.ctordtor   start:0x805A2CE4 end:0x805A2CE8 align:4
 	.rodata     start:0x8060BCB0 end:0x8060C418
 	.data       start:0x80627A78 end:0x80627AE8
+	.bss        start:0x806AA940 end:0x806AA944
 
 eagl/tar.cpp:
 	.text       start:0x803DBFF4 end:0x803DDCD4
@@ -1467,6 +1503,7 @@ eagl/tevstage.cpp:
 eagl/transform.cpp:
 	.text       start:0x803DE414 end:0x803E032C
 	.rodata     start:0x8060C6E0 end:0x8060C7B8
+	.bss        start:0x806AA944 end:0x806AA984 align:4
 
 eagl/texturerc.cpp:
 	.text       start:0x803E032C end:0x803E097C
@@ -1477,13 +1514,13 @@ eagl/texturerc.cpp:
 eagl/texturerc_cmn.cpp:
 	.text       start:0x803E097C end:0x803E0ACC
 	.ctordtor   start:0x805A2CF4 end:0x805A2CF8 align:4
-	.rodata     start:0x8060C7E8 end:0x8060C7EC
+	.rodata     start:0x8060C7E8 end:0x8060C7F0
 	.bss        start:0x806AA984 end:0x806AA990
 
 eagl/viewport.cpp:
 	.text       start:0x803E0ACC end:0x803E1F98
 	.ctordtor   start:0x805A2CF8 end:0x805A2CFC align:4
-	.rodata     start:0x8060C808 end:0x8060C8A0
+	.rodata     start:0x8060C7F0 end:0x8060C8A0
 	.data       start:0x8062C280 end:0x8062C2D0
 	.bss        start:0x806AA990 end:0x806AAB10
 
@@ -1491,27 +1528,27 @@ eagl/viewport_cmn.cpp:
 	.text       start:0x803E1F98 end:0x803E2248
 	.ctordtor   start:0x805A2CFC end:0x805A2D00 align:4
 	.rodata     start:0x8060C8A0 end:0x8060C8A4
-	.data       start:0x8062C2D0 end:0x8062C314
+	.data       start:0x8062C2D0 end:0x8062C318
 	.bss        start:0x806AAB10 end:0x806AAB1C
 
 eagl/profiler_cmn.cpp:
 	.text       start:0x803E2248 end:0x803E3280
 	.ctordtor   start:0x805A2D00 end:0x805A2D04 align:4
-	.rodata     start:0x8060C8A8 end:0x8060C980
-	.data       start:0x8062C318 end:0x8062C5B8 align:4
+	.rodata     start:0x8060C8A8 end:0x8060C998
+	.data       start:0x8062C318 end:0x8062C5B8
 
 eagl/fonteagl.cpp:
 	.text       start:0x803E3280 end:0x803E3C08
 	.ctordtor   start:0x805A2D04 end:0x805A2D08 align:4
-	.rodata     start:0x8060C998 end:0x8060C9E8
+	.rodata     start:0x8060C998 end:0x8060CA28
 	.data       start:0x8062C5B8 end:0x8062C650
-	.bss        start:0x806AAB20 end:0x806AAB5C align:4
+	.bss        start:0x806AAB1C end:0x806AAB5C align:4
 	.sbss       start:0x806EFC28 end:0x806EFC30 align:4 common
 
 eagl/pcode.cpp:
 	.text       start:0x803E3C08 end:0x803E4164
 	.rodata     start:0x8060CA28 end:0x8060CA40
-	.data       start:0x8062C650 end:0x8062C65C
+	.data       start:0x8062C650 end:0x8062C660
 
 eagl/irradiance.cpp:
 	.text       start:0x803E4164 end:0x803E4964
@@ -1520,7 +1557,7 @@ eagl/irradiance.cpp:
 eagl/singledraw.cpp:
 	.text       start:0x803E4964 end:0x803E6FB8
 	.rodata     start:0x8060CAC8 end:0x8060CC24
-	.data       start:0x8062C660 end:0x8062C668 align:4
+	.data       start:0x8062C660 end:0x8062C668
 	.bss        start:0x806AAB5C end:0x806AAB6C align:4
 
 eagl/base.cpp:
@@ -1552,6 +1589,7 @@ eagl/sympool.cpp:
 
 eagl/bitfield.cpp:
 	.text       start:0x803EA2C4 end:0x803EA338
+	.rodata     start:0x8060D958 end:0x8060D970
 
 eagl/SkinGeneratePosMatrices.s:
 	.text       start:0x803EA338 end:0x803EA3EC
@@ -1588,7 +1626,7 @@ realgraph/realfont/fontcreate.cpp:
 
 realgraph/realfont/fontdraw.cpp:
 	.text       start:0x803EB364 end:0x803EB454
-	.rodata     start:0x8060DBB8 end:0x8060DBF8
+	.rodata     start:0x8060DBB0 end:0x8060DBF8
 
 realgraph/realfont/fontdrawf.cpp:
 	.text       start:0x803EB454 end:0x803EB520
@@ -1613,12 +1651,6 @@ realgraph/realfont/fontnull.cpp:
 realgraph/realshape/shpmemalloc.cpp:
 	.sdata      start:0x806EE9E0 end:0x806EE9EC
 
-realcore/realmem/aramalloc.cpp:
-	.sdata      start:0x806EE9EC end:0x806EE9F0 align:4
-
-realcore/realmem/mbdefault.cpp:
-	.sdata      start:0x806EE9F0 end:0x806EE9F4
-
 realgraph/realfont/fontstdf.cpp:
 	.data       start:0x8062C7A0 end:0x8062E4A0 align:32
 
@@ -1632,6 +1664,19 @@ realgraph/realshape/shpfind.cpp:
 realgraph/realshape/shpclone.cpp:
 	.text       start:0x803EBD34 end:0x803EBF90
 	.rodata     start:0x8060DC04 end:0x8060DC0C
+
+realcore/realmem/aramalloc.cpp:
+	.rodata     start:0x8060DC0C end:0x8060DD84
+	.sdata      start:0x806EE9EC end:0x806EE9F0 align:4
+
+realcore/realmem/mbdefault.cpp:
+	.sdata      start:0x806EE9F0 end:0x806EE9F4
+
+realcore/realmem/aramalloc_debug.cpp:
+	.rodata     start:0x8060DD84 end:0x8060DF44
+
+realcore/realmem/bmem.cpp:
+	.rodata     start:0x8060DF44 end:0x8060DF50
 
 realgraph/realshape/shpclut.cpp:
 	.text       start:0x803EBF90 end:0x803EBFF8
@@ -1696,6 +1741,7 @@ realcore/realmem/memalloc.cpp:
 
 realcore/realmem/memvars.cpp:
 	.bss        start:0x806AABF4 end:0x806AACF4
+	.sdata      start:0x806EE9F8 end:0x806EEA00
 
 realcore/realmem/memblock.cpp:
 	.text       start:0x803ED700 end:0x803ED720
@@ -1750,7 +1796,7 @@ realmemcard/gc_public.cpp:
 realmemcard/gc_tasks.cpp:
 	.text       start:0x803F13A0 end:0x803F24E8
 	.rodata     start:0x8060E3AC end:0x8060E3D0
-	.bss        start:0x806AB5B8 end:0x806AB5D4
+	.bss        start:0x806AB5B8 end:0x806AB5E0
 	.sdata      start:0x806EEA4C end:0x806EEA58 align:4
 	.sbss       start:0x806EF464 end:0x806EF468
 
@@ -1902,11 +1948,15 @@ realcore/realsystem/timer.cpp:
 	.text       start:0x80400DA4 end:0x80400E8C
 	.sdata      start:0x806EEAF0 end:0x806EEAF8
 
+realcore/realsystem/vbltimr.cpp:
+	.sdata      start:0x806EEAF8 end:0x806EEB00
+
 realcore/realsystem/validadr.cpp:
 	.text       start:0x80400E8C end:0x80400EF8
 
 realcore/realsystem/initvblt.cpp:
 	.text       start:0x80400EF8 end:0x80400F54
+	.sdata      start:0x806EEB00 end:0x806EEB08
 
 realcore/realsystem/printn3.cpp:
 	.text       start:0x80400F54 end:0x80400F80
@@ -1938,12 +1988,18 @@ realcore/realmath/mat4bld.cpp:
 realcore/realmath/mat4math.cpp:
 	.text       start:0x80401D14 end:0x80402570
 
-realcore/realmath/mathvars.cpp:
+realcore/realmath/mathglobals.cpp:
 	.text       start:0x80402570 end:0x804027DC
 	.ctordtor   start:0x805A2D1C end:0x805A2D20 align:4
 	.rodata     start:0x8060E90C end:0x8060E914
 	.bss        start:0x806B97D8 end:0x806B9950
 	.sbss       start:0x806EF480 end:0x806EF488
+
+realcore/realmath/mathvars.cpp:
+	.rodata     start:0x8060E914 end:0x8060E978
+
+ngcld/dtor_list.s:
+	.ctordtor   start:0x805A2D20 end:0x805A2DA0
 
 realcore/realmath/random.cpp:
 	.text       start:0x804027DC end:0x804028E4
@@ -1951,13 +2007,14 @@ realcore/realmath/random.cpp:
 
 realcore/realmath/rmtrigfl.cpp:
 	.text       start:0x804028E4 end:0x804029B8
-	.rodata     start:0x8060E978 end:0x8060E988
+	.rodata     start:0x8060E978 end:0x8060E998
 
 realcore/realmath/rmv3arit.cpp:
 	.text       start:0x804029B8 end:0x80402A90
 
 realcore/realmath/rmv3flot.cpp:
 	.text       start:0x80402A90 end:0x80402ACC
+	.rodata     start:0x8060E998 end:0x8060E99C
 
 realcore/realmath/rmv3math.cpp:
 	.text       start:0x80402ACC end:0x80402BEC
@@ -2016,11 +2073,11 @@ libc/ctype_.c:
 libc/impure.c:
 	.rodata     start:0x8060EAF4 end:0x8060EAF8
 	.data       start:0x8062F208 end:0x8062F50C
-	.sdata      start:0x806EEB20 end:0x806EEB24
+	.sdata      start:0x806EEB20 end:0x806EEB28
 
 libc/sn_buf.c:
 	.data       start:0x8062F50C end:0x8062F55C
-	.sdata      start:0x806EEB28 end:0x806EEB2C align:4
+	.sdata      start:0x806EEB28 end:0x806EEB30
 
 libc/fclose.c:
 	.text       start:0x80407C64 end:0x80407D1C
@@ -2030,6 +2087,7 @@ libc/fflush.c:
 
 libc/fopen.c:
 	.text       start:0x80407E10 end:0x804081A4
+	.rodata     start:0x8060EAF8 end:0x8060EB24
 	.bss        start:0x806C3280 end:0x806C364C
 
 libc/fprintf.c:
@@ -2102,7 +2160,7 @@ libc/rand.c:
 libc/sn_malloc.c:
 	.text       start:0x8040ABC4 end:0x8040AC00
 	.rodata     start:0x8060EB8C end:0x8060ED88
-	.sdata      start:0x806EEB30 end:0x806EEB38 align:4
+	.sdata      start:0x806EEB30 end:0x806EEB38
 
 libc/strtod2.c:
 	.text       start:0x8040AC00 end:0x8040AF30
@@ -2199,6 +2257,9 @@ libc/math_support.c:
 	.text       start:0x8040ECE8 end:0x8040F5FC
 	.rodata     start:0x8060EF38 end:0x8060F018
 	.sdata2     start:0x806EFC60 end:0x806EFCE0
+
+libm/s_infconst.c:
+	.sdata2     start:0x806EFCE0 end:0x806EFCE8
 
 libm/e_acos.c:
 	.sdata      start:0x806EEB60 end:0x806EEBE0
@@ -2413,6 +2474,7 @@ libm/sf_copysign.c:
 
 libgcc/__main.c:
 	.text       start:0x80413878 end:0x80413940
+	.data       start:0x8062F908 end:0x8062F910
 	.bss        start:0x806C37F0 end:0x806C37F4
 
 libgcc/_ashldi3.c:
@@ -2427,6 +2489,7 @@ libgcc/_divdi3.c:
 
 libgcc/_exit.c:
 	.text       start:0x80413F3C end:0x80413F44
+	.data       start:0x8062F910 end:0x8062F914
 
 libgcc/_lshrdi3.c:
 	.text       start:0x80413F44 end:0x80413F84
@@ -2457,7 +2520,7 @@ dolphin/ai/ai.c:
 	.data       start:0x8062F920 end:0x8062F968
 	.bss        start:0x806C3810 end:0x806C3840
 	.sdata      start:0x806EF148 end:0x806EF150
-	.sbss       start:0x806EF488 end:0x806EF4C8
+	.sbss       start:0x806EF488 end:0x806EF4D8
 
 dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x80415814 end:0x8041583C
@@ -2467,6 +2530,7 @@ dolphin/ar/ar.c:
 	.data       start:0x8062F968 end:0x8062F9B0
 	.sdata      start:0x806EF150 end:0x806EF158
 	.sbss       start:0x806EF4D8 end:0x806EF4F8
+	.sdata2     start:0x806F0C80 end:0x806F0CA0
 
 dolphin/ar/arq.c:
 	.text       start:0x80417314 end:0x80417798
@@ -2496,20 +2560,20 @@ dolphin/ax/AXCL.c:
 
 dolphin/ax/AXOut.c:
 	.text       start:0x804188D0 end:0x80419098
-	.bss        start:0x806C6C40 end:0x806CB690
+	.bss        start:0x806C6C40 end:0x806CB6E0
 	.sbss       start:0x806EF580 end:0x806EF5B8
 
 dolphin/ax/AXSPB.c:
 	.text       start:0x80419098 end:0x80419560
-	.bss        start:0x806CB6E0 end:0x806CB718
+	.bss        start:0x806CB6E0 end:0x806CB720
 	.sbss       start:0x806EF5B8 end:0x806EF5E0
 
 dolphin/ax/AXVPB.c:
 	.text       start:0x80419560 end:0x8041A55C
-	.data       start:0x8062FA40 end:0x8062FB14
+	.data       start:0x8062FA40 end:0x8062FB20
 	.bss        start:0x806CB720 end:0x806DCF20
 	.sbss       start:0x806EF5E0 end:0x806EF5F0
-	.sdata2     start:0x806F0CC0 end:0x806F0CF8
+	.sdata2     start:0x806F0CA0 end:0x806F0CF8
 
 dolphin/ax/AXComp.c:
 	.data       start:0x8062FB20 end:0x80631560
@@ -2543,7 +2607,7 @@ dolphin/card/CARDCheck.c:
 
 dolphin/card/CARDMount.c:
 	.text       start:0x8041D240 end:0x8041DD44
-	.data       start:0x806334B8 end:0x806334F8
+	.data       start:0x806334B8 end:0x80633500
 
 dolphin/card/CARDFormat.c:
 	.text       start:0x8041DD44 end:0x8041E534
@@ -2654,7 +2718,7 @@ dolphin/dvd/dvdlow.c:
 
 dolphin/exi/EXIBios.c:
 	.text       start:0x80426CD0 end:0x804286AC
-	.data       start:0x80634380 end:0x8063448C
+	.data       start:0x80634380 end:0x806344A0
 	.bss        start:0x806DE358 end:0x806DE418
 	.sdata      start:0x806EF218 end:0x806EF250
 	.sbss       start:0x806EF720 end:0x806EF728
@@ -2696,7 +2760,7 @@ dolphin/gx/GXFrameBuf.c:
 dolphin/gx/GXLight.c:
 	.text       start:0x8042D84C end:0x8042DD30
 	.data       start:0x80635130 end:0x80635150
-	.sdata2     start:0x806F0D58 end:0x806F0DA0
+	.sdata2     start:0x806F0D38 end:0x806F0DA0
 
 dolphin/gx/GXTexture.c:
 	.text       start:0x8042DD30 end:0x8042EDC0
@@ -2715,7 +2779,7 @@ dolphin/gx/GXTev.c:
 dolphin/gx/GXPixel.c:
 	.text       start:0x8042F93C end:0x80430124
 	.data       start:0x806354E0 end:0x80635500
-	.sdata2     start:0x806F0E10 end:0x806F0E70
+	.sdata2     start:0x806F0DF0 end:0x806F0E70
 
 dolphin/gx/GXDisplayList.c:
 	.text       start:0x80430124 end:0x80430194
@@ -2724,7 +2788,7 @@ dolphin/gx/GXDisplayList.c:
 
 dolphin/gx/GXTransform.c:
 	.text       start:0x80430194 end:0x804306E0
-	.sdata2     start:0x806F0E70 end:0x806F0E84
+	.sdata2     start:0x806F0E70 end:0x806F0E88
 
 dolphin/gx/GXPerf.c:
 	.text       start:0x804306E0 end:0x80431218
@@ -2733,15 +2797,19 @@ dolphin/gx/GXPerf.c:
 dolphin/mtx/mtx.c:
 	.text       start:0x80431218 end:0x80431440
 	.sdata      start:0x806EF2B0 end:0x806EF2B8
-	.sdata2     start:0x806F0EA8 end:0x806F0EC8
+	.sdata2     start:0x806F0E88 end:0x806F0EC8
 
 dolphin/mtx/mtxvec.c:
 	.text       start:0x80431440 end:0x80431494
+	.sdata2     start:0x806F0EC8 end:0x806F0EE8
 
 dolphin/mtx/mtx44.c:
 	.text       start:0x80431494 end:0x80431700
 	.data       start:0x80635648 end:0x80635658
-	.sdata2     start:0x806F0F08 end:0x806F0F24
+	.sdata2     start:0x806F0EE8 end:0x806F0F28
+
+dolphin/mtx/vec.c:
+	.sdata2     start:0x806F0F28 end:0x806F0F70
 
 dolphin/os/OS.c:
 	.text       start:0x80431700 end:0x804321CC
@@ -2781,14 +2849,19 @@ dolphin/os/OSContext.c:
 dolphin/os/OSError.c:
 	.text       start:0x80433C68 end:0x80434314
 	.data       start:0x80636268 end:0x80636588
-	.bss        start:0x806DF090 end:0x806DF0D4
+	.bss        start:0x806DF090 end:0x806DF0D8
 	.sdata      start:0x806EF2D8 end:0x806EF2E0
 
 dolphin/os/OSExec.c:
 	.text       start:0x80434314 end:0x80434C74
 	.data       start:0x80636588 end:0x80636598
-	.sdata      start:0x806EF2E0 end:0x806EF2E4
+	.sdata      start:0x806EF2E0 end:0x806EF2E8
 	.sbss       start:0x806EF7F8 end:0x806EF800
+
+dolphin/os/OSFatal.c:
+	.bss        start:0x806DF0D8 end:0x806DF3C0
+	.sdata      start:0x806EF2E8 end:0x806EF2F0
+	.sdata2     start:0x806F0F70 end:0x806F0FB0
 
 dolphin/os/OSFont.c:
 	.text       start:0x80434C74 end:0x80434F88
@@ -2856,8 +2929,8 @@ dolphin/os/__ppc_eabi_init.c:
 
 dolphin/pad/Padclamp.c:
 	.text       start:0x80438778 end:0x80438A2C
-	.rodata     start:0x8060F100 end:0x8060F10C
-	.sdata2     start:0x806F0FD8 end:0x806F0FF8
+	.rodata     start:0x8060F100 end:0x8060F120
+	.sdata2     start:0x806F0FB8 end:0x806F1000
 
 dolphin/pad/Pad.c:
 	.text       start:0x80438A2C end:0x8043A374
@@ -2888,7 +2961,7 @@ dolphin/vi/vi.c:
 dolphin/vm/VM.c:
 	.text       start:0x8043D960 end:0x8043DD24
 	.sdata      start:0x806EF348 end:0x806EF34C
-	.sbss       start:0x806EF920 end:0x806EF938
+	.sbss       start:0x806EF920 end:0x806EF940
 
 dolphin/vm/VMPageReplacement.c:
 	.text       start:0x8043DD24 end:0x8043E038
@@ -2902,7 +2975,7 @@ dolphin/vm/VMMapping.c:
 
 dolphin/odemustubs/DebuggerDriver.c:
 	.text       start:0x8043E344 end:0x8043EDC4
-	.sdata      start:0x806EF358 end:0x806EF35C
+	.sdata      start:0x806EF358 end:0x806EF380
 	.sbss       start:0x806EF958 end:0x806EF970
 
 libsn/dummy.c:

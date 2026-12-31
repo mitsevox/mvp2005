@@ -195,7 +195,7 @@ struct cStadiumCamAligned {
 struct cStadiumUserAligned {
     cStadiumUserAligned()
     {
-        mTransform.m = kIdentityMatrix;
+        mTransform.m = identitymatrix4;
         mAngles.x = 0.0f;
         mAngles.y = 0.0f;
         mAngles.z = 0.0f;

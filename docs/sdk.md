@@ -87,7 +87,8 @@ they are, and so do the instructions of SN's debug stub; `sndvd` matches only in
 (`src/libgcc/`, 0x80413940..0x80414E54 and the four `__clz_tab` copies in `.sdata2`
 0x806F0880..0x806F0C80), `__pure_virtual` (0x804144B8; `inhibit_libc` leaves only its call to
 `__terminate`) and the crt's `__main`/`__do_global_ctors` (0x80413878, built with `-G 0` so its
-`initialized` flag is plain `.bss` at 0x806C37F0). Then `_eh` (0x80414E54..0x80414F30): 4 of
+`initialized` flag is plain `.bss` at 0x806C37F0). `_exit` has `-G 0` too: its `_exit_dummy_decl` is in
+`.data` (0x8062F910). Then `_eh` (0x80414E54..0x80414F30): 4 of
 the section's 13 functions are linked (`__default_terminate`, `__terminate`, `eh_context_initialize`,
 `eh_context_static`), plus its `.data` (0x8062F914), `.bss` (0x806C37F4, 0x1C bytes) and SN's
 0x8C-byte "Hook _register_malloc" message in `.rodata` (0x8060F05C). re4's wrapper adds three
@@ -197,7 +198,8 @@ placed with `tools/research/datacheck.py`, all TRUSTED. GCC gives them no symbol
 
 Eleven have no re4 source and were written from the public fdlibm files in re4's form: `e_exp`, `s_ceil`,
 `s_sin`, `ef_log`, `sf_ceil`, and six files whose functions the linker dropped: `e_acos`, `e_atan2`,
-`s_atan`, `s_tan`, `ef_exp` and `k_tan`. Of those six only the constants are in the game.
+`s_atan`, `s_tan`, `ef_exp` and `k_tan`. Of those six only the constants are in the game. newlib's
+`s_infconst` (infinity as a constant) is in for its 8 bytes too.
 
 The constants show how SN built the library (2026-12-26):
 - A C build keeps a file's static constants in `.sdata2` when nothing reads them, and g++ drops them. The
@@ -220,6 +222,10 @@ explained (checked with `tools/research/sdkcheck.py`):
 - the other five are whole members re4 leaves out of its link, which match as they are:
   `amcstubs` (`AmcExi2Stubs`, before `ar`), `CARDRename` (with `-char signed`, before `CARDNet`),
   `CARDStatEx` (before `db`) and `OSMessage` (before `OSMemory`), the last three from dolsdk2004.
+
+Two more files are in for their data alone, because the linker dropped their functions (2026-12-31): `OSFatal`
+and `mtx/vec`. The square root functions of the SDK's `math.h` keep 0.5 and 3.0 as `static const double`, so every
+SDK file that includes it has the two pairs, used or not.
 
 Nintendo's VM library has no public source. `vm.a` (0x8043D960..0x8043E344, `src/dolphin/vm/`)
 is decompiled here: it was built with a newer CodeWarrior than the rest of the SDK (its prologues

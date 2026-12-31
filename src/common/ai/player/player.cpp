@@ -1472,7 +1472,7 @@ int cPlayer::GetBodyPoints(COORD3* leftHand, COORD3* rightHand, COORD3* leftFoot
         EAGL::Transform place;
         const COORD3& position = mPosition;
         place.BuildTranslate(position.x, position.y, position.z);
-        MATRIX4 scale = kIdentityMatrix;
+        MATRIX4 scale = identitymatrix4;
         scale.m[0] *= mModelScaleFactor;
         scale.m[5] *= mModelScaleFactor;
         scale.m[10] *= mModelScaleFactor;
@@ -1546,7 +1546,7 @@ void cPlayer::PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place
 {
     MATRIX4 world = place->m;
     if (IsLeftHanded()) {
-        MATRIX4 mirror = kIdentityMatrix;
+        MATRIX4 mirror = identitymatrix4;
         mirror.m[0] = -1.0f;
         mirror.m[5] = 1.0f;
         mirror.m[10] = 1.0f;

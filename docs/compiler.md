@@ -29,9 +29,9 @@ says what was measured.
 - A unit whose object also has a destructor has a word in the second list, `__DTOR_LIST__`
   (2026-12-23, first units: `rcmp/rcmpbase.cpp`, `rcmp/rcmp_vp6_codec.cpp` and
   `realmemcard/gc_interface.cpp`). It needs no split for that word: dtk cannot place a unit twice in one
-  section, so the list stays asm and names the unit's exit function. `tools/init_lists.py` checks that the
-  list holds the function the object asks for and lets the list see it. The game never runs the list: ngcld
-  dropped libgcc's function for it.
+  section, so the list is a file of its own, `src/ngcld/dtor_list.s`, and names the unit's exit function.
+  `tools/init_lists.py` checks that the list holds the function the object asks for and lets the list see it.
+  The game never runs the list: ngcld dropped libgcc's function for it.
 - **The mode code's place (2026-12-25).** The menu screens and the franchise code
   (`screens_all`, `tourneylogic_all`) stand last in `.text`, after the SDK, while their `.rodata`, `.data`
   and `.bss` stand between the game's and the libraries'. One order of the objects with a plain `*(.text)`
