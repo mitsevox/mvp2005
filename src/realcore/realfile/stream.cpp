@@ -176,6 +176,8 @@ int parsechunks(STREAMHEADERtag* stream) {
             MUTEX_unlock(&stream->mutex);
         } else {
             PutChunkWord(chunk->size, size | (unsigned int)tap << 24);
+            // FAKEMATCH: the zero has its own register from before the lock.
+            int greedy = 0;
             MUTEX_lock(&stream->mutex);
             canceled = request->state == 4;
             if (!canceled) {
@@ -188,7 +190,7 @@ int parsechunks(STREAMHEADERtag* stream) {
                 stream->bufferedBytes = previous + size;
                 stream->parsedPosition += size;
                 if (previous < stream->greedyLevel && stream->bufferedBytes >= stream->greedyLevel) {
-                    stream->greedy = 0;
+                    stream->greedy = greedy;
                 }
             }
             MUTEX_unlock(&stream->mutex);
@@ -449,7 +451,8 @@ int STREAM_create(int requests, int filters, int taps, void* memory, int size) {
         stream->maxReadBytes = 0x2000;
     } else if (bufferSize < 0x20000) {
         stream->maxReadBytes = 0x4000;
-    } else if (bufferSize < 0x40000) {
+        // FAKEMATCH: bufferSize, spelled so that it is worked out again.
+    } else if (-overhead + size < 0x40000) {
         stream->maxReadBytes = 0x10000;
     } else {
         stream->maxReadBytes = 0x20000;

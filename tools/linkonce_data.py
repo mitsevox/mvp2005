@@ -36,6 +36,10 @@ The unit with that copy names it as dtk does, and ours has no name that other ob
 in the original's instructions is in this unit's range (--unit, configure.py passes it for Matching
 units), our place gets the asm's name for it.
 
+A run of pooled functions that no object of ours makes stays the original's (linkonce/pool/<object>_unused.s,
+docs/compiler.md). Its code reads the constants of the object it came from too. We have no copy of those
+functions to find our place by, so a function of ours that is linked and uses the same address shows it.
+
 usage: linkonce_data.py [--strict] [--unit <unit>] <object>
 """
 import os
@@ -111,6 +115,19 @@ def places_used(relocations, theirs, symbols, alloc):
             for place, field in low.items() if place in high}
 
 
+def addresses_made(code):
+    """The addresses that a lis and a later instruction with the low half make in this code. A register keeps
+    its high half here to the end, so there can be some that the code does not make."""
+    high, found = {}, set()
+    for word, in struct.iter_unpack(">I", code):
+        opcode, d, a, low = word >> 26, word >> 21 & 31, word >> 16 & 31, word & 0xFFFF
+        if opcode == 15 and a == 0:
+            high[d] = low << 16
+        elif a in high and (opcode == 14 or 32 <= opcode <= 55):
+            found.add(high[a] + (low ^ 0x8000) - 0x8000)
+    return found
+
+
 def add_symbols(path, names):
     """Define names in the object: [(name, section, offset)]. The name of a function has the function's type
     and size, so that the report compares it. The others are labels without a type, because strip_unused.py
@@ -126,6 +143,31 @@ def add_symbols(path, names):
         kind = STT_NOTYPE if size is None else STT_FUNC
         elf.contents[symtab] += struct.pack(">IIIBBH", at, offset, size or 0, STB_GLOBAL << 4 | kind, 0, section)
     elf.write(path)
+
+
+def kept_run_uses(elf, unit, dropped, addrs, read):
+    """{(section, offset): address} of this object's places that the pooled functions of its run use, the ones
+    that no object of ours makes. A linked function of ours that uses the same address gives the place."""
+    kept = unit_ranges(f"linkonce/pool/{os.path.splitext(unit)[0]}_unused.s")
+    if not kept:
+        return {}
+    needed = set().union(*(addresses_made(read(start, end - start)) for start, end in kept[".text"]))
+    symbols, names = elf.symbols()
+    places = [(s[5], s[1]) for s in symbols]
+    linked = {i for i, section in enumerate(elf.sections) if section[2] & SHF_ALLOC and i not in dropped}
+    used = {}
+    for i, section in enumerate(elf.sections):
+        if section[1] != SHT_RELA or section[7] not in linked:
+            continue
+        relocations = list(struct.iter_unpack(">IIi", bytes(elf.contents[i])))
+        for (_, start, size, info, _, index), name in zip(symbols, names):
+            address, known_size = addrs.get(name, (None, None))
+            if info & 0xF != STT_FUNC or index != section[7] or known_size != size:
+                continue
+            found = places_used([(at - start, kind & 0xFF, kind >> 8, addend) for at, kind, addend in relocations
+                                 if start <= at < start + size], read(address, size), places, linked)
+            used.update({place: address for place, address in found.items() if address in needed})
+    return used
 
 
 def dol_reader():
@@ -195,8 +237,8 @@ def main():
         start = strtab_off + struct.unpack_from(">I", elf, sym)[0]
         return elf[start:elf.index(b"\0", start)].decode()
 
-    # What the dropped functions use of this object: {(section, offset): address in the original}.
-    used = {}
+    # What the pooled functions use of this object: {(section, offset): address in the original}.
+    used = kept_run_uses(Elf(bytes(elf)), unit, dropped, symbol_addresses(), dol_reader()) if unit else {}
     # Compare each dropped function with the copy the original link kept, before dropping it.
     if text:
         masks = {i: {} for i in text}

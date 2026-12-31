@@ -122,25 +122,6 @@ cTunables* cTunables::sTypes[kMaxTypes];
 extern int lbl_806EFC10;
 extern unsigned int lbl_806EFC14;
 extern const char* lbl_806EFC18;
-extern const char lbl_806057C4[];
-extern const char lbl_806057E0[];
-extern const char lbl_806057F8[];
-extern const char lbl_80605808[];
-extern const char lbl_80605814[];
-extern const char lbl_80605830[];
-extern const char lbl_80605CEC[];
-extern const float lbl_806059CC;
-extern const char lbl_806059D0[], lbl_806059D8[], lbl_806059E0[], lbl_806059E8[];
-extern const char lbl_806059EC[], lbl_806059F0[], lbl_806059FC[];
-extern const char lbl_80605A04[], lbl_80605A0C[];
-extern const char lbl_80605BB0[], lbl_80605BB8[], lbl_80605BBC[], lbl_80605BCC[];
-extern const char lbl_80605BD0[], lbl_80605BDC[], lbl_80605BE8[], lbl_80605BF0[];
-extern const char lbl_80605C00[], lbl_80605C0C[], lbl_80605C14[], lbl_80605C24[];
-extern const char lbl_80605C30[], lbl_80605C44[];
-extern const float lbl_80605BFC;
-extern const char lbl_80605C50[], lbl_80605C5C[], lbl_80605C6C[], lbl_80605C7C[];
-extern const char lbl_80605CAC[], lbl_80605CB8[], lbl_80605CBC[];
-extern const char lbl_80605CC8[], lbl_80605CD4[], lbl_80605CE0[];
 
 COORD4 cWarpObject::sLeftEyeTurn;
 COORD4 cWarpObject::sHatTurn;
@@ -667,6 +648,10 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                     }
                     if (choiceLength == length && strncmp(choices, text, choiceLength) == 0)
                         break;
+                    // FAKEMATCH: never true; for the registers of choices and choiceLength.
+                    if (choice * 2 & 1) {
+                        choices += *choices;
+                    }
                     ++choice;
                     choices += choiceLength + 1;
                 }
@@ -680,7 +665,7 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                 int first = 0;
                 int second = 0;
                 int third = 0;
-                sscanf(text, lbl_806057C4, &first, &second, &third);
+                sscanf(text, "%d %d %d", &first, &second, &third);
                 ((int*)gTuningMembers[index].mValue)[0] = first;
                 ((int*)gTuningMembers[index].mValue)[1] = second;
                 ((int*)gTuningMembers[index].mValue)[2] = third;
@@ -691,7 +676,7 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                 int red = 0;
                 int green = 0;
                 int blue = 0;
-                sscanf(text, lbl_806057C4, &red, &green, &blue);
+                sscanf(text, "%d %d %d", &red, &green, &blue);
                 ((float*)gTuningMembers[index].mValue)[0] = red * scale;
                 ((float*)gTuningMembers[index].mValue)[1] = green * scale;
                 ((float*)gTuningMembers[index].mValue)[2] = blue * scale;
@@ -824,7 +809,7 @@ cTunablesList* cTunablesList::Get()
 {
     if (!gTunablesList) {
         gTunablesList = new ((cMemHeap*)0) cTunablesList;
-        gTunablesList->OpenArchive(lbl_806057E0);
+        gTunablesList->OpenArchive("datafile/datafile.big");
         int membersAllocated = gTuningMembers ? 1 : 0;
         if (!membersAllocated) {
             AllocateTuningMembers(gTuningMemberCapacity);
@@ -852,9 +837,9 @@ void cTunablesList::CloseArchive()
 // Loads the base file first and reads the companion table only after it succeeds.
 int cTunablesList::LoadDefaultTables()
 {
-    int status = LoadTable(lbl_806057F8, mDefault, gDefaultTableCapacity);
+    int status = LoadTable("datafile.txt", mDefault, gDefaultTableCapacity);
     if (status) {
-        status = LoadTable(lbl_80605808, mDefault, gCompanionTableCapacity);
+        status = LoadTable("igflow.txt", mDefault, gCompanionTableCapacity);
     }
     return status;
 }
@@ -866,7 +851,7 @@ int cTunablesList::LoadFallback()
     if (!mFallback) {
         cMemHeap* previousHeap = cMemHeap::sMain;
         cMemHeap::sMain = gMenuHeap;
-        status = LoadTable(lbl_80605814, mFallback, gFallbackTableCapacity);
+        status = LoadTable("feflow.txt", mFallback, gFallbackTableCapacity);
         cMemHeap::sMain = previousHeap;
     }
     return status;
@@ -1030,7 +1015,9 @@ int cTunablesList::FindValue(unsigned int nameHash)
 // Creates a unique-key index for the table's tuning records.
 void cTunablesList::Table::AllocateIndex(int capacity)
 {
-    mEntries = new ((cMemHeap*)0) cHashTable(capacity, 0, 0, lbl_80605830, 96);
+    mEntries = new ((cMemHeap*)0)
+        cHashTable(capacity, 0, 0,
+                   "C:/mvp2004/libraries/gamelib/source/animlib/offline/offlinetablemanager.cpp", 96);
 }
 
 // Prepares the hash index and allocates the per-table member-name workspace.
@@ -1487,7 +1474,7 @@ int cAnimationNode::GetNodeAtTime(int node, unsigned int event, COORD3* position
 void cAnimPlaybackSettings::Reset()
 {
     mLoop = 0;
-    mDataRate = lbl_806059CC;
+    mDataRate = 60.0f;
     mMirror = false;
 }
 
@@ -1513,13 +1500,13 @@ cAnimInfo::cAnimInfo()
 // Exposes the playback options and the available types for event registration.
 void cAnimInfo::Register()
 {
-    AddByte(lbl_806059D0, &mPlayback.mLoop, lbl_806059D8, 0);
-    AddBool(lbl_806059E0, &mPlayback.mMirror, lbl_806059E8, lbl_806059EC);
-    AddFloat(lbl_806059F0, &mPlayback.mDataRate, lbl_806059FC, 0);
+    AddByte("loop", &mPlayback.mLoop, "0,10", 0);
+    AddBool("mirror", &mPlayback.mMirror, "0,1", "0");
+    AddFloat("data_rate", &mPlayback.mDataRate, "1,200,3", 0);
     char tags[2000];
     int remaining = sizeof(tags);
     ListSelectableTuningTypes(tags, &remaining);
-    AddParsable(lbl_80605A04, lbl_80605A0C, &mEvents, tags);
+    AddParsable("event", "anim_tags", &mEvents, tags);
 }
 
 // The event list releases its markers before the tuning record goes away.
@@ -3130,17 +3117,17 @@ cChooseContext* cChooseCache::FindOwner(cChooseContext* partner)
 // Registers the connection and initializes its shared boundary-state names.
 cConnection::cConnection() : cAnimationConnection(lbl_8069595C)
 {
-    lbl_806242B0 = HashString(lbl_80605BB0, 0);
-    lbl_806242B4 = HashString(lbl_80605BB8, 0);
-    lbl_806242B8 = HashString(lbl_80605BBC, 0);
+    lbl_806242B0 = HashString("Start", 0);
+    lbl_806242B4 = HashString("End", 0);
+    lbl_806242B8 = HashString("LeaveCurrent", 0);
     mHasBlendTransitions = mTransitionsResolved = mDestination = 0;
 }
 
 // Exposes the fields the tuning registry can load.
 void cConnection::Register()
 {
-    AddHash(lbl_80605BCC, &mDestination);
-    AddParsable(lbl_80605BD0, lbl_80605BDC, &mTransitions, 0);
+    AddHash("to", &mDestination);
+    AddParsable("transitions", "translist", &mTransitions, 0);
 }
 
 // Allocates a new record on the main heap.
@@ -3210,9 +3197,9 @@ cConduit::cConduit() : cAnimationConnection(lbl_80695960)
 // Exposes the fields the tuning registry can load.
 void cConduit::Register()
 {
-    AddParsable(lbl_80605BD0, lbl_80605BDC, &mTransitions, 0);
-    AddParsable(lbl_80605BE8, lbl_80605BE8, &mPaths, 0);
-    AddHash(lbl_80605BF0, &mChooserName);
+    AddParsable("transitions", "translist", &mTransitions, 0);
+    AddParsable("path", "path", &mPaths, 0);
+    AddHash("chooserlist", &mChooserName);
 }
 
 // Allocates a new record on the main heap.
@@ -3292,12 +3279,12 @@ cTransition::cTransition() : cTunables(lbl_80695964)
 // Exposes the fields the tuning registry can load.
 void cTransition::Register()
 {
-    AddHash(lbl_80605C00, &mFromEvent);
-    AddHash(lbl_80605C0C, &mToEvent);
-    AddFloat(lbl_80605C14, &mBlendDuration, 0, 0);
-    AddFloat(lbl_80605C24, &mToOffset, 0, 0);
-    AddInt(lbl_80605C30, &mBlendFunction, 0, 0);
-    AddInt(lbl_80605C44, &mBlendStart, 0, 0);
+    AddHash("fromevent", &mFromEvent);
+    AddHash("toevent", &mToEvent);
+    AddFloat("blendduration", &mBlendDuration, 0, 0);
+    AddFloat("tooffset", &mToOffset, 0, 0);
+    AddInt("blendingfunction", &mBlendFunction, 0, 0);
+    AddInt("blendstart", &mBlendStart, 0, 0);
 }
 
 // Allocates a new record on the main heap.
@@ -3329,9 +3316,9 @@ cAnimation::cAnimation() : cAnimAsset(lbl_80695968)
 // Registers the two animation identifiers and its keyed connection list.
 void cAnimation::Register()
 {
-    AddHash(lbl_80605C50, &mAnimName);
-    AddHash(lbl_80605C5C, &mAnimFullName);
-    AddParsable(lbl_80605C6C, lbl_80605C7C, &mConnections, 0);
+    AddHash("animname", &mAnimName);
+    AddHash("animfullname", &mAnimFullName);
+    AddParsable("connectionlist", "conlist", &mConnections, 0);
 }
 
 // Releases the connection list with the record.
@@ -3532,13 +3519,13 @@ cState::cState() : cAnimRecord(lbl_80699B0C)
 // Links state properties and owned record lists to the tuning parser.
 void cState::Register()
 {
-    AddBool(lbl_80605CAC, &mIsGameState, 0, 0);
-    AddParsable(lbl_80605BE8, lbl_80605BE8, &mPairs, 0);
-    AddHash(lbl_80605BF0, &mChooserListName);
-    AddParsable(lbl_80605CB8, lbl_80605CBC, this, 0);
-    AddBool(lbl_80605CC8, &mAbsTrans, lbl_806059E8, lbl_806059EC);
-    AddBool(lbl_80605CD4, &mSnapDefault, lbl_806059E8, lbl_806059EC);
-    AddEnum(lbl_80605CE0, &mActionState, gLibraryActionStateNames, 0);
+    AddBool("isgamestate", &mIsGameState, 0, 0);
+    AddParsable("path", "path", &mPairs, 0);
+    AddHash("chooserlist", &mChooserListName);
+    AddParsable("w", "warplist", this, 0);
+    AddBool("abstrans", &mAbsTrans, "0,1", "0");
+    AddBool("snapdefault", &mSnapDefault, "0,1", "0");
+    AddEnum("ActionState", &mActionState, gLibraryActionStateNames, 0);
 }
 
 // Releases the connection list with the record.
@@ -3640,7 +3627,8 @@ unsigned int ParsePairs(char* text, int size, cHashTable** map, int keyedPairs, 
                 *map = 0;
             }
             *map = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100))
-                cHashTable(count, (cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100), 1, lbl_80605CEC, 100);
+                cHashTable(count, (cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100), 1,
+                           "C:/mvp2004/libraries/gamelib/source/animlib/animation/pathlist.cpp", 100);
             cursor = text;
             remaining = size;
             for (;;) {
@@ -3684,7 +3672,8 @@ void cAnimPairList::CopyFrom(const cAnimPairList& input)
             mMap = 0;
         }
         mMap = new ((cMemHeap*)((unsigned int)cMemHeap::sMain | 0x100))
-            cHashTable(*input.mMap, (cMemHeap*)0x100, lbl_80605CEC, 170);
+            cHashTable(*input.mMap, (cMemHeap*)0x100,
+                       "C:/mvp2004/libraries/gamelib/source/animlib/animation/pathlist.cpp", 170);
     }
     mDefaultName = input.mDefaultName;
     mDefault = input.mDefault;
@@ -3812,7 +3801,7 @@ cSubContainer::cSubContainer() : cAnimAsset(lbl_80699B10), mChooserList(0)
 // Exposes the chooser-list name used when the subcontainer is first opened.
 void cSubContainer::Register()
 {
-    AddHash(lbl_80605BF0, &mChooserListName);
+    AddHash("chooserlist", &mChooserListName);
 }
 
 // Finds the container's chooser on first use and passes the question on to it.

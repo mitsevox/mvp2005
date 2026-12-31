@@ -27,47 +27,52 @@ const unsigned char DefaultMvLongProbs[2][8] = {
     {244, 184, 201,  44, 173, 221, 239, 253}
 };
 
-// Apply compressed probability updates to both components of the motion vector.
+// Apply compressed probability updates to both components of the motion vector. The stream sends seven bits of each new
+// probability; 0 stands for 1, the lowest one.
 void VP6_ConfigureMvEntropyDecoder(PB_INSTANCE *pbi, int frameType)
 {
     int component;
-    unsigned int bit;
-    unsigned int probability;
+    unsigned int update; // The place in the component's row of odds.
 
     for (component = 0; component < 2; ++component) {
         if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][0])) {
-            probability = VP6_bitread(&pbi->br, 7) * 2;
-            pbi->mvShortProbability[component] = probability;
-            if ((unsigned char)probability == 0)
+            pbi->mvShortProbability[component] = VP6_bitread(&pbi->br, 7) << 1;
+            if (pbi->mvShortProbability[component] == 0)
                 pbi->mvShortProbability[component] = 1;
         }
         if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][1])) {
-            probability = VP6_bitread(&pbi->br, 7) * 2;
-            pbi->mvSignProbability[component] = probability;
-            if ((unsigned char)probability == 0)
+            pbi->mvSignProbability[component] = VP6_bitread(&pbi->br, 7) << 1;
+            if (pbi->mvSignProbability[component] == 0)
                 pbi->mvSignProbability[component] = 1;
         }
     }
 
     for (component = 0; component < 2; ++component) {
-        for (bit = 0; bit < 7; ++bit) {
-            if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][bit + 2])) {
-                probability = VP6_bitread(&pbi->br, 7) * 2;
-                pbi->mvShortTreeProbability[component][bit] = probability;
-                if ((unsigned char)probability == 0)
-                    pbi->mvShortTreeProbability[component][bit] = 1;
+        unsigned int node;
+
+        update = 2;
+        for (node = 0; node < 7; ++node) {
+            if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][update++])) {
+                pbi->mvShortTreeProbability[component][node] = VP6_bitread(&pbi->br, 7) << 1;
+                if (pbi->mvShortTreeProbability[component][node] == 0)
+                    pbi->mvShortTreeProbability[component][node] = 1;
             }
         }
     }
 
     for (component = 0; component < 2; ++component) {
+        unsigned int bit;
+
+        update = 9;
         for (bit = 0; bit < 8; ++bit) {
-            if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][bit + 9])) {
-                probability = VP6_bitread(&pbi->br, 7) * 2;
-                pbi->mvLongBitProbability[component][bit] = probability;
-                if ((unsigned char)probability == 0)
+            if (VP6_DecodeBool(&pbi->br, VP6_MvUpdateProbs[component][update++])) {
+                pbi->mvLongBitProbability[component][bit] = VP6_bitread(&pbi->br, 7) << 1;
+                if (pbi->mvLongBitProbability[component][bit] == 0)
                     pbi->mvLongBitProbability[component][bit] = 1;
             }
         }
     }
+
+    // FAKEMATCH: nothing reads it. It keeps the compiler from moving instructions across the calls.
+    update = 0;
 }

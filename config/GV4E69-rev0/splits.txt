@@ -594,6 +594,7 @@ rendermethods/MVPTextureAnimationAdd.cpp:
 
 gamelib/corelib/corelib_all.cpp:
 	.text       start:0x80377048 end:0x8037B3AC
+	.ctordtor   start:0x805A2CAC end:0x805A2CB0 align:4
 	.rodata     start:0x80605478 end:0x80605790
 	.data       start:0x80624208 end:0x80624248
 	.bss        start:0x80693E8C end:0x806942AC

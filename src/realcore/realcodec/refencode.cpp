@@ -31,8 +31,8 @@ extern "C" unsigned int RefPackMatchLength(const unsigned char* left, const unsi
 
 // Packs the data after its header and returns the packed size. A null destination only counts.
 // Earlier positions with the same hash are chained through a window of recent positions.
-extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
-                           int windowSize, int quick) {
+extern "C" int RefPackEncodeData(const unsigned char* input, int length, char* packed,
+                                 int windowSize, int quick) {
     unsigned int runLength;
     const unsigned char* literalStart = input;
     unsigned char* output = (unsigned char*)packed;
@@ -111,7 +111,6 @@ extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
             current++;
             length--;
         } else {
-            length -= bestLength;
             while (literals > 3) {
                 runLength = literals & ~3;
                 if (runLength > 112) {
@@ -174,6 +173,7 @@ extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
                 }
             }
             literalStart = current;
+            length -= bestLength;
         }
     }
     length += 4;
@@ -240,8 +240,8 @@ extern "C" int RefPackEncode(const unsigned char* input, int length, char* packe
         }
         headerSize = 5;
     }
-    return headerSize + fn_80401044(input, length, packed ? packed + headerSize : 0,
-                                    windowSize, quick);
+    return headerSize + RefPackEncodeData(input, length, packed ? packed + headerSize : 0,
+                                          windowSize, quick);
 }
 
 // Lets the caller measure the encoded data before providing a destination.
