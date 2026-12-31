@@ -64,28 +64,27 @@ int Aems::AddAems1CompatibilitySystem(void *data) {
     Csis::System::GetAllocator(&gpA1cAllocator);
     Csis::System::Lock();
     for (; i < gpA1cSystemDesc->classCount; ++i) {
-        A1cClass *definition = &classes[i];
-        definition->classId.pString =
-            (const char *)((unsigned int)definition->classId.pString + (unsigned int)data);
-        if (definition->classHandle.SetFast(&definition->classId) >= 0) {
-            if (definition->hasConstructor) {
-                definition->constructorId.pString =
-                    (const char *)((unsigned int)definition->constructorId.pString + (unsigned int)data);
-                definition->onConstruct.SetFast(&definition->constructorId);
+        classes[i].classId.pString =
+            (const char *)((unsigned int)classes[i].classId.pString + (unsigned int)data);
+        if (classes[i].classHandle.SetFast(&classes[i].classId) >= 0) {
+            if (classes[i].hasConstructor) {
+                classes[i].constructorId.pString =
+                    (const char *)((unsigned int)classes[i].constructorId.pString + (unsigned int)data);
+                classes[i].onConstruct.SetFast(&classes[i].constructorId);
             }
-            if (definition->hasMemberData) {
-                definition->memberDataId.pString =
-                    (const char *)((unsigned int)definition->memberDataId.pString + (unsigned int)data);
-                definition->onMemberData.SetFast(&definition->memberDataId);
+            if (classes[i].hasMemberData) {
+                classes[i].memberDataId.pString =
+                    (const char *)((unsigned int)classes[i].memberDataId.pString + (unsigned int)data);
+                classes[i].onMemberData.SetFast(&classes[i].memberDataId);
             }
-            if (definition->hasDestructor) {
-                definition->destructorId.pString =
-                    (const char *)((unsigned int)definition->destructorId.pString + (unsigned int)data);
-                definition->onDestroy.SetFast(&definition->destructorId);
+            if (classes[i].hasDestructor) {
+                classes[i].destructorId.pString =
+                    (const char *)((unsigned int)classes[i].destructorId.pString + (unsigned int)data);
+                classes[i].onDestroy.SetFast(&classes[i].destructorId);
             }
-            definition->constructor.pClientFunc = A1cConstructorCallBack;
-            definition->constructor.pClientData = definition;
-            Csis::Class::SubscribeConstructorFast(&definition->classHandle, &definition->constructor);
+            classes[i].constructor.pClientFunc = A1cConstructorCallBack;
+            classes[i].constructor.pClientData = &classes[i];
+            Csis::Class::SubscribeConstructorFast(&classes[i].classHandle, &classes[i].constructor);
         }
     }
     Csis::System::Unlock();

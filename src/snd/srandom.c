@@ -18,18 +18,17 @@ unsigned int iSNDrandom() {
     unsigned int sum = SNDIrandseed[5] + SNDIrandseed[4];
     unsigned int carry = sum < SNDIrandseed[5] || sum < SNDIrandseed[4];
     SNDIrandseed[4] = sum;
-    unsigned int previous = SNDIrandseed[3];
-    sum += previous + carry;
+
+    sum = sum + SNDIrandseed[3] + carry;
+    carry = sum < SNDIrandseed[3];
     SNDIrandseed[3] = sum;
-    carry = sum < previous;
-    previous = SNDIrandseed[2];
-    sum += previous + carry;
+    sum = sum + SNDIrandseed[2] + carry;
+    carry = sum < SNDIrandseed[2];
     SNDIrandseed[2] = sum;
-    carry = sum < previous;
-    previous = SNDIrandseed[1];
-    sum += previous + carry;
+    sum = sum + SNDIrandseed[1] + carry;
+    carry = sum < SNDIrandseed[1];
     SNDIrandseed[1] = sum;
-    sum += SNDIrandseed[0] + (sum < previous);
+    sum = sum + SNDIrandseed[0] + carry;
     SNDIrandseed[0] = sum;
 
     if (++SNDIrandseed[5] == 0 && ++SNDIrandseed[4] == 0 && ++SNDIrandseed[3] == 0

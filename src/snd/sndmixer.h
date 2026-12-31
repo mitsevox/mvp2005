@@ -72,8 +72,8 @@ struct MIXFXBUFFERS {
     char pad08[8]; // State after the buffer pointers.
 };
 
-extern MIXFXNODE **lbl_806AA2C0;
-extern MIXFXBUFFERS lbl_806AA2C4;
+extern MIXFXNODE **gFxNodes;
+extern MIXFXBUFFERS gFxBuffers;
 extern int SNDMIXfxv2inited;
 
 // The driver calls the software mixer through these, so a game without it does not link it.

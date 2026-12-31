@@ -451,6 +451,7 @@ common/debug/debug_all.cpp	.rodata	leftover	0x805F3044	0x805F3068	nine floats, 0
 common/debug/debug_all.cpp	.rodata	filler	0x805F3070	0x805F3070	our object pads 4 bytes before the int-to-float double at 0x805F3070; with the leftovers in place it needs none
 common/debug/debug_all.cpp	.rodata	leftover	0x805F3284	0x805F3288	a zero word of a function the linker dropped, after the constants of cDebugHitPage
 common/debug/debug_all.cpp	.rodata	filler	0x805F3568	0x805F3568	our object pads 4 bytes at its end; with the leftovers in place it needs none
+snd/sfxrevc.c	.rodata	leftover	0x806097C0	0x806097C4	the float 1.0 of a function the linker dropped: both SN maps give sfxrevc.o 4 bytes of .rodata, right in front of smixer.o's 0x90
 vp6/quantize.c	.rodata	leftover	0x80607668	0x80607A68	four more tables of 64 step sizes, which no code left in the game reads
 vp6/quantize.c	.rodata	leftover	0x80607B68	0x80608068	step size tables, which no code left in the game reads
 vp6/quantize.c	.rodata	leftover	0x80608268	0x80608390	a zigzag order of 64 positions and five doubles for number conversions, of functions the game does not have
