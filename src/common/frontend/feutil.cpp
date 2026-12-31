@@ -5,13 +5,13 @@
 #include "common/ai/scenes/scene.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
+#include "common/database/concessionstands.h"
 #include "common/database/databaseemailkinds.h"
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"
-#include "common/database/owneritems.h"
 #include "common/database/ownerledger.h"
 #include "common/database/ownerstadium.h"
 #include "common/database/playerlists.h"
@@ -42,6 +42,9 @@
 #include "common/audio/audio.h"
 #include "common/render/native_render_api.h"
 #include "common/database/happiness.h"
+#include "common/database/ownerpromotions.h"
+#include "common/database/ownerstaff.h"
+#include "common/database/souvenirstores.h"
 
 #include <ctype.h>
 #include <stdio.h>

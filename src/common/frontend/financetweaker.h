@@ -4,7 +4,8 @@
 #ifndef FINANCETWEAKER_H
 #define FINANCETWEAKER_H
 
-#include "common/database/owneritems.h"
+#include "common/database/concessionstands.h"
+#include "common/database/souvenirstores.h"
 #include "gamelib/tunables.h"
 
 // How fans, wares, sponsors and the ballpark count in the club's money, filed under "jjp".

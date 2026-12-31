@@ -1198,11 +1198,11 @@ int cDatabaseTableManager::GetTeamRunsAllowed(unsigned int teamID) const
 float cDatabaseTableManager::GetTeamBattingAverage(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     unsigned int atBats = 0;
     float hits = 0.0f;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1) {
             hits += GetBattingAverage(BATTING_HITS, player, set, ALL_STAT_SPLITS);
             atBats += int(GetBattingAverage(BATTING_AT_BATS, player, set, ALL_STAT_SPLITS));
@@ -1222,13 +1222,13 @@ void cDatabaseTableManager::GetTeamStrengths(unsigned int teamID, float* hitting
                                              float* speed) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rows->GetWordCount(teamID);
+    unsigned int count = rows->CountPlayers(teamID);
     float hittingTotal = 0.0f;
     float pitchingTotal = 0.0f;
     int fieldingTotal = 0;
     int speedTotal = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rows->GetWord(teamID, i);
+        unsigned int player = rows->GetPlayer(teamID, i);
         if (player == 0)
             continue;
         float overall = GetPlayerOverall(player, 0);
@@ -1273,10 +1273,10 @@ void cDatabaseTableManager::GetTeamStrengths(unsigned int teamID, float* hitting
 int cDatabaseTableManager::GetTeamHomeRuns(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int homeRuns = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1)
             homeRuns += GetBattingSplitStat(BATTING_HOME_RUNS, player, set, ALL_STAT_SPLITS);
     }
@@ -1287,10 +1287,10 @@ int cDatabaseTableManager::GetTeamHomeRuns(unsigned int teamID, int set) const
 int cDatabaseTableManager::GetTeamSteals(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int steals = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1)
             steals += GetBattingStat(BATTING_STEALS, player, set);
     }
@@ -1301,10 +1301,10 @@ int cDatabaseTableManager::GetTeamSteals(unsigned int teamID, int set) const
 int cDatabaseTableManager::GetTeamErrors(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int errors = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1)
             errors += ReadAuxiliarySlotIntByKey(FIELDING_ERRORS, player, set);
     }
@@ -1315,12 +1315,12 @@ int cDatabaseTableManager::GetTeamErrors(unsigned int teamID, int set) const
 float cDatabaseTableManager::GetTeamFieldingAverage(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     unsigned int errors = 0;
     unsigned int putOuts = 0;
     unsigned int assists = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1) {
             putOuts += ReadAuxiliarySlotIntByKey(FIELDING_PUT_OUTS, player, set);
             errors += ReadAuxiliarySlotIntByKey(FIELDING_ERRORS, player, set);
@@ -1338,10 +1338,10 @@ float cDatabaseTableManager::GetTeamFieldingAverage(unsigned int teamID, int set
 int cDatabaseTableManager::GetTeamStrikeouts(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int strikeouts = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1)
             strikeouts += GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, set, ALL_STAT_SPLITS);
     }
@@ -1352,10 +1352,10 @@ int cDatabaseTableManager::GetTeamStrikeouts(unsigned int teamID, int set) const
 int cDatabaseTableManager::GetTeamSaves(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int saves = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1)
             saves += GetPitchingStat(PITCHING_SAVES, player, set);
     }
@@ -1366,10 +1366,10 @@ int cDatabaseTableManager::GetTeamSaves(unsigned int teamID, int set) const
 int cDatabaseTableManager::GetTeamCompleteGames(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int completeGames = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1)
             completeGames += GetPitchingStat(PITCHING_COMPLETE_GAMES, player, set);
     }
@@ -1380,10 +1380,10 @@ int cDatabaseTableManager::GetTeamCompleteGames(unsigned int teamID, int set) co
 int cDatabaseTableManager::GetTeamShutouts(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int shutouts = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1)
             shutouts += GetPitchingStat(PITCHING_SHUTOUTS, player, set);
     }
@@ -1394,12 +1394,12 @@ int cDatabaseTableManager::GetTeamShutouts(unsigned int teamID, int set) const
 float cDatabaseTableManager::GetTeamEarnedRunAverage(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     unsigned int earnedRuns = 0;
     unsigned int innings = 0;
     unsigned int outs = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1) {
             innings += GetPitchingStat(PITCHING_INNINGS, player, set);
             outs += GetPitchingStat(PITCHING_OUTS, player, set);
@@ -3570,33 +3570,26 @@ int cDatabaseTableManager::FindBatter(unsigned int teamID, unsigned int playerID
 void cDatabaseTableManager::SetFielder(unsigned int teamID, unsigned int lineup, unsigned int position,
                                        unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetFielder(lineup, position, playerID);
+    mKeyLookupTable.mIndexedRows->SetFielder(teamID, lineup, position, playerID);
 }
 
 // The player who has a position in one of a team's four lineups. The pitcher is the next starter.
 unsigned int cDatabaseTableManager::GetFielder(unsigned int teamID, unsigned int lineup, int position) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].GetFielder(lineup, position);
+    return mKeyLookupTable.mIndexedRows->GetFielder(teamID, lineup, position);
 }
 
 // The roster place of the player at a position in a lineup, or 0xFF for none.
 unsigned char cDatabaseTableManager::GetFielderIndex(unsigned int teamID, unsigned int lineup,
                                                      unsigned int position) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mSections[lineup].mIndexes[position];
+    return mKeyLookupTable.mIndexedRows->GetFielderIndex(teamID, lineup, position);
 }
 
 // How many positions a lineup has, the designated hitter included.
 int cDatabaseTableManager::CountPositions(unsigned int teamID, unsigned int) const
 {
-    mKeyLookupTable.mIndexedRows->FindRowIndex(teamID);
-    return 10;
+    return mKeyLookupTable.mIndexedRows->GetRow(teamID)->CountPositions();
 }
 
 // Whether a player has a position in a lineup.
@@ -3610,33 +3603,25 @@ int cDatabaseTableManager::IsFielder(unsigned int teamID, unsigned int playerID,
 void cDatabaseTableManager::SetBatterPosition(unsigned int teamID, unsigned int lineup, unsigned int spot,
                                               unsigned int position)
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].mSections[lineup].mMappings[spot] = position;
+    mKeyLookupTable.mIndexedRows->SetBatterPosition(teamID, lineup, spot, position);
 }
 
 // The player who bats at a place in one of a team's lineups.
 unsigned int cDatabaseTableManager::GetBatter(unsigned int teamID, unsigned int lineup, unsigned int spot) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].GetBatter(lineup, spot);
+    return mKeyLookupTable.mIndexedRows->GetBatter(teamID, lineup, spot);
 }
 
 // The roster place of the player who bats at a place in one of a team's lineups.
 unsigned char cDatabaseTableManager::GetBatterIndex(unsigned int teamID, unsigned int lineup, unsigned int spot) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].GetBatterIndex(lineup, spot);
+    return mKeyLookupTable.mIndexedRows->GetBatterIndex(teamID, lineup, spot);
 }
 
 // The position of the player who bats at a place in a lineup.
 unsigned int cDatabaseTableManager::GetBatterPosition(unsigned int teamID, unsigned int lineup, unsigned int spot) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mSections[lineup].mMappings[spot];
+    return mKeyLookupTable.mIndexedRows->GetBatterPosition(teamID, lineup, spot);
 }
 
 // Whether a player bats in a lineup.
@@ -3649,8 +3634,7 @@ int cDatabaseTableManager::IsBatter(unsigned int teamID, unsigned int playerID, 
 // How many batters a lineup has.
 int cDatabaseTableManager::CountBatters(unsigned int teamID, unsigned int) const
 {
-    mKeyLookupTable.mIndexedRows->FindRowIndex(teamID);
-    return 9;
+    return mKeyLookupTable.mIndexedRows->GetRow(teamID)->CountBatters();
 }
 
 // How many of the five places in the rotation are taken.
@@ -3681,17 +3665,13 @@ unsigned int cDatabaseTableManager::GetNextStarter(unsigned int teamID) const
 // The roster place of the pitcher who starts the next game, or 0xFF for none.
 unsigned char cDatabaseTableManager::GetNextStarterIndex(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mRoster.mRotation.mValues[rows->mRows[index].mRoster.mRotation.mPosition];
+    return mKeyLookupTable.mIndexedRows->GetNextStarterIndex(teamID);
 }
 
 // The place in the rotation of the next starter.
 unsigned int cDatabaseTableManager::GetRotationPlace(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mRoster.mRotation.mPosition;
+    return mKeyLookupTable.mIndexedRows->GetRotationPlace(teamID);
 }
 
 // Finds a pitcher's place in the rotation.
@@ -3751,25 +3731,19 @@ void cDatabaseTableManager::ResetRotations()
 // Puts a pitcher at the end of a team's long relievers if there is room.
 void cDatabaseTableManager::AddLongReliever(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].AddLongReliever(playerID);
+    mKeyLookupTable.mIndexedRows->AddLongReliever(teamID, playerID);
 }
 
 // Takes a pitcher out of a team's long relievers. The ones behind move up.
 void cDatabaseTableManager::RemoveLongReliever(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].RemoveLongReliever(playerID);
+    mKeyLookupTable.mIndexedRows->RemoveLongReliever(teamID, playerID);
 }
 
 // Puts a pitcher at a place among a team's long relievers.
 void cDatabaseTableManager::SetLongReliever(unsigned int teamID, unsigned int place, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetLongReliever(place, playerID);
+    mKeyLookupTable.mIndexedRows->SetLongReliever(teamID, place, playerID);
 }
 
 // The long reliever at a place on a team.
@@ -3781,9 +3755,7 @@ unsigned int cDatabaseTableManager::GetLongReliever(unsigned int teamID, unsigne
 // How many long relievers a team has.
 int cDatabaseTableManager::CountLongRelievers(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mRoster.mLongRelief.GetCount();
+    return mKeyLookupTable.mIndexedRows->CountLongRelievers(teamID);
 }
 
 // Whether a pitcher is a long reliever.
@@ -3806,25 +3778,19 @@ int cDatabaseTableManager::FindLongReliever(unsigned int teamID, unsigned int pl
 // Puts a pitcher at the end of a team's middle relievers if there is room.
 void cDatabaseTableManager::AddMiddleReliever(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].AddMiddleReliever(playerID);
+    mKeyLookupTable.mIndexedRows->AddMiddleReliever(teamID, playerID);
 }
 
 // Puts a pitcher at a place among a team's middle relievers.
 void cDatabaseTableManager::SetMiddleReliever(unsigned int teamID, unsigned int place, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetMiddleReliever(place, playerID);
+    mKeyLookupTable.mIndexedRows->SetMiddleReliever(teamID, place, playerID);
 }
 
 // Takes a pitcher out of a team's middle relievers. The ones behind move up.
 void cDatabaseTableManager::RemoveMiddleReliever(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].RemoveMiddleReliever(playerID);
+    mKeyLookupTable.mIndexedRows->RemoveMiddleReliever(teamID, playerID);
 }
 
 // The middle reliever at a place on a team.
@@ -3836,9 +3802,7 @@ unsigned int cDatabaseTableManager::GetMiddleReliever(unsigned int teamID, unsig
 // How many middle relievers a team has.
 int cDatabaseTableManager::CountMiddleRelievers(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mRoster.mMiddleRelief.GetCount();
+    return mKeyLookupTable.mIndexedRows->CountMiddleRelievers(teamID);
 }
 
 // Whether a pitcher is a middle reliever.
@@ -3861,25 +3825,19 @@ int cDatabaseTableManager::FindMiddleReliever(unsigned int teamID, unsigned int 
 // Puts a pitcher at the end of a team's setup men if there is room.
 void cDatabaseTableManager::AddSetupMan(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].AddSetupMan(playerID);
+    mKeyLookupTable.mIndexedRows->AddSetupMan(teamID, playerID);
 }
 
 // Puts a pitcher at a place among a team's setup men.
 void cDatabaseTableManager::SetSetupMan(unsigned int teamID, unsigned int place, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetSetupMan(place, playerID);
+    mKeyLookupTable.mIndexedRows->SetSetupMan(teamID, place, playerID);
 }
 
 // Takes a pitcher out of a team's setup men. The ones behind move up.
 void cDatabaseTableManager::RemoveSetupMan(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].RemoveSetupMan(playerID);
+    mKeyLookupTable.mIndexedRows->RemoveSetupMan(teamID, playerID);
 }
 
 // The setup man at a place on a team.
@@ -3891,9 +3849,7 @@ unsigned int cDatabaseTableManager::GetSetupMan(unsigned int teamID, unsigned in
 // How many setup men a team has.
 int cDatabaseTableManager::CountSetupMen(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mRoster.mSetup.GetCount();
+    return mKeyLookupTable.mIndexedRows->CountSetupMen(teamID);
 }
 
 // Whether a pitcher is a setup man.
@@ -3916,25 +3872,19 @@ int cDatabaseTableManager::FindSetupMan(unsigned int teamID, unsigned int player
 // Puts a pitcher at the end of a team's closers if there is room.
 void cDatabaseTableManager::AddCloser(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].AddCloser(playerID);
+    mKeyLookupTable.mIndexedRows->AddCloser(teamID, playerID);
 }
 
 // Puts a pitcher at a place among a team's closers.
 void cDatabaseTableManager::SetCloser(unsigned int teamID, unsigned int place, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].SetCloser(place, playerID);
+    mKeyLookupTable.mIndexedRows->SetCloser(teamID, place, playerID);
 }
 
 // Takes a pitcher out of a team's closers. The ones behind move up.
 void cDatabaseTableManager::RemoveCloser(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].RemoveCloser(playerID);
+    mKeyLookupTable.mIndexedRows->RemoveCloser(teamID, playerID);
 }
 
 // The closer at a place on a team.
@@ -3946,9 +3896,7 @@ unsigned int cDatabaseTableManager::GetCloser(unsigned int teamID, unsigned int 
 // How many closers a team has.
 int cDatabaseTableManager::CountClosers(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mRoster.mCloser.GetCount();
+    return mKeyLookupTable.mIndexedRows->CountClosers(teamID);
 }
 
 // Whether a pitcher is a closer.
@@ -3971,9 +3919,7 @@ int cDatabaseTableManager::FindCloser(unsigned int teamID, unsigned int playerID
 // How many players are on the roster of a team.
 unsigned char cDatabaseTableManager::CountTeamPlayers(unsigned int teamID) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return static_cast<unsigned char>(rows->mRows[index].mRoster.mPlayers.GetCount());
+    return mKeyLookupTable.mIndexedRows->CountPlayers(teamID);
 }
 
 // Whether a player is on the roster of a team.
@@ -3985,7 +3931,7 @@ bool cDatabaseTableManager::IsOnTeam(unsigned int playerID, unsigned int teamID)
 // The player at a place on a team.
 unsigned int cDatabaseTableManager::GetTeamPlayer(unsigned int teamID, unsigned char place) const
 {
-    return mKeyLookupTable.mIndexedRows->GetWord(teamID, place);
+    return mKeyLookupTable.mIndexedRows->GetPlayer(teamID, place);
 }
 
 // Takes a player off a team's roster and out of its lineups and lists.
@@ -3997,17 +3943,13 @@ void cDatabaseTableManager::RemoveTeamPlayer(unsigned int teamID, unsigned int p
 // Takes everybody off a team. The two disabled lists can stay as they are.
 void cDatabaseTableManager::ClearRoster(unsigned int teamID, int keepDisabled)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    ResetDatabaseIndexedRowAt(rows, index, keepDisabled);
+    mKeyLookupTable.mIndexedRows->ClearRow(teamID, keepDisabled);
 }
 
 // Adds a player to a team if there is room.
 void cDatabaseTableManager::AddTeamPlayer(unsigned int teamID, unsigned int playerID)
 {
-    DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    rows->mRows[index].mRoster.mPlayers.Append(playerID);
+    mKeyLookupTable.mIndexedRows->AddPlayer(teamID, playerID);
 }
 
 // What is wrong with a team's roster, if anything.
@@ -4037,9 +3979,7 @@ unsigned int cDatabaseTableManager::CountTradeBlock(unsigned int teamID) const
 // One of the three players that a team can offer to others, or 0 for none.
 unsigned int cDatabaseTableManager::GetTradeBlockPlayer(unsigned int teamID, unsigned int place) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mTailWords[place];
+    return mKeyLookupTable.mIndexedRows->GetTradeBlockPlayer(teamID, place);
 }
 
 // Stops offering all players of a team.
@@ -4076,9 +4016,7 @@ unsigned int cDatabaseTableManager::CountDisabledPlayers(unsigned int teamID, un
 // The player at a place in a disabled list, or 0 for none.
 unsigned int cDatabaseTableManager::GetDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int place) const
 {
-    const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    int index = rows->FindRowIndex(teamID);
-    return rows->mRows[index].mPairs[list][place].mFirst;
+    return mKeyLookupTable.mIndexedRows->GetDisabledPlayer(teamID, list, place);
 }
 
 // How many days a player has left on one of a team's two disabled lists.

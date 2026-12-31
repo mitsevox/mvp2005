@@ -28,7 +28,7 @@ class	cFielderAIUnkC4	src/common/ai/fielder/liveplayai.h
 class	cPlayerTuningUnkCCF0	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
-class	cUnkPrices	src/common/database/owneritems.h
+class	cUnkPrices	src/common/database/unkprices.h
 class	cUnkRange	src/common/frontend/feplayerdata.cpp
 declared	ClearUnk8061EA00List	src/common/assetmanager/assetmanager.h
 declared	FnAnimBank::Unk8035EE7C	src/eagl/anim/AnimBank.h

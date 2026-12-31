@@ -1,10 +1,12 @@
 #include "common/frontend/screens/fefinancetrends.h"
 
+#include "common/database/concessionprices.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ownerfinances.h"
-#include "common/database/owneritems.h"
 #include "common/database/ownerledger.h"
 #include "common/database/season.h"
+#include "common/database/souvenirprices.h"
+#include "common/database/ticketprices.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"

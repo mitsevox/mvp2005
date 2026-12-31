@@ -3,7 +3,7 @@
 #ifndef FECSPROMOTIONS_H
 #define FECSPROMOTIONS_H
 
-#include "common/database/owneritems.h"
+#include "common/database/ownerpromotions.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;

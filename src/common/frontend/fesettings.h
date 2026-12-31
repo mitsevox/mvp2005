@@ -4,6 +4,7 @@
 #ifndef FESETTINGS_H
 #define FESETTINGS_H
 
+#include "common/database/databasecompactrow.h"
 #include "common/database/databaserows.h"
 #include "common/database/picklist.h"
 #include "common/frontend/festamps.h"
