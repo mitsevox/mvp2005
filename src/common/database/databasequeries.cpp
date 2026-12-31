@@ -1198,11 +1198,11 @@ int cDatabaseTableManager::GetTeamRunsAllowed(unsigned int teamID) const
 float cDatabaseTableManager::GetTeamBattingAverage(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     unsigned int atBats = 0;
     float hits = 0.0f;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1) {
             hits += GetBattingAverage(BATTING_HITS, player, set, ALL_STAT_SPLITS);
             atBats += int(GetBattingAverage(BATTING_AT_BATS, player, set, ALL_STAT_SPLITS));
@@ -1222,13 +1222,13 @@ void cDatabaseTableManager::GetTeamStrengths(unsigned int teamID, float* hitting
                                              float* speed) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rows->GetWordCount(teamID);
+    unsigned int count = rows->CountPlayers(teamID);
     float hittingTotal = 0.0f;
     float pitchingTotal = 0.0f;
     int fieldingTotal = 0;
     int speedTotal = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rows->GetWord(teamID, i);
+        unsigned int player = rows->GetPlayer(teamID, i);
         if (player == 0)
             continue;
         float overall = GetPlayerOverall(player, 0);
@@ -1273,10 +1273,10 @@ void cDatabaseTableManager::GetTeamStrengths(unsigned int teamID, float* hitting
 int cDatabaseTableManager::GetTeamHomeRuns(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int homeRuns = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1)
             homeRuns += GetBattingSplitStat(BATTING_HOME_RUNS, player, set, ALL_STAT_SPLITS);
     }
@@ -1287,10 +1287,10 @@ int cDatabaseTableManager::GetTeamHomeRuns(unsigned int teamID, int set) const
 int cDatabaseTableManager::GetTeamSteals(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int steals = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1)
             steals += GetBattingStat(BATTING_STEALS, player, set);
     }
@@ -1301,10 +1301,10 @@ int cDatabaseTableManager::GetTeamSteals(unsigned int teamID, int set) const
 int cDatabaseTableManager::GetTeamErrors(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int errors = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1)
             errors += ReadAuxiliarySlotIntByKey(FIELDING_ERRORS, player, set);
     }
@@ -1315,12 +1315,12 @@ int cDatabaseTableManager::GetTeamErrors(unsigned int teamID, int set) const
 float cDatabaseTableManager::GetTeamFieldingAverage(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     unsigned int errors = 0;
     unsigned int putOuts = 0;
     unsigned int assists = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPlayer(player) == 1) {
             putOuts += ReadAuxiliarySlotIntByKey(FIELDING_PUT_OUTS, player, set);
             errors += ReadAuxiliarySlotIntByKey(FIELDING_ERRORS, player, set);
@@ -1338,10 +1338,10 @@ float cDatabaseTableManager::GetTeamFieldingAverage(unsigned int teamID, int set
 int cDatabaseTableManager::GetTeamStrikeouts(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int strikeouts = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1)
             strikeouts += GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, set, ALL_STAT_SPLITS);
     }
@@ -1352,10 +1352,10 @@ int cDatabaseTableManager::GetTeamStrikeouts(unsigned int teamID, int set) const
 int cDatabaseTableManager::GetTeamSaves(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int saves = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1)
             saves += GetPitchingStat(PITCHING_SAVES, player, set);
     }
@@ -1366,10 +1366,10 @@ int cDatabaseTableManager::GetTeamSaves(unsigned int teamID, int set) const
 int cDatabaseTableManager::GetTeamCompleteGames(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int completeGames = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1)
             completeGames += GetPitchingStat(PITCHING_COMPLETE_GAMES, player, set);
     }
@@ -1380,10 +1380,10 @@ int cDatabaseTableManager::GetTeamCompleteGames(unsigned int teamID, int set) co
 int cDatabaseTableManager::GetTeamShutouts(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     int shutouts = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1)
             shutouts += GetPitchingStat(PITCHING_SHUTOUTS, player, set);
     }
@@ -1394,12 +1394,12 @@ int cDatabaseTableManager::GetTeamShutouts(unsigned int teamID, int set) const
 float cDatabaseTableManager::GetTeamEarnedRunAverage(unsigned int teamID, int set) const
 {
     const DatabaseIndexedRowStore* rosters = mKeyLookupTable.mIndexedRows;
-    unsigned int count = rosters->GetWordCount(teamID);
+    unsigned int count = rosters->CountPlayers(teamID);
     unsigned int earnedRuns = 0;
     unsigned int innings = 0;
     unsigned int outs = 0;
     for (unsigned int i = 0; i < count; ++i) {
-        unsigned int player = rosters->GetWord(teamID, i);
+        unsigned int player = rosters->GetPlayer(teamID, i);
         if (HasPitcher(player) == 1) {
             innings += GetPitchingStat(PITCHING_INNINGS, player, set);
             outs += GetPitchingStat(PITCHING_OUTS, player, set);
@@ -3919,7 +3919,7 @@ int cDatabaseTableManager::FindCloser(unsigned int teamID, unsigned int playerID
 // How many players are on the roster of a team.
 unsigned char cDatabaseTableManager::CountTeamPlayers(unsigned int teamID) const
 {
-    return mKeyLookupTable.mIndexedRows->GetWordCount(teamID);
+    return mKeyLookupTable.mIndexedRows->CountPlayers(teamID);
 }
 
 // Whether a player is on the roster of a team.
@@ -3931,7 +3931,7 @@ bool cDatabaseTableManager::IsOnTeam(unsigned int playerID, unsigned int teamID)
 // The player at a place on a team.
 unsigned int cDatabaseTableManager::GetTeamPlayer(unsigned int teamID, unsigned char place) const
 {
-    return mKeyLookupTable.mIndexedRows->GetWord(teamID, place);
+    return mKeyLookupTable.mIndexedRows->GetPlayer(teamID, place);
 }
 
 // Takes a player off a team's roster and out of its lineups and lists.

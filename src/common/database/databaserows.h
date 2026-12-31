@@ -1038,8 +1038,8 @@ public:
         return mRows + index;
     }
     // The players on a team, and the one at a place.
-    unsigned char GetWordCount(unsigned int key) const { return mRows[FindRowIndex(key)].mRoster.mPlayers.GetCount(); }
-    unsigned int GetWord(unsigned int key, unsigned char place) const { return mRows[FindRowIndex(key)].mRoster.mPlayers[place]; }
+    unsigned char CountPlayers(unsigned int key) const { return mRows[FindRowIndex(key)].mRoster.mPlayers.GetCount(); }
+    unsigned int GetPlayer(unsigned int key, unsigned char place) const { return mRows[FindRowIndex(key)].mRoster.mPlayers[place]; }
     void AddPlayer(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].mRoster.mPlayers.Append(playerID); }
     // The lineups: who has a position or a place in the order, as a player or by the place on the roster.
     void SetFielder(unsigned int key, unsigned int lineup, unsigned int position, unsigned int playerID)
