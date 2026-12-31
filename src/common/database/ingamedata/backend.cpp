@@ -1,4 +1,5 @@
 // backend.cpp: the game's scorekeeper (backend.h). Part of the database object.
+#include "common/database/concessionstands.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/pitchlog.h"
 

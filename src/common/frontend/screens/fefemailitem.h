@@ -3,7 +3,7 @@
 #ifndef FEFEMAILITEM_H
 #define FEFEMAILITEM_H
 
-#include "common/database/databaserows.h"
+#include "common/database/databasecompactrow.h"
 #include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 

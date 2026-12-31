@@ -21,7 +21,6 @@ enum {
     MAX_PITCHERS_USED = 16,
     MAX_LEAGUE_TEAMS = 34,
     MAX_LEAGUE_PLAYERS = 3250,
-    NUM_LINEUP_SPOTS = 9,
     NUM_LEADERS = 10,
     SPLIT_LEFT = 0,   // against left-handers
     SPLIT_RIGHT = 1,
