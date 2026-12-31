@@ -358,8 +358,26 @@ linkonce/pool/gamelib/animlib/animlib_all.s:
 linkonce/pool/eagl/skeleton.s:
 	.text       start:0x80362F80 end:0x80362FB4
 
-linkonce/pool/eagl/eaglanim.s:
-	.text       start:0x80362FB4 end:0x80364A20
+linkonce/pool/eagl/memorypoolmanager.s:
+	.text       start:0x80362FB4 end:0x80363CEC
+
+linkonce/pool/eagl/fndeltaqfast.s:
+	.text       start:0x80363CEC end:0x80363DDC
+
+linkonce/pool/eagl/fndeltaq.s:
+	.text       start:0x80363DDC end:0x80363ECC
+
+linkonce/pool/eagl/fndeltachan.s:
+	.text       start:0x80363ECC end:0x803641CC
+
+linkonce/pool/eagl/rawposechannel.s:
+	.text       start:0x803641CC end:0x80364978
+
+linkonce/pool/eagl/fnphasechan.s:
+	.text       start:0x80364978 end:0x803649CC
+
+linkonce/pool/eagl/fnposeanim.s:
+	.text       start:0x803649CC end:0x80364A20
 
 linkonce/pool/eagl/model.s:
 	.text       start:0x80364A20 end:0x80364A50
@@ -1279,9 +1297,95 @@ eagl/skeleton.cpp:
 	.data       start:0x80626DC8 end:0x80626DD4
 	.bss        start:0x806AA8BC end:0x806AA8E0 align:4
 
-eagl/eaglanim.cpp:
-	.text       start:0x803BD944 end:0x803D5130
-	.data       start:0x80626DD4 end:0x80627290
+eagl/memorypoolmanager.cpp:
+	.text       start:0x803BD944 end:0x803BE184
+	.data       start:0x80626DD4 end:0x80627288 align:4
+
+eagl/fnrawstatechan.cpp:
+	.text       start:0x803BE184 end:0x803BE684
+
+eagl/bonemask.cpp:
+	.text       start:0x803BE684 end:0x803BE744
+
+eagl/animbank.cpp:
+	.text       start:0x803BE744 end:0x803BE838
+
+eagl/fnanim.cpp:
+	.text       start:0x803BE838 end:0x803BE8EC
+
+eagl/fnanimwithmap.cpp:
+	.text       start:0x803BE8EC end:0x803BE964
+
+eagl/fncompoundchannel.cpp:
+	.text       start:0x803BE964 end:0x803BFB60
+
+eagl/fndeltaqfast.cpp:
+	.text       start:0x803BFB60 end:0x803C1DD0
+
+eagl/fndeltaf3.cpp:
+	.text       start:0x803C1DD0 end:0x803C3F80
+
+eagl/fndeltaq.cpp:
+	.text       start:0x803C3F80 end:0x803C6B10
+
+eagl/fndeltaf1.cpp:
+	.text       start:0x803C6B10 end:0x803C8404
+
+eagl/fndeltasingleq.cpp:
+	.text       start:0x803C8404 end:0x803CB8A4
+
+eagl/fndeltachan.cpp:
+	.text       start:0x803CB8A4 end:0x803CDC54
+
+eagl/deltacompresseddata.cpp:
+	.text       start:0x803CDC54 end:0x803CEA5C
+
+eagl/poseanim.cpp:
+	.text       start:0x803CEA5C end:0x803CEAA0
+
+eagl/fneventblender.cpp:
+	.text       start:0x803CEAA0 end:0x803CEC24
+
+eagl/fnrawposechannel.cpp:
+	.text       start:0x803CEC24 end:0x803CED44
+
+eagl/rawposechannel.cpp:
+	.text       start:0x803CED44 end:0x803CF2EC
+	.bss        start:0x806AA8E0 end:0x806AA900
+
+eagl/statelessq.cpp:
+	.text       start:0x803CF2EC end:0x803CF37C
+
+eagl/statelessf3.cpp:
+	.text       start:0x803CF37C end:0x803CF3C0
+
+eagl/raweventchannel.cpp:
+	.text       start:0x803CF3C0 end:0x803CF5F4
+
+eagl/csiseventchannel.cpp:
+	.text       start:0x803CF5F4 end:0x803CF968
+
+eagl/fnphasechan.cpp:
+	.text       start:0x803CF968 end:0x803CFCAC
+
+eagl/fnrunblender.cpp:
+	.text       start:0x803CFCAC end:0x803D1AB8
+
+eagl/fnturnblender.cpp:
+	.text       start:0x803D1AB8 end:0x803D2D74
+	.data       start:0x80627288 end:0x80627290 align:4
+
+eagl/attributeblock.cpp:
+	.text       start:0x803D2D74 end:0x803D2DFC
+
+eagl/fnstatelessq.cpp:
+	.text       start:0x803D2DFC end:0x803D3AC8
+
+eagl/fnstatelessf3.cpp:
+	.text       start:0x803D3AC8 end:0x803D4B60
+
+eagl/fnposeanim.cpp:
+	.text       start:0x803D4B60 end:0x803D5130
 
 eagl/spheremapmanager.cpp:
 	.text       start:0x803D5130 end:0x803D6144
@@ -2891,8 +2995,62 @@ linkonce/vtables/gamelib/animlib/animlib_all.s:
 linkonce/vtables/eagl/skeleton.s:
 	.data       start:0x806851C8 end:0x80685280
 
-linkonce/vtables/eagl/eaglanim.s:
-	.data       start:0x80685280 end:0x80686740
+linkonce/vtables/eagl/memorypoolmanager.s:
+	.data       start:0x80685280 end:0x80685708
+
+linkonce/vtables/eagl/fnrawstatechan.s:
+	.data       start:0x80685708 end:0x806857C0
+
+linkonce/vtables/eagl/fnanim.s:
+	.data       start:0x806857C0 end:0x80685860
+
+linkonce/vtables/eagl/fnanimwithmap.s:
+	.data       start:0x80685860 end:0x80685918
+
+linkonce/vtables/eagl/fncompoundchannel.s:
+	.data       start:0x80685918 end:0x806859D0
+
+linkonce/vtables/eagl/fndeltaqfast.s:
+	.data       start:0x806859D0 end:0x80685A88
+
+linkonce/vtables/eagl/fndeltaf3.s:
+	.data       start:0x80685A88 end:0x80685B40
+
+linkonce/vtables/eagl/fndeltaq.s:
+	.data       start:0x80685B40 end:0x80685C00
+
+linkonce/vtables/eagl/fndeltaf1.s:
+	.data       start:0x80685C00 end:0x80685CB8
+
+linkonce/vtables/eagl/fndeltasingleq.s:
+	.data       start:0x80685CB8 end:0x80685D78
+
+linkonce/vtables/eagl/fndeltachan.s:
+	.data       start:0x80685D78 end:0x806861C8
+
+linkonce/vtables/eagl/fneventblender.s:
+	.data       start:0x806861C8 end:0x80686268
+
+linkonce/vtables/eagl/fnrawposechannel.s:
+	.data       start:0x80686268 end:0x80686320
+
+linkonce/vtables/eagl/fnphasechan.s:
+	.data       start:0x80686320 end:0x806863D8
+
+linkonce/vtables/eagl/fnrunblender.s:
+	.data       start:0x806863D8 end:0x80686478
+
+linkonce/vtables/eagl/fnturnblender.s:
+	.data       start:0x80686478 end:0x80686518
+
+linkonce/vtables/eagl/fnstatelessq.s:
+	.data       start:0x80686518 end:0x806865D0
+
+linkonce/vtables/eagl/fnstatelessf3.s:
+	.data       start:0x806865D0 end:0x80686688
+
+linkonce/vtables/eagl/fnposeanim.s:
+	.data       start:0x80686688 end:0x80686740
 
 linkonce/vtables/eagl/rendercontext.s:
 	.data       start:0x80686740 end:0x80686800
