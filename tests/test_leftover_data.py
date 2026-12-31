@@ -76,7 +76,7 @@ class Leftover(unittest.TestCase):
             for at, size in symbols))
         path.write_text("\n".join("\t".join(r) for r in (leftover_data.COLUMNS, *rows)) + "\n")
         with mock.patch.object(leftover_data, "LIST", path), mock.patch.object(
-            leftover_data, "unit_ranges", lambda unit: {".rodata": [EXTENT]} if unit == "a.cpp" else None
+            leftover_data, "unit_ranges", lambda unit, common=True: {".rodata": [EXTENT]} if unit == "a.cpp" else None
         ), mock.patch.object(leftover_data, "CONFIG", str(self.dir)):
             return leftover_data.load()
 
@@ -110,6 +110,29 @@ class Leftover(unittest.TestCase):
 
     def test_a_wrong_size_fails(self):
         self.assertIn("splits.txt has", self.fails(self.fill, self.object(rodata=OURS + b"\0" * 4)))
+
+    def fill_short(self, ours, original, row, size):
+        """Fill an object whose section lacks the zeros in front of the row and at the end."""
+        obj = self.object(rodata=ours, addends=(0,))
+        self.fill(obj, rows=[("leftover", BASE + row, BASE + row + 4)], extent=(BASE, BASE + size), original=original)
+        return bytes(obj.contents[obj.index(".rodata")])
+
+    def test_fill_in_front_of_an_edge_may_be_missing(self):
+        # up to 3 bytes in front of a multiple of 4, and up to 7 in front of a multiple of 8
+        self.assertEqual(self.fill_short(b"\x01", b"\x01\0\0\0" + LEFTOVER, 4, 8), b"\x01\0\0\0" + LEFTOVER)
+        original = b"\x01" + b"\0" * 7 + LEFTOVER + b"\0" * 4
+        self.assertEqual(self.fill_short(b"\x01", original, 8, 16), original[:12])
+
+    def test_a_missing_variable_is_no_fill(self):
+        # a whole word in front of a multiple of 4, before the row and at the end
+        original = b"\x01" + b"\0" * 11 + LEFTOVER
+        self.assertIn("no place", self.fails(self.fill_short, b"\x01" + b"\0" * 7, original, 12, 16))
+        original = b"\x01\0\0\0" + LEFTOVER + b"\0" * 4
+        self.assertIn("splits.txt has", self.fails(self.fill_short, b"\x01", original, 4, 12))
+        # bytes that are not 0
+        self.assertIn("no place", self.fails(self.fill_short, b"\x01", b"\x01\0\0\x02" + LEFTOVER, 4, 8))
+        original = b"\x01" + b"\0" * 7 + LEFTOVER + b"\0\0\0\x02"
+        self.assertIn("splits.txt has", self.fails(self.fill_short, b"\x01", original, 8, 16))
 
     def test_a_filler_that_holds_data_fails(self):
         self.assertIn("no filler", self.fails(self.fill, self.object(rodata=OURS[:4] + b"data" + OURS[8:])))
@@ -207,6 +230,18 @@ class Leftover(unittest.TestCase):
         relocations = obj.contents[obj.index(".rela.text")]
         self.assertEqual([struct.unpack_from(">i", relocations, at + 8)[0] for at in (0, 12)], [0, 8])
 
+    def test_room_in_the_common_block(self):
+        obj = self.object()
+        with open(Path(leftover_data.CONFIG) / "symbols.txt", "a") as f:
+            f.write(f"sLost = .bss:0x{BASE + 0x100:X}; // type:object size:0x68\n"
+                    f"sOurs = .bss:0x{BASE + 0x168:X}; // type:object size:0x8\n")
+        leftover_data.fill(obj, leftover_data.COMMON, [("room", BASE + 0x100, BASE + 0x168)], {},
+                           dol(self.dir / "main.dol", code(BLR), ORIGINAL))
+        symbols, names = obj.symbols()
+        added = [symbol for symbol, name in zip(symbols, names) if name == "sLost"]
+        self.assertEqual([(s[1], s[2], s[5]) for s in added], [(4, 0x68, leftover_data.SHN_COMMON)])
+        self.assertNotIn("sOurs", names)
+
     def test_objects_fill_a_room(self):
         def problem(*objects):
             known = {BASE + at: (f"sLost{at}", BASE + at + size) for at, size in objects}
@@ -227,7 +262,7 @@ class Leftover(unittest.TestCase):
             row = ["a.cpp", ".bss", "room", f"0x{BASE:X}", f"0x{BASE + 12:X}", "why"]
             path.write_text("\n".join("\t".join(r) for r in (leftover_data.COLUMNS, row)) + "\n")
             with mock.patch.object(leftover_data, "LIST", path), mock.patch.object(
-                leftover_data, "unit_ranges", lambda unit: {".bss": [EXTENT]}
+                leftover_data, "unit_ranges", lambda unit, common=True: {".bss": [EXTENT]}
             ), mock.patch.object(leftover_data, "CONFIG", str(self.dir)):
                 return leftover_data.load()
 
@@ -270,6 +305,16 @@ class Leftover(unittest.TestCase):
         # lis r9; addi r4,r9,4; lfsx f1,r4,r5: a row that covers the table holds the address of its start
         self.assertEqual(self.reads(LIS_R9, ADDI_R4 | 4, 0x7C242C2E), [(0x80010004, BASE + 4)])
 
+    def test_small_data_is_read_from_its_registers(self):
+        (Path(leftover_data.CONFIG) / "ldscript.tpl").write_text(
+            f"_SDA_BASE_ = 0x{BASE + 0x7000:X};\n_SDA2_BASE_ = 0x{BASE + 0x17000:X};\n")
+        near = 0x10000 - 0x7000 + 4  # from r13 to the leftover
+        self.assertEqual(self.reads(0x808D0000 | near), [(0x80010000, BASE + 4)])  # lwz r4,...(r13)
+        self.assertEqual(self.reads(0x808D0000 | near + 4), [])
+        self.assertEqual(self.reads(0x80820000 | near), [])  # r2 is too far away
+        # addi r9,r13,...; lwz r4,4(r9), behind a call
+        self.assertEqual(self.reads(BLRL, 0x392D0000 | near - 4, LWZ_R4 | 4), [(0x80010008, BASE + 4)])
+
     def test_a_listed_byte_that_is_read_fails(self):
         read = dol(self.dir / "main.dol", code(LIS_R9, LWZ_R4 | 4), ORIGINAL)
         ranges = leftover_data.leftovers({".rodata": ROWS})
@@ -307,6 +352,9 @@ class Unfinished(unittest.TestCase):
         self.assertIn("1 bytes differ from main.dol's, the first at 0x8030000a",
                       self.fails(self.check, b"ourslostouts", b"ourslostours", rows))
         self.assertIn("4 bytes differ", self.fails(self.check, b"ours....ours", b"oursdeadours"))
+        # our section may lack the fill at its end, but not data
+        self.check(b"oursdead", b"oursdead\0\0\0\0")
+        self.assertIn("4 bytes differ", self.fails(self.check, b"oursdead", b"oursdeadours"))
 
     def test_the_variables_around_room_stand_at_their_addresses(self):
         known = {"sFirst": [(BASE, 4, True)], "sLost": [(BASE + 4, 4, True)], "sLast": [(BASE + 8, 4, True)]}

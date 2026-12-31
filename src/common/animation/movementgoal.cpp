@@ -1460,7 +1460,7 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
         if (landed) {
             unsigned int run = node->mKindId;
             cAnimationState start;
-            start.mTransform.m = kIdentityMatrix;
+            start.mTransform.m = identitymatrix4;
             start.mTime = 0.0f;
             start.mKindId = kind;
             start.mFlags = cAnimationState::kHasTransform | cAnimationState::kHasTime

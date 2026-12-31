@@ -284,6 +284,7 @@ SDK_CFLAG_OVERRIDES: Dict[str, Dict[str, str]] = {
     },
     "dolphin/mtx/mtx.c": {"-char unsigned": "-char signed"},
     "dolphin/mtx/mtx44.c": {"-char unsigned": "-char signed"},
+    "dolphin/mtx/vec.c": {"-char unsigned": "-char signed"},
     "dolphin/card/CARDOpen.c": {"-char unsigned": "-char signed"},
     "dolphin/card/CARDRename.c": {"-char unsigned": "-char signed"},
     "dolphin/exi/EXIBios.c": {"-O4,p": "-O3,p"},
@@ -366,21 +367,6 @@ def StaticInitObject(status: bool, unit: str) -> Object:
         unit,
         post_build=[f"$python tools/init_lists.py --unit {unit} {{out}}"],
         post_build_implicit=INIT_LISTS_IMPLICIT,
-    )
-
-
-# The small data of these library files starts on an 8-byte edge in the original, and both SN maps
-# (docs/reference-builds) round its size up to 8 bytes, although no variable in it needs more than 4.
-# What made EA's object that way is not known, so the edge is set on ours after compiling. Only the
-# place of the section depends on it, not one of its bytes.
-def SmallDataEdgeObject(status: bool, unit: str) -> Object:
-    binutils = config.binutils_path or config.build_dir / "binutils"
-    objcopy = binutils / f"powerpc-eabi-objcopy{'.exe' if sys.platform == 'win32' else ''}"
-    return Object(
-        status,
-        unit,
-        post_build=[f"{objcopy} --set-section-alignment .sdata=8 {{out}}"],
-        post_build_implicit=[binutils],
     )
 
 
@@ -708,6 +694,7 @@ config.libs = [
         "rcmpav",
         [
             RcmpObject(Matching, "rcmp/avplayer.cpp"),
+            Object(Matching, "rcmp/avsubtitle.cpp"),
             Object(Matching, "rcmp/audioplayer.cpp"),
         ],
     ),
@@ -812,7 +799,7 @@ config.libs = [
             GameObject(Matching, "eagl/viewport.cpp"),
             GameObject(Matching, "eagl/viewport_cmn.cpp"),
             GameObject(Matching, "eagl/profiler_cmn.cpp"),
-            StaticInitObject(Matching, "eagl/fonteagl.cpp"),
+            GameObject(Matching, "eagl/fonteagl.cpp"),
             GameObject(Matching, "eagl/irradiance.cpp"),
             GameObject(Matching, "eagl/singledraw.cpp"),
             GameObject(Matching, "eagl/conspool.cpp"),
@@ -933,6 +920,8 @@ config.libs = [
         "realmem",
         [
             Object(Matching, "realcore/realmem/aramalloc.cpp"),
+            Object(Matching, "realcore/realmem/aramalloc_debug.cpp"),
+            Object(Matching, "realcore/realmem/bmem.cpp"),
             Object(Matching, "realcore/realmem/memblock.cpp"),
             Object(Matching, "realcore/realmem/memunused.cpp"),
             StaticInitObject(Matching, "realcore/realmem/memalloc.cpp"),
@@ -945,32 +934,32 @@ config.libs = [
             Object(Matching, "realcore/realmem/memprint.cpp"),
             Object(Matching, "realcore/realmem/memstd.cpp"),
             Object(Matching, "realcore/realmem/memvalid.cpp"),
-            SmallDataEdgeObject(Matching, "realcore/realmem/osheap.cpp"),
+            Object(Matching, "realcore/realmem/osheap.cpp"),
         ],
     ),
     RealcoreLib(
         "realfile",
         [
-            SmallDataEdgeObject(Matching, "realcore/realfile/filesys.cpp"),
+            Object(Matching, "realcore/realfile/filesys.cpp"),
             StaticInitObject(Matching, "realcore/realfile/filesysopts.cpp"),
-            SmallDataEdgeObject(Matching, "realcore/realfile/hlafile.cpp"),
-            SmallDataEdgeObject(Matching, "realcore/realfile/hlsfile.cpp"),
+            Object(Matching, "realcore/realfile/hlafile.cpp"),
+            Object(Matching, "realcore/realfile/hlsfile.cpp"),
             Object(Matching, "realcore/realfile/loadpack.cpp"),
             Object(Matching, "realcore/realfile/stream.cpp"),
             Object(Matching, "realcore/realfile/syncfile.cpp"),
-            SmallDataEdgeObject(Matching, "realcore/realfile/filedev.cpp"),
+            Object(Matching, "realcore/realfile/filedev.cpp"),
             Object(Matching, "realcore/realfile/locatbig.cpp"),
         ],
     ),
     RealcoreLib(
         "realsystem",
         [
-            SmallDataEdgeObject(Matching, "realcore/realsystem/inittmr.cpp"),
+            Object(Matching, "realcore/realsystem/inittmr.cpp"),
             Object(Matching, "realcore/realsystem/memcopy.cpp"),
             Object(Matching, "realcore/realsystem/memfill.cpp"),
             Object(Matching, "realcore/realsystem/threads.cpp"),
-            SmallDataEdgeObject(Matching, "realcore/realsystem/timerthread.cpp"),
-            SmallDataEdgeObject(Matching, "realcore/realsystem/abortmsg.cpp"),
+            Object(Matching, "realcore/realsystem/timerthread.cpp"),
+            Object(Matching, "realcore/realsystem/abortmsg.cpp"),
             Object(Matching, "realcore/realsystem/cpudetect.cpp"),
             Object(Matching, "realcore/realsystem/crc.cpp"),
             Object(Matching, "realcore/realsystem/debugger.cpp"),
@@ -986,6 +975,7 @@ config.libs = [
             Object(Matching, "realcore/realsystem/systask.cpp"),
             Object(Matching, "realcore/realsystem/timer.cpp"),
             Object(Matching, "realcore/realsystem/initvblt.cpp"),
+            Object(Matching, "realcore/realsystem/vbltimr.cpp"),
             Object(Matching, "realcore/realsystem/systemvars.cpp"),
             Object(Matching, "realcore/realsystem/printn3.cpp"),
         ],
@@ -1010,7 +1000,8 @@ config.libs = [
             Object(Matching, "realcore/realmath/rmv3arit.cpp"),
             Object(Matching, "realcore/realmath/rmv3flot.cpp"),
             Object(Matching, "realcore/realmath/rmv3math.cpp"),
-            StaticInitObject(Matching, "realcore/realmath/mathvars.cpp"),
+            StaticInitObject(Matching, "realcore/realmath/mathglobals.cpp"),
+            Object(Matching, "realcore/realmath/mathvars.cpp"),
         ],
     ),
     RealcoreLib(
@@ -1320,6 +1311,7 @@ config.libs = [
             SdkObject(Matching, "dolphin/mtx/mtx.c"),
             SdkObject(Matching, "dolphin/mtx/mtxvec.c"),
             SdkObject(Matching, "dolphin/mtx/mtx44.c"),
+            SdkObject(Matching, "dolphin/mtx/vec.c"),
         ],
     ),
     DolphinLib(
@@ -1334,6 +1326,7 @@ config.libs = [
             SdkObject(Matching, "dolphin/os/OSContext.c"),
             SdkObject(Matching, "dolphin/os/OSError.c"),
             SdkObject(Matching, "dolphin/os/OSExec.c"),
+            SdkObject(Matching, "dolphin/os/OSFatal.c"),
             SdkObject(Matching, "dolphin/os/OSFont.c"),
             SdkObject(Matching, "dolphin/os/OSInterrupt.c"),
             SdkObject(Matching, "dolphin/os/OSLink.c"),
@@ -1448,11 +1441,17 @@ config.libs = [
             SndObject(Matching, "snd/spktctoh.c"),
             SndObject(Matching, "snd/srrange.c"),
             SndObject(Matching, "snd/saramman.c"),
+            SndObject(Matching, "snd/sfamplf.c"),
+            SndObject(Matching, "snd/sfbpffir8.c"),
+            SndObject(Matching, "snd/sfecho.c"),
             SndObject(Matching, "snd/sfft24.c"),
             SndObject(Matching, "snd/sfhpffir8.c"),
             SndObject(Matching, "snd/sfir.c"),
             SndObject(Matching, "snd/sfir8.c"),
             SndObject(Matching, "snd/sflpf.c"),
+            SndObject(Matching, "snd/sflpffir8.c"),
+            SndObject(Matching, "snd/sformat.c"),
+            SndObject(Matching, "snd/sfreson.c"),
             SndObject(Matching, "snd/sfrsf.c"),
             SndObject(Matching, "snd/sinit16.c"),
             SndObject(Matching, "snd/sinitut.c"),
@@ -1468,6 +1467,7 @@ config.libs = [
             SndObject(Matching, "snd/supxalf.c"),
             SndObject(Matching, "snd/supxapf.c"),
             SndObject(Matching, "snd/sgparse.c"),
+            SndObject(Matching, "snd/sndi_root1x.c"),
             SndObject(Matching, "snd/mtdecf.c"),
             SndObject(Matching, "snd/scrsfl.c"),
             Object(Matching, "snd/saemsstr.c"),
@@ -1523,6 +1523,15 @@ config.libs = [
             Object(Matching, "snd/sdownmix.cpp"),
         ]
     ),
+    # What SN's link script writes into the program itself.
+    SnLib(
+        "ngcld",
+        cflags_libsn,
+        [
+            Object(Matching, "ngcld/ctor_list.s"),
+            Object(Matching, "ngcld/dtor_list.s"),
+        ],
+    ),
     SnLib(
         "libsn",
         cflags_libsn,
@@ -1536,7 +1545,7 @@ config.libs = [
             Object(Matching, "libsn/FSasync.c"),
             Object(Matching, "libsn/sndvd.c"),
             Object(Matching, "libsn/dummy.c"),
-            Object(NonMatching, "libsn/tors.c"),
+            Object(Matching, "libsn/tors.c"),
         ],
     ),
     SnLib(
@@ -1618,6 +1627,7 @@ config.libs = [
         "libm",
         cflags_libm,
         [
+            SnObject(Matching, "libm/s_infconst.c"),
             SnObject(Matching, "libm/e_acos.c"),
             SnObject(Matching, "libm/e_atan2.c"),
             Object(Matching, "libm/e_exp.c"),
@@ -1663,12 +1673,12 @@ config.libs = [
         "libgcc",
         cflags_libgcc,
         [
-            Object(Matching, "libgcc/__main.c", cflags=cflags_crt),
+            SnObject(Matching, "libgcc/__main.c", cflags=cflags_crt),
             Object(Matching, "libgcc/_ashldi3.c"),
             Object(Matching, "libgcc/_ashrdi3.c"),
             Object(Matching, "libgcc/_divdi3.c"),
             SnObject(Matching, "libgcc/_eh.c", cflags=cflags_crt),
-            Object(Matching, "libgcc/_exit.c"),
+            Object(Matching, "libgcc/_exit.c", cflags=cflags_crt),
             Object(Matching, "libgcc/_lshrdi3.c"),
             Object(Matching, "libgcc/_moddi3.c"),
             Object(Matching, "libgcc/_pure.c"),
@@ -1679,6 +1689,87 @@ config.libs = [
         ],
     ),
 ]
+
+
+# These sections start on an 8-byte edge in the original, although no variable in them needs more than 4.
+# What made EA's objects that way is not known (both SN maps in docs/reference-builds show the same for the
+# library files), so the edge is set on ours after compiling. Only the place of the section depends on
+# it, not one of its bytes.
+DATA_EDGES = {
+    ".data": [
+        "common/audio/audio_all.cpp",
+        "common/frontend/frontend_all.cpp",
+        "gc/exception/exception_all.cpp",
+        "common/ai/fielder/fielder_all.cpp",
+        "common/ai/pitcher/pitcher_all.cpp",
+        "common/ai/player/player_all.cpp",
+        "common/animation/animation_all.cpp",
+        "common/assetmanager/assetmanager_all.cpp",
+        "common/interface/interface_all.cpp",
+        "common/debug/debug_all.cpp",
+        "snd/eaxadecf.c",
+        "eagl/model.cpp",
+        "eagl/device.cpp",
+        "eagl/rendermethod.cpp",
+        "eagl/profiler_cmn.cpp",
+        "eagl/singledraw.cpp",
+        "libsn/tors.c",
+    ],
+    ".sdata": [
+        "vp6/vfwpbdll_if.c",
+        "vp6/criticalpath.c",
+        "realcore/realmem/osheap.cpp",
+        "realcore/realfile/filesys.cpp",
+        "realcore/realfile/hlafile.cpp",
+        "realcore/realfile/hlsfile.cpp",
+        "realcore/realfile/filedev.cpp",
+        "realcore/realsystem/inittmr.cpp",
+        "realcore/realsystem/timerthread.cpp",
+        "realcore/realsystem/abortmsg.cpp",
+        "libc/sn_buf.c",
+        "libc/sn_malloc.c",
+    ],
+}
+
+
+# The files outside the game code that have leftover data too (config/<ver>/leftover_data.tsv; GameObject has the
+# step for its own files).
+def set_leftovers() -> None:
+    leftovers = Path("config") / config.version / "leftover_data.tsv"
+    units = {line.split("\t")[0] for line in leftovers.read_text().splitlines()[1:]}
+    unknown = units - {obj.name for lib in config.libs for obj in lib["objects"]}
+    if unknown:
+        sys.exit(f"{leftovers}: no object is called {', '.join(sorted(unknown))}")
+    for obj in [obj for lib in config.libs for obj in lib["objects"] if obj.name in units]:
+        steps = list(obj.options["post_build"] or [])
+        if not any("leftover_data.py" in step for step in steps):
+            steps.append(f"$python tools/leftover_data.py --unit {obj.name} {{out}}")
+            tools = [Path("tools/leftover_data.py")]
+            if obj.name.startswith("dolphin/"):  # project.py adds this step only to ProDG's objects
+                steps.append(f"$python tools/comparable_data.py --unit {obj.name} {{out}}")
+                tools.append(Path("tools/comparable_data.py"))
+            obj.options["post_build"] = steps
+            obj.options["post_build_implicit"] = [
+                *(obj.options["post_build_implicit"] or []), *INIT_LISTS_IMPLICIT, *tools, leftovers,
+            ]
+
+
+def set_data_edges() -> None:
+    binutils = config.binutils_path or config.build_dir / "binutils"
+    objcopy = binutils / f"powerpc-eabi-objcopy{'.exe' if sys.platform == 'win32' else ''}"
+    objects = {obj.name: obj for lib in config.libs for obj in lib["objects"]}
+    for section, units in DATA_EDGES.items():
+        for unit in units:
+            options = objects[unit].options
+            options["post_build"] = [
+                *(options["post_build"] or []),
+                f"{objcopy} --set-section-alignment {section}=8 {{out}}",
+            ]
+            options["post_build_implicit"] = [*(options["post_build_implicit"] or []), binutils]
+
+
+set_leftovers()
+set_data_edges()
 
 
 # Optional callback to adjust link order. This can be used to add, remove, or reorder objects.

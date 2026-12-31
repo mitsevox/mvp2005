@@ -107,7 +107,7 @@ int cMovementRequest::MeasureFromStart(cPlayer* player, unsigned int animation, 
                                        float* time, COORD3* position, COORD3* angles, int option)
 {
     cAnimationState state;
-    state.mTransform.m = kIdentityMatrix;
+    state.mTransform.m = identitymatrix4;
     state.mKindId = animation;
     state.mTime = 0.0f;
     state.mFlags = cAnimationState::kHasTransform | cAnimationState::kHasTime

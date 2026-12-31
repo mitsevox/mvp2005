@@ -39,6 +39,7 @@ SHT_PROGBITS = 1
 SHT_SYMTAB = 2
 SHT_RELA = 4
 SHT_NOBITS = 8
+SHF_WRITE = 1
 SHF_ALLOC = 2
 STT_OBJECT = 1
 STT_FUNC = 2
@@ -48,8 +49,9 @@ STB_GLOBAL = 1
 DATA_GRANULE = 8  # the linker strips global data in 8-byte units (the remainder stays)
 
 
-def unit_ranges(unit):
-    """{section: [(start, end)]} of the unit in splits.txt, or None if the unit is not split."""
+def unit_ranges(unit, common=True):
+    """{section: [(start, end)]} of the unit in splits.txt, or None if the unit is not split. Without common,
+    not the ranges in the common block, which are no part of a section of the object."""
     ranges = None
     cur = None
     with open(os.path.join(ROOT, "config", VER, "splits.txt")) as f:
@@ -59,7 +61,7 @@ def unit_ranges(unit):
                 cur = m.group(1)
                 continue
             m = re.match(r"^\s+(\.\w+)\s+start:0x([0-9A-Fa-f]+) end:0x([0-9A-Fa-f]+)", line)
-            if m and cur == unit:
+            if m and cur == unit and (common or not line.split()[-1] == "common"):
                 ranges = ranges or {}
                 ranges.setdefault(m.group(1), []).append((int(m.group(2), 16), int(m.group(3), 16)))
     return ranges
@@ -142,9 +144,11 @@ class Elf:
         self.names[i] = new
 
     def add_section(self, name, align):
-        """Add an empty section of read-only data behind the others, and return its index."""
+        """Add an empty data section behind the others, and return its index."""
         names = self.contents[self.shstrndx]
-        self.sections.append([len(names), SHT_PROGBITS, SHF_ALLOC, 0, 0, 0, 0, 0, align, 0])
+        flags = SHF_ALLOC if name == ".rodata" else SHF_ALLOC | SHF_WRITE
+        self.sections.append(
+            [len(names), SHT_NOBITS if name in (".bss", ".sbss") else SHT_PROGBITS, flags, 0, 0, 0, 0, 0, align, 0])
         names += name.encode() + b"\0"
         self.names.append(name)
         self.contents.append(bytearray())
@@ -178,18 +182,19 @@ class Elf:
                     for place, info, addend in struct.iter_unpack(">IIi", bytes(self.contents[i]))
                 )
 
-    def add_objects(self, objects):
-        """Add local data symbols, [(name, section index, offset, size)]. A symbol table holds its local
-        symbols first, so the new ones go behind those and the relocations take the new numbers."""
+    def add_objects(self, objects, binding=STB_LOCAL):
+        """Add data symbols, [(name, section index, offset, size)]. A symbol table holds its local symbols
+        first, so the new ones go between those and the global ones, and the relocations take the new numbers."""
         table = self.index(".symtab")
         strings, first_global = self.contents[self.sections[table][6]], self.sections[table][7]
         entries = bytearray()
         for name, section, offset, size in objects:
-            entries += struct.pack(">IIIBBH", len(strings), offset, size, STB_LOCAL << 4 | STT_OBJECT, 0, section)
+            entries += struct.pack(">IIIBBH", len(strings), offset, size, binding << 4 | STT_OBJECT, 0, section)
             strings += name.encode() + b"\0"
         at = first_global * 16
         self.contents[table][at:at] = entries
-        self.sections[table][7] += len(objects)
+        if binding == STB_LOCAL:
+            self.sections[table][7] += len(objects)
         for i, header in enumerate(self.sections):
             if header[1] == SHT_RELA:
                 self.contents[i] = bytearray().join(

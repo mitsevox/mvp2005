@@ -124,7 +124,7 @@ void cAnimationTimeCache::Fill(int* index, int wantPosition, int options)
     COORD3 angles = gZeroCoord3;
     COORD3 position = gZeroCoord3;
     cAnimationState state;
-    state.mTransform.m = kIdentityMatrix;
+    state.mTransform.m = identitymatrix4;
     if (from == 0) {
         state.mFlags = cAnimationState::kHasTransform;
     } else {
