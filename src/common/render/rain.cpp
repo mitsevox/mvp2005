@@ -334,7 +334,7 @@ void cRain::Update()
     if (!gDrawRain || layer->mKind != cPresentationView::kScreenView || !UpdateDrops()
         || GetScene()->GetLayer(cTPScene::kInsetLayer))
         return;
-    MATRIX4 matrix = kIdentityMatrix;
+    MATRIX4 matrix = identitymatrix4;
     COORD3 half;
     half.x = mSize.x * 0.5f;
     half.y = mSize.y * 0.5f;

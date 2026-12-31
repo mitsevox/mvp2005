@@ -11,7 +11,7 @@ enum {
     kTextLength = 1024
 };
 
-static unsigned short sTextBuffers[kTextBuffers][kTextLength];
+static unsigned short sTextBuffers[kTextBuffers][kTextLength] __attribute__((aligned(16)));
 static int sNextTextBuffer = 0;
 char* (*Locale::gLocaleCallback)(int) = 0;
 

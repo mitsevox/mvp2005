@@ -20,7 +20,7 @@ using namespace EAGL;
 using namespace EAGLInternal;
 
 // The matrices the current view and model are drawn with.
-MATRIX4 EAGLInternal::gGlobalProjectionMatrix = kIdentityMatrix;
+MATRIX4 EAGLInternal::gGlobalProjectionMatrix = identitymatrix4;
 MATRIX4 EAGLInternal::gGlobalViewMatrix;
 MATRIX4 EAGLInternal::gGlobalModelMatrix;
 MATRIX4 EAGLInternal::gGlobalModelViewMatrix;

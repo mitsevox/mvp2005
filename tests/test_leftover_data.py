@@ -76,7 +76,7 @@ class Leftover(unittest.TestCase):
             for at, size in symbols))
         path.write_text("\n".join("\t".join(r) for r in (leftover_data.COLUMNS, *rows)) + "\n")
         with mock.patch.object(leftover_data, "LIST", path), mock.patch.object(
-            leftover_data, "unit_ranges", lambda unit: {".rodata": [EXTENT]} if unit == "a.cpp" else None
+            leftover_data, "unit_ranges", lambda unit, common=True: {".rodata": [EXTENT]} if unit == "a.cpp" else None
         ), mock.patch.object(leftover_data, "CONFIG", str(self.dir)):
             return leftover_data.load()
 
@@ -110,6 +110,17 @@ class Leftover(unittest.TestCase):
 
     def test_a_wrong_size_fails(self):
         self.assertIn("splits.txt has", self.fails(self.fill, self.object(rodata=OURS + b"\0" * 4)))
+
+    def test_fill_in_front_of_an_edge_may_be_missing(self):
+        # ours ends 3 bytes before the leftovers, and 4 zero bytes follow them up to the next file
+        original = b"\x01\0\0\0" + LEFTOVER + b"\0" * 4 + b"next"
+        obj = self.object(rodata=b"\x01", addends=(0,))
+        self.fill(obj, rows=ROWS[:1], extent=(BASE, BASE + 12), original=original)
+        self.assertEqual(bytes(obj.contents[obj.index(".rodata")]), original[:8])
+        # bytes that are not 0 are no fill
+        for wrong in (b"\x01\0\0\x02" + original[4:], original[:8] + b"\0\0\0\x02" + b"next"):
+            self.assertRegex(self.fails(self.fill, self.object(rodata=b"\x01", addends=(0,)), rows=ROWS[:1],
+                                        extent=(BASE, BASE + 12), original=wrong), "no place|splits.txt has")
 
     def test_a_filler_that_holds_data_fails(self):
         self.assertIn("no filler", self.fails(self.fill, self.object(rodata=OURS[:4] + b"data" + OURS[8:])))
@@ -207,6 +218,18 @@ class Leftover(unittest.TestCase):
         relocations = obj.contents[obj.index(".rela.text")]
         self.assertEqual([struct.unpack_from(">i", relocations, at + 8)[0] for at in (0, 12)], [0, 8])
 
+    def test_room_in_the_common_block(self):
+        obj = self.object()
+        with open(Path(leftover_data.CONFIG) / "symbols.txt", "a") as f:
+            f.write(f"sLost = .bss:0x{BASE + 0x100:X}; // type:object size:0x68\n"
+                    f"sOurs = .bss:0x{BASE + 0x168:X}; // type:object size:0x8\n")
+        leftover_data.fill(obj, leftover_data.COMMON, [("room", BASE + 0x100, BASE + 0x168)], {},
+                           dol(self.dir / "main.dol", code(BLR), ORIGINAL))
+        symbols, names = obj.symbols()
+        added = [symbol for symbol, name in zip(symbols, names) if name == "sLost"]
+        self.assertEqual([(s[1], s[2], s[5]) for s in added], [(4, 0x68, leftover_data.SHN_COMMON)])
+        self.assertNotIn("sOurs", names)
+
     def test_objects_fill_a_room(self):
         def problem(*objects):
             known = {BASE + at: (f"sLost{at}", BASE + at + size) for at, size in objects}
@@ -227,7 +250,7 @@ class Leftover(unittest.TestCase):
             row = ["a.cpp", ".bss", "room", f"0x{BASE:X}", f"0x{BASE + 12:X}", "why"]
             path.write_text("\n".join("\t".join(r) for r in (leftover_data.COLUMNS, row)) + "\n")
             with mock.patch.object(leftover_data, "LIST", path), mock.patch.object(
-                leftover_data, "unit_ranges", lambda unit: {".bss": [EXTENT]}
+                leftover_data, "unit_ranges", lambda unit, common=True: {".bss": [EXTENT]}
             ), mock.patch.object(leftover_data, "CONFIG", str(self.dir)):
                 return leftover_data.load()
 

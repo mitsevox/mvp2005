@@ -217,7 +217,7 @@ void cFitnessAnimList::GetTag(int index, cChooseContext* context, cAnimAsset** a
             angle += step;
         }
         for (int i = 0; i < mCount * GetMomentCount();) {
-            MATRIX4 identity = kIdentityMatrix;
+            MATRIX4 identity = identitymatrix4;
             MATRIX4 rotation;
             cAnimAsset* asset = cAnimAsset::Find(mEntries[i].mNameHash);
             cAnimation* animation = asset->GetAnimation();

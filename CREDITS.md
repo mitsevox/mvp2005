@@ -12,6 +12,9 @@ imported file says where it came from on its first line (`tools/import_upstream.
   Its tools and docs are CC0-1.0; `tools/strip_unused.py` is adapted from its tool of that name.
 - [doldecomp/dolsdk2004](https://github.com/doldecomp/dolsdk2004), commit `2328b416`: the
   decompilation of the 2004 Dolphin SDK libraries that re4's SDK sources are based on.
+- [PrimeDecomp/prime](https://github.com/PrimeDecomp/prime), commit `ca286f45`: the Metroid Prime decompilation.
+  Two files of the SDK that re4 does not have come from its copy of the 2002 SDK: `dolphin/os/OSFatal.c`, with
+  other headers, and `PSVECNormalize` of `dolphin/mtx/vec.c` (the C versions there are written here).
 - [mariopartyrd/partyboard](https://github.com/mariopartyrd/partyboard): the `DebuggerDriver`
   (OdemuExi2) source that re4 took.
 
@@ -19,7 +22,8 @@ imported file says where it came from on its first line (`tools/import_upstream.
 
 - [emoose/re4](https://github.com/emoose/re4), commit `feb6805b`: `src/lib/libgcc2/` (GCC 2.95.3's
   `libgcc2.c` and its headers, as SN ProDG builds them, with re4's `tconfig.h` shim) and
-  `src/lib/_exit.c` and `src/lib/__main.c` (re4's cut of `L__main`). `libgcc2.c` is GNU CC source under the GPL with its runtime exception (see the
+  `src/lib/_exit.c` and `src/lib/__main.c` (re4's cut of `L__main`; the rest of it is put back here from
+  `libgcc2.c`, because the game kept its data). `libgcc2.c` is GNU CC source under the GPL with its runtime exception (see the
   notice in the file). The one-line `L_*` wrappers are ours, in re4's form.
 
 ## C library (`src/libc/`, `include/prodg/`)
@@ -40,7 +44,7 @@ imported file says where it came from on its first line (`tools/import_upstream.
 
 - [emoose/re4](https://github.com/emoose/re4), commit `feb6805b`: `src/lib/fdlibm/*.c` (newlib
   1.8.2's fdlibm as built into SN ProDG's `libm.a`) and its `include/fdlibm.h`. fdlibm is Sun
-  Microsystems' freely distributable math library (see the notice in each file). The eleven files that
+  Microsystems' freely distributable math library (see the notice in each file). The twelve files that
   re4 does not have (`config/GV4E69-rev0/imported_units.tsv`) are written from the public newlib 1.8.2
   sources in the same form. The one-line wrappers (`src/libm/*.c`) are ours, after re4's.
 

@@ -193,25 +193,28 @@ at 9ca26bc1) lists each file of a later build of the same libraries with its dat
 `.bss` has the same size here file by file. That is also how two files without any code were found,
 `snd/sdata.c` and `snd/smixvec.c`.
 
-Not placed: the constants of the EAGL, realgraph and speech files after 0x80609E00 that no linked file
-claims yet, and what is left of files whose functions the linker dropped. The SN map of UEFA Champions
-League 2004-2005 lists the libraries' objects with the sizes of their data, dropped ones included, and that
-tells which file some of these ranges are from. There is no code to write for them:
+Every byte has a file (2026-12-31). What was left belonged to functions that the linker dropped. The two SN maps
+(UEFA Champions League 2004-2005 and FIFA Soccer 2005) list the libraries' objects with the sizes of their
+data, dropped ones included, and with them nearly every range got its file, as leftovers of `leftover_data.tsv`:
 
-| Range | What it holds | Object in the UEFA map |
-| --- | --- | --- |
-| `.rodata` 0x80605FE0..0x806060C0 | the words RIGHT, TOP, CENTER, LEFT, BOTTOM and pointers to them | `avsubtitle.cpp`, the same 0xE0 bytes |
-| `.rodata` 0x8060EAF8..0x8060EB24 | the text "fopen error:  **too many open streams**" | `fopen.obj`; our `fopen.c` does not print it |
-| `.sdata2` 0x806EFC48..0x806EFC50 | the version text "6.1.0.5" | one of the video decoder's |
-| `.rodata` 0x8060DC0C..0x8060DF50 | texts about the pools of audio memory | `aramalloc.cpp`, `aramalloc_debug.cpp` and `bmem.cpp` of FIFA Soccer 2005's map, the same 0x178, 0x1C0 and 0xC bytes |
+- Files of which only data is left: `rcmp/avsubtitle.cpp` (the subtitles of the movie player), six filters and
+  reports of the sound library (`snd/sfamplf.c`, `sfbpffir8.c`, `sfecho.c`, `sflpffir8.c`, `sfreson.c`, `sformat.c`),
+  its `sndi_root1x.c`, `realmem/aramalloc_debug.cpp`, `realmem/bmem.cpp`, `realsystem/vbltimr.cpp`,
+  `libm/s_infconst.c`, and the SDK's `os/OSFatal.c` and `mtx/vec.c`.
+- `realmath/mathvars.cpp` has the constant identity matrices and nothing else, as in both maps. The file with the
+  values that realmath sets at the start is another one, without a name in the maps: `mathglobals.cpp` (ours, T4).
+- The words that open and close the lists of start-up and exit functions are in no file of EA's: SN's link script
+  writes them. They are `ngcld/ctor_list.s` and `ngcld/dtor_list.s` here.
 
-By their texts, `.rodata` 0x80609A58..0x80609B60 (the map of the sound memory's heap) and
-0x80609C00..0x80609CA0 (the map of the main memory's) are printing functions of SND.
+The file is a guess where neither map has the bytes: `vp6/Huffman.c` for four tables of the video decoder and two
+numbers, `vp6/vfwpbdll_if.c` for its version text, `realmem/memvars.cpp` for 8 zero bytes, `eagl/transform.cpp` for
+0x40 bytes of `.bss`, `gc/arampool.cpp` for the first 8 bytes of `.data`, `gc/nativepad.cpp` for the first 0x68 of the
+common block, and `DebuggerDriver.c` for the zeros at the end of `.sdata`.
 
-The libraries' small variables (`.sdata` and `.sbss`) are defined in their files too (2026-12-26). Only two
-ranges of zeros in `.sdata` have no owner, 0x806EE9F8..0x806EEA00 and 0x806EEAF8..0x806EEB08. Eight files of realcore
-start their `.sdata` on an 8-byte edge that nothing in them asks for; the reason is not known, and
-`SmallDataEdgeObject` in `configure.py` sets the edge.
+The libraries' small variables (`.sdata` and `.sbss`) are defined in their files too (2026-12-26). 29 files start their
+`.data` or `.sdata` on an 8-byte edge that nothing in them asks for: the game's objects, parts of EAGL, realcore and
+libc, and SN's `tors.c`. The reason is not known, and `DATA_EDGES` in `configure.py` sets the edge. The fill in front of such an edge
+belongs to the range of the file before it.
 
 ## The gameplay objects (2026-12-01)
 

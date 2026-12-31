@@ -183,8 +183,8 @@ otherwise complete may have them copied from the original. Each piece is a row i
   it before our code. The tool moves our own copy to that place. It fails unless the same
   instructions read the text in `main.dol` and in our object.
 
-- A `room` row (owner, 2026-12-26) is for variables of `.bss` that no code reads. `.bss` has no bytes in
-  `main.dol`, so nothing is copied: our object leaves the room, so that the variables behind it stand
+- A `room` row (owner, 2026-12-26) is for variables of `.bss` or `.sbss` (the common block included) that no
+  code reads. These sections have no bytes in `main.dol`, so nothing is copied: our object leaves the room, so that the variables behind it stand
   at their addresses. Objects of `symbols.txt` must fill it from its start to its end. In a unit that is
   not `Matching`, every other variable must be ours, with its address and size in `symbols.txt`. The
   progress report counts the room with the section, as it does copied bytes, so the pull request says

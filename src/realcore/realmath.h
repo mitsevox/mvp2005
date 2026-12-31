@@ -159,9 +159,8 @@ struct Matrix4Value {
 
 // The identity matrix.
 extern Matrix4Value gIdentityMatrix;
-// The same matrix as a constant (0x8060E938), for matrices that start out as the identity. The
-// name is ours.
-extern const MATRIX4 kIdentityMatrix;
+// The same matrix as a constant, for matrices that start out as the identity.
+extern const MATRIX4 identitymatrix4;
 
 // The zero vector (all three 0).
 extern const COORD3 gZeroCoord3;

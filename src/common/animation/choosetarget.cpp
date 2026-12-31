@@ -21,7 +21,7 @@ cChooseTarget::cChooseTarget()
     mAnimationCode = 3;
     mSpeed = 0.0f;
     mPlanTime = 0.0f;
-    mTransform.m = kIdentityMatrix;
+    mTransform.m = identitymatrix4;
     mTime = 0.0f;
     mFlags = kHasTransform | kHasTime;
     mPositionA4 = gZeroCoord3;

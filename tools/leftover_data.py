@@ -23,9 +23,10 @@ The rows, in address order for each section:
             each text once, where the file first has it. The first place was an inline function of a
             header that the game never uses, so it is lost with the leftovers around it. Our own text
             moves there from the place of its first use, and no byte is copied.
-  room      variables start..end of .bss that no code reads. .bss has no bytes in main.dol, so nothing
-            is copied: our object only leaves the room (owner, 2026-12-26). The variables get their names
-            of symbols.txt there, because objdiff compares .bss by its symbols, and they must fill it.
+  room      variables start..end of .bss or .sbss that no code reads. These have no bytes in main.dol, so
+            nothing is copied: our object only leaves the room (owner, 2026-12-26). The variables get their
+            names of symbols.txt there, because objdiff compares .bss by its symbols, and they must fill it.
+            In a range of the common block they are common symbols, in front of the file's own.
 
 The build fails when a listed leftover is read. The tool looks through all of main.dol's code for
 instructions that make or use an address in it, and through the data for pointers to it. Code that
@@ -35,9 +36,10 @@ too when the instructions of main.dol that read a shared text are not the same o
 
 It also fails when a row lies outside the unit's range in splits.txt, when a filler is not 4 zero
 bytes, when something in the object points at one, or when the section does not end up at the size in
-splits.txt.
+splits.txt. Fewer than 8 zero bytes in front of a row or at the end may be missing: they are the
+linker's fill in front of an 8-byte edge.
 
-usage: leftover_data.py [--unfinished] --unit <unit> <object>   (configure.py runs it for game units)
+usage: leftover_data.py [--unfinished] --unit <unit> <object>   (configure.py runs it for units with rows)
        leftover_data.py check     (the list's form and the reads; for each unit the bytes that are
                                   copied, and the functions that its built object does not have)
 """
@@ -50,7 +52,7 @@ import struct
 import sys
 
 from linkonce_data import RELOC_MASKS
-from strip_unused import ROOT, SHT_RELA, STT_FUNC, STT_SECTION, VER, Elf, unit_ranges
+from strip_unused import ROOT, SHT_RELA, STB_GLOBAL, STT_FUNC, STT_SECTION, VER, Elf, unit_ranges
 
 CONFIG = os.path.join(ROOT, "config", VER)
 LIST = os.path.join(CONFIG, "leftover_data.tsv")
@@ -59,6 +61,8 @@ COLUMNS = ["unit", "section", "kind", "start", "end", "reason"]
 ADDR32 = 1  # R_PPC_ADDR32: a pointer in data
 HIGH_HALVES = (5, 6)  # R_PPC_ADDR16_HI and _HA: the lis before the instruction that reads
 COPIED, DROPPED, MOVED, EMPTY = "leftover", "filler", "shared", "room"
+NO_BYTES = (".bss", ".sbss")
+COMMON, SHN_COMMON = "common", 0xFFF2  # the common block, which is no section of an object
 FILLER = 4  # the compiler pads to 8 bytes, and every constant is at least 4
 
 
@@ -239,12 +243,14 @@ def objects(section):
 
 def split_object(edges, known, extent):
     """What is wrong with the edges of a row: each must be the start of an object, or the end of the
-    unit's range, with no object running across it."""
+    unit's range, with no object running across it. The end may also be that of the last object, in front of
+    the alignment."""
+    ends = {end for _, end in known.values()}
     for edge in edges:
         for start, (name, end) in known.items():
             if start < edge < end:
                 return f"{edge:#x} is inside {name} ({start:#x}..{end:#x})"
-        if edge not in known and edge != extent[1]:
+        if edge not in known and edge != extent[1] and not (edge == edges[1] and edge in ends):
             return f"no object of symbols.txt starts at {edge:#x}"
     return None
 
@@ -282,9 +288,13 @@ def load():
             if (kind not in (COPIED, DROPPED, MOVED, EMPTY) or (end == start) != (kind == DROPPED)
                     or end < start):
                 problems.append(where + "a leftover, shared text or room needs start < end, a filler start = end")
-            if (kind == EMPTY) != (section == ".bss"):
-                problems.append(where + "room is for .bss, and .bss has no other rows")
-            extents = (unit_ranges(unit) or {}).get(section, [])
+            if (kind == EMPTY) != (section in NO_BYTES):
+                problems.append(where + "room is for .bss and .sbss, which have no other rows")
+            extents = (unit_ranges(unit, common=False) or {}).get(section, [])
+            place = section
+            for extent in (unit_ranges(unit) or {}).get(section, []):
+                if extent not in extents and extent[0] <= start <= end <= extent[1]:
+                    extents, place = [extent], COMMON
             if len(extents) != 1 or not extents[0][0] <= start <= end <= extents[0][1]:
                 problems.append(where + f"not inside {unit}'s one {section} range in splits.txt")
                 continue
@@ -295,7 +305,7 @@ def load():
                 wrong = wrong or unfilled(start, end, known[section])
             if wrong:
                 problems.append(where + wrong)
-            previous = rows.setdefault(unit, {}).setdefault(section, [])
+            previous = rows.setdefault(unit, {}).setdefault(place, [])
             if previous and start < previous[-1][2]:
                 problems.append(where + "out of address order, or overlaps the row before")
             previous.append((kind, start, end))
@@ -411,24 +421,26 @@ class Places:
         return len(theirs) == unnamed and all(any(s <= where < e for s, e in extents) for where in theirs)
 
 
-def check_variables(elf, places):
-    """.bss has the variables of symbols.txt, each at its address: ours, and those of the room."""
-    index, (start, end) = elf.index(".bss"), places.ranges[".bss"][0]
+def check_variables(elf, section, places):
+    """The section has the variables of symbols.txt, each at its address: ours, and those of the room."""
+    index, (start, end) = elf.index(section), places.ranges[section][0]
     ours = {(name, start + value, size)
-            for (_, value, size, info, _, section), name in zip(*elf.symbols())
-            if section == index and info & 0xF != STT_SECTION}
+            for (_, value, size, info, _, shndx), name in zip(*elf.symbols())
+            if shndx == index and info & 0xF != STT_SECTION}
     theirs = {(name, address, size) for name, found in places.known.items() for address, size, _ in found
               if start <= address < end}
     if ours != theirs:
         wrong = min(ours ^ theirs, key=lambda variable: variable[1])
-        sys.exit(f"leftover_data: .bss is not finished, so it may not have rows yet: {wrong[0]} with {wrong[2]} "
+        sys.exit(f"leftover_data: {section} is not finished, so it may not have rows yet: {wrong[0]} with {wrong[2]} "
                  f"bytes at {wrong[1]:#x} is only in {'our object' if wrong in ours else 'symbols.txt'}")
 
 
 def check_ours(elf, section, rows, dol, places):
     """Every byte of the section that is not a leftover is our own and the same as the original's."""
-    if section == ".bss":
-        return check_variables(elf, places)
+    if section == COMMON:
+        return
+    if section in NO_BYTES:
+        return check_variables(elf, section, places)
     index, (start, end) = elf.index(section), places.ranges[section][0]
     ours, theirs = elf.contents[index], dol.read(start, end)
     done = set()  # the offsets whose bytes need no comparison
@@ -496,9 +508,24 @@ def find_shared(elf, index, start, end, dol, ranges, places=None):
     return found[0]
 
 
+def is_fill(section, start, end, dol):
+    """Whether start..end is what the linker leaves empty in front of an 8-byte edge."""
+    return 0 < end - start < 8 and (section in NO_BYTES or not any(dol.read(start, end)))
+
+
+def fill_common(elf, rows):
+    """Add the variables of the rows to the common block. A common symbol's value is its alignment."""
+    elf.add_objects([(name, SHN_COMMON, 4, after - address)
+                     for section in NO_BYTES
+                     for address, (name, after) in sorted(objects(section).items())
+                     if any(start <= address < end for _, start, end in rows)], STB_GLOBAL)
+
+
 def fill(elf, section, rows, ranges, dol, places=None):
     """Put the rows into one section of the object and move what points into it."""
-    if section == ".rodata" and section not in elf.names:  # every constant of the file is a leftover
+    if section == COMMON:
+        return fill_common(elf, rows)
+    if section not in elf.names:  # nothing in it is our C's
         elf.add_section(section, 4)
     index = elf.index(section)
     extent = ranges[section][0]
@@ -515,6 +542,8 @@ def fill(elf, section, rows, ranges, dol, places=None):
     position = 0
     for kind, start, end in rows:
         size = start - extent[0] - len(new)
+        if size > len(old) - position and is_fill(section, extent[0] + len(new) + len(old) - position, start, dol):
+            old += bytes(size - (len(old) - position))  # our section ends in front of the leftovers' edge
         if size < 0 or position + size > len(old):
             sys.exit(f"leftover_data: {section} of our object has no place for {start:#x}")
         new += old[position : position + size]
@@ -530,7 +559,7 @@ def fill(elf, section, rows, ranges, dol, places=None):
             position += FILLER
         moves.append((position, len(new) - position))
     new += old[position:]
-    if len(new) != extent[1] - extent[0]:
+    if len(new) != extent[1] - extent[0] and not is_fill(section, extent[0] + len(new), extent[1], dol):
         sys.exit(f"leftover_data: {section} is {len(new):#x} bytes, splits.txt has {extent[1] - extent[0]:#x}")
     elf.contents[index] = new
 
@@ -595,7 +624,7 @@ def main():
             print(f"leftover_data: {unit}: {len(ranges)} leftovers, {size} bytes copied from main.dol, none read")
             room = sum(end - start for start, end in leftovers(sections, (EMPTY,)))
             if room:
-                print(f"leftover_data: {unit}: {room} bytes of room in .bss, nothing copied, none read")
+                print(f"leftover_data: {unit}: {room} bytes of room, nothing copied, none read")
             missing = unwritten(unit)
             if missing:
                 print(f"leftover_data: {unit}: functions that its object does not have: {' '.join(missing)}")
@@ -612,7 +641,7 @@ def main():
     check_unread(dol, leftovers(sections))
     with open(args.object, "rb") as f:
         elf = Elf(f.read())
-    ranges = unit_ranges(args.unit)
+    ranges = unit_ranges(args.unit, common=False)
     known = symbol_places() if args.unfinished else None
     for section, rows in sections.items():
         fill(elf, section, rows, ranges, dol, known and Places(elf, ranges, known))
