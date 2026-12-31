@@ -58,7 +58,7 @@ public:
         PalettePose = 25
     };
 
-    AnimTypeId(unsigned short id) : mId(id) {}
+    AnimTypeId(const unsigned short& id) : mId(id) {}
     AnimTypeId(const AnimTypeId& other) : mId(other.mId) {}
     operator Type() const { return (Type)mId; }
 
@@ -323,6 +323,19 @@ protected:
 };
 
 // The state channel stores keys over a fixed frame count.
+// One key of a raw state channel: its time, then the packed state.
+class StateKey {
+public:
+    StateKey() {}
+    StateKey(unsigned char* data) : mData(data) {}
+
+    // Reads the pointer's own bits as the time, not the time it points to.
+    float GetTime() const { return *(float*)&mData; }
+    unsigned char* GetState() const { return mData + sizeof(float); }
+
+    unsigned char* mData;
+};
+
 class RawStateChannel : public AnimMemoryMap {
 public:
     // How one field of the state is packed in a key: 3 bits for the packing, 2 for the size less
@@ -343,7 +356,8 @@ public:
         }
         return GetFieldsEnd() + 2;
     }
-    unsigned char* GetKey(int key) const { return GetKeys() + key * mKeySize; }
+    unsigned char GetKeySize() const { return mKeySize; }
+    StateKey GetKey(int key) const { return GetKeys() + key * GetKeySize(); }
 
     unsigned short mNumFrames;
     unsigned short mNumKeys;
@@ -1283,6 +1297,8 @@ public:
 // A packed track whose keys are at uneven times.
 class KeyDeltaMap : public AnimMemoryMap {
 public:
+    unsigned short GetNumFrames() const { return mNumFrames; }
+
     const DeltaCompressedData* mData;
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
@@ -1292,6 +1308,8 @@ public:
 // A packed track with a key for every frame.
 class DeltaPlaybackMap : public AnimMemoryMap {
 public:
+    unsigned short GetNumFrames() const { return mNumFrames; }
+
     const DeltaCompressedData* mData;
     unsigned short mNumFrames;
     unsigned short mBoneOffsets[1]; // Where each group goes in the values.

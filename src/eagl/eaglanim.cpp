@@ -19,8 +19,8 @@ char* gPoolStart = 0;
 char* gPoolNext = 0; // The first byte that was never given out.
 unsigned int gPoolSize = 0;
 unsigned short gUnk80626E14 = 0; // Cleared when the pool is made.
-EAGLAnim::FreeBlock* gFreeByType[26] = {0};
-EAGLAnim::FreeBlock* gFreeBySize[256] = {0}; // By steps of 16 bytes.
+void* gFreeByType[26] = {0}; // A freed block holds the next one in its first word.
+void* gFreeBySize[256] = {0}; // By steps of 16 bytes.
 
 int gStepsBack = 1; // Whether playing backwards takes steps back, not a bin from its start.
 char* gUnk80627284 = 0; // A byte that the library allocates when it starts and never uses.
@@ -192,26 +192,29 @@ unsigned int MemoryPoolManager::GetFreePoolSizeAux() {
 
 // Allocates a channel from the free list for its kind or carves a new slot.
 void* MemoryPoolManager::NewBlockByIdxAux(unsigned short index) {
-    FreeBlock* block = gFreeByType[index];
-    if (block == 0) {
-        ((FreeBlock*)gPoolNext)->next = 0;
-        gFreeByType[index] = (FreeBlock*)gPoolNext;
-        gPoolNext += gTypeSizes[index];
+    void* block = gFreeByType[index];
+    if (block != 0) {
+        gFreeByType[index] = *(void**)block;
+    } else {
+        unsigned short size = gTypeSizes[index];
+        *(void**)gPoolNext = 0;
+        gFreeByType[index] = gPoolNext;
+        gPoolNext += size;
         block = gFreeByType[index];
+        gFreeByType[index] = *(void**)block;
     }
-    gFreeByType[index] = block->next;
     return block;
 }
 
 // Reuses a size-bucket block or reserves a new block with its bucket in the preceding word.
 void* MemoryPoolManager::NewBlockAux(unsigned int size) {
     unsigned char index = size >> 4;
-    FreeBlock* block = gFreeBySize[index];
+    void* block = gFreeBySize[index];
     if (block != 0) {
-        gFreeBySize[index] = block->next;
+        gFreeBySize[index] = *(void**)block;
     } else {
         *(unsigned int*)gPoolNext = index;
-        block = (FreeBlock*)(gPoolNext + sizeof(unsigned int));
+        block = gPoolNext + sizeof(unsigned int);
         gPoolNext += ((index + 1) << 4) + sizeof(unsigned int);
     }
     return block;
@@ -243,17 +246,15 @@ void MemoryPoolManager::CleanupAux() {
 
 // Recycles a channel into the free list for its allocation kind.
 void MemoryPoolManager::FreeBlockByIdxAux(unsigned short index, void* block) {
-    FreeBlock* freeBlock = (FreeBlock*)block;
-    freeBlock->next = gFreeByType[index];
-    gFreeByType[index] = freeBlock;
+    *(void**)block = gFreeByType[index];
+    gFreeByType[index] = block;
 }
 
 // The size bucket is stored immediately before the data returned to the caller.
 void MemoryPoolManager::FreeBlockAux(void* block) {
     unsigned int index = ((unsigned int*)block)[-1];
-    FreeBlock* freeBlock = (FreeBlock*)block;
-    freeBlock->next = gFreeBySize[index];
-    gFreeBySize[index] = freeBlock;
+    *(void**)block = gFreeBySize[index];
+    gFreeBySize[index] = block;
 }
 
 // The loaded map owns embedded players. Recycle separately allocated players by kind.
@@ -332,27 +333,27 @@ void FnRawStateChan::Decode(unsigned char* key, unsigned char* state) const {
 bool FnRawStateChan::EvalState(float time, State* state) {
     RawStateChannel* channel = (RawStateChannel*)mMap;
     int i;
-    unsigned char* key;
-    if (time >= *(float*)(channel->GetKeys() + mCurrentKey * channel->mKeySize)) {
+    StateKey key;
+    if (time >= *(float*)(channel->GetKeys() + mCurrentKey * channel->GetKeySize())) {
         for (i = mCurrentKey; i < channel->mNumKeys; ++i) {
             key = channel->GetKey(i);
-            if (time < *(float*)(key + channel->mKeySize)) {
-                Decode(key + sizeof(float), (unsigned char*)state);
+            if (time < *(float*)(key.mData + channel->GetKeySize())) {
+                Decode(key.GetState(), (unsigned char*)state);
                 mCurrentKey = i;
                 return true;
             }
         }
-        key = channel->GetKeys();
-        key += (channel->mNumKeys - 1) * channel->mKeySize;
-        Decode(key + sizeof(float), (unsigned char*)state);
+        key = channel->GetKeys() + (channel->mNumKeys - 1) * channel->GetKeySize();
+        Decode(key.GetState(), (unsigned char*)state);
         mCurrentKey = channel->mNumKeys - 1;
     } else {
         for (i = mCurrentKey - 1; i >= 0; --i) {
-            key = channel->GetKeys();
-            key += i * channel->mKeySize;
-            // This compares with the bits of the key's address, not with the key's time.
-            if (time >= *(float*)&key) {
-                Decode(key + sizeof(float), (unsigned char*)state);
+            key = channel->GetKey(i);
+            // FAKEMATCH: the state could be read through the key itself.
+            StateKey found = key;
+            // The time read here is the key's address, so the search stops at its first key.
+            if (time >= key.GetTime()) {
+                Decode(found.GetState(), (unsigned char*)state);
                 mCurrentKey = i;
                 return true;
             }
@@ -367,13 +368,13 @@ bool FnRawStateChan::EvalState(float time, State* state) {
 bool FnRawStateChan::FindTime(const StateTest& test, float time, float& match) {
     RawStateChannel* channel = (RawStateChannel*)mMap;
     for (int i = 0; i < channel->mNumKeys; ++i) {
-        unsigned char* key = channel->GetKey(i);
-        float keyTime = *(float*)key;
+        StateKey key = channel->GetKey(i);
+        float keyTime = *(float*)key.mData;
         if (keyTime <= time) {
             continue;
         }
         unsigned char state[80];
-        Decode(key + sizeof(float), state);
+        Decode(key.GetState(), state);
         if (test.Test((const State*)state)) {
             match = keyTime;
             return true;
@@ -1644,6 +1645,8 @@ bool FnRunBlender::FindMatchTime(const MatchPhaseInput& input, float& time) cons
     PhaseValue phase;
     int numFrames =
         (int)(2.0f * (mStepLengths[0] + mWeight * (mStepLengths[1] - mStepLengths[0])));
+    // FAKEMATCH: nothing reads the step as a time.
+    float stepTime = step;
     if (input.mMaxTime > 0.0f && input.mMaxTime < numFrames) {
         numFrames = (int)input.mMaxTime + 1;
     }
@@ -2259,7 +2262,7 @@ void FnDeltaChan::SetAnimMemoryMap(AnimMemoryMap* map) {
 
 // Reports the loaded delta track duration in frames.
 bool FnDeltaChan::GetLength(float& length) const {
-    length = ((const DeltaPlaybackMap*)mMap)->mNumFrames;
+    length = ((const DeltaPlaybackMap*)mMap)->GetNumFrames();
     return true;
 }
 
@@ -3245,8 +3248,9 @@ void DeltaCompressedData::DecompressValuesIndexed(int from, int to, const float*
 inline void FnDeltaChan::DecompressFrame(int frame) {
     const DeltaPlaybackMap* map = (const DeltaPlaybackMap*)mMap;
     const DeltaCompressedData* data = map->mData;
-    if (frame >= map->mNumFrames) {
-        frame = map->mNumFrames - 1;
+    int numFrames = map->GetNumFrames();
+    if (frame >= numFrames) {
+        frame = numFrames - 1;
     } else if (frame < 0) {
         frame = 0;
     }
@@ -3259,8 +3263,9 @@ inline void FnDeltaChan::DecompressFrame(int frame) {
 inline void FnDeltaChan::DecompressFrame(int groupSize, int frame) {
     const DeltaPlaybackMap* map = (const DeltaPlaybackMap*)mMap;
     const DeltaCompressedData* data = map->mData;
-    if (frame >= map->mNumFrames) {
-        frame = map->mNumFrames - 1;
+    int numFrames = map->GetNumFrames();
+    if (frame >= numFrames) {
+        frame = numFrames - 1;
     } else if (frame < 0) {
         frame = 0;
     }
@@ -3277,7 +3282,7 @@ void FnDeltaLerpChan::Eval(float, float time, float* values) {
     int nextFrame = frame + 1;
     DecompressFrame(frame);
     DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
-    int numFrames = map->mNumFrames;
+    int numFrames = map->GetNumFrames();
     unsigned short* places = map->mBoneOffsets;
     const DeltaCompressedData* data = map->mData;
     int numChannels = data->mNumChannels;
@@ -3303,7 +3308,7 @@ bool FnDeltaLerpChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
         int nextFrame = frame + 1;
         DecompressFrame(frame);
         DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
-        int numFrames = map->mNumFrames;
+        int numFrames = map->GetNumFrames();
         unsigned short* places = map->mBoneOffsets;
         const DeltaCompressedData* data = map->mData;
         int numChannels = data->mNumChannels;
@@ -3333,7 +3338,7 @@ bool FnDeltaLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask)
     DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
     const DeltaCompressedData* data = map->mData;
     unsigned short* places = map->mBoneOffsets;
-    int numFrames = map->mNumFrames;
+    int numFrames = map->GetNumFrames();
     int numChannels = data->mNumChannels;
     if (mIndexedBones == 0 && numChannels != 0) {
         mIndexedBones =
@@ -3368,7 +3373,7 @@ void FnDeltaQuatChan::Eval(float, float time, float* values) {
     int nextFrame = frame + 1;
     DecompressFrame(frame);
     DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
-    int numFrames = map->mNumFrames;
+    int numFrames = map->GetNumFrames();
     unsigned short* places = map->mBoneOffsets;
     const DeltaCompressedData* data = map->mData;
     int numChannels = data->mNumChannels;
@@ -3392,7 +3397,7 @@ bool FnDeltaQuatChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
         DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
         unsigned short* places = map->mBoneOffsets;
         const DeltaCompressedData* data = map->mData;
-        int numFrames = map->mNumFrames;
+        int numFrames = map->GetNumFrames();
         int numChannels = data->mNumChannels;
         int frame = (int)time;
         int wholeFrames = frame;
@@ -3423,7 +3428,7 @@ bool FnDeltaQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask)
     DeltaPlaybackMap* map = (DeltaPlaybackMap*)mMap;
     const DeltaCompressedData* data = map->mData;
     unsigned short* places = map->mBoneOffsets;
-    int numFrames = map->mNumFrames;
+    int numFrames = map->GetNumFrames();
     int numChannels = data->mNumChannels;
     if (mIndexedBones == 0 && numChannels != 0) {
         mIndexedBones =
@@ -3458,7 +3463,7 @@ inline int FnKeyDeltaChan::FindKey(float time) {
     const KeyDeltaMap* map = (const KeyDeltaMap*)mMap;
     int frame = (int)time;
     const unsigned short* frameNumbers = map->mFrameNumbers;
-    int numKeys = map->mNumFrames;
+    int numKeys = map->GetNumFrames();
     if (time < frameNumbers[0]) {
         return 0;
     }
@@ -3511,7 +3516,7 @@ bool FnKeyLerpChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
         KeyDeltaMap* map = (KeyDeltaMap*)mMap;
         const DeltaCompressedData* data = map->mData;
         int numChannels = data->mNumChannels;
-        int numKeys = map->mNumFrames;
+        int numKeys = map->GetNumFrames();
         const unsigned short* frameNumbers = map->mFrameNumbers;
         unsigned short* places = map->mBoneOffsets;
         int keyFrame;
@@ -3547,7 +3552,7 @@ bool FnKeyLerpChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     KeyDeltaMap* map = (KeyDeltaMap*)mMap;
     const DeltaCompressedData* data = map->mData;
     int numChannels = data->mNumChannels;
-    int numKeys = map->mNumFrames;
+    int numKeys = map->GetNumFrames();
     const unsigned short* frameNumbers = map->mFrameNumbers;
     unsigned short* places = map->mBoneOffsets;
     if (mIndexedBones == 0 && numChannels != 0) {
@@ -3592,9 +3597,9 @@ bool FnKeyQuatChan::EvalSQT(float time, float* pose, const BoneMask* mask) {
             mCachedFrame = -1;
         }
         KeyDeltaMap* map = (KeyDeltaMap*)mMap;
+        int numKeys = map->GetNumFrames();
         const DeltaCompressedData* data = map->mData;
         int numChannels = data->mNumChannels;
-        int numKeys = map->mNumFrames;
         const unsigned short* frameNumbers = map->mFrameNumbers;
         unsigned short* places = map->mBoneOffsets;
         int key = DecompressKey(time);
@@ -3636,7 +3641,7 @@ bool FnKeyQuatChan::EvalSQTMask(float time, float* pose, const BoneMask* mask) {
     KeyDeltaMap* map = (KeyDeltaMap*)mMap;
     const DeltaCompressedData* data = map->mData;
     int numChannels = data->mNumChannels;
-    int numKeys = map->mNumFrames;
+    int numKeys = map->GetNumFrames();
     const unsigned short* frameNumbers = map->mFrameNumbers;
     unsigned short* places = map->mBoneOffsets;
     if (mIndexedBones == 0 && numChannels != 0) {
@@ -3992,8 +3997,8 @@ bool FnStatelessQ::EvalSQT(float time, float* pose, const BoneMask* mask) {
         int numBones = channel->mNumBones;
         const unsigned short* rotations = channel->mRotations;
         const unsigned short* rotation = rotations + key * 4 * numBones;
-        const unsigned char* bones = channel->mBoneIndices;
         float* values = pose + 4;
+        const unsigned char* bones = channel->mBoneIndices;
         if (interpolate && key < channel->mNumFrames - 1) {
             const unsigned short* nextRotation = rotations + (key + 1) * 4 * numBones;
             for (i = 0; i < numBones; i++) {
