@@ -10,18 +10,17 @@ game code's .text, after the last game static-init function (0x80341478..0x80341
 before EA's libraries (docs/compiler.md "Compiler-made functions"). dtk splits each DOL section by
 address in one link order, so a game unit (early in .text) cannot own a vtable or a pooled
 function (both late, after other units) without a cycle. They have units of their own there
-(linkonce/pool.s and linkonce/vtables/), named in symbols.txt (`_vt.<class>`, or the function's
-mangled name), and the object links against them:
+(linkonce/pool/ and linkonce/vtables/, one for each game object's run), named in symbols.txt
+(`_vt.<class>`, or the function's mangled name), and the object links against them:
 
   * every .gnu.linkonce.d.* and .gnu.linkonce.t.* section loses its ALLOC flag (and WRITE), so
     the linker places nothing;
-  * every symbol it defines becomes an undefined global reference, resolved by the asm's copy.
+  * every symbol it defines becomes an undefined global reference, resolved by that unit's copy.
 
-What the build checks of the dropped copies. A dropped vtable is checked indirectly: the asm's
-vtable points at this object's functions by name, and main.dol: OK holds only if those are right. A
-dropped function is not: the linked game uses the asm's copy, so main.dol: OK says nothing about
-the compiled one, and a wrong class layout in our headers would go unnoticed there. objdiff sees
-only the first copy of each, which tools/linkonce_pool.py gathers. This tool compares them all.
+What the build checks of the dropped copies. The game links one copy of each, from the object that gave
+the original its copy (tools/linkonce_vtables.py, tools/linkonce_pool.py), so main.dol: OK proves that
+one, and says nothing about the copies of the other objects: a wrong class layout that only they see
+would go unnoticed. This tool compares every copy of a function.
 Each dropped .gnu.linkonce.t function whose name symbols.txt gives is diffed against the bytes at
 that address in the original main.dol, instruction by instruction, with the fields its relocations
 fill masked out: the instructions must agree, but what a call or address refers to is not compared.
@@ -33,7 +32,7 @@ otherwise it is printed.
 A dropped function can use what is local to this object: a constant that the compiler put in its
 .rodata, a static variable of the function in its .bss, or the function that destroys such a static.
 The original's copy came from the first object that wrote the function, and still uses that object's.
-The asm's copy names it as dtk does, and ours has no name that other objects see. So when the address
+The unit with that copy names it as dtk does, and ours has no name that other objects see. So when the address
 in the original's instructions is in this unit's range (--unit, configure.py passes it for Matching
 units), our place gets the asm's name for it.
 

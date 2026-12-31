@@ -63,7 +63,7 @@ class Object:
             "extra_clang_flags": [],
             "gathered_by": None,
             "gather_args": [],
-            "gathered_from": None,
+            "gathered_from": [],
             "lib": None,
             "mw_version": None,
             "mwcc_depflag": None,
@@ -848,8 +848,8 @@ def generate_build_ninja(
     n.newline()
 
     # An object with no source of its own, put together from the compiled ones (Object option
-    # "gathered_by": the script that does it, given their paths in link order, or with "gathered_from"
-    # the path of that one unit's object; "gather_args": more arguments for it).
+    # "gathered_by": the script that does it; "gathered_from": the units whose objects it is given;
+    # "gather_args": more arguments for it).
     n.comment("Gather an object from compiled ones")
     n.rule(
         name="gather",
@@ -1230,9 +1230,6 @@ def generate_build_ninja(
 
             return obj_path
 
-        # The ProDG objects in link order, for "gathered_by"
-        prodg_objects: List[Path] = []
-
         def add_unit(build_obj: BuildConfigUnit, link_step: LinkStep):
             obj_path, obj_name = build_obj["object"], build_obj["name"]
             obj = objects.get(obj_name)
@@ -1250,8 +1247,6 @@ def generate_build_ninja(
                 if file_is_c_cpp(obj.src_path):
                     # Add C/C++ build rule
                     built_obj_path = c_build(obj, obj.src_path)
-                    if built_obj_path is not None and is_prodg(obj.options["mw_version"]):
-                        prodg_objects.append(built_obj_path)
                 elif file_is_asm(obj.src_path):
                     # Add assembler build rule
                     built_obj_path = asm_build(obj, obj.src_path, obj.src_obj_path)
@@ -1290,12 +1285,12 @@ def generate_build_ninja(
         for unit in build_config["units"]:
             obj = objects.get(unit["name"])
             if obj is not None and obj.options["gathered_by"] is not None:
-                source = obj.options["gathered_from"]
-                n.comment(f"{obj.name}: gathered from {source or 'the objects above'}")
+                sources = obj.options["gathered_from"]
+                n.comment(f"{obj.name}: gathered from {', '.join(sources)}")
                 n.build(
                     outputs=obj.src_obj_path,
                     rule="gather",
-                    inputs=objects[source].src_obj_path if source else prodg_objects,
+                    inputs=[objects[source].src_obj_path for source in sources],
                     variables={
                         "script": obj.options["gathered_by"],
                         "args": make_flags_str(obj.options["gather_args"]),

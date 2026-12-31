@@ -534,10 +534,9 @@ public:
                 values[channels[i]] = samples[i];
             }
         } else {
-            const unsigned short* channels;
             float weight = time - frame;
             if (weight != 0.0f && interpolate) {
-                channels = mChannels;
+                const unsigned short* channels = mChannels;
                 int nextFrame = frame + 1;
                 const float* samples = GetFrames() + frame * mNumChannels;
                 const float* nextSamples = GetFrames() + nextFrame * mNumChannels;
@@ -545,7 +544,7 @@ public:
                     values[channels[i]] = weight * (nextSamples[i] - samples[i]) + samples[i];
                 }
             } else {
-                channels = mChannels;
+                const unsigned short* channels = mChannels;
                 const float* samples = GetFrames() + frame * mNumChannels;
                 for (int i = 0; i < mNumChannels; i++) {
                     values[channels[i]] = samples[i];

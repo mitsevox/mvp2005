@@ -455,9 +455,9 @@ cflags_spch = ["-O2", "-G0", "-fno-strength-reduce"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
-# vtable and the functions the compiler writes itself stay in the DOL's asm and the object links
-# against them (tools/linkonce_data.py, which checks those functions against the original first,
-# and fails the build on a difference when the unit is Matching).
+# vtable and the functions the compiler writes itself are units of their own (LinkonceObject, below),
+# and the object links against them (tools/linkonce_data.py, which checks those functions against the
+# original first, and fails the build on a difference when the unit is Matching).
 # ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too. The strings
 # and constants it kept of the functions it dropped have no source: a unit gets the ones
 # config/<ver>/leftover_data.tsv lists from the original (tools/leftover_data.py). In a unit that is
@@ -481,17 +481,28 @@ def GameObject(status: bool, unit: str) -> Object:
     )
 
 
-# The vtables that one game object gave the original (tools/linkonce_vtables.py): a unit of their own,
-# gathered from the object we compile for that file. Matching when all of them are there and right.
-def VtablesObject(status: bool, source: str) -> Object:
-    unit = f"linkonce/vtables/{source.rsplit('.', 1)[0]}.s"
+# The vtables (tools/linkonce_vtables.py) or the pooled functions (tools/linkonce_pool.py) that one
+# game object gave the original: a unit of their own, gathered from the object we compile for that file.
+# Matching when all of them are there and right.
+# A run with one of a class that nothing in the game makes is cut there, because no object of ours has a
+# copy of it: "part" tells the pieces of the run apart, and UnusedPart is the one that stays asm. "also"
+# is another file whose object has what this file's lacks: EA's linker dropped the function of this file
+# that used it.
+def LinkonceObject(kind: str, status: bool, source: str, part: str, also: str) -> Object:
+    unit = f"linkonce/{kind}/{source.rsplit('.', 1)[0]}{part}.s"
+    sources = [source, *([also] if also else [])]
     return Object(
         status,
         unit,
-        gathered_by=Path("tools/linkonce_vtables.py"),
-        gathered_from=source,
-        progress_category="ealib" if source.startswith(("gamelib/", "eagl/")) else "game",
-        gather_args=["--unit", unit, *(["--strict"] if status else [])],
+        gathered_by=Path(f"tools/linkonce_{kind}.py"),
+        gathered_from=sources,
+        progress_category=linkonce_category(source),
+        gather_args=[
+            "--unit",
+            unit,
+            *(["--strict"] if status else []),
+            *([arg for name in sources for arg in ("--from", name)] if kind == "pool" else []),
+        ],
         post_build_implicit=[
             Path("tools/linkonce_pool.py"),
             Path("tools/linkonce_data.py"),
@@ -500,6 +511,26 @@ def VtablesObject(status: bool, source: str) -> Object:
             Path("config") / config.version / "splits.txt",
             Path("config") / config.version / "symbols.txt",
         ],
+    )
+
+
+def linkonce_category(source: str) -> str:
+    return "ealib" if source.startswith(("gamelib/", "eagl/", "realgraph/")) else "game"
+
+
+def VtablesObject(status: bool, source: str, part: str = "", also: str = "") -> Object:
+    return LinkonceObject("vtables", status, source, part, also)
+
+
+def PoolObject(status: bool, source: str, part: str = "", also: str = "") -> Object:
+    return LinkonceObject("pool", status, source, part, also)
+
+
+def UnusedPart(kind: str, source: str) -> Object:
+    return Object(
+        NonMatching,
+        f"linkonce/{kind}/{source.rsplit('.', 1)[0]}_unused.s",
+        progress_category=linkonce_category(source),
     )
 
 
@@ -1028,40 +1059,65 @@ config.libs = [
         ],
     ),
     # The compiler-made functions ngcld pooled after the game code (docs/compiler.md "Compiler-made
-    # functions"). The game links the asm; tools/linkonce_pool.py gathers the copies our objects
-    # hold, so objdiff can compare them.
+    # functions"): one run for each object, in link order.
     GameLib(
         "linkonce",
         [
-            Object(
-                NonMatching,
-                "linkonce/pool.s",
-                gathered_by=Path("tools/linkonce_pool.py"),
-                post_build_implicit=[
-                    Path("tools/linkonce_data.py"),
-                    Path("tools/literal_check.py"),
-                    Path("tools/strip_unused.py"),
-                    Path("config") / config.version / "splits.txt",
-                    Path("config") / config.version / "symbols.txt",
-                ],
-            ),
+            PoolObject(Matching, "gc/nativepad.cpp"),
+            PoolObject(Matching, "common/audio/audio_all.cpp"),
+            PoolObject(Matching, "common/database/database_all.cpp", also="common/frontend/frontend_all.cpp"),
+            PoolObject(Matching, "common/frontend/frontend_all.cpp"),
+            PoolObject(Matching, "gc/exception/exception_all.cpp"),
+            PoolObject(Matching, "common/script/script_all.cpp"),
+            PoolObject(Matching, "common/memorycard/memorycard_all.cpp"),
+            PoolObject(Matching, "common/ai/ai_all.cpp"),
+            PoolObject(Matching, "common/ai/batter/batter_all.cpp"),
+            PoolObject(Matching, "common/ai/fielder/fielder_all.cpp"),
+            UnusedPart("pool", "common/ai/fielder/fielder_all.cpp"),
+            PoolObject(Matching, "common/ai/fielder/fielder_all.cpp", part="_rest"),
+            PoolObject(Matching, "common/ai/pitcher/pitcher_all.cpp"),
+            PoolObject(Matching, "common/ai/player/player_all.cpp"),
+            PoolObject(Matching, "common/ai/runner/runner_all.cpp"),
+            PoolObject(Matching, "common/animation/animation_all.cpp"),
+            UnusedPart("pool", "common/animation/animation_all.cpp"),
+            PoolObject(Matching, "common/animation/animation_all.cpp", part="_rest"),
+            PoolObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
+            PoolObject(Matching, "common/camera/camera_all.cpp"),
+            PoolObject(Matching, "common/input/input_all.cpp"),
+            PoolObject(Matching, "common/geomlib/geomlib_all.cpp"),
+            PoolObject(Matching, "common/interface/interface_all.cpp"),
+            PoolObject(Matching, "common/render/render_all.cpp"),
+            PoolObject(Matching, "common/debug/debug_all.cpp"),
+            PoolObject(Matching, "common/frontend/screens/screens_all.cpp"),
+            PoolObject(Matching, "common/tourneylogic/tourneylogic_all.cpp"),
+            UnusedPart("pool", "gamelib/corelib/corelib_all.cpp"),
+            PoolObject(Matching, "gamelib/animlib/animlib_all.cpp"),
+            PoolObject(Matching, "eagl/skeleton.cpp"),
+            PoolObject(Matching, "eagl/eaglanim.cpp"),
+            PoolObject(Matching, "eagl/model.cpp"),
+            PoolObject(Matching, "eagl/rendercontext.cpp"),
+            PoolObject(Matching, "eagl/state.cpp"),
+            PoolObject(Matching, "realgraph/realfont/fontdraw.cpp"),
             # The vtables, which ngcld put after every object's .data: one run for each game object,
             # in link order (docs/compiler.md "Vtables").
             VtablesObject(Matching, "gc/cardsession.cpp"),
             VtablesObject(Matching, "gc/nativepad.cpp"),
             VtablesObject(Matching, "common/audio/audio_all.cpp"),
-            VtablesObject(NonMatching, "common/database/database_all.cpp"),
+            VtablesObject(Matching, "common/database/database_all.cpp", also="common/frontend/frontend_all.cpp"),
             VtablesObject(Matching, "common/frontend/frontend_all.cpp"),
             VtablesObject(Matching, "gc/exception/exception_all.cpp"),
             VtablesObject(Matching, "common/script/script_all.cpp"),
             VtablesObject(Matching, "common/memorycard/memorycard_all.cpp"),
             VtablesObject(Matching, "common/ai/ai_all.cpp"),
             VtablesObject(Matching, "common/ai/batter/batter_all.cpp"),
-            VtablesObject(NonMatching, "common/ai/fielder/fielder_all.cpp"),
+            VtablesObject(Matching, "common/ai/fielder/fielder_all.cpp"),
+            UnusedPart("vtables", "common/ai/fielder/fielder_all.cpp"),
+            VtablesObject(Matching, "common/ai/fielder/fielder_all.cpp", part="_rest"),
             VtablesObject(Matching, "common/ai/pitcher/pitcher_all.cpp"),
             VtablesObject(Matching, "common/ai/player/player_all.cpp"),
             VtablesObject(Matching, "common/ai/runner/runner_all.cpp"),
-            VtablesObject(NonMatching, "common/animation/animation_all.cpp"),
+            UnusedPart("vtables", "common/animation/animation_all.cpp"),
+            VtablesObject(Matching, "common/animation/animation_all.cpp"),
             VtablesObject(Matching, "common/assetmanager/assetmanager_all.cpp"),
             VtablesObject(Matching, "common/camera/camera_all.cpp"),
             VtablesObject(Matching, "common/input/input_all.cpp"),
