@@ -31,7 +31,7 @@ float gVariableTimerClock = 0.1f;
 // Whether the sound memory is set up.
 int gSoundMemoryReady = 0;
 
-// Nothing reads the rest. The two tables of 6 by 6 look like maps from channels to speakers.
+// Nothing reads it.
 int gUnk80625C74 = 0;
 
 SNDDRVSTATE snddrv __attribute__((aligned(32)));

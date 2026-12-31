@@ -80,8 +80,8 @@ void SNDSTRMI_startstream(SNDSTREAMCHANNEL *stream) {
 // Returns the encoded byte rate used to estimate stream buffering.
 int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
     int bytesPerSample256 = 0;
-    int dataRate = format->samplerate;
-    dataRate *= format->channels;
+    int sampleRate = format->samplerate;
+    sampleRate *= format->channels;
     int sampleRep = format->samplerep;
     if (sampleRep == 10) {
         bytesPerSample256 = 0x88;
@@ -96,7 +96,7 @@ int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
     } else if (sampleRep == 23) {
         return format->channels * 8;
     }
-    return (dataRate * bytesPerSample256) >> 8;
+    return (sampleRate * bytesPerSample256) >> 8;
 }
 
 // Destroys each configured stream slot during sound-system teardown.

@@ -22,7 +22,7 @@ void SNDAEMSI_timerupdate(void *) {
                 "mtlr 22"
                 :
                 : "m"(client->pclientfn), "m"(client->pclientdata)
-                : "r20", "r21", "r22");
+                : "r3", "r20", "r21", "r22", "memory");
             node = next;
         }
     }
