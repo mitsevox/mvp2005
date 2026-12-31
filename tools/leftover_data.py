@@ -116,10 +116,14 @@ class Dol:
         entries.sort()
         # An address begins with a lis of its high half: only the functions that have one are followed.
         halves = range((low >> 16) - 1, (high >> 16) + 3)
+        # Small data is reached from a register that no function changes, up to 32 KB to either side.
+        bases = {register: base for register, base in small_data_bases().items()
+                 if any(start < base + 0x8000 and end > base - 0x8000 for start, end in ranges)}
         for start, words in self.functions():
-            if any(word >> 26 == 15 and word & 0xFFFF in halves for word in words):
+            if any(word >> 26 == 15 and word & 0xFFFF in halves or
+                   (word >> 26 == 14 or 32 <= word >> 26 <= 55) and word >> 16 & 31 in bases for word in words):
                 into = entries[bisect_left(entries, start) : bisect_left(entries, start + 4 * len(words))]
-                follow(start, words, set(into), halves, refer)
+                follow(start, words, set(into), halves, refer, bases)
         return sorted(found)
 
 
@@ -133,11 +137,26 @@ WRITES_A_31 = {24, 26, 28, 60, 124, 284, 316, 412, 444, 476, 536, 792, 824, 922,
 VOLATILE = (0, *range(3, 13), ("spr", 8), ("spr", 9))  # what a function may change: lr and ctr too
 
 
-def follow(start, words, entries, halves, refer):
+def small_data_bases():
+    """{register: address} of the two registers that small data is reached from, as the link script sets them."""
+    script = os.path.join(CONFIG, "ldscript.tpl")
+    if not os.path.exists(script):
+        return {}
+    with open(script) as f:
+        text = f.read()
+    found = {register: re.search(rf"\b{name} = 0x([0-9A-Fa-f]+);", text)
+             for register, name in ((13, "_SDA_BASE_"), (2, "_SDA2_BASE_"))}
+    if None in found.values():
+        sys.exit(f"leftover_data: {script} does not set _SDA_BASE_ and _SDA2_BASE_")
+    return {register: int(match[1], 16) for register, match in found.items()}
+
+
+def follow(start, words, entries, halves, refer, bases={}):
     """Report each address that a function makes or uses to refer(where, address). A register holds the
     addresses, or high halves of one, that any way through the function can leave in it. Each value comes
     with the instructions that added to it, so that a loop adds only once. entries are the addresses in the
-    function that the data has: a jump through a table goes to each of them."""
+    function that the data has: a jump through a table goes to each of them. bases are the registers that hold
+    an address from the start, {register: address}."""
     states = {}  # number of an instruction: {register: values} when it runs
     waiting = []
 
@@ -155,7 +174,7 @@ def follow(start, words, entries, halves, refer):
                 old.setdefault(r, set()).update(values)
         waiting.append(number)
 
-    arrive(0, {})
+    arrive(0, {register: {(address, frozenset())} for register, address in bases.items()})
     while waiting:
         number = waiting.pop()
         word, state, where = words[number], dict(states[number]), start + 4 * number
@@ -458,6 +477,7 @@ def check_ours(elf, section, rows, dol, places):
             pointed, = struct.unpack_from(">I", theirs, offset)
             if pointed not in places.target(info >> 8, addend):
                 wrong.append(f"{start + offset:#x} points elsewhere than main.dol's {pointed:#x}")
+    ours = ours + bytes(len(theirs) - len(ours))  # only fill may be missing at the end (fill)
     differ = [at for at in range(len(theirs)) if at not in done and ours[at] != theirs[at]]
     if differ:
         wrong.append(f"{len(differ)} bytes differ from main.dol's, the first at {start + differ[0]:#x}")

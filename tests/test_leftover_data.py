@@ -293,6 +293,16 @@ class Leftover(unittest.TestCase):
         # lis r9; addi r4,r9,4; lfsx f1,r4,r5: a row that covers the table holds the address of its start
         self.assertEqual(self.reads(LIS_R9, ADDI_R4 | 4, 0x7C242C2E), [(0x80010004, BASE + 4)])
 
+    def test_small_data_is_read_from_its_registers(self):
+        (Path(leftover_data.CONFIG) / "ldscript.tpl").write_text(
+            f"_SDA_BASE_ = 0x{BASE + 0x7000:X};\n_SDA2_BASE_ = 0x{BASE + 0x17000:X};\n")
+        near = 0x10000 - 0x7000 + 4  # from r13 to the leftover
+        self.assertEqual(self.reads(0x808D0000 | near), [(0x80010000, BASE + 4)])  # lwz r4,...(r13)
+        self.assertEqual(self.reads(0x808D0000 | near + 4), [])
+        self.assertEqual(self.reads(0x80820000 | near), [])  # r2 is too far away
+        # addi r9,r13,...; lwz r4,4(r9), behind a call
+        self.assertEqual(self.reads(BLRL, 0x392D0000 | near - 4, LWZ_R4 | 4), [(0x80010008, BASE + 4)])
+
     def test_a_listed_byte_that_is_read_fails(self):
         read = dol(self.dir / "main.dol", code(LIS_R9, LWZ_R4 | 4), ORIGINAL)
         ranges = leftover_data.leftovers({".rodata": ROWS})
@@ -330,6 +340,9 @@ class Unfinished(unittest.TestCase):
         self.assertIn("1 bytes differ from main.dol's, the first at 0x8030000a",
                       self.fails(self.check, b"ourslostouts", b"ourslostours", rows))
         self.assertIn("4 bytes differ", self.fails(self.check, b"ours....ours", b"oursdeadours"))
+        # our section may lack the fill at its end, but not data
+        self.check(b"oursdead", b"oursdead\0\0\0\0")
+        self.assertIn("4 bytes differ", self.fails(self.check, b"oursdead", b"oursdeadours"))
 
     def test_the_variables_around_room_stand_at_their_addresses(self):
         known = {"sFirst": [(BASE, 4, True)], "sLost": [(BASE + 4, 4, True)], "sLast": [(BASE + 8, 4, True)]}

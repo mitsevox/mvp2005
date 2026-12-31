@@ -193,7 +193,8 @@ at 9ca26bc1) lists each file of a later build of the same libraries with its dat
 `.bss` has the same size here file by file. That is also how two files without any code were found,
 `snd/sdata.c` and `snd/smixvec.c`.
 
-Every byte has a file (2026-12-31). What was left belonged to functions that the linker dropped. The two SN maps
+Every byte has a file (2026-12-31), but for the start-up word of `animlib_all.cpp` (0x805A2CB0), which comes when that
+file links. What was left belonged to functions that the linker dropped. The two SN maps
 (UEFA Champions League 2004-2005 and FIFA Soccer 2005) list the libraries' objects with the sizes of their
 data, dropped ones included, and with them nearly every range got its file, as leftovers of `leftover_data.tsv`:
 
@@ -382,16 +383,17 @@ a multiple of 8 on. `tools/research/gamedata.py` checks the cuts:
 - **Pointers to texts.** Each points into the `.rodata` of its own object, without an exception.
 - **Reads** settle the rest.
 
-Four game objects (`arampool`, `headersonly`, `headersonly2`, `headersonly3`) have no `.data`: nothing they
-read lies there, and no bytes are left between their neighbours'. The first object with `.data` is
-`gc/discdrive.cpp` at 0x8060F128; nothing reads the eight zero bytes before it, and they have no owner. Two edges are
-provisional: that start, since the zeros can be `discdrive.cpp`'s own, and whether `gReplayActive` (0x80620298)
+Three game objects (`headersonly`, `headersonly2`, `headersonly3`) have no `.data`: nothing they
+read lies there, and no bytes are left between their neighbours'. The first object whose `.data` code reads is
+`gc/discdrive.cpp` at 0x8060F128. Nothing reads the eight zero bytes before it, and they are `arampool.cpp`'s by a
+guess. Two edges are provisional: that start, since the zeros can be `discdrive.cpp`'s own, and whether `gReplayActive` (0x80620298)
 ends `timelinesamples`'s data or starts the debug object's.
 
-Left in dtk's auto units:
+Two more ranges:
 
-- **The end of `vi.c`'s `.bss`.** The 0x68 bytes from 0x806E01A8 up to the common block at 0x806E0210 are
-  not placed. The common block itself is split between its objects (2026-12-25): the linker collects
+- **The common block.** Code reads it from 0x806E0210 on. Nothing reads the 0x68 bytes in front, from 0x806E01A8, and
+  they are the room of `gc/nativepad.cpp`, the first object, by a guess (2026-12-31).
+  The block is split between its objects (2026-12-25): the linker collects
   the static members of classes that are defined without a value there, each with the first object
   that mentions it (docs/compiler.md). A plain global without a value goes to its own object's `.bss`.
 - `.sdata`, `.sbss` and `.sdata2`: the game code is built with `-G0` and has no variables of its own there. Its
@@ -411,16 +413,13 @@ The `.data` from 0x80624208 to the end of the C library's at 0x8062F908 has owne
   nothing reads (0x806263F4) stands where `sdownmix.cpp` has its data. The names of the output modes and the
   constants around them (0x80609658, 0xA0 bytes, the size of `ssys.o`'s constants in the maps) are read by
   nothing: the linker dropped the functions that used them. The 56 bytes between the constants of `sflpf.c` and
-  `sfrsf.c` (0x80609BB8) are the same case, with the sizes of `sflpffir8.o` and `sfreson.o` in the maps. They
-  stay in dtk's auto units.
+  `sfrsf.c` (0x80609BB8) are the same case, with the sizes of `sflpffir8.o` and `sfreson.o` in the maps. Each is
+  in the range of its file, as a leftover (2026-12-31).
 - **`fontstdf.cpp`** is the standard font alone, a file that the SN maps name. The build takes its bytes, and
   those of the "fail" picture in `eagl/tar.cpp`, from the original.
-
-Left in dtk's auto units:
-
-- Zero words that fill to the next object, 4 to 0x18 bytes each.
-- 12 bytes at 0x8062F908. The first word is the `p` of libgcc's `__do_global_dtors`, which steps through the
-  destructor list. The linker removed the function and kept its word.
+- **Zero words** that fill to the next object, 4 to 0x18 bytes each, belong to the file in front of them.
+- **libgcc.** The word at 0x8062F908 is the `p` of `__do_global_dtors`, which steps through the destructor list. The
+  linker removed the function and kept its word. The two words behind it are `_exit_dummy_ref` and `_exit_dummy_decl`.
 
 ## What this means for matching
 
