@@ -1,0 +1,17 @@
+// The tuning tables, one object in the original (docs/filemap.md).
+#include "gamelib/gamelibhooks.h"
+#include "gamelib/corelib/hashtable.h"
+#include "gamelib/corelib/heapregistry.h"
+#include "gamelib/corelib/texttoken.h"
+#include "gamelib/animlib/tuningtable.h"
+#include "common/parsable.h"
+#include "realcore/realcodec/refpack.h"
+#include "realcore/realfile/syncfile.h"
+#include "realcore/realmem.h"
+#include "stdio.h"
+#include "stdlib.h"
+#include "string.h"
+
+#include "gamelib/animlib/offline/tunables.cpp"
+#include "gamelib/animlib/offline/tunableslist.cpp"
+#include "gamelib/animlib/offline/offlinetablemanager.cpp"

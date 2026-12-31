@@ -3,6 +3,7 @@
 // (0x802A79BC..0x802A9B68); the small virtual methods follow at the end of the object. The file and
 // its name are ours (evidence.tsv).
 #include "common/animation/animationmarkers.h"
+#include "gamelib/corelib/libnode.h"
 
 // Registers this marker under its class ID and constructs the inherited transform.
 cReleaseBall::cReleaseBall() : cAnimationTransformMarker(TYPE_ID)
@@ -97,7 +98,7 @@ cTunables* cCatchBall::Create()
 }
 
 // Records the duration when requested and delivers the event.
-void cCatchBall::Dispatch(cWarpObject* source, cLibNode* listener, float time, float duration)
+void cCatchBall::Dispatch(cLibNode* source, cLibNode* listener, float time, float duration)
 {
     if (mUseDuration) {
         mDuration = duration;
@@ -427,7 +428,7 @@ void cFacialAnim::Register()
 }
 
 // Passes the selected animation state to the event listeners.
-void cFacialAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cFacialAnim::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, mAnimState, listener);
 }
@@ -470,7 +471,7 @@ cTunables* cHandAnim::Create()
 }
 
 // Sends the hand animation state to the event listeners.
-void cHandAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cHandAnim::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, mAnimState, listener);
 }
@@ -489,7 +490,7 @@ cTunables* cHandAnimIdle::Create()
 }
 
 // Sends the marker without an extra numeric value.
-void cHandAnimIdle::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cHandAnimIdle::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
@@ -508,7 +509,7 @@ cTunables* cHandAnimClosed::Create()
 }
 
 // Sends the marker without an extra numeric value.
-void cHandAnimClosed::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cHandAnimClosed::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
@@ -527,7 +528,7 @@ cTunables* cHandAnimHoldBall::Create()
 }
 
 // Sends the marker without an extra numeric value.
-void cHandAnimHoldBall::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cHandAnimHoldBall::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
@@ -555,7 +556,7 @@ cTunables* cHeadTracking::Create()
 }
 
 // Sends the marker without an extra numeric value.
-void cHeadTracking::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cHeadTracking::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
@@ -578,7 +579,7 @@ cTunables* cHatAnim::Create()
 }
 
 // Sends the chosen notification with twice the whole-unit duration.
-void cHatAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
+void cHatAnim::Dispatch(cLibNode* target, cLibNode* listener, float, float duration)
 {
     if (!mLaunchHat)
         RaiseEvent(target, MARKER_KIND, this, (int)duration * 2, listener);
@@ -614,7 +615,7 @@ void cEndCheckSwing::Register()
 }
 
 // Sends the end-of-check-swing marker without an extra event value.
-void cEndCheckSwing::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cEndCheckSwing::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
@@ -646,7 +647,7 @@ cTunables* cAudioTrigger::Create()
 }
 
 // Notifies listeners with the audio trigger record as the payload.
-void cAudioTrigger::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cAudioTrigger::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
@@ -669,7 +670,7 @@ void cLaunchTwoManMove::Register()
 }
 
 // Passes the selected animation state to the event listeners.
-void cLaunchTwoManMove::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cLaunchTwoManMove::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, mAnimState, listener);
 }
@@ -697,7 +698,7 @@ cTunables* cNoPlayerCollisions::Create()
 }
 
 // Sends twice the whole-unit duration to the event listeners.
-void cNoPlayerCollisions::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
+void cNoPlayerCollisions::Dispatch(cLibNode* target, cLibNode* listener, float, float duration)
 {
     RaiseEvent(target, MARKER_KIND, this, (int)duration * 2, listener);
 }
@@ -714,7 +715,7 @@ cTunables* cLooseBall::Create()
 }
 
 // Sends twice the whole-unit duration to the event listeners.
-void cLooseBall::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
+void cLooseBall::Dispatch(cLibNode* target, cLibNode* listener, float, float duration)
 {
     RaiseEvent(target, MARKER_KIND, this, (int)duration * 2, listener);
 }
@@ -786,7 +787,7 @@ void cChangeActionState::Register()
 }
 
 // Sends the selected action state as the notification's value.
-void cChangeActionState::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+void cChangeActionState::Dispatch(cLibNode* target, cLibNode* listener, float, float)
 {
     RaiseEvent(target, MARKER_KIND, this, mActionState, listener);
 }

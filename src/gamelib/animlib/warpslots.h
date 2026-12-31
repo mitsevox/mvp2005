@@ -96,6 +96,10 @@ private:
     // The still turns of the left eye and of the hat, from the first pose.
     static COORD4 sLeftEyeTurn;
     static COORD4 sHatTurn;
+    // How many numbers a pose has, and how many groups of four they make.
+    static int sPoseSize;
+    static int sPoseGroupCount;
+    static int sUnk806EFC24; // nothing reads it
 
     // An animation the pose holds on to.
     struct Slot

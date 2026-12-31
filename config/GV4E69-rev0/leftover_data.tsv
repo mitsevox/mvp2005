@@ -580,6 +580,10 @@ gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x80605674	0x80605694	eight flo
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806056BC	0x806056D4	six floats of functions the linker dropped, between QuaternionToAngles and DistanceToGroundSegment
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806056E0	0x80605704	nine floats of functions the linker dropped, between DistanceToSegment and cAnimationState::SetHeading
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x8060570C	0x80605788	three zeros, the constant that turns a whole number into a double, the formats "%d" and "%f" and the path of tokenizedcommandfactory.cpp, of functions the linker dropped
+gamelib/animlib/scene/scene_all.cpp	.rodata	leftover	0x80605880	0x80605900	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+gamelib/animlib/animation/animation_all.cpp	.rodata	leftover	0x80605928	0x806059A8	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+gamelib/animlib/animation/animation_all.cpp	.rodata	leftover	0x80605A8C	0x80605A94	floats 1 and 0 of a function the linker dropped, between cAnimationNode::GetNodeAtTime and ListPlaybacks
+gamelib/animlib/animation/animation_all.cpp	.rodata	leftover	0x80605CA4	0x80605CAC	floats 1 and 0.5 of a function the linker dropped, between cAnimation::GetNodePositions and cState::Register
 dolphin/odemustubs/DebuggerDriver.c	.sdata	leftover	0x806EF35C	0x806EF380	zero bytes at the end of the small data. The section's end is rounded up to 32, so more than 4 of them were a file's own. The file is a guess: this is the last one in link order with small data that is known
 dolphin/vm/VM.c	.sbss	room	0x806EF938	0x806EF93C	one word behind sInitialized. Both SN maps give VM.o 0x1C bytes here, one word more than its functions use
 eagl/bitfield.cpp	.rodata	leftover	0x8060D958	0x8060D970	the class's name, for its allocations. Both SN maps give bitfield.o these 0x18 bytes

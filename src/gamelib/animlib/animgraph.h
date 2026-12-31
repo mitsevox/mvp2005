@@ -1,19 +1,20 @@
 #ifndef GAMELIB_ANIMLIB_ANIMGRAPH_H
 #define GAMELIB_ANIMLIB_ANIMGRAPH_H
 
+#include "gamelib/animlib/registrymapper.h"
 #include "gamelib/animlib/animrecord.h"
 #include "gamelib/corelib/hashtable.h"
 
 class cAnimInfo;
 class cTransition;
 
-// Supplies the tuning registry's resolved graph key for each stored connection.
-class cAnimationRegistryMapper : public cHashTableHashMapper {
-public:
-    cAnimationRegistryMapper() {}
-    virtual unsigned int Remap(unsigned int hash) { return cTunablesList::Get()->FindValue(hash); }
-    virtual ~cAnimationRegistryMapper() {}
-};
+// The hashes of the class names below, filled in at startup.
+extern unsigned int gConnectionTypeId; // "cConnection"
+extern unsigned int gConduitTypeId; // "cConduit"
+extern unsigned int gTransitionTypeId; // "cTransition"
+extern unsigned int gAnimationTypeId; // "cAnimation"
+extern unsigned int gStateTypeId; // "cState"
+extern unsigned int gSubContainerTypeId; // "cSubContainer"
 
 // An edge in the animation graph supplies a destination and the transition records leading to it.
 class cAnimationConnection : public cTunables {
@@ -37,13 +38,13 @@ public:
     virtual void Register();
     // Supplies the name used by the tuning registry.
     virtual const char* GetName() { return GetTypeName(); }
-    virtual unsigned int GetTypeId();
+    virtual unsigned int GetTypeId() { return gConnectionTypeId; }
     virtual cTunables* Create();
     virtual void OnLoaded(unsigned int nameHash);
-    virtual unsigned int GetDestination(unsigned int, cChooseContext*);
+    virtual unsigned int GetDestination(unsigned int, cChooseContext*) { return mDestination; }
     virtual unsigned int GetTransitionName(unsigned int key);
     virtual cTransition* GetTransition(unsigned int key);
-    virtual int HasTransitionNames();
+    virtual int HasTransitionNames() { return HasAnimationNames(mTransitions); }
     virtual int HasBlendTransitions();
     static const char* GetTypeName() { return "cConnection"; }
     static cConnection* Find(unsigned int name);
@@ -66,13 +67,13 @@ public:
     virtual void Register();
     // Supplies the name used by the tuning registry.
     virtual const char* GetName() { return GetTypeName(); }
-    virtual unsigned int GetTypeId();
+    virtual unsigned int GetTypeId() { return gConduitTypeId; }
     virtual cTunables* Create();
     virtual void OnLoaded(unsigned int nameHash);
     virtual unsigned int GetDestination(unsigned int key, cChooseContext* context);
     virtual unsigned int GetTransitionName(unsigned int key);
     virtual cTransition* GetTransition(unsigned int key);
-    virtual int HasTransitionNames();
+    virtual int HasTransitionNames() { return HasAnimationNames(mTransitions); }
     virtual int HasBlendTransitions();
     static const char* GetTypeName() { return "cConduit"; }
 
@@ -95,7 +96,7 @@ public:
     virtual void Register();
     // Supplies the name used by the tuning registry.
     virtual const char* GetName() { return GetTypeName(); }
-    virtual unsigned int GetTypeId();
+    virtual unsigned int GetTypeId() { return gTransitionTypeId; }
     virtual cTunables* Create();
 
     static const char* GetTypeName() { return "cTransition"; }
@@ -129,24 +130,24 @@ class cAnimation : public cAnimAsset {
 public:
     cAnimation();
     virtual ~cAnimation();
-    virtual void Register();
-    // Supplies the name used by the tuning registry.
-    virtual const char* GetName() { return GetTypeName(); }
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-    virtual void OnLoaded(unsigned int nameHash);
+    virtual cAnimAsset* AssetSlot17() { return this; }
+    virtual cAnimation* GetAnimation() { return this; }
     // The hash of the animation's name.
     virtual unsigned int GetAnimName() { return mAnimName; }
     virtual cAnimInfo* GetAnimInfo() {
         ResolveConnections();
         return mAnimInfo;
     }
+    virtual void Register();
+    // Supplies the name used by the tuning registry.
+    virtual const char* GetName() { return GetTypeName(); }
+    virtual unsigned int GetTypeId() { return gAnimationTypeId; }
+    virtual cTunables* Create();
+    virtual void OnLoaded(unsigned int nameHash);
     virtual int GetFrameCount();
     // Makes destination the same animation, connection list included.
     virtual void CopyTo(cAnimation* destination);
     virtual int Describe(cWarpPlayback* playback, int capacity);
-    virtual cAnimAsset* AssetSlot17() { return this; }
-    virtual cAnimation* GetAnimation() { return this; }
 
     // The time that stands for the end of an animation.
     enum { kEnd = 9999 };
@@ -188,17 +189,17 @@ public:
     virtual void Register();
     // Supplies the name used by the tuning registry.
     virtual const char* GetName() { return GetTypeName(); }
-    virtual unsigned int GetTypeId();
+    virtual unsigned int GetTypeId() { return gStateTypeId; }
     virtual cTunables* Create();
     virtual void Parse(const char* text, int size);
     virtual void CopyOwnedDataTo(cTunables* destination);
     // Keeps the hash of the name that the record is filed under.
     virtual void OnLoaded(unsigned int nameHash);
-    virtual int IsState() { return 1; }
     // Makes destination the same state, its lists included.
     virtual void CopyTo(cState* destination);
 
     static const char* GetTypeName() { return "cState"; }
+    virtual int IsState() { return 1; }
     static cState* Find(unsigned int nameHash);
     int FindConnections(unsigned int key, cTunables** connections, int capacity);
     // The name hash of the chooser that picks the state's animation.
@@ -224,12 +225,12 @@ public:
     cSubContainer();
     // Asks the container's chooser, in the way the mode names.
     virtual int Choose(cChoice* choice, cChooseContext* context, int mode, int b, int c, int d);
-    virtual cAnimAsset* AssetSlot21() { return this; }
     virtual cSubContainer* GetSubContainer() { return this; }
+    virtual cAnimAsset* AssetSlot21() { return this; }
     virtual void Register();
     // Supplies the name used by the tuning registry.
     virtual const char* GetName() { return GetTypeName(); }
-    virtual unsigned int GetTypeId();
+    virtual unsigned int GetTypeId() { return gSubContainerTypeId; }
     virtual cTunables* Create();
     virtual void OnLoaded(unsigned int nameHash);
     // Makes destination the same container.
@@ -242,5 +243,12 @@ private:
     cChooser* mChooserList;
     unsigned int mChooserListName;
 };
+
+// Looks for the transition that leads on from an animation, and the time that is left to it.
+float FindTransition(cTunables** connections, int count, cAnimInfo* info, unsigned int animName,
+                    float last, float fraction, cAnimationConnection** connection,
+                    cTransition** transition);
+cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* info,
+                                 unsigned int animName, float last, float fraction);
 
 #endif

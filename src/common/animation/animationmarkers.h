@@ -236,7 +236,7 @@ public:
     virtual int GetTransformLimb() { return cSkeletonNodes::sLConstraint; }
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 10; }
-    virtual void Dispatch(cWarpObject* source, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* source, cLibNode* listener, float time, float duration);
 
     // The settings the choosers weigh a catch by.
     int GetCatchType() const { return mCatchType; }
@@ -561,7 +561,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects this marker's notification during playback.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -582,7 +582,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Identifies the normal hat notification.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -604,7 +604,7 @@ public:
     virtual cTunables* Create();
     virtual void Register();
     virtual void OnLoaded(unsigned int nameHash);
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects the hand animation notification.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -624,7 +624,7 @@ public:
     // Supplies the type ID computed by the animation unit initializer.
     virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects the notification for this marker.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -646,7 +646,7 @@ public:
     // Supplies the type ID computed by the animation unit initializer.
     virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects the notification for this marker.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -668,7 +668,7 @@ public:
     // Supplies the type ID computed by the animation unit initializer.
     virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects the notification for this marker.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -691,7 +691,7 @@ public:
     virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects the notification for this marker.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -745,7 +745,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects this marker's notification during playback.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -784,7 +784,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects the audio-trigger notification.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -808,7 +808,7 @@ public:
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects this marker's notification during playback.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -846,7 +846,7 @@ public:
     // Identifies the tuning record by its name hash.
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects this marker's notification during playback.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -865,7 +865,7 @@ public:
     // Identifies the tuning record by its name hash.
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects this marker's notification during playback.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
@@ -981,7 +981,7 @@ public:
     virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
     virtual void Register();
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Selects the notification specific to this marker.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 

@@ -157,7 +157,7 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   (docs/compiler.md "Compiler-made functions"). It is not one EA object: ngcld kept one copy of each
   weak function, in the link order of the objects that emitted them, so each object has one run. The
   units have no source of their own: the copies are taken out of those objects
-  (`tools/linkonce_pool.py`). The class tables, the other weak sections, are split the same way: 49 units
+  (`tools/linkonce_pool.py`). The class tables, the other weak sections, are split the same way: 50 units
   `linkonce/vtables/<object>.s`, 0x806492A8..0x80686860 of `.data`. What the object of a run does not
   make comes from another one (`also` in `configure.py`).
 - **25 EAGL render methods**, 0x80365C10..0x80377048, 4 functions each, ending in a static
@@ -165,8 +165,14 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   string ("Texture_Skin", "MVPField"), which is also the file's name in the disc's `libmatz.a`
   (docs/disc-inspection.md). All 25 link from `src/rendermethods/`.
 - **gamelib**, two static-init runs: corelib 0x80377048..0x8037B3AC and animlib
-  0x8037B3AC..0x8038BC58, named by the `libraries/gamelib/source/` paths in their data. Each may
-  be one unit or several files; only their edges are claimed (`corelib_all.cpp`, `animlib_all.cpp`).
+  0x8037B3AC..0x8038BC58, named by the `libraries/gamelib/source/` paths in their data. Corelib may
+  be one unit or several files; only its edges are claimed (`corelib_all.cpp`). Animlib is three objects
+  (2026-12-31): the six header formats that an object has once stand twice in its constants (0x80605880 and
+  0x80605928), and "soa allocator NEW" stands in front of the first object. They are
+  `offline_all.cpp` (the tuning tables), `scene_all.cpp` (the objects placed in the world) and
+  `animation_all.cpp` (events, the animation graph, the body it poses). In front of them "soa allocator NEW"
+  once more, with a fill to a multiple of 8 behind it, is all that is left of a file, `gamelib/headersonly.cpp`. Whether the last function and the settings of
+  `scene_all.cpp` open `animation_all.cpp` instead is not proven.
 - **Small gaps in SND, spch, Csis, EAGL, realgraph, realcore and realmemcard** (91 units). A run of
   functions that the UEFA, FIFA 2005 or Sims 2 map puts in one object is that object (the code
   between its first and last match included); where objalign checks the object's tail, the
@@ -193,8 +199,7 @@ at 9ca26bc1) lists each file of a later build of the same libraries with its dat
 `.bss` has the same size here file by file. That is also how two files without any code were found,
 `snd/sdata.c` and `snd/smixvec.c`.
 
-Every byte has a file (2026-12-31), but for the start-up word of `animlib_all.cpp` (0x805A2CB0), which comes when that
-file links. What was left belonged to functions that the linker dropped. The two SN maps
+Every byte has a file (2026-12-31). What was left belonged to functions that the linker dropped. The two SN maps
 (UEFA Champions League 2004-2005 and FIFA Soccer 2005) list the libraries' objects with the sizes of their
 data, dropped ones included, and with them nearly every range got its file, as leftovers of `leftover_data.tsv`:
 

@@ -19,7 +19,7 @@
 	.4byte _GLOBAL_.D.gDrawVariableStrikeZone
 	.4byte _GLOBAL_.D.gUnusedDebugTextWord
 	.4byte _GLOBAL_.D.__11cAnimClientiPv
-	.4byte _GLOBAL_.D.gAllocationHook
+	.4byte _GLOBAL_.D.__19cAnimationEventList
 	.4byte _GLOBAL_.D.__Q24RCMP11RCMP_SYSTEM
 	.4byte _GLOBAL_.D.__9VP6_FRAMEUiUi
 	.4byte _GLOBAL_.D._Q24EAGL14ProfilerRegion.gBufferHead

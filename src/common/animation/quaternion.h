@@ -20,6 +20,10 @@ public:
 cQuat QuatFromAxisAngle(const COORD3& axis, float angle);
 // The shortest turn from one direction to another (bat.cpp).
 cQuat QuatBetween(const COORD3& from, const COORD3& to);
+// The angle around the x axis, in radians.
+float QuaternionRoll(const cQuat& rotation);
+// The three angles of a rotation, in radians.
+COORD3 QuaternionToAngles(const cQuat& rotation);
 
 // The identity rotation (0, 0, 0, 1), filled in at startup.
 extern cQuat gIdentityQuat;

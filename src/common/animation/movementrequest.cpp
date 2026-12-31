@@ -16,7 +16,6 @@ extern "C" {
 int ReportDebugMessage(const char* format, ...);
 }
 
-extern unsigned int lbl_806242B0;
 // The goal debug page's "Option One" to "Option Five": the first three are the speeds, in miles an
 // hour, up to which a player counts as crawling, slow and middling. The page shows and changes the
 // last two as well, but no movement uses them.
@@ -380,7 +379,7 @@ int cMovementRequest::ShouldFinishTurn(cPlayer* player, cChooseTarget* target, c
                 end.Set(target);
             else
                 end.Set(player);
-            player->mNodes618[0]->PlayAhead(&end, kind, lbl_806242B4, &time, &endPosition,
+            player->mNodes618[0]->PlayAhead(&end, kind, gEndEvent, &time, &endPosition,
                                             &endAngles, 0, 2);
             position = endPosition;
             heading = endAngles.y;
@@ -458,7 +457,7 @@ unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int cat
         cAnimationState state;
         float time;
         state.mFlags = cAnimationState::kHasTransform;
-        node->PlayAhead(&state, 0xDEFC48CE, lbl_806242B0, &time, 0);
+        node->PlayAhead(&state, 0xDEFC48CE, gStartEvent, &time, 0);
         if (time > 0.0f)
             return 0;
         COORD3 position = player->GetPosition();

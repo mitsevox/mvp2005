@@ -1,10 +1,11 @@
 // chooser.h: what a choice of an animation for a player reads: the target of a planned movement.
 // The state a player is in is in gamelib/corelib/animationstate.h, and the records that choose are in
-// gamelib/animlib/animrecord.h.
+// gamelib/animlib/animrecord.h and animchooser.h.
 // Every name here is ours (evidence.tsv).
 #ifndef CHOOSER_H
 #define CHOOSER_H
 
+#include "common/animation/angle.h"
 #include "common/animation/animationnode.h"
 #include "common/animation/randomgenerator.h"
 #include "common/ai/scenes/scene.h"
@@ -12,13 +13,6 @@
 #include "gamelib/animlib/animrecord.h"
 #include "gamelib/corelib/animationstate.h"
 #include <math.h>
-
-// Which of a chooser's ways of choosing an animation asks for.
-enum eChooseMode {
-    kChooseFirst = 0,
-    kChooseAgain = 1,
-    kChooseUpdate = 3
-};
 
 // A stage of a player's planned movement: where they will be and how they will be moving.
 class cChooseTarget : public cAnimationState {
@@ -140,21 +134,6 @@ static inline COORD3 HeadingDirection(float heading) {
 inline void cMovementRequest::StoreHeading(float heading) {
     mDirection = HeadingDirection(heading);
     mHasDirection = 1;
-}
-
-// The angle from b to a, in radians, brought into -pi to pi.
-static inline float AngleBetween(float a, float b) {
-    float d = a - b;
-    d -= (float)floor(d * 0.15915494f + 0.5f) * 6.2831855f;
-    return d;
-}
-
-// The turn from one heading to another, in radians, from -pi to pi.
-static inline float GetTurnBetween(float from, float to)
-{
-    float turn = AngleBetween(to, from);
-    turn = turn > 3.1415927f ? 3.1415927f : turn < -3.1415927f ? -3.1415927f : turn;
-    return turn;
 }
 
 // How far apart two headings are, in radians.

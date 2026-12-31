@@ -82,6 +82,7 @@ extern Unk803579C0* gUnk80624230;
 extern void (*gAllocationHook)();
 extern cTuningArchiveAccess* gTuningArchiveAccess;
 extern cCurveInterpolator* gCurveInterpolator;
+extern int gTuningMemberCapacity; // how many settings one tuning record can have
 
 extern int gPoolMemoryTag;
 extern int gUnk80624238;

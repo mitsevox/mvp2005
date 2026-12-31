@@ -23,9 +23,6 @@ extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
 void SetAnimationQuery(int asking);
 extern const COORD3 gNoCoords;
 
-extern unsigned int lbl_806242B0;   // the events of an animation's start, its end and its exit
-extern unsigned int lbl_806242B4;
-extern unsigned int lbl_806242B8;
 extern bool gBobbleHitBallActive;
 extern bool gDropHitBallActive;
 // 1 when the ball is to be fielded by the wall, else 0. RumbleForPlay, which looks only at 0, is to
@@ -754,7 +751,7 @@ int cUserPickupBallGoal::SelectRunup(cPlayer* player, cBallActor* ball, bool run
     cAnimationState state;
     state.mFlags = cAnimationState::kHasTransform;
     float time;
-    player->mNodes618[0]->PlayAhead(&state, 0xB10CE722, lbl_806242B0, &time, 0);
+    player->mNodes618[0]->PlayAhead(&state, 0xB10CE722, gStartEvent, &time, 0);
     if (time > 0.0f)
         return 0;
     cAnimationNode* node = player->mNodes618[0];
@@ -1181,7 +1178,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
             cAnimationState state;
             state.mFlags = 0;
             float time = 0.0f;
-            node->PlayAhead(&state, node->mUnk83C, lbl_806242B8, &time, 0);
+            node->PlayAhead(&state, node->mUnk83C, gLeaveCurrentEvent, &time, 0);
             if (time > 5.0f / 60.0f) {
                 node->StartState(0xEA68D008, 5.0f, 0);
                 return PICKUP_STOP_STRAFE;
@@ -1225,7 +1222,7 @@ int cUserPickupBallGoal::UpdateStrafe(cPlayer* player, float speed)
     const float wantedSpeed = strafeSpeed * effort;
     float time = 0.0f;
     COORD3 end;
-    MeasureFromStart(player, strafe, lbl_806242B4, &time, &end, 0, 0);
+    MeasureFromStart(player, strafe, gEndEvent, &time, &end, 0, 0);
     const float animationSpeed = FlatLength(end) / time;
     float rate = wantedSpeed / animationSpeed;
     rate = CLAMP(rate, gMinStrafeRate, gMaxStrafeRate);
@@ -1325,7 +1322,7 @@ int cUserPickupBallGoal::UpdateRun(cPlayer* player, float speed)
             cAnimationState state;
             state.mFlags = 0;
             float time = 0.0f;
-            node->PlayAhead(&state, node->mUnk83C, lbl_806242B8, &time, 0);
+            node->PlayAhead(&state, node->mUnk83C, gLeaveCurrentEvent, &time, 0);
             if (time > 5.0f / 60.0f) {
                 node->StartState(0xEA68D008, 5.0f, 0);
                 return PICKUP_STOP_RUN;
@@ -1402,7 +1399,7 @@ int cUserPickupBallGoal::UpdateFacing(cPlayer* player, float speed)
         player->mChooserValues.SetValue(kValueStrafeDirection, direction);
         float time = 0.0f;
         COORD3 end = gZeroCoord3;
-        MeasureFromPlayer(player, move, lbl_806242B4, &time, &end, 0, 0);
+        MeasureFromPlayer(player, move, gEndEvent, &time, &end, 0, 0);
         COORD3 way = Subtract(end, position);
         way.y = 0.0f;
         float distance = Length(way);
@@ -1543,7 +1540,7 @@ int cUserPickupBallGoal::UpdateChase(cPlayer* player, float speed)
         if (mUnk0C <= 3) {
             float time = 0.0f;
             COORD3 end;
-            MeasureFromStart(player, 0x6A939117, lbl_806242B4, &time, &end, 0, 0);
+            MeasureFromStart(player, 0x6A939117, gEndEvent, &time, &end, 0, 0);
             end.y = 0.0f;
             mChaseSpeed = Length(end) / time;
         }
