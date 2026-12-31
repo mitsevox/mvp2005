@@ -42,8 +42,6 @@ extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
 // Set while the batter AI looks ahead in the swing animation.
 extern int lbl_806242A0;
-// The direction an unturned object faces.
-extern const COORD4 kUnitZ4;
 
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);

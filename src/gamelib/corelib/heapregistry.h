@@ -71,6 +71,7 @@ private:
     }
 
     // Takes a block from a heap slot when a size's list is empty, and tells which list it looked at.
+    // FAKEMATCH: volatile, so that the list's number goes to the stack before the list is tested.
     void* AllocateIfEmpty(unsigned int size, int list, volatile int& triedList)
     {
         void* freeBlock = mFree[list];
@@ -111,8 +112,7 @@ public:
         if (odd) {
             size += 4 - odd;
         }
-        // FAKEMATCH: volatile, so that the list's number stays on the stack over the call.
-        volatile int triedList;
+        int triedList;
         void* block = AllocateIfEmpty(size, FindListForSize(size), triedList);
         if (!block) {
             int list = triedList;

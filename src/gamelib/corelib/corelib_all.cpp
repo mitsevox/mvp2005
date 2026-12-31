@@ -260,8 +260,8 @@ cHashTable::cHashTable(const cHashTable& input, cMemHeap* heap, const char*, int
 {
     mAllowDuplicates = input.mAllowDuplicates;
     mCapacity = input.mCapacity;
-    // FAKEMATCH: never true. Without it the size below is worked out ahead of the stores above.
-    if (line * 2 & 1) {
+    // FAKEMATCH: nothing reads line. Without it the size below is worked out ahead of the stores above.
+    if (line) {
         line = 0;
     }
     mEntries = (Entry*)new (heap) char[mCapacity * sizeof(Entry)];
@@ -274,8 +274,8 @@ cHashTable::cHashTable(int capacity, cMemHeap* heap, int allowDuplicates, const 
 {
     mAllowDuplicates = allowDuplicates;
     mCapacity = capacity;
-    // FAKEMATCH: never true. Without it the size below is worked out ahead of the stores above.
-    if (line * 2 & 1) {
+    // FAKEMATCH: nothing reads line. Without it the size below is worked out ahead of the stores above.
+    if (line) {
         line = 0;
     }
     mEntries = (Entry*)new (heap) char[capacity * sizeof(Entry)];

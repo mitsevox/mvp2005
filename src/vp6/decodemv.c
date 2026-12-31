@@ -73,7 +73,6 @@ void VP6_ConfigureMvEntropyDecoder(PB_INSTANCE *pbi, int frameType)
         }
     }
 
-    // FAKEMATCH: never true. It keeps the compiler from moving instructions across the calls.
-    if (update * 2 & 1)
-        update = 0;
+    // FAKEMATCH: nothing reads it. It keeps the compiler from moving instructions across the calls.
+    update = 0;
 }

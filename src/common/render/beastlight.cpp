@@ -28,8 +28,6 @@ COORD4 gDefaultFlagLightDirections[NUM_FLAG_LIGHTS] = {
 cBeastLight* gStadiumLight = 0;
 // Where the light stands that makes a player's shadow. The ballpark's assets set it.
 COORD3 gShadowLightPosition = gZeroCoord3;
-// Straight ahead, for a light that is turned to where it comes from.
-extern const COORD4 kUnitZ4;
 
 // Everything is dark until a file is loaded.
 cBeastLight::cBeastLight() : cTunables(0xABA1DAEF), mPlayerShadow(gZeroCoord4), mOverrideFlagLighting(false)
