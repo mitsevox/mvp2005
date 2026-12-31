@@ -816,7 +816,7 @@ config.libs = [
             GameObject(Matching, "eagl/viewport.cpp"),
             GameObject(Matching, "eagl/viewport_cmn.cpp"),
             GameObject(Matching, "eagl/profiler_cmn.cpp"),
-            Object(NonMatching, "eagl/fonteagl.cpp"),
+            StaticInitObject(Matching, "eagl/fonteagl.cpp"),
             GameObject(Matching, "eagl/irradiance.cpp"),
             GameObject(Matching, "eagl/singledraw.cpp"),
             GameObject(Matching, "eagl/conspool.cpp"),
