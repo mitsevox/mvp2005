@@ -1,12 +1,11 @@
 // The core library: memory, text and quaternion helpers.
-#include "common/ai/player/player.h"
-#include "common/animation/sceneobject.h"
-#include "common/animation/chooser.h"
-#include "common/database/databaseindex.h"
-#include "gamelib/corelib/geometry.h"
+#include "common/animation/quaternion.h"
 #include "common/database/picklist.h"
+#include "gamelib/corelib/animationstate.h"
+#include "gamelib/corelib/geometry.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/heapregistry.h"
+#include "gamelib/corelib/libnode.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/corelib/ownedarraystorage.h"
 #include "gamelib/corelib/texttoken.h"
@@ -17,10 +16,7 @@
 #include "stdlib.h"
 #include "string.h"
 
-extern const float lbl_80605708;
-extern const char lbl_80605504[];
 cLibNodeLink cLibNodeLink::sLinks[kMaxLinks];
-extern const float lbl_806056B8;
 
 void* MemoryXAlloc(int tag, const char* name, unsigned int size, cMemHeap* heap);
 int ReportDiagnostic(const char* format, ...);
@@ -260,23 +256,31 @@ cHashTable::~cHashTable()
 }
 
 // Allocates an independent copy of another table's backing entries.
-cHashTable::cHashTable(const cHashTable& input, cMemHeap* heap, const char*, int)
+cHashTable::cHashTable(const cHashTable& input, cMemHeap* heap, const char*, int line)
 {
     mAllowDuplicates = input.mAllowDuplicates;
     mCapacity = input.mCapacity;
+    // FAKEMATCH: never true. Without it the size below is worked out ahead of the stores above.
+    if (line * 2 & 1) {
+        line = 0;
+    }
     mEntries = (Entry*)new (heap) char[mCapacity * sizeof(Entry)];
     mCount = input.mCount;
     MEM_copy(mEntries, input.mEntries, mCapacity * sizeof(Entry));
 }
 
 // An empty table with room for a fixed number of keys.
-cHashTable::cHashTable(int capacity, cMemHeap* heap, int allowDuplicates, const char*, int)
+cHashTable::cHashTable(int capacity, cMemHeap* heap, int allowDuplicates, const char*, int line)
 {
     mAllowDuplicates = allowDuplicates;
     mCapacity = capacity;
+    // FAKEMATCH: never true. Without it the size below is worked out ahead of the stores above.
+    if (line * 2 & 1) {
+        line = 0;
+    }
     mEntries = (Entry*)new (heap) char[capacity * sizeof(Entry)];
-    mUnsortedCount = 0;
     mCount = 0;
+    mUnsortedCount = 0;
 }
 
 // Finds the first matching hash and the number of entries sharing it.
@@ -370,7 +374,7 @@ void cHashTable::SetEntry(int first, int second, unsigned int hash)
 {
     int index = InsertHash(hash);
     SetValues(first, second, index);
-    RecordKey(index, lbl_80605504, 0);
+    RecordKey(index, "UNKNOWN", 0);
 }
 
 // Inserts the hash for the name and records the entry's two payload words.
@@ -479,7 +483,7 @@ void cHashTable::AppendUnsorted(int first, int second, unsigned int hash)
     int count = mCount;
     mCount = mUnsortedCount + 1;
     SetValues(first, second, mUnsortedCount);
-    RecordKey(mUnsortedCount, lbl_80605504, 0);
+    RecordKey(mUnsortedCount, "UNKNOWN", 0);
     mCount = count;
     ++mUnsortedCount;
 }
@@ -559,7 +563,8 @@ void cHashTable::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
         }
         ReadCursorBytes(cursor, &capacity, 4);
         ReadCursorBytes(cursor, &count, 4);
-        for (i = 0; i < capacity; ++i) {
+        // FAKEMATCH: nothing reads i; it takes a register of its own beside the counter.
+        for (int j = 0; j < capacity; ++j, ++i) {
             transfer.TransferBytes(cursor, &hash, 4);
             transfer.TransferBytes(cursor, &first, 4);
             transfer.TransferBytes(cursor, &second, 4);
@@ -1010,6 +1015,24 @@ void SkipTextLine(const char** str, unsigned int* len)
         *len = 0;
     }
 }
+
+// The zero vectors and the axes that the game's code shares, and the values that stand for no place.
+extern const COORD2 gZeroCoord2 = {0.0f, 0.0f};
+extern const COORD2 gUnitX2 = {1.0f, 0.0f};
+extern const COORD2 gUnitY2 = {0.0f, 1.0f};
+extern const COORD2 gNoCoords2 = {-500.0f, -500.0f}; // nothing reads it
+
+extern const COORD3 gZeroCoord3 = {0.0f, 0.0f, 0.0f};
+extern const COORD3 gUnitX = {1.0f, 0.0f, 0.0f};
+extern const COORD3 gUnitY = {0.0f, 1.0f, 0.0f};
+extern const COORD3 gUnitZ = {0.0f, 0.0f, 1.0f};
+extern const COORD3 gNoCoords = {-500.0f, -500.0f, -500.0f};
+
+extern const COORD4 gZeroCoord4 = {0.0f, 0.0f, 0.0f, 0.0f};
+extern const COORD4 kUnitX4 = {1.0f, 0.0f, 0.0f, 0.0f};
+extern const COORD4 kUnitY4 = {0.0f, 1.0f, 0.0f, 0.0f};
+extern const COORD4 kUnitZ4 = {0.0f, 0.0f, 1.0f, 0.0f};
+extern const COORD4 gNoCoords4 = {-500.0f, -500.0f, -500.0f, -500.0f}; // nothing reads it
 
 // The default quaternion is the all-zero value used for an unset rotation.
 cQuat::cQuat()
@@ -1464,7 +1487,7 @@ COORD3 QuaternionToAngles(const cQuat& rotation)
     float zz = rotation.z * rotation.z;
     angles.x = atan2f(2.0f * (rotation.x * rotation.y + rotation.z * rotation.w), xx - yy - zz + ww);
     angles.y = atan2f(2.0f * (rotation.y * rotation.z + rotation.x * rotation.w), -xx - yy + zz + ww);
-    angles.z = asinf((rotation.x * rotation.z - rotation.y * rotation.w) * lbl_806056B8);
+    angles.z = asinf((rotation.x * rotation.z - rotation.y * rotation.w) * -2.0f);
     return angles;
 }
 
@@ -1577,7 +1600,7 @@ void cAnimationState::SetHeading(float heading)
     mTransform.m.m44[0][1] = 0.0f;
     mTransform.m.m44[0][2] = -sine;
     mTransform.m.m44[1][0] = 0.0f;
-    mTransform.m.m44[1][1] = lbl_80605708;
+    mTransform.m.m44[1][1] = 1.0f;
     mTransform.m.m44[1][2] = 0.0f;
     mTransform.m.m44[2][0] = sine;
     mTransform.m.m44[2][1] = 0.0f;

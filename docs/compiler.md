@@ -249,7 +249,10 @@ Two build rules came with it (`GameObject` in `configure.py`):
   the first two. Corelib's run of tables, 336 bytes with 7 such tables between the others, is not cut and
   stays the original's. Where another of our objects has the same class, its copy is used:
   `cPlayerList<40>`'s destructor and table stand in `database_all`'s runs, and only later objects of
-  ours use the class (`also` in `configure.py`).
+  ours use the class (`also` in `configure.py`). The original's functions of such a run still read the
+  constants of the object they came from. When that object links from our source, `tools/linkonce_data.py`
+  names the constant there, at the place where a linked function of ours uses the same address (corelib's
+  "soa allocator NEW", 0x80605478).
 - **Unused inline members.** GCC 2.95 emits every inline member of a class in the file holding its
   vtable; ngcld dropped the unused ones, as in SN's libraries, so `strip_unused.py --gcc` runs too.
   The dropped member's constants stay at the end of the object's `.rodata`, so extra constants there

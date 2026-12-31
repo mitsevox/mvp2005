@@ -1,5 +1,6 @@
-// chooser.h: what a choice of an animation for a player reads: the state a player is in and the
-// target of a planned movement. The records that choose are in gamelib/animlib/animrecord.h.
+// chooser.h: what a choice of an animation for a player reads: the target of a planned movement.
+// The state a player is in is in gamelib/corelib/animationstate.h, and the records that choose are in
+// gamelib/animlib/animrecord.h.
 // Every name here is ours (evidence.tsv).
 #ifndef CHOOSER_H
 #define CHOOSER_H
@@ -9,6 +10,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/player/player.h"
 #include "gamelib/animlib/animrecord.h"
+#include "gamelib/corelib/animationstate.h"
 #include <math.h>
 
 // Which of a chooser's ways of choosing an animation asks for.
@@ -16,38 +18,6 @@ enum eChooseMode {
     kChooseFirst = 0,
     kChooseAgain = 1,
     kChooseUpdate = 3
-};
-
-// Where a player stands and which animation they are in, for working out an animation before it
-// plays. mFlags says which parts were given; the player's own values serve for the others.
-// In progress: 0xA4..0xBB are unknown.
-class cAnimationState {
-public:
-    // The parts given (mFlags).
-    enum {
-        kHasTransform = 1,
-        kHasTime = 2,
-        kHasChoice = 4,
-        kHasKind = 8,
-        kHasWarps = 0x20,
-        kHasAll = 0x2F
-    };
-
-    cAnimationState() : mKindId(0), mFlags(0) {}
-
-    COORD3 GetPosition();
-    void SetPosition(const COORD3& position);
-    // The way it faces in radians: -atan2(z, x) of the first row.
-    float GetHeading();
-    void SetHeading(float heading);
-
-    EAGL::Transform mTransform; // 0x00
-    float mTime;                // 0x40 how far into the animation, in seconds
-    cChoice mChoice;            // 0x44 the animations being played
-    unsigned int mKindId;       // 0xA0 the animation's name hash
-    COORD3 mPositionA4;         // 0xA4 a copy of the player's 0x93C
-    cAnimationWarp* mWarps[3];  // 0xB0 the warps of the animation, 0 for none
-    int mFlags;                 // 0xBC
 };
 
 // A stage of a player's planned movement: where they will be and how they will be moving.

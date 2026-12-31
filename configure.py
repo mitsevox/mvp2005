@@ -752,7 +752,7 @@ config.libs = [
             Object(Matching, "vp6/deblock.c"),
             Object(Matching, "vp6/decodembs.c"),
             Object(Matching, "vp6/decodemode.c"),
-            Object(NonMatching, "vp6/decodemv.c"),
+            Object(Matching, "vp6/decodemv.c"),
             Object(Matching, "vp6/DeInterlace.c"),
             Object(Matching, "vp6/dering.c"),
             Object(Matching, "vp6/DFrameR.c"),
@@ -932,7 +932,7 @@ config.libs = [
             SmallDataEdgeObject(Matching, "realcore/realfile/hlafile.cpp"),
             SmallDataEdgeObject(Matching, "realcore/realfile/hlsfile.cpp"),
             Object(Matching, "realcore/realfile/loadpack.cpp"),
-            Object(NonMatching, "realcore/realfile/stream.cpp"),
+            Object(Matching, "realcore/realfile/stream.cpp"),
             Object(Matching, "realcore/realfile/syncfile.cpp"),
             SmallDataEdgeObject(Matching, "realcore/realfile/filedev.cpp"),
             Object(Matching, "realcore/realfile/locatbig.cpp"),
@@ -969,7 +969,7 @@ config.libs = [
     RealcoreLib(
         "realcodec",
         [
-            Object(NonMatching, "realcore/realcodec/refencode.cpp"),
+            Object(Matching, "realcore/realcodec/refencode.cpp"),
             Object(Matching, "realcore/realcodec/refsize.cpp"),
             Object(Matching, "realcore/realcodec/unpack.cpp"),
             Object(Matching, "realcore/realcodec/refdecode.cpp"),
@@ -1137,11 +1137,11 @@ config.libs = [
         ],
     ),
     # EA's gamelib (C:/mvp2004/libraries/gamelib/source/), linked after the render methods: two
-    # static-init runs, corelib and animlib. Asm only; flags unmeasured.
+    # static-init runs, corelib and animlib.
     GameLib(
         "gamelib",
         [
-            Object(NonMatching, "gamelib/corelib/corelib_all.cpp"),
+            GameObject(Matching, "gamelib/corelib/corelib_all.cpp"),
             Object(NonMatching, "gamelib/animlib/animlib_all.cpp"),
         ],
     ),

@@ -29,7 +29,7 @@ cBeastLight* gStadiumLight = 0;
 // Where the light stands that makes a player's shadow. The ballpark's assets set it.
 COORD3 gShadowLightPosition = gZeroCoord3;
 // Straight ahead, for a light that is turned to where it comes from.
-extern const COORD4 lbl_80605618;
+extern const COORD4 kUnitZ4;
 
 // Everything is dark until a file is loaded.
 cBeastLight::cBeastLight() : cTunables(0xABA1DAEF), mPlayerShadow(gZeroCoord4), mOverrideFlagLighting(false)
@@ -249,7 +249,7 @@ void cBeastLight::UpdateLight(unsigned int area, float* sky, float* stadium, flo
             rotation.BuildSRT(1.0f, 1.0f, 1.0f, mLightAngles[area][i].mPitch, mLightAngles[area][i].mHeading,
                               0.0f, 0.0f, 0.0f, 0.0f);
             COORD4 direction;
-            rotation.TransformPoint(lbl_80605618, direction);
+            rotation.TransformPoint(kUnitZ4, direction);
             mIrradiance[area].UpdateByDirectionalLight(direction, colour);
         }
     }
@@ -272,7 +272,7 @@ void cBeastLight::UpdateLight(unsigned int area, float* sky, float* stadium, flo
             rotation.BuildSRT(1.0f, 1.0f, 1.0f, mFlagAngles[i].mPitch, mFlagAngles[i].mHeading,
                               0.0f, 0.0f, 0.0f, 0.0f);
             COORD4 direction;
-            rotation.TransformPoint(lbl_80605618, direction);
+            rotation.TransformPoint(kUnitZ4, direction);
             flags.SetLight(i, direction, flagColour);
         }
         EAGL::FloatColour flagColour(mFlagAmbientColour.x, mFlagAmbientColour.y, mFlagAmbientColour.z, 1.0f);

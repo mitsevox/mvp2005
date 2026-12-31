@@ -14,3 +14,5 @@ The percentages after the first row are `trial.py`'s; the kept form has 99.1% th
 | The difference for z in a local | 91.2% | |
 | The share copied to a local | 92.8% | |
 | The result without its start value | 93.5% | 310 instructions. |
+
+In round 14 (2026-12-31) about 350 more forms were tried, small fakes included: locals, references and helpers for the share, dead tests in the branches, conditional expressions. None puts the load of the share behind the other two for z. In the target GCC knows the share there as a value that is loaded once and used once, set in another block, and puts its load right in front of the multiplication. Only two dead tests and a helper together looked able to do that, which is more than a small fake.

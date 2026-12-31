@@ -43,7 +43,7 @@ extern const COORD3 gUnitZ;
 // Set while the batter AI looks ahead in the swing animation.
 extern int lbl_806242A0;
 // The direction an unturned object faces.
-extern const COORD4 lbl_80605618;
+extern const COORD4 kUnitZ4;
 
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
@@ -2871,7 +2871,7 @@ COORD3 cBatterAI::GetLaunchVelocity(float elevation, float direction, float spee
     float lift = elevation * 0.017453294f;
     float pace = speed * 17.6f;
     COORD4 heading;
-    COORD4 forward = lbl_80605618;
+    COORD4 forward = kUnitZ4;
     COORD3 velocity = gZeroCoord3;
     cSceneObject object;
     object.SetAngles(-lift, turn, 0.0f);

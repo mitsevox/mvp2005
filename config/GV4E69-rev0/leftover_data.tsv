@@ -556,3 +556,10 @@ gc/exception/exception_all.cpp	.rodata	leftover	0x805C56BC	0x805C56C0	the paddin
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C58D8	0x805C5908	twice the constants of the constructor of cFloatColor from four ints (1/255, padding, an int-to-float double, 0, 1), of two functions the linker dropped behind it
 gc/exception/exception_all.cpp	.rodata	shared	0x805C59C8	0x805C59D0	the text NONE, which our gBaseNames has behind its first four names; a function the linker dropped, behind gTeleportPlayers, had it first
 gc/exception/exception_all.cpp	.rodata	leftover	0x805C5F04	0x805C5F08	the padding before the unsigned-to-float double at 0x805C5F08, which our object needs only once the leftovers before are in place
+gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806054AC	0x80605504	a format of eight values, the format "MemClass:>%s<", the text "UNKNOWN FILE" and a second "soa allocator NEW", of functions the linker dropped
+gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x8060550C	0x8060558C	six formats that print two, three and four floats with and without a name, and the end of a line, of unused functions that no source names; the same texts are in 34 other places
+gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x80605640	0x80605648	floats 0 and 0.5 of a function the linker dropped, between RotateVectorByQuaternion and Factorial
+gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x80605674	0x80605694	eight floats of functions the linker dropped, between QuatFromAxisAngle and SegmentDistanceSquared
+gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806056BC	0x806056D4	six floats of functions the linker dropped, between QuaternionToAngles and DistanceToGroundSegment
+gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806056E0	0x80605704	nine floats of functions the linker dropped, between DistanceToSegment and cAnimationState::SetHeading
+gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x8060570C	0x80605788	three zeros, the constant that turns a whole number into a double, the formats "%d" and "%f" and the path of tokenizedcommandfactory.cpp, of functions the linker dropped
