@@ -12,10 +12,15 @@ SECTIONS
   __ArenaLo = 0x80701040;
   __ArenaHi = 0x81780000;
   .init     0x80003100 : { *(.init) }
-  /* The mode code (the menu screens and the franchise code) stands after all other code. Its two files are
-     in src/ or, while the game links the original of one, in obj/. Their pooled functions and class tables
-     (linkonce/) have the same file names and stay in their places. */
-  .text     0x800034A0 : { *(EXCLUDE_FILE(*src/common/frontend/screens/screens_all.o *obj/common/frontend/screens/screens_all.o *src/common/tourneylogic/tourneylogic_all.o *obj/common/tourneylogic/tourneylogic_all.o) .text) *(.text) }
+  /* The mode code (the menu screens and the franchise code) stands after all other code, each of its two files
+     on a 32-byte boundary. The game reads where the code of each ends (the overlays of assetmanager_all.cpp).
+     The files are in src/ or, while the game links the original of one, in obj/. Their pooled functions and
+     class tables (linkonce/) have the same file names and stay in their places. */
+  .text     0x800034A0 : { *(EXCLUDE_FILE(*src/common/frontend/screens/screens_all.o *obj/common/frontend/screens/screens_all.o *src/common/tourneylogic/tourneylogic_all.o *obj/common/tourneylogic/tourneylogic_all.o) .text)
+    . = ALIGN(32); *src/common/frontend/screens/screens_all.o(.text) *obj/common/frontend/screens/screens_all.o(.text)
+    PROVIDE(lbl_8052A208 = .);
+    . = ALIGN(32); *src/common/tourneylogic/tourneylogic_all.o(.text) *obj/common/tourneylogic/tourneylogic_all.o(.text)
+    PROVIDE(lbl_805A2BB0 = .); . = ALIGN(32); }
   .ctordtor 0x805A2BC0 : { *(.ctordtor) }
   .rodata   0x805A2DA0 : { *(.rodata) }
   .data     0x8060F120 : { *(.data) }
