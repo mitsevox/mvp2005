@@ -979,7 +979,7 @@ snd/sx87d16.c:
 
 snd/satospkr.c:
 	.text       start:0x803B3494 end:0x803B3B98
-	.rodata     start:0x806098B8 end:0x8060990C
+	.rodata     start:0x806098B8 end:0x80609910
 	.bss        start:0x806AA4E4 end:0x806AA500
 
 snd/sclcptch.c:
