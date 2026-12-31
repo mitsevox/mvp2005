@@ -19848,8 +19848,8 @@ int cSeasonSchedule::GetPlayoffStage()
 void cSeasonSchedule::AddNextMajorRound(int day)
 {
     if (!IsWorldSeriesOver()) {
-        unsigned int divisionEnd = mDivisionSeriesGames * 4;
-        unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+        unsigned int divisionEnd = (mDivisionSeriesGames + mDivisionSeriesGames) * 2;
+        unsigned int leagueEnd = mDivisionSeriesGames * 4 + mLeagueSeriesGames * 2;
         unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
         unsigned int secondSeries = divisionEnd + mLeagueSeriesGames;
         unsigned int worldSeries = secondSeries + mLeagueSeriesGames;
