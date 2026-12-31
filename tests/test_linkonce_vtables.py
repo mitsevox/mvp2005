@@ -28,18 +28,23 @@ class Vtables(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
 
-    def gather(self, tables, *flags, kind=ADDR32):
-        """Run the tool on an object with these tables, {name: (words, {offset: function})}:
-        (the object it wrote, what it printed, its exit status)."""
+    def object(self, tables, file, kind=ADDR32):
+        """Write an object with these tables, {name: (words, {offset: function})}, and return its path."""
         functions = sorted({f for _, pointers in tables.values() for f in pointers.values()})
         sections = [(".gnu.linkonce.d." + name, 1, struct.pack(f">{len(words)}I", *words))
                     for name, (words, _) in tables.items()]
         symbols = [("", 0, 0, 0, 0, 0)] + [(f, 0, 0, 1, 0, 0) for f in functions]
         relocs = {i + 1: [(off, kind, functions.index(f) + 1, 0) for off, f in pointers.items()]
                   for i, (_, pointers) in enumerate(tables.values()) if pointers}
-        path, listing, out = self.dir / "game.o", self.dir / "game.rsp", self.dir / "out" / "tables.o"
-        elf(path, sections, symbols[1:], relocs)
-        listing.write_text(f"{path}\n")
+        elf(self.dir / file, sections, symbols[1:], relocs)
+        return self.dir / file
+
+    def gather(self, tables, *flags, kind=ADDR32, also=None):
+        """Run the tool on an object with these tables, and on a second one with those of also:
+        (the object it wrote, what it printed, its exit status)."""
+        listing, out = self.dir / "game.rsp", self.dir / "out" / "tables.o"
+        paths = [self.object(tables, "game.o", kind), *([self.object(also, "also.o")] if also else [])]
+        listing.write_text("".join(f"{path}\n" for path in paths))
         printed, status = io.StringIO(), 0
         read = lambda address, size: self.ORIGINAL[address - BASE:address - BASE + size]
         known = mock.Mock(by_name=self.NAMES, by_address=self.TABLES)
@@ -112,6 +117,12 @@ class Vtables(unittest.TestCase):
         _, printed, status = self.gather({"_vt.5First": self.FIRST}, "--strict")
         self.assertIn("_vt.6Second: absent, our object does not make it", printed)
         self.assertEqual(status, 1)
+
+    def test_the_second_object_has_what_the_first_lacks(self):
+        obj, printed, status = self.gather({"_vt.5First": self.FIRST}, "--strict",
+                                           also={"_vt.5First": ([0, 0], {4: "Update"}), "_vt.6Second": self.SECOND})
+        self.assertEqual((printed, status), ("", 0))
+        self.assertEqual(self.tables(obj), {"_vt.5First": 0, "_vt.6Second": 8})
 
     def test_any_other_relocation_stops_the_tool(self):
         _, _, status = self.gather({"_vt.5First": self.FIRST}, kind=REL24)

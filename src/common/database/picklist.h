@@ -252,6 +252,16 @@ protected:
     int mStorage[N];  // 0x18
 };
 
+// A list with room for N organizations.
+template <int N>
+class cOrganizationList : public cPickList<int> {
+public:
+    cOrganizationList() : cPickList<int>(mStorage, N) {}
+
+protected:
+    int mStorage[N];  // 0x18
+};
+
 // A list with room for N players.
 template <int N>
 class cPlayerList : public cPickList<int> {

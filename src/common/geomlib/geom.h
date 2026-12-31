@@ -308,6 +308,101 @@ inline void v3subfrom(COORD3* r, const COORD3& v) {
     r->z -= v.z;
 }
 
+// A plane: the points p with x*p.x + y*p.y + z*p.z + w == 0. x, y and z are its normal.
+struct GeomPlane : public GeomCoord4 {
+    float& D() { return w; }
+    const float& D() const { return w; }
+    // The normal (x, y, z).
+    COORD3& Normal() { return *(COORD3*)this; }
+    const COORD3& Normal() const { return *(const COORD3*)this; }
+    GeomPlane(float a, float b, float c, float d) {
+        Set(a, b, c, d);
+    }
+    // Sets the four coefficients and returns the plane.
+    GeomPlane& Set(float a, float b, float c, float d) {
+        x = a;
+        y = b;
+        z = c;
+        w = d;
+        return *this;
+    }
+    // Leaves the coefficients unset.
+    GeomPlane() {
+        // FAKEMATCH: nothing reads this; it keeps the constructor a call.
+        static const int kNumFloats = 4;
+    }
+};
+
+// How far the point p is in front of the plane.
+inline float PlaneDistance(const GeomPlane& plane, const COORD4& p) {
+    return plane.x * p.x + plane.y * p.y + plane.z * p.z + plane.w * p.w;
+}
+
+// The plane with normal n through the point p.
+inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
+    return GeomPlane(n.x, n.y, n.z, -v3dot(v4xyz(n), v4xyz(p)));
+}
+
+// The plane's normal (a, b, c) times m, the normal a row vector.
+inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
+    const COORD3* rows = &m3row(m, 0);
+    return GeomVec3(rows[0].x * plane.x + rows[1].x * plane.y + rows[2].x * plane.z,
+                    rows[0].y * plane.x + rows[1].y * plane.y + rows[2].y * plane.z,
+                    rows[0].z * plane.x + rows[1].z * plane.y + rows[2].z * plane.z);
+}
+
+// The plane's normal turned by m, the normal a row vector.
+inline GeomVec3 v3mult(const COORD3& v, const MATRIX4& m) {
+    return GeomVec3(m.m44[0][0] * v.x + m.m44[1][0] * v.y + m.m44[2][0] * v.z,
+                    m.m44[0][1] * v.x + m.m44[1][1] * v.y + m.m44[2][1] * v.z,
+                    m.m44[0][2] * v.x + m.m44[1][2] * v.y + m.m44[2][2] * v.z);
+}
+
+// v turned by m's axes, v a row vector; v keeps its w.
+inline GeomVec4 v4rotate(const COORD4& v, const MATRIX4& m) {
+    return GeomVec4(m.m44[0][0] * v.x + m.m44[1][0] * v.y + m.m44[2][0] * v.z,
+                    m.m44[0][1] * v.x + m.m44[1][1] * v.y + m.m44[2][1] * v.z,
+                    m.m44[0][2] * v.x + m.m44[1][2] * v.y + m.m44[2][2] * v.z, v.w);
+}
+
+// The plane moved by m, a rotation and a translation.
+inline GeomPlane TransformPlane(const GeomPlane& plane, const MATRIX4& m) {
+    GeomPlane r;
+    v3copy(&r.Normal(), v3mult(plane.Normal(), m));
+    r.D() = plane.D() - v3dot(v4xyz(m4row(m, 3)), r.Normal());
+    return r;
+}
+
+// A matrix that an operation returns, as GeomVec4 is for a vector.
+struct GeomMatrix {
+    MATRIX4 mMatrix;
+    // Leaves the matrix unset.
+    GeomMatrix() {
+        // FAKEMATCH: nothing reads this; it keeps the constructor a call.
+        static const int kNumFloats = 16;
+    }
+    operator const MATRIX4&() const { return mMatrix; }
+};
+
+inline MATRIX4& m4copy(MATRIX4* r, const MATRIX4& m) {
+    *r = m;
+    return *r;
+}
+
+// a * b.
+inline GeomMatrix m4mult(const MATRIX4& a, const MATRIX4& b) {
+    GeomMatrix r;
+    for (int i = 0; i < 4; i++) {
+        const COORD4& v = m4row(a, i);
+        COORD4& row = m4row(r.mMatrix, i);
+        row.x = v.x * b.m44[0][0] + v.y * b.m44[1][0] + v.z * b.m44[2][0] + v.w * b.m44[3][0];
+        row.y = v.x * b.m44[0][1] + v.y * b.m44[1][1] + v.z * b.m44[2][1] + v.w * b.m44[3][1];
+        row.z = v.x * b.m44[0][2] + v.y * b.m44[1][2] + v.z * b.m44[2][2] + v.w * b.m44[3][2];
+        row.w = v.x * b.m44[0][3] + v.y * b.m44[1][3] + v.z * b.m44[2][3] + v.w * b.m44[3][3];
+    }
+    return r;
+}
+
 // An axis-aligned bounding box.
 struct GeomBox {
     GeomCoord4 mMin;  // 0x00
@@ -371,95 +466,6 @@ struct GeomBox {
         if (mMax.z < centre.z + radius) mMax.z = centre.z + radius;
     }
 };
-
-// A plane: the points p with x*p.x + y*p.y + z*p.z + w == 0. x, y and z are its normal.
-struct GeomPlane : public GeomCoord4 {
-    float& D() { return w; }
-    const float& D() const { return w; }
-    // The normal (x, y, z).
-    COORD3& Normal() { return *(COORD3*)this; }
-    const COORD3& Normal() const { return *(const COORD3*)this; }
-    // Defined out of line (0x8035F4E4).
-    GeomPlane();
-    GeomPlane(float a, float b, float c, float d) {
-        Set(a, b, c, d);
-    }
-    // Sets the four coefficients and returns the plane.
-    GeomPlane& Set(float a, float b, float c, float d) {
-        x = a;
-        y = b;
-        z = c;
-        w = d;
-        return *this;
-    }
-};
-
-// How far the point p is in front of the plane.
-inline float PlaneDistance(const GeomPlane& plane, const COORD4& p) {
-    return plane.x * p.x + plane.y * p.y + plane.z * p.z + plane.w * p.w;
-}
-
-// The plane with normal n through the point p.
-inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
-    return GeomPlane(n.x, n.y, n.z, -v3dot(v4xyz(n), v4xyz(p)));
-}
-
-// The plane's normal (a, b, c) times m, the normal a row vector.
-inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
-    const COORD3* rows = &m3row(m, 0);
-    return GeomVec3(rows[0].x * plane.x + rows[1].x * plane.y + rows[2].x * plane.z,
-                    rows[0].y * plane.x + rows[1].y * plane.y + rows[2].y * plane.z,
-                    rows[0].z * plane.x + rows[1].z * plane.y + rows[2].z * plane.z);
-}
-
-// The plane's normal turned by m, the normal a row vector.
-inline GeomVec3 v3mult(const COORD3& v, const MATRIX4& m) {
-    return GeomVec3(m.m44[0][0] * v.x + m.m44[1][0] * v.y + m.m44[2][0] * v.z,
-                    m.m44[0][1] * v.x + m.m44[1][1] * v.y + m.m44[2][1] * v.z,
-                    m.m44[0][2] * v.x + m.m44[1][2] * v.y + m.m44[2][2] * v.z);
-}
-
-// v turned by m's axes, v a row vector; v keeps its w.
-inline GeomVec4 v4rotate(const COORD4& v, const MATRIX4& m) {
-    return GeomVec4(m.m44[0][0] * v.x + m.m44[1][0] * v.y + m.m44[2][0] * v.z,
-                    m.m44[0][1] * v.x + m.m44[1][1] * v.y + m.m44[2][1] * v.z,
-                    m.m44[0][2] * v.x + m.m44[1][2] * v.y + m.m44[2][2] * v.z, v.w);
-}
-
-// The plane moved by m, a rotation and a translation.
-inline GeomPlane TransformPlane(const GeomPlane& plane, const MATRIX4& m) {
-    GeomPlane r;
-    v3copy(&r.Normal(), v3mult(plane.Normal(), m));
-    r.D() = plane.D() - v3dot(v4xyz(m4row(m, 3)), r.Normal());
-    return r;
-}
-
-// A matrix that an operation returns, as GeomVec4 is for a vector.
-struct GeomMatrix {
-    MATRIX4 mMatrix;
-    // Defined out of line (0x8035F4E8).
-    GeomMatrix();
-    operator const MATRIX4&() const { return mMatrix; }
-};
-
-inline MATRIX4& m4copy(MATRIX4* r, const MATRIX4& m) {
-    *r = m;
-    return *r;
-}
-
-// a * b.
-inline GeomMatrix m4mult(const MATRIX4& a, const MATRIX4& b) {
-    GeomMatrix r;
-    for (int i = 0; i < 4; i++) {
-        const COORD4& v = m4row(a, i);
-        COORD4& row = m4row(r.mMatrix, i);
-        row.x = v.x * b.m44[0][0] + v.y * b.m44[1][0] + v.z * b.m44[2][0] + v.w * b.m44[3][0];
-        row.y = v.x * b.m44[0][1] + v.y * b.m44[1][1] + v.z * b.m44[2][1] + v.w * b.m44[3][1];
-        row.z = v.x * b.m44[0][2] + v.y * b.m44[1][2] + v.z * b.m44[2][2] + v.w * b.m44[3][2];
-        row.w = v.x * b.m44[0][3] + v.y * b.m44[1][3] + v.z * b.m44[2][3] + v.w * b.m44[3][3];
-    }
-    return r;
-}
 
 // Sets r's sixteen elements, row by row.
 inline void m4set(MATRIX4* r, float m00, float m01, float m02, float m03, float m10, float m11,

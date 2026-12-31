@@ -125,7 +125,7 @@ public:
 
     cPlayerList<kMaxPlayers> mPlayers;  // 0x00000 who can be picked
     cTeamList<130> mTurns;              // 0x032E0 the clubs, in the order they pick
-    cPickListOf<int, 40> mStaffTurns;   // 0x03500 the organizations, in the order they pick staff
+    cOrganizationList<40> mStaffTurns;  // 0x03500 the organizations, in the order they pick staff
     cPickListOf<int, kMaxStaff> mStaff; // 0x035B8 the staff who can be picked for a job
     cDraftPick mPicks[kMaxPlayers];     // 0x03CC8 for each of mPlayers
     int mRound;                         // 0x107E8
