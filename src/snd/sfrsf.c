@@ -5,20 +5,6 @@ void SFILTER_rsfsetpitch(RSFSTATE *state, int pitch) {
     state->pitch = pitch;
 }
 
-// Clears phase and history and selects linear interpolation when requested.
-void SFILTER_rsfinit(RSFSTATE *state, int, int quality) {
-    state->link.filter = SFILTER_rsf;
-    state->link.restore = 0;
-    state->phase = 0;
-    state->historyCount = state->primed = 0;
-    if (quality == 0) {
-        state->resample = rsflc;
-    }
-    for (int i = 0; i < 4; ++i) {
-        state->history[i] = 0.0f;
-    }
-}
-
 // Plays samples at another speed. The four samples before the position are kept between blocks, because the
 // resampler reads around it. At the original speed the samples only pass through.
 int SFILTER_rsf(void *data, int count, void *input, void *output, int) {
@@ -107,4 +93,18 @@ int SFILTER_rsf(void *data, int count, void *input, void *output, int) {
     state->history[3] = last[3];
     state->phase &= 0xFFFF;
     return count;
+}
+
+// Clears phase and history and selects linear interpolation when requested.
+void SFILTER_rsfinit(RSFSTATE *state, int, int quality) {
+    state->link.filter = SFILTER_rsf;
+    state->link.restore = 0;
+    state->phase = 0;
+    state->historyCount = state->primed = 0;
+    if (quality == 0) {
+        state->resample = rsflc;
+    }
+    for (int i = 0; i < 4; ++i) {
+        state->history[i] = 0.0f;
+    }
 }

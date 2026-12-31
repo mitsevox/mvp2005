@@ -1097,7 +1097,7 @@ snd/sfir8.c:
 
 snd/sflpf.c:
 	.text       start:0x803B6514 end:0x803B66CC
-	.rodata     start:0x80609BA0 end:0x80609BF0
+	.rodata     start:0x80609BA0 end:0x80609BB8
 
 snd/sfrsf.c:
 	.text       start:0x803B66CC end:0x803B6A08

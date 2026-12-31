@@ -3,9 +3,16 @@
 Walks the ways of playing that the game allows, from the one that the caller got last, and returns the next one that the
 sample allows too. The device bits (0x70C) and the bits for mono, stereo and surround (0x60) are tested one after the other.
 
+Exact through a labelled fake match. Percentages are from `tools/match/trial.py`; the target has 47 instructions.
+
 | Form | Result |
 | --- | --- |
-| Committed: one loop that builds the common bits step by step (67.34% in objdiff) | 42 instructions for the target's 47, 38.2% in trial.py |
+| Committed: `shared` is set twice to a test that nothing reads (the two `// FAKEMATCH:` lines) | identical |
+| Committed form without the first line | 95.7%, 47 instructions |
+| Committed form without the second line | 33.3%, 43 instructions |
+| Committed form without both lines | 31.1%, 43 instructions |
+| Without both lines, `common = 0;` before the first `continue` | 71.0%, 46 instructions |
+| The first version: a local for the space bits in one branch, the sound's mode read three times | 38.2%, 42 instructions |
 
-The target reads the index through its pointer again after each test and keeps the sample's mode twice, in r9 and r10. No
-plain form tried so far makes it do so.
+Without the second line GCC joins the two `continue` paths. Without the first one the device bits of the sound are read and
+tested in another order. `shared = 0;` in the place of either line gives the same code as no line there.

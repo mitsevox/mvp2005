@@ -18,17 +18,6 @@ void SNDI_equalpower(SNDGAINPAIR *pair, float first, float second, float azimuth
     pair->second = SNDI_cos(angle);
 }
 
-// Returns the precomputed gain for each speaker at the requested azimuth.
-void SNDI_aztospkrvol(int azimuth, float *levels) {
-    int angle = (azimuth >> 8) & 255;
-    for (int i = 0; i < sndgs.sso.set.outputchannels; ++i) {
-        levels[i] = (unsigned int)sndaztospkr[i][angle] * (1.0f / 255.0f);
-    }
-    if (Snd::gFoldDownTarget == Snd::FOLDDOWNTARGET_5POINT1) {
-        levels[Snd::CHANNEL_LFE] = 0.0f;
-    }
-}
-
 // Packs a gain of 0 to 1 into the byte the speaker table keeps.
 static inline unsigned char GainToByte(float gain) {
     return SNDI_ftoiround(gain * 255.0f);
@@ -79,6 +68,17 @@ void SNDI_precalcaztospkrvol() {
                 }
             }
         }
+    }
+}
+
+// Returns the precomputed gain for each speaker at the requested azimuth.
+void SNDI_aztospkrvol(int azimuth, float *levels) {
+    int angle = (azimuth >> 8) & 255;
+    for (int i = 0; i < sndgs.sso.set.outputchannels; ++i) {
+        levels[i] = (unsigned int)sndaztospkr[i][angle] * (1.0f / 255.0f);
+    }
+    if (Snd::gFoldDownTarget == Snd::FOLDDOWNTARGET_5POINT1) {
+        levels[Snd::CHANNEL_LFE] = 0.0f;
     }
 }
 
