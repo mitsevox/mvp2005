@@ -29,25 +29,32 @@ int SNDPKTPLAY_overhead(int maxpackets) {
 
 // Gives the driver its part of the caller's memory before claiming a packet slot.
 int SNDPKTPLAY_create(void (*release)(void *, void *), void (*frames)(int, int, void *), void *client, void *memory, int size) {
+    SNDPACKETCHAN *channel;
+    void *platformmem;
+    int result;
     int handle = 0;
+
     SNDSYS_entercritical();
     for (; handle < sndgs.sso.set.maxstreams; ++handle) {
         if (!sndpps.ppc[handle]) {
-            break;
+            result = SNDPLATFORM_packetplaycreate(handle, memory);
+            goto found;
         }
     }
-    if (handle == sndgs.sso.set.maxstreams) {
-        SNDSYS_leavecritical();
-        return SNDERR_ALLOCATE;
-    }
-    if (SNDPLATFORM_packetplaycreate(handle, memory) < 0) {
+    SNDSYS_leavecritical();
+    return SNDERR_ALLOCATE;
+
+found:
+    if (result < 0) {
         SNDSYS_leavecritical();
         return SNDERR_MEM;
     }
-    SNDPACKETCHAN *channel = (SNDPACKETCHAN *)((char *)memory + SNDPLATFORM_packetoverhead());
+    platformmem = memory;
+    memory = (char *)memory + SNDPLATFORM_packetoverhead();
+    channel = (SNDPACKETCHAN *)memory;
     size -= SNDPLATFORM_packetoverhead();
     channel->maxpackets = (size - sizeof(SNDPACKETCHAN)) / sizeof(SNDPACKETENTRY);
-    channel->pplatformmem = memory;
+    channel->pplatformmem = platformmem;
     channel->preleasefunc = release;
     channel->pframesfunc = frames;
     channel->pclientdata = client;

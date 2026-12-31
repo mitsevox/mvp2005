@@ -300,8 +300,7 @@ MVP once the struct below is fixed; 97 of them (16 files) are linked as units so
   only when the functions it calls and the functions calling it agree with the source, checked
   with `tools/research/relocnames.py` and the reference-build names.
 - **Units.** Only whole files that match in place are linked; `config/GV4E69-rev0/imported_units.tsv`
-  has one row per file. `spktplay.c` is parked: 13 of 14 functions match but MVP's `SNDPKTPLAY_create` is
-  0xF4 bytes to nfsmw's 0xE8 (the same stores, but a different block order and one fewer saved
-  register; about 20 source shapes tried, none reproduce it). `SNDAEMSI_timerupdate`
+  has one row per file. `spktplay.c` links with MVP's own form of `SNDPKTPLAY_create`, which is 0xF4 bytes
+  here and 0xE8 in nfsmw (`source-form` row at 0x803B4D08). `SNDAEMSI_timerupdate`
   (`saemstimupdt.c`) calls its clients through inline assembly in our source (`assembly` row at
   0x803A7BB0).
