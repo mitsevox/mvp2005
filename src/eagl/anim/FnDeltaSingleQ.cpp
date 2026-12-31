@@ -1,10 +1,8 @@
-#pragma implementation "FnDeltaSingleQ.h"
-
 #include "eagl/anim/FnDeltaSingleQ.h"
 
 namespace EAGLAnim {
 
-// The same where a turns about x only and b about y only.
+// The rotation a followed by the rotation b, where a turns about x only and b about y only.
 static inline void QuatMultiplyXY(const COORD4& a, const COORD4& b, COORD4& result) {
     result.x = a.x * b.w;
     result.y = a.w * b.y;
@@ -12,7 +10,7 @@ static inline void QuatMultiplyXY(const COORD4& a, const COORD4& b, COORD4& resu
     result.w = a.w * b.w;
 }
 
-// The rotation a followed by the rotation b, where a turns about x only.
+// The same where only a turns about one axis, x.
 static inline void QuatMultiplyByX(const COORD4& a, const COORD4& b, COORD4& result) {
     result.x = a.x * b.w + a.w * b.x;
     result.y = a.x * b.z + a.w * b.y;

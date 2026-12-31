@@ -1,8 +1,6 @@
 #ifndef EAGL_ANIM_FNDELTACHAN_H
 #define EAGL_ANIM_FNDELTACHAN_H
 
-#pragma interface
-
 #include "eagl/anim/BoneMask.h"
 #include "eagl/anim/DeltaCompressedData.h"
 #include "eagl/anim/FnAnimWithMap.h"

@@ -1,5 +1,3 @@
-#pragma implementation "FnDeltaChan.h"
-
 #include "eagl/anim/FnDeltaChan.h"
 #include "eagl/quatblend.h"
 

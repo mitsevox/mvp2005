@@ -1,5 +1,4 @@
 #include "eagl/anim/FnRawPoseChannel.h"
-#include "eagl/anim/BoneMask.h"
 #include "eagl/anim/RawPoseChannel.h"
 
 namespace EAGLAnim {

@@ -1,8 +1,6 @@
 #ifndef EAGL_ANIM_FNDELTASINGLEQ_H
 #define EAGL_ANIM_FNDELTASINGLEQ_H
 
-#pragma interface
-
 #include "eagl/anim/BoneMask.h"
 #include "eagl/anim/DeltaSingleQ.h"
 #include "eagl/anim/FnAnimWithMap.h"

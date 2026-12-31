@@ -1,5 +1,3 @@
-#pragma implementation "FnDeltaQFast.h"
-
 #include "eagl/anim/FnDeltaQFast.h"
 #include "eagl/animmath.h"
 

@@ -1,5 +1,4 @@
 #include "eagl/anim/FnRunBlender.h"
-#include "eagl/anim/BoneMask.h"
 #include "eagl/anim/FnPhaseChan.h"
 #include "eagl/anim/FnPoseBlender.h"
 #include "eagl/anim/MemoryPoolManager.h"

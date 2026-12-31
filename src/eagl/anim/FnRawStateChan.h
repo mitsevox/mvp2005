@@ -7,7 +7,6 @@
 
 namespace EAGLAnim {
 
-// The state channel stores keys over a fixed frame count.
 // One key of a raw state channel: its time, then the packed state.
 class StateKey {
 public:
@@ -21,6 +20,7 @@ public:
     unsigned char* mData;
 };
 
+// The state channel stores keys over a fixed frame count.
 class RawStateChannel : public AnimMemoryMap {
 public:
     // How one field of the state is packed in a key: 3 bits for the packing, 2 for the size less
@@ -51,8 +51,7 @@ public:
     unsigned short mFields[1];
 };
 
-// The raw state channel evaluates the state at the interval's end. In progress.
-// Only the shared player prefix is declared here.
+// Plays a channel of packed states: the state of the last key at or before the time.
 class FnRawStateChan : public FnAnimWithMap {
 public:
     FnRawStateChan() : mCurrentKey(0) { mKind = AnimTypeId::RawState; }

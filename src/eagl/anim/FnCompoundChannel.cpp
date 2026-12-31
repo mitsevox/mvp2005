@@ -1,9 +1,6 @@
 #include "eagl/anim/FnCompoundChannel.h"
 #include "eagl/anim/BoneMask.h"
-#include "eagl/anim/FnPhaseChan.h"
 #include "eagl/anim/MemoryPoolManager.h"
-#include "eagl/anim/PoseAnim.h"
-#include "eagl/anim/RawEventChannel.h"
 
 namespace EAGLAnim {
 
