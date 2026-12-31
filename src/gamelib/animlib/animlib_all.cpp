@@ -1244,8 +1244,8 @@ void cSceneObject::SaveRotation(unsigned int** stream)
 // Turns the object to between two recorded rotations. Two quaternions are mixed as quaternions and
 // two sets of angles an angle at a time; when only one is a quaternion, the object takes it as it
 // is.
-void cSceneObject::BlendRotation(const unsigned int** from, const unsigned int** to, float t,
-                                 int fromQuat, int toQuat)
+void cSceneObject::BlendRotation(const unsigned int** from, const unsigned int** to,
+                                 const float t, int fromQuat, int toQuat)
 {
     COORD3 fromAngles;
     COORD3 toAngles;
@@ -4500,12 +4500,13 @@ int cWarpObject::LoadAnimations(int flags, cWarpPlayback* playbacks, int count, 
         slots[i] = MarkSlotByKey(flags, playbacks[i].mAnimName, playbacks[i].mFraction);
     for (i = 0; i < count; ++i) {
         if (slots[i] < 0) {
+            cAnimInfo* info = playbacks[i].mInfo;
             int slot = TakeSlot(flags);
             if (slot < 0) {
-                found = 0;
                 mMissing.mDuration = 0.0f;
                 mMissing.mAnimation = 0;
                 mMissing.mAuxiliary = 0;
+                found = 0;
                 mMissing.mKey = playbacks[i].mAnimName;
                 cAnimationEventList& events = playbacks[i].mInfo->GetEvents();
                 if (events.GetCount()) {
@@ -4520,6 +4521,9 @@ int cWarpObject::LoadAnimations(int flags, cWarpPlayback* playbacks, int count, 
                                                        &bank[slot].mDuration,
                                                        &bank[slot].mAnimation,
                                                        &bank[slot].mAuxiliary);
+                // FAKEMATCH: never true here; the addresses below are worked out again behind it.
+                if (slot < 0 && !info)
+                    return 0;
                 if (!bank[slot].mAnimation)
                     found = 0;
                 if (!alternate && bank[slot].mDuration == 0.0f) {
