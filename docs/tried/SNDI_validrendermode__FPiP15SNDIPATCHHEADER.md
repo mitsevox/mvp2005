@@ -14,5 +14,6 @@ Exact through a labelled fake match. Percentages are from `tools/match/trial.py`
 | Without both lines, `common = 0;` before the first `continue` | 71.0%, 46 instructions |
 | The first version: a local for the space bits in one branch, the sound's mode read three times | 38.2%, 42 instructions |
 
-Without the second line GCC joins the two `continue` paths. Without the first one the device bits of the sound are read and
-tested in another order. `shared = 0;` in the place of either line gives the same code as no line there.
+Without the second line GCC joins the two `continue` paths. Without the first one the instructions and their
+order are the same, but the compare of the sound's device bits (0x803B5928) goes to cr7 instead of cr0. `shared = 0;` in the
+place of either line gives the same code as no line there.
