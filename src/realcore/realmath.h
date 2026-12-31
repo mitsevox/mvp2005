@@ -159,7 +159,8 @@ struct Matrix4Value {
 
 // The identity matrix.
 extern Matrix4Value gIdentityMatrix;
-// The same matrix as a constant, for matrices that start out as the identity.
+// The identity matrices as constants, for matrices that start out as the identity.
+extern const MATRIX3 identitymatrix3;
 extern const MATRIX4 identitymatrix4;
 
 // The zero vector (all three 0).

@@ -36,8 +36,8 @@ too when the instructions of main.dol that read a shared text are not the same o
 
 It also fails when a row lies outside the unit's range in splits.txt, when a filler is not 4 zero
 bytes, when something in the object points at one, or when the section does not end up at the size in
-splits.txt. Fewer than 8 zero bytes in front of a row or at the end may be missing: they are the
-linker's fill in front of an 8-byte edge.
+splits.txt. Up to 3 zero bytes in front of a multiple of 4, and up to 7 in front of a multiple of 8,
+may be missing in front of a row or at the end: they are the linker's fill.
 
 usage: leftover_data.py [--unfinished] --unit <unit> <object>   (configure.py runs it for units with rows)
        leftover_data.py check     (the list's form and the reads; for each unit the bytes that are
@@ -533,8 +533,8 @@ def find_shared(elf, index, start, end, dol, ranges, places=None):
 
 
 def is_fill(section, start, end, dol):
-    """Whether start..end is what the linker leaves empty in front of an 8-byte edge."""
-    return 0 < end - start < 8 and (section in NO_BYTES or not any(dol.read(start, end)))
+    """Whether start..end is what the linker leaves empty in front of an edge of up to 8 bytes at end."""
+    return 0 < end - start < min(8, end & -end) and (section in NO_BYTES or not any(dol.read(start, end)))
 
 
 def fill_common(elf, rows):

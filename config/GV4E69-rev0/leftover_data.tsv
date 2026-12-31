@@ -124,7 +124,7 @@ eagl/transform.cpp	.rodata	leftover	0x8060C75C	0x8060C764	floats 1, -1, of a fun
 eagl/transform.cpp	.rodata	leftover	0x8060C770	0x8060C784	floats 0, 0, 1, 0, 1, of functions the linker dropped between AppendTranslate and PrependScale
 eagl/transform.cpp	.rodata	leftover	0x8060C788	0x8060C7A4	floats 1, 0, 0, 0, 1, 0, 1, of functions the linker dropped between PrependScale and BuildSQT
 eagl/transform.cpp	.rodata	leftover	0x8060C7B4	0x8060C7B8	a zero word after BuildQT's constants, a constant or the padding at the end
-eagl/transform.cpp	.bss	room	0x806AA944	0x806AA984	0x40 bytes between state.o's word and texturerc_cmn.o's Verbosity control, where neither SN map has any. By their size a matrix; of the files between the two, tar, tevstage, transform and texturerc, the one that works on matrices
+eagl/transform.cpp	.bss	room	0x806AA944	0x806AA984	0x40 bytes between state.o's word and texturerc_cmn.o's Verbosity control, where neither SN map has any. The file is a guess: by their size they are a matrix, and of the files between the two, tar, tevstage, transform and texturerc, this is the one that works on matrices
 eagl/viewport.cpp	.rodata	leftover	0x8060C7F0	0x8060C808	the text EAGL::GCBuffer::mbegin of a header. With it the file has the 0xB0 bytes that both SN maps give viewport.o
 eagl/viewport.cpp	.rodata	leftover	0x8060C88C	0x8060C8A0	four floats 1 and the padding after them, behind the last constant our code uses
 eagl/viewport.cpp	.rodata	filler	0x8060C8A0	0x8060C8A0	our object pads 4 bytes at its end; the leftovers' padding is the one the game has
@@ -199,7 +199,7 @@ gc/nativepad.cpp	.rodata	leftover	0x805A38C0	0x805A38F0	path string of geomskele
 gc/nativepad.cpp	.rodata	leftover	0x805A3990	0x805A39B0	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/nativepad.cpp	.rodata	leftover	0x805A39B0	0x805A3A30	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
 gc/nativepad.cpp	.rodata	filler	0x805A3A70	0x805A3A70	our object pads 4 bytes before the unsigned-to-float double; with the leftovers in place it needs none
-gc/nativepad.cpp	.bss	room	0x806E01A8	0x806E0210	104 bytes at the start of the common block, in front of this file's two, which are the first that code reads. Only a class's static members stand there; which class had these is not known
+gc/nativepad.cpp	.bss	room	0x806E01A8	0x806E0210	104 bytes at the start of the common block, in front of this file's two, which are the first that code reads. Only a class's static members stand there; which class had these is not known, and that they are this file's is a guess
 gc/headersonly.cpp	.rodata	leftover	0x805A3B9C	0x805A3BCC	path string of geomsphere.h, from an inline the game never uses
 gc/headersonly.cpp	.rodata	leftover	0x805A3BCC	0x805A3C00	path string of geomspheremesh.h, from an inline the game never uses
 gc/headersonly.cpp	.rodata	leftover	0x805A3C00	0x805A3C30	path string of geomskeleton.h, from an inline the game never uses
@@ -300,7 +300,7 @@ gc/arampool.cpp	.rodata	leftover	0x805A2E48	0x805A2E78	path string of geomskelet
 gc/arampool.cpp	.rodata	leftover	0x805A2F18	0x805A2F38	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 38 other places
 gc/arampool.cpp	.rodata	leftover	0x805A2F38	0x805A2FB8	formats that print two, three and four floats in a row, of unused inlines that no source names, between those three strings and tp.h's path
 gc/arampool.cpp	.rodata	leftover	0x805A2FDC	0x805A301C	strings MVP ARAM POOL MANAGER, ARAM Pool A and nameless ARAM allocation, of functions the linker dropped
-gc/arampool.cpp	.data	leftover	0x8060F120	0x8060F128	8 zero bytes in front of discdrive.cpp's data: variables of the dropped functions. Of the two files that are linked before it, graphicsconstants.cpp has only constants
+gc/arampool.cpp	.data	leftover	0x8060F120	0x8060F128	8 zero bytes in front of discdrive.cpp's data: variables of the dropped functions. The file is a guess: of the two files that are linked before it, graphicsconstants.cpp has only constants
 gc/graphicsconstants.cpp	.rodata	leftover	0x805A309C	0x805A30BC	strings PreMorph, Morph and ClearMorph
 gc/graphicsconstants.cpp	.rodata	leftover	0x805A30BC	0x805A3128	27 words of constants of dropped functions
 common/headersonly1.cpp	.rodata	leftover	0x805B1E2C	0x805B1E5C	path string of geomsphere.h, from an inline the game never uses
@@ -580,7 +580,7 @@ gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x80605674	0x80605694	eight flo
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806056BC	0x806056D4	six floats of functions the linker dropped, between QuaternionToAngles and DistanceToGroundSegment
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806056E0	0x80605704	nine floats of functions the linker dropped, between DistanceToSegment and cAnimationState::SetHeading
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x8060570C	0x80605788	three zeros, the constant that turns a whole number into a double, the formats "%d" and "%f" and the path of tokenizedcommandfactory.cpp, of functions the linker dropped
-dolphin/odemustubs/DebuggerDriver.c	.sdata	leftover	0x806EF35C	0x806EF380	zero bytes at the end of the small data. The section's end is rounded up to 32, so more than 4 of them were a file's own; this is the last file in link order with small data that is known
+dolphin/odemustubs/DebuggerDriver.c	.sdata	leftover	0x806EF35C	0x806EF380	zero bytes at the end of the small data. The section's end is rounded up to 32, so more than 4 of them were a file's own. The file is a guess: this is the last one in link order with small data that is known
 dolphin/vm/VM.c	.sbss	room	0x806EF938	0x806EF93C	one word behind sInitialized. Both SN maps give VM.o 0x1C bytes here, one word more than its functions use
 eagl/bitfield.cpp	.rodata	leftover	0x8060D958	0x8060D970	the class's name, for its allocations. Both SN maps give bitfield.o these 0x18 bytes
 eagl/fonteagl.cpp	.bss	room	0x806AAB1C	0x806AAB20	the word before EAGLFont::savestate. Both SN maps give fonteagl.o 0x40 bytes of .bss with savestate 4 bytes in, and no name for the first word
@@ -597,7 +597,7 @@ realcore/realmath/rmv3flot.cpp	.rodata	leftover	0x8060E998	0x8060E99C	1 / (2 pi)
 realcore/realmem/aramalloc.cpp	.rodata	leftover	0x8060DC0C	0x8060DD84	the messages of the dropped functions. The FIFA map gives aramalloc.cpp 0x178 bytes
 realcore/realmem/aramalloc_debug.cpp	.rodata	leftover	0x8060DD84	0x8060DF44	all that is left of the file: the texts of its reports. The FIFA map gives aramalloc_debug.cpp 0x1C0 bytes
 realcore/realmem/bmem.cpp	.rodata	leftover	0x8060DF44	0x8060DF50	all that is left of the file: its name for allocations. The FIFA map gives bmem.cpp 0xC bytes
-realcore/realmem/memvars.cpp	.sdata	leftover	0x806EE9F8	0x806EEA00	8 zero bytes between memalloc.cpp's variable and memvalid.cpp's. Of the files between the two, this is the one with the library's variables
+realcore/realmem/memvars.cpp	.sdata	leftover	0x806EE9F8	0x806EEA00	8 zero bytes between memalloc.cpp's variable and memvalid.cpp's. The file is a guess: of the files between the two, this is the one with the library's variables
 realcore/realsystem/initvblt.cpp	.sdata	leftover	0x806EEB00	0x806EEB08	8 zero bytes. Both SN maps give initvblt.cpp 8 bytes of small data; the 8 in front are vbltimr.cpp's
 realgraph/realfont/fontdraw.cpp	.rodata	leftover	0x8060DBB0	0x8060DBB8	8 zero bytes in front of the file's constants. With them it has the 0x48 bytes that both SN maps give fontdraw.cpp
 snd/saramman.c	.rodata	leftover	0x80609A58	0x80609B28	the texts of the report on the sound memory's heap. Both SN maps (FIFA Soccer 2005 and UEFA Champions League 2004-2005) give saramman.o 0xCC bytes
@@ -609,6 +609,6 @@ snd/sformat.c	.rodata	leftover	0x80609C00	0x80609C7C	all that is left of the fil
 snd/sfreson.c	.rodata	leftover	0x80609BC0	0x80609BF0	all that is left of the file. Both SN maps give sfreson.o 0x30 bytes at this place among the filters
 snd/sndi_root1x.c	.rodata	leftover	0x80609C7C	0x80609CA0	all that is left of the file: the seven ratios of the series for sqrt(1 + x), and 1. Both SN maps give sndi_root1x.o 0x20 bytes
 snd/ssys.cpp	.rodata	leftover	0x80609658	0x806096F8	the names of the output modes and the constants of dropped functions. Both SN maps (FIFA Soccer 2005 and UEFA Champions League 2004-2005) give ssys.o 0xA0 bytes
-vp6/Huffman.c	.rodata	leftover	0x80608B28	0x80608F70	four tables of the coder: 2048 - 256*log2 of a probability from 0 to 255, the next context for each token, each token's number of extra bits and its smallest value. The files between FrameIni.c and TokenEntropy.c here are Huffman.c, loopfilter.c, reconstruct.c and scale.c, and the tables are about tokens. The UEFA map's version of the library has none of them
+vp6/Huffman.c	.rodata	leftover	0x80608B28	0x80608F70	four tables of the coder: 2048 - 256*log2 of a probability from 0 to 255, the next context for each token, each token's number of extra bits and its smallest value. The file is a guess: the files between FrameIni.c and TokenEntropy.c here are Huffman.c, loopfilter.c, reconstruct.c and scale.c, and the tables are about tokens. The UEFA map's version of the library has none of them
 vp6/Huffman.c	.sdata2	leftover	0x806EFC58	0x806EFC60	32 and 0, behind decodemv.c's two. The file is a guess: the next of the library's files with data that the UEFA map's version lacks
-vp6/vfwpbdll_if.c	.sdata2	leftover	0x806EFC48	0x806EFC50	the text 6.1.0.5, the version of the decoder, between quantize.c's and decodemv.c's. Of the files between the two, this one has the calls that a program makes
+vp6/vfwpbdll_if.c	.sdata2	leftover	0x806EFC48	0x806EFC50	the text 6.1.0.5, the version of the decoder, between quantize.c's and decodemv.c's. The file is a guess: of the files between the two, this one has the calls that a program makes

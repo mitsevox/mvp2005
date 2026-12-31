@@ -111,16 +111,28 @@ class Leftover(unittest.TestCase):
     def test_a_wrong_size_fails(self):
         self.assertIn("splits.txt has", self.fails(self.fill, self.object(rodata=OURS + b"\0" * 4)))
 
+    def fill_short(self, ours, original, row, size):
+        """Fill an object whose section lacks the zeros in front of the row and at the end."""
+        obj = self.object(rodata=ours, addends=(0,))
+        self.fill(obj, rows=[("leftover", BASE + row, BASE + row + 4)], extent=(BASE, BASE + size), original=original)
+        return bytes(obj.contents[obj.index(".rodata")])
+
     def test_fill_in_front_of_an_edge_may_be_missing(self):
-        # ours ends 3 bytes before the leftovers, and 4 zero bytes follow them up to the next file
-        original = b"\x01\0\0\0" + LEFTOVER + b"\0" * 4 + b"next"
-        obj = self.object(rodata=b"\x01", addends=(0,))
-        self.fill(obj, rows=ROWS[:1], extent=(BASE, BASE + 12), original=original)
-        self.assertEqual(bytes(obj.contents[obj.index(".rodata")]), original[:8])
-        # bytes that are not 0 are no fill
-        for wrong in (b"\x01\0\0\x02" + original[4:], original[:8] + b"\0\0\0\x02" + b"next"):
-            self.assertRegex(self.fails(self.fill, self.object(rodata=b"\x01", addends=(0,)), rows=ROWS[:1],
-                                        extent=(BASE, BASE + 12), original=wrong), "no place|splits.txt has")
+        # up to 3 bytes in front of a multiple of 4, and up to 7 in front of a multiple of 8
+        self.assertEqual(self.fill_short(b"\x01", b"\x01\0\0\0" + LEFTOVER, 4, 8), b"\x01\0\0\0" + LEFTOVER)
+        original = b"\x01" + b"\0" * 7 + LEFTOVER + b"\0" * 4
+        self.assertEqual(self.fill_short(b"\x01", original, 8, 16), original[:12])
+
+    def test_a_missing_variable_is_no_fill(self):
+        # a whole word in front of a multiple of 4, before the row and at the end
+        original = b"\x01" + b"\0" * 11 + LEFTOVER
+        self.assertIn("no place", self.fails(self.fill_short, b"\x01" + b"\0" * 7, original, 12, 16))
+        original = b"\x01\0\0\0" + LEFTOVER + b"\0" * 4
+        self.assertIn("splits.txt has", self.fails(self.fill_short, b"\x01", original, 4, 12))
+        # bytes that are not 0
+        self.assertIn("no place", self.fails(self.fill_short, b"\x01", b"\x01\0\0\x02" + LEFTOVER, 4, 8))
+        original = b"\x01" + b"\0" * 7 + LEFTOVER + b"\0\0\0\x02"
+        self.assertIn("splits.txt has", self.fails(self.fill_short, b"\x01", original, 8, 16))
 
     def test_a_filler_that_holds_data_fails(self):
         self.assertIn("no filler", self.fails(self.fill, self.object(rodata=OURS[:4] + b"data" + OURS[8:])))

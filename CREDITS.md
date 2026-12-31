@@ -14,7 +14,9 @@ imported file says where it came from on its first line (`tools/import_upstream.
   decompilation of the 2004 Dolphin SDK libraries that re4's SDK sources are based on.
 - [PrimeDecomp/prime](https://github.com/PrimeDecomp/prime), commit `ca286f45`: the Metroid Prime decompilation.
   Two files of the SDK that re4 does not have come from its copy of the 2002 SDK: `dolphin/os/OSFatal.c`, with
-  other headers, and `PSVECNormalize` of `dolphin/mtx/vec.c` (the C versions there are written here).
+  other headers, and `PSVECNormalize` of `dolphin/mtx/vec.c` (the two C functions there are written here). Both
+  were taken from the copy in [mitsevox/tw2004](https://github.com/mitsevox/tw2004/tree/main/extern/sdk), which
+  names no licence for them.
 - [mariopartyrd/partyboard](https://github.com/mariopartyrd/partyboard): the `DebuggerDriver`
   (OdemuExi2) source that re4 took.
 
