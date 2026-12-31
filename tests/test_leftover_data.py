@@ -93,6 +93,16 @@ class Leftover(unittest.TestCase):
         relocations = obj.contents[obj.index(".rela.text")]
         self.assertEqual([struct.unpack_from(">i", relocations, at + 8)[0] for at in (0, 12)], [0, 8])
 
+    def test_a_file_whose_constants_are_all_leftovers_gets_the_section(self):
+        path = self.dir / "a.o"
+        elf(path, [(".text", 1, code(BLR))], [], {})
+        obj = Elf(path.read_bytes())
+        self.fill(obj, [("leftover", BASE + 4, BASE + 8)], (BASE + 4, BASE + 8))
+        obj.write(path)
+        obj = Elf(path.read_bytes())
+        self.assertEqual(obj.contents[obj.index(".rodata")], LEFTOVER)
+        self.assertEqual(obj.contents[obj.index(".text")], code(BLR))
+
     def test_our_own_bytes_are_never_replaced(self):
         obj = self.object(rodata=b"\x40" + OURS[1:])
         self.fill(obj)

@@ -18,12 +18,12 @@ void crossfade(float *from, float *to, float *output, int count, int offset) {
     int i;
     if (offset > 0) {
         start = offset;
-        step = -1.0f / count;
         weight = 1.0f;
+        step = -1.0f / count;
     } else {
         start = -offset;
-        step = 1.0f / count;
         weight = 0.0f;
+        step = 1.0f / count;
     }
     for (i = start; i < count; ++i) {
         output[i - start] = weight * from[i] + (1.0f - weight) * from[i - start];
@@ -41,13 +41,18 @@ int determineaction(int count, float ratio, unsigned char **actions, float *timi
     int offset = *action + count / 2;
     float ordinaryError;
     float alternateError;
+    int result;
     if (ratio < 1.0f) {
         ordinaryError = count + *timingError - ratio * count;
         alternateError = (count + count - offset) + *timingError - (ratio + ratio) * count;
         if (__builtin_fabsf(ordinaryError) >= __builtin_fabsf(alternateError)) {
             *actions = action + 2;
             *timingError = alternateError;
-            return -offset;
+            result = -offset;
+        } else {
+            *actions = action + 1;
+            *timingError = ordinaryError;
+            result = 0;
         }
     } else {
         ordinaryError = count + *timingError - ratio * count;
@@ -55,12 +60,14 @@ int determineaction(int count, float ratio, unsigned char **actions, float *timi
         if (__builtin_fabsf(ordinaryError) >= __builtin_fabsf(alternateError)) {
             *actions = action + 1;
             *timingError = alternateError;
-            return offset;
+            result = offset;
+        } else {
+            *actions = action + 1;
+            *timingError = ordinaryError;
+            result = 0;
         }
     }
-    *actions = action + 1;
-    *timingError = ordinaryError;
-    return 0;
+    return result;
 }
 
 // Makes the next stretched block: a plain copy, a longer one that repeats some of its sound, or a
@@ -128,12 +135,14 @@ int stretchframesneeded(void *filter, int count) {
     int action = 0;
     count -= state->outputFrames;
     int frames = state->inputFrames;
-    while (count > 0 && frames >= state->blockFrames) {
-        int block = state->blockFrames;
-        if (frames < block + block) {
+    while (count > 0) {
+        if (frames < state->blockFrames) {
+            break;
+        }
+        if (frames < state->blockFrames + state->blockFrames) {
             action = 0;
         } else {
-            action = determineaction(block, state->ratio, &actions, &error);
+            action = determineaction(state->blockFrames, state->ratio, &actions, &error);
         }
         int produced;
         int consumed;
@@ -144,24 +153,29 @@ int stretchframesneeded(void *filter, int count) {
             consumed = state->blockFrames + state->blockFrames;
             produced = consumed + action;
         }
-        frames -= consumed;
         needed += consumed;
+        frames -= consumed;
         if (count <= produced) {
             count = 0;
         } else {
             count -= produced;
         }
     }
+
     if (action > 0) {
         needed += state->blockFrames;
     }
     if (count > 0) {
-        needed += count > frames ? frames : count;
+        if (count > frames) {
+            needed += frames;
+        } else {
+            needed += count;
+        }
     }
-    if (needed > state->heldFrames) {
-        return needed - state->heldFrames;
+    if (needed <= state->heldFrames) {
+        return 0;
     }
-    return 0;
+    return needed - state->heldFrames;
 }
 
 // Produces stretched audio from the buffered overlap and the newly available source frames.
@@ -172,7 +186,10 @@ int stretch(void *filter, int count, float *input, float *output) {
         return produced;
     }
     int action = 0;
-    while (count > 0 && state->inputFrames >= state->blockFrames) {
+    while (count > 0) {
+        if (state->inputFrames < state->blockFrames) {
+            break;
+        }
         if (state->inputFrames < state->blockFrames + state->blockFrames) {
             action = 0;
         } else {
@@ -187,9 +204,11 @@ int stretch(void *filter, int count, float *input, float *output) {
         input += state->blockFrames;
     }
     if (count > 0) {
-        int frames = count;
-        if (frames > state->inputFrames) {
+        int frames;
+        if (count > state->inputFrames) {
             frames = state->inputFrames;
+        } else {
+            frames = count;
         }
         produced += frames;
         Snd::Util::MemCpy(output, input, frames * sizeof(float));
@@ -203,6 +222,38 @@ void SFILTER_timestretchsetratio(TIMESTRETCHSTATE *state, int ratio) {
     state->ratio = ratio * (1.0f / 4096.0f);
 }
 
+// Runs the upstream filter and delivers the requested stretched output.
+int SFILTER_timestretch(void *filter, int count, void *input, void *output, int) {
+    TIMESTRETCHSTATE *state = (TIMESTRETCHSTATE *)filter;
+    float *source = (float *)input;
+    if (!state->inputFrames) {
+        return state->link.next->filter(state->link.next, 200, output, source, state->link.channel);
+    }
+    int needed = stretchframesneeded(state, count);
+    if (state->packetHandle >= 0 && needed > SNDPKTPLAY_framesoutstanding(state->packetHandle)) {
+        return 0;
+    }
+    if (needed > 0) {
+        if (needed * (int)sizeof(float) > state->scratchThreshold) {
+            int scratchFrames = needed & ~63;
+            scratchFrames += 64;
+            if (state->scratchFrames < scratchFrames) {
+                Snd::Util::ReallocBuf(&state->scratch, &state->scratchFrames, scratchFrames, sizeof(float));
+            }
+            source = (float *)state->scratch + 2;
+        }
+        int produced = state->link.next->filter(state->link.next, needed, output, source, state->link.channel);
+        if (produced <= 0) {
+            return produced;
+        }
+    }
+    int produced = stretch(state, count, source, (float *)output);
+    if (produced < count) {
+        memset((float *)output + produced, 0, (count - produced) * sizeof(float));
+    }
+    return count;
+}
+
 // Releases alternate input storage when the voice drops its stretch filter.
 void SFILTER_timestretchrestore(void *filter) {
     TIMESTRETCHSTATE *state = (TIMESTRETCHSTATE *)filter;
@@ -211,36 +262,6 @@ void SFILTER_timestretchrestore(void *filter) {
         state->scratch = 0;
         state->scratchFrames = 0;
     }
-}
-
-// Runs the upstream filter and delivers the requested stretched output.
-int SFILTER_timestretch(void *filter, int count, void *input, void *output, int) {
-    TIMESTRETCHSTATE *state = (TIMESTRETCHSTATE *)filter;
-    if (!state->inputFrames) {
-        return state->link.next->filter(state->link.next, 200, output, input, state->link.channel);
-    }
-    int needed = stretchframesneeded(state, count);
-    if (state->packetHandle >= 0 && needed > SNDPKTPLAY_framesoutstanding(state->packetHandle)) {
-        return 0;
-    }
-    if (needed > 0) {
-        if (needed * (int)sizeof(float) > state->scratchThreshold) {
-            int scratchFrames = (needed & ~63) + 64;
-            if (state->scratchFrames < scratchFrames) {
-                Snd::Util::ReallocBuf(&state->scratch, &state->scratchFrames, scratchFrames, sizeof(float));
-            }
-            input = (float *)state->scratch + 2;
-        }
-        int produced = state->link.next->filter(state->link.next, needed, output, input, state->link.channel);
-        if (produced <= 0) {
-            return produced;
-        }
-    }
-    int produced = stretch(state, count, (float *)input, (float *)output);
-    if (produced < count) {
-        memset((float *)output + produced, 0, (count - produced) * sizeof(float));
-    }
-    return count;
 }
 
 // Attaches the timing stream and prepares the filter for its first audio block.

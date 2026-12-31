@@ -801,7 +801,7 @@ snd/sresopat.c:
 snd/sserver.c:
 	.text       start:0x803A9450 end:0x803A9830
 	.ctordtor   start:0x805A2CC0 end:0x805A2CC4
-	.rodata     start:0x80609598 end:0x806095A0
+	.rodata     start:0x80609598 end:0x8060959C
 	.data       start:0x80625208 end:0x80625214
 	.bss        start:0x8069CAD0 end:0x8069CADC
 
@@ -927,12 +927,13 @@ snd/sdspmix.c:
 
 snd/snddrv.c:
 	.text       start:0x803AE550 end:0x803B1364
-	.rodata     start:0x80609738 end:0x806097C4
+	.rodata     start:0x80609738 end:0x806097C0
 	.data       start:0x80625C68 end:0x80625C78
 	.bss        start:0x8069E1E0 end:0x806AA2C0
 
 snd/sfxrevc.c:
 	.text       start:0x803B1364 end:0x803B14D0
+	.rodata     start:0x806097C0 end:0x806097C4
 	.data       start:0x80625C78 end:0x806262B4
 	.bss        start:0x806AA2C0 end:0x806AA2D4
 
