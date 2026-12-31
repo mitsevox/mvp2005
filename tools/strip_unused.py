@@ -35,9 +35,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = os.environ.get("MVP_VERSION", "GV4E69-rev0")
 
+SHT_PROGBITS = 1
 SHT_SYMTAB = 2
 SHT_RELA = 4
 SHT_NOBITS = 8
+SHF_ALLOC = 2
 STT_OBJECT = 1
 STT_FUNC = 2
 STT_SECTION = 3
@@ -138,6 +140,17 @@ class Elf:
         self.sections[i][0] = len(self.contents[self.shstrndx])
         self.contents[self.shstrndx] += new.encode() + b"\0"
         self.names[i] = new
+
+    def add_section(self, name, align):
+        """Add an empty section of read-only data behind the others, and return its index."""
+        names = self.contents[self.shstrndx]
+        self.sections.append([len(names), SHT_PROGBITS, SHF_ALLOC, 0, 0, 0, 0, 0, align, 0])
+        names += name.encode() + b"\0"
+        self.names.append(name)
+        self.contents.append(bytearray())
+        self.shnum += 1
+        struct.pack_into(">H", self.data, 0x30, self.shnum)
+        return self.shnum - 1
 
     def symbols(self):
         """The entries of the symbol table, and their names."""

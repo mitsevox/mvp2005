@@ -80,7 +80,8 @@ void SNDSTRMI_startstream(SNDSTREAMCHANNEL *stream) {
 // Returns the encoded byte rate used to estimate stream buffering.
 int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
     int bytesPerSample256 = 0;
-    int sampleRate = format->samplerate * format->channels;
+    int dataRate = format->samplerate;
+    dataRate *= format->channels;
     int sampleRep = format->samplerep;
     if (sampleRep == 10) {
         bytesPerSample256 = 0x88;
@@ -90,10 +91,12 @@ int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
         bytesPerSample256 = 0x66;
     } else if (sampleRep == 7) {
         bytesPerSample256 = 0x200;
-    } else if (sampleRep == 16 || sampleRep == 23) {
+    } else if (sampleRep == 16) {
+        return format->channels * 8;
+    } else if (sampleRep == 23) {
         return format->channels * 8;
     }
-    return (sampleRate * bytesPerSample256) >> 8;
+    return (dataRate * bytesPerSample256) >> 8;
 }
 
 // Destroys each configured stream slot during sound-system teardown.
@@ -132,14 +135,14 @@ void SNDSTRMI_releasecallback(void *packet, void *) {
 // Accounts for consumed frames and retires requests whose last frame has played.
 void SNDSTRMI_framescallback(int, int frames, void *client) {
     SNDSTREAMCHANNEL *stream = (SNDSTREAMCHANNEL *)client;
-    int requests = 0;
     int remaining = 0;
-    do {
+    int requests = 0;
+    for (;;) {
         ++requests;
         Snd::SNDSTREAMREQUEST *request = (Snd::SNDSTREAMREQUEST *)stream->allocatedrequests.phead;
         if (requests > 200) {
             SNDSTRMI_removerequest(request->sndrequesthandle);
-            break;
+            return;
         }
         if ((unsigned int)frames > request->outstandingframes) {
             remaining = frames - request->outstandingframes;
@@ -150,9 +153,12 @@ void SNDSTRMI_framescallback(int, int frames, void *client) {
         if (request->currentframe >= (unsigned int)request->totalframes) {
             SNDSTRMI_removerequest(request->sndrequesthandle);
         }
+        if (remaining == 0) {
+            return;
+        }
         frames = remaining;
         remaining = 0;
-    } while (frames != 0);
+    }
 }
 
 // Reads the format of the next sound. Playback starts at once, or when the sound before it, of another format, is over.

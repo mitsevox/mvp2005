@@ -45,8 +45,7 @@ int SNDSYS_setopts(SNDSYSOPTS *opts) {
 
 // Allocates the voice table and its levels for each effects bus from the audio heap.
 int SNDSYSI_chanpubinit() {
-    int voiceCount = sndgs.voicestotal;
-    int allocationSize = voiceCount * sizeof(CHANPUB) + (voiceCount * sizeof(FXVOLUME)) * gFxBusCount;
+    int allocationSize = sndgs.voicestotal * sizeof(CHANPUB) + gFxBusCount * sizeof(FXVOLUME) * sndgs.voicestotal;
     sndgs.chan = (CHANPUB *)SNDMEMI_allocz(allocationSize);
     memset(sndgs.chan, 0, allocationSize);
 
@@ -107,6 +106,8 @@ int SNDSYSI_init(void *heap, int heapSize, int) {
 
 // Takes the sound system down: its clients first, then the driver, its memory and its mutex.
 int SNDSYS_restore() {
+    StartMode mode = STARTMODE_FULL;
+
     if (!Snd::System::IsInited()) {
         return SNDERR_NOT_INITED;
     }
@@ -129,7 +130,7 @@ int SNDSYS_restore() {
     if (sndgs.bankremove) {
         sndgs.bankremove(-1);
     }
-    SNDPLATFORM_restore(STARTMODE_FULL);
+    SNDPLATFORM_restore(mode);
     SNDSYS_entercritical();
     SNDMEMI_free(sndgs.chan);
     SNDMEMI_free(sndgs.banklist);
