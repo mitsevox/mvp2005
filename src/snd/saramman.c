@@ -14,6 +14,7 @@ void SNDARAM_init(int capacity) {
 
 // Keeps usable ARAM within the supplied range and reserves block zero.
 void SNDARAM_setpool(unsigned int address, int size) {
+    // The mask has no effect: the end is rounded down to 32 bytes at the bottom.
     sndaram.end = (address + size) & ~4;
     if (address <= 31) {
         address = 32;

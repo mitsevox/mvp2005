@@ -15,9 +15,9 @@ int SNDI_validrendermode(int *prenderindex, SNDIPATCHHEADER *pph) {
         shared = common != 0;
         if (devices) {
             common &= pph->rendermode;
-            // FAKEMATCH: not read either; it keeps the step to the next way of playing apart.
-            shared = common != 0;
             if (!common) {
+                // FAKEMATCH: not read either; it keeps this step to the next way of playing apart from the other.
+                shared = 0;
                 continue;
             }
         }

@@ -1,14 +1,6 @@
 #include "snd/satospkr.h"
 #include "snd/cmn/sndfilter.h"
 
-// Turns a negative number positive.
-#define MAKE_POSITIVE(x)    \
-    do {                    \
-        if ((x) < 0.0f) {   \
-            (x) = -(x);     \
-        }                   \
-    } while (0)
-
 // Works out the weights of the nine-tap filter: an ideal filter cut short, smoothed with a Hamming window and
 // scaled to leave the volume as it is. The weights mirror around the middle one, so only five are kept.
 void calcFIRCoeffs(SNDFIRSTATE *state, int mode) {
@@ -69,12 +61,17 @@ void calcFIRCoeffs(SNDFIRSTATE *state, int mode) {
         sum += 1.0f;
     }
     // Every weight but the middle one stands for two taps.
+    // FAKEMATCH: always true with nine taps; it keeps the address of the middle weight apart from the switch's.
     if (middle * 2 < taps) {
         sum = 2.0f * sum - state->coeffs[middle];
     } else {
         sum *= 2.0f;
     }
-    MAKE_POSITIVE(sum);
+    // FAKEMATCH: an empty loop, which keeps the last loop's set-up behind the change of sign.
+    do { } while (0);
+    if (sum < 0.0f) {
+        sum = -sum;
+    }
     for (i = 0; i <= middle; ++i) {
         state->coeffs[i] /= sum;
     }
