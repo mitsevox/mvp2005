@@ -5,7 +5,8 @@
 // scaled to leave the volume as it is. The weights mirror around the middle one, so only five are kept.
 void calcFIRCoeffs(SNDFIRSTATE *state, int mode) {
     float sum;
-    int middle = 4;
+    int taps = 9;
+    int middle = taps / 2;
     int i;
     float angle;
 
@@ -40,17 +41,18 @@ void calcFIRCoeffs(SNDFIRSTATE *state, int mode) {
             break;
     }
 
+    angle = 3.1415927f / 4.0f;
     sum = 0.0f;
     for (i = 0; i <= middle; ++i) {
         if (mode == FIR_LOWPASS || mode == FIR_BANDPASS) {
-            state->coeffs[i] *= 0.54f - 0.46f * SNDI_cos(3.1415927f / 4.0f * i);
+            state->coeffs[i] *= 0.54f - 0.46f * SNDI_cos(angle * i);
             sum += state->coeffs[i];
         } else if (mode == FIR_HIGHPASS) {
-            state->coeffs[i] *= 0.46f * SNDI_cos(3.1415927f / 4.0f * i) - 0.54f;
-            if (i & 1) {
-                sum -= state->coeffs[i];
-            } else {
+            state->coeffs[i] *= 0.46f * SNDI_cos(angle * i) - 0.54f;
+            if ((i & 1) == 0) {
                 sum += state->coeffs[i];
+            } else {
+                sum -= state->coeffs[i];
             }
         }
     }
@@ -58,7 +60,15 @@ void calcFIRCoeffs(SNDFIRSTATE *state, int mode) {
         state->coeffs[middle] += 1.0f;
         sum += 1.0f;
     }
-    sum = 2.0f * sum - state->coeffs[middle];
+    // Every weight but the middle one stands for two taps.
+    // FAKEMATCH: always true with nine taps; it keeps the address of the middle weight apart from the switch's.
+    if (middle * 2 < taps) {
+        sum = 2.0f * sum - state->coeffs[middle];
+    } else {
+        sum *= 2.0f;
+    }
+    // FAKEMATCH: an empty loop, which keeps the last loop's set-up behind the change of sign.
+    do { } while (0);
     if (sum < 0.0f) {
         sum = -sum;
     }

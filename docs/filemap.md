@@ -407,7 +407,9 @@ The `.data` from 0x80624208 to the end of the C library's at 0x8062F908 has owne
 - **`snd/`.** The version text (0x806262B4) is a file without code, `author.cpp` in the maps. The table that
   nothing reads (0x806263F4) stands where `sdownmix.cpp` has its data. The names of the output modes and the
   constants around them (0x80609658, 0xA0 bytes, the size of `ssys.o`'s constants in the maps) are read by
-  nothing: the linker dropped the functions that used them. They stay in dtk's auto units.
+  nothing: the linker dropped the functions that used them. The 56 bytes between the constants of `sflpf.c` and
+  `sfrsf.c` (0x80609BB8) are the same case, with the sizes of `sflpffir8.o` and `sfreson.o` in the maps. They
+  stay in dtk's auto units.
 - **`fontstdf.cpp`** is the standard font alone, a file that the SN maps name. The build takes its bytes, and
   those of the "fail" picture in `eagl/tar.cpp`, from the original.
 

@@ -32,27 +32,26 @@ float xatablef[16][16] = {
 
 namespace Snd {
 
-// Reads one big-endian signed PCM sample from an unaligned packet.
-static inline short readxasample(unsigned char *data) {
-    union {
-        unsigned char bytes[2];
-        short sample;
-    } sample;
-    sample.bytes[0] = data[0];
-    sample.bytes[1] = data[1];
-    return sample.sample;
+// Copies one big-endian signed PCM sample out of an unaligned packet.
+static inline void copyxasample(short *sample, unsigned char *data) {
+    ((unsigned char *)sample)[0] = data[0];
+    ((unsigned char *)sample)[1] = data[1];
 }
 
 // Raw XA blocks carry two predictor seeds followed by uncompressed PCM.
 void process_raw_block(MXAPACKETF *packet) {
     if (*packet->samples == 0xEE) {
+        short sample;
         ++packet->samples;
-        packet->state.history[0] = readxasample(packet->samples);
+        copyxasample(&sample, packet->samples);
+        packet->state.history[0] = sample;
         packet->samples += 2;
-        packet->state.history[1] = readxasample(packet->samples);
+        copyxasample(&sample, packet->samples);
+        packet->state.history[1] = sample;
         packet->samples += 2;
         for (unsigned int i = 0; i < 28; ++i) {
-            *packet->output = readxasample(packet->samples);
+            copyxasample(&sample, packet->samples);
+            *packet->output = sample;
             ++packet->output;
             packet->samples += 2;
         }
@@ -61,29 +60,31 @@ void process_raw_block(MXAPACKETF *packet) {
 
 // Expands 28-sample XA blocks and carries the two predictor samples to the next block.
 void decodexac(MXAPACKETF *packet) {
+    unsigned char *block = packet->samples;
     packet->output[-2] = packet->state.history[1];
     packet->output[-1] = packet->state.history[0];
     while (packet->frames > 0) {
-        if (*packet->samples == 0xEE) {
+        if (*block == 0xEE) {
             process_raw_block(packet);
             packet->frames -= 28;
         } else {
-            unsigned char header = *packet->samples;
+            int filter = *packet->samples >> 4;
             packet->frames -= 28;
-            float previous = Snd::xafilterf[0][header >> 4];
-            float older = Snd::xafilterf[1][header >> 4];
-            float *codebook = Snd::xatablef[header & 15];
+            int scale = *packet->samples & 15;
+            float previous = xafilterf[0][filter];
+            float older = xafilterf[1][filter];
             ++packet->samples;
             for (int i = 0; i < 14; ++i) {
                 unsigned char codes = packet->samples[i];
-                packet->output[0] = packet->output[-2] * older + (packet->output[-1] * previous + codebook[codes >> 4]);
-                packet->output[1] = packet->output[-1] * older + (packet->output[0] * previous + codebook[codes & 15]);
+                packet->output[0] = packet->output[-2] * older + (packet->output[-1] * previous + xatablef[scale][codes >> 4]);
+                packet->output[1] = packet->output[-1] * older + (packet->output[0] * previous + xatablef[scale][codes & 15]);
                 packet->output += 2;
             }
             packet->samples += 14;
             packet->state.history[1] = packet->output[-2];
             packet->state.history[0] = packet->output[-1];
         }
+        block = packet->samples;
     }
 }
 
@@ -121,31 +122,33 @@ int CEAXABLKDecf::Feed(void *data, int bytes, int frames) {
 // Delivers cached PCM first, then decodes whole blocks and keeps the unused tail.
 int CEAXABLKDecf::Decode(float **output, int count) {
     int decoded = 0;
+    int wanted;
+    int i;
     packet.output = *output;
     if (!frames) {
         return 0;
     }
-    if (count > frames) {
-        count = frames;
-    }
+    wanted = frames > count ? count : frames;
     if (bufferedFrames) {
-        int copied = count;
-        if (copied > bufferedFrames) {
+        int copied;
+        if (bufferedFrames > wanted) {
+            copied = wanted;
+        } else {
             copied = bufferedFrames;
         }
-        count -= copied;
-        for (int i = 0; i < copied; ++i) {
+        for (i = 0; i < copied; ++i) {
             *packet.output = *bufferedSample;
             ++packet.output;
             ++bufferedSample;
         }
-        decoded = copied;
+        wanted -= copied;
         frames -= copied;
         bufferedFrames -= copied;
+        decoded = copied;
     }
 
-    int blockFrames = count / 28 * 28;
-    int tailFrames = count - blockFrames;
+    int blockFrames = wanted / 28 * 28;
+    int tailFrames = wanted - blockFrames;
     packet.frames = blockFrames;
     if (blockFrames > 0) {
         decodexac(&packet);
@@ -154,6 +157,7 @@ int CEAXABLKDecf::Decode(float **output, int count) {
     }
     if (tailFrames > 0) {
         float *destination = packet.output;
+        i = 0;
         packet.frames = tailFrames;
         packet.output = cache + 2;
         decodexac(&packet);
@@ -161,7 +165,7 @@ int CEAXABLKDecf::Decode(float **output, int count) {
         bufferedSample = packet.output + packet.frames;
         bufferedFrames = -packet.frames;
         packet.output -= 28;
-        for (int i = 0; i < tailFrames; ++i) {
+        for (; i < tailFrames; ++i) {
             destination[i] = packet.output[i];
         }
         decoded += tailFrames;
