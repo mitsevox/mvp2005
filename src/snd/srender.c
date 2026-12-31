@@ -11,7 +11,7 @@ int SNDI_validrendermode(int *prenderindex, SNDIPATCHHEADER *pph) {
     for (; *prenderindex < sndgs.sso.set.numrendermodes; ++*prenderindex) {
         common = sndgs.sso.set.rendermode[*prenderindex] & SND_PLAYLOC_DEVICES;
         int devices = pph->rendermode & SND_PLAYLOC_DEVICES;
-        // FAKEMATCH: nothing reads shared until the spaces below set it again.
+        // FAKEMATCH: nothing reads shared until the spaces below set it again; it keeps the test of the devices in cr0.
         shared = common != 0;
         if (devices) {
             common &= pph->rendermode;
