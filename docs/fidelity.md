@@ -153,6 +153,17 @@ asm without evidence that EA wrote that code in assembly, register variables or 
 `goto` as a match trick, and large dead code: a block or a whole function that never does anything,
 kept for its bytes.
 
+**Stand-in for unused classes** (owner, 2026-12-31: "Allow it for these 12 only"). One file has invented
+code, `src/linkonce/unused_classes.cpp`, and its first line says that it is not EA's. EA's linker dropped
+the code that made objects of nine classes and kept the classes' virtual functions and tables, which GCC
+only writes for a file that uses the class. The file makes one object of each class, and
+`tools/linkonce_pool.py` and `tools/linkonce_vtables.py` take exactly these from it: the destructors of
+`LivePlayEnum`, `Unk8035EC7C`, `cHeapRegistry`, `cTokenizedCommand`, `cTokenizedCommandList` and
+`cOwnedArrayStoragePair`, `Allocate` and `Free` of the three allocators in `heapregistry.h` (12 functions,
+788 bytes), and the nine classes' tables. The game does not link the rest of the file. The classes are
+EA's and stay under every rule here; only what makes the objects is invented. This is no precedent: the ban above
+holds for everything else, and another class, function or table in that file needs the owner's decision.
+
 **Data of dropped functions** (owner, 2026-12-22). EA's linker dropped the functions the game never
 uses but kept their strings and constants, in every game object. Their source is gone, and a
 function invented to make them is dead code kept for its bytes, so it is banned. A data section that is
