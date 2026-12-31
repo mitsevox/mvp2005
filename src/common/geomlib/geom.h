@@ -308,70 +308,6 @@ inline void v3subfrom(COORD3* r, const COORD3& v) {
     r->z -= v.z;
 }
 
-// An axis-aligned bounding box.
-struct GeomBox {
-    GeomCoord4 mMin;  // 0x00
-    GeomCoord4 mMax;  // 0x10
-    COORD4& Min() { return mMin; }
-    COORD4& Max() { return mMax; }
-    // Whether the boxes overlap on all three axes. Touching faces do not count.
-    bool Overlaps(const GeomBox& box) const {
-        return mMin.x < box.mMax.x && mMax.x > box.mMin.x &&
-               mMin.y < box.mMax.y && mMax.y > box.mMin.y &&
-               mMin.z < box.mMax.z && mMax.z > box.mMin.z;
-    }
-
-    // Grows the box to enclose box.
-    void Enclose(const GeomBox& box) {
-        if (mMin.x > box.mMin.x) mMin.x = box.mMin.x;
-        if (mMin.y > box.mMin.y) mMin.y = box.mMin.y;
-        if (mMin.z > box.mMin.z) mMin.z = box.mMin.z;
-        if (mMax.x < box.mMax.x) mMax.x = box.mMax.x;
-        if (mMax.y < box.mMax.y) mMax.y = box.mMax.y;
-        if (mMax.z < box.mMax.z) mMax.z = box.mMax.z;
-    }
-
-    // Sets the box to the one around a sphere (w is left as it was).
-    void SetSphere(const COORD4& centre, float radius) {
-        mMin.x = centre.x - radius;
-        mMin.y = centre.y - radius;
-        mMin.z = centre.z - radius;
-        mMax.x = centre.x + radius;
-        mMax.y = centre.y + radius;
-        mMax.z = centre.z + radius;
-    }
-
-    // Grows the box to enclose the point p. The same compare form as Enclose.
-    void EnclosePoint(const COORD4& p) {
-        if (mMin.x > p.x) mMin.x = p.x;
-        if (mMin.y > p.y) mMin.y = p.y;
-        if (mMin.z > p.z) mMin.z = p.z;
-        if (mMax.x < p.x) mMax.x = p.x;
-        if (mMax.y < p.y) mMax.y = p.y;
-        if (mMax.z < p.z) mMax.z = p.z;
-    }
-
-    // Grows the box by d on every side.
-    void Grow(float d) {
-        mMin.x -= d;
-        mMin.y -= d;
-        mMin.z -= d;
-        mMax.x += d;
-        mMax.y += d;
-        mMax.z += d;
-    }
-
-    // Grows the box to enclose a sphere. The same compare form as Enclose.
-    void EncloseSphere(const COORD4& centre, float radius) {
-        if (mMin.x > centre.x - radius) mMin.x = centre.x - radius;
-        if (mMin.y > centre.y - radius) mMin.y = centre.y - radius;
-        if (mMin.z > centre.z - radius) mMin.z = centre.z - radius;
-        if (mMax.x < centre.x + radius) mMax.x = centre.x + radius;
-        if (mMax.y < centre.y + radius) mMax.y = centre.y + radius;
-        if (mMax.z < centre.z + radius) mMax.z = centre.z + radius;
-    }
-};
-
 // A plane: the points p with x*p.x + y*p.y + z*p.z + w == 0. x, y and z are its normal.
 struct GeomPlane : public GeomCoord4 {
     float& D() { return w; }
@@ -466,6 +402,70 @@ inline GeomMatrix m4mult(const MATRIX4& a, const MATRIX4& b) {
     }
     return r;
 }
+
+// An axis-aligned bounding box.
+struct GeomBox {
+    GeomCoord4 mMin;  // 0x00
+    GeomCoord4 mMax;  // 0x10
+    COORD4& Min() { return mMin; }
+    COORD4& Max() { return mMax; }
+    // Whether the boxes overlap on all three axes. Touching faces do not count.
+    bool Overlaps(const GeomBox& box) const {
+        return mMin.x < box.mMax.x && mMax.x > box.mMin.x &&
+               mMin.y < box.mMax.y && mMax.y > box.mMin.y &&
+               mMin.z < box.mMax.z && mMax.z > box.mMin.z;
+    }
+
+    // Grows the box to enclose box.
+    void Enclose(const GeomBox& box) {
+        if (mMin.x > box.mMin.x) mMin.x = box.mMin.x;
+        if (mMin.y > box.mMin.y) mMin.y = box.mMin.y;
+        if (mMin.z > box.mMin.z) mMin.z = box.mMin.z;
+        if (mMax.x < box.mMax.x) mMax.x = box.mMax.x;
+        if (mMax.y < box.mMax.y) mMax.y = box.mMax.y;
+        if (mMax.z < box.mMax.z) mMax.z = box.mMax.z;
+    }
+
+    // Sets the box to the one around a sphere (w is left as it was).
+    void SetSphere(const COORD4& centre, float radius) {
+        mMin.x = centre.x - radius;
+        mMin.y = centre.y - radius;
+        mMin.z = centre.z - radius;
+        mMax.x = centre.x + radius;
+        mMax.y = centre.y + radius;
+        mMax.z = centre.z + radius;
+    }
+
+    // Grows the box to enclose the point p. The same compare form as Enclose.
+    void EnclosePoint(const COORD4& p) {
+        if (mMin.x > p.x) mMin.x = p.x;
+        if (mMin.y > p.y) mMin.y = p.y;
+        if (mMin.z > p.z) mMin.z = p.z;
+        if (mMax.x < p.x) mMax.x = p.x;
+        if (mMax.y < p.y) mMax.y = p.y;
+        if (mMax.z < p.z) mMax.z = p.z;
+    }
+
+    // Grows the box by d on every side.
+    void Grow(float d) {
+        mMin.x -= d;
+        mMin.y -= d;
+        mMin.z -= d;
+        mMax.x += d;
+        mMax.y += d;
+        mMax.z += d;
+    }
+
+    // Grows the box to enclose a sphere. The same compare form as Enclose.
+    void EncloseSphere(const COORD4& centre, float radius) {
+        if (mMin.x > centre.x - radius) mMin.x = centre.x - radius;
+        if (mMin.y > centre.y - radius) mMin.y = centre.y - radius;
+        if (mMin.z > centre.z - radius) mMin.z = centre.z - radius;
+        if (mMax.x < centre.x + radius) mMax.x = centre.x + radius;
+        if (mMax.y < centre.y + radius) mMax.y = centre.y + radius;
+        if (mMax.z < centre.z + radius) mMax.z = centre.z + radius;
+    }
+};
 
 // Sets r's sixteen elements, row by row.
 inline void m4set(MATRIX4* r, float m00, float m01, float m02, float m03, float m10, float m11,

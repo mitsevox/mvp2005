@@ -17,9 +17,10 @@ none of them makes stays absent.
 What a function reads from its own object's .rodata, .data or .bss (a string, a float, a static) stays
 in that object, and the function here refers to it by the name symbols.txt has for the address that the
 original's instructions make. In an object that the game links, `linkonce_data.py` gives our place that
-name, and main.dol: OK then proves the place. For the others this tool checks what ours is: the same
-place in the range that splits.txt gives the object, or the variable symbols.txt has there, or a constant
-with the same value. A copy that reads something else is left out. So is one that calls another function
+name, and main.dol: OK then proves the place. For the others this tool checks what ours is: a constant
+with the same value, or a variable in the same place of the range that splits.txt gives the object, or
+with the name symbols.txt has there, and with the same start value. A copy that reads something else is
+left out. So is one that calls another function
 than the original does, or uses a vtable or variable that symbols.txt does not name: neither objdiff nor
 literal_check.py would notice, and the copy would count as exact. Another difference is left for objdiff
 to show.
@@ -190,14 +191,22 @@ def wrong_target(name, path, elf, index, addresses, names, read):
 
 def same_place(elf, sym, addend, insn, ranges, address, symbols, read):
     """Whether what an instruction of ours reads from its own object is what the original has at this
-    address: the place splits.txt gives it, or the variable of that name, or a constant with that value."""
-    section, offset = elf.sections[sym["shndx"]], sym["value"] + addend
-    if section["name"] in ranges and ranges[section["name"]][0][0] + offset == address:
-        return True
-    if not addend and sym["name"] and symbols.by_name.get(sym["name"]) == [address]:
-        return True
-    body, size = elf.section_bytes(sym["shndx"]), WIDTH.get(insn >> 26) or symbols.size(address)
-    return bool(body and size) and body[offset:offset + size] == read(address, size)
+    address: the place splits.txt gives it, or the variable of that name, or, in .rodata, any place. What
+    lies there must have the original's value, the pointers in it aside."""
+    index, offset = sym["shndx"], sym["value"] + addend
+    section = elf.sections[index]["name"]
+    if section != ".rodata":
+        placed = section in ranges and ranges[section][0][0] + offset == address
+        if not placed and (addend or not sym["name"] or symbols.by_name.get(sym["name"]) != [address]):
+            return False
+        if section not in (".data", ".sdata"):
+            return True
+    size = WIDTH.get(insn >> 26) or symbols.size(address)
+    ours, theirs = bytearray(elf.section_bytes(index)[offset:offset + size]), bytearray(read(address, size) or b"")
+    for at, *_ in elf.relocs.get(index, []):
+        if offset <= at < offset + size:
+            ours[at - offset:at - offset + 4] = theirs[at - offset:at - offset + 4]
+    return bool(size) and ours == theirs
 
 
 def read_from_own(name, elf, index, ranges, addresses, symbols, names, read):

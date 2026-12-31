@@ -19,6 +19,8 @@ fake match: a function with a static of its own is never taken in line, and a co
 | Locals that nothing reads: a float, an array, a GeomCoord4, a copy of `*this` | In line. |
 | A string, `__FUNCTION__`, an `extern` declaration, a `typedef`, an `enum`, a class inside | In line. |
 | `static const float` that nothing reads | A call, as with the constant used now. |
+| `inline GeomPlane::GeomPlane() {}` and `inline GeomMatrix::GeomMatrix() {}` at the end of geomlib_all.cpp, behind all callers | Both functions and all 122 are identical, but the two stand behind the pooled functions of every header. In the original they stand between GeomPlane's `Set` and GeomBox's `operator=`, and the pool has an object's functions in the order of their definitions. |
+| The same two right behind their classes in geom.h | In line. |
 | **`static const int` that nothing reads** | A call; both functions and all 122 are identical. |
 
 What EA had there is not known. A debug check that the game's build leaves empty is a guess, but none of the empty

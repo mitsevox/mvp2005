@@ -15,7 +15,7 @@ from test_literal_check import code, elf
 
 BASE = 0x80341000
 HELPER = 0x80342000
-RODATA, BSS = 0x805A0000, 0x80690000
+RODATA, DATA, BSS = 0x805A0000, 0x80610000, 0x80690000
 LIS_R9 = 0x3D200000  # lis r9,...
 LI_R3 = 0x38600000  # li r3,...
 LFS_F1 = 0xC0290000  # lfs f1,...(r9)
@@ -38,7 +38,7 @@ class Pool(unittest.TestCase):
     """Two functions in the original's run: First calls Helper or reads something, Second returns 7."""
 
     ADDRESSES = {"First": (BASE, 12), "Second": (BASE + 12, 8), "Helper": (HELPER, 4), "Other": (HELPER + 4, 4)}
-    DATA = {RODATA: "lbl_805A0000", RODATA + 4: "lbl_805A0004", BSS: "gCount", BSS + 4: "lbl_80690004"}
+    PLACES = {RODATA: "lbl_805A0000", RODATA + 4: "lbl_805A0004", DATA: "gLimit", BSS: "gCount", BSS + 4: "lbl_80690004"}
     RANGES = {".text": [(HELPER, HELPER + 16)], ".rodata": [(RODATA, RODATA + 8)], ".bss": [(BSS, BSS + 8)]}
     CALL = (bl(BASE, HELPER), BLR, BLR)
     SECOND = ([LI_R3 | 7, BLR], [])
@@ -47,12 +47,12 @@ class Pool(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp())
         self.objects = []
 
-    def object(self, functions, rodata=b"", symbols=(), local=()):
+    def object(self, functions, rodata=b"", data=b"", symbols=(), local=()):
         """Add an object. functions: {name: (instructions, [(offset, type, symbol name, addend)])};
         a relocation's symbol is one of symbols, which other objects have, one of local, (name, section
         name, offset), or .rodata's start for ""."""
         sections = [(".gnu.linkonce.t." + name, 1, code(*words)) for name, (words, _) in functions.items()]
-        sections += [(".rodata", 1, rodata), (".bss", 8, 16), (".text", 1, bytes(16))]
+        sections += [(".rodata", 1, rodata), (".data", 1, data), (".bss", 8, 16), (".text", 1, bytes(16))]
         at = {name: i + 1 for i, (name, _, _) in enumerate(sections)}
         table = [("", 0, 0, 0, 3, at[".rodata"])] + [(name, offset, 4, 0, 1, at[section]) for name, section, offset in local]
         table += [(s, 0, 0, 1, 0, 0) for s in symbols]
@@ -74,9 +74,9 @@ class Pool(unittest.TestCase):
         ranges = lambda unit: {".text": [(BASE, BASE + 32)]} if unit == UNIT else self.RANGES
         names = {name: [address] for name, (address, _) in self.ADDRESSES.items()}
         names |= {"_vt.Named": [BASE + 0x100], "__tcf_0": [HELPER]}
-        names |= {name: [address] for address, name in self.DATA.items()}
+        names |= {name: [address] for address, name in self.PLACES.items()}
         known = mock.Mock(by_name=names, size=lambda address: 4)
-        values = {RODATA: struct.pack(">f", 1), RODATA + 4: struct.pack(">f", 2)}
+        values = {RODATA: struct.pack(">f", 1), RODATA + 4: struct.pack(">f", 2), DATA: struct.pack(">I", 5)}
 
         def read(address, size):
             return values.get(address) or original[address - BASE:address - BASE + size]
@@ -85,7 +85,7 @@ class Pool(unittest.TestCase):
                 mock.patch.object(linkonce_pool, "symbol_addresses", lambda: self.ADDRESSES), \
                 mock.patch.object(linkonce_pool, "dol_reader", lambda: read), \
                 mock.patch.object(linkonce_pool, "Symbols", lambda path: known), \
-                mock.patch.object(linkonce_pool, "asm_names", lambda lines: self.DATA | {HELPER: "__tcf_0_80342000"}), \
+                mock.patch.object(linkonce_pool, "asm_names", lambda lines: self.PLACES | {HELPER: "__tcf_0_80342000"}), \
                 mock.patch.object(sys, "argv", ["linkonce_pool.py", "--unit", UNIT, *flags, *["--from", "game.cpp"] * len(self.objects),
                                                 "--out", str(out), f"@{listing}"]), \
                 contextlib.redirect_stderr(printed):
@@ -164,11 +164,11 @@ class Pool(unittest.TestCase):
         self.object({"Second": ([LI_R3 | 7, BLR, BLR], [])})
         self.assertEqual(len(self.body(self.gather()[0], "Second")), 12)
 
-    def reads(self, symbol, addend, address, rodata=b"", local=()):
+    def reads(self, symbol, addend, address, rodata=b"", data=b"", local=()):
         """Run the tool on a First that reads symbol+addend, where the original's reads address:
         (whether it was taken, the names it reaches, what was printed)."""
         self.object({"First": ([LIS_R9, LFS_F1, BLR], [(2, ADDR16_HA, symbol, addend), (6, ADDR16_LO, symbol, addend)])},
-                    rodata=rodata, local=local)
+                    rodata=rodata, data=data, local=local)
         obj, printed, _ = self.gather("--verbose", first=(*load(address), BLR))
         return "First" in obj.functions, self.reached(obj), printed
 
@@ -182,7 +182,15 @@ class Pool(unittest.TestCase):
         self.assertFalse(taken)
         self.assertIn("First: left out, it reads .rodata+0x0 at +0x4, which is not what the original reads at 0x805a0004", printed)
 
-    def test_a_variable_elsewhere_needs_the_name(self):
+    def test_a_constant_in_its_place_needs_the_same_value(self):
+        self.assertFalse(self.reads("", 4, RODATA + 4, struct.pack(">2f", 1, 3))[0])
+
+    def test_a_variable_elsewhere_needs_the_name_and_the_value(self):
+        for value, name, taken in ((5, "gLimit", True), (6, "gLimit", False), (5, "limit.3", False)):
+            self.objects.clear()
+            self.assertEqual(self.reads(name, 0, DATA, data=struct.pack(">2I", 9, value), local=[(name, ".data", 4)])[0], taken)
+
+    def test_a_variable_without_a_value_needs_the_name(self):
         self.assertEqual(self.reads("gCount", 0, BSS, local=[("gCount", ".bss", 4)])[:2], (True, {"gCount"}))
         self.objects.clear()
         taken, _, printed = self.reads("count.12", 0, BSS, local=[("count.12", ".bss", 4)])

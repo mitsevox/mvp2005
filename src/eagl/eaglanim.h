@@ -518,22 +518,21 @@ public:
         return (const float*)&channels[(mNumChannels + 1) / 2 * 2];
     }
 
-    // The values of one frame.
-    void EvalFrame(int frame, float* values) const {
-        const unsigned short* channels = mChannels;
-        const float* samples = GetFrames() + frame * mNumChannels;
-        for (int i = 0; i < mNumChannels; i++) {
-            values[channels[i]] = samples[i];
-        }
-    }
-
     // The values at a time, between two of the frames when it falls there and that is asked for.
     void Eval(float time, float* values, bool interpolate) const {
         int frame = (int)time;
         if (frame < 0) {
-            EvalFrame(0, values);
+            const unsigned short* channels = mChannels;
+            const float* samples = GetFrames();
+            for (int i = 0; i < mNumChannels; i++) {
+                values[channels[i]] = samples[i];
+            }
         } else if (frame >= mNumFrames - 1) {
-            EvalFrame(mNumFrames - 1, values);
+            const unsigned short* channels = mChannels;
+            const float* samples = GetFrames() + (mNumFrames - 1) * mNumChannels;
+            for (int i = 0; i < mNumChannels; i++) {
+                values[channels[i]] = samples[i];
+            }
         } else {
             float weight = time - frame;
             if (weight != 0.0f && interpolate) {
@@ -545,7 +544,11 @@ public:
                     values[channels[i]] = weight * (nextSamples[i] - samples[i]) + samples[i];
                 }
             } else {
-                EvalFrame(frame, values);
+                const unsigned short* channels = mChannels;
+                const float* samples = GetFrames() + frame * mNumChannels;
+                for (int i = 0; i < mNumChannels; i++) {
+                    values[channels[i]] = samples[i];
+                }
             }
         }
     }
