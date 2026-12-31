@@ -863,7 +863,7 @@ config.libs = [
             EaglAnimObject(Matching, "eagl/anim/AttributeBlock.cpp"),
             EaglAnimObject(Matching, "eagl/anim/FnStatelessQ.cpp"),
             EaglAnimObject(Matching, "eagl/anim/FnStatelessF3.cpp"),
-            EaglAnimObject(NonMatching, "eagl/anim/FnPoseAnim.cpp"),
+            EaglAnimObject(Matching, "eagl/anim/FnPoseAnim.cpp"),
             GameObject(Matching, "rendermethods/MVPTextureAnimationAdd.cpp"),
             GameObject(Matching, "rendermethods/MVPFieldTextureAnimationAdd.cpp"),
             GameObject(Matching, "rendermethods/MVPTextureAnimation.cpp"),
