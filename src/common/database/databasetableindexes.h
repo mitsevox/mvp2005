@@ -1,5 +1,6 @@
-// databasetableindexes.h: the rows of the four tables of people that a team hires: each table keeps
-// them in full, and packed for the saved game. The file name is ours.
+// databasetableindexes.h: the rows of four of the staff tables: the hitting coaches, the pitching
+// coaches, the scouts and the trainers. Each table keeps them in full, and packed for the saved game.
+// The file name is ours.
 #ifndef DATABASE_TABLE_INDEXES_H
 #define DATABASE_TABLE_INDEXES_H
 
