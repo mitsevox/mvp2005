@@ -4,8 +4,6 @@
 #include "eagl/animmath.h"
 #include "eagl/skeleton.h"
 
-extern "C" int gStepsBack;
-
 namespace EAGLAnim {
 
 // The same as FnDeltaF3::EvalSQT for single values.
@@ -154,10 +152,6 @@ bool FnDeltaF1::EvalSQT(float time, float* pose, const BoneMask* mask) {
     }
     return true;
 }
-
-// The room that the masked calls of FnDeltaF3 and FnDeltaF1 have for the bones of their tracks.
-// They don't check that a map stays below it.
-enum { MAX_MASKED_TRACKS = 80 };
 
 // The same as EvalSQT for the bones of a mask.
 bool FnDeltaF1::EvalSQTMask(float time, float* pose, const BoneMask* mask) {

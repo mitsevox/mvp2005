@@ -4,8 +4,6 @@
 #include "eagl/animmath.h"
 #include "eagl/skeleton.h"
 
-extern "C" int gStepsBack;
-
 namespace EAGLAnim {
 
 // Finds the parts of the map and makes room for one set of rotations.

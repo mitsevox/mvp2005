@@ -21,6 +21,15 @@ protected:
     AnimMemoryMap* mMap;
 };
 
+// Gives the player that lies right before a loaded map its dispatch table.
+template <class Player>
+static inline Player* PlacePlayer(AnimMemoryMap* map) {
+    Player* place = (Player*)((char*)map - sizeof(Player));
+    Player player;
+    *(void**)place = *(void**)&player;
+    return place;
+}
+
 } // namespace EAGLAnim
 
 #endif

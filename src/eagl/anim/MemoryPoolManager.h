@@ -4,6 +4,9 @@
 #include "eagl/anim/AnimTypeId.h"
 #include "eagl/base.h"
 
+// Whether playing backwards takes steps back, not a bin from its start.
+extern "C" int gStepsBack;
+
 namespace EAGLAnim {
 
 class AnimMemoryMap;

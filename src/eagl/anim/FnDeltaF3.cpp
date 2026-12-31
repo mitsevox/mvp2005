@@ -4,8 +4,6 @@
 #include "eagl/animmath.h"
 #include "eagl/skeleton.h"
 
-extern "C" int gStepsBack;
-
 namespace EAGLAnim {
 
 // Puts the positions at a time into a pose, in the way of FnDeltaQFast::EvalSQT.
@@ -177,10 +175,6 @@ bool FnDeltaF3::EvalSQT(float time, float* pose, const BoneMask* mask) {
     }
     return true;
 }
-
-// The room that the masked calls of FnDeltaF3 and FnDeltaF1 have for the bones of their tracks.
-// They don't check that a map stays below it.
-enum { MAX_MASKED_TRACKS = 80 };
 
 // The same as EvalSQT for the bones of a mask.
 bool FnDeltaF3::EvalSQTMask(float time, float* pose, const BoneMask* mask) {

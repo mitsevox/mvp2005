@@ -40,7 +40,7 @@ unsigned short gUnk80626E14 = 0; // Cleared when the pool is made.
 void* gFreeByType[26] = {0}; // A freed block holds the next one in its first word.
 void* gFreeBySize[256] = {0}; // By steps of 16 bytes.
 
-int gStepsBack = 1; // Whether playing backwards takes steps back, not a bin from its start.
+int gStepsBack = 1;
 char* gUnk80627284 = 0; // A byte that the library allocates when it starts and never uses.
 }
 

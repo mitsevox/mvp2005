@@ -3,16 +3,7 @@
 
 namespace EAGLAnim {
 
-// Gives the player that lies right before a loaded map its dispatch table.
-template <class Player>
-static inline Player* PlacePlayer(AnimMemoryMap* map) {
-    Player* place = (Player*)((char*)map - sizeof(Player));
-    Player player;
-    *(void**)place = *(void**)&player;
-    return place;
-}
-
-// The same for a three-component track.
+// A loaded track of three-part values has room for its player, which gets its dispatch table here.
 void StatelessF3::InitAnimMemoryMap(AnimMemoryMap* map) {
     PlacePlayer<FnStatelessF3>(map);
 }

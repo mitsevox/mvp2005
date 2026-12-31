@@ -1,8 +1,6 @@
 #include "eagl/anim/FnDeltaQFast.h"
 #include "eagl/animmath.h"
 
-extern "C" int gStepsBack;
-
 namespace EAGLAnim {
 
 // Finds the parts of the new map and makes room for the bones' scales and two sets of rotations.

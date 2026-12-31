@@ -19,6 +19,10 @@ private:
     unsigned int mBits[8];
 };
 
+// The room that the masked calls of FnDeltaF3 and FnDeltaF1 have for the bones of their tracks.
+// They don't check that a map stays below it.
+enum { MAX_MASKED_TRACKS = 80 };
+
 } // namespace EAGLAnim
 
 #endif
