@@ -264,12 +264,12 @@ def split_object(edges, known, extent):
     """What is wrong with the edges of a row: each must be the start of an object, or the end of the
     unit's range, with no object running across it. The end may also be that of the last object, in front of
     the alignment."""
-    ends = {end for _, end in known.values()}
     for edge in edges:
         for start, (name, end) in known.items():
             if start < edge < end:
                 return f"{edge:#x} is inside {name} ({start:#x}..{end:#x})"
-        if edge not in known and edge != extent[1] and not (edge == edges[1] and edge in ends):
+        if edge not in known and edge != extent[1] and not (
+                edge == edges[1] and any(end == edge for _, end in known.values())):
             return f"no object of symbols.txt starts at {edge:#x}"
     return None
 
@@ -284,11 +284,12 @@ def unfilled(start, end, known):
     return None
 
 
-def load():
-    """{unit: {section: [(kind, start, end)]}}, checked."""
+def load(only=None):
+    """{unit: {section: [(kind, start, end)]}}, checked. With only, the rows of that unit."""
     problems = []
     rows = {}
     known = {}
+    splits = {}  # {unit: (its ranges without the common block, all of them)}
     with open(LIST, newline="") as f:
         reader = csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
         if next(reader, None) != COLUMNS:
@@ -299,6 +300,8 @@ def load():
                 problems.append(where + "needs six filled columns")
                 continue
             unit, section, kind = row[:3]
+            if only not in (None, unit):
+                continue
             try:
                 start, end = int(row[3], 16), int(row[4], 16)
             except ValueError:
@@ -309,9 +312,10 @@ def load():
                 problems.append(where + "a leftover, shared text or room needs start < end, a filler start = end")
             if (kind == EMPTY) != (section in NO_BYTES):
                 problems.append(where + "room is for .bss and .sbss, which have no other rows")
-            extents = (unit_ranges(unit, common=False) or {}).get(section, [])
-            place = section
-            for extent in (unit_ranges(unit) or {}).get(section, []):
+            if unit not in splits:
+                splits[unit] = unit_ranges(unit, common=False) or {}, unit_ranges(unit) or {}
+            extents, place = splits[unit][0].get(section, []), section
+            for extent in splits[unit][1].get(section, []):
                 if extent not in extents and extent[0] <= start <= end <= extent[1]:
                     extents, place = [extent], COMMON
             if len(extents) != 1 or not extents[0][0] <= start <= end <= extents[0][1]:
@@ -654,7 +658,7 @@ def main():
     parser.add_argument("--unfinished", action="store_true", help="the unit is not Matching: compare our bytes too")
     parser.add_argument("object")
     args = parser.parse_args()
-    sections = load().get(args.unit)
+    sections = load(args.unit).get(args.unit)
     if not sections:
         return
     dol = Dol(DOL)

@@ -1733,6 +1733,9 @@ DATA_EDGES = {
 def set_leftovers() -> None:
     leftovers = Path("config") / config.version / "leftover_data.tsv"
     units = {line.split("\t")[0] for line in leftovers.read_text().splitlines()[1:]}
+    unknown = units - {obj.name for lib in config.libs for obj in lib["objects"]}
+    if unknown:
+        sys.exit(f"{leftovers}: no object is called {', '.join(sorted(unknown))}")
     for obj in [obj for lib in config.libs for obj in lib["objects"] if obj.name in units]:
         steps = list(obj.options["post_build"] or [])
         if not any("leftover_data.py" in step for step in steps):
