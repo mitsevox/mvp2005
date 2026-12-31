@@ -3,6 +3,7 @@
 // (0x802A79BC..0x802A9B68); the small virtual methods follow at the end of the object. The file and
 // its name are ours (evidence.tsv).
 #include "common/animation/animationmarkers.h"
+#include "gamelib/corelib/libnode.h"
 
 // Registers this marker under its class ID and constructs the inherited transform.
 cReleaseBall::cReleaseBall() : cAnimationTransformMarker(TYPE_ID)

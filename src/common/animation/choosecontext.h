@@ -9,7 +9,7 @@ class cPlayer;
 namespace EAGL { class Transform; }
 
 // What a choice is made for: the animation choosers ask it for the player and read or place its
-// body through it (animation lane's name).
+// body through it.
 class cChooseContext {
 public:
     virtual cPlayer* GetPlayer() = 0;

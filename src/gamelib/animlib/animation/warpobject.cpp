@@ -283,7 +283,7 @@ int cWarpObject::LoadAnimations(int flags, cWarpPlayback* playbacks, int count, 
                                                        &bank[slot].mAuxiliary);
                 // FAKEMATCH: never true here; the addresses below are worked out again behind it.
                 if (slot < 0 && !info)
-                    return 0;
+                    found = 0;
                 if (!bank[slot].mAnimation)
                     found = 0;
                 if (!alternate && bank[slot].mDuration == 0.0f) {

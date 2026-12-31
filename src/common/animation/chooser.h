@@ -1,6 +1,6 @@
 // chooser.h: what a choice of an animation for a player reads: the target of a planned movement.
 // The state a player is in is in gamelib/corelib/animationstate.h, and the records that choose are in
-// gamelib/animlib/animrecord.h.
+// gamelib/animlib/animrecord.h and animchooser.h.
 // Every name here is ours (evidence.tsv).
 #ifndef CHOOSER_H
 #define CHOOSER_H

@@ -24,7 +24,7 @@ In round 14 (2026-12-31) many more forms were tried, small fakes included. The p
 
 That is a stack of odd lines and still not exact, so none of it is used.
 
-Exact since round 15 (2026-12-31), with one small fake: a test that is never true, `if (slot < 0 && !info) return 0;`,
+Exact since round 15 (2026-12-31), with one small fake: a test that is never true, `if (slot < 0 && !info) found = 0;`,
 behind the call that loads the animation. It needs the settings in a local ahead of `TakeSlot` and `found = 0;`
 behind the stores that clear the missing slot. The percentages are from trial.py:
 

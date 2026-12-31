@@ -15,6 +15,7 @@
 #include "common/animation/animationwarp.h"
 #include "common/animation/choosecontext.h"
 #include "common/animation/framestep.h"
+#include "common/animation/quaternion.h"
 #include "common/animation/sceneobject.h"
 #include "gamelib/animlib/choosecache.h"
 #include "gamelib/animlib/posemath.h"
@@ -22,7 +23,6 @@
 #include "common/clamp.h"
 #include "eagl/eaglanim.h"
 #include "eagl/skeleton.h"
-#include "realcore/realcodec/refpack.h"
 #include "realcore/realmem.h"
 #include "stdio.h"
 #include "stdlib.h"
@@ -33,8 +33,6 @@ float floorf(float x);
 }
 
 extern EAGL::Transform EAGLAnimationBuffer[90];
-float QuaternionRoll(const cQuat& rotation);
-COORD3 QuaternionToAngles(const cQuat& rotation);
 
 #include "gamelib/animlib/animation/animationevent.cpp"
 #include "gamelib/animlib/animation/animinfo.cpp"
