@@ -1,9 +1,12 @@
 #include "common/frontend/screens/fecsitemprice.h"
 
+#include "common/database/concessionprices.h"
+#include "common/database/concessionstands.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ownerfinances.h"
-#include "common/database/owneritems.h"
 #include "common/database/ownerledger.h"
+#include "common/database/souvenirprices.h"
+#include "common/database/souvenirstores.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"

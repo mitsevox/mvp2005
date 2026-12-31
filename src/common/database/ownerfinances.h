@@ -20,7 +20,7 @@ class cUnkPrices;
 class cOwnerAttendance {
 public:
     cOwnerAttendance();
-    virtual ~cOwnerAttendance() {}
+    virtual ~cOwnerAttendance();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     // Fills the sections for the game that is set up. Returns the part of the seats that is taken.
@@ -57,7 +57,7 @@ public:
     };
 
     cOwnerNews();
-    virtual ~cOwnerNews() {}
+    virtual ~cOwnerNews();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     void Reset();

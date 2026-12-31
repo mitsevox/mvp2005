@@ -220,6 +220,39 @@ inline cStandingStorage<T, N>::cStandingStorage() : mList(mClubs, N)
 {
 }
 
+// A level that plays its season in two halves, with standings for each of them. In one league of
+// Single-A the clubs of a division that won neither half race for a wild card.
+class cSplitSeasonStandings : public cStandings {
+public:
+    cSplitSeasonStandings(int level, cDatabaseTableManager* manager, cSeasonCalendar* calendar)
+        : cStandings(level, manager, calendar)
+    {
+        Clear();
+    }
+    virtual ~cSplitSeasonStandings() {}
+    virtual void Clear();
+    virtual cDivisionStandings* GetDivision(int division) { return GetFirstHalf(division); }
+    virtual void UpdateDivision(cPickList<int>* teams, int division);
+    virtual cDivisionStandings* GetFirstHalf(int division) = 0;
+    virtual cDivisionStandings* GetSecondHalf(int division) = 0;
+    virtual cDivisionStandings* GetWildCard(int division) = 0;
+    virtual void UpdateFirstHalf(cPickList<int>* teams, int division);
+    virtual void UpdateSecondHalf(cPickList<int>* teams, int division);
+    virtual void UpdateHalf(cPickList<int>* teams, int division, int half, cDivisionStandings* standings);
+    virtual void UpdateWildCard(cPickList<int>* teams, int division);
+    virtual void FillWildCard(cPickList<int>* teams, int division, cDivisionStandings* standings,
+                              cDivisionStandings* secondHalf);
+
+    // The same as GetStatus for the second half of the season.
+    int GetSecondHalfStatus(int division, unsigned int team);
+    // The parts of UpdateHalf.
+    void FillHalf(cDivisionStandings* standings, cPickList<int>* teams, int division, int half);
+    void SettleHalf(int league, int half, cDivisionStanding& first, cDivisionStanding& second);
+
+    cDivisionStorage mSecondHalf[NUM_DIVISIONS];          // 0x0DC0 the first half's are in mDivisions
+    cDivisionStorage mDivisionWildCards[NUM_DIVISIONS];   // 0x1990
+};
+
 // The majors. A division's number runs on from level to level; theirs are the first six.
 class cMajorLeagueStandings : public cStandings {
 public:
@@ -252,39 +285,6 @@ public:
         int index = league - 2;
         return &mWildCards[index].mList;
     }
-};
-
-// A level that plays its season in two halves, with standings for each of them. In one league of
-// Single-A the clubs of a division that won neither half race for a wild card.
-class cSplitSeasonStandings : public cStandings {
-public:
-    cSplitSeasonStandings(int level, cDatabaseTableManager* manager, cSeasonCalendar* calendar)
-        : cStandings(level, manager, calendar)
-    {
-        Clear();
-    }
-    virtual ~cSplitSeasonStandings() {}
-    virtual void Clear();
-    virtual cDivisionStandings* GetDivision(int division) { return GetFirstHalf(division); }
-    virtual void UpdateDivision(cPickList<int>* teams, int division);
-    virtual cDivisionStandings* GetFirstHalf(int division) = 0;
-    virtual cDivisionStandings* GetSecondHalf(int division) = 0;
-    virtual cDivisionStandings* GetWildCard(int division) = 0;
-    virtual void UpdateFirstHalf(cPickList<int>* teams, int division);
-    virtual void UpdateSecondHalf(cPickList<int>* teams, int division);
-    virtual void UpdateHalf(cPickList<int>* teams, int division, int half, cDivisionStandings* standings);
-    virtual void UpdateWildCard(cPickList<int>* teams, int division);
-    virtual void FillWildCard(cPickList<int>* teams, int division, cDivisionStandings* standings,
-                              cDivisionStandings* secondHalf);
-
-    // The same as GetStatus for the second half of the season.
-    int GetSecondHalfStatus(int division, unsigned int team);
-    // The parts of UpdateHalf.
-    void FillHalf(cDivisionStandings* standings, cPickList<int>* teams, int division, int half);
-    void SettleHalf(int league, int half, cDivisionStanding& first, cDivisionStanding& second);
-
-    cDivisionStorage mSecondHalf[NUM_DIVISIONS];          // 0x0DC0 the first half's are in mDivisions
-    cDivisionStorage mDivisionWildCards[NUM_DIVISIONS];   // 0x1990
 };
 
 // Double-A, from division 13 on. It has no wild card.

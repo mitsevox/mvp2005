@@ -1,7 +1,7 @@
 #ifndef COMMON_DATABASE_DATABASEEMAIL_H
 #define COMMON_DATABASE_DATABASEEMAIL_H
 
-#include "common/database/databaserows.h"
+#include "common/database/databasecompactrow.h"
 #include "common/database/picklist.h"
 
 // The text ids of an email's three parts.

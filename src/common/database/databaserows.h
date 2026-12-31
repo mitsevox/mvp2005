@@ -637,93 +637,11 @@ unsigned int GetDatabaseSecondLinkListSecondWord(const DatabaseLinkStore* store,
 unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsigned int row);
 }
 
-// In progress. The linked operations manage five payload words and the native vtable at +0x14.
-struct DatabaseCompactRow {
-    DatabaseCompactRow() { Clear(); }
-    virtual ~DatabaseCompactRow() {}
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    void Clear();
-    void SetExpiry(int expiry);
-    unsigned short GetDay() const { return mTiming.mDay; }
-    unsigned short GetExpiry() const { return mTiming.mExpiry; }
-    void SetReply() { mFlags.mReply = 1; }
-    int GetKind() const { return mFlags.mKind; }
-    unsigned int GetFirstWord() const { return mFirstWord; }
-    unsigned int GetSecondWord() const { return mSecondWord; }
-    unsigned int GetThirdWord() const { return mThirdWord; }
-    int GetCodeX() const { return mFlags.mCodeX; }
-    int GetCodeY() const { return mFlags.mCodeY; }
-    int GetCodeU() const { return mFlags.mCodeU; }
-    int GetCodeV() const { return mFlags.mCodeV; }
-    // An injury takes both the X and Y codes, the low six bits first.
-    int GetInjury() const
-    {
-        int low = mFlags.mCodeX;
-        int high = mFlags.mCodeY;
-        return (high << 6) | low;
-    }
-
-    unsigned int mFirstWord; // Three opaque payload words.
-    unsigned int mSecondWord;
-    unsigned int mThirdWord;
-    struct Flags {
-        unsigned int mExpires : 1;
-        unsigned int mReply : 1;
-        unsigned int mKind : 6;
-        unsigned int mCodeX : 6;
-        unsigned int mCodeY : 6;
-        unsigned int mCodeU : 6;
-        unsigned int mCodeV : 6;
-    } mFlags;
-    struct Timing {
-        unsigned short mDay;
-        unsigned short mExpiry;
-    } mTiming;
-};
-
-// Packs five codes into the same row layout as its base.
-struct DatabasePackedCodesRow : DatabaseCompactRow {
-    DatabasePackedCodesRow(const DatabaseCompactRow& row);
-    DatabasePackedCodesRow(int code);
-    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                           unsigned int thirdWord, signed char second, signed char third,
-                           signed char fourth, signed char fifth, int timing);
-    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                           unsigned int thirdWord, short codes, signed char fourth,
-                           signed char fifth, int timing);
-    DatabasePackedCodesRow(int first, unsigned int firstWord, short secondWord,
-                           short secondWordHigh, unsigned int thirdWord,
-                           short codes, signed char fourth, signed char fifth, int timing);
-    DatabasePackedCodesRow(int first, unsigned int firstWord, short secondWord,
-                           short secondWordHigh, unsigned int thirdWord,
-                           signed char second, signed char third, signed char fourth,
-                           signed char fifth, int timing);
-};
-
-// The thirty-two compact rows begin after the active count.
-struct DatabaseCompactRows {
-    unsigned int mCount;
-    DatabaseCompactRow mRows[32];
-
-    DatabaseCompactRows() { Clear(); }
-    void Clear();
-    int Add(const DatabaseCompactRow* row);
-    void Remove(unsigned int row);
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-    DatabaseCompactRow* GetRow(unsigned int index)
-    {
-        if (index < mCount)
-            return mRows + index;
-        return 0;
-    }
-};
-
 // The ten byte positions and nine mapped positions share a fixed 48-byte record.
 struct DatabaseIndexedRowSection {
-    unsigned char mIndexes[10];
+    unsigned char mIndexes[NUM_LINEUP_POSITIONS];
     char mUnknown0A[2]; // Bytes between the indexes and mapped values.
-    unsigned int mMappings[9];
+    unsigned int mMappings[NUM_LINEUP_SPOTS];
 };
 
 // Both values belong to a single pair in a tail group.
@@ -788,115 +706,6 @@ enum {
     RELIEF_MIDDLE,
     RELIEF_SETUP,
     RELIEF_CLOSER
-};
-
-// In progress. The players of a team and the roles of its pitchers. Each list has its storage at the
-// end; the pitchers are kept by their places among the players.
-struct DatabaseRosterLists {
-    DatabaseRosterLists();
-
-    cPickListBase<int> mPlayers;                 // 0x00
-    cPickListBase<unsigned char> mRotation;      // 0x14 the one picked starts next
-    cPickListBase<unsigned char> mLongRelief;    // 0x28
-    cPickListBase<unsigned char> mMiddleRelief;  // 0x3C
-    cPickListBase<unsigned char> mSetup;         // 0x50
-    cPickListBase<unsigned char> mCloser;        // 0x64
-    int mPlayerValues[25];                       // 0x78
-    unsigned char mRotationValues[NUM_ROTATION_PLACES]; // 0xDC
-    unsigned char mLongReliefValues[3];          // 0xE1
-    unsigned char mMiddleReliefValues[4];        // 0xE4
-    unsigned char mSetupValues[2];               // 0xE8
-    unsigned char mCloserValues[1];              // 0xEA
-
-    // Saves the lists to a saved game or loads them from one.
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-};
-
-// In progress. Keyed access selects one 480-byte row: a team's roster, with its pitchers' roles, its
-// four lineups, its disabled players and the players it offers for a trade.
-struct DatabaseIndexedRow {
-    DatabaseIndexedRow();
-
-    DatabaseRosterLists mRoster; // 0x00
-    DatabaseIndexedRowSection mSections[NUM_TEAM_LINEUPS];
-    DatabaseIndexedWordPair mPairs[NUM_DISABLED_LISTS][2];
-    unsigned int mTailWords[3];
-
-    void AddLongReliever(unsigned int playerID);
-    void AddMiddleReliever(unsigned int playerID);
-    void AddSetupMan(unsigned int playerID);
-    void AddCloser(unsigned int playerID);
-    void SetLongReliever(unsigned char place, unsigned int playerID);
-    void SetMiddleReliever(unsigned char place, unsigned int playerID);
-    void SetSetupMan(unsigned char place, unsigned int playerID);
-    void SetCloser(unsigned char place, unsigned int playerID);
-    unsigned int GetLongReliever(unsigned char place) const
-    {
-        return mRoster.mPlayers[mRoster.mLongRelief[place]];
-    }
-    unsigned int GetMiddleReliever(unsigned char place) const
-    {
-        return mRoster.mPlayers[mRoster.mMiddleRelief[place]];
-    }
-    unsigned int GetSetupMan(unsigned char place) const
-    {
-        return mRoster.mPlayers[mRoster.mSetup[place]];
-    }
-    unsigned int GetCloser(unsigned char place) const
-    {
-        return mRoster.mPlayers[mRoster.mCloser[place]];
-    }
-    void RemoveLongReliever(unsigned int playerID);
-    void RemoveMiddleReliever(unsigned int playerID);
-    void RemoveSetupMan(unsigned int playerID);
-    void RemoveCloser(unsigned int playerID);
-    unsigned int GetFielder(unsigned int lineup, int position) const;
-    unsigned int GetBatter(unsigned int lineup, unsigned int spot) const;
-    // The roster place of the player at a position in a lineup.
-    unsigned char GetFielderIndex(unsigned int lineup, unsigned int position) const
-    {
-        return mSections[lineup].mIndexes[position];
-    }
-    // The roster place of a player, or NO_ROSTER_INDEX.
-    unsigned char FindRosterPlace(unsigned int playerID) const;
-    unsigned char FindPlayer(unsigned int playerID) const { return FindRosterPlace(playerID); }
-    // The place of a pitcher in the rotation, or -1.
-    int FindRotationPlace(unsigned int playerID);
-    void AddStarter(unsigned int playerID);
-    // How many of the four lineups a player of the team is in.
-    int CountLineups(unsigned int playerID) const
-    {
-        int count = 0;
-        int place = FindRosterPlace(playerID);
-        for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
-            for (int position = 0; position < NUM_LINEUP_POSITIONS; ++position) {
-                if (mSections[lineup].mIndexes[position] == place)
-                    ++count;
-            }
-        }
-        return count;
-    }
-    // The roster place of the player who bats at a place in a lineup.
-    unsigned char GetBatterIndex(unsigned int lineup, unsigned int spot) const
-    {
-        return mSections[lineup].mIndexes[mSections[lineup].mMappings[spot]];
-    }
-    void SetFielder(unsigned int lineup, unsigned int position, unsigned int playerID);
-    void SetBatter(unsigned int lineup, unsigned int spot, unsigned int playerID);
-    // Has whoever plays a position bat at a place in the order.
-    void SetBatterPosition(unsigned int lineup, unsigned int spot, unsigned int position)
-    {
-        mSections[lineup].mMappings[spot] = position;
-    }
-    void SetRole(unsigned int lineup, int role, unsigned int playerID);
-    void ChooseNextStarter(int isSeries);
-    int GetRosterProblem() const;
-    int GetDisabledDaysLeft(unsigned int list, unsigned int playerID, int day) const;
-    void RemovePlayer(unsigned int playerID);
-    void RemoveFromRoster(unsigned int playerID);
-
-    virtual ~DatabaseIndexedRow();
-    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 };
 
 // An entry stores five words. The third and fourth are signed.
@@ -974,88 +783,29 @@ void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int forwarded, unsi
                                 unsigned int secondWord, int thirdWord, unsigned int fifthWord, int fourthWord);
 }
 
-// The pitcher who starts next.
-extern "C" unsigned int ReadDatabaseIndexedRowCurrentWord(const DatabaseIndexedRow* row);
+// In progress. The players of a team and the roles of its pitchers. Each list has its storage at the
+// end; the pitchers are kept by their places among the players.
+struct DatabaseRosterLists {
+    DatabaseRosterLists();
 
-// The player at a position in a lineup, or 0 for none. The pitcher is the next starter.
-inline unsigned int DatabaseIndexedRow::GetFielder(unsigned int lineup, int position) const
-{
-    if (position == POSITION_PITCHER)
-        return ReadDatabaseIndexedRowCurrentWord(this);
-    unsigned int index = mSections[lineup].mIndexes[position];
-    if (index != NO_ROSTER_INDEX) {
-        return mRoster.mPlayers[index];
-    }
-    return 0;
-}
+    cPickListBase<int> mPlayers;                 // 0x00
+    cPickListBase<unsigned char> mRotation;      // 0x14 the one picked starts next
+    cPickListBase<unsigned char> mLongRelief;    // 0x28
+    cPickListBase<unsigned char> mMiddleRelief;  // 0x3C
+    cPickListBase<unsigned char> mSetup;         // 0x50
+    cPickListBase<unsigned char> mCloser;        // 0x64
+    int mPlayerValues[25];                       // 0x78
+    unsigned char mRotationValues[NUM_ROTATION_PLACES]; // 0xDC
+    unsigned char mLongReliefValues[3];          // 0xE1
+    unsigned char mMiddleReliefValues[4];        // 0xE4
+    unsigned char mSetupValues[2];               // 0xE8
+    unsigned char mCloserValues[1];              // 0xEA
 
-// In progress. The retained lookup uses the hash pointer at +0x04.
-struct DatabaseIndexedRowStore {
-    DatabaseIndexedRowStore(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual ~DatabaseIndexedRowStore();
+    // Saves the lists to a saved game or loads them from one.
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-    virtual unsigned int CalculateChecksum() const;
-
-    int FindRowIndex(unsigned int key) const;
-    void ResetStorage();
-    void LoadFromText();
-
-private:
-    unsigned int mChecksum; // of the store when the file was read
-    cHashTable* mLookup;
-    unsigned int mCapacity;
-
-public:
-    unsigned int mCount;
-    DatabaseIndexedRow* mRows;
-
-    // The callers supply a key that resolves to an existing row.
-    DatabaseIndexedRow* GetRow(unsigned int key) const
-    {
-        int index = FindRowIndex(key);
-        return mRows + index;
-    }
-    // The players on a team, and the one at a place.
-    unsigned char GetWordCount(unsigned int key) const { return mRows[FindRowIndex(key)].mRoster.mPlayers.GetCount(); }
-    unsigned int GetWord(unsigned int key, unsigned char place) const
-    {
-        return mRows[FindRowIndex(key)].mRoster.mPlayers[place];
-    }
-    // The pitcher at a place among those with a role.
-    unsigned int GetLongReliever(unsigned int key, unsigned char place) const
-    {
-        return mRows[FindRowIndex(key)].GetLongReliever(place);
-    }
-    unsigned int GetMiddleReliever(unsigned int key, unsigned char place) const
-    {
-        return mRows[FindRowIndex(key)].GetMiddleReliever(place);
-    }
-    unsigned int GetSetupMan(unsigned int key, unsigned char place) const
-    {
-        return mRows[FindRowIndex(key)].GetSetupMan(place);
-    }
-    unsigned int GetCloser(unsigned int key, unsigned char place) const
-    {
-        return mRows[FindRowIndex(key)].GetCloser(place);
-    }
-    unsigned int CountClosers(unsigned int key) const
-    {
-        return mRows[FindRowIndex(key)].mRoster.mCloser.GetCount();
-    }
-    int CountLineups(unsigned int key, unsigned int playerID) const
-    {
-        return mRows[FindRowIndex(key)].CountLineups(playerID);
-    }
-    // The player at a position in a lineup.
-    unsigned int GetFielder(unsigned int key, unsigned int lineup, int position) const
-    {
-        return mRows[FindRowIndex(key)].GetFielder(lineup, position);
-    }
-    DatabaseIndexedRow* GetOrInsertRow(unsigned int key);
-
-private:
-    char mSourceName[64]; // 0x14 the text file
 };
+
+struct DatabaseIndexedRow;
 
 extern "C" {
 void IndexedRowClearTailWords(DatabaseIndexedRow* row);
@@ -1075,111 +825,186 @@ unsigned int ReadDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, u
 void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word);
 void SetDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word, unsigned int position);
 void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row);
-void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs);
 void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs);
 void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);
-unsigned int ReadDatabaseIndexedRowFirstListWord(const DatabaseIndexedRow* row, unsigned char position);
-unsigned int ReadDatabaseIndexedRowSecondListWord(const DatabaseIndexedRow* row, unsigned char position);
-int CountDatabaseIndexedRowFirstListWords(const DatabaseIndexedRow* row);
-int CountDatabaseIndexedRowSecondListWords(const DatabaseIndexedRow* row);
-int CountDatabaseIndexedRowFourthListWords(const DatabaseIndexedRow* row);
-unsigned int ReadDatabaseIndexedRowThirdListWord(const DatabaseIndexedRow* row, unsigned char position);
-unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndexedRow* row, unsigned char position);
-int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row);
-void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
-                                       unsigned int position, unsigned char index);
 }
 
-// Puts a pitcher of the team behind the long relievers.
-inline void DatabaseIndexedRow::AddLongReliever(unsigned int playerID)
-{
-    mRoster.mLongRelief.Append(IndexedRowFindBackingWord(this, playerID));
-}
+// In progress. Keyed access selects one 480-byte row: a team's roster, with its pitchers' roles, its
+// four lineups, its disabled players and the players it offers for a trade.
+struct DatabaseIndexedRow {
+    DatabaseIndexedRow();
 
-// Puts a pitcher of the team behind the middle relievers.
-inline void DatabaseIndexedRow::AddMiddleReliever(unsigned int playerID)
-{
-    mRoster.mMiddleRelief.Append(IndexedRowFindBackingWord(this, playerID));
-}
+    DatabaseRosterLists mRoster; // 0x00
+    DatabaseIndexedRowSection mSections[NUM_TEAM_LINEUPS];
+    DatabaseIndexedWordPair mPairs[NUM_DISABLED_LISTS][2];
+    unsigned int mTailWords[3];
 
-// Puts a pitcher of the team behind the setup men.
-inline void DatabaseIndexedRow::AddSetupMan(unsigned int playerID)
-{
-    mRoster.mSetup.Append(IndexedRowFindBackingWord(this, playerID));
-}
+    virtual ~DatabaseIndexedRow() {}
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
-// Puts a pitcher of the team behind the closers.
-inline void DatabaseIndexedRow::AddCloser(unsigned int playerID)
-{
-    mRoster.mCloser.Append(IndexedRowFindBackingWord(this, playerID));
-}
-
-// Puts a pitcher of the team at a place among the long relievers.
-inline void DatabaseIndexedRow::SetLongReliever(unsigned char place, unsigned int playerID)
-{
-    mRoster.mLongRelief.Set(place, IndexedRowFindBackingWord(this, playerID));
-}
-
-// Puts a pitcher of the team at a place among the middle relievers.
-inline void DatabaseIndexedRow::SetMiddleReliever(unsigned char place, unsigned int playerID)
-{
-    mRoster.mMiddleRelief.Set(place, IndexedRowFindBackingWord(this, playerID));
-}
-
-// Puts a pitcher of the team at a place among the setup men.
-inline void DatabaseIndexedRow::SetSetupMan(unsigned char place, unsigned int playerID)
-{
-    mRoster.mSetup.Set(place, IndexedRowFindBackingWord(this, playerID));
-}
-
-// Puts a pitcher of the team at a place among the closers.
-inline void DatabaseIndexedRow::SetCloser(unsigned char place, unsigned int playerID)
-{
-    mRoster.mCloser.Set(place, IndexedRowFindBackingWord(this, playerID));
-}
-
-// Takes a pitcher out of the long relievers.
-inline void DatabaseIndexedRow::RemoveLongReliever(unsigned int playerID)
-{
-    for (int place = 0; place < CountDatabaseIndexedRowFirstListWords(this); ++place) {
-        if (ReadDatabaseIndexedRowFirstListWord(this, place) == playerID) {
-            mRoster.mLongRelief.Remove(place);
-            return;
+    unsigned int GetFielder(unsigned int lineup, int position) const;
+    unsigned int GetBatter(unsigned int lineup, unsigned int spot) const;
+    // The roster place of the player at a position in a lineup.
+    unsigned char GetFielderIndex(unsigned int lineup, unsigned int position) const
+    {
+        return mSections[lineup].mIndexes[position];
+    }
+    // The roster place of a player, or NO_ROSTER_INDEX.
+    unsigned char FindRosterPlace(unsigned int playerID) const;
+    unsigned char FindPlayer(unsigned int playerID) const { return FindRosterPlace(playerID); }
+    // The place of a pitcher in the rotation, or -1.
+    int FindRotationPlace(unsigned int playerID);
+    void AddStarter(unsigned int playerID);
+    // How many of the four lineups a player of the team is in.
+    int CountLineups(unsigned int playerID) const
+    {
+        int count = 0;
+        int place = FindRosterPlace(playerID);
+        for (int lineup = 0; lineup < NUM_TEAM_LINEUPS; ++lineup) {
+            for (int position = 0; position < NUM_LINEUP_POSITIONS; ++position) {
+                if (mSections[lineup].mIndexes[position] == place)
+                    ++count;
+            }
+        }
+        return count;
+    }
+    // The roster place of the player who bats at a place in a lineup.
+    unsigned char GetBatterIndex(unsigned int lineup, unsigned int spot) const
+    {
+        return mSections[lineup].mIndexes[mSections[lineup].mMappings[spot]];
+    }
+    // Puts a player of the team at a position in a lineup, or nobody for 0.
+    void SetFielder(unsigned int lineup, unsigned int position, unsigned int playerID)
+    {
+        if (playerID != 0) {
+            unsigned char index = IndexedRowFindBackingWord(this, playerID);
+            SetFielderIndex(lineup, position, index);
+        } else {
+            SetFielderIndex(lineup, position, NO_ROSTER_INDEX);
         }
     }
-}
+    void SetBatter(unsigned int lineup, unsigned int spot, unsigned int playerID);
+    // Has whoever plays a position bat at a place in the order.
+    void SetBatterPosition(unsigned int lineup, unsigned int spot, unsigned int position)
+    {
+        mSections[lineup].mMappings[spot] = position;
+    }
+    unsigned int GetBatterPosition(unsigned int lineup, unsigned int spot) const
+    {
+        return mSections[lineup].mMappings[spot];
+    }
+    // How many positions and places in the order a lineup has.
+    int CountPositions() const { return NUM_LINEUP_POSITIONS; }
+    int CountBatters() const { return NUM_LINEUP_SPOTS; }
+    void SetRole(unsigned int lineup, int role, unsigned int playerID);
+    void ChooseNextStarter(int isSeries);
+    // The roster place of the next starter.
+    unsigned char GetNextStarterIndex() const { return mRoster.mRotation.GetPicked(); }
+    int GetRosterProblem() const;
+    int GetDisabledDaysLeft(unsigned int list, unsigned int playerID, int day) const;
+    void RemovePlayer(unsigned int playerID);
+    void RemoveFromRoster(unsigned int playerID);
 
-// Takes a pitcher out of the middle relievers.
-inline void DatabaseIndexedRow::RemoveMiddleReliever(unsigned int playerID)
-{
-    for (int place = 0; place < CountDatabaseIndexedRowSecondListWords(this); ++place) {
-        if (ReadDatabaseIndexedRowSecondListWord(this, place) == playerID) {
-            mRoster.mMiddleRelief.Remove(place);
-            return;
+    // Puts a pitcher of the team behind the relievers of one kind.
+    void AddLongReliever(unsigned int playerID)
+    {
+        mRoster.mLongRelief.Append(IndexedRowFindBackingWord(this, playerID));
+    }
+    void AddMiddleReliever(unsigned int playerID)
+    {
+        mRoster.mMiddleRelief.Append(IndexedRowFindBackingWord(this, playerID));
+    }
+    void AddSetupMan(unsigned int playerID)
+    {
+        mRoster.mSetup.Append(IndexedRowFindBackingWord(this, playerID));
+    }
+    void AddCloser(unsigned int playerID)
+    {
+        mRoster.mCloser.Append(IndexedRowFindBackingWord(this, playerID));
+    }
+    // Puts him at a place among them.
+    void SetLongReliever(unsigned char place, unsigned int playerID)
+    {
+        mRoster.mLongRelief.Set(place, IndexedRowFindBackingWord(this, playerID));
+    }
+    void SetMiddleReliever(unsigned char place, unsigned int playerID)
+    {
+        mRoster.mMiddleRelief.Set(place, IndexedRowFindBackingWord(this, playerID));
+    }
+    void SetSetupMan(unsigned char place, unsigned int playerID)
+    {
+        mRoster.mSetup.Set(place, IndexedRowFindBackingWord(this, playerID));
+    }
+    void SetCloser(unsigned char place, unsigned int playerID)
+    {
+        mRoster.mCloser.Set(place, IndexedRowFindBackingWord(this, playerID));
+    }
+    // Takes a pitcher out of them.
+    void RemoveLongReliever(unsigned int playerID)
+    {
+        for (int place = 0; place < CountLongRelievers(); ++place) {
+            if (GetLongReliever(place) == playerID) {
+                mRoster.mLongRelief.Remove(place);
+                return;
+            }
         }
     }
-}
-
-// Takes a pitcher out of the setup men.
-inline void DatabaseIndexedRow::RemoveSetupMan(unsigned int playerID)
-{
-    for (int place = 0; place < CountDatabaseIndexedRowThirdListWords(this); ++place) {
-        if (ReadDatabaseIndexedRowThirdListWord(this, place) == playerID) {
-            mRoster.mSetup.Remove(place);
-            return;
+    void RemoveMiddleReliever(unsigned int playerID)
+    {
+        for (int place = 0; place < CountMiddleRelievers(); ++place) {
+            if (GetMiddleReliever(place) == playerID) {
+                mRoster.mMiddleRelief.Remove(place);
+                return;
+            }
         }
     }
-}
-
-// Takes a pitcher out of the closers.
-inline void DatabaseIndexedRow::RemoveCloser(unsigned int playerID)
-{
-    for (int place = 0; place < CountDatabaseIndexedRowFourthListWords(this); ++place) {
-        if (ReadDatabaseIndexedRowFourthListWord(this, place) == playerID) {
-            mRoster.mCloser.Remove(place);
-            return;
+    void RemoveSetupMan(unsigned int playerID)
+    {
+        for (int place = 0; place < CountSetupMen(); ++place) {
+            if (GetSetupMan(place) == playerID) {
+                mRoster.mSetup.Remove(place);
+                return;
+            }
         }
     }
+    void RemoveCloser(unsigned int playerID)
+    {
+        for (int place = 0; place < CountClosers(); ++place) {
+            if (GetCloser(place) == playerID) {
+                mRoster.mCloser.Remove(place);
+                return;
+            }
+        }
+    }
+    // The relievers of one kind: the pitcher at a place, and how many there are.
+    unsigned int GetLongReliever(unsigned char place) const { return mRoster.mPlayers[mRoster.mLongRelief[place]]; }
+    int CountLongRelievers() const { return mRoster.mLongRelief.GetCount(); }
+    unsigned int GetMiddleReliever(unsigned char place) const { return mRoster.mPlayers[mRoster.mMiddleRelief[place]]; }
+    int CountMiddleRelievers() const { return mRoster.mMiddleRelief.GetCount(); }
+    unsigned int GetSetupMan(unsigned char place) const { return mRoster.mPlayers[mRoster.mSetup[place]]; }
+    int CountSetupMen() const { return mRoster.mSetup.GetCount(); }
+    unsigned int GetCloser(unsigned char place) const { return mRoster.mPlayers[mRoster.mCloser[place]]; }
+    int CountClosers() const { return mRoster.mCloser.GetCount(); }
+    // Puts whoever has a roster place at a position in a lineup.
+    void SetFielderIndex(unsigned int lineup, unsigned int position, unsigned char place)
+    {
+        mSections[lineup].mIndexes[position] = place;
+    }
+};
+
+// The pitcher who starts next.
+extern "C" unsigned int ReadDatabaseIndexedRowCurrentWord(const DatabaseIndexedRow* row);
+
+// The player at a position in a lineup, or 0 for none. The pitcher is the next starter.
+inline unsigned int DatabaseIndexedRow::GetFielder(unsigned int lineup, int position) const
+{
+    if (position == POSITION_PITCHER)
+        return ReadDatabaseIndexedRowCurrentWord(this);
+    unsigned int index = mSections[lineup].mIndexes[position];
+    if (index != NO_ROSTER_INDEX) {
+        return mRoster.mPlayers[index];
+    }
+    return 0;
 }
 
 // The player who bats at a place in a lineup.
@@ -1188,15 +1013,126 @@ inline unsigned int DatabaseIndexedRow::GetBatter(unsigned int lineup, unsigned 
     return GetFielder(lineup, mSections[lineup].mMappings[spot]);
 }
 
-// Puts a player of the team at a position in a lineup, or nobody for 0.
-inline void DatabaseIndexedRow::SetFielder(unsigned int lineup, unsigned int position, unsigned int playerID)
-{
-    if (playerID != 0) {
-        unsigned char index = IndexedRowFindBackingWord(this, playerID);
-        SetDatabaseIndexedRowSectionIndex(this, lineup, position, index);
-    } else {
-        SetDatabaseIndexedRowSectionIndex(this, lineup, position, NO_ROSTER_INDEX);
+// In progress. The retained lookup uses the hash pointer at +0x04.
+struct DatabaseIndexedRowStore {
+    DatabaseIndexedRowStore(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseIndexedRowStore();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+    void ResetStorage();
+    void LoadFromText();
+
+private:
+    unsigned int mChecksum; // of the store when the file was read
+    cHashTable* mLookup;
+    unsigned int mCapacity;
+
+public:
+    unsigned int mCount;
+    DatabaseIndexedRow* mRows;
+
+    // The callers supply a key that resolves to an existing row.
+    DatabaseIndexedRow* GetRow(unsigned int key) const
+    {
+        int index = FindRowIndex(key);
+        return mRows + index;
     }
-}
+    // The players on a team, and the one at a place.
+    unsigned char CountPlayers(unsigned int key) const { return mRows[FindRowIndex(key)].mRoster.mPlayers.GetCount(); }
+    unsigned int GetPlayer(unsigned int key, unsigned char place) const { return mRows[FindRowIndex(key)].mRoster.mPlayers[place]; }
+    void AddPlayer(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].mRoster.mPlayers.Append(playerID); }
+    // The lineups: who has a position or a place in the order, as a player or by the place on the roster.
+    void SetFielder(unsigned int key, unsigned int lineup, unsigned int position, unsigned int playerID)
+    {
+        mRows[FindRowIndex(key)].SetFielder(lineup, position, playerID);
+    }
+    unsigned int GetFielder(unsigned int key, unsigned int lineup, int position) const
+    {
+        return mRows[FindRowIndex(key)].GetFielder(lineup, position);
+    }
+    unsigned char GetFielderIndex(unsigned int key, unsigned int lineup, unsigned int position) const
+    {
+        return mRows[FindRowIndex(key)].GetFielderIndex(lineup, position);
+    }
+    void SetBatterPosition(unsigned int key, unsigned int lineup, unsigned int spot, unsigned int position)
+    {
+        mRows[FindRowIndex(key)].SetBatterPosition(lineup, spot, position);
+    }
+    unsigned int GetBatterPosition(unsigned int key, unsigned int lineup, unsigned int spot) const
+    {
+        return mRows[FindRowIndex(key)].GetBatterPosition(lineup, spot);
+    }
+    unsigned int GetBatter(unsigned int key, unsigned int lineup, unsigned int spot) const
+    {
+        return mRows[FindRowIndex(key)].GetBatter(lineup, spot);
+    }
+    unsigned char GetBatterIndex(unsigned int key, unsigned int lineup, unsigned int spot) const
+    {
+        return mRows[FindRowIndex(key)].GetBatterIndex(lineup, spot);
+    }
+    int CountLineups(unsigned int key, unsigned int playerID) const { return mRows[FindRowIndex(key)].CountLineups(playerID); }
+    // The next starter's place on the roster and in the rotation.
+    unsigned char GetNextStarterIndex(unsigned int key) const { return mRows[FindRowIndex(key)].GetNextStarterIndex(); }
+    unsigned int GetRotationPlace(unsigned int key) const { return mRows[FindRowIndex(key)].mRoster.mRotation.mPosition; }
+    // The relievers of one kind.
+    void AddLongReliever(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].AddLongReliever(playerID); }
+    void RemoveLongReliever(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].RemoveLongReliever(playerID); }
+    void SetLongReliever(unsigned int key, unsigned char place, unsigned int playerID)
+    {
+        mRows[FindRowIndex(key)].SetLongReliever(place, playerID);
+    }
+    unsigned int GetLongReliever(unsigned int key, unsigned char place) const { return mRows[FindRowIndex(key)].GetLongReliever(place); }
+    int CountLongRelievers(unsigned int key) const { return mRows[FindRowIndex(key)].CountLongRelievers(); }
+    void AddMiddleReliever(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].AddMiddleReliever(playerID); }
+    void RemoveMiddleReliever(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].RemoveMiddleReliever(playerID); }
+    void SetMiddleReliever(unsigned int key, unsigned char place, unsigned int playerID)
+    {
+        mRows[FindRowIndex(key)].SetMiddleReliever(place, playerID);
+    }
+    unsigned int GetMiddleReliever(unsigned int key, unsigned char place) const { return mRows[FindRowIndex(key)].GetMiddleReliever(place); }
+    int CountMiddleRelievers(unsigned int key) const { return mRows[FindRowIndex(key)].CountMiddleRelievers(); }
+    void AddSetupMan(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].AddSetupMan(playerID); }
+    void RemoveSetupMan(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].RemoveSetupMan(playerID); }
+    void SetSetupMan(unsigned int key, unsigned char place, unsigned int playerID)
+    {
+        mRows[FindRowIndex(key)].SetSetupMan(place, playerID);
+    }
+    unsigned int GetSetupMan(unsigned int key, unsigned char place) const { return mRows[FindRowIndex(key)].GetSetupMan(place); }
+    int CountSetupMen(unsigned int key) const { return mRows[FindRowIndex(key)].CountSetupMen(); }
+    void AddCloser(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].AddCloser(playerID); }
+    void RemoveCloser(unsigned int key, unsigned int playerID) { mRows[FindRowIndex(key)].RemoveCloser(playerID); }
+    void SetCloser(unsigned int key, unsigned char place, unsigned int playerID)
+    {
+        mRows[FindRowIndex(key)].SetCloser(place, playerID);
+    }
+    unsigned int GetCloser(unsigned int key, unsigned char place) const { return mRows[FindRowIndex(key)].GetCloser(place); }
+    int CountClosers(unsigned int key) const { return mRows[FindRowIndex(key)].CountClosers(); }
+    // The players whom a team offers to others and those on its two disabled lists.
+    unsigned int GetTradeBlockPlayer(unsigned int key, unsigned int place) const { return mRows[FindRowIndex(key)].mTailWords[place]; }
+    unsigned int GetDisabledPlayer(unsigned int key, unsigned int list, unsigned int place) const
+    {
+        return mRows[FindRowIndex(key)].mPairs[list][place].mFirst;
+    }
+    DatabaseIndexedRow* GetOrInsertRow(unsigned int key);
+    // Takes everybody off a team. The disabled lists can stay as they are.
+    void ClearRow(unsigned int key, int keepDisabled) { ResetRow(FindRowIndex(key), keepDisabled); }
+    void ResetRow(int index, int keepDisabled) { ResetDatabaseIndexedRow(mRows + index, keepDisabled); }
+    // A checksum of the object itself, not of its rows.
+    virtual unsigned int CalculateChecksum() const
+    {
+        return MEM_crc32(this, sizeof(*this));
+    }
+    // The row of a team, or -1.
+    int FindRowIndex(unsigned int key) const
+    {
+        int second = -1;
+        int first = -1;
+        mLookup->FindValues(first, second, key);
+        return first;
+    }
+
+private:
+    char mSourceName[64]; // 0x14 the text file
+};
 
 #endif

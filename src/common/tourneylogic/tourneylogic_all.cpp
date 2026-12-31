@@ -4,11 +4,16 @@
 // common/database/components/datalookup.cpp (docs/filemap.md "The remaining game objects").
 #include "common/main/tp.h"
 #include "common/clamp.h"
+#include "common/database/databasequantizedvalues.h"
+#include "common/database/databasedescriptorops.h"
+#include "common/database/databaserows.h"
+#include "common/database/ownerledger.h"
+#include "common/database/concessionprices.h"
 #include "common/database/databasepacking.h"
+#include "common/database/databasecompactrow.h"
 #include "common/database/databasetuningstorage.h"
 #include "common/database/components/datalookup.h"
 #include "common/database/databasecolumns.h"
-#include "common/database/databasedescriptorops.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -487,6 +492,8 @@ cDataLookup::cDataLookup()
 // More headers that are first read here.
 #include "common/ai/general/fieldpoints.h"
 #include "common/animation/randomgenerator.h"
+#include "common/database/standings.h"
+#include "common/database/ownerstadium.h"
 #include "common/database/databaseemail.h"
 #include "common/database/databaseemailkinds.h"
 #include "common/database/databaselocale.h"
@@ -515,13 +522,17 @@ cDataLookup::cDataLookup()
 #include "common/spline.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databasepairedrows.h"
-#include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "common/inifile.h"
 #include "common/database/ownerfinances.h"
-#include "common/database/owneritems.h"
-#include "common/database/ownerledger.h"
-#include "common/database/ownerstadium.h"
+#include "common/database/ticketprices.h"
+#include "common/database/ownerpromotions.h"
+#include "common/database/ownerstaff.h"
+#include "common/database/concessionstands.h"
+#include "common/database/souvenirprices.h"
+#include "common/database/souvenirstores.h"
+#include "common/database/unkprices.h"
+#include "common/database/financefactors.h"
 #include "realcore/realmath.h"
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
@@ -12865,8 +12876,14 @@ int gIsTeamHappinessKept = 0;
 unsigned int gKeptTeam = 0;
 float gKeptTeamHappiness = 0.0f;
 
+// What the happiness of the fans is measured against.
+class cFanHappiness {
+public:
+    static float sSavedStarPower;
+};
+
 // The stars of the user's club when they were last saved (GetStarPower).
-extern float gSavedStarPower;
+float cFanHappiness::sSavedStarPower;
 
 // How much a part of his happiness counts for a player. His own numbers count less until he has been in 4
 // games as a pitcher or has 50 plate appearances, the minors included. The other parts count as
@@ -13336,7 +13353,7 @@ void SetWinningStep(int step, float winning)
 void TransferFanHappiness(char*& cursor, DatabaseBufferTransfer& transfer)
 {
     transfer.TransferBytes(cursor, &gFanHappiness, sizeof(gFanHappiness));
-    transfer.TransferBytes(cursor, &gSavedStarPower, sizeof(gSavedStarPower));
+    transfer.TransferBytes(cursor, &cFanHappiness::sSavedStarPower, sizeof(cFanHappiness::sSavedStarPower));
 }
 
 // Three things count, as much as the finance tuning says: what the club wins, the ballpark, and whether
@@ -13349,7 +13366,7 @@ float GetFanHappiness(unsigned int team, int isUpdate)
         if (cSeason::Get()->mKind == SEASON_OWNER && isUpdate) {
             cDatabaseTableManager* manager = gDatabase;
             float stars = GetStarPower(team);
-            stars = (stars - gSavedStarPower) / gSavedStarPower;
+            stars = (stars - cFanHappiness::sSavedStarPower) / cFanHappiness::sSavedStarPower;
             stars += 0.5f;
             stars = MAX(MIN(stars, 1.0f), 0.0f);
             happiness = cFinanceFactors::sHappiness[0] * GetWinningHappiness(team)
@@ -13411,7 +13428,7 @@ static float GetRaceHappiness(unsigned int team, float happiness)
 // Keeps the stars of the club, for GetFanHappiness to compare with.
 void SaveStarPower(unsigned int team)
 {
-    gSavedStarPower = GetStarPower(team);
+    cFanHappiness::sSavedStarPower = GetStarPower(team);
 }
 
 // 3 over 0.8, 2 over 0.6, 1 over 0.4 and 0 otherwise.
@@ -19848,8 +19865,8 @@ int cSeasonSchedule::GetPlayoffStage()
 void cSeasonSchedule::AddNextMajorRound(int day)
 {
     if (!IsWorldSeriesOver()) {
-        unsigned int divisionEnd = mDivisionSeriesGames * 4;
-        unsigned int leagueEnd = divisionEnd + mLeagueSeriesGames * 2;
+        unsigned int divisionEnd = mDivisionSeriesGames * 2 + mDivisionSeriesGames * 2;
+        unsigned int leagueEnd = mDivisionSeriesGames * 4 + mLeagueSeriesGames * 2;
         unsigned int worldEnd = leagueEnd + mWorldSeriesGames;
         unsigned int secondSeries = divisionEnd + mLeagueSeriesGames;
         unsigned int worldSeries = secondSeries + mLeagueSeriesGames;
@@ -32048,6 +32065,9 @@ cOwnerNews::cOwnerNews()
 {
 }
 
+// Nothing to give back.
+cOwnerNews::~cOwnerNews() {}
+
 // Forgets what the owner has been told.
 void cOwnerNews::Reset()
 {
@@ -32338,6 +32358,9 @@ void cOwnerNews::SendSeasonNews()
 
 // Starts without fans.
 cOwnerAttendance::cOwnerAttendance() {}
+
+// Nothing to give back.
+cOwnerAttendance::~cOwnerAttendance() {}
 
 // The debug menu's "Override Attendance", and the part of the seats of each section that is filled while it is on.
 bool gUsesForcedAttendance = false;
@@ -35110,213 +35133,4 @@ extern "C" void TransferDatabaseLabelRows(DatabaseLabelRows* rows, char*& cursor
     transfer.TransferBytes(cursor, &rows->mCount, sizeof(rows->mCount));
     for (unsigned int i = 0; i < 16; ++i)
         TransferDatabaseLabelRow(&rows->mRows[i], cursor, transfer);
-}
-
-// Dispatches reference columns through the concrete integer reader.
-int DatabasePayloadRowIndex::ReadReference(int field, unsigned int row)
-{
-    return ReadInt(field, row);
-}
-
-// Dispatches scalar payload fields through the concrete integer reader.
-int DatabasePayloadRowIndex::ReadValue(int field, unsigned int row)
-{
-    return ReadInt(field, row);
-}
-
-// Supplies the database's empty text default in the caller's buffer.
-char* DatabasePayloadRowIndex::ReadText(int, unsigned int, char* output)
-{
-    strcpy(output, gEmptyText);
-    return output;
-}
-
-// Routes a scalar update to the concrete index's integer writer.
-void DatabasePayloadRowIndex::WriteValue(int field, unsigned int row, int value)
-{
-    WriteInt(field, row, value);
-}
-
-// Leaves the packed payload intact when asked to write a text field.
-void DatabasePayloadRowIndex::WriteText(int, unsigned int, const char*, int)
-{
-}
-
-// Checksums the index object itself, including its row pointer.
-unsigned int DatabasePayloadRowIndex::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Reads a reference through the integer field interface.
-int DatabaseSecondaryPayloadRowIndex::ReadReference(int field, unsigned int row)
-{
-    return ReadInt(field, row);
-}
-
-// Reads a generic value through the integer field interface.
-int DatabaseSecondaryPayloadRowIndex::ReadValue(int field, unsigned int row)
-{
-    return ReadInt(field, row);
-}
-
-// Supplies an empty result in the caller's text buffer.
-char* DatabaseSecondaryPayloadRowIndex::ReadText(int, unsigned int, char* output)
-{
-    strcpy(output, gEmptyText);
-    return output;
-}
-
-// Writes a generic value through the integer field interface.
-void DatabaseSecondaryPayloadRowIndex::WriteValue(int field, unsigned int row, int value)
-{
-    WriteInt(field, row, value);
-}
-
-// Packed rows have no text storage.
-void DatabaseSecondaryPayloadRowIndex::WriteText(int, unsigned int, const char*, int)
-{
-}
-
-// Checksums the index object itself.
-unsigned int DatabaseSecondaryPayloadRowIndex::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Backing storage belongs to the store; the row itself has no separate release.
-DatabaseIndexedRow::~DatabaseIndexedRow()
-{
-}
-
-// Looks up a backing word through the first list of byte indexes.
-extern "C" unsigned int ReadDatabaseIndexedRowFirstListWord(const DatabaseIndexedRow* row, unsigned char position)
-{
-    const unsigned char* index = position + row->mRoster.mLongRelief.mValues;
-    const int* value = *index + row->mRoster.mPlayers.mValues;
-    return *value;
-}
-
-// Returns the signed scan bound for the first packed list.
-extern "C" int CountDatabaseIndexedRowFirstListWords(const DatabaseIndexedRow* row)
-{
-    return row->mRoster.mLongRelief.mCount;
-}
-
-// Looks up a backing word through the second list of byte indexes.
-extern "C" unsigned int ReadDatabaseIndexedRowSecondListWord(const DatabaseIndexedRow* row, unsigned char position)
-{
-    const unsigned char* index = position + row->mRoster.mMiddleRelief.mValues;
-    const int* value = *index + row->mRoster.mPlayers.mValues;
-    return *value;
-}
-
-// Returns the signed scan bound for the second packed list.
-extern "C" int CountDatabaseIndexedRowSecondListWords(const DatabaseIndexedRow* row)
-{
-    return row->mRoster.mMiddleRelief.mCount;
-}
-
-// Looks up a backing word through the third list of byte indexes.
-extern "C" unsigned int ReadDatabaseIndexedRowThirdListWord(const DatabaseIndexedRow* row, unsigned char position)
-{
-    const unsigned char* index = position + row->mRoster.mSetup.mValues;
-    const int* value = *index + row->mRoster.mPlayers.mValues;
-    return *value;
-}
-
-// Returns the signed scan bound for the third packed list.
-extern "C" int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row)
-{
-    return row->mRoster.mSetup.mCount;
-}
-
-// Looks up a backing word through the fourth list of byte indexes.
-extern "C" unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndexedRow* row, unsigned char position)
-{
-    const unsigned char* index = position + row->mRoster.mCloser.mValues;
-    const int* value = *index + row->mRoster.mPlayers.mValues;
-    return *value;
-}
-
-// Returns the signed scan bound for the fourth packed list.
-extern "C" int CountDatabaseIndexedRowFourthListWords(const DatabaseIndexedRow* row)
-{
-    return row->mRoster.mCloser.mCount;
-}
-
-// Stores a backing-word index in the selected section position.
-extern "C" void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
-                                                  unsigned int position, unsigned char index)
-{
-    row->mSections[section].mIndexes[position] = index;
-}
-
-// Resets one existing row, optionally preserving its pair groups.
-extern "C" void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs)
-{
-    ResetDatabaseIndexedRow(rows->mRows + index, keepPairs);
-}
-
-// Computes the checksum over the store's fixed-size control object.
-unsigned int DatabaseIndexedRowStore::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// A missing key leaves the original negative index intact.
-int DatabaseIndexedRowStore::FindRowIndex(unsigned int key) const
-{
-    int second = -1;
-    int first = -1;
-    mLookup->FindValues(first, second, key);
-    return first;
-}
-
-// Checksums the complete native index object without following its pointers.
-unsigned int DatabaseTable1Index::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Checksums the index object itself.
-unsigned int DatabaseTable1StorageIndex::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Checksums the complete native index object without following its pointers.
-unsigned int DatabaseTable2Index::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Checksums the index object itself.
-unsigned int DatabaseTable2StorageIndex::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Checksums the native index object without following the row pointer.
-unsigned int DatabaseTable3Index::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Checksums the index object itself.
-unsigned int DatabaseTable3StorageIndex::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Checksums the native index object without following the row pointer.
-unsigned int DatabaseTable4Index::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
-}
-
-// Checksums the index object itself.
-unsigned int DatabaseTable4StorageIndex::CalculateChecksum() const
-{
-    return MEM_crc32(this, sizeof(*this));
 }

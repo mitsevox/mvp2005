@@ -319,7 +319,7 @@ of its own in `src/common/frontend/screens/` (the file names are ours).
 | `common/replay/timelinesamples.cpp` | 0x803249D4..0x80328234 | 68 | - |
 | `common/debug/debug_all.cpp` | 0x80328234..0x803414A4 | 426 | - |
 | `common/frontend/screens/screens_all.cpp` | 0x8043FDC0..0x8052A220 | 3,408 | - |
-| `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A220..0x805A2BC0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
+| `common/tourneylogic/tourneylogic_all.cpp` | 0x8052A220..0x805A2BC0 | 1,779 | database/components/datalookup, tourneylogic/offseason/audionames |
 
 The `headersonly` files are objects with nothing of their own left: the linker dropped their code, and only the
 start-up code of the headers that they read is in the game. So nothing can name them, and their folder is that

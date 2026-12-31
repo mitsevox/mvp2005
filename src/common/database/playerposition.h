@@ -23,6 +23,9 @@ enum PlayerPosition {
     NUM_RATED_POSITIONS
 };
 
+// The places in the batting order.
+enum { NUM_LINEUP_SPOTS = 9 };
+
 #define POSITION_NONE PlayerPosition(-1)
 
 inline PlayerPosition operator++(PlayerPosition& position)
