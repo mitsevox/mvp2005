@@ -379,8 +379,6 @@ struct GeomPlane : public GeomCoord4 {
     // The normal (x, y, z).
     COORD3& Normal() { return *(COORD3*)this; }
     const COORD3& Normal() const { return *(const COORD3*)this; }
-    // Defined out of line (0x8035F4E4).
-    GeomPlane();
     GeomPlane(float a, float b, float c, float d) {
         Set(a, b, c, d);
     }
@@ -391,6 +389,11 @@ struct GeomPlane : public GeomCoord4 {
         z = c;
         w = d;
         return *this;
+    }
+    // Leaves the coefficients unset.
+    GeomPlane() {
+        // FAKEMATCH: nothing reads this; it keeps the constructor a call.
+        static const int kNumFloats = 4;
     }
 };
 
@@ -437,8 +440,11 @@ inline GeomPlane TransformPlane(const GeomPlane& plane, const MATRIX4& m) {
 // A matrix that an operation returns, as GeomVec4 is for a vector.
 struct GeomMatrix {
     MATRIX4 mMatrix;
-    // Defined out of line (0x8035F4E8).
-    GeomMatrix();
+    // Leaves the matrix unset.
+    GeomMatrix() {
+        // FAKEMATCH: nothing reads this; it keeps the constructor a call.
+        static const int kNumFloats = 16;
+    }
     operator const MATRIX4&() const { return mMatrix; }
 };
 

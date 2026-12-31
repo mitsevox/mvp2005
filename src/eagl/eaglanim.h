@@ -518,26 +518,26 @@ public:
         return (const float*)&channels[(mNumChannels + 1) / 2 * 2];
     }
 
+    // The values of one frame.
+    void EvalFrame(int frame, float* values) const {
+        const unsigned short* channels = mChannels;
+        const float* samples = GetFrames() + frame * mNumChannels;
+        for (int i = 0; i < mNumChannels; i++) {
+            values[channels[i]] = samples[i];
+        }
+    }
+
     // The values at a time, between two of the frames when it falls there and that is asked for.
     void Eval(float time, float* values, bool interpolate) const {
         int frame = (int)time;
         if (frame < 0) {
-            const unsigned short* channels = mChannels;
-            const float* samples = GetFrames();
-            for (int i = 0; i < mNumChannels; i++) {
-                values[channels[i]] = samples[i];
-            }
+            EvalFrame(0, values);
         } else if (frame >= mNumFrames - 1) {
-            const unsigned short* channels = mChannels;
-            const float* samples = GetFrames() + (mNumFrames - 1) * mNumChannels;
-            for (int i = 0; i < mNumChannels; i++) {
-                values[channels[i]] = samples[i];
-            }
+            EvalFrame(mNumFrames - 1, values);
         } else {
-            const unsigned short* channels;
             float weight = time - frame;
             if (weight != 0.0f && interpolate) {
-                channels = mChannels;
+                const unsigned short* channels = mChannels;
                 int nextFrame = frame + 1;
                 const float* samples = GetFrames() + frame * mNumChannels;
                 const float* nextSamples = GetFrames() + nextFrame * mNumChannels;
@@ -545,11 +545,7 @@ public:
                     values[channels[i]] = weight * (nextSamples[i] - samples[i]) + samples[i];
                 }
             } else {
-                channels = mChannels;
-                const float* samples = GetFrames() + frame * mNumChannels;
-                for (int i = 0; i < mNumChannels; i++) {
-                    values[channels[i]] = samples[i];
-                }
+                EvalFrame(frame, values);
             }
         }
     }

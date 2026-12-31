@@ -8,8 +8,10 @@ linkonce/vtables/<path of the game object>.s. `linkonce_data.py` takes the table
 because dtk cannot give a game object a range that far back.
 
 This tool makes the compiled side of such a unit. For every vtable symbols.txt names in the unit's
-range, in address order, it takes the copy of that one game object. It does not look for a copy in
-another object: a table that ours does not make there stays absent. It adds no data. A copy is left out
+range, in address order, it takes the copy of that one game object. A run can have a table that only a
+function the linker dropped made that object write; the unit then names a second object of ours
+(configure.py, "also"), and the copy comes from the first of them that has one. A table that none of
+them makes stays absent. It adds no data. A copy is left out
 too when it is not the original's: another size, a pointer that does not reach the address the
 original's has, or another number, a missing pointer included. The build prints how many of the tables
 are absent or left out; --verbose, and a build that fails, says which and why.
@@ -18,7 +20,7 @@ A unit whose tables are all there is Matching in configure.py: the game then lin
 main.dol: OK proves every number and every pointer of it. With --strict (configure.py passes it for
 those units) an absent table, or one that was left out, fails the build.
 
-usage: linkonce_vtables.py --unit <unit> [--strict] [--verbose] --out <object> @<file naming the game object's file>
+usage: linkonce_vtables.py --unit <unit> [--strict] [--verbose] --out <object> @<file naming the objects' files>
 """
 import argparse
 import os
@@ -72,16 +74,19 @@ def main():
     parser.add_argument("--strict", action="store_true")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--out", required=True)
-    parser.add_argument("object", help="@file with the game object's path")
+    parser.add_argument("objects", help="@file with the objects' paths")
     args = parser.parse_args()
     (start, end), = unit_ranges(args.unit)[".data"]
     symbols, read = Symbols(os.path.join(ROOT, "config", VER, "symbols.txt")), dol_reader()
-    path, = Path(args.object.lstrip("@")).read_text().split()
-    elf = Elf(path)
-    ours = {s["name"][len(PREFIX):]: i for i, s in enumerate(elf.sections) if s["name"].startswith(PREFIX)}
+    ours = {}
+    for path in Path(args.objects.lstrip("@")).read_text().split():
+        elf = Elf(path)
+        for index, section in enumerate(elf.sections):
+            if section["name"].startswith(PREFIX):
+                ours.setdefault(section["name"][len(PREFIX):], (path, elf, index))
 
     pool = Pool()
-    data = Section(".data", False)
+    data = Section(".data")
     pool.sections = {".data": data}
     absent, kept = [], 0
     for address, (name, size) in sorted(symbols.by_address.items()):
@@ -90,8 +95,9 @@ def main():
         if name not in ours:
             absent.append(f"{name}: absent, our object does not make it")
             continue
-        found = pointers(path, elf, ours[name])
-        body = bytearray(elf.section_bytes(ours[name]))
+        path, elf, index = ours[name]
+        found = pointers(path, elf, index)
+        body = bytearray(elf.section_bytes(index))
         wrong = difference(address, size, body, found, symbols, read)
         if wrong:
             absent.append(f"{name}: left out, {wrong}")
