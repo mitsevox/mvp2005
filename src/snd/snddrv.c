@@ -34,9 +34,6 @@ int gSoundMemoryReady = 0;
 // Nothing reads the rest. The two tables of 6 by 6 look like maps from channels to speakers.
 int gUnk80625C74 = 0;
 
-// The effect bus input that the driver filled last, with the samples of a callback.
-float *lbl_8069E1E0;
-
 SNDDRVSTATE snddrv __attribute__((aligned(32)));
 
 // Releases the hardware voices deferred from the prior audio frame.
@@ -235,6 +232,7 @@ void SNDDRV_restoredma(int handle) {
 // effects, adds the software mixer's last block to the output and wakes the driver's thread for the
 // next one.
 void SNDDRV_audiocallback(void *data, void *) {
+    static float *lastBuffer; // The effects buffer that was filled last. Nothing reads it.
     AX_AUX_DATA_DPL2 *output = (AX_AUX_DATA_DPL2 *)data;
     int interrupts = OSEnableInterrupts();
     if (snddrv.mixerActive) {
@@ -242,7 +240,7 @@ void SNDDRV_audiocallback(void *data, void *) {
             if (sndmix.fx[bus]) {
                 float *buffer = MIX_getwetbuffer(bus);
                 long *left = output->l;
-                lbl_8069E1E0 = buffer;
+                lastBuffer = buffer;
                 for (int i = 0; i < SNDDRV_CALLBACK_FRAMES; ++i) {
                     buffer[i] = left[i];
                 }

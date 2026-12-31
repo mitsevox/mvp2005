@@ -972,7 +972,7 @@ snd/smixtmul.c:
 
 snd/stretch.c:
 	.text       start:0x803B2AF0 end:0x803B343C
-	.rodata     start:0x80609870 end:0x806098AC
+	.rodata     start:0x80609870 end:0x806098B0
 
 snd/sx87d16.c:
 	.text       start:0x803B343C end:0x803B3494

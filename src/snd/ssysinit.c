@@ -43,23 +43,6 @@ int SNDSYS_setopts(SNDSYSOPTS *opts) {
     return 0;
 }
 
-// Allocates the voice table and its levels for each effects bus from the audio heap.
-int SNDSYSI_chanpubinit() {
-    int allocationSize = sndgs.voicestotal * sizeof(CHANPUB) + gFxBusCount * sizeof(FXVOLUME) * sndgs.voicestotal;
-    sndgs.chan = (CHANPUB *)SNDMEMI_allocz(allocationSize);
-    memset(sndgs.chan, 0, allocationSize);
-
-    FXVOLUME *volume = (FXVOLUME *)(sndgs.chan + sndgs.voicestotal);
-    for (int voice = 0; voice < sndgs.voicestotal; ++voice) {
-        sndgs.chan[voice].pFxVolume = volume;
-        for (int bus = 0; bus < gFxBusCount; ++bus) {
-            sndgs.chan[voice].pFxVolume[bus].fxLevel = 1.0f;
-        }
-        volume += gFxBusCount;
-    }
-    return 0;
-}
-
 // Brings the sound system up in the given heap. Does nothing when it is up already.
 int SNDSYSI_init(void *heap, int heapSize, int) {
     int result;
@@ -139,4 +122,21 @@ int SNDSYS_restore() {
     sndgs.installed = 0;
     SNDI_mutexfree();
     return result;
+}
+
+// Allocates the voice table and its levels for each effects bus from the audio heap.
+int SNDSYSI_chanpubinit() {
+    int allocationSize = sndgs.voicestotal * sizeof(CHANPUB) + gFxBusCount * sizeof(FXVOLUME) * sndgs.voicestotal;
+    sndgs.chan = (CHANPUB *)SNDMEMI_allocz(allocationSize);
+    memset(sndgs.chan, 0, allocationSize);
+
+    FXVOLUME *volume = (FXVOLUME *)(sndgs.chan + sndgs.voicestotal);
+    for (int voice = 0; voice < sndgs.voicestotal; ++voice) {
+        sndgs.chan[voice].pFxVolume = volume;
+        for (int bus = 0; bus < gFxBusCount; ++bus) {
+            sndgs.chan[voice].pFxVolume[bus].fxLevel = 1.0f;
+        }
+        volume += gFxBusCount;
+    }
+    return 0;
 }

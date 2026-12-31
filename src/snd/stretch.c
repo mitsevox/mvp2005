@@ -222,16 +222,6 @@ void SFILTER_timestretchsetratio(TIMESTRETCHSTATE *state, int ratio) {
     state->ratio = ratio * (1.0f / 4096.0f);
 }
 
-// Releases alternate input storage when the voice drops its stretch filter.
-void SFILTER_timestretchrestore(void *filter) {
-    TIMESTRETCHSTATE *state = (TIMESTRETCHSTATE *)filter;
-    if (state->scratch) {
-        SNDMEMI_free(state->scratch);
-        state->scratch = 0;
-        state->scratchFrames = 0;
-    }
-}
-
 // Runs the upstream filter and delivers the requested stretched output.
 int SFILTER_timestretch(void *filter, int count, void *input, void *output, int) {
     TIMESTRETCHSTATE *state = (TIMESTRETCHSTATE *)filter;
@@ -262,6 +252,16 @@ int SFILTER_timestretch(void *filter, int count, void *input, void *output, int)
         memset((float *)output + produced, 0, (count - produced) * sizeof(float));
     }
     return count;
+}
+
+// Releases alternate input storage when the voice drops its stretch filter.
+void SFILTER_timestretchrestore(void *filter) {
+    TIMESTRETCHSTATE *state = (TIMESTRETCHSTATE *)filter;
+    if (state->scratch) {
+        SNDMEMI_free(state->scratch);
+        state->scratch = 0;
+        state->scratchFrames = 0;
+    }
 }
 
 // Attaches the timing stream and prepares the filter for its first audio block.

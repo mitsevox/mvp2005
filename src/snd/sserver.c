@@ -20,6 +20,20 @@ CListDStack Snd::gVariableTimerList;
 unsigned int lbl_8069CAD4;
 float Snd::gVariableTimerPeriod;
 
+// Runs variable-rate timer clients once per tick, allowing each to unlink itself.
+void SNDSYSI_variabletimerservice() {
+    unsigned int tick = lbl_8069CAD4;
+    if (tick != gLastVariableTimerTick) {
+        gLastVariableTimerTick = tick;
+        CListDNode *next;
+        for (CListDNode *node = Snd::gVariableTimerList.GetHead(); node; node = next) {
+            Snd::VariableTimerClient *client = (Snd::VariableTimerClient *)node;
+            next = node->GetNext();
+            client->pClientFunc(client->pClientData);
+        }
+    }
+}
+
 // Runs a hundred times a second: serves the clients, then moves every playing voice's pitch and volume along
 // their curves. Stops a voice whose last volume step has ended.
 void SNDSYSI_100hzserver() {
@@ -87,20 +101,6 @@ void SNDSYSI_100hzserver() {
         if (volumeChanged) {
             iSNDcalcvol(i);
             Snd::Hal::SetVol(i);
-        }
-    }
-}
-
-// Runs variable-rate timer clients once per tick, allowing each to unlink itself.
-void SNDSYSI_variabletimerservice() {
-    unsigned int tick = lbl_8069CAD4;
-    if (tick != gLastVariableTimerTick) {
-        gLastVariableTimerTick = tick;
-        CListDNode *next;
-        for (CListDNode *node = Snd::gVariableTimerList.GetHead(); node; node = next) {
-            Snd::VariableTimerClient *client = (Snd::VariableTimerClient *)node;
-            next = node->GetNext();
-            client->pClientFunc(client->pClientData);
         }
     }
 }
