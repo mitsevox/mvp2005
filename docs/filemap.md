@@ -165,8 +165,13 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
   string ("Texture_Skin", "MVPField"), which is also the file's name in the disc's `libmatz.a`
   (docs/disc-inspection.md). All 25 link from `src/rendermethods/`.
 - **gamelib**, two static-init runs: corelib 0x80377048..0x8037B3AC and animlib
-  0x8037B3AC..0x8038BC58, named by the `libraries/gamelib/source/` paths in their data. Each may
-  be one unit or several files; only their edges are claimed (`corelib_all.cpp`, `animlib_all.cpp`).
+  0x8037B3AC..0x8038BC58, named by the `libraries/gamelib/source/` paths in their data. Corelib may
+  be one unit or several files; only its edges are claimed (`corelib_all.cpp`). Animlib is three objects
+  (2026-12-31): the header texts of an object stand three times in its constants. They are
+  `offline_all.cpp` (the tuning tables), `scene_all.cpp` (the objects placed in the world) and
+  `animation_all.cpp` (events, the animation graph, the body it poses). In front of them one more text is
+  all that is left of a file, `gamelib/headersonly.cpp`. Whether the last function and the settings of
+  `scene_all.cpp` open `animation_all.cpp` instead is not proven.
 - **Small gaps in SND, spch, Csis, EAGL, realgraph, realcore and realmemcard** (91 units). A run of
   functions that the UEFA, FIFA 2005 or Sims 2 map puts in one object is that object (the code
   between its first and last match included); where objalign checks the object's tail, the

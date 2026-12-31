@@ -15,7 +15,6 @@
 
 
 extern "C" cPlayer* GetMovementRequestOwner(const cMovementRequest* request);
-extern unsigned int lbl_806242B8;
 
 // Whether each set of the run list's animations has had its speeds measured, and the speeds.
 int gRunSpeedsMeasured[2] = { 0, 0 };
@@ -533,7 +532,7 @@ int cGoalMovement::PlanMode(cPlayer* player) {
         for (int i = 0; i < count; i++) {
             plan.Set(&start);
             float time = 0.0f;
-            player->mNodes618[0]->PlayAhead(&plan, animations[i], lbl_806242B8, &time, 0);
+            player->mNodes618[0]->PlayAhead(&plan, animations[i], gLeaveCurrentEvent, &time, 0);
             if (time < shortest) {
                 shortest = time;
                 animation = animations[i];
@@ -542,7 +541,7 @@ int cGoalMovement::PlanMode(cPlayer* player) {
         if (shortest > 0.0f) {
             end.Set(&start);
             float time = 0.0f;
-            player->mNodes618[0]->PlayAhead(&end, animation, lbl_806242B8, &time,
+            player->mNodes618[0]->PlayAhead(&end, animation, gLeaveCurrentEvent, &time,
                                               cAnimationNode::kMoveState | cAnimationNode::kAdjust);
         }
         player->mChooserValues.Restore();
@@ -587,7 +586,7 @@ int cGoalMovement::StopWrongStart(cPlayer* player) {
         && node->GetAnimationTime(0) < latest) {
         cChooseTarget target(player);
         float time = 0.0f;
-        node->PlayAhead(&target, next, lbl_806242B8, &time, 0, 0, 0, cAnimationNode::kMoveState);
+        node->PlayAhead(&target, next, gLeaveCurrentEvent, &time, 0, 0, 0, cAnimationNode::kMoveState);
         float heading = target.GetAngle();
         float wayHeading = HeadingTo(player->GetGroundPosition(), GetMovementDestination());
         float turn = AngleBetween(wayHeading, heading);
@@ -611,7 +610,7 @@ int cGoalMovement::StopNearEnd(cPlayer* player) {
                 && node->GetAnimationTime(0) > earliest) {
                 cChooseTarget target(player);
                 float time = 0.0f;
-                node->PlayAhead(&target, kind, lbl_806242B4, &time, 0, 0, 0, cAnimationNode::kMoveState);
+                node->PlayAhead(&target, kind, gEndEvent, &time, 0, 0, 0, cAnimationNode::kMoveState);
                 COORD3 position = target.GetPoint();
                 float distance = FlatDistanceSquared(position, GetMovementDestination());
                 if (distance > 60.0f * 60.0f) {
@@ -836,7 +835,7 @@ int cGoalMovement::UpdateTurn(cPlayer* player) {
         COORD3 end;
         COORD3 endAngles;
         cChooseTarget target(player);
-        int answer = node->PlayAhead(&target, 0x58A2B20F, lbl_806242B4, &time, &end, &endAngles, 0,
+        int answer = node->PlayAhead(&target, 0x58A2B20F, gEndEvent, &time, &end, &endAngles, 0,
                                      cAnimationNode::kMoveState);
         if (answer & cAnimationNode::kReached) {
             if (mHasTimeToArrive) {
@@ -914,7 +913,7 @@ int cGoalMovement::UpdateStep(cPlayer* player) {
         player->mChooserValues.SetValue(kValueStrafeDirection, turn);
         float time = 0.0f;
         COORD3 end = gZeroCoord3;
-        MeasureFromPlayer(player, animation, lbl_806242B4, &time, &end, 0, 0);
+        MeasureFromPlayer(player, animation, gEndEvent, &time, &end, 0, 0);
         COORD3 step = Subtract(end, position);
         step.y = 0.0f;
         mAnimationSpeed = Length(step) / time;
@@ -1002,7 +1001,7 @@ int cGoalMovement::UpdateJog(cPlayer* player) {
         player->mChooserValues.SetValue(kValueMedDistDirection, turn);
         float time = 0.0f;
         COORD3 end;
-        MeasureFromStart(player, animation, lbl_806242B4, &time, &end, 0, 0);
+        MeasureFromStart(player, animation, gEndEvent, &time, &end, 0, 0);
         mAnimationSpeed = FlatLength(end) / time;
     }
     float rate = speed / mAnimationSpeed;
@@ -1170,7 +1169,7 @@ int cGoalMovement::EvaluateMode64(cPlayer* player) {
     if (mUnk0C <= 3 || mAnimationSpeed == 0.0f) {
         float time = 0.0f;
         COORD3 end;
-        MeasureFromStart(player, animation, lbl_806242B4, &time, &end, 0, 0);
+        MeasureFromStart(player, animation, gEndEvent, &time, &end, 0, 0);
         end.y = 0.0f;
         mAnimationSpeed = Length(end) / time;
     }
@@ -1247,7 +1246,7 @@ void cGoalMovement::TurnToFace(cPlayer* player) {
         cChooseTarget target(player);
         float time;
         COORD3 endAngles;
-        int answer = node->PlayAhead(&target, 0xB4F5C907, lbl_806242B4, &time, 0, &endAngles, 0,
+        int answer = node->PlayAhead(&target, 0xB4F5C907, gEndEvent, &time, 0, &endAngles, 0,
                                      cAnimationNode::kMoveState);
         if (answer & cAnimationNode::kReached) {
             if (mHasTimeToArrive) {
@@ -1409,7 +1408,7 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
             float time = 0.0f;
             cAnimationState state;
             state.mFlags = 0;
-            node->PlayAhead(&state, animation, lbl_806242B0, &time, 0);
+            node->PlayAhead(&state, animation, gStartEvent, &time, 0);
             if (time > 0.0f) {
                 float rate = time / (delay + time);
                 rate = CLAMP(rate, 0.33f, 1.0f);
@@ -1468,7 +1467,7 @@ int cGoalMovement::UpdateBaseRun(cPlayer* player) {
                          | cAnimationState::kHasKind;
             float strideTime = 0.0f;
             COORD3 end = gZeroCoord3;
-            player->mNodes618[0]->PlayAhead(&start, run, lbl_806242B4, &strideTime, &end, 0, 0,
+            player->mNodes618[0]->PlayAhead(&start, run, gEndEvent, &strideTime, &end, 0, 0,
                                             cAnimationNode::kOwnSpace);
             mStrideLength = end.z;
             float left = mCurve.GetLength(0, mPathPlace);
@@ -1581,7 +1580,7 @@ int cGoalMovement::PlayStart(cPlayer* player) {
             float time = 0.0f;
             cAnimationState state;
             state.mFlags = 0;
-            node->PlayAhead(&state, 0x88FFB3F9, lbl_806242B0, &time, 0);
+            node->PlayAhead(&state, 0x88FFB3F9, gStartEvent, &time, 0);
             if (time > 0.0f)
                 return 1;
         }
@@ -1633,7 +1632,7 @@ int cGoalMovement::TurnAtEnd(cPlayer* player) {
         if (IsAnimationCode13To15(player, 0)) {
             cChooseTarget target(player);
             float time = 0.0f;
-            node->PlayAhead(&target, kind, lbl_806242B4, &time, 0, 0, 0, cAnimationNode::kMoveState);
+            node->PlayAhead(&target, kind, gEndEvent, &time, 0, 0, 0, cAnimationNode::kMoveState);
             heading = target.GetAngle();
         }
         float wanted = GetHeading(GetMovementDirection());
@@ -1766,7 +1765,7 @@ float cGoalMovement::CalculateMovementSpeed(cPlayer* player, cChooseTarget* targ
                 else
                     plan.Set(player);
                 unsigned int animation = GetAnimationForMode(mMode, kind);
-                player->mNodes618[0]->PlayAhead(&plan, animation, lbl_806242B0, &time, &end, 0, 0,
+                player->mNodes618[0]->PlayAhead(&plan, animation, gStartEvent, &time, &end, 0, 0,
                                                 cAnimationNode::kOwnSpace);
                 hasStart = true;
                 player->mChooserValues.Restore();
@@ -2219,13 +2218,13 @@ void cGoalMovement::SelectMovement(cPlayer* player, cChooseTarget* target, int e
                 if (limited) {
                     if (left > 0.0001f) {
                         played = left;
-                        node->PlayAhead(target, node->mUnk83C, lbl_806242B0, &played, pointCount,
+                        node->PlayAhead(target, node->mUnk83C, gStartEvent, &played, pointCount,
                                         selection, points, 0, 0,
                                         cAnimationNode::kMoveState | cAnimationNode::kLimitTime);
                         left -= played;
                     }
                 } else {
-                    node->PlayAhead(target, node->mUnk83C, lbl_806242B0, &played, pointCount,
+                    node->PlayAhead(target, node->mUnk83C, gStartEvent, &played, pointCount,
                                     selection, points, 0, 0, cAnimationNode::kMoveState);
                 }
                 placed = true;
@@ -2246,7 +2245,7 @@ void cGoalMovement::SelectMovement(cPlayer* player, cChooseTarget* target, int e
             if (limited) {
                 if (left > 0.0001f) {
                     played = left;
-                    node->PlayAhead(target, turn, lbl_806242B0, &played, pointCount, selection,
+                    node->PlayAhead(target, turn, gStartEvent, &played, pointCount, selection,
                                     points, 0, 0,
                                     cAnimationNode::kMoveState | cAnimationNode::kLimitTime);
                     left -= played;
@@ -2254,7 +2253,7 @@ void cGoalMovement::SelectMovement(cPlayer* player, cChooseTarget* target, int e
             } else {
                 // EA's bug: a plan to the end takes the full turn, even where the player will make
                 // the short one.
-                node->PlayAhead(target, 0x998C3D11, lbl_806242B0, &played, pointCount, selection,
+                node->PlayAhead(target, 0x998C3D11, gStartEvent, &played, pointCount, selection,
                                 points, 0, 0, cAnimationNode::kMoveState);
             }
             placed = true;
@@ -2271,13 +2270,13 @@ void cGoalMovement::SelectMovement(cPlayer* player, cChooseTarget* target, int e
             if (limited) {
                 if (left > 0.0001f) {
                     played = left;
-                    node->PlayAhead(target, animation, lbl_806242B0, &played, pointCount, selection,
+                    node->PlayAhead(target, animation, gStartEvent, &played, pointCount, selection,
                                     points, 0, 0,
                                     cAnimationNode::kMoveState | cAnimationNode::kLimitTime);
                     left -= played;
                 }
             } else {
-                node->PlayAhead(target, animation, lbl_806242B0, &played, pointCount, selection,
+                node->PlayAhead(target, animation, gStartEvent, &played, pointCount, selection,
                                 points, 0, 0, cAnimationNode::kMoveState);
             }
             placed = true;
@@ -2497,7 +2496,7 @@ unsigned int cSwingGoal::GetEventKey(int event, int* blended) {
     *blended = 0;
     switch (event) {
     case 2:
-        key = lbl_806242B4;
+        key = gEndEvent;
         break;
     case 8:
         key = 0x9DB287CD;

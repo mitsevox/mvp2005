@@ -126,7 +126,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
         float frames = animation->GetFrameCount();
         float frame = from * (frames - 1.0f);
         choice->mFit.mOffsetStart = from;
-        if (mStart && mStart != lbl_806242B0) {
+        if (mStart && mStart != gStartEvent) {
             int index = events->FindEventType(mStart);
             if (index >= 0) {
                 float part = events->GetEventTime(index) / frames;
@@ -135,7 +135,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
             }
         }
         choice->mFit.mOffsetEnd = 1.0f;
-        if (mEnd && mEnd != lbl_806242B4) {
+        if (mEnd && mEnd != gEndEvent) {
             int index = events->FindEventType(mEnd);
             if (index >= 0) {
                 float part = events->GetEventTime(index) / frames;
@@ -145,7 +145,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
         }
         float time = cAnimation::kEnd;
         int limb = cSkeletonNodes::sHips;
-        if (mTarget && mTarget != lbl_806242B4) {
+        if (mTarget && mTarget != gEndEvent) {
             int index = events->FindEventType(mTarget);
             if (index >= 0) {
                 time = events->GetEventTime(index);
@@ -153,7 +153,7 @@ void cFudgePosRotWarp::Fit(const COORD3& target, cChoice* choice, cPlayer* playe
             }
         }
         float enter = frame;
-        if (mEnter != lbl_806242B0) {
+        if (mEnter != gStartEvent) {
             int index = events->FindEventType(mEnter);
             if (index >= 0) {
                 float at = events->GetEventTime(index);

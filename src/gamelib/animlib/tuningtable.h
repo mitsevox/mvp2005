@@ -35,6 +35,20 @@ enum cTuningMemberType {
     kTuningColor = 18       // three numbers up to 255, stored as fractions
 };
 
+// Makes room for the members of the record that is being registered.
+void AllocateTuningMembers(int capacity);
+void FreeTuningMembers();
+int LookupTuningType(unsigned int typeId);
+void ClearTuningRegistrations();
+// Writes the names of the types that the tuning menu lists into a text, with commas between them.
+void ListSelectableTuningTypes(char* destination, int* remaining);
+void RegisterTuningType(cTunables* record, const char* name);
+void RegisterTuningType(cTunables* record, unsigned int typeId);
+void RecordTuningMember(const char*, int type, const char*, const char* name,
+                        void* value, const char* options, const char*, int length);
+void RecordTuningGroupStart(const char*, const char* group);
+void RecordTuningGroupEnd(const char*, const char* group);
+
 // Metadata for one named member while its tuning record is being registered.
 struct cTuningMemberRegistration {
     int mType;

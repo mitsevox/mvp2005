@@ -183,7 +183,7 @@ int cBatterStepGoal::FitStep(cPlayer* player)
     COORD3 endDirection;
     int step = player->mNodes618[0]->PlayAhead(plan, player->mNodes618[0]->mKindId, 0xA0756559,
                                                &time, 0);
-    int stand = player->mNodes618[0]->PlayAhead(plan, 0x94C34DBD, lbl_806242B0, &standTime, &end,
+    int stand = player->mNodes618[0]->PlayAhead(plan, 0x94C34DBD, gStartEvent, &standTime, &end,
                                                 &endDirection, 0, 2);
     int index = player->mScene->mUnk700->mUnk3A4->GetBoxPlaceIndex();
     COORD3 place = player->mScene->mUnk700->mUnk3A4->GetAdjustedBoxPlace(index);

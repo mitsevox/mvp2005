@@ -50,9 +50,9 @@ declared	cBatterStepGoal::GetUnk48	src/common/animation/movementgoal.h
 declared	cBatterStepGoal::GetUnk4C	src/common/animation/movementgoal.h
 declared	cBatterStepGoal::SetUnk48	src/common/animation/movementgoal.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
-declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
-declared	cChooseContext::Unk80256B90	src/common/ai/player/player.h
-declared	cChooseContext::Unk80256B98	src/common/ai/player/player.h
+declared	cChooseContext::IsUnk71CPositive	src/common/animation/choosecontext.h
+declared	cChooseContext::Unk80256B90	src/common/animation/choosecontext.h
+declared	cChooseContext::Unk80256B98	src/common/animation/choosecontext.h
 declared	cDeliveryGoal::SetUnk48	src/common/animation/movementgoal.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
@@ -506,3 +506,4 @@ symbol	_6Realmc.sUnk806EEA64	0x806EEA64
 symbol	sUnk806EEB1C	0x806EEB1C
 symbol	gUnk806EF40C	0x806EF40C
 symbol	gUnk806EF420	0x806EF420
+symbol	_11cWarpObject.sUnk806EFC24	0x806EFC24

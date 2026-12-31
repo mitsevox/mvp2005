@@ -249,7 +249,7 @@ void cThrowGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
     cAnimationNode* node = player->mNodes618[0];
     float left = 0.0f;
     if (mUnk0C <= 2 && IsAnimationCode28Or29(player, target)) {
-        node->PlayAhead(target, 0xC331A6BF, lbl_806242B0, &left, pointCount, selection, points, 0,
+        node->PlayAhead(target, 0xC331A6BF, gStartEvent, &left, pointCount, selection, points, 0,
                         0, cAnimationNode::kMoveState);
         target->AddPlanTime(left);
     }
@@ -421,7 +421,7 @@ unsigned int cThrowGoal::GetEventKey(int event)
     unsigned int key = 0;
     switch (event) {
     case 2:
-        key = lbl_806242B4;
+        key = gEndEvent;
         break;
     case 3:
         key = 0x2F71A764;

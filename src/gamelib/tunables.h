@@ -20,9 +20,12 @@ public:
     enum { kMaxTypes = 165 };
     // One record of each class that has registered.
     static cTunables* sTypes[kMaxTypes];
+    // While a type's members are registered: how many there are so far, and the type.
+    static int sMemberCount;
+    static unsigned int sMembersType;
 
     cTunables(unsigned int typeId);
-    // The same with the class name, which it hashes for the type id (0x8037B3AC).
+    // The same with the class name, which it hashes for the type id.
     cTunables(const char* name);
     virtual ~cTunables();
 
@@ -34,14 +37,14 @@ public:
     virtual cTunables* Create() = 0;
 
     // Called before a record of the type is looked for and its values are read.
-    virtual void ResetValues();
-    virtual void CopyOwnedDataTo(cTunables* destination);
+    virtual void ResetValues() {}
+    virtual void CopyOwnedDataTo(cTunables* destination) {}
     // Called once a record's values are read, with the hash of the record's name: overrides convert
     // the values to the game's units, limit them or pass them on.
-    virtual void OnLoaded(unsigned int nameHash);
-    virtual void Slot9();
+    virtual void OnLoaded(unsigned int nameHash) {}
+    virtual void Slot9() {}
     // Whether the tuning menu lists the type.
-    virtual int IsSelectable();
+    virtual int IsSelectable() { return 0; }
 
     // Register's calls. They are public because a member that is a class of its own adds itself to
     // the record it belongs to (cFEAction::Register).
@@ -134,6 +137,9 @@ private:
     void OpenArchive(const char* name);
     void ReplaceTable(Table*& table, int capacity);
     void ClearPrimary();
+
+    // Where the reader of a table is in its text.
+    static const char* sParsePosition;
 
     Table* mDefault;
     Table* mFallback;

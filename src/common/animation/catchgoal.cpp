@@ -28,8 +28,6 @@ struct cCatchPointList {
 
 cCatchPointList cCatchGoal::sCatchPoints[kCatchPointGroups];
 
-extern unsigned int lbl_806242B0;
-extern unsigned int lbl_806242B4;
 extern bool gBobbleHitBallActive;
 extern bool gDropHitBallActive;
 extern const COORD3 gNoCoords;
@@ -796,9 +794,9 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
         SetChooserValues(player, target);
     float left = 0.0f;
     if (before)
-        node->PlayAhead(target, before, lbl_806242B4, &left, 2);
+        node->PlayAhead(target, before, gEndEvent, &left, 2);
     else
-        node->PlayAhead(target, state, lbl_806242B0, &left, 2);
+        node->PlayAhead(target, state, gStartEvent, &left, 2);
     target->AddPlanTime(left);
     if (!mFlag11)
         SetChooserValues(player, target);
@@ -841,11 +839,11 @@ unsigned int cCatchGoal::GetEventKey(int event)
     unsigned int key = 0;
     switch (event) {
     case 2:
-        key = lbl_806242B4;
+        key = gEndEvent;
         break;
     case 4:
         if (mAnimation == kCatchGiveUpRunning || mAnimation == kCatchGiveUpStanding)
-            key = lbl_806242B4;
+            key = gEndEvent;
         else
             key = 0x971949A6;
         break;
@@ -1022,10 +1020,10 @@ float cCatchGoal::GetTimeToEvent(cPlayer* player, unsigned int state)
         unsigned int kind = node->mKindId;
         if (kind != 0x7942CA79 && kind != 0xCA50EF74 && kind != 0x9FE2E6D1 && kind != 0xA84A0C58
             && kind != 0xF90D27A1)
-            node->PlayAhead(&start, 0xFA52B1B5, lbl_806242B4, &before, 0);
+            node->PlayAhead(&start, 0xFA52B1B5, gEndEvent, &before, 0);
     } else if (mAnimation == kCatchReturnedBall) {
         if (node->mKindId == 0x225A007B)
-            node->PlayAhead(&start, 0x225A007B, lbl_806242B4, &before, 0);
+            node->PlayAhead(&start, 0x225A007B, gEndEvent, &before, 0);
     }
     node->PlayAhead(&start, state, GetEventKey(mEvent), &time, 0);
     time += before;
@@ -1316,7 +1314,7 @@ void cCatchGoal::ChooseCatch(cPlayer* player, cChooseTarget* target)
     if (IsAnimationCode13To15(player, target)) {
         float time = 0.0f;
         cChooseTarget end(player);
-        node->PlayAhead(&end, kind, lbl_806242B4, &time, 0x12);
+        node->PlayAhead(&end, kind, gEndEvent, &time, 0x12);
         end.SetPlanTime(time);
         end.SetAnimationCode(3);
         PlanCatch(player, &end);
@@ -1324,7 +1322,7 @@ void cCatchGoal::ChooseCatch(cPlayer* player, cChooseTarget* target)
     } else if (IsAnimationCode20(player, target)) {
         float time = 0.0f;
         cChooseTarget end(player);
-        node->PlayAhead(&end, kind, lbl_806242B4, &time, 0x12);
+        node->PlayAhead(&end, kind, gEndEvent, &time, 0x12);
         end.SetPlanTime(time);
         end.SetAnimationCode(3);
         PlanCatch(player, &end);
@@ -2418,10 +2416,10 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
     cAnimationState state;
     state.mFlags = 0;
     float settleTime = 0.0f;
-    player->mNodes618[0]->PlayAhead(&state, 0xA32A6AB4, lbl_806242B0, &settleTime, 0, 0, 0, 0);
+    player->mNodes618[0]->PlayAhead(&state, 0xA32A6AB4, gStartEvent, &settleTime, 0, 0, 0, 0);
     state.mFlags = 0;
     float startTime = 0.0f;
-    player->mNodes618[0]->PlayAhead(&state, 0x2D9F492A, lbl_806242B0, &startTime, 0, 0, 0, 0);
+    player->mNodes618[0]->PlayAhead(&state, 0x2D9F492A, gStartEvent, &startTime, 0, 0, 0, 0);
     const float near = 12.0f;
     int isSettled = settleTime < 0.05f;
     int isStarted = startTime < 0.05f;

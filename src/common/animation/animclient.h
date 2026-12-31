@@ -3,14 +3,12 @@
 #ifndef ANIMCLIENT_H
 #define ANIMCLIENT_H
 
+#include "common/animation/framestep.h"
 #include "gamelib/gamelib.h"
 
 #include <string.h>
 
 class cTPScene;
-
-// Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
-extern int gFrameStep;
 
 // An object with a name, kept for debugging, that can also be known by the name's hash.
 class cAnimClientBase {

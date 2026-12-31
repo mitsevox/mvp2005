@@ -10,7 +10,6 @@
 
 extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request);
 bool IsNearBase(const COORD3& position);
-extern "C" unsigned int lbl_806242B4;
 
 // How near a point a goal of each mode may be, squared, to count as being there.
 float gArriveDistancesSquared[] = {
@@ -767,7 +766,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
     }
     if (points) {
         float part = left;
-        node->PlayAhead(target, animation, lbl_806242B0, &part, pointCount, selection, points, 0, 0,
+        node->PlayAhead(target, animation, gStartEvent, &part, pointCount, selection, points, 0, 0,
                         flags | 2);
         left -= part;
         target->AddPlanTime(part);
@@ -815,7 +814,7 @@ unsigned int cMoveGoal::GetEventType(int mode) {
     unsigned int type = 0;
     switch (mode) {
     case 2:
-        type = lbl_806242B4;
+        type = gEndEvent;
         break;
     case 5:
         type = TOUCH_BASE_EVENT;

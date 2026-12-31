@@ -3,8 +3,6 @@
 #include "common/assetmanager/skeletonnodes.h"
 #include <string.h>
 
-extern unsigned int lbl_806242B4;
-
 // Forgets every answer, for a player starting a new action.
 void cAnimationTimeCache::Init(cPlayer* player)
 {
@@ -137,7 +135,7 @@ void cAnimationTimeCache::Fill(int* index, int wantPosition, int options)
     }
     float throughTime = 0.0f;
     if (through != 0)
-        mPlayer->mNodes618[0]->PlayAhead(&state, through, lbl_806242B4, &throughTime, 2);
+        mPlayer->mNodes618[0]->PlayAhead(&state, through, gEndEvent, &throughTime, 2);
     int node = gNoNode;
     mPlayer->mNodes618[0]->PlayAhead(&state, animation, event, &time, 1, &node, &position, &angles,
                                      0, 0);

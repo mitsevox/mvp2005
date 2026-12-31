@@ -2,32 +2,39 @@
 #ifndef GAMELIB_ANIMLIB_POSENODE_H
 #define GAMELIB_ANIMLIB_POSENODE_H
 
+#include "common/animation/choice.h"
+#include "gamelib/animlib/nodesource.h"
 #include "gamelib/corelib/libnode.h"
 #include "realcore/realmath.h"
 
+class cAnimInfo;
+class cAnimationEventList;
 class cSceneObject;
-struct cWarpPlayback;
 
-// Playback defaults shared by animation info and the active playback record. In progress.
-struct cAnimPlaybackSettings {
-    void Reset();
-    // Leaves the current settings in place when no source is supplied.
-    void CopyFrom(const cAnimPlaybackSettings* other);
-    // Meant for the settings of a further animation that is blended in; they are ignored.
-    void Combine(const cAnimPlaybackSettings* other);
-
-    float mDataRate;
-    char mLoop;
-    char mPad05[3]; // Padding or packed playback fields remain unresolved.
-    bool mMirror;
+// One animation being played, as the pose reads it.
+struct cWarpPlayback {
+    unsigned int mAnimName;         // 0x00 the hash of the animation's name
+    cAnimInfo* mInfo;               // 0x04
+    int mAbsTrans;                  // 0x08 the state's setting of that name
+    int mStarted;                   // 0x0C zero for the first frame
+    float mFraction;                // 0x10 how far into the animation, 0 to 1
+    float mLastFraction;            // 0x14 the same a frame ago
+    float mFrameTime;               // 0x18 the time the frame takes, in seconds
+    float mWeight;                  // 0x1C its share of the pose
+    float mMoveWeight;              // 0x20 its share of the player's movement
+    cAnimationEventList* mEvents;   // 0x24 what happens during the animation
+    cChoiceFit mFit;                // 0x28
+    float mHeading;                 // 0x60 in radians
+    float mPathHeading;             // 0x64 the heading the animation has by itself, or with
+                                    //      mAbsTrans what is added to it
 };
 
-// Tells where the nodes of a skeleton are.
-class cNodeSource {
-public:
-    virtual ~cNodeSource() {}
-    // Any of the three results can be left out.
-    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat) = 0;
+// The animations that make up a pose.
+struct cPlaybackList {
+    enum { kCapacity = 8 };
+
+    int mCount;
+    cWarpPlayback mEntries[kCapacity];
 };
 
 // Holds a body's finished pose. A pose is made in three steps: Begin, any number of Pose calls,

@@ -4295,8 +4295,6 @@ float cPlayer::GetRunTime(const COORD3& point, int mode, int allowance)
     return GetRunTime(mPosition, point, mode, allowance, 0);
 }
 
-extern unsigned int lbl_806242B0;
-
 // How long a fielder takes to get to a point and reach for the ball there, in seconds. ball is
 // where a dive would be aimed, and facing the way the fielder has to face at the point, or 0. A
 // fielder gets there by diving, by reaching from a few feet away or by running all the way: each
@@ -4457,7 +4455,7 @@ float cPlayer::GetTimeToBase(int base, int mode, int)
             SetValue02(heading);
             SetValue03(2);
         }
-        node->PlayAhead(&start, 0x2D9F492A, lbl_806242B0, &part, 2);
+        node->PlayAhead(&start, 0x2D9F492A, gStartEvent, &part, 2);
         start.SetAnimationCode(9);
         time += part;
         part = GetRunTime(&start, point, mode, 6, 0);

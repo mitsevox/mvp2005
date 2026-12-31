@@ -14,7 +14,6 @@
 #include "common/clamp.h"
 #include "common/interface/fieldermarkers.h"
 
-extern unsigned int lbl_806242B8;
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
 extern "C" int ReportDebugMessage(const char* format, ...);
 
@@ -891,7 +890,7 @@ void FieldingPredictor::PredictPickups(int isNearHome, int ignoreUser)
         if (slot == INFIELD_PITCHER && IsAnimationCode5(fielder, 0)) {
             cAnimationState end;
             end.mFlags = 0;
-            fielder->mNodes618[0]->PlayAhead(&end, 0x2D9F492A, lbl_806242B8, &busy, 0);
+            fielder->mNodes618[0]->PlayAhead(&end, 0x2D9F492A, gLeaveCurrentEvent, &busy, 0);
         }
         windows.mDelay = record.mUnk54 + busy;
         windows.mMode = kPaceSprint;

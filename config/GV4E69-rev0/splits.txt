@@ -352,7 +352,7 @@ linkonce/pool/common/tourneylogic/tourneylogic_all.s:
 linkonce/pool/gamelib/corelib/corelib_all_unused.s:
 	.text       start:0x80362998 end:0x80362C2C
 
-linkonce/pool/gamelib/animlib/animlib_all.s:
+linkonce/pool/gamelib/animlib/animation/animation_all.s:
 	.text       start:0x80362C2C end:0x80362F80
 
 linkonce/pool/eagl/skeleton.s:
@@ -600,13 +600,30 @@ gamelib/corelib/corelib_all.cpp:
 	.bss        start:0x80693E8C end:0x806942AC
 	.bss        start:0x806E4684 end:0x806E9684 align:4 common
 
-gamelib/animlib/animlib_all.cpp:
-	.text       start:0x8037B3AC end:0x8038BC58
-	.rodata     start:0x80605790 end:0x80605E28
-	.data       start:0x80624248 end:0x806242E0
-	.bss        start:0x806942AC end:0x80699B94
-	.bss        start:0x806E9684 end:0x806E9938 align:4 common
-	.sbss       start:0x806EFC10 end:0x806EFC28 align:4 common
+gamelib/headersonly.cpp:
+	.rodata     start:0x80605790 end:0x806057A8
+
+gamelib/animlib/offline/offline_all.cpp:
+	.text       start:0x8037B3AC end:0x8037D768
+	.rodata     start:0x806057A8 end:0x80605880
+	.data       start:0x80624248 end:0x80624268
+	.bss        start:0x806942AC end:0x806952AC
+	.bss        start:0x806E9684 end:0x806E9918 align:4 common
+	.sbss       start:0x806EFC10 end:0x806EFC1C align:4 common
+
+gamelib/animlib/scene/scene_all.cpp:
+	.text       start:0x8037D768 end:0x8037E078
+	.rodata     start:0x80605880 end:0x80605924
+	.data       start:0x80624268 end:0x806242A0
+
+gamelib/animlib/animation/animation_all.cpp:
+	.text       start:0x8037E078 end:0x8038BC58
+	.ctordtor   start:0x805A2CB0 end:0x805A2CB4 align:4
+	.rodata     start:0x80605928 end:0x80605E28
+	.data       start:0x806242A0 end:0x806242E0
+	.bss        start:0x806952AC end:0x80699B94
+	.bss        start:0x806E9918 end:0x806E9938 align:4 common
+	.sbss       start:0x806EFC1C end:0x806EFC28 align:4 common
 
 rcmp/hwvideodisplaylist.cpp:
 	.text       start:0x8038BC58 end:0x8038C788
@@ -3010,8 +3027,11 @@ linkonce/vtables/common/tourneylogic/tourneylogic_all.s:
 linkonce/vtables/gamelib/corelib/corelib_all.s:
 	.data       start:0x80684850 end:0x806849A0
 
-linkonce/vtables/gamelib/animlib/animlib_all.s:
-	.data       start:0x806849A0 end:0x806851C8
+linkonce/vtables/gamelib/animlib/offline/offline_all.s:
+	.data       start:0x806849A0 end:0x80684A30
+
+linkonce/vtables/gamelib/animlib/animation/animation_all.s:
+	.data       start:0x80684A30 end:0x806851C8
 
 linkonce/vtables/eagl/skeleton.s:
 	.data       start:0x806851C8 end:0x80685280

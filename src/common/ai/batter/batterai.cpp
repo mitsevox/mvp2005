@@ -40,8 +40,6 @@
 // Towards first base's foul line and towards third's.
 extern const COORD3 gUnitX;
 extern const COORD3 gUnitZ;
-// Set while the batter AI looks ahead in the swing animation.
-extern int lbl_806242A0;
 
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
@@ -1037,17 +1035,17 @@ cPlane cBatterAI::GetBatPlane(cPlayer* batter, COORD3* handle, COORD3* tip) {
 // batter has a swing to look at.
 bool cBatterAI::GetBatAtTime(cPlayer* batter, float time, COORD3* handle, COORD3* tip,
                              COORD3* along, COORD3* side, COORD3* up) {
-    lbl_806242A0 = 1;
+    gKeepHipsPlace = 1;
     if (time < 0.0f)
         time = 0.0f;
     MATRIX3 rotation;
     COORD3 position = gZeroCoord3;
     if (batter->GetBatAtTime(time, mSwing.mRate, &position, &rotation)) {
         PlaceBat(batter, position, rotation, handle, tip, along, side, up);
-        lbl_806242A0 = 0;
+        gKeepHipsPlace = 0;
         return true;
     }
-    lbl_806242A0 = 0;
+    gKeepHipsPlace = 0;
     return false;
 }
 

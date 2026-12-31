@@ -13,11 +13,13 @@
 #include "common/animation/animactor.h"
 #include "common/animation/animationnode.h"
 #include "common/animation/animtimecache.h"
+#include "common/animation/choosecontext.h"
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "common/clamp.h"
 #include "common/database/gametuning.h"
+#include "gamelib/animlib/choosecache.h"
 #include "gamelib/animlib/warpslots.h"
 #include "gamelib/corelib/libnode.h"
 #include "gamelib/tunables.h"
@@ -624,7 +626,6 @@ public:
 };
 
 
-
 class cRunnerWatch;
 
 // What let a runner move up: the fielder's error, the pitcher's wild pitch or the catcher's passed
@@ -1092,45 +1093,6 @@ public:
     char mPayload[0xEC];    // 0x18 the goal; its class depends on the action kind
     cGoalMovement mMovement; // 0x104 the movement request the goal drives
     cAnimationTimeCache mTimeCache; // 0x294
-};
-
-// What a choice is made for: the animation choosers ask it for the player and read or place its
-// body through it (animation lane's name).
-class cChooseContext {
-public:
-    virtual cPlayer* GetPlayer() = 0;
-    // Where these nodes are in the player's skeleton.
-    virtual int GetHipsNodeIndex() = 0;
-    virtual int GetTrajectoryNodeIndex() = 0;
-    virtual int GetLeftConstraintNodeIndex() = 0;
-    virtual int Unk80256B90(int value) = 0;
-    virtual int Unk80256B98(int value) = 0;
-    virtual int GetTransformLimbNodeIndex() = 0;
-    virtual int GetBestDetailLevel() = 0;
-    virtual int IsUnk71CPositive() = 0;
-    virtual bool IsMirrored() = 0;
-    virtual int IsShownMirrored() = 0;
-    virtual const COORD3& GetModelScale() const = 0;
-    virtual float GetModelScaleFactor() const = 0;
-    virtual const COORD3& GetModelPosition() const = 0;
-    virtual void SetChooserPosition(COORD3 position) = 0;
-    // The animation chooser gives the height of the hips here after it has placed them.
-    virtual void SetHipsHeight(float value) = 0;
-    virtual COORD3 GetAnimVector320() = 0;
-    virtual COORD3 GetAnimVector338() = 0;
-    virtual COORD3 GetAnimVector32C() = 0;
-    virtual const EAGL::Transform* GetChooserTransform() = 0;
-    virtual const EAGL::Transform* GetPoseTransform() = 0;
-    virtual float GetHeading() = 0;
-    virtual cLibNode* GetAuxiliaryAnimationNode() = 0;
-    virtual cLibNode* GetAnimationNode(int index) = 0;
-    // An animation reports an event it has reached, with that event's values.
-    virtual void OnAnimationEvent(int event, const float* values, int value) = 0;
-    virtual void GetLeftEyePoint(COORD3* point) = 0;
-    virtual void GetRightEyePoint(COORD3* point) = 0;
-    virtual void GetHatScale(COORD3* point) = 0;
-    virtual void GetHatPoint(COORD3* point) = 0;
-    virtual int IsFlipped() = 0;
 };
 
 namespace EAGL { class Model; }
@@ -2140,33 +2102,5 @@ private:
 
 // How many players exist.
 extern int gPlayerCount;
-
-// Maps a chooser context to the partner context involved in its last selection.
-struct cChooseCache {
-    // Starts with no owner recorded.
-    cChooseCache();
-    // Reads one recorded partner or returns zero when the owner is absent.
-    cChooseContext* Get(cChooseContext* context, int index);
-    // Records the partner list for this owner. This build has room for one partner.
-    int Remember(cChooseContext* context, int count, cChooseContext* const* partners);
-    // Clears the record if it belongs to context.
-    void Forget(cChooseContext* context);
-    // Finds the owner that references a partner, if any.
-    cChooseContext* FindOwner(cChooseContext* partner);
-
-private:
-    enum { ENTRY_COUNT = 1, PARTNER_COUNT = 1 };
-
-    struct Entry {
-        cChooseContext* mContext;
-        cChooseContext* mPartners[PARTNER_COUNT];
-        int mCount;
-    };
-    Entry mEntries[ENTRY_COUNT];
-};
-
-// The cache Init clears each player from.
-extern cChooseCache gChooseCache;
-
 
 #endif

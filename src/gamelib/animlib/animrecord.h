@@ -1,8 +1,5 @@
-// animrecord.h: the bases of the records the animation graph is made of, and cChooser, the base of
-// the tuning records that pick an animation for a player (cRandom, cLinearChooser, cPitchChooser
-// and the other "cXxxChooser" records). Their own code is in the animation library
-// (gamelib/animlib/animlib_all.cpp). It stands apart from common/animation/chooser.h because
-// animgraph.h is read before the scene's headers. Every name here is ours (evidence.tsv).
+// animrecord.h: the bases of the records the animation graph is made of. Their own code is in the
+// animation library (gamelib/animlib/animation). Every name here is ours (evidence.tsv).
 #ifndef GAMELIB_ANIMLIB_ANIMRECORD_H
 #define GAMELIB_ANIMLIB_ANIMRECORD_H
 
@@ -25,7 +22,10 @@ public:
     virtual int IsState() { return 0; }
     virtual int IsAsset() { return 0; }
     // Fills *choice with what to play; returns whether it could. Only a container has a choice.
-    virtual int Choose(cChoice* choice, cChooseContext* context, int mode, int b, int c, int d);
+    virtual int Choose(cChoice* choice, cChooseContext*, int, int, int, int) {
+        choice->mAssetCount = 0;
+        return 1;
+    }
 };
 
 // An animation a weight list names: a cAnimation or cSubContainer record, found by name.
@@ -34,8 +34,10 @@ class cAnimAsset : public cAnimRecord {
 public:
     cAnimAsset(unsigned int typeId) : cAnimRecord(typeId) {}
 
-    virtual int IsAsset() { return 1; }
-    virtual int Choose(cChoice* choice, cChooseContext* context, int mode, int b, int c, int d);
+    virtual int Choose(cChoice* choice, cChooseContext*, int, int, int, int) {
+        choice->mAssetCount = 0;
+        return 1;
+    }
     // Describes the animation for the pose in up to capacity records; returns how many it filled.
     virtual int Describe(cWarpPlayback* playback, int capacity) { return 0; }
     virtual cAnimAsset* AssetSlot17() { return 0; }
@@ -46,52 +48,13 @@ public:
     virtual cAnimAsset* AssetSlot21() { return 0; }
     // The record itself when it is a cSubContainer, else 0.
     virtual cSubContainer* GetSubContainer() { return 0; }
+    virtual int IsAsset() { return 1; }
 
-    // The cAnimation record with this name hash, else the cSubContainer one (0x80383334).
+    // The cAnimation record with this name hash, else the cSubContainer one.
     static cAnimAsset* Find(unsigned int nameHash);
 };
 
-inline int cAnimRecord::Choose(cChoice* choice, cChooseContext*, int, int, int, int)
-{
-    choice->mAssetCount = 0;
-    return 1;
-}
-
-inline int cAnimAsset::Choose(cChoice* choice, cChooseContext*, int, int, int, int)
-{
-    choice->mAssetCount = 0;
-    return 1;
-}
-
-// A tuning record that picks an animation.
-class cChooser : public cTunables {
-public:
-    cChooser(unsigned int typeId) : cTunables(typeId) {}
-    cChooser(const char* name) : cTunables(name) {}
-
-
-    // Choose(choice, context, 0, b, c, 0) (0x80382D70).
-    virtual int Choose(cChoice* choice, cChooseContext* context, int b, int c);
-    // Picks an animation when an event of the one that plays asks for it. Most choosers do not.
-    virtual int ChooseForEvent(cChoice* choice, cChooseContext* context, int event);
-    // Picks again while the animation plays.
-    virtual int UpdateChoice(cChoice* choice, cChooseContext* context) = 0;
-    // Picks the animation for a slot that has just come into use.
-    virtual int ChooseAgain(cChoice* choice, cChooseContext* context);
-    // How many animations the chooser lists, and one of them.
-    virtual int GetAssetCount();
-    virtual cAnimAsset* GetAssetAt(int index);
-    // Picks an animation for the context's player into *choice; returns Finish's answer.
-    virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) = 0;
-
-protected:
-    // The shared end of every Choose (0x80382DB4); returns what the chooser it hands on to returns.
-    int Finish(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
-};
-
-// Animations listed by key (an event id, the hash of a hand's name), read from text. Library
-// code in the animlib split (0x80384F28..0x803853F8). The tokenizer and cleanup remain in the
-// original object.
+// Animations listed by key (an event id, the hash of a hand's name), read from text.
 class cHashTable;
 class cAnimPairList : public cParsable {
 public:
@@ -121,5 +84,15 @@ public:
     cAnimAsset* mDefault;        // 0x8 the animation Get answers when the key is not listed
     cHashTable* mMap;            // 0xC
 };
+
+// Reads name pairs out of a list's text into a table; returns the hash of the default name.
+unsigned int ParsePairs(char* text, int size, cHashTable** map, int keyedPairs,
+                        const char* listType, const char* defaultToken);
+
+// Checks for a keyed list or a default name.
+inline int HasAnimationNames(const cAnimPairList& transitions)
+{
+    return transitions.mMap || transitions.mDefaultName;
+}
 
 #endif

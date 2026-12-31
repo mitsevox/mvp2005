@@ -3,7 +3,6 @@
 
 #include "gamelib/tunables.h"
 #include "common/animation/quaternion.h"
-#include "gamelib/animlib/warpslots.h"
 
 class cLibNode;
 
@@ -19,17 +18,17 @@ public:
     // Uses the shared tuning-record cleanup.
     virtual ~cAnimationEvent() {}
 
-    // A marker without settings has no tunable fields.
-    virtual void Register();
-    // Supplies the inherited tuning hook's default value of one.
-    virtual int IsSelectable();
-
     // Supplies the code dispatched to an event listener.
     virtual int GetEventType() = 0;
     // Delivers the event during playback.
-    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    virtual void Dispatch(cLibNode* target, cLibNode* listener, float time, float duration);
     // Returns the event that accepts position and rotation, when present.
-    virtual cAnimationTransformEvent* GetTransformEvent();
+    virtual cAnimationTransformEvent* GetTransformEvent() { return 0; }
+
+    // A marker without settings has no tunable fields.
+    virtual void Register() {}
+    // Supplies the inherited tuning hook's default value of one.
+    virtual int IsSelectable() { return 1; }
 };
 
 // A notification whose dispatch code is the authored marker kind.

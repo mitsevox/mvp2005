@@ -572,3 +572,7 @@ gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x80605674	0x80605694	eight flo
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806056BC	0x806056D4	six floats of functions the linker dropped, between QuaternionToAngles and DistanceToGroundSegment
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x806056E0	0x80605704	nine floats of functions the linker dropped, between DistanceToSegment and cAnimationState::SetHeading
 gamelib/corelib/corelib_all.cpp	.rodata	leftover	0x8060570C	0x80605788	three zeros, the constant that turns a whole number into a double, the formats "%d" and "%f" and the path of tokenizedcommandfactory.cpp, of functions the linker dropped
+gamelib/animlib/scene/scene_all.cpp	.rodata	leftover	0x80605880	0x80605900	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+gamelib/animlib/animation/animation_all.cpp	.rodata	leftover	0x80605928	0x806059A8	six formats that print two, three and four floats with and without a name, and the end of a line, of unused header inlines that no source names; the same texts are in 34 other places
+gamelib/animlib/animation/animation_all.cpp	.rodata	leftover	0x80605A8C	0x80605A94	floats 1 and 0 of a function the linker dropped, between cAnimationNode::GetNodeAtTime and ListPlaybacks
+gamelib/animlib/animation/animation_all.cpp	.rodata	leftover	0x80605CA4	0x80605CAC	floats 1 and 0.5 of a function the linker dropped, between cAnimation::GetNodePositions and cState::Register

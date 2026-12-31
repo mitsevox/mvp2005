@@ -354,10 +354,10 @@ unsigned int cLeadOffGoal::GetEventKey(int event)
         if (mMove == kMoveReturn)
             key = 0xCF4ABDEE;
         else
-            key = lbl_806242B4;
+            key = gEndEvent;
         break;
     case 2:
-        key = lbl_806242B4;
+        key = gEndEvent;
         break;
     }
     return key;
@@ -386,7 +386,7 @@ float cLeadOffGoal::PlanMove(cPlayer* player, cChooseTarget* target, int event, 
         flags = 0x20;
     }
     float part = left;
-    player->mNodes618[0]->PlayAhead(target, animation, lbl_806242B0, &part, pointCount, selection,
+    player->mNodes618[0]->PlayAhead(target, animation, gStartEvent, &part, pointCount, selection,
                                     points, 0, 0, flags | 2);
     left -= part;
     target->AddPlanTime(part);

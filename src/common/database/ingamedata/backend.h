@@ -11,6 +11,7 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/animation/randomgenerator.h"
 #include "common/calendar.h"
+#include "gamelib/corelib/libnode.h"
 #include "gc/exception/gameglobals.h"
 
 class cBackend;

@@ -50,7 +50,7 @@ int cAnimationGoal::Update(cPlayer* player)
 void cAnimationGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int, float time,
                                    COORD3* points, int* selection, int pointCount)
 {
-    unsigned int event = lbl_806242B4;
+    unsigned int event = gEndEvent;
     float left = 0.0f;
     int flags = 0;
     if (time >= 0.0f) {
@@ -314,7 +314,7 @@ void cStandGoal::TurnToFacing(cPlayer* player)
         cChooseTarget target(player);
         float time;
         COORD3 endAngles;
-        int answer = node->PlayAhead(&target, animation, lbl_806242B4, &time, 0, 0, 0, &endAngles,
+        int answer = node->PlayAhead(&target, animation, gEndEvent, &time, 0, 0, 0, &endAngles,
                                      0, cAnimationNode::kMoveState);
         if (answer & cAnimationNode::kReached) {
             int frames = (int)(float)floor(time * 60.0f / gFrameStep + 0.5f);
@@ -542,7 +542,7 @@ void cStandGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
             float turnTime = 0.0f;
             cAnimationState state;
             state.mFlags = 0;
-            player->mNodes618[0]->PlayAhead(&state, 0xB4F5C907, lbl_806242B4, &turnTime, 1);
+            player->mNodes618[0]->PlayAhead(&state, 0xB4F5C907, gEndEvent, &turnTime, 1);
             target->AddPlanTime(turnTime);
             target->Face(facing);
         }
@@ -562,7 +562,7 @@ void cStandGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
         }
         flags = 0x20;
     }
-    player->mNodes618[0]->PlayAhead(target, animation, lbl_806242B0, &left, pointCount, selection,
+    player->mNodes618[0]->PlayAhead(target, animation, gStartEvent, &left, pointCount, selection,
                                     points, 0, 0, flags | 2);
     target->mUnkD8 = 1;
     target->SetSpeed(0.0f);
