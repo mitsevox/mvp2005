@@ -77,6 +77,7 @@ static inline Snd::Result SNDI_setopts(SNDSYSOPTS *opts) {
 }
 
 int SNDSYSI_init(void *heap, int heapSize, int headerVersion);
+int SNDSYSI_chanpubinit();
 int SNDSYS_restore();
 int SNDPLATFORM_outputcaps();
 int SNDPLATFORM_outputset();

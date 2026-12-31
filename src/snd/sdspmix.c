@@ -29,7 +29,7 @@ enum {
 
 // How loud a sound is in the four speakers (front left, front right, back left, back right), by its
 // angle in 256 steps.
-unsigned short SNDDRV_dolbypl2balances[256][4] = {
+unsigned short SNDDRV_dolbypl2balances[256][4] __attribute__((aligned(8))) = {
     {23170, 23170, 0, 0}, {22719, 23612, 0, 0}, {22259, 24047, 0, 0}, {21789, 24473, 0, 0},
     {21310, 24891, 0, 0}, {20820, 25302, 0, 0}, {20320, 25706, 0, 0}, {19807, 26103, 0, 0},
     {19283, 26493, 0, 0}, {18745, 26876, 0, 0}, {18194, 27252, 0, 0}, {17628, 27621, 0, 0},

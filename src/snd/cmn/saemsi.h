@@ -102,6 +102,8 @@ enum {
 
 int SNDAEMSI_playerresetoutputs(AemsDef::PLAYERSTATE *pplayerstate);
 
+void SNDAEMSI_playerunpausestream(AemsDef::PLAYERSTATE *pplayerstate);
+
 int SNDAEMSI_streamrestore();
 
 extern AemsDef::SNDAEMS sndaems;

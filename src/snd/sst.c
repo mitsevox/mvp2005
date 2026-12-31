@@ -80,7 +80,8 @@ void SNDSTRMI_startstream(SNDSTREAMCHANNEL *stream) {
 // Returns the encoded byte rate used to estimate stream buffering.
 int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
     int bytesPerSample256 = 0;
-    int sampleRate = format->samplerate * format->channels;
+    int sampleRate = format->samplerate;
+    sampleRate *= format->channels;
     int sampleRep = format->samplerep;
     if (sampleRep == 10) {
         bytesPerSample256 = 0x88;
@@ -90,7 +91,9 @@ int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
         bytesPerSample256 = 0x66;
     } else if (sampleRep == 7) {
         bytesPerSample256 = 0x200;
-    } else if (sampleRep == 16 || sampleRep == 23) {
+    } else if (sampleRep == 16) {
+        return format->channels * 8;
+    } else if (sampleRep == 23) {
         return format->channels * 8;
     }
     return (sampleRate * bytesPerSample256) >> 8;
@@ -132,14 +135,14 @@ void SNDSTRMI_releasecallback(void *packet, void *) {
 // Accounts for consumed frames and retires requests whose last frame has played.
 void SNDSTRMI_framescallback(int, int frames, void *client) {
     SNDSTREAMCHANNEL *stream = (SNDSTREAMCHANNEL *)client;
-    int requests = 0;
     int remaining = 0;
-    do {
+    int requests = 0;
+    for (;;) {
         ++requests;
         Snd::SNDSTREAMREQUEST *request = (Snd::SNDSTREAMREQUEST *)stream->allocatedrequests.phead;
         if (requests > 200) {
             SNDSTRMI_removerequest(request->sndrequesthandle);
-            break;
+            return;
         }
         if ((unsigned int)frames > request->outstandingframes) {
             remaining = frames - request->outstandingframes;
@@ -150,9 +153,12 @@ void SNDSTRMI_framescallback(int, int frames, void *client) {
         if (request->currentframe >= (unsigned int)request->totalframes) {
             SNDSTRMI_removerequest(request->sndrequesthandle);
         }
+        if (remaining == 0) {
+            return;
+        }
         frames = remaining;
         remaining = 0;
-    } while (frames != 0);
+    }
 }
 
 // Reads the format of the next sound. Playback starts at once, or when the sound before it, of another format, is over.
@@ -284,17 +290,6 @@ bool SNDSTRMI_isheld(SNDSTREAMCHANNEL *stream) {
     return false;
 }
 
-// Counts allocated stream slots within the sound system's configured capacity.
-int SNDSTRMI_numcreated() {
-    int streams = 0;
-    for (int handle = 0; handle < sndgs.sso.set.maxstreams; ++handle) {
-        if (sndss.pssc[handle]) {
-            ++streams;
-        }
-    }
-    return streams;
-}
-
 // Advances each allocated channel within its packet capacity while the sound state is locked.
 void SNDSTRMI_service() {
     SNDSYS_entercritical();
@@ -337,39 +332,15 @@ void SNDSTRMI_service() {
     SNDSYS_leavecritical();
 }
 
-// Queues an audio request and returns the handle used to track it during playback.
-int SNDSTRMI_queue(int sndstreamhandle, int holdtime, char *filename, int request, int source) {
-    SNDSTREAMCHANNEL *stream = SNDSTRMI_getstreamptr(sndstreamhandle);
-    if (!stream) {
-        return SNDERR_INV_PARAM;
+// Counts allocated stream slots within the sound system's configured capacity.
+int SNDSTRMI_numcreated() {
+    int streams = 0;
+    for (int handle = 0; handle < sndgs.sso.set.maxstreams; ++handle) {
+        if (sndss.pssc[handle]) {
+            ++streams;
+        }
     }
-    if (!stream->freerequests.items) {
-        return SNDERR_TOO_MANY;
-    }
-    SNDSYS_entercritical();
-    enum { END_TAG = 0x6C454353 };
-    if (source == 0) {
-        request = STREAM_queuefile(stream->streamhandle, filename, request, END_TAG);
-    } else if (source == 1) {
-        request = STREAM_queuemem(stream->streamhandle, filename, 0, END_TAG);
-    }
-    if (!request) {
-        SNDSYS_leavecritical();
-        return SNDERR_GENERAL;
-    }
-    Snd::SNDSTREAMREQUEST *slot = (Snd::SNDSTREAMREQUEST *)SNDLINKI_pop(&stream->freerequests);
-    memset(slot, 0, sizeof(*slot));
-    SNDLINKI_pushtail(&stream->allocatedrequests, &slot->node);
-    slot->streamrequestid = request;
-    stream->lastsndrequesthandle += 0x100;
-    if (stream->lastsndrequesthandle < 0) {
-        stream->lastsndrequesthandle = 0;
-    }
-    slot->sndrequesthandle = stream->lastsndrequesthandle | sndstreamhandle;
-    slot->holdtime = holdtime;
-    int handle = slot->sndrequesthandle;
-    SNDSYS_leavecritical();
-    return handle;
+    return streams;
 }
 
 // Lays a sound stream out in the caller's memory: its state, effects levels, requests, packets, and, unless it takes
@@ -453,6 +424,41 @@ success:
     }
     stream->newsa.ptsdata[0] = 0;
     SNDSTRM_purge(handle);
+    SNDSYS_leavecritical();
+    return handle;
+}
+
+// Queues an audio request and returns the handle used to track it during playback.
+int SNDSTRMI_queue(int sndstreamhandle, int holdtime, char *filename, int request, int source) {
+    SNDSTREAMCHANNEL *stream = SNDSTRMI_getstreamptr(sndstreamhandle);
+    if (!stream) {
+        return SNDERR_INV_PARAM;
+    }
+    if (!stream->freerequests.items) {
+        return SNDERR_TOO_MANY;
+    }
+    SNDSYS_entercritical();
+    enum { END_TAG = 0x6C454353 };
+    if (source == 0) {
+        request = STREAM_queuefile(stream->streamhandle, filename, request, END_TAG);
+    } else if (source == 1) {
+        request = STREAM_queuemem(stream->streamhandle, filename, 0, END_TAG);
+    }
+    if (!request) {
+        SNDSYS_leavecritical();
+        return SNDERR_GENERAL;
+    }
+    Snd::SNDSTREAMREQUEST *slot = (Snd::SNDSTREAMREQUEST *)SNDLINKI_pop(&stream->freerequests);
+    memset(slot, 0, sizeof(*slot));
+    SNDLINKI_pushtail(&stream->allocatedrequests, &slot->node);
+    slot->streamrequestid = request;
+    stream->lastsndrequesthandle += 0x100;
+    if (stream->lastsndrequesthandle < 0) {
+        stream->lastsndrequesthandle = 0;
+    }
+    slot->sndrequesthandle = stream->lastsndrequesthandle | sndstreamhandle;
+    slot->holdtime = holdtime;
+    int handle = slot->sndrequesthandle;
     SNDSYS_leavecritical();
     return handle;
 }
