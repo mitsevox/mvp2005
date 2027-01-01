@@ -9,45 +9,40 @@ This repository contains no game assets, no game code binaries and no official S
 
 ## Status
 
-The build reproduces the retail `main.dol` byte for byte. Nearly every function in the game now has
-C++ source that compiles to the original's exact bytes. What is left is the last near misses, and
-linking the files they sit in.
+**The match is complete.** Every function compiles to the original's exact bytes, every byte of data is
+accounted for, every file links from this repository, and the build reproduces the retail `main.dol`
+byte for byte. It got there on 2026-12-31 with
+[#529](https://github.com/mitsevox/mvp2005/pull/529) (`62f1e19`):
 
-The [progress page](https://mitsevox.github.io/games/mvp2005/) has the live numbers, updated on every
-merge. This is its measurement of `fb3b5e5` (2026-12-26):
+| Area | Exact functions | Code (bytes) | Data (bytes) | Files linked |
+|---|---:|---:|---:|---:|
+| Game code | 20,795 | 5,074,656 | 798,780 | 89 |
+| EA's libraries | 2,238 | 575,684 | 234,421 | 426 |
+| Nintendo SDK, C library and SN runtime | 1,116 | 246,452 | 275,660 | 230 |
+| **Total (100%)** | **24,149** | **5,896,792** | **1,308,861** | **745** |
 
-| | Done | Total | |
-|---|---:|---:|---:|
-| Exact functions | 24,002 | 24,152 | 99.4% |
-| Exact code (bytes) | 5,817,004 | 5,896,832 | 98.6% |
-| Exact data (bytes) | 1,278,049 | 1,308,953 | 97.6% |
-| Code linked from source (bytes) | 2,521,472 | 5,896,832 | 42.8% |
+The [progress page](https://mitsevox.github.io/games/mvp2005/) has the live numbers and a map of every
+function.
 
-By area, at the same commit:
+### What the 100% includes
 
-| Area | Exact functions | Total | Code linked from source |
-|---|---:|---:|---:|
-| Game code | 20,785 | 20,892 | 36.6% |
-| EA's libraries | 2,101 | 2,142 | 73.6% |
-| Nintendo SDK, C library and SN runtime | 1,116 | 1,116 | 100% |
+Matching bytes do not prove that every line is what EA wrote. These are the known exceptions, each one
+marked in the repository:
 
-(Two 8-byte pieces that belong to no file make up the rest of the total.)
-
-- **Exact** means that the function compiles to the original's bytes. A game function must also be
-  named and commented in the same commit ([docs/fidelity.md](docs/fidelity.md)).
-- **Linked** means that the finished `main.dol` uses our compiled file. A file links only when all of
-  it matches; until then the build uses the original's code for that file. EA compiled whole folders
-  of game code as one object, so one near miss can hold back thousands of exact functions. That is why
-  linked is far below exact.
-- **Near misses** stay unmatched until a form turns up that EA could plausibly have written. Where none
-  does, a line or a few written only to force the bytes may close the function, labelled
-  `// FAKEMATCH:` in the source ([the limits](docs/fidelity.md)). The attempts are logged in
-  [docs/tried/](docs/tried/).
-- **Names** are EA's own where the binary or a related EA build proves them, and ours otherwise. The
-  address-style names still in the code are listed in [docs/placeholders.tsv](docs/placeholders.tsv).
-- **Leftover data.** Some linked files need bytes that code EA's linker removed left behind. The build
-  copies those from your original, and each one is listed in
-  [leftover_data.tsv](config/GV4E69-rev0/leftover_data.tsv).
+- **48 fake matches.** Where no form that EA could plausibly have written gave the right bytes, a line or
+  a few that only steer the compiler close the function. Each is labelled `// FAKEMATCH:` in the source,
+  within [the limits](docs/fidelity.md), and the attempts at EA's own form are in
+  [docs/tried/](docs/tried/). Imported code keeps its authors' own fake matches, which are not counted here.
+- **12 stand-in functions.** EA's linker dropped the code that used nine classes but kept their functions
+  and tables. [unused_classes.cpp](src/linkonce/unused_classes.cpp) is our invention to produce them.
+  Nothing in the game calls them.
+- **26,216 bytes of leftover data.** These are strings and constants of functions that EA's linker removed,
+  and nothing in the game reads them. The build copies them from your original, and each piece is listed in
+  [leftover_data.tsv](config/GV4E69-rev0/leftover_data.tsv), together with 18 short texts of ours that the
+  build moves to EA's place.
+- **Names.** They are EA's own where the binary or a related EA build proves them, and ours otherwise. The
+  511 classes, functions and variables that still have an address-style name are listed in
+  [docs/placeholders.tsv](docs/placeholders.tsv).
 
 ## Targets
 
@@ -84,6 +79,7 @@ The project owner is **[mitsevox](https://github.com/mitsevox)**, who decides wh
 | `src/common/`, `src/gamelib/`, `src/gc/` | The game: AI and player code (`ai/`), animation, audio and commentary, cameras, the season and franchise code (`database/`, `tourneylogic/`), menus (`frontend/`), rendering, scripted scenes, the shared support code (`src/gamelib/`) and the GameCube-specific parts (`src/gc/`). A file ending in `_all.cpp` builds its folder as one object, as EA did |
 | `src/eagl/`, `src/rendermethods/`, `src/realcore/`, `src/realgraph/`, `src/realmemcard/`, `src/snd/`, `src/csis/`, `src/spch/`, `src/rcmp/`, `src/vp6/` | EA's libraries: graphics and animation, system, memory card, sound, speech and movie playback |
 | `src/dolphin/`, `src/libc/`, `src/libm/`, `src/libgcc/`, `src/libsn/` | The Nintendo SDK, the C and math libraries, and the GCC and SN runtimes |
+| `src/linkonce/`, `src/ngcld/` | The stand-ins for unused classes, and the words SN's link script puts in front of the lists of start-up and exit functions |
 | `include/` | Headers shared between units |
 | `config/<id>/` | One target's toolkit inputs, `build.sha1`, `filemap.tsv` and `evidence.tsv`, the evidence behind the game's names and source forms |
 | `orig/<id>/` | Where the original goes locally; ignored by Git |
