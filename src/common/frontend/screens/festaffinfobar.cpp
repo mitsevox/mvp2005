@@ -518,7 +518,7 @@ void cFEStaffInfoBar::EnableSide(cFEGroup* side, unsigned int staff) {
     side->SetEnabled(staff != 0);
 }
 
-// Lights up the selected side, or both when either has the value of Unk2D0.
+// Lights up the selected side, or both when either has a value from SetSideValue.
 void cFEStaffInfoBar::SelectSide(int side) {
     bool right = false;
     bool left = false;

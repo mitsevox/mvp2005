@@ -97,9 +97,9 @@ public:
     virtual bool OnNext2(int pad) { return false; }
     virtual bool OnNext2Released(int pad) { return false; }
 
-    virtual bool OnR3(int pad) { return false; }
-    virtual bool OnR3Released(int pad) { return false; }
-    virtual bool OnL3Released(int pad) { return false; }
+    virtual bool OnR3(int pad) { return false; } // the C stick up on this console
+    virtual bool OnR3Released(int pad) { return false; } // the C stick let go from there
+    virtual bool OnL3Released(int pad) { return false; } // no button on this console
     virtual bool OnZ(int pad) { return false; }
     // The menu goes through its screens by itself: does what the button to accept does.
     virtual bool OnAutoAdvance(int pad) { return OnAccept(pad); }

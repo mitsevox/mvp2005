@@ -99,7 +99,7 @@ Commentator::SituationHandler gSituationHandlers[Commentator::NUM_HANDLERS] = {
     { SITUATION_EJECTION, &Commentator::OnEjection },
     { SITUATION_SUBSTITUTION, &Commentator::OnSubstitution },
     { SITUATION_DOUBLE_SWITCH, &Commentator::OnDoubleSwitch },
-    { SITUATION_UNUSED2, &Commentator::OnUnusedSituation2 },
+    { SITUATION_BASE_COLLISION, &Commentator::OnBaseCollision },
     { SITUATION_HIT_BY_BALL, &Commentator::OnHitByBall },
     { SITUATION_INJURY, &Commentator::OnInjury },
     { SITUATION_BALL_THROUGH, &Commentator::OnBallThrough },
@@ -127,7 +127,7 @@ Commentator::SituationHandler gSituationHandlers[Commentator::NUM_HANDLERS] = {
     { SITUATION_RETURN_FROM_PAUSE, &Commentator::OnReturnFromPause },
     { SITUATION_CHECKED_SWING, &Commentator::OnCheckedSwing },
     { SITUATION_PITCHER_WARMUP, &Commentator::OnPitcherWarmup },
-    { SITUATION_UNUSED3, &Commentator::OnUnusedSituation3 },
+    { SITUATION_UNUSED2, &Commentator::OnUnusedSituation2 },
     { SITUATION_FIELDER_CHANGE, &Commentator::OnFielderChange },
     { SITUATION_POSITION_SWAP, &Commentator::OnPositionSwap },
     { SITUATION_COLLISION, &Commentator::OnCollision },
@@ -146,16 +146,16 @@ Commentator::SituationHandler gSituationHandlers[Commentator::NUM_HANDLERS] = {
     { SITUATION_PITCHING_MILESTONE, &Commentator::OnPitchingMilestone },
     { SITUATION_ON_DECK_SCENE, &Commentator::OnOnDeckScene },
     { SITUATION_UNUSED_MATCHUP, &Commentator::OnUnusedMatchup },
-    { SITUATION_UNUSED4, &Commentator::OnUnusedSituation4 },
+    { SITUATION_UNUSED3, &Commentator::OnUnusedSituation3 },
     { SITUATION_BATTER_HURT, &Commentator::OnBatterHurt },
     { SITUATION_CYCLE, &Commentator::OnCycle },
-    { SITUATION_UNUSED5, &Commentator::OnUnusedSituation5 },
+    { SITUATION_UNUSED4, &Commentator::OnUnusedSituation4 },
     { SITUATION_REACH_ON_WILD_PITCH, &Commentator::OnReachOnWildPitch },
     { SITUATION_REPLAY_START, &Commentator::OnReplayStart },
     { SITUATION_LEAD_GROWS, &Commentator::OnLeadGrows },
-    { SITUATION_UNUSED6, &Commentator::OnUnusedSituation6 },
+    { SITUATION_UNUSED5, &Commentator::OnUnusedSituation5 },
     { SITUATION_CUTOFF, &Commentator::OnCutoff },
-    { SITUATION_UNUSED7, &Commentator::OnUnusedSituation7 },
+    { SITUATION_UNUSED6, &Commentator::OnUnusedSituation6 },
     { SITUATION_TRIPLE_PLAY, &Commentator::OnTriplePlay },
     { SITUATION_TRIPLE_PLAY_RECAP, &Commentator::OnTriplePlayRecap },
     { SITUATION_COLD_BATTER, &Commentator::OnColdBatter },
@@ -187,7 +187,7 @@ Commentator::SituationHandler gSituationRecaps[Commentator::NUM_RECAPS] = {
     { SITUATION_TAGGED_OUT, &Commentator::RecapTaggedOut },
     { SITUATION_STOLEN_BASE, &Commentator::RecapStolenBase },
     { SITUATION_ERROR, &Commentator::RecapError },
-    { SITUATION_UNUSED2, &Commentator::RecapCollision },
+    { SITUATION_BASE_COLLISION, &Commentator::RecapCollision },
     { SITUATION_INJURY, &Commentator::RecapInjury },
     { SITUATION_SHORT_OF_WALL, &Commentator::RecapShortOfWall },
     { SITUATION_HIT, &Commentator::RecapHit },
@@ -580,13 +580,13 @@ void Commentator::OnWalk(int entry, PlayState* play)
                     mentionsLeadoff = rand() % 100 < 50;
                 }
                 if (mentionsLeadoff) {
-                    Speech_walk_leadoff_batter(1, play->GetUnusedBatterMask());
+                    Speech_walk_leadoff_batter(1, play->GetBatterPitchMask());
                 } else {
                     Speech_walk_4_pitch();
                 }
             }
             int bit = play->GetRandomBit();
-            int pitches = bit == 2 ? play->GetUnusedBatterMask() : play->GetRepeatedPitchMask();
+            int pitches = bit == 2 ? play->GetBatterPitchMask() : play->GetRepeatedPitchMask();
             Speech_walk(play->GetOutsMask(), play->GetReachedRunnersMask(), play->GetBatterNameNumber(),
                         play->GetPitcherNameNumber(), bit, pitches);
             if (cFESettings::Get()->IsFranchise() && RollPercent() < 50) {
@@ -610,7 +610,7 @@ void Commentator::OnIntentionalWalk(int entry, PlayState* play)
         }
     } else if (play->mRunnersOn == 2) {
         int bit = play->GetRandomBit();
-        int pitches = bit == 2 ? play->GetUnusedBatterMask() : play->GetRepeatedPitchMask();
+        int pitches = bit == 2 ? play->GetBatterPitchMask() : play->GetRepeatedPitchMask();
         Speech_walk(play->GetOutsMask(), play->GetReachedRunnersMask(), play->GetBatterNameNumber(), play->GetPitcherNameNumber(),
                     bit, pitches);
     } else {
@@ -725,12 +725,12 @@ void Commentator::SayObviousFoul(int entry, PlayState* play)
         mSaidFoul = 1;
         if (play->mUnk418) {
             Speech_foul_obvious_LTT(play->GetFoulAreaMask(), play->GetHitKindMask(),
-                                    play->GetUnusedBatterMask(), play->GetBatContactMask(),
+                                    play->GetBatterPitchMask(), play->GetBatContactMask(),
                                     play->GetCheckedSwingMask(), play->GetCountMask(),
                                     play->GetCountBit(), play->GetHitSideMask());
         } else {
             Speech_foul_obvious(play->GetFoulAreaMask(), play->GetCountMask(),
-                                play->GetUnusedBatterMask(), play->GetHitSideMask());
+                                play->GetBatterPitchMask(), play->GetHitSideMask());
         }
     }
 }
@@ -957,7 +957,7 @@ void Commentator::OnHitByPitch(int entry, PlayState* play)
         SayFinalOut(entry, play, 1, FINAL_PLAY_HIT_BATTER);
     } else {
         int bit = play->GetRandomBit();
-        int pitches = bit == 2 ? play->GetUnusedBatterMask() : play->GetRepeatedPitchMask();
+        int pitches = bit == 2 ? play->GetBatterPitchMask() : play->GetRepeatedPitchMask();
         Speech_bean(bit, pitches);
     }
 }
@@ -1216,12 +1216,12 @@ void Commentator::OnRunScored(int entry, PlayState* play)
                 } else if (FindNext(mPlayStart, SITUATION_FLY_OUT) >= 0 && play->mHitType == HIT_TYPE_FLY) {
                     Speech_sacfly_runscore();
                 } else if (play->mLead > 2 && runs > 5) {
-                    Speech_runscore_2nd_or_3rd_in_play(play->GetUnusedRunsMask());
+                    Speech_runscore_2nd_or_3rd_in_play(play->GetEmptyRunsMask());
                 } else {
                     Speech_runscore();
                 }
             } else if (play->mRunsScored > 1) {
-                Speech_runscore_2nd_or_3rd_in_play(play->GetUnusedRunsMask());
+                Speech_runscore_2nd_or_3rd_in_play(play->GetEmptyRunsMask());
             }
             if (progress > kLateInGame) {
                 if (runs == otherRuns) {
@@ -1932,7 +1932,7 @@ void Commentator::RecapHitByPitch(int entry, PlayState* play)
     }
     if (FindNext(mPlayStart, SITUATION_MOUND_CHARGE) == -1 && FindNext(mPlayStart, SITUATION_WARNING)) {
         int bit = play->GetRandomBit();
-        int pitches = bit == 2 ? play->GetUnusedBatterMask() : play->GetRepeatedPitchMask();
+        int pitches = bit == 2 ? play->GetBatterPitchMask() : play->GetRepeatedPitchMask();
         Speech_bean_cc(bit, pitches, play->GetGameThirdMask());
         int player = bit == 2 ? play->GetBatterNameNumber() : play->GetPitcherNameNumber();
         Speech_hit_by_pitch_stat(HitBattersToMask(times), HitBatterMilestoneToMask(seasonTimes), bit, player);
@@ -2083,7 +2083,7 @@ void Commentator::RecapOut(int entry, PlayState* play)
             }
             if (play->mOutsOnPlay == 2) {
                 Speech_doubleplay_cc(DoublePlayToBit(GetDoublePlayKind(play)), play->GetHitKindMask(),
-                                     play->GetGameProgressMask(), play->GetUnusedRunsMask(),
+                                     play->GetGameProgressMask(), play->GetEmptyRunsMask(),
                                      play->GetGameThirdMask());
                 SayFailedSacrifice(entry, play);
             } else if (play->mOutsOnPlay == 3) {
@@ -2561,7 +2561,7 @@ void Commentator::RecapWalk(int entry, PlayState* play)
     if (entry >= 0 && FindNext(mPlayStart, SITUATION_STOLEN_BASE) == -1
         && FindNext(mPlayStart, SITUATION_TAGGED_OUT) == -1 && !play->mUnk410) {
         int bit = play->GetRandomBit();
-        int pitches = bit == 2 ? play->GetUnusedBatterMask() : play->GetRepeatedPitchMask();
+        int pitches = bit == 2 ? play->GetBatterPitchMask() : play->GetRepeatedPitchMask();
         Speech_walk_cc(play->GetBatterStrengthsMask(), bit, pitches, play->GetGameThirdMask());
         if (play->mUnk278 > 6) {
             Speech_walk_after_many_pitches_cc(play->GetFatigueMask(), play->GetRandomBit());
@@ -2727,7 +2727,7 @@ void Commentator::OnDouble(int entry, PlayState* play)
                 Speech_double(play->GetMultiplePlayMask(), play->GetOutsMask(),
                               SeveralDoublesToMask(hitter->GetBattingSplitStat(BATTING_DOUBLES, ALL_STAT_SPLITS, STATS_THIS_GAME)
                                           + mHitNotCounted),
-                              play->GetBatterName(), play->GetUnusedBatterMask());
+                              play->GetBatterName(), play->GetBatterPitchMask());
             }
         }
     }
@@ -2756,7 +2756,7 @@ void Commentator::OnTriple(int entry, PlayState* play)
                 Speech_triple_excited();
             } else {
                 Speech_triple(play->GetMultiplePlayMask(), play->GetOutsMask(), play->GetBatterName(),
-                              play->GetUnusedBatterMask());
+                              play->GetBatterPitchMask());
             }
         }
     }
@@ -2884,7 +2884,7 @@ void Commentator::SayStadium(int entry, PlayState* play)
 }
 
 // Nothing starts this situation.
-void Commentator::OnUnusedSituation3(int entry, PlayState* play)
+void Commentator::OnUnusedSituation2(int entry, PlayState* play)
 {
 }
 
@@ -3178,8 +3178,8 @@ void Commentator::OnDoubleSwitch(int entry, PlayState* play)
     Speech_substitution_doubleswitch(DoubleSwitchSpotToBit(position), play->GetPlayerName(in));
 }
 
-// Nothing starts this situation.
-void Commentator::OnUnusedSituation2(int entry, PlayState* play)
+// A runner and a fielder run into each other at a base. Nothing starts this situation.
+void Commentator::OnBaseCollision(int entry, PlayState* play)
 {
 }
 
@@ -4204,7 +4204,7 @@ int Commentator::GetScoreDifference(int entry)
 }
 
 // Nothing starts this situation.
-void Commentator::OnUnusedSituation4(int entry, PlayState* play)
+void Commentator::OnUnusedSituation3(int entry, PlayState* play)
 {
 }
 
@@ -4221,7 +4221,7 @@ void Commentator::OnCycle(int entry, PlayState* play)
 }
 
 // Nothing starts this situation.
-void Commentator::OnUnusedSituation5(int entry, PlayState* play)
+void Commentator::OnUnusedSituation4(int entry, PlayState* play)
 {
 }
 
@@ -4244,7 +4244,7 @@ void Commentator::OnLeadGrows(int entry, PlayState* play)
 }
 
 // Nothing starts this situation.
-void Commentator::OnUnusedSituation6(int entry, PlayState* play)
+void Commentator::OnUnusedSituation5(int entry, PlayState* play)
 {
 }
 
@@ -4255,7 +4255,7 @@ void Commentator::OnCutoff(int entry, PlayState* play)
 }
 
 // Nothing starts this situation.
-void Commentator::OnUnusedSituation7(int entry, PlayState* play)
+void Commentator::OnUnusedSituation6(int entry, PlayState* play)
 {
 }
 

@@ -35,7 +35,7 @@ public:
     void Reset();
     void ClearLog();
     void SetStadium(int stadium);
-    void RollStadiumChance(int roll);
+    void RollLongSleeves(int roll);
     int* GetStandGoods(int* count);
     void SetAttendance(float attendance) { mAttendance = attendance; }
     void SetVisitorStrength(float strength) { mVisitorStrength = strength; }
@@ -57,7 +57,7 @@ public:
                                        //       0 for a new game
     int mWindSpeed;                    // 0x030 miles an hour, or -1 for a random one; 31 when built, 10 for a new game
     int mWindDirection;                // 0x034 one of 16; 16 when built, 0 for a new game
-    int mStadiumChanceCame;            // 0x038 the last roll of RollStadiumChance. Nothing reads it
+    int mLongSleeves;                  // 0x038 1 when the players wear long sleeves
     int mCapacity;                     // 0x03C seats in the park
     int mStandGoodCount;               // 0x040 entries in the next member
     int mStandGoods[13];               // 0x044 what the stands in the owner's park have in stock
@@ -250,13 +250,13 @@ public:
 // The PlayerPosition of a position code in the database (gc/exception/exception_all.cpp).
 int DatabasePositionToFieldPosition(int code);
 
-// A stadium's chances in percent for cGameConditions::RollStadiumChance: March and April, May and
-// June, July and August, then the rest of the year.
-struct cStadiumChances {
+// A stadium's chances in percent that the players wear long sleeves: March and April, May and June,
+// July and August, then the rest of the year.
+struct cLongSleeveChances {
     int mStadium;             // 0x0
     signed char mChances[4];  // 0x4
 };
-enum { NUM_STADIUM_CHANCES = 90 };
-extern cStadiumChances gStadiumChances[NUM_STADIUM_CHANCES];
+enum { NUM_LONG_SLEEVE_CHANCES = 90 };
+extern cLongSleeveChances gLongSleeveChances[NUM_LONG_SLEEVE_CHANCES];
 
 #endif

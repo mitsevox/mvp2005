@@ -206,8 +206,8 @@ public:
     int GetHitlessInningsMask();
     int GetStarterOutingMask();
     int GetRepeatedPitchMask();
-    int GetUnusedBatterMask();
-    int GetUnusedRunsMask();
+    int GetBatterPitchMask();
+    int GetEmptyRunsMask();
     int GetBallparkMask();
     int GetSpeedMask();
     int GetBuntingMask();

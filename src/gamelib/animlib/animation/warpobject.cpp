@@ -93,7 +93,7 @@ void cWarpObject::ResetPose()
 }
 
 // Goes through both sets of slots without a visible effect.
-void cWarpObject::OnModelsReplaced()
+void cWarpObject::OnAnimationsReplaced()
 {
     int i;
     for (i = 0; i < kSlotCount; ++i) {

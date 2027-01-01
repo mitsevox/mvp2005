@@ -1599,7 +1599,7 @@ cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0
 // Sets the defaults and makes the log of plays.
 cGameConditions::cGameConditions()
     : mPitchLog(0), mAttendance(1.0f), mFanInterest(0), mVisitorStrength(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
-      mPark(0x38), mClimate(4), mWindSpeed(0x1F), mWindDirection(0x10), mStadiumChanceCame(0),
+      mPark(0x38), mClimate(4), mWindSpeed(0x1F), mWindDirection(0x10), mLongSleeves(0),
       mDate(kTradeDeadline), mTimeOfDay(0),
       mLevel(4), mSeasonGame(-1), mHasRivalryJoke(0), mHomeRunFactor(0.0f), mHitFactor(0.0f), mTripleFactor(0.0f),
       mDoubleFactor(0.0f)
@@ -1682,7 +1682,7 @@ void cGameConditions::SetStadium(int stadium)
 
 // Four chances in percent for each stadium: in March and April, in May and June, in July and August,
 // and in the rest of the year. Stadiums 73, 75 and 77 are listed twice, and only the first of the two counts.
-cStadiumChances gStadiumChances[NUM_STADIUM_CHANCES] = {
+cLongSleeveChances gLongSleeveChances[NUM_LONG_SLEEVE_CHANCES] = {
     { 8, { 10, 0, 0, 10 } }, { 17, { 40, 20, 0, 40 } }, { 25, { 40, 20, 0, 40 } }, { 0, { 10, 0, 0, 10 } },
     { 4, { 30, 10, 0, 30 } }, { 13, { 30, 10, 0, 30 } }, { 3, { 30, 10, 0, 30 } },
     { 14, { 20, 0, 0, 20 } }, { 18, { 30, 10, 0, 30 } }, { 9, { 30, 10, 0, 30 } },
@@ -1714,29 +1714,29 @@ cStadiumChances gStadiumChances[NUM_STADIUM_CHANCES] = {
     { 84, { 30, 10, 0, 30 } }, { 86, { 30, 10, 0, 30 } }, { 85, { 30, 10, 0, 30 } },
 };
 
-// Draws something about the game by the stadium and the month. roll is from 0 to 99.
-void cGameConditions::RollStadiumChance(int roll)
+// Decides by the stadium and the month if the players wear long sleeves. roll is from 0 to 99.
+void cGameConditions::RollLongSleeves(int roll)
 {
     int chance = -1;
-    for (unsigned int i = 0; i < NUM_STADIUM_CHANCES; ++i) {
-        if (gStadiumChances[i].mStadium == mStadium) {
+    for (unsigned int i = 0; i < NUM_LONG_SLEEVE_CHANCES; ++i) {
+        if (gLongSleeveChances[i].mStadium == mStadium) {
             if (mDate.month >= 3 && mDate.month <= 4) {
-                chance = gStadiumChances[i].mChances[0];
+                chance = gLongSleeveChances[i].mChances[0];
                 break;
             }
             if (mDate.month >= 5 && mDate.month <= 6) {
-                chance = gStadiumChances[i].mChances[1];
+                chance = gLongSleeveChances[i].mChances[1];
                 break;
             }
             if (mDate.month >= 7 && mDate.month <= 8) {
-                chance = gStadiumChances[i].mChances[2];
+                chance = gLongSleeveChances[i].mChances[2];
                 break;
             }
-            chance = gStadiumChances[i].mChances[3];
+            chance = gLongSleeveChances[i].mChances[3];
             break;
         }
     }
-    mStadiumChanceCame = roll < chance;
+    mLongSleeves = roll < chance;
 }
 
 // The goods that the stands in the owner's park have in stock, and how many kinds there are.

@@ -2023,7 +2023,7 @@ void BaseballSounds::SayBall()
                 StartFullCount();
             }
             cPitcherAI* pitcherAI = mScenes[0]->mUnk700->mPitcherAI;
-            if (!mIntentional && !pitcherAI->GetUnusedPitchFlag()) {
+            if (!mIntentional && !pitcherAI->IsIntentionalBall()) {
                 Say(SITUATION_BALL, mScenes[0]->GetLastFrameTime());
             }
             if (pitcherAI->IsGoodAimOutTargetOut() && mState.mBalls == 3) {

@@ -284,7 +284,8 @@ public:
     cPitcherAIState* mState;    // 0x04
     cAIManager* mManager;       // 0x08
     DeliveryInput mDelivery;   // 0x0C input and available pitches for the current delivery
-    int mPlayUnderWay;          // 0x60 1 from a pickoff throw or a ball in play to the play's end
+    int mPlayUnderWay;          // 0x60 1 from a pickoff throw, a judged pitch, a walk or a ball
+                                //      in play to the play's end
     int mUnk64;                    // 0x64 cleared when the countdown is started
     unsigned short mDeliveryCount; // 0x68 advanced by the pitch delivery hook
     char mPad6A[2];                // 0x6A layout not yet read
@@ -338,7 +339,7 @@ public:
     void OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing);
     void SetSelectionEffectiveness(float value);
     bool IsBatterTransitionReady();
-    int GetUnusedPitchFlag();
+    int IsIntentionalBall();
     void UpdateState0();
     void UpdateState1();
     void UpdateState2();

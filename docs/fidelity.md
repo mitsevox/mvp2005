@@ -252,6 +252,8 @@ that only touches known fields can still be DONE.
 role is not known yet may be named by its offset or address (`cAIManagerUnk8`, `cFielderAIUnkC4`,
 `Unk801D7FCC`, `GetUnk28`), a name nobody can mistake for a claim, with a T4 row. A descriptive
 name the code does not settle is a guess and needs its T4 `guess:` row like any other (rule 1).
+A name that says that nothing uses the thing and then counts (`UnusedQuery7`, `gUnusedLoopWord1`) is a
+placeholder too: that it is unused is a fact, and the number stands for a role nobody knows.
 So placeholders are not forgotten, every placeholder class and function is listed in
 `docs/placeholders.tsv`. `python3 tools/placeholders.py check` fails CI when that list is out of
 date, so a PR that adds or removes one shows it in its diff, with the count. Run

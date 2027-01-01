@@ -50,10 +50,11 @@ public:
     int mBase;          // 0x0C destination for the command, or -1
     cPlayer* mRunner;   // 0x10 runner for this command
     cPlayerAction* mAction; // 0x14 action queued by this command
-    float mPlainMargin; // 0x18 what GetPlainMargin gives for the base, -1.0 at reset
+    float mPlainMargin; // 0x18 what GetPlainMargin gives for the base, -1.0 at reset;
+                        //      for a lead off the base, the play rate of the steps
     float mMargin;      // 0x1C the seconds to spare at the base, -1.0 at reset
     int mArrival;       // 0x20 how the runner arrives: 2 rounds the base, 3 the same with a close play,
-                        //      4 runs through first, 5 slides, 6 stops on it
+                        //      4 runs through first, 5 slides, 6 stops on it; 1 returns from a lead
     int mUnk24;         // 0x24 the slide: 11 straight in, 12 and 13 to the sides, 14 and 15 the same with
                         //      a hook, 16 down; 0 none
     COORD3 mTarget;     // 0x28 position passed to the movement goal

@@ -289,7 +289,7 @@ cFECreateaplayer::~cFECreateaplayer() {
     player->SetActions(0, 0);
     player->mNodes618[0]->StartState(0, 0.0f, 0);
     player->mNodes618[0]->SetPosing(0);
-    player->mNodes618[0]->mPose->OnModelsReplaced();
+    player->mNodes618[0]->mPose->OnAnimationsReplaced();
     ReleaseAnimations();
     ReleaseCreatePlayerBuffer();
     gAssetManager->ReleaseTextureCaches();
@@ -1296,7 +1296,7 @@ void cFECreateaplayer::Update() {
                 for (int i = 0; i < 3; i++) {
                     player->mNodes618[i]->StartState(0, 0.0f, 0);
                     player->mNodes618[i]->SetPosing(0);
-                    player->mNodes618[i]->mPose->OnModelsReplaced();
+                    player->mNodes618[i]->mPose->OnAnimationsReplaced();
                     player->mNodes618[i]->SetPosing(1);
                 }
                 if (hasNewAnimations) {

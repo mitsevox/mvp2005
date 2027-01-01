@@ -40,10 +40,10 @@ marked in the repository:
   and nothing in the game reads them. The build copies them from your original, and each piece is listed in
   [leftover_data.tsv](config/GV4E69-rev0/leftover_data.tsv), together with 18 short texts of ours that the
   build moves to EA's place.
-- **Names.** They are EA's own where the binary or a related EA build proves them, and ours otherwise. No
-  class, function or variable has an address-style name any more
-  ([docs/placeholders.tsv](docs/placeholders.tsv) lists them, and CI checks it). What nothing in the game
-  reads or calls has a name that says only that.
+- **Names.** They are EA's own where the binary or a related EA build proves them, and ours otherwise. What
+  nothing in the game reads or calls has a name that says only that. 160 such functions and variables are
+  told apart by a number or an address, because what they were for is not known. They are listed in
+  [docs/placeholders.tsv](docs/placeholders.tsv).
 
 ## Targets
 

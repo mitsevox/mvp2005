@@ -375,7 +375,7 @@ public:
 class cRunnerBaseCache {
 public:
     int mBase[4];      // 0x00 initialized to -1
-    int mUserStops[4]; // 0x10 1 for a runner the user has told to stop
+    int mUserStops[4]; // 0x10 1 for a runner told to stop. Nothing in this build sets a 1
 
     cRunnerBaseCache();
     void Clear();

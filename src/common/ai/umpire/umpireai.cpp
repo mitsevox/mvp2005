@@ -1480,7 +1480,7 @@ void cUmpireAI::CallBall(cBallActor* ball) {
         mDecision->UseLiveBallRuling(ball);
         cBallEvent event;
         int pitchout = mManager->mPitcherAI->mDelivery.mPitchout;
-        event.Set(pitchout, mScene->mUnk700->mPitcherAI->GetUnusedPitchFlag());
+        event.Set(pitchout, mScene->mUnk700->mPitcherAI->IsIntentionalBall());
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         if (mScene->mBackend->mGame.mState->GetBalls() > 3) {
             mManager->WalkBatter(0, 0);

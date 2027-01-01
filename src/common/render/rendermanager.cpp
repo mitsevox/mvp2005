@@ -997,7 +997,7 @@ cPresentationView* cRenderManager::GetDefaultView()
 
 // Puts a new picture on the ballpark's big screen: the game, or the ballpark's own picture while a home run
 // is celebrated. The places in the texture are multiplied by 1279 and 447 for the game, and stay as they are
-// for the ballpark's own. No known code reads mUnk200.
+// for the ballpark's own. Nothing reads mUnusedState.
 void cRenderManager::CaptureJumbotronPicture()
 {
     mUnusedState = 1;

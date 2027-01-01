@@ -33,7 +33,7 @@ public:
     virtual void Begin(int flags);
     virtual void Finish(int flags);
     virtual void ResetPose();
-    virtual void OnModelsReplaced();
+    virtual void OnAnimationsReplaced();
     virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat);
     // Moves the eyes and the hat or helmet to where the player's own face has them, before a
     // model of this detail level is drawn. Only level 0, the closest, has eyes.

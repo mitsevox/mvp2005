@@ -1120,7 +1120,7 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
                     key->mForceOverride) <= 1941)
         key->mLongSleeves = 1;
     else
-        key->mLongSleeves = mScene->mBackend->mConditions->mStadiumChanceCame;
+        key->mLongSleeves = mScene->mBackend->mConditions->mLongSleeves;
     key->mSocks = mAppearance.mSocks;
     key->mBatGlove = mAppearance.mBatGlove
             && (IsBattingOrOnDeck(slot) || slot == 10 || slot == 11 || slot == 12);

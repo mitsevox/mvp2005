@@ -566,11 +566,11 @@ void cSpeechDB::SayBallFocusOnBatter(SpeechRequest* request, PlayState* play)
 {
     Speech_ball_level_1_batter(play->GetCheckedSwingMask(), play->GetCountBit(), play->GetPitchLocationMask(),
                                play->GetCountMask(), play->GetBatterNameNumber(),
-                               play->GetUnusedBatterMask(), play->GetPitchTypeMask(),
+                               play->GetBatterPitchMask(), play->GetPitchTypeMask(),
                                play->GetAccuracyMask(), play->GetAimMask());
     Speech_ball_level_1(play->GetPitchLocationMask(), play->GetPitchTypeMask(), play->GetAimMask(),
                         play->GetCheckedSwingMask(), play->GetAccuracyMask(), play->GetPitchSpeedMask(),
-                        play->GetUnusedBatterMask());
+                        play->GetBatterPitchMask());
 }
 
 // The short one about the batter.
@@ -624,7 +624,7 @@ void cSpeechDB::SayBallCcFocusOnPitcher(SpeechRequest* request, PlayState* play)
 // More about a strike, seen from the batter.
 void cSpeechDB::SayStrikeCcFocusOnBatter(SpeechRequest* request, PlayState* play)
 {
-    Speech_strike_cc_batter(play->GetAimMask(), play->GetUnusedBatterMask(),
+    Speech_strike_cc_batter(play->GetAimMask(), play->GetBatterPitchMask(),
                             play->GetGameThirdMask(), play->GetPitchZoneMask(),
                             play->GetPitchTypeMask(), play->GetAccuracyMask(),
                             play->GetPitchSpeedMask(), play->GetLeadMask(),
@@ -633,7 +633,7 @@ void cSpeechDB::SayStrikeCcFocusOnBatter(SpeechRequest* request, PlayState* play
                             play->GetCountMask());
     Speech_strike_cc(play->GetPitchLocationMask(), play->GetCheckedSwingMask(), play->GetAimMask(),
                      play->GetAccuracyMask(), play->GetPitchTypeMask(), play->GetGameThirdMask(),
-                     play->GetPitchZoneMask(), play->GetUnusedBatterMask(),
+                     play->GetPitchZoneMask(), play->GetBatterPitchMask(),
                      play->GetPitchQualityMask(), play->GetLeadMask(), play->GetPitchSpeedMask(),
                      play->GetCountMask(), play->GetCountBit(), play->GetSwingTimingMask());
 }

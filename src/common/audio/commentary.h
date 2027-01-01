@@ -78,7 +78,7 @@ enum
     SITUATION_SUBSTITUTION,
     SITUATION_DOUBLE_SWITCH,
     SITUATION_INJURY,
-    SITUATION_UNUSED2,
+    SITUATION_BASE_COLLISION,
     SITUATION_COLLISION,
     SITUATION_COLLISION_END,
     SITUATION_MOUND_CHARGE,
@@ -115,23 +115,23 @@ enum
     SITUATION_UNCATCHABLE,
     SITUATION_BREAK_UP_SLIDE,
     SITUATION_BOUNCED_THROW,
-    SITUATION_UNUSED3,
+    SITUATION_UNUSED2,
     SITUATION_FIELDER_CHANGE,
     SITUATION_POSITION_SWAP,
     SITUATION_BATTING_MILESTONE,
     SITUATION_PITCHING_MILESTONE,
     SITUATION_ON_DECK_SCENE,
     SITUATION_UNUSED_MATCHUP,
-    SITUATION_UNUSED4,
+    SITUATION_UNUSED3,
     SITUATION_BATTER_HURT,
     SITUATION_CYCLE,
-    SITUATION_UNUSED5,
+    SITUATION_UNUSED4,
     SITUATION_REACH_ON_WILD_PITCH,
     SITUATION_REPLAY_START,
     SITUATION_LEAD_GROWS,
-    SITUATION_UNUSED6 = 120,
+    SITUATION_UNUSED5 = 120,
     SITUATION_CUTOFF = 124,
-    SITUATION_UNUSED7,
+    SITUATION_UNUSED6,
     SITUATION_TRIPLE_PLAY = 127,
     SITUATION_TRIPLE_PLAY_RECAP,
     SITUATION_COLD_BATTER,
@@ -492,7 +492,7 @@ public:
     void OnShortOfWall(int entry, PlayState* play);
     void OnScriptBatter(int entry, PlayState* play);
     void SayStadium(int entry, PlayState* play);
-    void OnUnusedSituation3(int entry, PlayState* play);
+    void OnUnusedSituation2(int entry, PlayState* play);
     void OnFielderChange(int entry, PlayState* play);
     void OnPositionSwap(int entry, PlayState* play);
     void OnUnusedMatchup(int entry, PlayState* play);
@@ -506,7 +506,7 @@ public:
     void SayPlayerChange(int entry, PlayState* play);
     void RecapTippedBall(int entry, PlayState* play);
     void OnDoubleSwitch(int entry, PlayState* play);
-    void OnUnusedSituation2(int entry, PlayState* play);
+    void OnBaseCollision(int entry, PlayState* play);
     void OnHitByBall(int entry, PlayState* play);
     void RecapCollision(int entry, PlayState* play);
     void OnInjury(int entry, PlayState* play);
@@ -577,16 +577,16 @@ public:
     bool IsWinningWalk(int entry, const PlayState* play);
     float GetProgress(PlayState* play, int entry);
     int GetScoreDifference(int entry);
-    void OnUnusedSituation4(int entry, PlayState* play);
+    void OnUnusedSituation3(int entry, PlayState* play);
     void OnBatterHurt(int entry, PlayState* play);
     void OnCycle(int entry, PlayState* play);
-    void OnUnusedSituation5(int entry, PlayState* play);
+    void OnUnusedSituation4(int entry, PlayState* play);
     void OnReachOnWildPitch(int entry, PlayState* play);
     void OnReplayStart(int entry, PlayState* play);
     void OnLeadGrows(int entry, PlayState* play);
-    void OnUnusedSituation6(int entry, PlayState* play);
+    void OnUnusedSituation5(int entry, PlayState* play);
     void OnCutoff(int entry, PlayState* play);
-    void OnUnusedSituation7(int entry, PlayState* play);
+    void OnUnusedSituation6(int entry, PlayState* play);
     void OnTriplePlayRecap(int entry, PlayState* play);
     void OnColdBatter(int entry, PlayState* play);
     void SayMatchup(int entry, PlayState* play);

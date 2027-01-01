@@ -516,8 +516,8 @@ bool cLivePlayAI::HasPredictionMark()
 
 // Whether the fielder can still make the play on a hit ball. They can when HasPredictionMark says
 // so, or when they reach either of two points, facing the ball, no more than a second after the
-// time noted for it, unless the ball goes over the wall before the earlier of the two times. Failing
-// that they can when a fielder has a catch that comes before the ball's next event.
+// time noted for it, unless the ball goes over the wall before the earlier of the two times.
+// Failing that they can when a fielder has a catch that comes before the ball's next event.
 bool cLivePlayAI::CanReachFieldingPlay(cPlayer* fielder)
 {
     if (!fielder)

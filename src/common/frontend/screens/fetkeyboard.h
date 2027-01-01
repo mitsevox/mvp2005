@@ -98,7 +98,7 @@ private:
     cFEElement* mCursor;  // 0x3CC
     int mCursorPosition;  // 0x3D0
     int mBlinkFrame;      // 0x3D4
-    bool mWasOff;         // 0x3D8 what the front end manager had in mUnkC0, turned round
+    bool mWasOff;         // 0x3D8 what the front end manager had in mUnusedMenuFlag, turned round
     bool mIsNew;          // 0x3DC the start button has yet to be let go
     bool mCapitalFirst;   // 0x3E0 the next letter ends the capitals
     bool mReplacesText;   // 0x3E4 the next letter takes the place of the text

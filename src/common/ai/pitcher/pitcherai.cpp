@@ -1684,8 +1684,8 @@ cPitchTables* cPitcherAI::GetPitchTables()
     return &mState->mPitchTables;
 }
 
-// Reports zero in the manager diagnostic record.
-int cPitcherAI::GetUnusedPitchFlag()
+// Whether the ball was thrown wide on purpose to walk the batter. Always 0 in this build.
+int cPitcherAI::IsIntentionalBall()
 {
     return 0;
 }

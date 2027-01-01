@@ -1924,7 +1924,7 @@ void cTPScene::CreateSceneObjects()
     CreateBats();
     CreateBatPhysics();
     CreateStadium();
-    mBackend->mConditions->RollStadiumChance(mBackend->GetRandomNumber(100, 0, 0));
+    mBackend->mConditions->RollLongSleeves(mBackend->GetRandomNumber(100, 0, 0));
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side)
         CreateTeam(side);
     CreateTeamManagers();

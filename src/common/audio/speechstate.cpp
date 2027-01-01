@@ -1223,14 +1223,14 @@ int PlayState::GetRepeatedPitchMask()
     return mask;
 }
 
-// Always 0. The lines about a batter have a parameter for it.
-int PlayState::GetUnusedBatterMask()
+// What a line about the batter takes where one about the pitcher takes the mask above. Always 0.
+int PlayState::GetBatterPitchMask()
 {
     return 0;
 }
 
-// Always 0. The line about a double play has a parameter for it.
-int PlayState::GetUnusedRunsMask()
+// What the lines about a second or third run and about a double play take. Always 0.
+int PlayState::GetEmptyRunsMask()
 {
     return 0;
 }
