@@ -1684,7 +1684,7 @@ cPitchTables* cPitcherAI::GetPitchTables()
     return &mState->mPitchTables;
 }
 
-// Whether the ball was thrown wide on purpose to walk the batter. Always 0 in this build.
+// Whether the ball was thrown wide on purpose. Always 0 in this build.
 int cPitcherAI::IsIntentionalBall()
 {
     return 0;
