@@ -1,9 +1,12 @@
 # The file map (discovery step 7)
 
+The match was completed on 2026-12-31: all of the game's code is now split, compiled and linked.
+This page records how the work went, so a sentence about what is open or left holds for its date.
+
 Status 2026-09-29: the evidence map is built. `config/GV4E69-rev0/filemap.tsv` places functions in EA's
 source files only where the binary or a related EA build proves it. The rest stays unplaced, and
 matching places it later: when a file is compiled, its functions and its constant pool have to line
-up with the original, which proves the file's edges. Nothing is split in `splits.txt` yet. The
+up with the original, which proves the file's edges. Nothing was split in `splits.txt` at that date. The
 library block (0x80403F08..0x8043F058) is left out because the SDK and runtime come from public
 decomps (`docs/sdk.md`).
 

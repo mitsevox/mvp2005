@@ -1,5 +1,7 @@
 # Discovery checklist (before any matching)
 
+All steps are done, and the match was completed on 2026-12-31. This page is the record of how it started.
+
 Everything here is measured against the binary. A guess is labelled as a guess. tw2004's first guess
 at its compiler was wrong, and one test pointed at a compiler built two years after the game shipped:
 an impossible result is a red flag, not a finding.

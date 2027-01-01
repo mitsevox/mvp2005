@@ -1,5 +1,8 @@
 # SDK, runtime and middleware (discovery step 4)
 
+The match was completed on 2026-12-31: every library here now links from our source.
+This page records how the work went, so a sentence about what is open or left holds for its date.
+
 Status 2026-09-29: what the game links besides EA's own game code, where each piece sits in `.text`,
 and which public decomps cover it. Addresses are approximate (to about 4 KB) unless given exactly;
 exact unit boundaries are step 7's job. Every line says what was measured.
@@ -53,7 +56,7 @@ may still match; checking is the SDK matching work, not discovery.
 
 Plan (per this step): match the SDK from dolsdk2004 first, with its CodeWarrior compiler and flags,
 credited in a CREDITS/README as the repo's rules require. Those units are not part of the naming pass.
-Nothing has been copied yet.
+Nothing had been copied at that date; the imports are below.
 
 ## SN runtime (libsn, C library, debug stub)
 
