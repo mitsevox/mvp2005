@@ -837,10 +837,10 @@ public:
     cExtremeInjuryEvent() : cGameEvent(PLAYEREVENT_EXTREME_INJURY) {}
     virtual ~cExtremeInjuryEvent() {}
 
-    void SetUnkC(int value) { mUnkC = value; }
+    void SetHitHeadOrBody(int value) { mHitHeadOrBody = value; }
 
     cPlayer* mPlayer; // 0x8 the player who was hit
-    int mUnkC;        // 0xC 1 when the animation they are in is EXTREME_INJURY_ANIM and the ball
+    int mHitHeadOrBody; // 0xC 1 when the animation they are in is EXTREME_INJURY_ANIM and the ball
                       //     hit their head or body, else 0
 };
 
@@ -951,17 +951,17 @@ public:
     {
         mPlayer = 0;
         mReceiver = 0;
-        mUnk10 = 0.0f;
+        mDifficulty = 0.0f;
         mBall = 0;
         mIsLow = 0;
         mIsTracked = 0;
     }
 
-    void SetUnk10(float value) { mUnk10 = value; }
+    void SetDifficulty(float value) { mDifficulty = value; }
 
     cPlayer* mPlayer;           // 0x08
     cPlayer* mReceiver;         // 0x0C who the throw is for
-    float mUnk10;               // 0x10 a quarter of how hard the throw is to make (0 to 4)
+    float mDifficulty;          // 0x10 a quarter of how hard the throw is to make (0 to 4)
     cBallActor* mBall;          // 0x14
     int mIsLow;                 // 0x18 the throw ends up to two feet under the ground
     int mIsTracked;             // 0x1C the receiver is the fielder the fielding AI tracks
@@ -1165,10 +1165,10 @@ class cSlideEvent : public cGameEvent {
 public:
     cSlideEvent() : cGameEvent(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY) {}
 
-    void SetUnkC(int value) { mUnkC = value; }
+    void SetIsThrown(int value) { mIsThrown = value; }
 
     cPlayer* mThrower;          // 0x08 the fielder the runner slides at
-    int mUnkC;                  // 0x0C a flag the replays keep: ReleaseBall sets it to 1
+    int mIsThrown;              // 0x0C a flag the replays keep: ReleaseBall sets it to 1
 };
 
 // Somebody is thrown out of the game, for the audio.

@@ -9,7 +9,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/feutil.h"
-#include "common/frontend/screens/feunksmartoptions.h"
+#include "common/frontend/screens/feruleoptions.h"
 #include "common/frontend/screens/feunpluggedctrl.h"
 #include "common/input/controllers.h"
 
@@ -338,6 +338,6 @@ void cFESmartOptions::SetPlayersOnly(bool playersOnly) {
 }
 
 // Nothing more to do than for any menu of options.
-void cFEUnkSmartOptions::OnEnter() {
+void cFERuleOptions::OnEnter() {
     cFESmartOptions::OnEnter();
 }

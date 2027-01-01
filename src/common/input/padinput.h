@@ -139,13 +139,13 @@ public:
     virtual float GetAxis(int axis) = 0;
     virtual void SetAxis(int axis, float value) = 0;
     virtual const char* GetBackendName() = 0;
-    virtual int Slot11() = 0;
-    virtual int Slot12() { return -1; }
-    virtual void Slot13() {}
-    virtual int Slot14() { return 0; }
-    virtual int Slot15() { return 0; }
-    virtual int Slot16() { return 0; }
-    virtual void Slot17() {}
+    virtual int UnusedQuery1() = 0;
+    virtual int UnusedQuery2() { return -1; }
+    virtual void UnusedAction1() {}
+    virtual int UnusedQuery3() { return 0; }
+    virtual int UnusedQuery4() { return 0; }
+    virtual int UnusedQuery5() { return 0; }
+    virtual void UnusedAction2() {}
     // The direction the camera looks, for a stick that moves a player on the screen.
     virtual float GetViewHeading() = 0;
     virtual void SetViewHeading(float heading) = 0;
@@ -156,31 +156,31 @@ public:
     virtual void EnableRumble(int enabled) {}
     // The sampled axis behind a button of the pad.
     virtual int GetButtonAxis(int button) { return button; }
-    virtual const char* Slot26() { return ""; }
-    virtual const char* Slot27() { return ""; }
-    virtual int Slot28() { return 0; }
-    virtual int Slot29() { return 0; }
-    virtual int Slot30() { return 0; }
-    virtual int Slot31() { return 0; }
-    virtual int Slot32() { return 0; }
-    virtual int Slot33() { return 0; }
-    virtual int Slot34() { return 0; }
-    virtual int Slot35() { return 0; }
-    virtual void Slot36() {}
-    virtual void Slot37() {}
-    virtual int Slot38() { return 0; }
+    virtual const char* UnusedText1() { return ""; }
+    virtual const char* UnusedText2() { return ""; }
+    virtual int UnusedQuery6() { return 0; }
+    virtual int UnusedQuery7() { return 0; }
+    virtual int UnusedQuery8() { return 0; }
+    virtual int UnusedQuery9() { return 0; }
+    virtual int UnusedQuery10() { return 0; }
+    virtual int UnusedQuery11() { return 0; }
+    virtual int UnusedQuery12() { return 0; }
+    virtual int UnusedQuery13() { return 0; }
+    virtual void UnusedAction3() {}
+    virtual void UnusedAction4() {}
+    virtual int UnusedQuery14() { return 0; }
     // Changes the mappings that this console has its own buttons for.
     virtual void SetConsoleMappings() {}
-    virtual void Slot40(float) {}
+    virtual void UnusedAction5(float) {}
     // The sampled state, to keep it and to put it back.
     virtual int GetStateSize() = 0;
     virtual void SampleState(void* state) = 0;
     virtual void SetState(const void* state) = 0;
-    virtual void Slot44(void* state) { SampleState(state); }
-    virtual void Slot45(const void* state) { SetState(state); }
-    virtual int Slot46() { return GetStateSize(); }
-    virtual int Slot47() { return 0; }
-    virtual int Slot48() { return 0; }
+    virtual void ForwardSampleState(void* state) { SampleState(state); }
+    virtual void ForwardSetState(const void* state) { SetState(state); }
+    virtual int ForwardGetStateSize() { return GetStateSize(); }
+    virtual int UnusedQuery15() { return 0; }
+    virtual int UnusedQuery16() { return 0; }
 
     void Initialize();
     float ReadControl(short control);

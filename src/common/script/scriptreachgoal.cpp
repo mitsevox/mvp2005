@@ -75,7 +75,7 @@ void cScriptReachGoal::Begin(cScriptCommandContext* context, int track, float, f
             goal->SetMode(mStyle);
         if (mSpecifySpeedIntensity)
             goal->SetSpeedScale(mSpeedIntensity);
-        goal->SetUnk38(3);
+        goal->SetPace(3);
         SubmitScriptAction(player, action);
     }
 }

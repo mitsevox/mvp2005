@@ -10,7 +10,7 @@
 class cFEButton : public cFEElement {
 public:
     cFEButton(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
-              int height, bool followsPointer, int helpTextId, bool flag8, bool flag9);
+              int height, bool followsPointer, int helpTextId, bool absolute, bool keepsX);
     virtual ~cFEButton();
 
     virtual void Draw();

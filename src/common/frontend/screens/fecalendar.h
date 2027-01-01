@@ -44,7 +44,7 @@ public:
     virtual void OnEndFrame();
     virtual bool OnClick(cFEElement* element);
     // Shows the month and the day that the screen was left with.
-    virtual void Unk270();
+    virtual void OnBeforeEnterAnim();
 
     // Shows the month of the current day and selects the day.
     virtual void ShowToday();

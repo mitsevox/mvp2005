@@ -41,13 +41,13 @@
 #include "gc/exception/gameloop.h"
 #include <math.h>
 
-int gUnk8068BF08; // nothing reads this
+int gUnusedBallWord2; // nothing reads this
 // The tuning of throws and of the way the ball is turned in the hand.
 cBallTunables* gBallTuning;
-int gUnk8068BF10[8]; // nothing reads these
+int gUnusedBallWords[8]; // nothing reads these
 // Debug menu: the way that the ball will go is drawn.
 bool gDrawBallPath = false;
-int gUnk8061C93C = 0; // nothing reads this
+int gUnusedBallWord1 = 0; // nothing reads this
 // Whether the last hit has come down, and where.
 int gHitHasLanded = 0;
 COORD3 gHitLandingPoint = gZeroCoord3;
@@ -260,7 +260,7 @@ static inline GeomVec4 BounceBack(const COORD4& velocity, GeomIntersectionRecord
 {
     float into;
     float bounce;
-    bounce = hit->mMaterialA->mUnk1C * hit->mMaterialB->mUnk1C;
+    bounce = hit->mMaterialA->mBounce * hit->mMaterialB->mBounce;
     into = v3dot(v4xyz(hit->mPlane), v4xyz(velocity));
     return GeomVec4(
         v3sub(v4xyz(velocity), v3scale(v3scale(v4xyz(hit->mPlane), bounce + 1.0f), into)), 0.0f);
@@ -275,16 +275,16 @@ static inline COORD4 BounceOffBody(GeomIntersectionRecord* hit, const COORD4& ve
     float kept;
     float slideSquared;
     float slideSpeed;
-    friction = hit->mMaterialA->mUnk10 * hit->mMaterialB->mUnk10;
+    friction = hit->mMaterialA->mFriction * hit->mMaterialB->mFriction;
     float across = v3dot(v4xyz(hit->mUnk58), v4xyz(hit->mPlane));
     GeomVec3 slide = v3sub(v4xyz(hit->mUnk58), v3scale(v4xyz(hit->mPlane), across));
     slideSquared = v3dot(slide, slide);
     slideSpeed = fsqrt(slideSquared);
     v4subfrom(&result, GeomVec4(v3scale(slide, friction), 0.0f));
-    if (hit->mMaterialA->mUnk20 >= hit->mMaterialB->mUnk20)
-        kept = 1.0f - hit->mMaterialA->mUnk20;
+    if (hit->mMaterialA->mSpeedLoss >= hit->mMaterialB->mSpeedLoss)
+        kept = 1.0f - hit->mMaterialA->mSpeedLoss;
     else
-        kept = 1.0f - hit->mMaterialB->mUnk20;
+        kept = 1.0f - hit->mMaterialB->mSpeedLoss;
     v4scaleby(&result, kept);
     return result;
 }
@@ -694,7 +694,7 @@ void cBallActor::SetLooseInHand(float seconds)
     mLooseInHandUntil = mScene->GetFrameTime() + seconds;
 }
 
-void cBallActor::Slot11() {}
+void cBallActor::UnusedBallHook() {}
 
 // A ball that is not shown is in nobody's hand.
 void cBallActor::SetModelNoPose(int noPose)
@@ -1088,16 +1088,16 @@ void cBallActor::Deflect(int isDeflected, const COORD3& velocity, const COORD3& 
 }
 
 // Whether the pitch belongs to the group that the pitch target code handles together.
-bool Unk8018AA44(int pitch)
+bool IsSlowPitch(int pitch)
 {
     return pitch == 1 || pitch == 2 || pitch == 4 || pitch == 3 || pitch == 5 ||
            pitch == 10 || pitch == 12 || pitch == 13 || pitch == 14;
 }
 
 // Whether the pitch is outside that group.
-bool Unk8018AA98(int pitch)
+bool IsHardPitch(int pitch)
 {
-    return !Unk8018AA44(pitch);
+    return !IsSlowPitch(pitch);
 }
 
 // A hit is foul if it leaves the bat well outside the lines, faster than 10 miles an hour and not
@@ -1643,7 +1643,7 @@ COORD3 cBallActor::GetPlatePoint(const COORD2& zonePoint)
 }
 
 // Does nothing in this build. Every step of the ball calls it first.
-void cBallActor::Unk8018D254()
+void cBallActor::BeginStep()
 {
 }
 
@@ -1821,7 +1821,7 @@ void cBallActor::Advance(int mode, float seconds)
     }
     if (mModelNoPose)
         return;
-    Unk8018D254();
+    BeginStep();
     if (mAttachedPlayer) {
         COORD3 hand;
         if (mAttachedPlayer->GetBodyPoints(0, 0, 0, 0, 0, &hand, 0, 0))

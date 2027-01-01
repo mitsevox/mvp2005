@@ -29,10 +29,10 @@ public:
     virtual float GetTotalYearlyCost(int level) = 0;
     virtual void BuyLevel(int level, float price, float yearlyCost) = 0;
     virtual void SellLevel(int level) = 0;
-    virtual int Unk70() { return 0; }
-    virtual int Unk78() { return 0; }
+    virtual int HasNumberedLevels() { return 0; }
+    virtual int UnusedUpgradeQuery() { return 0; }
     virtual void BuyFirstLevel() {}
-    virtual void Unk88() {}
+    virtual void UnusedUpgradeHook() {}
 
     // Adds the next level. The price and the yearly cost are in millions.
     void AddLevel(int name, int description, float price, float yearlyCost, int limit);
@@ -57,8 +57,8 @@ public:
     virtual float GetTotalYearlyCost(int level);
     virtual void BuyLevel(int level, float price, float yearlyCost);
     virtual void SellLevel(int level);
-    virtual int Unk70() { return 1; }
-    virtual int Unk78() {}
+    virtual int HasNumberedLevels() { return 1; }
+    virtual int UnusedUpgradeQuery() {}
     virtual void BuyFirstLevel();
 
 private:

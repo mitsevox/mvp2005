@@ -161,7 +161,7 @@ public:
     virtual int ShowPart(int part, bool shown, void* data);
 
     // Reset calls it. Does nothing.
-    virtual void Unk80() {}
+    virtual void OnReset() {}
 
     void StartNextRound();
 

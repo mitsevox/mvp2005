@@ -376,13 +376,13 @@ void cFEIngameOverlay::ShowFielderAttributes() {
             mFielderGroup->SetVisible(false);
         }
     }
-    if (scene->mBackend->GetSettings()->GetUnk134() != 1) {
+    if (scene->mBackend->GetSettings()->GetPlayerNamesShown() != 1) {
         if (mFielderName)
             mFielderName->SetVisible(false);
         if (mFielderShadow)
             mFielderShadow->SetVisible(false);
     }
-    if (scene->mBackend->GetSettings()->GetUnk138() != 1) {
+    if (scene->mBackend->GetSettings()->GetPlayerIconsShown() != 1) {
         for (int i = 0; i < NUM_ATTRIBUTES; ++i) {
             if (mFielderIcons[i])
                 mFielderIcons[i]->SetVisible(false);
@@ -423,7 +423,7 @@ void cFEIngameOverlay::Update() {
         scene->mBackend->GetSettings()->GetController(scene->mBackend->GetBattingSide());
     if (scene->mUnk700->CanCallTime() && scene->mUnk700->mPitcherAI->GetPhase() == 1) {
         if (!gFirstGameLoop->mPaused) {
-            gUnk8061B3DC = -1;
+            gUnusedQuickMenuWord = -1;
             int pad = cFEPopup::PAD_NONE;
             if (IsControllerControlActive(fieldingPad, CONTROL_QUICK_MENU))
                 pad = fieldingPad;
@@ -872,7 +872,7 @@ void cFEIngameOverlay::ShowPitchTiming(cTPScene* scene, int early, int late) {
 }
 
 // Empty.
-void cFEIngameOverlay::Unk2A0() {
+void cFEIngameOverlay::UnusedOverlayHook1() {
 }
 
 // Red for a strike, yellow for a ball and green for a pitch that was hit.
@@ -1154,7 +1154,7 @@ void cFEIngameOverlay::SetBatterNameShown(bool shown, cTPScene* scene) {
     cFEScreenAnim* anim = mHud->FindAnim("SHOWNAMES");
     if (shown) {
         bool newBatter = scene->GetCurrentBatter()->GetRosterID() != mLastNamedBatter;
-        if (scene->mBackend->GetSettings()->GetUnk134() == 1 && newBatter) {
+        if (scene->mBackend->GetSettings()->GetPlayerNamesShown() == 1 && newBatter) {
             if (anim->mPlaying)
                 anim->mPlaying = false;
             cFEGroup* nameGroup =
@@ -1169,7 +1169,7 @@ void cFEIngameOverlay::SetBatterNameShown(bool shown, cTPScene* scene) {
                     ->AsText()
                     ->SetCut(true, FETEXT_CUT_WITH_DOTS);
                 ShowPlayerName(scene->GetCurrentBatter(), nameGroup, "BATTERNAME", true);
-                if (settings->GetUnk138() == 1) {
+                if (settings->GetPlayerIconsShown() == 1) {
                     float speed = scene->GetCurrentBatter()->mFloat4C;
                     cPlayer* batter = scene->GetCurrentBatter();
                     float power = batter->mBattingRatings.GetPower(

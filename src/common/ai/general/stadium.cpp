@@ -657,7 +657,7 @@ void cStadium::Update()
         colourAdd->Draw();
         gRenderManager->EnableDepthWrites();
         cFilmGrain* grain = gAssetManager->GetFilmGrain();
-        if (grain->IsOn() && game->mBackend->GetSettings()->mUnk150 == 1)
+        if (grain->IsOn() && game->mBackend->GetSettings()->mOldFilmShown == 1)
             grain->Draw();
     }
     EAGL::TevStage::SetPS2StyleOverBright(false, false);

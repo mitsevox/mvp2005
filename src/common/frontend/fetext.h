@@ -36,13 +36,13 @@ public:
     cFEText(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
             int height, int offsetX, int offsetY, int font, int textId, int alignment,
             const cFloatColor& color, bool editable, bool wraps, int lineSpacing, bool upperCase,
-            bool flag8, bool flag9);
+            bool absolute, bool keepsX);
 
     virtual ~cFEText();
 
     virtual void Draw();
     virtual bool CheckPointer(cFEScreen* screen);
-    virtual bool Unk0B8(int value);
+    virtual bool TakesValue(int value);
     virtual void SetWidth(int width)
     {
         mWidth = width;
@@ -85,7 +85,7 @@ public:
         mColor.SetAlpha(alpha);
     }
     virtual void SetBlendAlpha(float value) { SetAlpha(value); }
-    virtual void Unk158(int value) { mUnk6C = value; }
+    virtual void SetUnreadNumber(int value) { mUnreadNumber = value; }
     // Whether a player is typing in it.
     virtual bool IsEditing() { return mEditable && mHighlighted; }
     // Whether a text that is too wide is cut, and how (eFETextCut).
@@ -122,7 +122,7 @@ private:
     unsigned int mUpperCase : 1;
     unsigned int mUnkBit3 : 1;
     unsigned int mUnkBits : 28;
-    int mUnk6C;                   // 0x6C
+    int mUnreadNumber;            // 0x6C
     unsigned int mCut : 1;        // 0x70
     unsigned int mHasDrawnLine : 1;
     unsigned int mBreaksWords : 1;
@@ -143,7 +143,7 @@ public:
                   bool wraps, int lineSpacing, const cFloatColor& color,
                   const cFloatColor& pressedColor, const cFloatColor& highlightedColor,
                   const cFloatColor& disabledColor, const cFloatColor& selectedColor,
-                  bool editable, bool upperCase, bool flag8, bool flag9);
+                  bool editable, bool upperCase, bool absolute, bool keepsX);
 
     virtual void Update();
     virtual void SetHighlighted(bool highlighted);

@@ -170,7 +170,7 @@ static void DrawCatchStatsText(cTPScene* scene)
 
 // Builds every part of the AI for a scene.
 cAIManager::cAIManager(cTPScene* scene)
-    : mScene(scene), mUnk8(scene, this), mEmotions(scene)
+    : mScene(scene), mPitchState(scene, this), mEmotions(scene)
 {
     mUnk3A4 = 0;
     mBullpenAI = 0;
@@ -364,7 +364,7 @@ void cAIManager::Restart()
     setup->SetRandomSeed(GetProcessorClock());
     mScene->mStadium->InitWind();
     RestoreLineup();
-    mUnk8.Init();
+    mPitchState.Init();
     mEmotions.Restart();
     mInjuryState.Init();
     mOffStrategy->Init();
@@ -408,7 +408,7 @@ void cAIManager::EnterGame()
 void cAIManager::ResetPlayEvents()
 {
     RestoreLineup();
-    mUnk8.Reset();
+    mPitchState.Reset();
     if (mScene->mMode == 0)
         mBullpenAI->ClearFieldPairForPlay();
 }
@@ -428,10 +428,10 @@ void cAIManager::SetUpHalfInning()
         mScene->SetTime(gFastForwardTime);
         gFastForward = 1;
     }
-    mUnk8.OnPreparePitch();
+    mPitchState.OnPreparePitch();
     mDefStrategy->ResetForPlay();
     mDefSubstitution->PreparePitchSubstitutions();
-    mFielderAI->Unk801DBB08();
+    mFielderAI->RefreshDefaultAssignments();
     mPitcherAI->ResetPitchList();
     mUnk3A4->SetUpHalfInning();
     if (mScene->mMode == 0)
@@ -506,7 +506,7 @@ void cAIManager::StartPlay()
         gFastForward = 0;
         mScene->SetTime(mScene->mFrameCount / 60.0f);
     }
-    mUnk8.SnapshotStrikeCount();
+    mPitchState.SnapshotStrikeCount();
     mScene->ResetRosterPlayerScale();
     mScene->mSimulateToEndOfPlay = 0;
     mPitcherAI->StartPitchCountdown();
@@ -536,7 +536,7 @@ void cAIManager::PrepareFieldingForPlay()
 {
     mDefStrategy->CheckFielderSpots();
     mFielderAI->BeginMode4();
-    mRunnerAI->Unk80258E64();
+    mRunnerAI->OnPitchReset();
     mPitcherAI->ResetPhase();
 }
 
@@ -558,7 +558,7 @@ void cAIManager::OnPickoffThrow(const cPickoffThrowEvent* event)
 // Clears coverage overrides before notifying each role that the pitcher has started the windup.
 void cAIManager::StartWindup()
 {
-    mUnk8.mUnk10 = 1;
+    mPitchState.mUnk10 = 1;
     mDefStrategy->ClearCoverageOverrideForPlay();
     mUmpireAI->StartWindup();
     mFielderAI->StartWindup();
@@ -631,7 +631,7 @@ void cAIManager::WalkBatter(int hitByPitch, int intentional)
 // Puts the ball in play after a pitch. The code says how the catcher took it.
 void cAIManager::StartBallInPlay(int code)
 {
-    mUnk8.OnBallInPlay();
+    mPitchState.OnBallInPlay();
     mCatchCode = code;
     // FAKEMATCH: nothing reads it. The code is stored before the switch tests it.
     do { bool isNotPassedBall = code != 12; } while (0);
@@ -671,7 +671,7 @@ void cAIManager::StartBatterRunning()
 {
     mBatterRunning = 1;
     mUmpireAI->OnBatterStartsRunning();
-    mFielderAI->Unk801DBC48();
+    mFielderAI->OnBatterStartsRunning();
     mRunnerAI->StartBatterRunning();
     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE, 0, 0, 0);
 }
@@ -681,7 +681,7 @@ void cAIManager::OnBallPutInPlay()
 {
     mOffStrategy->OnBallPutInPlay();
     mUmpireAI->OnBallPutInPlay();
-    mFielderAI->Unk801DBC6C();
+    mFielderAI->OnBallPutInPlay();
     mRunnerAI->OnBallPutInPlay();
     mPitcherAI->OnBallPutInPlay();
     mUnk3A4->OnBallPutInPlay();
@@ -719,8 +719,8 @@ void cAIManager::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
 // The umpire has made the last call of the play.
 void cAIManager::FinishPlay()
 {
-    mUnk8.ClearEventCode();
-    mFielderAI->Unk801DBD14();
+    mPitchState.ClearEventCode();
+    mFielderAI->OnEndOfPlay();
     mUnk3A4->OnEndOfPlay();
     mRunnerAI->ClearPlay();
     mPitcherAI->OnEndOfPlay();
@@ -757,7 +757,7 @@ void cAIManager::EndHalfInning()
 {
     mUmpireAI->EndHalfInning();
     mPitcherAI->EndHalfInning();
-    mFielderAI->Unk801DBD5C();
+    mFielderAI->EndHalfInning();
     mRunnerAI->RemoveRunnersFromPlay();
     mDefStrategy->ResetForDefensivePlay();
     mOffSubstitution->ApplyBattingSideLineupChanges();
@@ -791,7 +791,7 @@ void cAIManager::EndGame()
     mBullpenAI->Reset();
     mUnk3A4->DisableBatterModelPoseInMode3();
     mPitcherAI->DisablePitcherModelPoseInMode2();
-    mFielderAI->Unk801DBD80();
+    mFielderAI->EndGame();
 }
 
 // Saves the situation, so that the scene can come back to it.
@@ -1027,13 +1027,13 @@ void cAIManager::OnBatterChargesMound()
 // The event value read by the scene and stadium before proceeding with updates.
 int cAIManager::GetEventCode()
 {
-    return mUnk8.mUnkC;
+    return mPitchState.mUnkC;
 }
 
 // The separate event word set as the windup starts.
 int cAIManager::GetWindupEvent()
 {
-    return mUnk8.mUnk10;
+    return mPitchState.mUnk10;
 }
 
 // Time can be called between plays, while nobody is replaying one and the game is still on.
@@ -1665,8 +1665,8 @@ void cAIManager::SettleRunners()
             cPlayer* runner = mScene->GetPlayer(slot);
             if (runner) {
                 cPlayerRunner& movement = *runner;
-                movement.SetTargetBase(movement.Unk8035E318(), 0);
-                movement.mInt30 = movement.Unk8035E318();
+                movement.SetTargetBase(movement.GetOwnBase(), 0);
+                movement.mInt30 = movement.GetOwnBase();
                 runner->SetModelNoPose(0);
                 movement.mInt44 = 0;
             }
@@ -1738,43 +1738,43 @@ int GetLineupPlayerID(cPlayer* player)
 }
 
 // Belongs to one scene and its manager.
-cAIManagerUnk8::cAIManagerUnk8(cTPScene* scene, cAIManager* manager)
+cAIPitchState::cAIPitchState(cTPScene* scene, cAIManager* manager)
     : mScene(scene), mManager(manager)
 {
     Reset();
 }
 
 // Holds nothing that needs freeing.
-cAIManagerUnk8::~cAIManagerUnk8()
+cAIPitchState::~cAIPitchState()
 {
 }
 
 // Starts with neither event word set.
-void cAIManagerUnk8::Reset()
+void cAIPitchState::Reset()
 {
     mUnkC = 0;
     mUnk10 = 0;
 }
 
 // An initialization entry point used when the manager resets the play.
-void cAIManagerUnk8::Init()
+void cAIPitchState::Init()
 {
     Reset();
 }
 
 // This event hook leaves the shared words intact as the next pitch is prepared.
-void cAIManagerUnk8::OnPreparePitch()
+void cAIPitchState::OnPreparePitch()
 {
 }
 
 // Keeps the strike count that was in effect before the next pitch.
-void cAIManagerUnk8::SnapshotStrikeCount()
+void cAIPitchState::SnapshotStrikeCount()
 {
     mStrikesBeforePitch = mScene->mBackend->mGame.mState->mState.mStrikes;
 }
 
 // Acknowledges the event while keeping the separate windup word.
-void cAIManagerUnk8::ClearEventCode()
+void cAIPitchState::ClearEventCode()
 {
     mUnkC = 0;
 }
@@ -1837,7 +1837,7 @@ void cAIInjuryState::Shutdown(cTPScene*)
 {
 }
 
-int gUnk8061C694 = 0; // nothing reads this
+int gUnusedManagerWord = 0; // nothing reads this
 
 // The game events that change the intensity.
 cAIEmotionState::EventHandler cAIEmotionState::sEventHandlers[10] = {
@@ -2368,7 +2368,7 @@ bool ReleaseRestoredRunner(cPlayer* runner)
     if (!runner)
         return false;
     cPlayerRunner& movement = *runner;
-    int base = movement.Unk8035E318();
+    int base = movement.GetOwnBase();
     if (unsigned(base) <= 2)
         runner->mScene->mBackend->mGame.mState->ClearBaseRunner((FieldBase)base);
     runner->mScene->AssignPlayerSlot(runner, 13);

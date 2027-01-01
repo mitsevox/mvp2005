@@ -53,7 +53,7 @@ public:
     virtual ~cLevelOfDetail();
     // Called once at start-up.
     virtual void Initialize();
-    virtual void Slot3() {}
+    virtual void UnusedDetailHook() {}
     // The level for a player of this importance, from 0 for the finest to 3.
     virtual int GetLevel(int importance, int isHomeRunDerby, int isOutOfGame, int isJumbotron);
     virtual void LoadRecord();

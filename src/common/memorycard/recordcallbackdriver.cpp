@@ -42,7 +42,7 @@ cRecordCallbackDriver::cRecordCallbackDriver() {
     mTextCollection = new ((cMemHeap*)0x100) cTextRecordCollection;
     mInputText[0] = 0;
     mIsStart = 0;
-    mUnk44 = 0;
+    mPicksOptionsFile = 0;
     mIsOptions = 0;
     mIsSeasonLoad = 0;
     mNeededBlocks = 0;
@@ -373,7 +373,7 @@ int cRecordCallbackDriver::FindCard(int slot) {
 // Takes the file that the player picked, or the one with the given name. Whether there is one.
 bool cRecordCallbackDriver::TakePick() {
     int pick = -1;
-    if (mUnk44) {
+    if (mPicksOptionsFile) {
         for (unsigned int i = 0; i < MAX_CARD_FILES; ++i) {
             if (mHasInputText) {
                 int length = USTR_strlen(mInputText);
@@ -588,9 +588,9 @@ void cRecordCallbackDriver::ShowFiles() {
         mTextCollection->CreateFileList(mStoredRecords, MAX_CARD_FILES, mSections, mRequestText,
                                         mStep, GetSession()->CalculateBlocks(*mStoredRecords[0]),
                                         mIsOptions || mHasInputText);
-    } else if (!isAny && !mUnk44 && !mHasInputText) {
+    } else if (!isAny && !mPicksOptionsFile && !mHasInputText) {
         Ask(CARD_QUESTION_NO_FILES, KEEP_REQUEST);
-    } else if (!mUnk44 && !mHasInputText) {
+    } else if (!mPicksOptionsFile && !mHasInputText) {
         mTextCollection->CreateFileList(mStoredRecords, MAX_CARD_FILES, mSections, mRequestText,
                                         mStep, 0, mIsOptions || mHasInputText);
     }
@@ -610,7 +610,7 @@ void cRecordCallbackDriver::UsePick() {
                 SetPendingCallback(CARD_STEP_NAME_FILE, &cRecordCallbackDriver::AskBeforeSave);
             break;
         case cCardRecordSessionBase::REQUEST_LOAD:
-            if (!mUnk44 && !mIsSeasonLoad)
+            if (!mPicksOptionsFile && !mIsSeasonLoad)
                 SetPendingCallback(CARD_STEP_NAME_FILE, &cRecordCallbackDriver::AskBeforeLoad);
             else
                 SetPendingCallback(CARD_STEP_TRANSFER, &cRecordCallbackDriver::Transfer);
@@ -620,7 +620,7 @@ void cRecordCallbackDriver::UsePick() {
             SetPendingCallback(CARD_STEP_NAME_FILE, &cRecordCallbackDriver::QueueTransfer);
             break;
         }
-    } else if (mUnk44) {
+    } else if (mPicksOptionsFile) {
         if (FindCard(mSessionIndex + 1)) {
             SetPendingCallback(CARD_STEP_LIST_FILES, &cRecordCallbackDriver::ListFiles);
         } else if (mIsSeasonLoad && mRequestMode == cCardRecordSessionBase::REQUEST_SAVE) {
@@ -773,7 +773,7 @@ void cRecordCallbackDriver::AskWhenDeleted() {
 void cRecordCallbackDriver::Finish() {
     if (GetSession()->Succeeded()) {
         SetPendingCallback(CARD_STEP_DONE, &cRecordCallbackDriver::CreateEmptySourceMode5);
-        if (!mUnk44)
+        if (!mPicksOptionsFile)
             Ask(CARD_QUESTION_FINISHED, KEEP_REQUEST);
     } else {
         SetPendingCallback(CARD_STEP_STOP, &cRecordCallbackDriver::CreateEmptySourceMode6);

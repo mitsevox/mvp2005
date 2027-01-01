@@ -954,7 +954,7 @@ public:
     static TaskManager mTaskManager;
     static BlockCalculatorImp mBlockCalculator;
     static GCDriver* mpDriver;
-    static char mUnk806EE950[0x60]; // Cleared by the constructor. Nothing else touches it.
+    static char mUnusedBytes[0x60]; // Cleared by the constructor. Nothing else touches it.
 
     // One request of each kind, reused every time the game asks for it.
     static TaskTrcStartGame mTaskTrcStartGame;

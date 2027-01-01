@@ -488,10 +488,10 @@ struct BaseTimeEstimates {
     int mLastUpdate;              // 0x50 the last update that worked one out
 };
 
-// A pair of entries and a word. The name is ours, and the role is unknown.
-struct LivePlayUnk20 {
-    LivePlayUnk20() { Clear(); }
-    virtual ~LivePlayUnk20() {}
+// A rundown: the two bases, each with its fielders, and the runner who is caught between them.
+struct LivePlayRundown {
+    LivePlayRundown() { Clear(); }
+    virtual ~LivePlayRundown() {}
 
     struct Entry {
         Entry() { Clear(); }
@@ -511,7 +511,7 @@ struct LivePlayUnk20 {
     {
         mEntries[0].Clear();
         mEntries[1].Clear();
-        mUnk18 = 0;
+        mRunner = 0;
     }
 
     // The other of the two bases, or -1 when the base is neither.
@@ -525,7 +525,7 @@ struct LivePlayUnk20 {
     }
 
     Entry mEntries[2];            // 0x00
-    cPlayer* mUnk18;              // 0x18 cleared on reset
+    cPlayer* mRunner;             // 0x18 who is caught between the bases
 };
 
 // The state of the current play: how it started, who is on it and who covers which base. The name
@@ -579,7 +579,7 @@ struct LivePlaySituation {
     LivePlayEstimates mEstimates; // 0x284 the outs that can be made
     TaskSlotPair mUnk5EC;          // 0x5EC
     BaseTimeEstimates mBaseTimes;  // 0x5FC when the ball can be at each base
-    LivePlayUnk20 mUnk654;         // 0x654
+    LivePlayRundown mRundown;      // 0x654 the rundown in progress
 };
 
 // The ball and the nine fielders of the side in the field. The name is ours.
@@ -631,7 +631,7 @@ public:
     cPlayer* GetTaskPlayer() { return GetDefender(mTaskFielderSlot); }
     int GetOutCount();
     bool IsUserFielding();
-    void Unk80205684();
+    void OnThrowTimeUnknown();
     bool IsSceneOptionMode1();
     bool IsSceneOptionMode2();
     bool IsBallHeldOrCatchImminent();

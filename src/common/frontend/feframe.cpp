@@ -5,8 +5,8 @@
 
 // A new frame has no parts; Init finds them.
 cFEFrame::cFEFrame(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
-                   int height, bool followsPointer, bool flag8, bool flag9, float alpha)
-    : cFEGroup(name, depth, visible, enabled, x, y, width, height, followsPointer, flag8, flag9,
+                   int height, bool followsPointer, bool absolute, bool keepsX, float alpha)
+    : cFEGroup(name, depth, visible, enabled, x, y, width, height, followsPointer, absolute, keepsX,
                alpha)
 {
     mNormalParts = 0;
@@ -205,6 +205,6 @@ void cFEFrame::InitParts(cFEGroup* parts)
     for (int part = 0; part < 9; ++part) {
         cFEElement* element = parts->Find(sParts[part], true);
         if (element)
-            element->AsShape()->SetUnkBit6(true);
+            element->AsShape()->SetIsScaled(true);
     }
 }

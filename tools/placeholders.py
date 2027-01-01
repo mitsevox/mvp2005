@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The placeholder names in the game code: classes and functions named by an offset or an address
-because what they are is not known yet (fidelity rule 6). They are allowed while the code around
+"""The placeholder names in the game code: classes, functions and variables named by an offset, an
+address or a number because what they are is not known yet (fidelity rule 6). They are allowed while the code around
 them is in progress, and this list keeps every one of them in sight until it gets a real name.
 
     python3 tools/placeholders.py show     print the list and its count
@@ -21,9 +21,14 @@ What counts as a placeholder:
 - a function declared in game source with such a name (`Unk08`, `Slot8`, `ClipSlot17`) that has no
   symbol of its own (a pure or not yet split virtual, an inline, a declared-only call), listed as
   `Class::Name` with its file;
+- a function or global, in either of those two lists, whose name says that nothing uses it and then
+  has a number or an address (`UnusedQuery7`, `gUnusedLoopWord1`, `sUnused8061F84C`), which is there
+  because its role is not known. Without one (`gUnusedList`, `DrawUnusedDebugText`) the name says
+  which thing it is;
 - a unit in config/<target>/splits.txt named by an address because no map, path or string names its
   file: `snd/Unk803A9450.c`, `unk_800034a0.cpp`, or anything in a folder named `unk`.
-`Unknown` is a word, not a placeholder."""
+`Unknown` is a word, not a placeholder, and the classes in FORMAT_NAMES only look as if they ended in
+an offset."""
 import argparse
 import csv
 import re
@@ -36,6 +41,9 @@ LIST = ROOT / "docs" / "placeholders.tsv"
 HEADER = ["kind", "name", "where"]
 
 UNK = re.compile(r"Unk(?!now)")
+# Names of animation formats: F1 and F3 are the one or three floats of a key, not an offset. The
+# three players have EA's names (refnames/moh3.tsv), and the three maps are named after them.
+FORMAT_NAMES = {"DeltaF1", "DeltaF3", "StatelessF3", "FnDeltaF1", "FnDeltaF3", "FnStatelessF3"}
 OFFSET_CLASS = re.compile(r"[A-Z][a-z]+(?=[0-9A-F]*[0-9])[0-9A-F]{2,}$")
 CLASS_DEF = re.compile(r"^\s*(?:class|struct|union)\s+(\w+)\s*(?::[^;{]*)?\{", re.M)
 # A function declaration or in-class definition: a return type, then the name and its parameters.
@@ -45,11 +53,17 @@ DECLARATION = re.compile(
     r"(?!return\b|delete\b|else\b|new\b)[A-Za-z_][\w:<>]*[ \t*&]+(\w+)\s*\([^;{}]*\)\s*"
     r"(?:const\s*)?(?:=\s*0\s*)?[;{]", re.M)
 SLOT_NAME = re.compile(r"^[A-Za-z]*Slot\d+$")
+UNUSED_NUMBER = re.compile(r"(?:Unused|Unread)(?:\w*\d|8[0-9A-F]{7})$")
 SYMBOL = re.compile(r"^(\S+)\s*=\s*\.?\w+:0x([0-9A-Fa-f]+);")
 
 
 def is_placeholder(name):
-    return bool(UNK.search(name) or OFFSET_CLASS.search(name))
+    return name not in FORMAT_NAMES and bool(UNK.search(name) or OFFSET_CLASS.search(name))
+
+
+def is_placeholder_member(name):
+    """Whether a function's or variable's own name is a placeholder."""
+    return bool(UNK.search(name) or SLOT_NAME.match(name) or UNUSED_NUMBER.search(name))
 
 
 def imported_units():
@@ -117,7 +131,7 @@ def source_declarations(with_symbols=()):
         spans = class_spans(text)
         for m in DECLARATION.finditer(text):
             name = m.group(1)
-            if not (UNK.search(name) or SLOT_NAME.match(name)):
+            if not is_placeholder_member(name):
                 continue
             owner = owner_at(spans, m.start(1))
             if name == owner or (owner, name) in with_symbols:  # a constructor, or has code
@@ -160,7 +174,7 @@ def symbol_names():
         if symbol.startswith(("fn_", "lbl_", "@")):
             continue
         name = own_name(symbol)
-        if name and (UNK.search(name) or SLOT_NAME.match(name)):
+        if name and is_placeholder_member(name):
             rows.append(("symbol", symbol, "0x" + address))
     return rows
 

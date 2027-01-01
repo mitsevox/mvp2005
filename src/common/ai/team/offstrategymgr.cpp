@@ -74,7 +74,7 @@ void cOffStrategyMgr::ResetPitchStrategy()
 }
 
 // Nothing is left of it in this build.
-void cOffStrategyMgr::Unk801AE75C() {}
+void cOffStrategyMgr::OnConsiderPlay() {}
 
 // Picks the play for the coming pitch and tells the pitch log. With runners on, the plays that move
 // them come first, in a fixed order. When somebody holds a controller the choice is theirs. The
@@ -82,35 +82,35 @@ void cOffStrategyMgr::Unk801AE75C() {}
 void cOffStrategyMgr::UpdateStrategy() {
     if (mScene->GetControllerSlot(3) != -1) {
         mStrategy = kStrategyUndecided;
-        mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+        mScene->mBackend->mConditions->mPitchLog->LogStrategy(mStrategy);
         return;
     }
     if (mStrategy != kStrategyUndecided) {
-        mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+        mScene->mBackend->mConditions->mPitchLog->LogStrategy(mStrategy);
         return;
     }
     if (CountRunnersOnBase(!mScene->GetRoster()->GetBattingSide()) > 0) {
-        Unk801AE75C();
+        OnConsiderPlay();
         mStrategy = ConsiderSacrifice(GetOpposingBatter(2));
         if (mStrategy != kStrategyUndecided) {
-            mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+            mScene->mBackend->mConditions->mPitchLog->LogStrategy(mStrategy);
             return;
         }
         mStrategy = ConsiderHitAndRun();
         if (mStrategy != kStrategyUndecided) {
             if (mStrategy == kStrategyStealSecond)
                 mStrategy = ConsiderSwingOnSteal();
-            mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+            mScene->mBackend->mConditions->mPitchLog->LogStrategy(mStrategy);
             return;
         }
         mStrategy = ConsiderSteal();
         if (mStrategy != kStrategyUndecided) {
-            mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+            mScene->mBackend->mConditions->mPitchLog->LogStrategy(mStrategy);
             return;
         }
         mStrategy = ConsiderSituationalHitting();
         if (mStrategy != kStrategyUndecided) {
-            mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+            mScene->mBackend->mConditions->mPitchLog->LogStrategy(mStrategy);
             return;
         }
     }
@@ -137,7 +137,7 @@ void cOffStrategyMgr::UpdateStrategy() {
     }
     if (mStrategy == kStrategyUndecided)
         mStrategy = kStrategyNone;
-    mScene->mBackend->mConditions->mPitchLog->Unk80088020(mStrategy);
+    mScene->mBackend->mConditions->mPitchLog->LogStrategy(mStrategy);
 }
 
 // Has the batter hit for the runners when no other play is on: to the right side with a runner on
@@ -177,7 +177,7 @@ int cOffStrategyMgr::ConsiderBuntForHit(cPlayer* batter) {
     if (speed < 0.9f || bunting < 0.8f || power > 0.65f || innings <= 2 || strikes > 0 ||
         balls > 1 || CountRunnersOnBase(mScene->GetRoster()->mState.GetFieldingSide()) > 0)
         return kStrategyUndecided;
-    Unk801AE75C();
+    OnConsiderPlay();
     const float low = 0.0f;
     const float high = 2.0f;
     float scale = batter->BlendTuningValues(65, low, high);

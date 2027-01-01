@@ -318,24 +318,24 @@ void cFEIngameSettings::StoreGameplay() {
 // turned off.
 void cFEIngameSettings::StoreVisual() {
     cBackend* backend = GetSceneAt(0)->mBackend;
-    backend->mSettings->mUnk124 = GetChoices(mGrid, 0)->GetIndex();
-    backend->mSettings->mUnk128 = GetChoices(mGrid, 1)->GetIndex();
-    backend->mSettings->mUnk30 = GetChoices(mGrid, 2)->GetIndex();
-    backend->mSettings->mUnk34 = GetChoices(mGrid, 3)->GetIndex();
-    backend->mSettings->mUnk50 = GetChoices(mGrid, 4)->GetIndex();
+    backend->mSettings->mBattingView = GetChoices(mGrid, 0)->GetIndex();
+    backend->mSettings->mFieldingView = GetChoices(mGrid, 1)->GetIndex();
+    backend->mSettings->mStrikeZoneShown = GetChoices(mGrid, 2)->GetIndex();
+    backend->mSettings->mZoneCellsSetting = GetChoices(mGrid, 3)->GetIndex();
+    backend->mSettings->mPitchCursorSetting = GetChoices(mGrid, 4)->GetIndex();
     backend->mSettings->mShowPitchTrail = GetChoices(mGrid, 5)->GetIndex();
-    backend->mSettings->mUnk130 = GetChoices(mGrid, 6)->GetIndex();
+    backend->mSettings->mThrowMeterShown = GetChoices(mGrid, 6)->GetIndex();
     if (GetLine(mGrid, 7)->mEnabled)
         backend->mSettings->mLandingSpotShown = GetChoices(mGrid, 7)->GetIndex();
-    backend->mSettings->mUnk12C = GetChoices(mGrid, 8)->GetIndex();
-    backend->mSettings->mUnk134 = GetChoices(mGrid, 9)->GetIndex();
-    backend->mSettings->mUnk138 = GetChoices(mGrid, 10)->GetIndex();
+    backend->mSettings->mHitLineShown = GetChoices(mGrid, 8)->GetIndex();
+    backend->mSettings->mPlayerNamesShown = GetChoices(mGrid, 9)->GetIndex();
+    backend->mSettings->mPlayerIconsShown = GetChoices(mGrid, 10)->GetIndex();
     backend->mSettings->mReplaySetting = GetChoices(mGrid, 11)->GetIndex();
-    backend->mSettings->mUnk140 = GetChoices(mGrid, 12)->GetIndex();
+    backend->mSettings->mCheckedSwingErrors = GetChoices(mGrid, 12)->GetIndex();
     backend->mSettings->mBatterCard = GetChoices(mGrid, 13)->GetIndex();
-    backend->mSettings->mUnk144 = GetChoices(mGrid, 14)->GetIndex();
+    backend->mSettings->mNoMissedSwingReplay = GetChoices(mGrid, 14)->GetIndex();
     int film = GetChoices(mGrid, 15)->GetIndex();
-    backend->mSettings->mUnk150 = film;
+    backend->mSettings->mOldFilmShown = film;
     if (!film)
         gAssetManager->GetFilmGrain()->ClearQueue();
 }
@@ -432,23 +432,23 @@ void cFEIngameSettings::ShowGameplay() {
 // one line stays off while the fielding is automatic.
 void cFEIngameSettings::ShowVisual() {
     cBackend* backend = GetSceneAt(0)->mBackend;
-    SetChoice(mGrid, 0, backend->GetSettings()->GetUnk124());
-    SetChoice(mGrid, 1, backend->GetSettings()->GetUnk128());
-    SetChoice(mGrid, 2, backend->GetSettings()->GetUnk30());
-    SetChoice(mGrid, 3, backend->GetSettings()->GetUnk34());
-    SetChoice(mGrid, 4, backend->GetSettings()->GetUnk50());
+    SetChoice(mGrid, 0, backend->GetSettings()->GetBattingView());
+    SetChoice(mGrid, 1, backend->GetSettings()->GetFieldingView());
+    SetChoice(mGrid, 2, backend->GetSettings()->GetStrikeZoneShown());
+    SetChoice(mGrid, 3, backend->GetSettings()->GetZoneCellsSetting());
+    SetChoice(mGrid, 4, backend->GetSettings()->GetPitchCursorSetting());
     SetChoice(mGrid, 5, backend->GetSettings()->GetPitchTrailSetting());
-    SetChoice(mGrid, 6, backend->GetSettings()->GetUnk130());
+    SetChoice(mGrid, 6, backend->GetSettings()->GetThrowMeterShown());
     SetChoice(mGrid, 7, backend->GetSettings()->GetLandingSpotSetting());
-    SetChoice(mGrid, 8, backend->GetSettings()->GetUnk12C());
-    SetChoice(mGrid, 9, backend->GetSettings()->GetUnk134());
-    SetChoice(mGrid, 10, backend->GetSettings()->GetUnk138());
+    SetChoice(mGrid, 8, backend->GetSettings()->GetHitLineShown());
+    SetChoice(mGrid, 9, backend->GetSettings()->GetPlayerNamesShown());
+    SetChoice(mGrid, 10, backend->GetSettings()->GetPlayerIconsShown());
     SetChoice(mGrid, 11, backend->GetSettings()->GetReplaySetting());
-    SetChoice(mGrid, 12, backend->GetSettings()->GetUnk140());
+    SetChoice(mGrid, 12, backend->GetSettings()->GetCheckedSwingErrors());
     SetChoice(mGrid, 13, backend->GetSettings()->GetBatterCard());
-    SetChoice(mGrid, 14, backend->GetSettings()->GetUnk144());
+    SetChoice(mGrid, 14, backend->GetSettings()->GetNoMissedSwingReplay());
     int stadium = backend->mConditions->mStadium;
-    SetChoice(mGrid, 15, backend->GetSettings()->GetUnk150());
+    SetChoice(mGrid, 15, backend->GetSettings()->GetOldFilmShown());
     if (stadium == STADIUM_POLODAY || stadium == STADIUM_GRIFDAY || stadium == STADIUM_SHIBDAY ||
         stadium == STADIUM_FENCDAY || stadium == STADIUM_SPOTDAY || stadium == STADIUM_CROSDAY ||
         stadium == STADIUM_FORBDAY)
@@ -532,7 +532,7 @@ void cFEIngameSettings::RestoreVolumes() {
 
 // Puts the camera back where the settings have it.
 void cFEIngameSettings::RestoreCamera() {
-    int view = GetSceneAt(0)->mBackend->mSettings->mUnk124;
+    int view = GetSceneAt(0)->mBackend->mSettings->mBattingView;
     GetSceneAt(0)->GetLayerCamera(1)->SetBattingView(view, 0);
 }
 

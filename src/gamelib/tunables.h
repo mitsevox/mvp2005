@@ -42,7 +42,7 @@ public:
     // Called once a record's values are read, with the hash of the record's name: overrides convert
     // the values to the game's units, limit them or pass them on.
     virtual void OnLoaded(unsigned int nameHash) {}
-    virtual void Slot9() {}
+    virtual void OnValuesReplaced() {}
     // Whether the tuning menu lists the type.
     virtual int IsSelectable() { return 0; }
 

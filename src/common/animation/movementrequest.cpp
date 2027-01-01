@@ -24,7 +24,7 @@ float gGoalOptionTwo = 6.0f;
 float gGoalOptionThree = 12.0f;
 float gGoalOptionFour = -1.0f;
 float gGoalOptionFive = -1.0f;
-int gUnk8061E6B4 = 0;               // nothing reads this one
+int gUnusedGoalWord = 0;            // nothing reads this one
 
 // The larger of a and b.
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -37,14 +37,14 @@ static inline bool IsSamePoint(const COORD3& a, const COORD3& b) {
 void cMovementRequest::Reset(cPlayerAction* action)
 {
     mAction = action;
-    mUnk34 = kPaceRun;
+    mStartPace = kPaceRun;
     mHasDestination = 0;
     mHasDirection = 0;
     mUnk30 = 0;
-    mUnk38 = kPaceRun;
-    mUnk3C = -1;
-    mUnk40 = 5;
-    mUnk0C = 0;
+    mPace = kPaceRun;
+    mChosenPace = -1;
+    mAllowance = 5;
+    mStage = 0;
     mMovement = &action->mMovement;
     mMovement->mGoal = this;
     mTimeCache = &action->mTimeCache;
@@ -81,7 +81,7 @@ extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request)
 float cMovementRequest::GetPaceFraction()
 {
     float fraction = 0.0f;
-    switch (mUnk38) {
+    switch (mPace) {
     case 0:
         fraction = 0.0f;
         break;
@@ -567,7 +567,7 @@ bool cMovementRequest::TagRunner(cPlayer* player, cPlayer* runner)
         int moving = 0;
         for (cPlayerAction* action = mAction; action; action = action->GetNext()) {
             cFollowGoal* move = action->GetPlayerMove();
-            if (move && move->GetUnk48() == 0) {
+            if (move && move->FollowsPlayer() == 0) {
                 moving = 1;
                 break;
             }
@@ -667,7 +667,7 @@ void cPlayerAction::Reset()
 int cPlayerAction::Update()
 {
     cPlayer* player = mOwner;
-    GetGoal()->RaiseUnk0C(1);
+    GetGoal()->RaiseStage(1);
     if (!player)
         return 0;
     if (!player->mNodes618[0]->mKindId) {
@@ -697,7 +697,7 @@ int cPlayerAction::Update()
     case 16: result = ((cGestureGoal*)mPayload)->Update(player); break;
     case 17: result = ((cBatterStepGoal*)mPayload)->Update(player); break;
     }
-    GetGoal()->RaiseUnk0C(2);
+    GetGoal()->RaiseStage(2);
     return result;
 }
 

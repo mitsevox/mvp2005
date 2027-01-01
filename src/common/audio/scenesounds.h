@@ -37,7 +37,7 @@ enum
     CUE_WALK,
     CUE_FINISH_WALK,
     CUE_SAVE_OUTFIELDERS,
-    CUE_UNKE,
+    CUE_UNUSED,
     CUE_THROW,
     CUE_BAD_THROW,
     CUE_START_PLAY,
@@ -114,7 +114,7 @@ public:
 
     virtual void OnEvent(int scene, int event, cGameEvent* payload, int value) = 0;
     virtual void SetIntensity(int scene, float intensity) = 0;
-    virtual void Slot4(int scene, float value) = 0;
+    virtual void UnusedSoundHook(int scene, float value) = 0;
     virtual void Update() = 0;
     virtual void StartGame() = 0;
     virtual int AddScene(cTPScene* scene) = 0;

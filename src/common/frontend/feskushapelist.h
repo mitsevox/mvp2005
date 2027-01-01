@@ -10,8 +10,8 @@
 class cFESKUShapeList : public cFEShapeList {
 public:
     cFESKUShapeList(const char* name, int depth, bool visible, bool enabled, int x, int y,
-                    int width, int height, bool wraps, bool flipX, bool flipY, bool flag8,
-                    bool flag9, float alpha, float angle);
+                    int width, int height, bool wraps, bool flipX, bool flipY, bool absolute,
+                    bool keepsX, float alpha, float angle);
 
     virtual void Init();
 

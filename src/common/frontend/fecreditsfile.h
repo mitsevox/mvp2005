@@ -15,7 +15,7 @@ public:
     virtual bool IsHeading() { return false; }
     virtual bool IsPerson() { return false; }
     virtual bool IsSong() { return false; }
-    virtual bool Unk030() { return false; } // no kind of record answers yes
+    virtual bool UnusedTest() { return false; } // no kind of record answers yes
     // Adds every field of a line of the file as a text.
     virtual void ReadFields(const char* fields);
     virtual int GetTextCount() { return mTextCount; }

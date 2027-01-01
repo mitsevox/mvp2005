@@ -13,7 +13,7 @@
 #include "common/ai/general/emotionmixer.h"
 
 // Nothing reads this.
-static int sUnk8061E4C8 = 1;
+static int sUnusedRunnerWord = 1;
 
 #include "common/debug/debugpages.h"
 #include "common/ai/runner/runnerai.h"
@@ -97,7 +97,7 @@ void cRunnerAI::SetRunFlag(int flag) {
                 cPlayerRunner& movement = *runner;
                 movement.CanTrackBase();
                 int target = movement.mTargetBase;
-                if (target > movement.Unk8035E318())
+                if (target > movement.GetOwnBase())
                     mPrivate->mRunAssignments.ClearRunner(runner->mSlot - 9);
             }
         }
@@ -132,7 +132,7 @@ void cRunnerAI::SetDugoutExit(cPlayer* runner, cPlayerAction* action) {
     goal->SetDugoutDestination(side, 0);
     if (HasRunnerTrackingBase() && runner->mScene->mMode != 3)
         goal->EnableFlag26();
-    action->SetUnk38(1);
+    action->SetPace(1);
     action = action->GetNext();
     action->Start(3);
 }
@@ -160,9 +160,9 @@ bool cRunnerAI::HasBaseCommand(cPlayer* runner) {
         if (movement.mTargetBase == movement.mInt30) {
             cRunnerCommand* command = mPrivate->mCommands.Get(runner->mSlot);
             if (command && command->mUnk0 != 3) {
-                if (command->mUnk20 == 2)
+                if (command->mArrival == 2)
                     queued = true;
-                else if (command->mUnk20 == 3)
+                else if (command->mArrival == 3)
                     queued = true;
             }
         }
@@ -197,7 +197,7 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         action->Reset();
         cMoveGoal* goal = (cMoveGoal*)action->mPayload;
         goal->SetBase(1);
-        goal->mUnk38 = kPaceAllOut;
+        goal->mPace = kPaceAllOut;
         goal->SetDirection(kFirstToSecond);
         goal->SetRunningMode(move);
 
@@ -205,7 +205,7 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         action->mKind = 9;
         action->Reset();
         cWaitGoal* wait = ((cWaitGoal*)action->mPayload)->SetLength(0.2f);
-        wait->mUnk38 = kPaceJog;
+        wait->mPace = kPaceJog;
         wait->SetDirection(kFirstToSecond);
 
         action = action->GetNext();
@@ -262,7 +262,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         actions = runner->TakePooledActions(3);
         actions->mKind = 9;
         actions->Reset();
-        ((cWaitGoal*)actions->mPayload)->SetLength(0.2f)->mUnk38 = kPaceJog;
+        ((cWaitGoal*)actions->mPayload)->SetLength(0.2f)->mPace = kPaceJog;
         SetDugoutExit(runner, actions->GetNext());
         runner->AppendActions(actions, 0);
         return;
@@ -277,14 +277,14 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
         COORD3 point = Add(GetBasePosition(0), Scale(Scale(kHomeToFirst, 10.0f), 12.0f));
         goal->SetDestination(point);
         goal->SetDirection(kHomeToFirst);
-        goal->mUnk38 = kPaceJog;
+        goal->mPace = kPaceJog;
 
         action = actions->GetNext();
         action->mKind = 9;
         action->Reset();
         cWaitGoal* wait = ((cWaitGoal*)action->mPayload)->SetLength(0.2f);
         wait->SetDirection(kHomeToFirst);
-        wait->mUnk38 = kPaceJog;
+        wait->mPace = kPaceJog;
         action = action->GetNext();
     } else if (pastSecond) {
         RunPastSecondForOut(runner, reason);
@@ -355,7 +355,7 @@ bool cRunnerAI::HasLivePlayCacheFlag(cPlayer* runner) {
         if (live) {
             cPlayerRunner& movement = *runner;
             if (movement.CanTrackBase()) {
-                if (mPrivate->mBaseCache.GetUnk10(runner->mSlot) != 0)
+                if (mPrivate->mBaseCache.GetUserStop(runner->mSlot) != 0)
                     return true;
             }
         }
@@ -528,7 +528,7 @@ void cRunnerAI::StartBatterRunning() {
 void cRunnerAI::OnPitchBounce() {
     cAIManager* manager = mManager;
     if (manager->mUnk3A4->mOffer.CountsAsSwing() &&
-        manager->mUnk8.mStrikesBeforePitch == *gStrikesForOut - 1) {
+        manager->mPitchState.mStrikesBeforePitch == *gStrikesForOut - 1) {
         bool firstTaken = GetScene()->GetPlayer(kSlotRunnerFirst) != 0;
         if (!firstTaken || GetScene()->mBackend->mGame.mState->mState.mOuts == 2) {
             mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
@@ -694,7 +694,7 @@ void cRunnerAI::PlayPickoff(cPlayer* runner, int safe, int leaning) {
         mPrivate->mRunAssignments.mUnk0 = 1;
 
     cPlayerRunner& movement = *runner;
-    int situation = mPrivate->ChooseLeadTuning(movement.Unk8035E318(), steps,
+    int situation = mPrivate->ChooseLeadTuning(movement.GetOwnBase(), steps,
                                                        mPrivate->mRunAssignments.mUnk0);
     float runnerTime = mPrivate->mLeadTuning.GetDefault(situation);
     float throwTime = mManager->mFielderAI->EstimatePickoffTime(mPrivate->mPickoffBase);
@@ -733,7 +733,7 @@ void cRunnerAI::OnPickoffThrow(const cPickoffThrowEvent* event) {
     } else {
         int base = mPrivate->mBaseCache.GetBase(runner);
         cPlayerRunner& movement = *runner;
-        PlayPickoff(runner, 0, base > movement.Unk8035E318());
+        PlayPickoff(runner, 0, base > movement.GetOwnBase());
         mPrivate->mSelectedRunner = runner;
     }
 }
@@ -797,7 +797,7 @@ void cRunnerAI::RemoveRunner(cPlayer* runner, cPlayer*, int) {
 }
 
 // The scene's notification alongside the pitcher reset has no runner-side work.
-void cRunnerAI::Unk80258E64() {}
+void cRunnerAI::OnPitchReset() {}
 
 // Keeps the player supplied by the fielder for this stage of play.
 void cRunnerAI::SetReferencePlayer(cPlayer* player) {
@@ -876,7 +876,7 @@ void cRunnerAI::CheckFirstRunnerForOut() {
 }
 
 // The movement notification has no runner-side work.
-void cRunnerAI::Unk802591CC(const void*) {}
+void cRunnerAI::OnThrow(const void*) {}
 
 // Finishes the occupied bases and rolls injuries after the umpire ends the play.
 void cRunnerAI::FinishPlay() {
@@ -888,7 +888,7 @@ void cRunnerAI::FinishPlay() {
         if (runner) {
             if (mManager->mUmpireAI->GetPlayEndCode() == 5) {
                 cPlayerRunner& movement = *runner;
-                movement.SetTargetBase(movement.Unk8035E318(), 0);
+                movement.SetTargetBase(movement.GetOwnBase(), 0);
             }
             int target = runner->mTargetBase;
             if (target > RunnerSlotToBase(runner->mSlot) + 1)
@@ -1021,9 +1021,9 @@ void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base, int) {
         movement.mInt44 = 1;
     if (runner->HasNoController() == 1) {
         cOffStrategyMgr* strategy = GetScene()->mUnk700->mOffStrategy;
-        if (strategy->HasStrategyFlag(1) && runner->Unk8035E318() == 0)
+        if (strategy->HasStrategyFlag(1) && runner->GetOwnBase() == 0)
             mPrivate->mBaseCache.SetBase(10, -1);
-        else if (strategy->HasStrategyFlag(2) && runner->Unk8035E318() == 1)
+        else if (strategy->HasStrategyFlag(2) && runner->GetOwnBase() == 1)
             mPrivate->mBaseCache.SetBase(11, -1);
     }
     mUnk20 = base;

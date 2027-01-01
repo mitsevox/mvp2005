@@ -11,7 +11,7 @@ public:
     virtual ~cFEPitchDisplay() {}
 
     // Does nothing in either class that has it.
-    virtual void Unk10() = 0;
+    virtual void OnReset() = 0;
     // The pitches to pick from.
     virtual void SetPitchTypesShown(bool shown) {}
     // The meter of a throw to the plate.

@@ -105,7 +105,7 @@ void LoadPurgeArchiveBuffer();
 // The name of the shape that stands in for one that is missing.
 const char* gMissingShapeName = "xxxx";
 // Nothing reads it.
-int gUnk8061E974 = 0;
+int gUnusedAssetWord1 = 0;
 cAssetManager* gAssetManager = 0;
 // The file names of the fonts, without the language.
 const char* gFontNames[30] = {
@@ -119,8 +119,8 @@ int gFrameCount = 0;
 bool gUseAnimationArchive = false;
 // The size of a file that every disc has: 0 when it can't be found.
 int gCursorFileSize = 0;
-int gUnk8061EA00[kUnk8061EA00Count] = { 0 };
-int gUnk8061EA64 = 0;
+int gUnusedList[kUnusedListLimit] = { 0 };
+int gUnusedListCount = 0;
 // The store of tags, and what fills it with its defaults.
 ResourceTagStore* gResourceTags = 0;
 // What StepModelTags is at: the value of the tags, and the frames since it took it.
@@ -151,7 +151,7 @@ static const char kBankFilesTag[] = "[Files]";
 static const char kAnimationFolder[] = "anims";
 
 // Does nothing. The lights call it after a change.
-void Unk802ACDB4()
+void OnLightsChanged()
 {
 }
 
@@ -333,7 +333,7 @@ void cAssetManager::SetActorLighting(cBeastLight* light)
         mPackedAssetCache.LightModels();
         mBatModels.LightModels();
         LightModel(mPreloadAssets.mBallModel);
-        Unk802ACDB4();
+        OnLightsChanged();
     }
 }
 
@@ -2638,9 +2638,9 @@ void cStadiumAssets::LoadModel(ResourceLoaderHandle* handle, EAGL::Model** model
 }
 
 // Forgets the list that nothing fills.
-void ClearUnk8061EA00()
+void ClearUnusedList()
 {
-    ClearUnk8061EA00List();
+    ResetUnusedList();
 }
 
 // Waits until a file is there. Gives up at once when it can't be fetched, which is always the case on this
@@ -2905,7 +2905,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     mFileSizes.mTextureMemory = 0;
     int crowd = 0;
     Release();
-    ClearUnk8061EA00();
+    ClearUnusedList();
     mStadium = stadium;
     mTagsPending = 1;
     ResourceTagStore* store = gResourceTags;
@@ -2945,7 +2945,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     GetStadiumPath(stadium, path);
     if (!WaitForStadiumFile(path))
         return 0;
-    Unk802ACDB4();
+    OnLightsChanged();
     gRenderManager->DrawLoadingProgress(1, 3.9f / 17.0f);
     gRenderManager->DrawLoadingProgress(3, 13.0f / 35.0f);
     gRenderManager->DrawLoadingProgress(5, 39.0f / 113.0f);
@@ -3017,7 +3017,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
                 mFileSizes.mTextures += sizes[i];
                 mFileSizes.mTextureMemory += GetShapeFileMemory((SHAPEFILE*)images[i], sizes[i]);
             }
-            Unk802ACDB4();
+            OnLightsChanged();
         }
     }
     RefreshHeapFreeSpaceSamples();
@@ -3366,7 +3366,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
         assert(mBattingMiniModeCircleOfDeath2ShapeFile && "unable to circle of death shape file");
         mGrownTargetTexture = new EAGL::TAR(GetShape(mBattingMiniModeCircleOfDeath2ShapeFile, 0));
     }
-    Unk802ACDB4();
+    OnLightsChanged();
     LoadLighting(stadium);
     mFileSizes.mModels = sizes[kFileStadiumModel] + sizes[kFileFieldModel] + sizes[kFileShadowModel]
                          + sizes[kFileSkyModel] + sizes[kFileJumbotronModel] + sizes[kFileNetModel]
@@ -3557,7 +3557,7 @@ void cStadiumAssets::Release()
     EAGL::DynamicLoader::UnRegisterVar("InstanceTexture");
     EAGL::DynamicLoader::UnRegisterVar("FlagTexture");
     mFileSizes.Clear();
-    ClearUnk8061EA00List();
+    ResetUnusedList();
     DELETE_AND_CLEAR(mTargetTexture);
     DELETE_AND_CLEAR(mBattingMiniModeCircleOfDeath1ShapeFile);
     DELETE_AND_CLEAR(mGrownTargetTexture);

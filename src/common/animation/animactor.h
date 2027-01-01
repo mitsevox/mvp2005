@@ -106,7 +106,7 @@ public:
     virtual ~cActorModelPart() {}
     // Bends the skeleton to the pose that the actor shows. The first part does it for all of them.
     virtual void UpdatePose() = 0;
-    virtual void Slot3() = 0;
+    virtual void UnusedPartHook() = 0;
     virtual void Draw() = 0;
     // Draws the part that is the head, which is at this node of the skeleton.
     virtual void DrawHead(int node) = 0;

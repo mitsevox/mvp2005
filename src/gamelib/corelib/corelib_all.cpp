@@ -23,23 +23,23 @@ int ReportDiagnostic(const char* format, ...);
 void FreeHeapBlock(void* block);
 int PrintDiagnostic(const char* text);
 
-int gUnk80624208[5] = {0, 0, 0, 0, 0}; // nothing reads it
+int gUnusedPoolWords[5] = {0, 0, 0, 0, 0}; // nothing reads it
 // The pools of the game's heaps; without it every block comes from a heap itself.
 cHeapRegistry* gHeapRegistry = 0;
 // Shows the library's messages.
 int (*gDiagnosticPrinter)(const char*) = PrintDiagnostic;
 // How many entries the hash tables have moved to make room for new ones.
 unsigned int gHashTableMoveCount = 0;
-int gUnk80624228 = 0; // nothing reads it
+int gUnusedHashWord = 0; // nothing reads it
 
 // What the game gives the library when it starts (gamelibhooks.h).
 cRenderManager* gLibraryRenderManager = 0;
-Unk803579C0* gUnk80624230 = 0;
+cLibraryTables* gLibraryTables = 0;
 int gPoolMemoryTag = 0;
-int gUnk80624238 = 0;
-int gUnk8062423C = 0;
-int gUnk80624240 = 0;
-int gUnk80624244 = 0;
+int gUnusedMemoryTag1 = 0;
+int gUnusedMemoryTag2 = 0;
+int gUnusedMemoryTag3 = 0;
+int gUnusedMemoryTag4 = 0;
 
 // Starts the heap pools. This build has none to start.
 void InitHeapPools()
@@ -220,7 +220,7 @@ unsigned int cHeapRegistry::GetPoolLimit(int)
 }
 
 // Releases the array the object owns.
-Unk80377798::~Unk80377798()
+cOwnedArray::~cOwnedArray()
 {
     delete[] mUnk10;
 }

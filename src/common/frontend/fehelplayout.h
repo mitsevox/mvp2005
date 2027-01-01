@@ -11,7 +11,7 @@ public:
     cFEHelpLayout(const char* name);
 
     // Does what CallUntilUsed does.
-    virtual void Unk030(int pad, ButtonFunction function);
+    virtual void CallFromLastScreen(int pad, ButtonFunction function);
 
     cFEText* GetHelpText() { return mHelpText; }
 

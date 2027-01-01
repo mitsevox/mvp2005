@@ -39,33 +39,33 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_MODE:
         return settings->mMode;
     case OPTION_02:
-        return settings->GetUnk124();
+        return settings->GetBattingView();
     case OPTION_03:
-        return settings->GetUnk124();
+        return settings->GetBattingView();
     case OPTION_04:
-        return settings->GetUnk128();
+        return settings->GetFieldingView();
     case OPTION_05:
-        return settings->GetUnk30();
+        return settings->GetStrikeZoneShown();
     case OPTION_06:
-        return settings->GetUnk34();
+        return settings->GetZoneCellsSetting();
     case OPTION_07:
-        return settings->GetUnk50();
+        return settings->GetPitchCursorSetting();
     case OPTION_08:
         return settings->GetLandingSpotSetting();
     case OPTION_09:
-        return settings->GetUnk12C();
+        return settings->GetHitLineShown();
     case OPTION_0A:
-        return settings->GetUnk130();
+        return settings->GetThrowMeterShown();
     case OPTION_0B:
-        return settings->GetUnk134();
+        return settings->GetPlayerNamesShown();
     case OPTION_0C:
-        return settings->GetUnk138();
+        return settings->GetPlayerIconsShown();
     case OPTION_0D:
         return settings->GetReplaySetting();
     case OPTION_0E:
-        return settings->GetUnk140();
+        return settings->GetCheckedSwingErrors();
     case OPTION_0F:
-        return settings->GetUnk144();
+        return settings->GetNoMissedSwingReplay();
     case OPTION_INJURIES:
         return settings->mInjuries;
     case OPTION_SUSPENSIONS:
@@ -116,7 +116,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_28:
         return settings->mUnk230;
     case OPTION_29:
-        return settings->GetUnk150();
+        return settings->GetOldFilmShown();
     case OPTION_DIFFICULTY:
         return settings->mDifficulty[0];
     case OPTION_RUMBLE_1:
@@ -190,46 +190,46 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mMode = value;
         break;
     case OPTION_02:
-        settings->mUnk124 = value;
+        settings->mBattingView = value;
         break;
     case OPTION_03:
-        settings->mUnk124 = value;
+        settings->mBattingView = value;
         break;
     case OPTION_04:
-        settings->mUnk128 = value;
+        settings->mFieldingView = value;
         break;
     case OPTION_05:
-        settings->mUnk30 = value;
+        settings->mStrikeZoneShown = value;
         break;
     case OPTION_06:
-        settings->mUnk34 = value;
+        settings->mZoneCellsSetting = value;
         break;
     case OPTION_07:
-        settings->mUnk50 = value;
+        settings->mPitchCursorSetting = value;
         break;
     case OPTION_08:
         settings->mLandingSpotShown = value;
         break;
     case OPTION_09:
-        settings->mUnk12C = value;
+        settings->mHitLineShown = value;
         break;
     case OPTION_0A:
-        settings->mUnk130 = value;
+        settings->mThrowMeterShown = value;
         break;
     case OPTION_0B:
-        settings->mUnk134 = value;
+        settings->mPlayerNamesShown = value;
         break;
     case OPTION_0C:
-        settings->mUnk138 = value;
+        settings->mPlayerIconsShown = value;
         break;
     case OPTION_0D:
         settings->mReplaySetting = value;
         break;
     case OPTION_0E:
-        settings->mUnk140 = value;
+        settings->mCheckedSwingErrors = value;
         break;
     case OPTION_0F:
-        settings->mUnk144 = value;
+        settings->mNoMissedSwingReplay = value;
         break;
     case OPTION_INJURIES:
         settings->mInjuries = value;
@@ -305,7 +305,7 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mUnk230 = value;
         break;
     case OPTION_29:
-        settings->mUnk150 = value;
+        settings->mOldFilmShown = value;
         break;
     case OPTION_DIFFICULTY:
         settings->mDifficulty[0] = value;

@@ -20,7 +20,7 @@ public:
     // button.
     virtual void CallUntilUsed(int pad, ButtonFunction function);
     virtual void CallAll(ScreenFunction function);
-    virtual void Unk028(ScreenFunction function);
+    virtual void CallAllScreens(ScreenFunction function);
 
     // Calls each screen's own Init, once after the file is read.
     void InitScreens() { CallAll(&cFEScreen::Init); }
@@ -51,10 +51,10 @@ public:
     void OnPrevious2Released(int pad) { CallUntilUsed(pad, &cFEScreen::OnPrevious2Released); }
     void OnNext2(int pad) { CallUntilUsed(pad, &cFEScreen::OnNext2); }
     void OnNext2Released(int pad) { CallUntilUsed(pad, &cFEScreen::OnNext2Released); }
-    void Unk1F0(int pad) { CallUntilUsed(pad, &cFEScreen::Unk1F0); }
-    void Unk1F8(int pad) { CallUntilUsed(pad, &cFEScreen::Unk1F8); }
-    void Unk200(int pad) { CallUntilUsed(pad, &cFEScreen::Unk200); }
-    void Unk208(int pad) { CallUntilUsed(pad, &cFEScreen::Unk208); }
+    void OnR3(int pad) { CallUntilUsed(pad, &cFEScreen::OnR3); }
+    void OnR3Released(int pad) { CallUntilUsed(pad, &cFEScreen::OnR3Released); }
+    void OnL3Released(int pad) { CallUntilUsed(pad, &cFEScreen::OnL3Released); }
+    void OnZ(int pad) { CallUntilUsed(pad, &cFEScreen::OnZ); }
     void OnAutoAdvance(int pad) { CallUntilUsed(pad, &cFEScreen::OnAutoAdvance); }
 
     // The screen with this name; 0 when the layout has none.

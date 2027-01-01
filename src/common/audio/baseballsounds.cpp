@@ -145,7 +145,7 @@ BaseballSounds::Handler BaseballSounds::sCues[NUM_CUE_HANDLERS] = {
     { CUE_WALK, &BaseballSounds::SayWalk },
     { CUE_FINISH_WALK, &BaseballSounds::FinishWalk },
     { CUE_SAVE_OUTFIELDERS, &BaseballSounds::SaveOutfielders },
-    { CUE_UNKE, &BaseballSounds::Unk80026E7C },
+    { CUE_UNUSED, &BaseballSounds::OnUnusedCue },
     { CUE_THROW, &BaseballSounds::SayThrow },
     { CUE_BAD_THROW, &BaseballSounds::SayBadThrow },
     { CUE_START_PLAY, &BaseballSounds::StartPlay },
@@ -512,7 +512,7 @@ void BaseballSounds::SaveLaunch()
 }
 
 // Not used. EA's own builds may have shown the masks.
-void BaseballSounds::Unk800244A8(int direction, int gap, int kind)
+void BaseballSounds::ShowHitMasks(int direction, int gap, int kind)
 {
 }
 
@@ -575,7 +575,8 @@ void BaseballSounds::JudgeHit()
     bool canSay = true;
     float catchTime = ball->GetFirstSelectedEventTime(0) - ball->GetFlightTime();
     mState.mLanding = ball->GetPositionAfter(catchTime);
-    if (!manager->mFielderAI->GetLiveBallCatchPoint(&mState.mCatchPoint) || !manager->mFielderAI->Unk801DC160()) {
+    if (!manager->mFielderAI->GetLiveBallCatchPoint(&mState.mCatchPoint) ||
+        !manager->mFielderAI->PassesRunnerLivePlayCheck()) {
         mState.mCatchPoint = mState.mLanding;
     }
     ScaleBy(mState.mLanding, 1.0f / 12.0f);
@@ -735,10 +736,11 @@ void BaseballSounds::JudgeHit()
             mCrowd->StartAngry();
         }
     }
-    Unk800244A8(HitDirectionToMask(mState.mHitDepth, mState.mLandingArea, mState.mHitSide, mState.mAtWall,
-                                   mState.mCloseToWall, mScenes[0]),
-                InfieldGapToMask(mState.mHitDepth, mState.mCatchDepth, mState.mLandingArea, mState.mHitType,
-                                 mState.mHitKind, mScenes[0], &mState.mUnk468, &mState.mUnk474, &mState.mUnk480),
+    ShowHitMasks(HitDirectionToMask(mState.mHitDepth, mState.mLandingArea, mState.mHitSide,
+                                    mState.mAtWall, mState.mCloseToWall, mScenes[0]),
+                 InfieldGapToMask(mState.mHitDepth, mState.mCatchDepth, mState.mLandingArea,
+                                  mState.mHitType, mState.mHitKind, mScenes[0], &mState.mUnk468,
+                                  &mState.mUnk474, &mState.mUnk480),
                 HitKindToMask(mState.mHitKind));
 }
 
@@ -1208,7 +1210,7 @@ void BaseballSounds::Start()
 }
 
 // Does nothing, and nothing adds its cue.
-void BaseballSounds::Unk80026E7C()
+void BaseballSounds::OnUnusedCue()
 {
 }
 
@@ -2021,7 +2023,7 @@ void BaseballSounds::SayBall()
                 StartFullCount();
             }
             cPitcherAI* pitcherAI = mScenes[0]->mUnk700->mPitcherAI;
-            if (!mIntentional && !pitcherAI->Unk80234E44()) {
+            if (!mIntentional && !pitcherAI->IsIntentionalBall()) {
                 Say(SITUATION_BALL, mScenes[0]->GetLastFrameTime());
             }
             if (pitcherAI->IsGoodAimOutTargetOut() && mState.mBalls == 3) {
@@ -2132,7 +2134,7 @@ void BaseballSounds::SetIntensity(int scene, float intensity)
 }
 
 // The full game does not use this.
-void BaseballSounds::Slot4(int scene, float value)
+void BaseballSounds::UnusedSoundHook(int scene, float value)
 {
 }
 
@@ -3485,7 +3487,7 @@ void BaseballSounds::OnBreakUpSlide()
 {
     if (!mUnkE4) {
         cSlideEvent* event = GAME_EVENT(cSlideEvent, mPayload, PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY);
-        mDetails.mSlide.mUnk00 = event->mUnkC;
+        mDetails.mSlide.mUnk00 = event->mIsThrown;
         mDetails.mSlide.mThrower = event->mThrower;
         Say(SITUATION_BREAK_UP_SLIDE, mScenes[0]->GetLastFrameTime());
         mUnkE4 = 1;

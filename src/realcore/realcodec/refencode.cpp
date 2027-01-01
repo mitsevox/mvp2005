@@ -12,7 +12,7 @@ static int sQuick = 0;
 // The tables of the match search. Zero allocates them for each call.
 static int* sHeads = 0;
 static int* sPrevious = 0;
-static int sUnk806EEB1C = 0; // Nothing reads it.
+static int sUnusedRefWord = 0; // Nothing reads it.
 
 // Bounds a potential back-reference by the available input length.
 extern "C" unsigned int RefPackMatchLength(const unsigned char* left, const unsigned char* right,

@@ -110,8 +110,8 @@ void cFEFLeagueNews::OnEnter() {
     mLevelList = mLevelSpin->Get("LEAGUE", true)->AsTextList();
     mTeamLogos->SetExtraTeams(false);
     mTeamList->SetExtraTeams(false);
-    mTeamLogos->SetUnk20(1);
-    mTeamList->SetUnk20(1);
+    mTeamLogos->SetFollowsOrganization(1);
+    mTeamList->SetFollowsOrganization(1);
     mLevelList->Clear();
     mLevelList->Add(16311, kTeamLevelMajor);
     mLevelList->Add(16312, kTeamLevelAAA);

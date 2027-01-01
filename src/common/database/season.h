@@ -390,7 +390,7 @@ public:
     void AssignDynastyStaff();
     void DraftStaff();
     void SignDraftedPlayers(int which);
-    void Unk8055440C();
+    void OnFreeAgentRound();
     void ResignPlayers(int which);
 
     int IsFantasyDraft() const { return mDraft && mDraft->mIsFantasy == 1; }
@@ -618,7 +618,7 @@ public:
     cStandings* GetDoubleAStandings();
     cStandings* GetSingleAStandings();
 
-    void Unk800A3DF4();
+    void RunPlayerProgression();
     void Load(char* buffer, unsigned int size, unsigned int sections, int unk);
     void ResetCalendar();
 

@@ -73,8 +73,8 @@ struct cFielderCommand {
     void SetHasDirection(int hasDirection) { mHasDirection = hasDirection; }
     void SetCatchPoint(const COORD3& point) { mCatchPoint = point; }
     void SetVelocity(const COORD3& velocity) { mVelocity = velocity; }
-    void SetUnk4C(const COORD3& point) { mUnk4C = point; }
-    void SetUnk58(const COORD3& point) { mUnk58 = point; }
+    void SetWallPoint(const COORD3& point) { mWallPoint = point; }
+    void SetOtherWallPoint(const COORD3& point) { mOtherWallPoint = point; }
     void SetTime(float time) { mTime = time; }
     void SetArrivalTime(float time) { mArrivalTime = time; }
     void SetRunSpeed(float speed) { mRunSpeed = speed; }
@@ -82,27 +82,27 @@ struct cFielderCommand {
     COORD3 GetDestination() { return mDestination; }
     COORD3 GetCatchPoint() { return mCatchPoint; }
     COORD3 GetVelocity() { return mVelocity; }
-    COORD3 GetUnk4C() { return mUnk4C; }
-    COORD3 GetUnk58() { return mUnk58; }
+    COORD3 GetWallPoint() { return mWallPoint; }
+    COORD3 GetOtherWallPoint() { return mOtherWallPoint; }
     COORD3 GetDirection() { return mDirection; }
-    int GetUnk24() { return mUnk24; }
-    int GetUnk88() { return mUnk88; }
+    int GetPlayKind() { return mPlayKind; }
+    int GetTaskKind() { return mTaskKind; }
 
     cPlayerAction* mAction;  // 0x00 actions already built for the command, or 0
     int mCode;               // 0x04 index into the action creators
-    int mUnk08;              // 0x08 passed to the actions' mUnk34
-    int mUnk0C;              // 0x0C passed to the actions' mUnk38
+    int mStartPace;          // 0x08 the ePace that the actions start and stop with
+    int mPace;               // 0x0C the ePace of the actions
     int mBase;               // 0x10 the base the fielder goes to, or -1
     cPlayer* mTargetPlayer;  // 0x14 the other player in the command
-    int mUnk18;              // 0x18 passed to the actions' mUnk40
+    int mAllowance;          // 0x18 how near to the point is near enough
     int mAnimation;          // 0x1C the throw's animation selector
     int mMoveMode;           // 0x20 a cMoveGoal mode, or 0
-    int mUnk24;              // 0x24 the kind of play at the base
+    int mPlayKind;           // 0x24 the kind of play at the base
     COORD3 mDestination;     // 0x28 where the fielder goes
     COORD3 mCatchPoint;      // 0x34 where the ball is caught or thrown
     COORD3 mVelocity;        // 0x40 the velocity carried into a catch
-    COORD3 mUnk4C;           // 0x4C first point given to the catch goal
-    COORD3 mUnk58;           // 0x58 second point given to the catch goal
+    COORD3 mWallPoint;       // 0x4C the first point of the wall for a catch at it
+    COORD3 mOtherWallPoint;  // 0x58 the second
     COORD3 mDirection;       // 0x64 the way the fielder faces, if mHasDirection
     float mTime;             // 0x70 scene time in seconds of the catch
     float mArrivalTime;      // 0x74 scene time in seconds to arrive by, or -1
@@ -110,7 +110,7 @@ struct cFielderCommand {
     int mHasDirection;       // 0x7C mDirection is set
     int mUnk80;              // 0x80 role unknown
     bool mStickPickup;       // 0x84 a pickup is to be the leap or the dive the right stick asks for
-    int mUnk88;              // 0x88 role unknown
+    int mTaskKind;           // 0x88 the kind that the task gives for its catch or throw
     int mUnk8C;              // 0x8C passed to a catch goal's flag 16
     int mUnk90;              // 0x90 passed to a catch goal's flag 15
     int mUnk94;              // 0x94 passed to the catch goal
@@ -125,21 +125,21 @@ struct cFielderCommand {
 inline void cFielderCommand::Reset()
 {
     mCode = 0;
-    mUnk08 = 2;
-    mUnk0C = 2;
+    mStartPace = 2;
+    mPace = 2;
     mAnimation = 0;
     mMoveMode = 0;
     mBase = -1;
     mDestination = gZeroCoord3;
-    mUnk18 = 5;
+    mAllowance = 5;
     mTargetPlayer = 0;
     mAction = 0;
     mTime = 0.0f;
     mCatchPoint = gZeroCoord3;
     mVelocity = gZeroCoord3;
     mDirection = gZeroCoord3;
-    mUnk4C = gZeroCoord3;
-    mUnk58 = gZeroCoord3;
+    mWallPoint = gZeroCoord3;
+    mOtherWallPoint = gZeroCoord3;
     mHasDirection = 0;
     mArrivalTime = -1.0f;
     mRunSpeed = 0.0f;
@@ -147,8 +147,8 @@ inline void cFielderCommand::Reset()
     mUnkA0 = -1;
     mUnk80 = 0;
     mStickPickup = false;
-    mUnk88 = 0;
-    mUnk24 = 0;
+    mTaskKind = 0;
+    mPlayKind = 0;
     mUnk8C = 0;
     mUnk90 = 0;
     mUnk94 = 0;
@@ -197,8 +197,8 @@ public:
     void ResetCatcherWatchForLivePlay();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void ClearPlay();
-    void Unk801DDF04();
-    void Unk801DE028();
+    void EndHalfInning();
+    void EndGame();
     bool AreFieldersInPlace();
     bool IsRunnerPlayAtBase(cPlayer* fielder, int base);
     void ChooseCommands();
@@ -259,7 +259,7 @@ public:
     bool HasSecondaryFielderSlot(int slot);
     void ClearPrimaryFielderSlots();
     void ClearSecondaryFielderSlots();
-    void ClearUnk120();
+    void ClearWindupState();
     void EnterMode7();
     void UpdatePickoff();
     void SetPickoff(int base, int stealing, int safe)
@@ -272,7 +272,7 @@ public:
     void ChargeForBunt(cFielderCommandSet* commands);
     void ChargeCorner(cFielderCommandSet* commands, int slot);
     int ReadStickPoint(int slot, COORD3* point, float* push);
-    int Unk801E85D0(int, COORD3, COORD3*, float*, int*);
+    int CanCatchAt(int, COORD3, COORD3*, float*, int*);
     bool ReadThrowBase(int slot, int* base, float* unused);
     int ReadPickoffInput(int, int* base, float*, int* safe);
     bool UpdateThrowMeter(float time, int slot, int base, float* push);
@@ -283,8 +283,8 @@ public:
     void EnterMode7Unless8();
     void EnterMode8(int);
     void EnterMode8IfRequested(int first, int second);
-    void Unk801DDDF8();
-    void Unk801DDE04();
+    void StartBallInPlay();
+    void OnBatterStartsRunning();
     void BeginMode4();
     void SetControlInput(float value);
     float GetControlInput();

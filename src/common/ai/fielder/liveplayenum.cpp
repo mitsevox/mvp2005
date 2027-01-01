@@ -268,7 +268,7 @@ void FieldingPredictor::ChooseLikeliestOut()
             mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
             mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
             mSituation.mOutCandidates.mEntries[0].mByRelay = chance->mByRelay;
-            mSituation.mOutCandidates.mEntries[0].mUnk1C = chance->mUnk24;
+            mSituation.mOutCandidates.mEntries[0].mChancePlay = chance->mUnk24;
             if (estimates->mUnk18 == 1)
                 mSituation.mOutCandidates.mUnkBC = 1;
             return;
@@ -287,7 +287,7 @@ void FieldingPredictor::ChooseLikeliestOut()
             mSituation.mOutCandidates.mEntries[0].mRunner = chance->mRunner;
             mSituation.mOutCandidates.mEntries[0].mKind = chance->mKind;
             mSituation.mOutCandidates.mEntries[0].mByRelay = chance->mByRelay;
-            mSituation.mOutCandidates.mEntries[0].mUnk1C = chance->mUnk24;
+            mSituation.mOutCandidates.mEntries[0].mChancePlay = chance->mUnk24;
             mSituation.mOutCandidates.mNotClose = chance->mNotClose;
             any = true;
             best = chance->mMargin;
@@ -2438,7 +2438,7 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
     cThrowGoal* goal = action->StartThrow();
     goal->SetDestination(target);
     goal->SelectAnimation(animation);
-    action->SetUnk40(10);
+    action->SetAllowance(10);
     float time = 0.0f;
     int found = action->PredictEvent(&time, point, 0, 0);
     if (throwSpeed)
@@ -2447,7 +2447,7 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
         if (point && point->y == -1000.0f)
             *point = ball->mPosition;
     } else {
-        Unk80205684();
+        OnThrowTimeUnknown();
     }
     ReturnOwnedActionChain(action);
     result = time;
@@ -2473,7 +2473,7 @@ float cLivePlayAI::TabulateThrowRelease(cBallActor* ball, cPlayer* player, const
     cThrowGoal* goal = action->StartThrow();
     goal->SetDestination(target);
     goal->SelectAnimation(animation);
-    action->SetUnk40(10);
+    action->SetAllowance(10);
     if (throwSpeed)
         *throwSpeed = goal->GetThrowSpeed();
     ReturnOwnedActionChain(action);
@@ -2593,11 +2593,11 @@ float cLivePlayAI::PredictPickoffTime(int base)
     if (pitcher->mSlot == INFIELD_PITCHER) {
         cPlayerAction* action = pitcher->TakePooledActions(1);
         action->StartThrow()->SetDestination(target)->SelectAnimation(animation);
-        action->SetUnk38(setup);
-        action->SetUnk34(setup);
-        action->SetUnk40(10);
+        action->SetPace(setup);
+        action->SetStartPace(setup);
+        action->SetAllowance(10);
         if (!action->PredictEvent(&time, 0, 0, 0))
-            Unk80205684();
+            OnThrowTimeUnknown();
         ReturnOwnedActionChain(action);
     }
     return time;
@@ -2635,9 +2635,9 @@ float cLivePlayAI::RateThrow(cPlayer* fielder, COORD3 target, int animation)
     cThrowGoal* goal = action->StartThrow();
     goal->SetDestination(target);
     goal->SelectAnimation(animation);
-    goal->SetUnk38(kPaceSprint);
-    goal->SetUnk34(kPaceSprint);
-    goal->SetUnk40(9);
+    goal->SetPace(kPaceSprint);
+    goal->SetStartPace(kPaceSprint);
+    goal->SetAllowance(9);
     int difficulty = goal->GetThrowDifficulty(fielder);
     ReturnOwnedActionChain(action);
     float ease = 0.0f;
@@ -2700,7 +2700,7 @@ ThrowSide cLivePlayAI::PlanThrowSide(cPlayer* thrower, cPlayer* player, cBallAct
     basePoint.y += player->GetFieldingTuning()->GetThrowTargetHeight();
     RunnerInWay runner = FindRunnerInWay(base, from, basePoint);
     if ((steal == 1 || steal == 2) && runner.mRunner
-        && base >= runner.mRunner->Unk8035E318()) {
+        && base >= runner.mRunner->GetOwnBase()) {
         const float margin = 0.35f;
         float runnerTime =
             mScene->mUnk700->mRunnerAI->EstimateRunnerTime(runner.mRunner->mSlot, base);
@@ -2720,7 +2720,7 @@ float gRunnerForBaseDistanceSquared = 48.0f * 48.0f;    // farther out, one for 
 float gRunnerNearThrowDistanceSquared = 180.0f * 180.0f; // farther out, a runner may not count
 float gRunnerInWayTurn = 3.0f;                          // degrees, for a runner on the line
 float gRunnerSideTurn = 30.0f;                          // degrees, for one to a side of it
-float gUnk8061D134 = 100.0f;                            // nothing reads this one
+float gUnusedRunnerSideNumber = 100.0f;                 // nothing reads this one
 
 // Finds the runner who is most in the way of a throw to a base. A runner counts within 15 feet of
 // the throw's line, bound for the base, or live and bound for the one before it. The one nearest
@@ -2930,7 +2930,7 @@ int cLivePlayAI::PredictCatch(cPlayer* thrower, cPlayer* fielder, int base, int 
     if (point == gNoCoords) {
         cPlayerAction* action = fielder->TakePooledActions(1);
         action->StartCatch()->SetStanding();
-        action->SetUnk38(kPaceSprint);
+        action->SetPace(kPaceSprint);
         float eventTime = 0.0f;
         found = action->PredictEvent(&eventTime, glove, 0, 0);
         ReturnOwnedActionChain(action);
@@ -2955,8 +2955,8 @@ int cLivePlayAI::PredictCatch(cPlayer* thrower, cPlayer* fielder, int base, int 
         setup.mHeading = GetHeading(facing);
         cPlayerAction* action = fielder->TakePooledActions(1);
         cCatchGoal* goal = action->StartCatch();
-        goal->SetUnk38(pace);
-        goal->SetUnk40(9);
+        goal->SetPace(pace);
+        goal->SetAllowance(9);
         goal->SetBasePlay(setup);
         found = goal->GetCatchAtBase(time, glove, quick, 0, unused);
         ReturnOwnedActionChain(action);

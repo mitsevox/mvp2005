@@ -74,7 +74,7 @@ void cFELayout::CallAll(ScreenFunction function)
 }
 
 // The same as CallAll.
-void cFELayout::Unk028(ScreenFunction function)
+void cFELayout::CallAllScreens(ScreenFunction function)
 {
     for (int screen = 0; screen < mNumScreens; ++screen)
         (mScreens[screen]->*function)();

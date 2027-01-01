@@ -8,7 +8,7 @@ enum eFrontendBigFile {
     BIGFILE_FRONTEND, // frontend\frontend.big
     BIGFILE_FEONLY,   // frontend/feonly.big
     BIGFILE_SHARED,   // frontend/shared.big
-    BIGFILE_UNK3,     // unknown: no caller passes it
+    BIGFILE_UNUSED,   // no caller passes it
 };
 
 // The most the archives may hold together, in KB.
@@ -18,7 +18,7 @@ enum eFrontendBigFile {
 extern int gFrontendBigSize;
 extern int gFEOnlyBigSize;
 extern int gSharedBigSize;
-extern int gBigSizeUnk3;
+extern int gUnusedBigSize;
 extern int gBigFilesOverLimit;
 
 void MeasureBigFile(void* archive, int which);

@@ -13,7 +13,7 @@
 #include "common/render/debugtext.h"
 
 // The hook after entering pitching state 2 is empty in retail.
-void cPlayerPitcher::Unk802526D4()
+void cPlayerPitcher::OnFormReset()
 {
 }
 
@@ -21,7 +21,7 @@ void cPlayerPitcher::Unk802526D4()
 void cPlayerPitcher::RefreshPitcherRatings()
 {
     mForm = PITCHFORM_SHARP;
-    Unk802526D4();
+    OnFormReset();
     RefreshStamina();
     mPitchingSignature = mPlayer->GetPitcherRating(PITCHATTRIB_PITCHER_DELIVERY);
     mPitchControl[0] = mPlayer->GetPitcherRating(PITCHATTRIB_FASTBALL_CONTROL);
@@ -71,7 +71,7 @@ void cPlayerPitcher::RefreshStamina()
 }
 
 // The hook before the pitching update reads the new flag is empty in retail.
-void cPlayerPitcher::Unk80252A90()
+void cPlayerPitcher::OnPitchingChanged()
 {
 }
 
@@ -83,7 +83,7 @@ extern const char* const gPitcherRoleNames[] = { "SP", "MRP", "LRP", "SU", "CP",
 void cPlayerPitcher::SetPitching(int pitching)
 {
     mIsPitching = pitching;
-    Unk80252A90();
+    OnPitchingChanged();
     RefreshEntryLead();
     if (mPlayer->mScene->mMode != 8) {
 #line 196 "/mvp2004/source/common/ai/player/playerpitcher.cpp"

@@ -40,8 +40,8 @@ int cMoveGoal::Update(cPlayer* player)
     mDistanceSquared = 9999999.0f;
     if (mHasDestination)
         mDistanceSquared = FlatLengthSquared(Subtract(GetDestination(), position));
-    float range = player->GetMovementRange(mUnk40, 1);
-    if (mUnk0C <= 2) {
+    float range = player->GetMovementRange(mAllowance, 1);
+    if (mStage <= 2) {
         if (player->mInt30 == 3) {
             int blocked = mFlag18;
             if (mSelectedMode == 16 || mSelectedMode == 14 || mSelectedMode == 15) {
@@ -90,7 +90,7 @@ int cMoveGoal::Update(cPlayer* player)
             }
             player->mChooserValues.SetValue(kValue19, mTurn);
         }
-        RaiseUnk0C(3);
+        RaiseStage(3);
         unsigned int animation = GetAnimation(mSelectedMode, player->mNodes618[0]->mKindId);
         if (!mHasDestination || mFlag22)
             player->ClearPos93C();
@@ -105,9 +105,9 @@ int cMoveGoal::Update(cPlayer* player)
         if (node->mKindId != animation)
             return 1;
     }
-    if (mUnk0C <= 3)
+    if (mStage <= 3)
         mStartTime = now;
-    RaiseUnk0C(4);
+    RaiseStage(4);
     float rate = -1.0f;
     if (mHasArrivalTime) {
         float most = 1.5f;
@@ -140,7 +140,7 @@ int cMoveGoal::Update(cPlayer* player)
             return 2;
         Reset();
         cGoalMovement* movement = mMovement;
-        mUnk0C = 0;
+        mStage = 0;
         movement->ClearResult();
     }
     return 1;
@@ -344,10 +344,10 @@ unsigned int cMoveGoal::GetAnimation(int mode, unsigned int)
 // it: the way to turn, how fast the player runs and a few numbers that tell the modes apart.
 void cMoveGoal::PrepareMovementSelection(cPlayer* player, cChooseTarget* target)
 {
-    if (mUnk0C <= 2) {
+    if (mStage <= 2) {
         if (player->mSlot == 1) {
             int free = 1;
-            if (mUnk34 == kPaceJog)
+            if (mStartPace == kPaceJog)
                 free = 0;
             player->mChooserValues.SetInUse(kValue48, free);
         }
@@ -365,7 +365,7 @@ void cMoveGoal::PrepareMovementSelection(cPlayer* player, cChooseTarget* target)
         mTimeCache->SetAnimation(animation, animation, event, 0);
         mTimeCache->ClearParameters();
         if (mRunRate == -1000.0f)
-            mRunRate = player->GetRunRate(mUnk38);
+            mRunRate = player->GetRunRate(mPace);
         float way = 0.0f;
         float facing = 0.0f;
         if (mHasDestination)
@@ -612,7 +612,7 @@ void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
 
     int mode = mMode;
     if ((unsigned int)mode <= 1) {
-        if (mMovement->mUnk0C > 1 && mMovement->mMode == kModeJog)
+        if (mMovement->mStage > 1 && mMovement->mMode == kModeJog)
             mode = 20;
         if (mHasArrivalTime)
             mode = 20;
@@ -674,7 +674,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
         ApplyReachMode(player, target);
     }
     if (time < 0.0f) {
-        if (mHasDestination && mUnk0C <= 2) {
+        if (mHasDestination && mStage <= 2) {
             COORD3 point = target->GetPoint();
             COORD3 destination = GetDestination();
             COORD3 way = Subtract(destination, point);
@@ -689,7 +689,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
             target->SetPlanTime(runTime);
             target->mFlags |= cAnimationState::kHasTransform;
         }
-    } else if (mHasDestination && mUnk0C <= 2) {
+    } else if (mHasDestination && mStage <= 2) {
         int arrived = 0;
         mFlag31 = 0;
         if (!mMovement->mHasDestination)
@@ -840,17 +840,17 @@ void cMoveGoal::PrepareReachDestination(cPlayer* player)
         && mSelectedMode != 24 && mSelectedMode != 25)
         mMovement->SetDirection(GetDirection());
     mMovement->mRunnerToTag = mRunnerToTag;
-    PassUnk38(mUnk38);
-    PassUnk34(mUnk34);
-    PassUnk40(10);
+    PassPace(mPace);
+    PassStartPace(mStartPace);
+    PassAllowance(10);
     PassFlag13(mFlag26);
     if (mHasArrivalTime) {
         float left = mArrivalTime - mTimeCache->GetTime(0);
         mMovement->SetTimeToArrive(left);
         float rate = player->mFloat724;
         if (mUsesRunRate)
-            rate = player->GetRunRate(mUnk38);
-        mMovement->SetUnk78(rate);
+            rate = player->GetRunRate(mPace);
+        mMovement->SetLowestSpeed(rate);
     }
     if (mFlag14) {
         mMovement->mExtraModes = kModeJog;
@@ -892,15 +892,15 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
             return mMode == other->GetMode();
         return false;
     }
-    int otherSetup = other->mUnk38 == kPaceAllOut ? kPaceSprint : other->mUnk38;
-    int setup = mUnk38 == kPaceAllOut ? kPaceSprint : mUnk38;
+    int otherSetup = other->mPace == kPaceAllOut ? kPaceSprint : other->mPace;
+    int setup = mPace == kPaceAllOut ? kPaceSprint : mPace;
     if (otherSetup != setup)
         return false;
-    float range = player->GetMovementRange(mUnk40, 1);
+    float range = player->GetMovementRange(mAllowance, 1);
     if (!other->mHasDestination)
         return false;
     if (GroundLengthSquared(Subtract(GetDestination(), other->GetDestination())) < range) {
-        if (mUnk0C <= 2 || mAction->mSkip) {
+        if (mStage <= 2 || mAction->mSkip) {
             if (IsAnimationCode9Or11(player, 0)) {
                 COORD3 position = player->GetPosition();
                 float distance = GroundLengthSquared(Subtract(position, GetDestination()));

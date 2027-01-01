@@ -48,8 +48,8 @@ public:
     virtual unsigned int GetStaff2() { return mStaff2; }
     // Empty: people of the staff have no arrows.
     virtual void ShowArrows(int side, bool visible);
-    virtual void Unk2C8(int value) { mUnk14C = value; }
-    virtual void Unk2D0(void* value, int side);
+    virtual void SetUnusedWord(int value) { mUnusedWord = value; }
+    virtual void SetSideValue(void* value, int side);
 
     // Opens the bar with a person on each side, 0 for none, and their jobs (eStaffPosition).
     void ShowStaff(unsigned int staff1, int position1, unsigned int staff2, int position2,
@@ -57,8 +57,8 @@ public:
                    int keepsSide, int unk148);
 
 private:
-    bool HasUnk18C() const {
-        if (mUnk18C[0] || mUnk18C[1])
+    bool HasSideValue() const {
+        if (mSideValues[0] || mSideValues[1])
             return true;
         return false;
     }
@@ -78,7 +78,7 @@ private:
     int mKeepsMovie;   // 0x140 closing the bar leaves the movie behind it paused
     int mUnk144;
     int mUnk148;
-    int mUnk14C;
+    int mUnusedWord;
     int mUnk150;
     int mUnk154;
     int mUnk158;
@@ -94,7 +94,7 @@ private:
     int mTeamSide1;         // 0x180 which club of the game each is with
     int mTeamSide2;         // 0x184
     int mSelectedSide;      // 0x188
-    void* mUnk18C[2];       // 0x18C with either set, both sides are enabled
+    void* mSideValues[2];   // 0x18C with either set, both sides are enabled
     int mUnk194;
     int mUnk198;
     int mPad; // 0x19C the controller that can close the bar, or -1 for any

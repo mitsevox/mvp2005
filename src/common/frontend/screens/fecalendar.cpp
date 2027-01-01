@@ -387,7 +387,7 @@ void cFECalendar::SetUpMonths() {
 }
 
 // Shows the month and the day that the screen was left with, or today.
-void cFECalendar::Unk270() {
+void cFECalendar::OnBeforeEnterAnim() {
     mTeam = cFESettings::Get()->mData.GetLevelTeam();
     SetUpMonths();
     bool setToDefaults = cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SET_TO_DEFAULTS);
@@ -638,7 +638,7 @@ void cFECalendar::OnEndFrame() {
         } else if (mPlayoffRound < 0) {
             mPlayoffRound = 0;
             cFESettings::Get()->mStampFlags = FE_STAMP_FLAG_SET_TO_DEFAULTS;
-            Unk270();
+            OnBeforeEnterAnim();
         } else {
             cFESettings::Get()->mStampFlags = 0;
             int gameCount = gDatabase->CountGames(level);

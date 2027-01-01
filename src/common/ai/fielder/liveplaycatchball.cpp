@@ -541,7 +541,7 @@ void cLivePlayAI::LeapAtWall()
 }
 
 // Finds somebody to cover the base of a fielder who goes for the batted ball, when it is some
-// runner's next base. When Unk801EA458 passes, a runner who has reached it counts too.
+// runner's next base. When HasPredictionMark passes, a runner who has reached it counts too.
 void cLivePlayAI::CoverBaseLeftForBall(int slot, float, const COORD3* point)
 {
     if (mSituation.mUnk0 != 1)
@@ -549,7 +549,7 @@ void cLivePlayAI::CoverBaseLeftForBall(int slot, float, const COORD3* point)
     int base = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
     if (base == -1 || mSituation.mBaseAssignmentsA4.GetSlot(base) != -1)
         return;
-    int unk = Unk801EA458();
+    int unk = HasPredictionMark();
     bool needed = false;
     if (HasRunnerForBaseTest(3, base, 0) == 1
         || (unk == 1 && HasRunnerForBaseTest(6, base, 0) == 1))
@@ -1008,7 +1008,7 @@ bool cLivePlayData::IsSceneOptionMode2()
 }
 
 // Called when a throw's length can't be worked out. The game does nothing here.
-void cLivePlayData::Unk80205684()
+void cLivePlayData::OnThrowTimeUnknown()
 {
 }
 

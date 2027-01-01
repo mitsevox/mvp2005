@@ -15,7 +15,7 @@ cFETSSwitcher::cFETSSwitcher(const char* name, bool visible, bool enabled, int x
 
 // Keeps the picture behind the menus.
 void cFETSSwitcher::Init() {
-    ((cFEBackImage*)cFEManager::Get()->GetScreen("BACKIMAGE"))->SetUnk14C(1);
+    ((cFEBackImage*)cFEManager::Get()->GetScreen("BACKIMAGE"))->SetKeepsPicture(1);
 }
 
 // Goes on at once.

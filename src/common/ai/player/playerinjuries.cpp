@@ -354,10 +354,10 @@ void cPlayer::RollComebackerInjury(float speed, int spot)
                      injury == INJURY_PITCHER_COMEBACKER_7))
                     extreme = 1;
                 cExtremeInjuryEvent data;
-                data.SetUnkC(0);
+                data.SetHitHeadOrBody(0);
                 data.mPlayer = this;
                 if (extreme == 1)
-                    data.SetUnkC(1);
+                    data.SetHitHeadOrBody(1);
                 ApplyInjury(injury);
                 RaiseEvent(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
             }

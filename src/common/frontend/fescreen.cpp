@@ -216,16 +216,16 @@ void cFEScreen::OnEnter() {
     if (gRenderManager->GetWideAspectMode()) {
         cFEElement* bar = Find("BOTBAR", true);
         if (bar)
-            bar->mUnkBit8 = true;
+            bar->mAbsolute = true;
     }
-    Unk270();
+    OnBeforeEnterAnim();
     cFEScreenAnim* anim = FindAnim("ENTER");
     if (anim)
         anim->Start();
 }
 
 // Nothing to do.
-void cFEScreen::Unk270() {}
+void cFEScreen::OnBeforeEnterAnim() {}
 
 // Leaves the button alone.
 bool cFEScreen::OnUp(int pad) {
@@ -280,7 +280,7 @@ bool cFEScreen::CheckPointer(cFEScreen* screen) {
 }
 
 // The same walk for the elements that can be seen, enabled or not.
-bool cFEScreen::Unk0B8(int value) {
+bool cFEScreen::TakesValue(int value) {
     if (!IsVisible())
         return false;
     cFEElement* element = mNext;
@@ -292,7 +292,7 @@ bool cFEScreen::Unk0B8(int value) {
         skip = true;
     }
     while (element) {
-        if (!skip && element->Unk0B8(value)) {
+        if (!skip && element->TakesValue(value)) {
             gAskedScreen = 0;
             return true;
         }

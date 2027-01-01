@@ -38,7 +38,7 @@ cFETitle::~cFETitle() {}
 
 // Begins with the first step, or with the legal text when the films are skipped.
 void cFETitle::OnEnter() {
-    cFEManager::Get()->SetUnkC0(false);
+    cFEManager::Get()->SetUnusedMenuFlag(false);
     mSkipsFilms = 0;
     Get("LOADING", true)->SetVisible(false);
     mLegalFrame = cFEManager::sFrameCount;

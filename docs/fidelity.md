@@ -158,7 +158,7 @@ code, `src/linkonce/unused_classes.cpp`, and its first line says that it is not 
 the code that made objects of nine classes and kept the classes' virtual functions and tables, which GCC
 only writes for a file that uses the class. The file makes one object of each class, and
 `tools/linkonce_pool.py` and `tools/linkonce_vtables.py` take exactly these from it: the destructors of
-`LivePlayEnum`, `Unk8035EC7C`, `cHeapRegistry`, `cTokenizedCommand`, `cTokenizedCommandList` and
+`LivePlayEnum`, `cUnusedInterface`, `cHeapRegistry`, `cTokenizedCommand`, `cTokenizedCommandList` and
 `cOwnedArrayStoragePair`, `Allocate` and `Free` of the three allocators in `heapregistry.h` (12 functions,
 788 bytes), and the nine classes' tables. The game does not link the rest of the file. The classes are
 EA's and stay under every rule here; only what makes the objects is invented. This is no precedent: the ban above
@@ -252,6 +252,8 @@ that only touches known fields can still be DONE.
 role is not known yet may be named by its offset or address (`cAIManagerUnk8`, `cFielderAIUnkC4`,
 `Unk801D7FCC`, `GetUnk28`), a name nobody can mistake for a claim, with a T4 row. A descriptive
 name the code does not settle is a guess and needs its T4 `guess:` row like any other (rule 1).
+A name that says that nothing uses the thing and then counts (`UnusedQuery7`, `gUnusedLoopWord1`) is a
+placeholder too: that it is unused is a fact, and the number stands for a role nobody knows.
 So placeholders are not forgotten, every placeholder class and function is listed in
 `docs/placeholders.tsv`. `python3 tools/placeholders.py check` fails CI when that list is out of
 date, so a PR that adds or removes one shows it in its diff, with the count. Run
@@ -259,8 +261,8 @@ date, so a PR that adds or removes one shows it in its diff, with the count. Run
 function of it, still has a placeholder name.
 
 - Allowed (#49): `char mPad10[0x20];` in `Geom`, because no matched unit touches 0x10..0x2F yet.
-- Allowed: `cAIManagerUnk8`, the member at 0x8 whose role is not read yet, listed in
-  `docs/placeholders.tsv`.
+- Allowed: `cAIManagerUnk8`, for as long as the role of the member at 0x8 was not read, listed in
+  `docs/placeholders.tsv`. It is `cAIPitchState` now.
 - Not allowed: naming those bytes from a guess to make the class look finished.
 
 ## 7. Comments explain why, never narrate

@@ -27,7 +27,7 @@ enum
     AMBIENT_RESET,
     AMBIENT_GOODBYE,
     AMBIENT_FOUL,
-    AMBIENT_UNK_E,
+    AMBIENT_FOUL_IN_STANDS,
     AMBIENT_STRIKEOUT,
     AMBIENT_MOUND_VISIT,
     AMBIENT_COLLISION,
@@ -191,7 +191,7 @@ private:
     void SingChant(int always);
     void ChooseInningChant();
     int HasBothPlayers();
-    int Unk800401AC();
+    int GetChantVariant();
 
     // The actions that can be delayed. Each is given the number of its entry in mDelays.
     void SingChantAction(int entry);
@@ -200,7 +200,7 @@ private:
     void PlayHalfInningMusic(int entry);
     void AnnounceGreatThrow(int entry);
     void AnnounceFoul(int entry);
-    void AnnounceUnkE(int entry);
+    void AnnounceFoulInStands(int entry);
     void AnnounceCollision(int entry);
     void AnnounceError(int entry);
     void AnnounceHitBatter(int entry);

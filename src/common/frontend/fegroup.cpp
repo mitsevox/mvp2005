@@ -9,9 +9,9 @@
 
 // A new group is empty.
 cFEGroup::cFEGroup(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
-                   int height, bool followsPointer, bool flag8, bool flag9, float alpha)
-    : cFEElement(name, FEELEMENT_GROUP, depth, visible, enabled, x, y, width, height, flag8, flag9,
-                 0, alpha)
+                   int height, bool followsPointer, bool absolute, bool keepsX, float alpha)
+    : cFEElement(name, FEELEMENT_GROUP, depth, visible, enabled, x, y, width, height, absolute,
+                 keepsX, 0, alpha)
 {
     mFirstChild = 0;
     mFollowsPointer = followsPointer;
@@ -36,7 +36,7 @@ void cFEGroup::SetLayer(int layer)
 void cFEGroup::Draw()
 {
     cFEElement* child = mFirstChild;
-    if (mUnkBit9) {
+    if (mKeepsX) {
         int left = mX;
         int right = mX + mWidth;
         SetWideScreenShift(true, abs(320 - left) > abs(320 - right) ? left : right);
@@ -45,7 +45,7 @@ void cFEGroup::Draw()
         if (child->mVisible)
             child->Draw();
     }
-    if (mUnkBit9)
+    if (mKeepsX)
         SetWideScreenShift(false, 0);
 }
 

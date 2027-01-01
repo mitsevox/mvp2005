@@ -46,8 +46,8 @@ void cFEEditPlayer::OnEnter() {
     cFEPlayerGridScreen::OnEnter();
     mTeamNames->SetExtraTeams(false);
     mTeamLogos->SetExtraTeams(false);
-    mTeamNames->SetUnk20(1);
-    mTeamLogos->SetUnk20(1);
+    mTeamNames->SetFollowsOrganization(1);
+    mTeamLogos->SetFollowsOrganization(1);
     mLeagueNames->SetValueAt(0, 0);
     mLeagueNames->SetValueAt(1, 2);
     mLeagueNames->SetValueAt(2, 4);

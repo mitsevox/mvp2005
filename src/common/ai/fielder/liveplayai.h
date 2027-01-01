@@ -37,34 +37,34 @@ inline eThrowError& operator--(eThrowError& error)
     return error;
 }
 
-// In progress: defending-side control history. The names are inferred from the input checks.
-struct cFielderAIUnkC4 {
-    cFielderAIUnkC4(cTPScene* scene);
+// What the user holds to make a fielder throw, and the throw meter that it fills.
+struct cThrowControls {
+    cThrowControls(cTPScene* scene);
     void Reset(cTPScene* scene);
     void ClearReleasedBaseControl();
-    float GetUnk8() const { return mUnk8; }
-    float GetUnk10() const { return mUnk10; }
-    void SetUnk8(float value) { mUnk8 = value; }
-    void SetUnkC(float value) { mUnkC = value; }
-    void SetUnk10(float value) { mUnk10 = value; }
-    void SetUnk14(float value) { mUnk14 = value; }
+    float GetPower() const { return mPower; }
+    float GetGoal() const { return mGoal; }
+    void SetPower(float value) { mPower = value; }
+    void SetShowTime(float value) { mShowTime = value; }
+    void SetGoal(float value) { mGoal = value; }
+    void SetFullTime(float value) { mFullTime = value; }
     // Starts the throw meter of a fielder.
     void Start(cPlayer* fielder, int kind)
     {
         mControlledFielder = fielder;
         mUnk4 = kind;
-        SetUnk8(0.0f);
-        SetUnk18(fielder, 0.0f);
+        SetPower(0.0f);
+        SetHeldTime(fielder, 0.0f);
     }
-    void SetUnk18(cPlayer*, float value) { mUnk18 = value; }
+    void SetHeldTime(cPlayer*, float value) { mHeldTime = value; }
 
     cTPScene* mScene;            // 0x00 the scene that owns the defensive controller
     int mUnk4;                   // 0x04 word cleared on reset
-    float mUnk8;                 // 0x08 control calculation result
-    float mUnkC;                 // 0x0C decreased with elapsed frames for the controlled fielder
-    float mUnk10;                // 0x10 float cleared on reset
-    float mUnk14;                // 0x14 fallback used in the control calculation
-    float mUnk18;                // 0x18 accumulated input
+    float mPower;                // 0x08 how far the throw meter is filled
+    float mShowTime;             // 0x0C the seconds the meter stays after the throw
+    float mGoal;                 // 0x10 where the good part of the meter begins
+    float mFullTime;             // 0x14 the seconds it takes to fill the meter
+    float mHeldTime;             // 0x18 the seconds the throw has been held
     int mLastBaseControl;        // 0x1C last base control index, -1 when released
     cPlayer* mControlledFielder; // 0x20 compared against the defending lineup
 };
@@ -111,7 +111,7 @@ public:
     void AssignOption(AssignmentOption* option);
     void AssignOthers(AssignmentOption* option);
     void AssignWaits();
-    void Unk801FB084();
+    void OnOptionsSorted();
     void StartOptions();
 
     float GetScheduledTime() { return mScheduledTime; }
@@ -472,7 +472,7 @@ public:
     void OnBallDeflected(int event, cBallActor* ball, cPlayer* player);
     void ReplaceHurtFielder(cPlayer* fielder, int kind);
     void CreditOut(cPlayer* runner, cPlayer* fielder, int kind);
-    bool Unk801EA458();
+    bool HasPredictionMark();
     bool FindWayPastWall(const COORD3* from, const COORD3* to, COORD3* normal, COORD3* way);
     int CheckSlideIntoThrower(cPlayer* fielder);
     void RaiseThrowEvents(cPlayer* thrower, cPlayer* receiver, int severity, int bias);
@@ -487,13 +487,13 @@ public:
     bool HasFieldingDisplayTimeExpired();
     float GetElapsedFieldingTime();
     // What the user does with the fielders' controls.
-    cFielderAIUnkC4* GetBaseControls() { return &mBaseControls; }
+    cThrowControls* GetBaseControls() { return &mBaseControls; }
     void ClearRecentFielderSlots();
     // The slot of the last fielder who had the ball, or -1.
     int GetLastFielderSlot() const { return mRecentFielders.mSlot; }
     // The slot of the fielder who had the ball before the last one, or -1.
     int GetPreviousFielderSlot() const { return mRecentFielders.mPreviousSlot; }
-    void SetUnkBC();
+    void RequestAssignmentReset();
     int GetTrackedFielderValue(int slot);
     int GetTrackedFielderSlot();
     int GetAlternateFielderSlot();
@@ -529,7 +529,7 @@ public:
                                 int second);
 
 protected:
-    void Unk801EA36C(cBallActor* ball, cPlayer* fielder);
+    void SendAfterLooseBall(cBallActor* ball, cPlayer* fielder);
     bool PreparePlay(cFielderCommandSet* commands);
     void CheckPlayStart();
     bool StartLivePlay(cFielderCommandSet* commands);
@@ -541,7 +541,7 @@ protected:
     void SetWindDownTime(float time) { mWindDownTime = time; }
     void UpdateAssistTime();
     void PlayBall(int slot, int option);
-    void Unk801F174C(int state);
+    void StartPitcherTasks(int state);
     void EndPlayForThirdOut(int slot);
     cPlayer* GetBallPlayerFor(cBallActor* ball, cPlayer* player);
     bool RollSlideTakesOutThrower(cPlayer* fielder);
@@ -554,7 +554,7 @@ protected:
     COORD3 KeepOffBaseLines(const COORD3& point, const COORD3* from, float distance);
     COORD3 KeepOffBaseLine(int base, int nextBase, const COORD3* point, const COORD3* from,
                            float distance);
-    int Unk801F4EF4(int base, int slot);
+    int MayRetireRunnerAt(int base, int slot);
     int GetBasePathHeadings(int base, float* headings);
     void UpdatePlayTimeLimit();
     void ClearSelectedTasks(int clearCoverage, int);
@@ -584,8 +584,8 @@ protected:
     void FindPlayersInView(PlayerInView* found, int* count, cCameraView* view);
     void BringOutfieldersIn();
     bool IsOneFielderBusyAtMost();
-    void Unk801F1CA0();
-    void Unk801F7EA4();
+    void OnTasksUpdated();
+    void OnTasksUpdating();
     void NotifyRunnerWatches(cPlayer* runner);
     void RollThrowError(cPlayer* fielder, COORD3 target, float meter, int animation, int play,
                         int sides, int* bias, int* severity, int* pullsOff);
@@ -593,18 +593,18 @@ protected:
     float GetBallDistanceFromHome();
     bool IsAnyFielderInCode20To27();
     void QueueTask1();
-    void Unk802138AC(float distance, int mode, int option);
-    bool Unk802142C8(int base);
+    void QueueTask29IfNear(float distance, int mode, int option);
+    bool CanLeaveBallForBase(int base);
     void CoverBaseOrFallback(int base, int fallbackBase);
     void QueueFacingTask(float time, int mode, const COORD3* point, int first, int second);
     void QueueWatchTask(float time, int first, int second);
     int GetThrowDepth(cPlayer* player, COORD3 point);
     bool IsWithinFieldingRange(const cPlayer* player, COORD3 target, int wide);
-    int Unk80215F40(cPlayer* player, int user, int hurry, int kind, int* choice);
-    bool Unk80216014(cPlayer* player, COORD3 point, int depth, int user, int hurry, int wide);
-    bool Unk80216134(cPlayer* player, COORD3 point, int depth, int user, int hurry, int wide);
-    int Unk8021638C(cPlayer* player, int hurry, int depth, int wide);
-    int Unk8021646C(cPlayer* player, int hurry, int depth, int wide);
+    int ChooseDoublePlayThrow(cPlayer* player, int user, int hurry, int kind, int* choice);
+    bool CanFlipBall(cPlayer* player, COORD3 point, int depth, int user, int hurry, int wide);
+    bool CanTossBall(cPlayer* player, COORD3 point, int depth, int user, int hurry, int wide);
+    int GetUserThrowAnimation(cPlayer* player, int hurry, int depth, int wide);
+    int GetComputerThrowAnimation(cPlayer* player, int hurry, int depth, int wide);
     bool CanTurnDoublePlay(cPlayer* player, int play);
     int ChooseDoublePlayTurn(cPlayer* player, cPlayer* runner);
     void RaiseChaseRunner(cPlayer* fielder, cPlayer* runner);
@@ -779,9 +779,9 @@ protected:
 
     RecentFielders mRecentFielders; // 0x0AC the last two fielders on the ball
     int mUnkB8;                   // 0x0B8 cleared when processing the ball holder
-    int mUnkBC;                   // 0x0BC flag with an unknown purpose
+    int mAssignmentResetWanted;   // 0x0BC ResetAssignments works only while it is set
     int mUnkC0;                   // 0x0C0 state code that gates the selected fielder
-    cFielderAIUnkC4 mBaseControls; // 0x0C4 defending-side control history
+    cThrowControls mBaseControls;  // 0x0C4 what the user holds to throw, and the throw meter
     float mAssistTime;            // 0x0E8 seconds the game still runs the user's fielder for them
     float mUnkEC;                 // 0x0EC cleared on reset
     float mWindDownTime;          // 0x0F0 random seconds set as the play winds down, else -1

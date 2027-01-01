@@ -42,7 +42,7 @@ public:
     void SetRating(int key, int value);
     void SetUpZones(cTPScene* scene);
 
-    void SetUnk24(int i, int value) {
+    void SetZoneKey(int i, int value) {
         mUnk24[i] = value;
     }
 };

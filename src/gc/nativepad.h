@@ -51,7 +51,7 @@ public:
     virtual float GetAxis(int axis);
     virtual void SetAxis(int axis, float value);
     virtual const char* GetBackendName() { return gPadBackendName; }
-    virtual int Slot11() { return 0; }
+    virtual int UnusedQuery1() { return 0; }
     virtual float GetViewHeading() { return mState.mViewHeading; }
     virtual void SetViewHeading(float heading) { mState.mViewHeading = heading; }
     virtual int GetButtonAxis(int button);

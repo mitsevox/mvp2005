@@ -24,7 +24,7 @@ extern void (*ReconIntra)(short *, unsigned char *, const short *, int);
 extern void (*ReconInter)(short *, unsigned char *, const unsigned char *, const short *, int);
 extern void (*ReconInterHalfPixel2)(short *, unsigned char *, const unsigned char *,
                                     const unsigned char *, const short *, int);
-extern void (*gUnk806EF420)(void);
+extern void (*gUnusedRoutine)(void);
 extern void (*ClearSysState)(void);
 extern void (*ReconBlock)(const short *, const short *, unsigned char *, int);
 extern void (*SubtractBlock)(const unsigned char *, short *, int);

@@ -26,13 +26,13 @@ public:
     cThrowGoal* SetDestination(COORD3 destination);
     void SetTargetPlayer(cPlayer* player);
     cThrowGoal* SelectAnimation(int animation);
-    void SetUnk60(int value) { mUnk60 = value; }
+    void SetPlaysOnlyAnimation(int value) { mPlaysOnlyAnimation = value; }
     int GetThrowDifficulty(cPlayer* player);
     float GetThrowSpeed();
     int GetThrowDifficultyForPlayer(cPlayer* player);
     // The throw asked for, an eThrowStyle.
     int GetAnimation() const { return mAnimation; }
-    int GetUnk54() const { return mUnk54; }
+    int GetInjuryKind() const { return mInjuryKind; }
 
 private:
     void SetPlayRate(cPlayer* player);
@@ -47,10 +47,10 @@ private:
     int mAnimation;         // 0x48: an eThrowStyle
     cPlayer* mReceiver;     // 0x4C: who the ball goes to, 0 for a throw to a point
     cPlayer* mRunner;       // 0x50: the runner a throw jumps over
-    unsigned int mUnk54;    // 0x54: ReleaseBall rolls for the double play injury at 2
+    unsigned int mInjuryKind; // 0x54: at 2 ReleaseBall rolls for the double play injury
     float mStartTime;       // 0x58: when the throw was asked for, in seconds
     float mStartHeading;    // 0x5C: the way the thrower faced before it
-    int mUnk60;             // 0x60: word cleared when the action is prepared
+    int mPlaysOnlyAnimation; // 0x60: 1 for the animation of a throw with no target
 };
 
 #endif

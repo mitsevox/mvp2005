@@ -477,14 +477,14 @@ void cBullpenPair::PrepareWalkToMound(cPlayerAction* walk) {
     cMoveGoal* move = walk->StartMove();
     move->SetDestination(mMound);
     move->SetDirection(mPitchDirection);
-    move->SetUnk38(1);
-    move->SetUnk34(1);
+    move->SetPace(1);
+    move->SetStartPace(1);
 
     cStandGoal* stand = walk->GetNext()->StartStand();
     stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
-    stand->SetUnk38(1);
-    stand->SetUnk34(1);
+    stand->SetPace(1);
+    stand->SetStartPace(1);
 }
 
 // Sets the pitcher walking to the mound.
@@ -513,7 +513,7 @@ void cBullpenPair::QueuePitch() {
     windup->SetDirection(mPitchDirection);
 #line 919
     float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
-    windup->SetUnk48(roll < 0.5f ? 1 : 2);
+    windup->SetDelivery(roll < 0.5f ? 1 : 2);
     InstallOwnedAction(pitch);
 
     cPlayerAction* crouch = mCatcher->TakePooledActions(1);
@@ -532,9 +532,9 @@ void cBullpenPair::PlanReturnCatch(COORD3* point, float* time) {
     cPlayerAction* action = followThrough->GetNext();
     cCatchGoal* goal = action->StartCatch();
     goal->SetTimeLeft(0.0f);
-    goal->SetUnk38(3);
-    goal->SetUnk34(3);
-    goal->SetUnk40(9);
+    goal->SetPace(3);
+    goal->SetStartPace(3);
+    goal->SetAllowance(9);
     goal->SelectAnimation8();
     COORD3 position = gZeroCoord3;
     action->PredictEvent(4, time, point, &position, 0);
@@ -587,8 +587,8 @@ void cBullpenPair::QueueReturnThrow() {
     cStandGoal* stand = action->GetNext()->StartStand();
     stand->SetPose(kPoseCatcherStand);
     stand->SetDirection(Scale(mPitchDirection, -1.0f));
-    stand->SetUnk38(1);
-    stand->SetUnk34(1);
+    stand->SetPace(1);
+    stand->SetStartPace(1);
     InstallOwnedAction(first);
 }
 
@@ -607,9 +607,9 @@ void cBullpenPair::PrepareCatch() {
     goal->SetDestination(meeting);
     goal->SetTime(mScene->GetFrameTime() + time);
     goal->SelectAnimation(kCatchPitch);
-    goal->SetUnk38(3);
-    goal->SetUnk34(3);
-    goal->SetUnk40(9);
+    goal->SetPace(3);
+    goal->SetStartPace(3);
+    goal->SetAllowance(9);
     InstallOwnedAction(action);
 }
 
@@ -623,15 +623,15 @@ void cBullpenPair::PrepareReturnCatch() {
     goal->SetFacing(mPitchDirection, gZeroCoord3);
     goal->SetDestination(target);
     goal->SetTime(time);
-    goal->SetUnk38(3);
-    goal->SetUnk34(3);
-    goal->SetUnk40(9);
+    goal->SetPace(3);
+    goal->SetStartPace(3);
+    goal->SetAllowance(9);
     goal->SelectAnimation8();
 
     cStandGoal* stand = first->GetNext()->StartStand();
     stand->SetPose(kPoseMound);
     stand->SetDirection(mPitchDirection);
-    stand->SetUnk38(1);
-    stand->SetUnk34(1);
+    stand->SetPace(1);
+    stand->SetStartPace(1);
     InstallOwnedAction(first);
 }

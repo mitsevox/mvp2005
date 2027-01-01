@@ -55,7 +55,7 @@ float gBatPlane = 18.0f;
 // Shows the last swing's timing, aim and contact quality on screen.
 bool gAbbrvSwingCalcs = false;
 // Nothing in the game reads this one.
-int gUnk8061CBCC = 0;
+int gUnusedBatterWord = 0;
 // Keeps the player from holding up a swing.
 int gDisableCheckSwings = 0;
 // What the last swing was worked out from.
@@ -168,7 +168,7 @@ void cBatterAI::SetUpCurrentBatter() {
 void cBatterAI::OnPitchCountdownStarted() {
     mCPU.OnPitchCountdownStarted();
     mFinishReason = 0;
-    cAIManagerUnk8& event = mAIManager->mUnk8;
+    cAIPitchState& event = mAIManager->mPitchState;
     event.mUnkC = 0;
     if (mState == 9 || mState == 7)
         SetState(0);
@@ -261,7 +261,8 @@ void cBatterAI::StartBallInPlay(int unused) {
 // two outs.
 void cBatterAI::OnPitchBounce() {
     mCPU.OnPitchBounce();
-    if (mOffer.CountsAsSwing() == 1 && mAIManager->mUnk8.mStrikesBeforePitch == *gStrikesForOut - 1) {
+    if (mOffer.CountsAsSwing() == 1
+        && mAIManager->mPitchState.mStrikesBeforePitch == *gStrikesForOut - 1) {
         if (!mScene->mPlayers[10] || mScene->mBackend->mGame.mState->mState.mOuts == 2)
             SetState(9);
     }
@@ -365,7 +366,7 @@ void cBatterAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason) {
     if (runner != mScene->GetCurrentBatter()) {
         cPlayerRunner& movement = *runner;
         int target = movement.mTargetBase;
-        if (target <= movement.Unk8035E318()) {
+        if (target <= movement.GetOwnBase()) {
             bool atPlate = batterRunner && batterRunner->mTargetBase < 0 && reason == 1;
             if (atPlate || reason == 4)
                 mOutcome.UpdateBatterRunningFlag(runner);
@@ -685,7 +686,7 @@ bool cBatterAI::IsWaitOver() {
     if (kind == 0x94C34DBD || kind == 0x0AB6992B || kind == 0xBB8F4C9B || kind == 0x18AC23C2 ||
         kind == 0x85882CD7 || kind == 0x128EDBC5 || kind == 0x53CFCF84) {
         cPlayerAction* action = mScene->GetCurrentBatter()->TakePooledActions(1);
-        action->StartStep()->SetUnk48(3);
+        action->StartStep()->SetStep(3);
         InstallOwnedAction(action);
     }
     return false;
@@ -767,7 +768,7 @@ void cBatterAI::UpdateState() {
                 mScene->GetCurrentBatter()->mHitBodyPart = BODYPART_NONE;
                 mScene->mUnk700->mUnk3A4->mFinishReason = 5;
                 SetState(4);
-            } else if (mAIManager->mUnk8.mUnkC == 1 || IsPitchOver() == 1) {
+            } else if (mAIManager->mPitchState.mUnkC == 1 || IsPitchOver() == 1) {
                 if (mState != 7)
                     SetState(9);
             } else {
@@ -892,14 +893,14 @@ void cBatterAI::FinishSwing(int reason) {
     if (run) {
         if (mScene->mMode == 3) {
             first = batter->TakePooledActions(4);
-            first->StartGesture()->SetUnk48(reason);
+            first->StartGesture()->SetGesture(reason);
             action = first->GetNext();
             batter->SetRunSpeed(59.05512f);
             action->StartAnimationGoal()->SetActionKey(0x2D9F492A);
             action = action->GetNext();
             action->StartWait()->SetLength(1.0f);
             action = action->GetNext();
-            action->StartHide()->SetUnk48(1);
+            action->StartHide()->SetWaitsForAnimation(1);
             InstallOwnedAction(first);
             return;
         }
@@ -907,15 +908,15 @@ void cBatterAI::FinishSwing(int reason) {
             run = false;
         if (run) {
             first = batter->TakePooledActions(2);
-            first->StartGesture()->SetUnk48(reason);
+            first->StartGesture()->SetGesture(reason);
             action = first->GetNext();
-            action->StartHide()->SetUnk48(1);
+            action->StartHide()->SetWaitsForAnimation(1);
             InstallOwnedAction(first);
             return;
         }
     }
     first = batter->TakePooledActions(2);
-    first->StartGesture()->SetUnk48(reason);
+    first->StartGesture()->SetGesture(reason);
     action = first->GetNext();
     cStandGoal* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
@@ -2996,9 +2997,9 @@ int cBatterAI::CheckForStep() {
             first = action = batter->TakePooledActions(2);
             cBatterStepGoal* move = action->StartStep();
             if (closer)
-                move->SetUnk48(1);
+                move->SetStep(1);
             else
-                move->SetUnk48(2);
+                move->SetStep(2);
             action = action->GetNext();
             cStandGoal* stand = action->StartStand();
             stand->SetDirection(GetBatterFacing());
@@ -3126,7 +3127,7 @@ void cBatterAI::CheckSwing() {
     cPlayerAction* first;
     cPlayerAction* action;
     first = action = batter->TakePooledActions(2);
-    action->StartSwing()->SetUnk48(2);
+    action->StartSwing()->SetSwingKind(2);
     action = action->GetNext();
     cStandGoal* stand = action->StartStand();
     stand->SetDirection(GetBatterFacing());
@@ -3146,7 +3147,7 @@ void cBatterAI::StartSwing() {
     first = action = batter->TakePooledActions(2);
     if (mSwing.mKind == 2) {
         mOffer.ChangeKind(OFFER_BUNT);
-        action->StartSwing()->SetUnk48(1);
+        action->StartSwing()->SetSwingKind(1);
     } else {
         if (mSwing.mSwingClass == 5)
             mOffer.ChangeKind(OFFER_BUNT_OFF_SWING);

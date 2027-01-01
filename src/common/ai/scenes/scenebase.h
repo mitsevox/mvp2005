@@ -41,8 +41,8 @@ public:
     virtual void UpdateScripts() {}
     // Moves each layer's clock on by a frame.
     virtual void UpdateLayers();
-    virtual int GetUnkA8() { return 0; }
-    virtual COORD3 GetUnkB0()
+    virtual int GetUnusedNumber() { return 0; }
+    virtual COORD3 GetUnusedPoint()
     {
         COORD3 position = { 0.0f };
         return position;

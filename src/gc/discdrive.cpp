@@ -119,7 +119,7 @@ cPlatformDriveState* gDriveState = 0;
 // The last answer of the disc drive. Nothing reads it.
 int gLastDriveStatus = 0;
 // Nothing reads or writes it.
-int gUnk8060F700 = 1;
+int gUnusedDriveWord = 1;
 // How to restart the console (a ResetRequest), or 0 for no restart.
 int gResetRequest = 0;
 // Set once the reset button is pressed, so that the game sees it let go. Nothing clears it.

@@ -12,7 +12,7 @@ unsigned int cPadInput::sBackendWord;
 
 // How far a stick has to go before it counts: 1 measures the push, 0 each of its two lines.
 int gUseRadialDeadZone = 1;
-int gUnk8061F67C = 0; // nothing reads it
+int gUnusedPadWord = 0; // nothing reads it
 
 // Fills the next entry of the mapping table: the two buttons behind a control, how each is read, and
 // how they make one value. The scale stays at its starting value of 1.

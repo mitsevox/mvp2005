@@ -40,12 +40,12 @@ public:
     }
     // Describes the animation for the pose in up to capacity records; returns how many it filled.
     virtual int Describe(cWarpPlayback* playback, int capacity) { return 0; }
-    virtual cAnimAsset* AssetSlot17() { return 0; }
+    virtual cAnimAsset* AsAnimationAsset() { return 0; }
     // The record itself when it is a cAnimation, else 0.
     virtual cAnimation* GetAnimation() { return 0; }
-    virtual cAnimAsset* AssetSlot19() { return 0; }
-    virtual cAnimAsset* AssetSlot20() { return 0; }
-    virtual cAnimAsset* AssetSlot21() { return 0; }
+    virtual cAnimAsset* AsUnusedAsset1() { return 0; }
+    virtual cAnimAsset* AsUnusedAsset2() { return 0; }
+    virtual cAnimAsset* AsSubContainerAsset() { return 0; }
     // The record itself when it is a cSubContainer, else 0.
     virtual cSubContainer* GetSubContainer() { return 0; }
     virtual int IsAsset() { return 1; }

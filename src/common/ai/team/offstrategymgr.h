@@ -168,7 +168,7 @@ private:
     void Reset();
     void ResetPitchStrategy();
     // Empty in this build. Called before each look at a play.
-    void Unk801AE75C();
+    void OnConsiderPlay();
 
     // Each returns the play it settles on, or kStrategyUndecided.
     int ConsiderHitAndRun();

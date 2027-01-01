@@ -130,7 +130,7 @@ void cScriptPlayback::Cleanup()
         mView->mVisible = 0;
     mScene->GetLayer(cTPScene::kMainLayer)->SetViewport(gFullScreenViewportName);
     if (mScene->GetLayer(cSceneBase::kJumboLayer) == mView)
-        gRenderManager->Unk80316BC0(1);
+        gRenderManager->SetUnusedState(1);
     if (mScene->GetLayer(cTPScene::kMainLayer) == mView) {
         gRenderManager->GetDepthOfField().SetFrom(0);
         if (GetSceneType() != kSceneTypePreviewStadium)
@@ -179,8 +179,8 @@ int cScriptPlayback::IsPlayingPan()
     return playing;
 }
 
-// Checks every context for one script whose name is not known.
-int cScriptPlayback::Unk8016AD44()
+// Whether one of the contexts plays the script that shows the ball's path in the inset.
+int cScriptPlayback::IsBallPathScriptPlaying()
 {
     int playing = 0;
     for (int i = 0; i < 3; ++i) {

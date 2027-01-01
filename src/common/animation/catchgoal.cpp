@@ -74,8 +74,8 @@ void cCatchGoal::Reset()
     mDriftX = 0.0f;
     mFlag9 = 0;
     mStartTime = 0.0f;
-    mUnk9C = -1;
-    mUnkA0 = -1;
+    mBaseMode = -1;
+    mBase = -1;
     mTargetPoint = gZeroCoord3;
     mUseTargetPoint = 0;
     mFlag23 = 0;
@@ -241,50 +241,50 @@ void cCatchGoal::SetStanding()
 }
 
 // Selects a table point and restores the secondary request mode to its default.
-cCatchGoal* cCatchGoal::Unk8027DF88(int index)
+cCatchGoal* cCatchGoal::CatchForBase(int index)
 {
-    mUnkA0 = index;
-    mUnk9C = -1;
+    mBase = index;
+    mBaseMode = -1;
     mFlag14 = 1;
     return this;
 }
 
 // Sets the target point index for the secondary mode 0 request.
-cCatchGoal* cCatchGoal::Unk8027DFA8(int index)
+cCatchGoal* cCatchGoal::CatchForBaseMode0(int index)
 {
-    mUnkA0 = index;
-    mUnk9C = 0;
+    mBase = index;
+    mBaseMode = 0;
     return this;
 }
 
 // Supplies an explicit target point for the secondary mode 0 request.
-void cCatchGoal::Unk8027DFBC(int index, const COORD3& point)
+void cCatchGoal::CatchForBaseMode0At(int index, const COORD3& point)
 {
     mTargetPoint = point;
     mUseTargetPoint = 1;
-    Unk8027DFA8(index);
+    CatchForBaseMode0(index);
 }
 
 // Sets the target point index for the secondary mode 1 request.
-cCatchGoal* cCatchGoal::Unk8027E008(int index)
+cCatchGoal* cCatchGoal::CatchForBaseMode1(int index)
 {
-    mUnkA0 = index;
-    mUnk9C = 1;
+    mBase = index;
+    mBaseMode = 1;
     return this;
 }
 
 // Supplies an explicit target point for the secondary mode 1 request.
-void cCatchGoal::Unk8027E01C(int index, const COORD3& point)
+void cCatchGoal::CatchForBaseMode1At(int index, const COORD3& point)
 {
     mTargetPoint = point;
     mUseTargetPoint = 1;
-    Unk8027E008(index);
+    CatchForBaseMode1(index);
 }
 
 // Selects the table point and retains the secondary mode.
-void cCatchGoal::SetUnkA0(int index)
+void cCatchGoal::SetBase(int index)
 {
-    mUnkA0 = index;
+    mBase = index;
 }
 
 // Updates the catch option selected by fielding task kind 20.
@@ -313,7 +313,7 @@ int cCatchGoal::Update(cPlayer* player)
                 return 1;
             }
         }
-        mUnk0C = 1;
+        mStage = 1;
     }
     if (mFlag12)
         ShowDebugText(1.0f / 60.0f, 0.3f, 0.3f, "Fail To Catch Assignment");
@@ -327,16 +327,16 @@ int cCatchGoal::Update(cPlayer* player)
             }
         }
     }
-    if (mUnk0C <= 1) {
+    if (mStage <= 1) {
         player->SetPlayRate(-1.0f);
         if (HasFlag12() && !(mAnimation >= kCatchWallLowBall && mAnimation <= kCatchWallLow)) {
             mFlag24 = 1;
-            PassUseUnk7C(1);
-            PassUnk7C(player->mFloat728);
+            PassUseTopSpeed(1);
+            PassTopSpeed(player->mFloat728);
         }
-        PassUnk38(mUnk38);
-        PassUnk34(mUnk34);
-        PassUnk40(5);
+        PassPace(mPace);
+        PassStartPace(mStartPace);
+        PassAllowance(5);
         if (!mUseAnimation) {
             ChooseCatch(player, 0);
             if (mFlag10)
@@ -364,7 +364,7 @@ int cCatchGoal::Update(cPlayer* player)
         mStartTime = GetCombinedTime() - mTimeToCatch;
     else
         mStartTime = now;
-    if (mUnk0C <= 2) {
+    if (mStage <= 2) {
         if (!mFlag28) {
             if (!UpdateMovement(player))
                 return 1;
@@ -389,14 +389,14 @@ int cCatchGoal::Update(cPlayer* player)
     unsigned int before = 0;
     unsigned int state = GetState(mAnimation, player, 0, &first, &second, &before);
     mTimeToCatch = GetTimeToEvent(player, state);
-    if (mHasTime && mUnk0C <= 2) {
+    if (mHasTime && mStage <= 2) {
         float rate = GetRateNeeded(player, now);
         if (ChangeCatch(player, rate) != 0.0f) {
             state = GetState(mAnimation, player, 0, &first, &second, &before);
             mTimeToCatch = GetTimeToEvent(player, state);
         }
     }
-    RaiseUnk0C(3);
+    RaiseStage(3);
     float left = 0.0f;
     if (mHasTime)
         left = GetCombinedTime() - now;
@@ -405,8 +405,8 @@ int cCatchGoal::Update(cPlayer* player)
     if (mAnimation == kCatchAtBase)
         PlayAtBase(player, kind, left);
     if (node->mKindId == state)
-        RaiseUnk0C(4);
-    if (mUnk0C <= 3) {
+        RaiseStage(4);
+    if (mStage <= 3) {
         switch (mAnimation) {
         case kCatchAtBase:
         case kCatchPitch:
@@ -448,7 +448,7 @@ int cCatchGoal::Update(cPlayer* player)
         player->SetCatchWindow(2.0f, 1, this);
     else
         player->SetCatchWindow(2.0f, 0, this);
-    RaiseUnk0C(4);
+    RaiseStage(4);
     if (player->mSlot != kSlotBullpenCatcher && scene->mBall->mAction == BALL_HIT) {
         switch (mAnimation) {
         case kCatchPitch:
@@ -654,7 +654,7 @@ float cCatchGoal::LimitPlayRate(cPlayer* player, float rate)
         least = 0.6f;
         most = 1.5f;
     }
-    if (mUnk0C <= 3)
+    if (mStage <= 3)
         least = least < 0.75f ? 0.75f : least;
     float limited = CLAMP(rate, least, most);
     return limited;
@@ -665,7 +665,7 @@ float cCatchGoal::LimitPlayRate(cPlayer* player, float rate)
 float cCatchGoal::ChangeCatch(cPlayer* player, float rate)
 {
     bool changed = 0;
-    if (mUnk0C <= 2 && IsStandingCatch()) {
+    if (mStage <= 2 && IsStandingCatch()) {
         cBallActor* ball = (cBallActor*)GetWatchedObject(player);
         int giveUp = 0;
         if (mFlag12) {
@@ -697,7 +697,7 @@ float cCatchGoal::ChangeCatch(cPlayer* player, float rate)
             changed = 1;
         }
     }
-    if (mAnimation == kCatch26 && mUnk0C <= 3 && rate > 1.5f) {
+    if (mAnimation == kCatch26 && mStage <= 3 && rate > 1.5f) {
         mAnimation = kCatch26Missed;
         changed = 1;
         mFlag12 = 1;
@@ -714,7 +714,7 @@ void cCatchGoal::PlayAtBase(cPlayer* player, int kind, float left)
     switch (kind) {
     case 0xCA50EF74:
     case 0x9FE2E6D1:
-        if (mUnk0C <= 3)
+        if (mStage <= 3)
             turn = 1;
         break;
     case 0x7942CA79:
@@ -782,7 +782,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
         case kCatch26Missed:
             break;
         default:
-            if (mUnk0C <= 3 && mMovement->mHasDestination)
+            if (mStage <= 3 && mMovement->mHasDestination)
                 mMovement->SelectMovement(player, target, 1, time, points, selection, pointCount);
             break;
         }
@@ -946,7 +946,7 @@ unsigned int cCatchGoal::GetState(int animation, cPlayer* player, cChooseTarget*
             *first = 0x7133B4CB;
         break;
     case kCatchAtBase: {
-        switch (mUnk9C) {
+        switch (mBaseMode) {
         case 0:
             state = 0xCA50EF74;
             break;
@@ -1173,7 +1173,7 @@ void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
 void cCatchGoal::SetHoldRunner(cPlayer* player)
 {
     player->mChooserValues.SetInUse(kValue45, 0);
-    if (mHasBasePlay && mBasePlay.mUnk2C == 2 && mUnkA0 == 0) {
+    if (mHasBasePlay && mBasePlay.mUnk2C == 2 && mBase == 0) {
         cTPScene* scene = player->mScene;
         int force = 0;
         if (scene->mUnk700->mRunnerAI->GetLeadingRunnerBySlot()->mSlot == 9)
@@ -1332,9 +1332,9 @@ void cCatchGoal::ChooseCatch(cPlayer* player, cChooseTarget* target)
         float facing = player->mNodes618[0]->GetHeading();
         mMovement->ClearResult();
         mMovement->SetDestination(Add(from, Scale(HeadingDirection(facing), 144.0f)));
-        mMovement->mUnk38 = kPaceRun;
+        mMovement->mPace = kPaceRun;
         mMovement->mBarredModes = kModeStand | kModeTurn | kModeStep;
-        mUnk0C = 1;
+        mStage = 1;
         mFlag10 = 1;
     } else {
         PlanCatch(player, 0);
@@ -1372,7 +1372,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
     int runningPace;
     int standingPace;
     int pace;
-    pace = runningPace = standingPace = mUnk38;
+    pace = runningPace = standingPace = mPace;
     float distanceSquared = 0.0f;
     if (hasPoint) {
         distanceSquared = FlatLengthSquared(Subtract(point, position));
@@ -1391,7 +1391,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
         float fast = 440.0f * 440.0f;
         isFast = LengthSquared(ball->GetVelocityAfter(left)) > fast;
     }
-    if (mUnk9C != -1) {
+    if (mBaseMode != -1) {
         // A throw to a base: the foot goes on it.
         mCatchMode = kCatchModeStand;
         mAnimation = kCatchAtBase;
@@ -1438,7 +1438,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                 // It is this already.
                 mCatchMode = kCatchModeStand;
                 pace = kPaceSprint;
-                mUnk3C = pace;
+                mChosenPace = pace;
                 SetStart(&start, player, target, standing, 0, 0, 0);
                 reaches = PlanFrom(player, target, &start);
                 speed = mMovement->CalculateMovementSpeed(player, target, pace, 0);
@@ -1462,7 +1462,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                 if (!reaches || IsTooFast(player, speed, length, target, 0)) {
                     mCatchMode = kCatchModeRun;
                     pace = kPaceSprint;
-                    mUnk3C = pace;
+                    mChosenPace = pace;
                     mUnk94 = 10;
                     SetStart(&start, player, target, running, 0, 0, 0);
                     reaches = PlanFrom(player, target, &start);
@@ -1484,7 +1484,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                 && runningPace <= kPaceSprint) {
                 mCatchMode = kCatchModeRun;
                 pace = kPaceSprint;
-                mUnk3C = pace;
+                mChosenPace = pace;
                 mUnk94 = 10;
                 SetStart(&start, player, target, running, 0, 0, 0);
                 reaches = PlanFrom(player, target, &start);
@@ -1496,7 +1496,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                 float way = Heading(Subtract(point, position));
                 float startSpeed = player->mFloat728;
                 pace = kPaceSprint;
-                mUnk3C = pace;
+                mChosenPace = pace;
                 mCatchMode = kCatchModeRunIn;
                 SetStart(&start, player, target, running, &point, &way, &startSpeed);
                 reaches = PlanFrom(player, target, &start);
@@ -1513,7 +1513,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                     reaches = PlanFrom(player, target, &start);
                     speed = mMovement->CalculateMovementSpeed(player, target, pace, &length);
                 }
-                mMovement->SetUnk78(player->mFloat728);
+                mMovement->SetLowestSpeed(player->mFloat728);
                 if (!reaches
                     || IsTooSlow(player, speed, length, target, position, point, facing,
                                  hasDirection, mJogs)) {
@@ -1523,11 +1523,11 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                     mCatchMode = kCatchModeRun;
                     if (pace == kPaceAllOut)
                         pace = kPaceSprint;
-                    mUnk3C = pace;
+                    mChosenPace = pace;
                     bool isSet = false;
                     SetStart(&start, player, target, running, 0, 0, 0);
                     reaches = PlanFrom(player, target, &start);
-                    mMovement->SetUnk78(-1.0f);
+                    mMovement->SetLowestSpeed(-1.0f);
                     speed = mMovement->CalculateMovementSpeed(player, target, kPaceSprint, &length);
                     if (reaches
                         && (IsAnimationCode3_4_7Or16(player, 0) || IsAnimationCode20(player, 0)
@@ -1547,13 +1547,13 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
                     // Else run there at a sprint and wait for the ball.
                     if (!isSet) {
                         pace = kPaceSprint;
-                        mUnk3C = pace;
+                        mChosenPace = pace;
                         mCatchMode = kCatchModeWait;
                         SetStart(&start, player, target, standing, &point, 0, 0);
                         PlanFrom(player, target, &start);
                         mMovement->mHasDirection = 0;
                         mMovement->SetSetOffTime(-1.0f);
-                        mMovement->SetUnk78(player->mFloat724);
+                        mMovement->SetLowestSpeed(player->mFloat724);
                         if (mFlag22) {
                             speed = mMovement->CalculateMovementSpeed(player, target, kPaceSprint,
                                                                       &length);
@@ -1569,7 +1569,7 @@ void cCatchGoal::PlanCatch(cPlayer* player, cChooseTarget* target)
         }
     }
     if (mHasBasePlay && mBasePlay.mUnk20 == 7)
-        mMovement->SetUnk78(player->mFloat724);
+        mMovement->SetLowestSpeed(player->mFloat724);
 }
 
 // Notes how near the catch is, from the square of the distance to it: an outfielder's is near
@@ -1703,7 +1703,7 @@ int cCatchGoal::IsTooFast(cPlayer* player, float speed, float distance, cChooseT
             least = walk;
         else if (mFlag14)
             least = run;
-        if (GetUnk38() == kPaceAllOut) {
+        if (GetPace() == kPaceAllOut) {
             float rate = player->GetRunRate(kPaceRun) - 39.37008f;
             if (running)
                 rate = player->GetRunRate(kPaceJog);
@@ -1976,7 +1976,7 @@ bool cCatchGoal::PlanRun(cPlayer* player, cChooseTarget* target)
         mMovement->SetDestination(spot);
         mMovement->SetDirection(way);
         if (mHasDirection)
-            mMovement->SetUnk8C(GetDirection());
+            mMovement->SetFinalDirection(GetDirection());
         float start;
         float at = GetCombinedTime();
         if (at > 0.0f) {
@@ -2018,7 +2018,7 @@ int cCatchGoal::PickAnimation(int mode, cPlayer* player, cChooseTarget* target)
 {
     if (mode == kCatchModeUnset)
         mode = kCatchModeStand;
-    int pace = GetUnk38();
+    int pace = GetPace();
     // Not used: each catch at the wall asks for the place again.
     COORD3 start;
     GetStart(player, target, &start, 0, 0, 0, 0, 0);
@@ -2120,7 +2120,7 @@ COORD3 cCatchGoal::GetCatchTargetPoint()
 {
     if (mUseTargetPoint)
         return mTargetPoint;
-    return kBasePositions[mUnkA0];
+    return kBasePositions[mBase];
 }
 
 // Turns a player who waits for the ball towards the facing asked for, when they are more than 10
@@ -2237,7 +2237,7 @@ bool cCatchGoal::HasSameGoal(const cCatchGoal* other)
     if (mUseAnimation && other->mUseAnimation)
         return mAnimation == other->GetAnimation();
     if (mHasDestination && other->mHasDestination && mFlag12 == other->mFlag12
-        && HasFlag13() == other->HasFlag13() && mUnk9C == other->GetUnk9C()) {
+        && HasFlag13() == other->HasFlag13() && mBaseMode == other->GetBaseMode()) {
         COORD3 point = GetDestination();
         COORD3 otherPoint = other->GetCatchPoint();
         COORD3 offset = Subtract(point, otherPoint);
@@ -2264,17 +2264,17 @@ void cCatchGoal::SetBasePlay(const cBasePlaySetup& setup)
     if (mHasBasePlay && mBasePlay.mUnk2C == 3
         && !(mBasePlay.mUnk28 >= 4 && mBasePlay.mUnk28 <= 6))
         mFlag12 = 1;
-    mUnk9C = -1;
+    mBaseMode = -1;
     switch (setup.mUnk20) {
     case 0:
         break;
     case 2:
-        mUnk9C = 1;
+        mBaseMode = 1;
         mTargetPoint = setup.mBasePoint;
         mUseTargetPoint = 1;
         break;
     case 3:
-        mUnk9C = 0;
+        mBaseMode = 0;
         mTargetPoint = setup.mBasePoint;
         mUseTargetPoint = 1;
         break;
@@ -2390,7 +2390,7 @@ float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 
                                  int quick, int)
 {
     float time = 0.0f;
-    float speed = player->GetRunRate(mUnk38);
+    float speed = player->GetRunRate(mPace);
     int hasLastStep;
     switch (play) {
     case 2:

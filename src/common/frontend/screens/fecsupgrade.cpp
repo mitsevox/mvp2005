@@ -87,7 +87,7 @@ void cFECsUpgrade::ShowLevel(int level) {
     cFEText* total = mInfo->Get("TOTAL", true)->AsText();
     FormatResale(text);
     total->SetText(text);
-    if (mUpgrade->Unk70()) {
+    if (mUpgrade->HasNumberedLevels()) {
         if (level == current && level != 0)
             mNavBar->Add(0, 3750, COMMAND_SELL);
         else if (level < current)
@@ -125,17 +125,17 @@ void cFECsUpgrade::AskAboutLevel(int command) {
     if (command == COMMAND_SELL_ABOVE) {
         int level = mLevels->GetRow();
         FormatResale(money);
-        if (mUpgrade->Unk70())
+        if (mUpgrade->HasNumberedLevels())
             USTR_sprintf(question, locale->GetText(5331), level + 1, money);
     } else if (command == COMMAND_SELL) {
         int level = mUpgrade->GetLevel();
         float value = mUpgrade->GetLevelResaleValue(level);
         FormatMoney(money, value, 0, 3);
-        if (mUpgrade->Unk70())
+        if (mUpgrade->HasNumberedLevels())
             USTR_sprintf(question, locale->GetText(5329), level + 1, money);
     } else if (command == COMMAND_BUY) {
         int level = mLevels->GetRow();
-        if (mUpgrade->Unk70()) {
+        if (mUpgrade->HasNumberedLevels()) {
             float balance = gDatabase->GetOwnerFinances()->GetLedger()->GetBalance();
             if (balance < mUpgrade->GetItem(level)->mPrice)
                 possible = 0;
@@ -193,7 +193,7 @@ void cFECsUpgrade::SellLevels() {
         int row = mLevels->GetRow();
         if (row == level) {
             mUpgrade->SellLevel(row);
-        } else if (mUpgrade->Unk70()) {
+        } else if (mUpgrade->HasNumberedLevels()) {
             for (int i = mUpgrade->GetLevel(); i > row; i--)
                 mUpgrade->SellLevel(i);
         }
@@ -216,7 +216,7 @@ void cFECsUpgrade::BuyLevel() {
 // one of these can be picked.
 void cFECsUpgrade::UpdateLevels() {
     int level = mUpgrade->GetLevel();
-    if (mUpgrade->Unk70()) {
+    if (mUpgrade->HasNumberedLevels()) {
         for (int i = 0; i < mUpgrade->GetLevelCount(); i++) {
             cFETextButton* button =
                 mLevels->GetCell(i, 0)->GetType(FEELEMENT_TEXT_BUTTON, true)->AsTextButton();

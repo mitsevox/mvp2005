@@ -33,7 +33,7 @@ void cFEVideoOptions::OnEnter() {
     navBar->Add(2, 15216);
     mCell = Get("CELL", true)->AsGridGroup();
     mPopup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    Unk804DE138();
+    OnOptionsChanged();
 }
 
 // Has nothing of its own to do each frame.
@@ -62,7 +62,7 @@ bool cFEVideoOptions::OnBack(int pad) {
 // Meant to put the options back, but what it calls is empty.
 bool cFEVideoOptions::OnButton2(int pad) {
     FrontendAudio::Get()->Play(157);
-    Unk804DE138();
+    OnOptionsChanged();
     return true;
 }
 
@@ -72,7 +72,7 @@ bool cFEVideoOptions::OnClick(cFEElement* element) {
 }
 
 // Does nothing.
-void cFEVideoOptions::Unk804DE138() {}
+void cFEVideoOptions::OnOptionsChanged() {}
 
 // Does nothing.
 void cFEVideoOptions::OnChoiceChanged() {}

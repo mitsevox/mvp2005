@@ -22,11 +22,11 @@
 
 // Seven tables of ranges between 0 and 4, which nothing in the game reads. Each has five rows, and
 // most of the ranges rise from the first row to the last.
-struct cUnkRange {
+struct cNumberRange {
     int mLow;
     int mHigh;
 };
-static cUnkRange sUnk8061AE04[2][5][5] = {
+static cNumberRange sUnreadRanges1[2][5][5] = {
     {
         { { 0, 1 }, { 0, 2 }, { 0, 1 }, { 0, 1 }, { 0, 2 } },
         { { 0, 2 }, { 0, 1 }, { 0, 2 }, { 0, 2 }, { 0, 1 } },
@@ -42,7 +42,7 @@ static cUnkRange sUnk8061AE04[2][5][5] = {
         { { 2, 4 }, { 3, 4 }, { 2, 4 }, { 3, 4 }, { 2, 4 } },
     },
 };
-static cUnkRange sUnk8061AF94[5][5][4] = {
+static cNumberRange sUnreadRanges2[5][5][4] = {
     {
         { { 1, 2 }, { 0, 2 }, { 0, 1 }, { 0, 1 } },
         { { 2, 3 }, { 0, 2 }, { 0, 1 }, { 0, 1 } },

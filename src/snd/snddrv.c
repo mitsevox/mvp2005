@@ -32,7 +32,7 @@ float gVariableTimerClock = 0.1f;
 int gSoundMemoryReady = 0;
 
 // Nothing reads it.
-int gUnk80625C74 = 0;
+int gUnusedDriverWord = 0;
 
 SNDDRVSTATE snddrv __attribute__((aligned(32)));
 

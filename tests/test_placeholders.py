@@ -2,7 +2,8 @@
 import unittest
 
 from tools.placeholders import (CLASS_DEF, DECLARATION, SLOT_NAME, class_spans, is_placeholder,
-                                is_placeholder_unit, mangled_class, owner_at, own_name, split_units)
+                                is_placeholder_member, is_placeholder_unit, mangled_class, owner_at,
+                                own_name, split_units)
 
 
 class OwnName(unittest.TestCase):
@@ -34,11 +35,24 @@ class IsPlaceholder(unittest.TestCase):
                      "cLibNode", "cChoice", "GeomVec3", "GeomSphereDef", "cAttributeOverride"):
             self.assertFalse(is_placeholder(name), name)
 
+    def test_format_names_that_end_like_an_offset(self):
+        for name in ("DeltaF1", "DeltaF3", "StatelessF3", "FnDeltaF1", "FnDeltaF3", "FnStatelessF3"):
+            self.assertFalse(is_placeholder(name), name)
+        self.assertTrue(is_placeholder("cDeltaF3"))
+
     def test_slots(self):
         for name in ("Slot8", "ChooserSlot13", "ClipSlot17", "SceneSlot4"):
             self.assertTrue(SLOT_NAME.match(name), name)
         for name in ("SlotCount", "GetSlot", "mSlot"):
             self.assertFalse(SLOT_NAME.match(name), name)
+
+    def test_unused_names_with_a_number(self):
+        for name in ("UnusedQuery7", "GetUnusedNumber1", "gUnusedLoopWord1", "sUnused8061F84C",
+                     "sUnreadRanges2", "GetUnk28", "Slot8"):
+            self.assertTrue(is_placeholder_member(name), name)
+        for name in ("gUnusedList", "DrawUnusedDebugText", "SetUnreadState", "gAptSettings1",
+                     "OnNext2", "OnR3"):
+            self.assertFalse(is_placeholder_member(name), name)
 
     def test_mangled_class(self):
         self.assertEqual(mangled_class("SceneSlot4__10cAnimActor"), "cAnimActor")

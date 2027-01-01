@@ -5,7 +5,7 @@ Snd::A1cSystemDesc *gpA1cSystemDesc = 0;
 // Where their subscriptions are allocated.
 EA::Allocator::IAllocator *gpA1cAllocator = 0;
 // Nothing reads this one.
-int gUnk806251EC = 1;
+int gUnusedEventWord = 1;
 
 namespace Snd {
 

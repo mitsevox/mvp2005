@@ -31,8 +31,9 @@ cFEGridGroup::cFEGridGroup(const char* name, int depth, bool visible, bool enabl
                            int width, int height, int rowCount, int columnCount,
                            int visibleRowCount, int visibleColumnCount, int row, int column,
                            bool wrapsColumns, bool wrapsRows, bool followsPointer, bool keepsTexts,
-                           cMemHeap* heap, cFEScreen* screen, bool flag8, bool flag9, float alpha)
-    : cFEGroup(name, depth, visible, enabled, x, y, width, height, followsPointer, flag8, flag9,
+                           cMemHeap* heap, cFEScreen* screen, bool absolute, bool keepsX,
+                           float alpha)
+    : cFEGroup(name, depth, visible, enabled, x, y, width, height, followsPointer, absolute, keepsX,
                alpha),
       mTextCapacity(100), mCellRowCount(keepsTexts ? visibleRowCount : rowCount),
       mCellColumnCount(keepsTexts ? visibleColumnCount : columnCount), mRowCount(rowCount),

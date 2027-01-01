@@ -1223,14 +1223,14 @@ int PlayState::GetRepeatedPitchMask()
     return mask;
 }
 
-// Always 0. What the parameter would say is unknown.
-int PlayState::Unk8001F904()
+// What a line about the batter takes where one about the pitcher takes the mask above. Always 0.
+int PlayState::GetBatterPitchMask()
 {
     return 0;
 }
 
-// Always 0, as the one before.
-int PlayState::Unk8001F90C()
+// What the lines about a second or third run and about a double play take. Always 0.
+int PlayState::GetEmptyRunsMask()
 {
     return 0;
 }

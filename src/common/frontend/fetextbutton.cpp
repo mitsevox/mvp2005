@@ -8,9 +8,9 @@ cFETextButton::cFETextButton(const char* name, int depth, bool visible, bool ena
                              int alignment, bool wraps, int lineSpacing, const cFloatColor& color,
                              const cFloatColor& pressedColor, const cFloatColor& highlightedColor,
                              const cFloatColor& disabledColor, const cFloatColor& selectedColor,
-                             bool editable, bool upperCase, bool flag8, bool flag9)
+                             bool editable, bool upperCase, bool absolute, bool keepsX)
     : cFEText(name, depth, visible, enabled, x, y, width, height, offsetX, offsetY, font, textId,
-              alignment, color, editable, wraps, lineSpacing, upperCase, flag8, flag9),
+              alignment, color, editable, wraps, lineSpacing, upperCase, absolute, keepsX),
       mNormalColor(color), mHighlightedColor(highlightedColor), mPressedColor(pressedColor),
       mDisabledColor(disabledColor), mSelectedColor(selectedColor)
 {

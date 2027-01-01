@@ -3,7 +3,7 @@
 // Called after a block that the core library takes straight from a heap. A block for a heap that has a
 // slot in the registry comes without the call.
 void (*gAllocationHook)() = 0;
-const char* gUnk8062424C = " #@ "; // nothing reads it
+const char* gUnusedTunablesText = " #@ "; // nothing reads it
 
 // The types of tuning record, and the settings of the one that is being registered.
 int gTuningTypeCount = 0;
@@ -440,7 +440,7 @@ void FinishTuningRecord(unsigned int typeId, unsigned int nameHash, int loaded, 
             cTunables* fresh = cTunables::sTypes[slot]->Create();
             MEM_copy(cTunables::sTypes[slot], fresh, size);
             MEM_free(fresh);
-            record->Slot9();
+            record->OnValuesReplaced();
         }
     }
 }

@@ -57,7 +57,7 @@ public:
     virtual void SetVisible(bool visible);
     virtual void SetEnabled(bool enabled);
     virtual bool CheckPointer(cFEScreen* screen);
-    virtual bool Unk0B8(int value);
+    virtual bool TakesValue(int value);
 
     virtual void AddElement(cFEElement* element);
     virtual void AddAnim(cFEScreenAnim* anim);
@@ -97,10 +97,10 @@ public:
     virtual bool OnNext2(int pad) { return false; }
     virtual bool OnNext2Released(int pad) { return false; }
 
-    virtual bool Unk1F0(int pad) { return false; }
-    virtual bool Unk1F8(int pad) { return false; }
-    virtual bool Unk200(int pad) { return false; }
-    virtual bool Unk208(int pad) { return false; }
+    virtual bool OnR3(int pad) { return false; } // the C stick up on this console
+    virtual bool OnR3Released(int pad) { return false; } // the C stick let go from there
+    virtual bool OnL3Released(int pad) { return false; } // no button on this console
+    virtual bool OnZ(int pad) { return false; }
     // The menu goes through its screens by itself: does what the button to accept does.
     virtual bool OnAutoAdvance(int pad) { return OnAccept(pad); }
 
@@ -125,7 +125,7 @@ public:
     virtual void PrintElements();
     // Whether the screen has no arrangements to look for.
     virtual int HasNoArrangements() { return 0; }
-    virtual void Unk270();
+    virtual void OnBeforeEnterAnim();
 
     // The animation with this name; 0 when the screen has none.
     cFEScreenAnim* FindAnim(const char* name);
@@ -183,7 +183,7 @@ public:
     virtual int GetQuiet() { return mQuiet; }
     // Puts the button for the user profiles on the navigation bar.
     virtual void OfferProfile() {}
-    virtual void Unk298() {}
+    virtual void UnusedMenuHook() {}
 
 private:
     int mQuiet;

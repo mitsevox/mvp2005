@@ -1,5 +1,5 @@
 // An object placed in the world: its matrix, and how its place and turn are saved and blended.
-const char* gUnk80624268 = "Transform"; // nothing reads it
+const char* gUnusedTransformText = "Transform"; // nothing reads it
 
 // The angles are kept in radians, but the matrix is made from degrees.
 void cSceneObject::BuildTransform()

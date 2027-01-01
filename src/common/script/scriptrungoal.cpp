@@ -70,7 +70,7 @@ void cScriptRunGoal::StartRun(cPlayer* player)
         cPlayerAction* action = player->TakePooledActions(1);
         cRunGoal* goal = action->StartMovement4();
         goal->SetSpeedScale(mSpeedPercentage);
-        goal->SetUnk34(1);
+        goal->SetStartPace(1);
         if (mRunToDugout) {
             goal->SetDugoutDestination(player->mInt708, 0);
             goal->EnableFlag13();

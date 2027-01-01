@@ -17,11 +17,11 @@ public:
     virtual int GetHipsNodeIndex() = 0;
     virtual int GetTrajectoryNodeIndex() = 0;
     virtual int GetLeftConstraintNodeIndex() = 0;
-    virtual int Unk80256B90(int value) = 0;
-    virtual int Unk80256B98(int value) = 0;
+    virtual int FilterUnusedValue1(int value) = 0;
+    virtual int FilterUnusedValue2(int value) = 0;
     virtual int GetTransformLimbNodeIndex() = 0;
     virtual int GetBestDetailLevel() = 0;
-    virtual int IsUnk71CPositive() = 0;
+    virtual int IsFaceHidden() = 0;
     virtual bool IsMirrored() = 0;
     virtual int IsShownMirrored() = 0;
     virtual const COORD3& GetModelScale() const = 0;

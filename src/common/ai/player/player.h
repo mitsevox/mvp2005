@@ -330,7 +330,7 @@ public:
     cPlayerActor(int kind, cTPScene* scene);
     virtual ~cPlayerActor() {}
 
-    virtual void Unk8023F298() = 0;
+    virtual void UnusedActorHook() = 0;
     // Describes how the player looks in a field slot (-1: the slot last drawn), so the matching
     // model and textures can be found.
     virtual void FillTextureKey(AssetTextureKey* key, int slot) = 0;
@@ -392,33 +392,33 @@ public:
 
     static float sReturnExtraFeet;
     static float sThrowTargetFeet;
-    static float sUnkD564;
+    static float sUnused1;
     static float sReachFeet;
     static float sSecondCatchFeet;
-    static float sUnkD570;
+    static float sUnused2;
     static float sAssistTimeScale;
-    static float sUnkD578;
-    static float sUnkD57C;
-    static float sUnkD580;
-    static float sUnkD584;
-    static float sUnkD588;
-    static float sUnkD58C;
-    static float sUnkD590;
-    static float sUnkD594;
-    static float sUnkD598;
-    static float sUnkD59C;
-    static float sUnkD5A0;
-    static float sUnkD5A4;
-    static float sUnkD5A8;
+    static float sUnused3;
+    static float sUnused4;
+    static float sUnused5;
+    static float sUnused6;
+    static float sUnused7;
+    static float sUnused8;
+    static float sUnused9;
+    static float sUnused10;
+    static float sUnused11;
+    static float sUnused12;
+    static float sUnused13;
+    static float sUnused14;
+    static float sUnused15;
     static float sRunToBaseFeet;
     static float sStickAimCosine;
-    static float sUnkD5B4;
+    static float sUnused16;
     static float sPlayTimeLimit;
     static float sWindDownLeast;    // the seconds picked when a play winds down, from this
     static float sWindDownMost;     // to this
     static float sReturnWaitScale;  // stretches the wait before a fielder walks back
-    static float sUnkD5C8;
-    static float sUnkD5CC;
+    static float sUnused17;
+    static float sUnused18;
     static float sGivenInfieldFeet;  // how deep a ball counts as hit, for a point that is given
     static float sGivenShallowFeet;
     static float sGivenShallowTime;
@@ -427,7 +427,7 @@ public:
     static float sShallowTime;
     static float sBackupFeet;
     static float sRelayMinimumFeet;
-    static float sUnkD5F0;
+    static float sUnused19;
     static float sRelayFeet;
 };
 
@@ -477,21 +477,21 @@ public:
 };
 
 // The player initializer constructs this record with the table at 0x80660F50.
-class cPlayerTuningUnkCCF0 {
+class cPlayerUnusedTuning {
 public:
-    cPlayerTuningUnkCCF0();
-    virtual ~cPlayerTuningUnkCCF0() {}
+    cPlayerUnusedTuning();
+    virtual ~cPlayerUnusedTuning() {}
 
     // Nothing reads any of these.
-    static float sUnkD790;
-    static float sUnkD794;
-    static float sUnkD798;
-    static float sUnkD79C;
-    static float sUnkD7A0;
-    static float sUnkD7A4;
-    static float sUnkD7A8[4];
-    static float sUnkD7B8[4];
-    static float sUnkD7C8[4];
+    static float sUnused1;
+    static float sUnused2;
+    static float sUnused3;
+    static float sUnused4;
+    static float sUnused5;
+    static float sUnused6;
+    static float sUnused7[4];
+    static float sUnused8[4];
+    static float sUnused9[4];
 };
 
 // The settings object consulted before reading the throw-rating band and scale tables.
@@ -508,10 +508,10 @@ public:
 };
 
 // The player initializer constructs this adjustment record with the table at 0x80660F20.
-class cPlayerTuningUnkCCF8 {
+class cPlayerPickoffTuning {
 public:
-    cPlayerTuningUnkCCF8();
-    virtual ~cPlayerTuningUnkCCF8() {}
+    cPlayerPickoffTuning();
+    virtual ~cPlayerPickoffTuning() {}
 
     const float* GetBandLimits() { return sBandLimits; }
     const float* GetPickoffChances() { return sPickoffChances; }
@@ -557,8 +557,8 @@ public:
     float GetEffectiveStamina();
     void RefreshStaminaFraction();
     void AdvanceCounter38();
-    void Unk802526D4();
-    void Unk80252A90();
+    void OnFormReset();
+    void OnPitchingChanged();
     void RefreshPitcherRatings();
     void SetMoundVisitBoost(float boost);
     void LimitSavedStamina();
@@ -719,8 +719,8 @@ public:
     void SetCutoffTime(float v) { mCutoffTime = v; }
     float GetThrowAccuracy() const { return mThrowAccuracy; }
     float GetFielding() const { return mFielding; }
-    int GetUnk94() const { return mInt94; }
-    bool HasUnk94() const { return mInt94 != -1; }
+    int GetWildThrower() const { return mWildThrower; }
+    bool HasWildThrower() const { return mWildThrower != -1; }
 
     // Forgets the slot whose time is being kept.
     void ClearTimedSlot();
@@ -756,7 +756,7 @@ public:
     int mInt88;             // 0x88 unknown use: 0 after Reset
     float mFloat8C;         // 0x8C unknown use: 0 after Reset
     float mCutoffTime;      // 0x90 seconds left to ask for it, 0 when it is over
-    int mInt94;             // 0x94 unknown use: -1 after Reset
+    int mWildThrower;       // 0x94 lineup position of who threw this player a major error, or -1
     int mInt98;             // 0x98 unknown use
     int mInt9C;             // 0x9C unknown use: -1 after Reset
     float mFloatA0;         // 0xA0 unknown use: 0 after Reset
@@ -882,7 +882,7 @@ public:
     int CanStillBeOut();
     int CanBeChased();
     int HasRunnerAheadForBase(int base);
-    void Unk80255058();
+    void OnThrowPassesNear();
     void ClearRunTimers();
     void SetMoveId(int move);
     void RefreshRunScale();
@@ -911,11 +911,11 @@ public:
 
     // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
-    int Unk8035E318();
+    int GetOwnBase();
     // Whether the runner is making for a base past the one their slot stands for.
     bool IsPastSlotBase() {
         int base = mInt30;
-        return base > Unk8035E318();
+        return base > GetOwnBase();
     }
 
     // Makes base the one the runner goes for, unless a runner ahead has it; update passes the
@@ -1074,17 +1074,17 @@ public:
     cFollowGoal* GetPlayerMove() { return mKind == 13 ? (cFollowGoal*)mPayload : 0; }
 
     // Set the shared values on the action's goal and on the movement request paired with it.
-    void SetUnk34(int value) {
-        GetGoal()->SetUnk34(value);
-        mMovement.SetUnk34(value);
+    void SetStartPace(int value) {
+        GetGoal()->SetStartPace(value);
+        mMovement.SetStartPace(value);
     }
-    void SetUnk38(int value) {
-        GetGoal()->SetUnk38(value);
-        mMovement.SetUnk38(value);
+    void SetPace(int value) {
+        GetGoal()->SetPace(value);
+        mMovement.SetPace(value);
     }
-    void SetUnk40(int value) {
-        GetGoal()->SetUnk40(value);
-        mMovement.SetUnk40(value);
+    void SetAllowance(int value) {
+        GetGoal()->SetAllowance(value);
+        mMovement.SetAllowance(value);
     }
 
     cPlayer* mOwner;        // 0x0C the player that took this action from the pool
@@ -1416,7 +1416,7 @@ public:
     virtual void SetModelNoPose(int noPose);
 
     // cPlayerActor's virtuals.
-    virtual void Unk8023F298();
+    virtual void UnusedActorHook();
     virtual void FillTextureKey(AssetTextureKey* key, int slot);
     virtual int GetShownLevel(int track);
     virtual void ShowModel(int track, int level);
@@ -1483,15 +1483,15 @@ public:
     // Returns the index assigned to the LConstraint animation node.
     virtual int GetLeftConstraintNodeIndex() { return cSkeletonNodes::sLConstraint; }
     // The chooser gets back the value it gave.
-    virtual int Unk80256B90(int value) { return value; }
+    virtual int FilterUnusedValue1(int value) { return value; }
     // The chooser gets back the value it gave.
-    virtual int Unk80256B98(int value) { return value; }
+    virtual int FilterUnusedValue2(int value) { return value; }
     // Returns the signed index at the start of the chooser record.
     virtual int GetTransformLimbNodeIndex() { return gNoNode; }
     // Gives the animation chooser the best detail level the tracks show.
     virtual int GetBestDetailLevel() { return GetBestModelPriority(); }
     // Tests the signed halfword of player state that the chooser reads.
-    virtual int IsUnk71CPositive() { return (short)mBits71C > 0; }
+    virtual int IsFaceHidden() { return (short)mBits71C > 0; }
     // Gives the animation chooser the state returned by the scene virtual.
     virtual bool IsMirrored() { return IsLeftHanded(); }
     // Gives the animation chooser the hand the player is shown using in the second track.
@@ -1651,7 +1651,7 @@ public:
     bool HasOwnFace();
     bool IsReplayPrimaryFielder();
     bool IsReplaySecondaryFielder();
-    void Unk80244A60(cPlayerActionLink*);
+    void OnActionsFreed(cPlayerActionLink*);
     float GetRunRate(int mode);
     float GetFastRunSpeed();
     float GetSlowRunSpeed();
@@ -1695,7 +1695,7 @@ public:
     void EnableLook(int enabled);
     void SetWatchingBall(int enabled);
     void SetLookDuration(float duration);
-    void Unk8024A674(cPlayer*);
+    void OnThrowNearRunner(cPlayer*);
     static int GetBodyType(unsigned int boneProfile);
 
     float BlendTuningValues(int selector, float low, float high);
@@ -1908,7 +1908,7 @@ public:
     cPlayerRatingThresholdTuning* GetRatingThresholdTuning();
     cPlayerAttributeBlendTuning* GetAttributeBlendTuning();
     cPlayerThrowRatingTuning* GetThrowRatingTuning();
-    cPlayerTuningUnkCCF8* GetPitchingAdjustmentTuning();
+    cPlayerPickoffTuning* GetPitchingAdjustmentTuning();
     cPlayerInjuryTuning* GetInjuryTuning();
 
     cPlayerModelScaleTuning* GetModelScaleTuning();
@@ -2078,7 +2078,7 @@ public:
     virtual void OnLoaded(unsigned int nameHash) {}
 
     float GetHighestMeter() { return sHighestMeter; }
-    float GetUnkD610() { return sUnkD610; }
+    float GetMeterShowTime() { return sMeterShowTime; }
     // Where the meter stops for the worst throw a fielder can be expected to make, and the best.
     float GetWorstThrowMeter() { return sWorstThrowMeter; }
     float GetBestThrowMeter() { return sBestThrowMeter; }
@@ -2087,16 +2087,16 @@ private:
     static const char* sClassName; // the name the game looks the settings up by
     static float sWorstThrowMeter;
     static float sBestThrowMeter;
-    static float sUnkD608;
-    static float sUnkD60C;
-    static float sUnkD610;
-    static float sUnkD614;
-    static float sUnkD618;
-    static float sUnkD61C;
-    static float sUnkD620;
-    static float sUnkD624;
-    static float sUnkD628;
-    static float sUnkD62C;
+    static float sUnused1;
+    static float sUnused2;
+    static float sMeterShowTime;
+    static float sUnused3;
+    static float sUnused4;
+    static float sUnused5;
+    static float sUnused6;
+    static float sUnused7;
+    static float sUnused8;
+    static float sUnused9;
     static float sHighestMeter;    // the most the throw meter counts for
 };
 

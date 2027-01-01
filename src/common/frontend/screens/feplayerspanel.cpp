@@ -189,7 +189,7 @@ void cFEPlayersPanel::FillList()
             mList->SetCellVisible(row, 1, true);
             mList->SetCellText(row, 1, number, FEELEMENT_TEXT_BUTTON);
         }
-        ((cPickList<int>*)&players)->Unk30();
+        ((cPickList<int>*)&players)->GoToNext();
     }
     if (cFESettings::Get()->IsMiniGame()) {
         ShowPoints(&players);

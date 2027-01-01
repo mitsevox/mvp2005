@@ -273,7 +273,8 @@ void RenderTargetBuffers::CopyFramebuffer(EAGL::TAR* texture)
 
 // The first one made becomes the manager.
 cRenderManager::cRenderManager()
-    : mSavedPictureShape(0), mSavedPicture(0), mClientPool(0), mDepthWrites(1), mUnk64(1), mUnk200(1)
+    : mSavedPictureShape(0), mSavedPicture(0), mClientPool(0), mDepthWrites(1), mUnk64(1),
+      mUnusedState(1)
 {
     gStadiumIrradiance.Clear();
     mShapeDraw = 0;
@@ -461,11 +462,11 @@ void cRenderManager::EndShadow()
 }
 
 // Nor when the size of the picture is set.
-void cRenderManager::Unk80312DA8()
+void cRenderManager::OnPictureSizeSet()
 {
 }
 
-void cRenderManager::Unk80312DAC(int)
+void cRenderManager::OnPictureDepthSet(int)
 {
 }
 
@@ -616,7 +617,7 @@ void cRenderManager::SetUpScreen(int width, int height, int colourDepth, int zDe
         mpTargets->mpContext->SetSyncToVBL(false);
     else
         mpTargets->mpContext->SetSyncToVBL(waitForRefresh);
-    Unk80312DA8();
+    OnPictureSizeSet();
     if ((OSGetResetCode() & 0x80000000) && OSGetProgressiveMode() && VIGetDTVStatus() == 1)
         gRenderManager->GetRenderContext()->EXTENSION_OBJ.SetRenderMode(GXNtsc480Prog, 16);
     mpTargets->mpContext->SetupFrameBuffers();
@@ -626,7 +627,7 @@ void cRenderManager::SetUpScreen(int width, int height, int colourDepth, int zDe
     mRenderWidth = (int)screenWidth;
     mRenderHeight = (int)screenHeight;
     mColourDepth = mpTargets->mpContext->GetColourDepth();
-    Unk80312DAC(1);
+    OnPictureDepthSet(1);
 }
 
 // Changes to progressive scan behind a black screen.
@@ -996,10 +997,10 @@ cPresentationView* cRenderManager::GetDefaultView()
 
 // Puts a new picture on the ballpark's big screen: the game, or the ballpark's own picture while a home run
 // is celebrated. The places in the texture are multiplied by 1279 and 447 for the game, and stay as they are
-// for the ballpark's own. No known code reads mUnk200.
+// for the ballpark's own. Nothing reads mUnusedState.
 void cRenderManager::CaptureJumbotronPicture()
 {
-    mUnk200 = 1;
+    mUnusedState = 1;
     EAGL::TAR* texture = gAssetManager->GetJumbotronTexture();
     if (!gAssetManager->IsJumbotronPictureShown()) {
         JumbotronTextureScaleFactors.x = 1279.0f;
@@ -1737,7 +1738,7 @@ extern "C" void StartResetPolling()
 }
 
 // The argument is not used.
-void cRenderManager::Unk80316BC0(int)
+void cRenderManager::SetUnusedState(int)
 {
-    mUnk200 = 1;
+    mUnusedState = 1;
 }

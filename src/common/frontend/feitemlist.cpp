@@ -16,7 +16,7 @@ cFEItemList::cFEItemList(bool wraps)
     mIndex = 0;
     mCount = 0;
     mLeague = 0;
-    mUnk20 = 0;
+    mFollowsOrganization = 0;
     for (int league = 0; league < 4; ++league)
         mLastValues[league] = 0;
 }
@@ -67,12 +67,12 @@ void cFEItemList::SetLeague(int league, bool byTable)
         int value = GetValue();
         mLeague = league;
         AddTeams(byTable);
-        if (mUnk20 == 0) {
+        if (mFollowsOrganization == 0) {
             if (mLastValues[mLeague] || mUnkBit3)
                 SelectValue(mLastValues[mLeague]);
             else
                 SetIndex(0);
-        } else if (mUnk20 == 1) {
+        } else if (mFollowsOrganization == 1) {
             if (mUnkBit3 && value == 0) {
                 SelectValue(0);
             } else {

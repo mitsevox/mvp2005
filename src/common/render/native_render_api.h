@@ -147,12 +147,12 @@ struct cDepthOfField
     cDepthOfFieldBlend mState;
 };
 
-// Part of the render manager that nothing reads. In progress.
-class Unk80308C74
+// A part of the render manager that nothing reads.
+class cUnusedRenderPart
 {
 public:
-    Unk80308C74();
-    virtual ~Unk80308C74();
+    cUnusedRenderPart();
+    virtual ~cUnusedRenderPart();
 
 private:
     struct Entry
@@ -254,7 +254,7 @@ public:
     // Called when a loading bar appears and after it is full. Both do nothing in this build.
     void StartLoadingBar(int bar);
     void FinishLoadingBar(int bar);
-    void Unk80316BC0(int);
+    void SetUnusedState(int);
     // Tells the ballpark's texture animations which offsets of a model they move. The scoreboard is not used.
     void SetUpMovingTextures(EAGL::Model* model, cStadiumScoreboard* scoreboard, cTPScene* scene);
     void RestoreScreenClear();
@@ -326,16 +326,18 @@ public:
 
     // Draw a picture of the menus.
     void DrawStamp(EAGL::TAR* image, const COORD4* area, unsigned char layer, const cFloatColor& color,
-                   float x, float y, float width, float height, float angle, bool flag8, bool flag9)
+                   float x, float y, float width, float height, float angle, bool absolute,
+                   bool keepsX)
     {
         mClientPool->AddTexture(image, area, x, y, width, height, layer, color, 0, angle, 0,
-                                flag8, flag9, 0);
+                                absolute, keepsX, 0);
     }
     void DrawStamp(EAGL::TAR* image, const COORD4* area, unsigned char layer, unsigned int color,
-                   float x, float y, float width, float height, float angle, bool flag8, bool flag9)
+                   float x, float y, float width, float height, float angle, bool absolute,
+                   bool keepsX)
     {
         mClientPool->AddTexture(image, area, x, y, width, height, layer, color, 0, angle, 0,
-                                flag8, flag9, 0);
+                                absolute, keepsX, 0);
     }
     // Have the scene drawn in place of a picture, in its turn among them.
     void DrawScene(cTPScene* scene, const COORD4* area, unsigned char layer, const cFloatColor& color,
@@ -345,9 +347,10 @@ public:
                                 false, 0);
     }
     void DrawStamp(EAGL::TAR* image, const COORD2* corners, const COORD2* textureCorners,
-                   unsigned char layer, cFloatColor color, bool flag8 = false, bool flag9 = false)
+                   unsigned char layer, cFloatColor color, bool absolute = false,
+                   bool keepsX = false)
     {
-        mClientPool->AddTexture(image, corners, textureCorners, layer, color, flag8, flag9);
+        mClientPool->AddTexture(image, corners, textureCorners, layer, color, absolute, keepsX);
     }
     // Draw a picture at a place in fractions of the screen, kept in one of the pool's lists.
     void DrawStamp(EAGL::TAR* image, const COORD4* area, COORD2 position, COORD2 size,
@@ -377,8 +380,8 @@ private:
     void RegisterRenderStates();
     // Called as the size of the picture is set, before and after the frame buffers are made. Both do
     // nothing in this build.
-    void Unk80312DA8();
-    void Unk80312DAC(int);
+    void OnPictureSizeSet();
+    void OnPictureDepthSet(int);
     void InitShapeDraw();
     void DrawMovingLines();
 
@@ -411,7 +414,7 @@ private:
     int mDepthWrites; // 0x60 whether what is drawn is written to the depth buffer
     int mUnk64;
     cViewVolume mViewVolume; // 0x68 never set at start-up
-    Unk80308C74 mUnk100; // 0x100
+    cUnusedRenderPart mUnusedPart; // 0x100
     EAGL::TAR* mLoadingBarTexture; // 0x1D4
     void* mLoadingBarShapes;       // 0x1D8 the file the texture is made from
 
@@ -426,7 +429,7 @@ private:
     cLoadingScreenManager mLoadingScreens; // 0x1F0
     int mDisableFog; // 0x1F8 a setting that nothing reads
     int mUnk1FC;
-    int mUnk200;
+    int mUnusedState;
     int mWideAspectMode;
     int mWideAspectOverride;
 

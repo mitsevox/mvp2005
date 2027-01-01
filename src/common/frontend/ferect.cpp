@@ -8,10 +8,10 @@
 // The alpha it is made with is the one that it fades up to.
 cFERect::cFERect(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                  int height, bool filled, cFloatColor fillColor, bool bordered,
-                 cFloatColor borderColor, int borderHeight, int borderWidth, bool flag8, bool flag9,
-                 float alpha)
-    : cFEElement(name, FEELEMENT_RECT, depth, visible, enabled, x, y, width, height, flag8, flag9,
-                 0, 1.0f),
+                 cFloatColor borderColor, int borderHeight, int borderWidth, bool absolute,
+                 bool keepsX, float alpha)
+    : cFEElement(name, FEELEMENT_RECT, depth, visible, enabled, x, y, width, height, absolute,
+                 keepsX, 0, 1.0f),
       mFilled(filled), mBordered(bordered), mFillColor(fillColor), mBorderColor(borderColor),
       mBorderHeight(borderHeight), mBorderWidth(borderWidth)
 {
@@ -47,7 +47,7 @@ void cFERect::Draw()
             float width = mWidth * pixelWidth;
             float height = mHeight * pixelHeight;
             gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width, height,
-                                    0.0f, mUnkBit8, mUnkBit9);
+                                    0.0f, mAbsolute, mKeepsX);
         } else {
             {
                 float x = mX * pixelWidth;
@@ -55,7 +55,7 @@ void cFERect::Draw()
                 float width = mWidth * pixelWidth;
                 float height = mBorderHeight * pixelHeight;
                 gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
-                                        height, 0.0f, mUnkBit8, mUnkBit9);
+                                        height, 0.0f, mAbsolute, mKeepsX);
             }
             {
                 float x = mX * pixelWidth;
@@ -63,7 +63,7 @@ void cFERect::Draw()
                 float width = mWidth * pixelWidth;
                 float height = mBorderHeight * pixelHeight;
                 gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
-                                        height, 0.0f, mUnkBit8, mUnkBit9);
+                                        height, 0.0f, mAbsolute, mKeepsX);
             }
             {
                 float x = mX * pixelWidth;
@@ -71,7 +71,7 @@ void cFERect::Draw()
                 float width = mBorderWidth * pixelWidth;
                 float height = mHeight * pixelHeight;
                 gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
-                                        height, 0.0f, mUnkBit8, mUnkBit9);
+                                        height, 0.0f, mAbsolute, mKeepsX);
             }
             {
                 float x = (mX + mWidth - mBorderWidth) * pixelWidth;
@@ -79,7 +79,7 @@ void cFERect::Draw()
                 float width = mBorderWidth * pixelWidth;
                 float height = mHeight * pixelHeight;
                 gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, borderColor, x, y, width,
-                                        height, 0.0f, mUnkBit8, mUnkBit9);
+                                        height, 0.0f, mAbsolute, mKeepsX);
             }
         }
     }
@@ -89,7 +89,7 @@ void cFERect::Draw()
         float width = (mWidth - 2 * mBorderWidth) * pixelWidth;
         float height = (mHeight - 2 * mBorderHeight) * pixelHeight;
         gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, fillColor, x, y, width, height, 0.0f,
-                                mUnkBit8, mUnkBit9);
+                                mAbsolute, mKeepsX);
     }
 }
 

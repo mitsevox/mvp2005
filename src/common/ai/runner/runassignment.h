@@ -50,10 +50,12 @@ public:
     int mBase;          // 0x0C destination for the command, or -1
     cPlayer* mRunner;   // 0x10 runner for this command
     cPlayerAction* mAction; // 0x14 action queued by this command
-    float mUnk18;       // 0x18 cleared to -1.0 at reset
-    float mUnk1C;       // 0x1C cleared to -1.0 at reset
-    int mUnk20;         // 0x20 how the runner arrives: 2 rounds the base, 3 the same with a close play,
-                        //      4 runs through first, 5 slides, 6 stops on it
+    float mPlainMargin; // 0x18 what GetPlainMargin gives for the base, -1.0 at reset;
+                        //      for a lead off the base, the play rate of the steps
+    float mMargin;      // 0x1C the seconds to spare at the base, -1.0 at reset
+    int mArrival;       // 0x20 how the runner arrives: 2 rounds the base, 3 the same with a close play,
+                        //      4 runs through first, 5 slides, 6 stops on it. For
+                        //      RUNASSIGNMENT_LEADOFFRETREAT the way to return, 1 to 6: 4 to 6 dive
     int mUnk24;         // 0x24 the slide: 11 straight in, 12 and 13 to the sides, 14 and 15 the same with
                         //      a hook, 16 down; 0 none
     COORD3 mTarget;     // 0x28 position passed to the movement goal
@@ -67,15 +69,15 @@ public:
     COORD3 GetTarget() const { return mTarget; }
     void SetTarget(COORD3 target) { mTarget = target; }
     void SetSpeed(float speed) {
-        mUnk1C = speed;
-        mUnk18 = speed;
+        mMargin = speed;
+        mPlainMargin = speed;
     }
     void SetSpeed(int speed) { SetSpeed((float)speed); }
-    void SetUnk18(float value) { mUnk18 = value; }
-    void SetUnk1C(float value) { mUnk1C = value; }
+    void SetPlainMargin(float value) { mPlainMargin = value; }
+    void SetMargin(float value) { mMargin = value; }
     int GetState() const { return mState; }
     int GetBase() const { return mBase; }
-    int GetUnk20() const { return mUnk20; }
+    int GetArrival() const { return mArrival; }
 
     // No movement asked of runner. The file and line are where the command is given out.
     void Clear(cPlayer* runner, const char* file, int line) {
@@ -83,9 +85,9 @@ public:
         mBase = -1;
         mState = 0;
         mAction = 0;
-        mUnk18 = -1.0f;
-        mUnk1C = -1.0f;
-        mUnk20 = 6;
+        mPlainMargin = -1.0f;
+        mMargin = -1.0f;
+        mArrival = 6;
         mUnk24 = 0;
         mTarget = gZeroCoord3;
         mRunner = runner;

@@ -33,7 +33,7 @@ public:
     virtual bool OnClick(cFEElement* element);
     virtual void GetNextScreen(char* name);
 
-    void Unk804DE138();
+    void OnOptionsChanged();
     void OnChoiceChanged();
     void DiscardChanges();
     static void OnDiscardAnswer(int choice, cFEMenuScreen* owner);

@@ -781,9 +781,9 @@ void cMenuKeyedChoice::SetValue(int value)
 // The names that the sort compares.
 const char* const* gSortedNames;
 // Nothing in the game reads these three.
-int gUnk80691DC8;
-int gUnk80691DCC;
-int gUnk80691DD0;
+int gUnusedDebugMenuWord3;
+int gUnusedDebugMenuWord4;
+int gUnusedDebugMenuWord5;
 
 // Sorts indices by their associated strings without moving the strings during comparison.
 int CompareStringIndices(const void* left, const void* right)
@@ -865,9 +865,9 @@ int cMenuTeam::HandleButton(int button)
         case MENU_DECREASE:
         case MENU_INCREASE:
             if (button == MENU_DECREASE)
-                Unk38();
+                GoToPrevious();
             else
-                Unk30();
+                GoToNext();
             handled = 1;
             break;
         case MENU_DEFAULT:
@@ -919,10 +919,10 @@ int cMenuPlayer::HandleButton(int button)
             if (IsFirst())
                 Last();
             else
-                Unk38();
+                GoToPrevious();
             break;
         case MENU_INCREASE:
-            Unk30();
+            GoToNext();
             break;
         case MENU_DEFAULT:
             break;
@@ -997,8 +997,8 @@ cMenuPages* gOpenMenuPage = 0;
 int gIsDebugMenuUp = 0;
 // The controller that has the menu, -1 for any.
 int gDebugMenuController = 0;
-int gUnk8062041C = 0;
-int gUnk80620420 = 0;
+int gUnusedDebugMenuWord1 = 0;
+int gUnusedDebugMenuWord2 = 0;
 // The two controls that open the menu, either of them.
 int gDebugMenuFirstControl = 27;
 int gDebugMenuSecondControl = 28;

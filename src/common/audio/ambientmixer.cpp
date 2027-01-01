@@ -93,7 +93,7 @@ cAmbientAudioMixer::ActionInfo cAmbientAudioMixer::sActions[NUM_AMBIENT_ACTIONS]
     {AMBIENT_NEXT_VISITOR, &cAmbientAudioMixer::AnnounceNextVisitor},
     {AMBIENT_RESET, &cAmbientAudioMixer::ResetAction},
     {AMBIENT_FOUL, &cAmbientAudioMixer::AnnounceFoul},
-    {AMBIENT_UNK_E, &cAmbientAudioMixer::AnnounceUnkE},
+    {AMBIENT_FOUL_IN_STANDS, &cAmbientAudioMixer::AnnounceFoulInStands},
     {AMBIENT_STRIKEOUT, &cAmbientAudioMixer::AnnounceStrikeout},
     {AMBIENT_MOUND_VISIT, &cAmbientAudioMixer::AnnounceMoundVisit},
     {AMBIENT_COLLISION, &cAmbientAudioMixer::AnnounceCollision},
@@ -875,7 +875,7 @@ void cAmbientAudioMixer::PlayFoul(int catchable, int unk5, unsigned int ticks, i
             }
         } else if (unk7) {
             if (mBattingSide == TEAM_AWAY && RollPercent() < 30) {
-                Delay(AMBIENT_UNK_E, ticks / 2, mBattingSide, mBatter);
+                Delay(AMBIENT_FOUL_IN_STANDS, ticks / 2, mBattingSide, mBatter);
             }
         }
         if (!chanting && mChant != CHANT_NONE) {
@@ -1571,7 +1571,7 @@ void cAmbientAudioMixer::SingChant(int always)
         && (mChants <= 1 || mChant == CHANT_HOME_TEAM_ATL_TOMAHAWK || always == true)) {
         sung = true;
         int length = IsShortChant(mChant) ? 1 : 2;
-        int unk = Unk800401AC();
+        int unk = GetChantVariant();
         if (length == 1) {
             unk = 1;
         }
@@ -1779,10 +1779,10 @@ void cAmbientAudioMixer::AnnounceFoul(int entry)
 }
 
 // The same for the other kind of foul ball.
-void cAmbientAudioMixer::AnnounceUnkE(int entry)
+void cAmbientAudioMixer::AnnounceFoulInStands(int entry)
 {
     if (Commentary::Get()->IsReady() && HasBothPlayers()) {
-        Speech_Unk201C();
+        Speech_AnnounceFoulInStands();
     }
 }
 
@@ -2216,7 +2216,7 @@ void cAmbientAudioMixer::ResetAction(int entry)
 }
 
 // Asks for the mode, and answers 0 in any case.
-int cAmbientAudioMixer::Unk800401AC()
+int cAmbientAudioMixer::GetChantVariant()
 {
     if (cFESettings::Get()->IsFranchise() == true || cFESettings::Get()->IsTournament()) {
     }

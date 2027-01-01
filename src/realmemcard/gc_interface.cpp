@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static int sUnk806EEA18 = 0; // Nothing reads it.
+static int sUnusedInterfaceWord = 0; // Nothing reads it.
 char* Realmc::FILENAME_ALL_FILES = "*";
 bool gReadFailed = false;
 bool gWriteFailed = false;
@@ -17,7 +17,7 @@ Realmc::MutexInterface* Realmc::gInterfaceMutex = 0;
 bool Realmc::GCInterface::mExitThread = false;
 Realmc::GCMessage* Realmc::GCInterface::mpNewTaskMsg = 0;
 
-char Realmc::GCInterface::mUnk806EE950[0x60];
+char Realmc::GCInterface::mUnusedBytes[0x60];
 Realmc::CardID Realmc::gDefaultCardID;
 Realmc::BlockCalculatorImp Realmc::GCInterface::mBlockCalculator;
 Realmc::MessageWait Realmc::GCInterface::mMsgTimer;
@@ -65,7 +65,7 @@ BaseInterface* Interface::CreateInstance(const SystemInterface& system) {
 
 // Clears the shared card state, then starts the worker thread that serves the requests.
 GCInterface::GCInterface(const SystemInterface& system) : InterfaceImp(system) {
-    memset(mUnk806EE950, 0, sizeof(mUnk806EE950));
+    memset(mUnusedBytes, 0, sizeof(mUnusedBytes));
     mMsgTimer.mSeconds = 3;
     mpDriver = 0;
     mUserMsg = kUserMessageNone;

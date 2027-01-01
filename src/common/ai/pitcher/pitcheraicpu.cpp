@@ -406,7 +406,7 @@ cPitcherAICPU::cPitcherAICPU(cPitcherAIState* state, cPitcherAI* ai, cTPScene* s
 // Clears the pitching state, restores the default bounds, and resets the last two values.
 void cPitcherAICPU::Reset()
 {
-    mUnk0 = 0;
+    mHasRandomAim = 0;
     mList.Clear();
     mList.SetBounds(PitchZoneCorner(0.4f, 0.4f), PitchZoneCorner(1.0f, 1.0f), this);
     mUnk2E8 = 1.0f;
@@ -780,7 +780,7 @@ bool cPitcherAICPU::ChooseAim(COORD2* target)
     cBackend* game = mScene->mBackend;
     if (game->mSettings->GetDifficulty(pitcher->mInt708) == 0) {
         *target = ChooseEasyAim();
-        if (Unk8018AA44(pitch) && target->y > 0.0f)
+        if (IsSlowPitch(pitch) && target->y > 0.0f)
             target->y *= -target->y;
     } else {
         cPitchTables::PitchEntry entry;
@@ -794,7 +794,7 @@ bool cPitcherAICPU::ChooseAim(COORD2* target)
         int region = gHotColdZoneLock == PITCHREGION_NONE ? ChooseRegion(situation) : gHotColdZoneLock;
 #line 1296
         if (region == PITCHREGION_BALL && mScene->Random(100, __FILE__, __LINE__) < 50
-            && !Unk8018AA98(pitch)) {
+            && !IsHardPitch(pitch)) {
             cPitchTables::PitchEntry breaking;
             mState->mPitchTables.FindPitchEntry(4, pitch, &breaking);
             COORD2 direction = GetPitchBreak(&breaking, 0);
@@ -916,7 +916,7 @@ bool cPitcherAICPU::IsWalkSituation()
 }
 
 // The query used after starting the AI countdown currently returns zero.
-float cPitcherAICPU::GetUnkZero()
+float cPitcherAICPU::GetUnusedCountdownValue()
 {
     return 0.0f;
 }
@@ -1041,7 +1041,7 @@ float cPitcherAICPU::SampleStaminaAdjustment(int pitch)
     const float top = 0.35f;
     COORD2 aim = mAI->GetChosenAim();
     float spread = top + offset;
-    if ((abs(aim.x) > 1.0f || abs(aim.y) > 1.0f) && Unk8018AA98(pitch))
+    if ((abs(aim.x) > 1.0f || abs(aim.y) > 1.0f) && IsHardPitch(pitch))
         spread = 0.15f;
 
     float adjustment = 0.0f;
@@ -1187,20 +1187,20 @@ int cPitcherAICPU::WantsToThrowAtBatter()
 }
 
 // Scene mode 3 uses the AI's +0x7C value in place of the default.
-int cPitcherAICPU::CheckUnk7C(int*)
+int cPitcherAICPU::IsPitchSelected(int*)
 {
     switch (mScene->mMode) {
     case 3:
-        return mAI->mUnk7C;
+        return mAI->mPitchAllowed;
     default:
         return 1;
     }
 }
 
 // Clears the first word before the state picks its next action.
-void cPitcherAICPU::ClearUnk0()
+void cPitcherAICPU::ClearAimMark()
 {
-    mUnk0 = 0;
+    mHasRandomAim = 0;
 }
 
 // A new batter: sorts the zones by how well he hits them and, once a CPU pitcher has thrown a few
@@ -1275,6 +1275,6 @@ bool cPitcherAICPU::ChooseRandomAimOffset(COORD2* target)
 #line 2366
     target->y = mScene->RandomFloat(spread, __FILE__, __LINE__) - 0.25f;
     target->y = target->y > 1.0f ? 1.0f : (target->y < -1.0f ? -1.0f : target->y);
-    mUnk0 = 1;
+    mHasRandomAim = 1;
     return true;
 }

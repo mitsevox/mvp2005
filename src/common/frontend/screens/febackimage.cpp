@@ -24,7 +24,7 @@ cFEBackImage::cFEBackImage(const char* name, bool visible, bool enabled, int x, 
     mShape1 = 0;
     mShape2 = 0;
     mHasNewPicture = false;
-    mUnk14C = 0;
+    mKeepsPicture = 0;
     mPlaysFirst = 0;
     mNextFrame = 0;
     mOffFrame = 0;
@@ -60,10 +60,10 @@ void cFEBackImage::OnEnter() {
     }
     mShape1 = Get("SHAPE1", true)->AsShape();
     mShape2 = Get("SHAPE2", true)->AsShape();
-    mShape1->SetUnkBit8(true);
-    mShape2->SetUnkBit8(true);
+    mShape1->SetAbsolute(true);
+    mShape2->SetAbsolute(true);
     cOnDemandManager::Get()->SetFileLimit(9);
-    if (!mUnk14C) {
+    if (!mKeepsPicture) {
         // The pictures of the layout, the first that fits is shown.
         struct cChoice {
             cFEElement* mPicture;

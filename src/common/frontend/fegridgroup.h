@@ -31,7 +31,7 @@ public:
                  int height, int rowCount, int columnCount, int visibleRowCount,
                  int visibleColumnCount, int row, int column, bool wrapsColumns, bool wrapsRows,
                  bool followsPointer, bool keepsTexts, cMemHeap* heap, cFEScreen* screen,
-                 bool flag8, bool flag9, float alpha);
+                 bool absolute, bool keepsX, float alpha);
     virtual ~cFEGridGroup();
 
     virtual void Init();

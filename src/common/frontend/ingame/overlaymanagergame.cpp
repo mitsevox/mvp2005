@@ -61,9 +61,9 @@ void cOverlayManagerGame::OnReplayStarted() {
 }
 
 // Always 0 in this build.
-int cOverlayManagerGame::Unk800AC398() {
+int cOverlayManagerGame::HidesPlayInsets() {
     cFEEventHandlerGame* handler = GetGameHandler();
-    return handler ? handler->Unk800B08B0() : 0;
+    return handler ? handler->HidesPlayInsets() : 0;
 }
 
 // Most overlays are screens of their own, and some are a part of the screen over the game. A

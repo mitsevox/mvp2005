@@ -75,8 +75,8 @@ void cFETradePlayers::OnEnter() {
     mUser.mLeagueList = Get("USERLEAGUE", true)->AsTextList();
     mUser.mTeamLogo->SetExtraTeams(false);
     mUser.mTeamName->SetExtraTeams(false);
-    mUser.mTeamLogo->SetUnk20(1);
-    mUser.mTeamName->SetUnk20(1);
+    mUser.mTeamLogo->SetFollowsOrganization(1);
+    mUser.mTeamName->SetFollowsOrganization(1);
     mUser.mBank = Get("BANKVAL", true)->AsText();
     mUser.mBank->SetVisible(mShowsMoney);
 
@@ -89,8 +89,8 @@ void cFETradePlayers::OnEnter() {
     mOpp.mLeagueList = Get("OPPLEAGUE", true)->AsTextList();
     mOpp.mTeamLogo->SetExtraTeams(false);
     mOpp.mTeamName->SetExtraTeams(false);
-    mOpp.mTeamLogo->SetUnk20(1);
-    mOpp.mTeamName->SetUnk20(1);
+    mOpp.mTeamLogo->SetFollowsOrganization(1);
+    mOpp.mTeamName->SetFollowsOrganization(1);
     mOpp.mBank = Get("BANKVAL1", true)->AsText();
     mOpp.mBank->SetVisible(mShowsMoney);
 

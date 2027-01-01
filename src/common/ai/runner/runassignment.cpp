@@ -16,12 +16,12 @@ bool cRunnerCommand::CanKeep(cRunnerCommand* next) {
         if (distance < 1296.0f && mBase > base && next->mBase < base)
             return true;
     }
-    if (mUnk20 == 6 && mUnk20 != next->mUnk20)
+    if (mArrival == 6 && mArrival != next->mArrival)
         return false;
-    if (mUnk20 == 2 && next->mUnk20 == 3)
+    if (mArrival == 2 && next->mArrival == 3)
         return false;
     if (mState == RUNASSIGNMENT_FLYBALL && next->mState == RUNASSIGNMENT_FLYBALL) {
-        float change = Abs(mUnk1C - next->mUnk1C);
+        float change = Abs(mMargin - next->mMargin);
         if (change > 0.25f)
             return false;
     }
@@ -34,7 +34,7 @@ bool cRunnerCommand::CanKeep(cRunnerCommand* next) {
             return false;
         return true;
     }
-    if (mUnk20 == 2 && next->mUnk20 == 2 && mBase != next->mBase) {
+    if (mArrival == 2 && next->mArrival == 2 && mBase != next->mBase) {
         if (next->mBase < mBase && runner->mTagUpBase != -1)
             return false;
         return true;
@@ -76,7 +76,7 @@ inline int cRunAssignments::GetLeadSteps(int i) {
 inline void cRunnerBaseCache::Clear() {
     for (int i = 0; i < 4; ++i) {
         mBase[i] = -1;
-        mUnk10[i] = 0;
+        mUserStops[i] = 0;
     }
 }
 
@@ -93,19 +93,19 @@ inline void cRunnerBaseCache::SetBase(cPlayer* runner, int base) {
     SetBase(runner->mSlot, base);
 }
 
-inline void cRunnerBaseCache::SetUnk10(int slot, int value) {
-    mUnk10[slot - 9] = value;
+inline void cRunnerBaseCache::SetUserStop(int slot, int value) {
+    mUserStops[slot - 9] = value;
 }
 
-inline int cRunnerBaseCache::GetUnk10(int slot) {
-    return mUnk10[slot - 9];
+inline int cRunnerBaseCache::GetUserStop(int slot) {
+    return mUserStops[slot - 9];
 }
 
 // Chooses a base for the runner in slot. Pulling the runners behind back to it is switched off.
 inline void cRunnerBaseCache::SetBase(int slot, int base) {
     int runner = slot - 9;
     int hold = 0;
-    mUnk10[runner] = hold;
+    mUserStops[runner] = hold;
     mBase[runner] = base;
     for (int i = 0; i < runner; ++i) {
         if (mBase[i] > mBase[runner] && hold)

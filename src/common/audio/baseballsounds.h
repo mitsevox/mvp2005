@@ -31,7 +31,7 @@ public:
 
     virtual void OnEvent(int scene, int event, cGameEvent* payload, int value);
     virtual void SetIntensity(int scene, float intensity);
-    virtual void Slot4(int scene, float value);
+    virtual void UnusedSoundHook(int scene, float value);
     virtual void Update();
     virtual void StartGame();
     virtual int AddScene(cTPScene* scene);
@@ -66,7 +66,7 @@ private:
     void OnCloseAtFirst();
     void SayBallInFlight();
     void SaveLaunch();
-    static void Unk800244A8(int direction, int gap, int kind);
+    static void ShowHitMasks(int direction, int gap, int kind);
     void SaveSwing();
     void Say(int situation, float time);
     int GetCrowdSituation();
@@ -89,7 +89,7 @@ private:
     void SayBadThrow();
     void OnBallCollide();
     void Start();
-    void Unk80026E7C();
+    void OnUnusedCue();
     void OnEnterGame();
     void SaveOutfielders();
     void Reset();

@@ -86,7 +86,7 @@ public:
     cAtBatList();
 
     void Clear();
-    void Unk80087D08();
+    void OnNewBatter();
     void AddPitch(int side, int batterID, int pitch);
     void StartAtBat(int side, int batterID, int firstPitch);
     int GetAtBatCount(int side, int batterID) const;
@@ -182,7 +182,7 @@ public:
 
     void Clear();
     void OnStealAttempt(cPlayer* runner, cPlayer* catcher, int base, int safe);
-    void Unk80088020(int unk);
+    void LogStrategy(int unk);
 
     // The events of play.
     void AddPitch(int side, int pitcherID, int batterID, COORD2 location, int pitch);

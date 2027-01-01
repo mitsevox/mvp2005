@@ -11,7 +11,7 @@ cFEElement* gAskedScreen = 0;
 
 // A new element belongs to no controller and is in none of the states but the two it is given.
 cFEElement::cFEElement(const char* name, eFEElementType type, int depth, bool visible, bool enabled,
-                       int x, int y, int width, int height, bool flag8, bool flag9, int layer,
+                       int x, int y, int width, int height, bool absolute, bool keepsX, int layer,
                        float alpha)
 {
     mId = -1;
@@ -23,8 +23,8 @@ cFEElement::cFEElement(const char* name, eFEElementType type, int depth, bool vi
     mPulsing = false;
     mMoving = false;
     mFollowsPointer = false;
-    mUnkBit8 = flag8;
-    mUnkBit9 = flag9;
+    mAbsolute = absolute;
+    mKeepsX = keepsX;
     mUnkBit10 = false;
     mKeepsId = false;
     mType = type;
@@ -284,7 +284,7 @@ bool cFEElement::CheckPointer(cFEScreen* screen)
 }
 
 // No kind of element on the GameCube takes the value.
-bool cFEElement::Unk0B8(int value)
+bool cFEElement::TakesValue(int value)
 {
     return false;
 }

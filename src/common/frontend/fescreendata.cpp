@@ -92,7 +92,7 @@ void cFEScreenData::SetToDefaults()
     mStaffDraftOrder = 0;
     mUnk590 = 0;
     mUnk594 = 0;
-    SetUnk59C(0, 0);
+    SetValueList(0, 0);
     mTeamLevel = 0;
     mUnk604 = 0;
     mUnk608 = -1;
@@ -268,15 +268,15 @@ DatabaseLinkRow* cFEScreenData::GetLinkRow()
 }
 
 // values may be 0 when count is 0.
-void cFEScreenData::SetUnk59C(const int* values, int count)
+void cFEScreenData::SetValueList(const int* values, int count)
 {
     for (int index = 0; index < 25; ++index) {
         if (index < count)
-            mUnk59C[index] = values[index];
+            mValueList[index] = values[index];
         else
-            mUnk59C[index] = 0;
+            mValueList[index] = 0;
     }
-    mUnk598Count = count;
+    mValueListCount = count;
 }
 
 // Takes the day from the season's calendar.

@@ -70,8 +70,8 @@ public:
     // The screens that are up.
     cFELayout* GetLayout() { return mLayout; }
 
-    bool GetUnkC0() const { return mUnkC0; }
-    void SetUnkC0(bool value) { mUnkC0 = value; }
+    bool GetUnusedMenuFlag() const { return mUnusedMenuFlag; }
+    void SetUnusedMenuFlag(bool value) { mUnusedMenuFlag = value; }
 
     // The layout that is up, as one with a help line.
     cFEHelpLayout* GetHelpLayout() { return (cFEHelpLayout*)mLayout; }
@@ -126,7 +126,7 @@ private:
 
     bool mInGame;                    // 0xB8 a game is on, or being loaded, rather than the front end
     bool mIsDemo;                    // 0xBC the game being played is a demonstration
-    bool mUnkC0;                     // 0xC0 set when the front end's screens change outside a game
+    bool mUnusedMenuFlag;            // 0xC0 only the keyboard screen reads it, to put it back
     float mPixelWidth;               // 0xC4 one pixel, with the screen 640 by 480
     float mPixelHeight;              // 0xC8
     int mKeepDrawing;                // 0xCC

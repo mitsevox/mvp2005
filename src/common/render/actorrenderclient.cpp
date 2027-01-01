@@ -77,7 +77,7 @@ cActorRenderClient::~cActorRenderClient()
 }
 
 // Does nothing for any part.
-void cActorRenderClient::Slot3()
+void cActorRenderClient::UnusedPartHook()
 {
 }
 

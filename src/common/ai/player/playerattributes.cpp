@@ -418,33 +418,33 @@ int GetChaseTakeSetting(int rating)
 // The settings of the classes in player.h, in the order of the records player.cpp makes of them.
 float cPlayerFieldingTuning::sReturnExtraFeet = 1.0f;
 float cPlayerFieldingTuning::sThrowTargetFeet = 5.0f;
-float cPlayerFieldingTuning::sUnkD564 = 6.0f;
+float cPlayerFieldingTuning::sUnused1 = 6.0f;
 float cPlayerFieldingTuning::sReachFeet = 10.0f;
 float cPlayerFieldingTuning::sSecondCatchFeet = 12.0f;
-float cPlayerFieldingTuning::sUnkD570 = 0.2f;
+float cPlayerFieldingTuning::sUnused2 = 0.2f;
 float cPlayerFieldingTuning::sAssistTimeScale = 1.0f;
-float cPlayerFieldingTuning::sUnkD578 = 70.0f;
-float cPlayerFieldingTuning::sUnkD57C = 8.0f;
-float cPlayerFieldingTuning::sUnkD580 = 3.0f;
-float cPlayerFieldingTuning::sUnkD584 = 10.0f;
-float cPlayerFieldingTuning::sUnkD588 = 0.7071f;
-float cPlayerFieldingTuning::sUnkD58C = 6.5f;
-float cPlayerFieldingTuning::sUnkD590 = 12.0f;
-float cPlayerFieldingTuning::sUnkD594 = 5.0f;
-float cPlayerFieldingTuning::sUnkD598 = 10.0f;
-float cPlayerFieldingTuning::sUnkD59C = 12.0f;
-float cPlayerFieldingTuning::sUnkD5A0 = 8.0f;
-float cPlayerFieldingTuning::sUnkD5A4 = 10.0f;
-float cPlayerFieldingTuning::sUnkD5A8 = 0.1f;
+float cPlayerFieldingTuning::sUnused3 = 70.0f;
+float cPlayerFieldingTuning::sUnused4 = 8.0f;
+float cPlayerFieldingTuning::sUnused5 = 3.0f;
+float cPlayerFieldingTuning::sUnused6 = 10.0f;
+float cPlayerFieldingTuning::sUnused7 = 0.7071f;
+float cPlayerFieldingTuning::sUnused8 = 6.5f;
+float cPlayerFieldingTuning::sUnused9 = 12.0f;
+float cPlayerFieldingTuning::sUnused10 = 5.0f;
+float cPlayerFieldingTuning::sUnused11 = 10.0f;
+float cPlayerFieldingTuning::sUnused12 = 12.0f;
+float cPlayerFieldingTuning::sUnused13 = 8.0f;
+float cPlayerFieldingTuning::sUnused14 = 10.0f;
+float cPlayerFieldingTuning::sUnused15 = 0.1f;
 float cPlayerFieldingTuning::sRunToBaseFeet = 30.0f;
 float cPlayerFieldingTuning::sStickAimCosine = 0.7071f;
-float cPlayerFieldingTuning::sUnkD5B4 = 0.5f;
+float cPlayerFieldingTuning::sUnused16 = 0.5f;
 float cPlayerFieldingTuning::sPlayTimeLimit = 20.0f;
 float cPlayerFieldingTuning::sWindDownLeast = 2.0f;
 float cPlayerFieldingTuning::sWindDownMost = 4.0f;
 float cPlayerFieldingTuning::sReturnWaitScale = 1.5f;
-float cPlayerFieldingTuning::sUnkD5C8 = 1.0f;
-float cPlayerFieldingTuning::sUnkD5CC = 2.0f;
+float cPlayerFieldingTuning::sUnused17 = 1.0f;
+float cPlayerFieldingTuning::sUnused18 = 2.0f;
 float cPlayerFieldingTuning::sGivenInfieldFeet = 60.0f;
 float cPlayerFieldingTuning::sGivenShallowFeet = 210.0f;
 float cPlayerFieldingTuning::sGivenShallowTime = 4.3f;
@@ -453,7 +453,7 @@ float cPlayerFieldingTuning::sShallowFeet = 230.0f;
 float cPlayerFieldingTuning::sShallowTime = 4.3f;
 float cPlayerFieldingTuning::sBackupFeet = 30.0f;
 float cPlayerFieldingTuning::sRelayMinimumFeet = 150.0f;
-float cPlayerFieldingTuning::sUnkD5F0 = 100.0f;
+float cPlayerFieldingTuning::sUnused19 = 100.0f;
 float cPlayerFieldingTuning::sRelayFeet = 130.0f;
 
 float cPlayerModelScaleTuning::sReferenceSizeFeet = 5.75f;
@@ -461,16 +461,16 @@ float cPlayerModelScaleTuning::sReferenceSizeFeet = 5.75f;
 const char* cThrowMeterTunables::sClassName = "Throw_Meter";
 float cThrowMeterTunables::sWorstThrowMeter = 0.35f;
 float cThrowMeterTunables::sBestThrowMeter = 0.9f;
-float cThrowMeterTunables::sUnkD608 = 0.2f;
-float cThrowMeterTunables::sUnkD60C = 1.0f;
-float cThrowMeterTunables::sUnkD610 = 0.6f;
-float cThrowMeterTunables::sUnkD614 = 0.0f;
-float cThrowMeterTunables::sUnkD618 = 0.0f;
-float cThrowMeterTunables::sUnkD61C = 4.0f;
-float cThrowMeterTunables::sUnkD620 = 4.0f;
-float cThrowMeterTunables::sUnkD624 = 13.5f;
-float cThrowMeterTunables::sUnkD628 = 0.0f;
-float cThrowMeterTunables::sUnkD62C = 11.0f;
+float cThrowMeterTunables::sUnused1 = 0.2f;
+float cThrowMeterTunables::sUnused2 = 1.0f;
+float cThrowMeterTunables::sMeterShowTime = 0.6f;
+float cThrowMeterTunables::sUnused3 = 0.0f;
+float cThrowMeterTunables::sUnused4 = 0.0f;
+float cThrowMeterTunables::sUnused5 = 4.0f;
+float cThrowMeterTunables::sUnused6 = 4.0f;
+float cThrowMeterTunables::sUnused7 = 13.5f;
+float cThrowMeterTunables::sUnused8 = 0.0f;
+float cThrowMeterTunables::sUnused9 = 11.0f;
 float cThrowMeterTunables::sHighestMeter = 1.2f;
 
 float cPlayerRatingThresholdTuning::sOdds[4][4] = {
@@ -507,21 +507,21 @@ float cPlayerAttributeBlendTuning::sMisplayChances[4][2] = {
 };
 float cPlayerAttributeBlendTuning::sDiveChances[] = { 30.0f, 45.0f, 60.0f, 75.0f };
 
-float cPlayerTuningUnkCCF0::sUnkD790 = 1.0f;
-float cPlayerTuningUnkCCF0::sUnkD794 = 0.2f;
-float cPlayerTuningUnkCCF0::sUnkD798 = 0.3f;
-float cPlayerTuningUnkCCF0::sUnkD79C = 0.11f;
-float cPlayerTuningUnkCCF0::sUnkD7A0 = 0.1f;
-float cPlayerTuningUnkCCF0::sUnkD7A4 = 0.2f;
-float cPlayerTuningUnkCCF0::sUnkD7A8[] = { 39.0f, 69.0f, 89.0f, 100.0f };
-float cPlayerTuningUnkCCF0::sUnkD7B8[] = { 0.08f, 0.09f, 0.1f, 0.11f };
-float cPlayerTuningUnkCCF0::sUnkD7C8[] = { 100.0f, 95.0f, 90.0f, 85.0f };
+float cPlayerUnusedTuning::sUnused1 = 1.0f;
+float cPlayerUnusedTuning::sUnused2 = 0.2f;
+float cPlayerUnusedTuning::sUnused3 = 0.3f;
+float cPlayerUnusedTuning::sUnused4 = 0.11f;
+float cPlayerUnusedTuning::sUnused5 = 0.1f;
+float cPlayerUnusedTuning::sUnused6 = 0.2f;
+float cPlayerUnusedTuning::sUnused7[] = { 39.0f, 69.0f, 89.0f, 100.0f };
+float cPlayerUnusedTuning::sUnused8[] = { 0.08f, 0.09f, 0.1f, 0.11f };
+float cPlayerUnusedTuning::sUnused9[] = { 100.0f, 95.0f, 90.0f, 85.0f };
 
 float cPlayerThrowRatingTuning::sBandLimits[] = { 59.0f, 74.0f, 88.0f, 100.0f };
 float cPlayerThrowRatingTuning::sScales[] = { 0.82f, 0.88f, 0.94f, 1.0f };
 
-float cPlayerTuningUnkCCF8::sBandLimits[] = { 39.0f, 69.0f, 89.0f, 100.0f };
-float cPlayerTuningUnkCCF8::sPickoffChances[] = { 25.0f, 30.0f, 35.0f, 40.0f };
+float cPlayerPickoffTuning::sBandLimits[] = { 39.0f, 69.0f, 89.0f, 100.0f };
+float cPlayerPickoffTuning::sPickoffChances[] = { 25.0f, 30.0f, 35.0f, 40.0f };
 
 float cPlayerInjuryTuning::sMajorChance = 30.0f;
 float cPlayerInjuryTuning::sLongAbsenceChance = 40.0f;
@@ -568,7 +568,7 @@ float cPlayerInjuryTuning::sHitByPitch = 3.0f;
 float cPlayerInjuryTuning::sBrawl = 10.0f;
 float cPlayerInjuryTuning::sHitByFoulBall = 1.5f;
 
-float gUnk8061DC4C = 1.0f; // nothing reads it
+float gUnusedThrowMeterNumber = 1.0f; // nothing reads it
 float gLowestThrowMeter = 0.0f;
 
 int gForceInjuries = 0; // the debug menu's switch: every injury roll succeeds
@@ -598,7 +598,7 @@ void ResetThrowErrorSpline()
 }
 
 // Initializes the shared settings record used by the player setup.
-cPlayerTuningUnkCCF0::cPlayerTuningUnkCCF0()
+cPlayerUnusedTuning::cPlayerUnusedTuning()
 {
 }
 
@@ -608,7 +608,7 @@ cPlayerThrowRatingTuning::cPlayerThrowRatingTuning()
 }
 
 // Initializes the shared settings consulted by the pitching adjustment.
-cPlayerTuningUnkCCF8::cPlayerTuningUnkCCF8()
+cPlayerPickoffTuning::cPlayerPickoffTuning()
 {
 }
 
@@ -644,7 +644,7 @@ void cRunnerWatch::WatchRunner(int active, int unused, int slot, int mode)
         if (i + 9 == slot) {
             cPlayer* runner = mPlayer->mScene->GetPlayer(slot);
             if (mode == 1)
-                mRunners[i].Watch(runner, runner->Unk8035E318());
+                mRunners[i].Watch(runner, runner->GetOwnBase());
             else
                 mRunners[i].Watch(runner, runner->mTargetBase);
             mActive = active;
@@ -680,7 +680,7 @@ void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
             if (droppedStrike && outs + missedOuts > 1) {
                 cPlayerRunner& part = *runner;
                 part.SetRunningFlag(0);
-                mRunners[i].Watch(runner, part.Unk8035E318());
+                mRunners[i].Watch(runner, part.GetOwnBase());
             } else {
                 mRunners[i].Watch(runner, runner->mTargetBase);
             }
@@ -812,8 +812,8 @@ void cWatchedRunner::ChargeMisplay(int misplay)
     if (errors == 1) {
         scene->mUnk700->mUnk3A4->mOutcome.RecordRunnerDestination(mRunner, mBaseReached);
         cPlayer* fielder;
-        if (player->mInt94 != -1 && player->mInt94 != player->mInt460)
-            fielder = scene->GetLineupPlayer(player->mInt708, player->mInt94);
+        if (player->mWildThrower != -1 && player->mWildThrower != player->mInt460)
+            fielder = scene->GetLineupPlayer(player->mInt708, player->mWildThrower);
         else
             fielder = player;
         switch (misplay) {
@@ -853,7 +853,7 @@ void cPlayerRunnerWatch::Reset()
     mThrowSpeed = 0.0f;
     mFloat80 = 0.0f;
     mInt9C = -1;
-    mInt94 = -1;
+    mWildThrower = -1;
     mInt70 = 0;
     mCanCutOff = 0;
     mCutoffOpen = 0;
@@ -865,7 +865,7 @@ void cPlayerRunnerWatch::Reset()
 void cPlayerRunnerWatch::ResetSelection()
 {
     ClearTimedSlot();
-    mInt94 = -1;
+    mWildThrower = -1;
     cRunnerWatch::Reset();
     mCanCutOff = 0;
     mInt70 = 0;

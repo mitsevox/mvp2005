@@ -8,19 +8,18 @@ class cTPScene;
 struct TimelineChunk;
 class cBackend;
 
-// The loop's base: an interface with one call. In progress: nothing found so far makes that call
-// through a base pointer.
-class Unk80357A5C {
+// The loop's base: an interface with one call, which nothing in this build makes.
+class cGameLoopCallback {
 public:
-    virtual void Slot1() = 0;
+    virtual void OnCallback() = 0;
 };
 
 // Runs the game a sixtieth of a second at a time: reads the controllers, moves every scene
 // forward and draws a frame, until something sets the exit code.
-class cGameLoop : public Unk80357A5C {
+class cGameLoop : public cGameLoopCallback {
 public:
     cGameLoop();
-    virtual void Slot1() { Unk80149F6C(); }
+    virtual void OnCallback() { HandleCallback(); }
     virtual ~cGameLoop();
 
     void Add(cTPScene* scene);
@@ -37,7 +36,7 @@ public:
     int Run();
     void ResetFrameStatistics();
     void RunFrame();
-    void Unk80149F6C();
+    void HandleCallback();
 
     static char* sMainHeapMemory; // What CreateMainHeap makes the game objects' heap in.
 

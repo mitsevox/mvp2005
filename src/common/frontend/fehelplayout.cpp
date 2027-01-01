@@ -9,7 +9,7 @@ cFEHelpLayout::cFEHelpLayout(const char* name) : cFELayout(name)
 }
 
 // From the last screen to the first, stopping at the first enabled one that used the button.
-void cFEHelpLayout::Unk030(int pad, ButtonFunction function)
+void cFEHelpLayout::CallFromLastScreen(int pad, ButtonFunction function)
 {
     for (int screen = mNumScreens - 1; screen >= 0; --screen) {
         if (mScreens[screen]->IsEnabled() && mScreens[screen]->CallButton(pad, function))

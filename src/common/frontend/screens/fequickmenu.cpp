@@ -33,7 +33,7 @@ static cQuickDoubleSwitchCommand sDoubleSwitch;
 static cQuickArgueCommand sArgue;
 
 // See fequickmenu.h.
-int gUnk8061B3DC = -1;
+int gUnusedQuickMenuWord = -1;
 
 // The pages are found when the layout is read.
 cFEQuickMenu::cFEQuickMenu(const char* name, bool visible, bool enabled, int x, int y, int width,

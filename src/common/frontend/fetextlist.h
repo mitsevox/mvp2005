@@ -25,7 +25,7 @@ public:
                 const cFloatColor& color, const cFloatColor& pressedColor,
                 const cFloatColor& highlightedColor, const cFloatColor& disabledColor,
                 const cFloatColor& selectedColor, bool wraps, int lineSpacing, bool startsOver,
-                bool upperCase, bool flag8, bool flag9);
+                bool upperCase, bool absolute, bool keepsX);
 
     virtual void SetValue(int value) { SetValueAt(GetIndex(), value); }
     virtual int GetValue() { return GetValueAt(GetIndex()); }

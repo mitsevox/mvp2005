@@ -70,7 +70,7 @@ public:
         int mForced;             // 0x10 1 if the runner is forced to the base
         int mUnk14;              // 0x14 candidate result cleared on reset
         int mByRelay;            // 0x18 1 if the throw goes by way of another fielder
-        int mUnk1C;              // 0x1C result value tested against 1
+        int mChancePlay;         // 0x1C the word at +0x24 of the prediction's chance
         int mFirstAndBatter;     // 0x20 1 for a double play on the runner from first and the batter
         cPlayer* mRunner;        // 0x24 0 if there is no candidate
         int mUnk28;              // 0x28 candidate field cleared to -1 on reset
@@ -89,11 +89,11 @@ public:
     int IsForced();
     float GetMargin();
     int IsByRelay();
-    int GetUnk1C();
+    int GetChancePlay();
     int IsFirstAndBatter();
     void ClearNoOut() { mNoOut = 0; }
     int IsNotClose() { return mNotClose; }
-    void SetUnk0(float value) { mUnk0 = value; }
+    void SetWatchTime(float value) { mWatchTime = value; }
     void SetCount(int count)
     {
         if (mUnkC0 == 1)
@@ -104,7 +104,7 @@ private:
     friend class FieldingPredictor;
     friend class cLivePlayAI;
 
-    float mUnk0;                 // 0x00 -99.0 on full reset
+    float mWatchTime;            // 0x00 when the runner watches were last updated, in seconds
     int mCount;                  // 0x04 number of current candidates
     int mCurrent;                // 0x08 index of the chosen candidate
     Candidate mEntries[3];       // 0x0C

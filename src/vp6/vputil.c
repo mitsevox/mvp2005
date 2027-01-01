@@ -5,7 +5,7 @@ void (*ReconIntra)(short *, unsigned char *, const short *, int);
 void (*ReconInter)(short *, unsigned char *, const unsigned char *, const short *, int);
 void (*ReconInterHalfPixel2)(short *, unsigned char *, const unsigned char *, const unsigned char *,
                              const short *, int);
-void (*gUnk806EF420)(void); // nothing sets or calls it
+void (*gUnusedRoutine)(void); // nothing sets or calls it
 void (*ClearSysState)(void);
 void (*ReconBlock)(const short *, const short *, unsigned char *, int);
 void (*SubtractBlock)(const unsigned char *, short *, int);

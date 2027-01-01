@@ -130,21 +130,21 @@ public:
     // Whether the ring is drawn where the ball comes down.
     bool IsLandingSpotShown() const { return mLandingSpotShown == 1; }
     // The choices of the options menus.
-    int GetUnk30() const { return mUnk30; }
-    int GetUnk34() const { return mUnk34; }
+    int GetStrikeZoneShown() const { return mStrikeZoneShown; }
+    int GetZoneCellsSetting() const { return mZoneCellsSetting; }
     int GetLandingSpotSetting() const { return mLandingSpotShown; }
     int GetBatterCard() const { return mBatterCard; }
-    int GetUnk50() const { return mUnk50; }
-    int GetUnk124() const { return mUnk124; }
-    int GetUnk128() const { return mUnk128; }
-    int GetUnk12C() const { return mUnk12C; }
-    int GetUnk130() const { return mUnk130; }
-    int GetUnk134() const { return mUnk134; }
-    int GetUnk138() const { return mUnk138; }
+    int GetPitchCursorSetting() const { return mPitchCursorSetting; }
+    int GetBattingView() const { return mBattingView; }
+    int GetFieldingView() const { return mFieldingView; }
+    int GetHitLineShown() const { return mHitLineShown; }
+    int GetThrowMeterShown() const { return mThrowMeterShown; }
+    int GetPlayerNamesShown() const { return mPlayerNamesShown; }
+    int GetPlayerIconsShown() const { return mPlayerIconsShown; }
     int GetReplaySetting() const { return mReplaySetting; }
-    int GetUnk140() const { return mUnk140; }
-    int GetUnk144() const { return mUnk144; }
-    int GetUnk150() const { return mUnk150; }
+    int GetCheckedSwingErrors() const { return mCheckedSwingErrors; }
+    int GetNoMissedSwingReplay() const { return mNoMissedSwingReplay; }
+    int GetOldFilmShown() const { return mOldFilmShown; }
     int GetPitchTrailSetting() const { return mShowPitchTrail; }
     int GetController(int side) const { return mControllerSlots[side]; }
     // Gives a side a controller, or -1 for none, and its player a name.
@@ -182,7 +182,7 @@ public:
     int GetTuning(int tuning, int side, int edited) const;
     // A side's setting as a share, from 0 to 1.
     float GetTuningShare(int tuning, int side) const;
-    void Unk80087B10();
+    void OnTuningClosed();
 
     int mUnk000;                    // 0x000
     cVolumeSettings mVolumes;       // 0x004
@@ -196,15 +196,15 @@ public:
     int mSuspensions;               // 0x024 players can be suspended when it is 1, or 2 (as above)
     int mFieldingErrors;            // 0x028 fielders can misplay the ball
     int mDesignatedHitterRule;      // 0x02C when he bats for the pitcher, a DH_ number
-    int mUnk30;                     // 0x030 to 0x04C, each a choice of the options menus
-    int mUnk34;                     // 0x034
+    int mStrikeZoneShown;           // 0x030 to 0x04C, each a choice of the options menus
+    int mZoneCellsSetting;          // 0x034
     int mLandingSpotShown;          // 0x038
     int mUnk3C;                     // 0x03C
     int mUnk40;                     // 0x040
     int mBatterCard;                // 0x044 what the card of a batter has, an eBatterCard
     int mUnk48;                     // 0x048
     int mUnk4C;                     // 0x04C
-    int mUnk50;                     // 0x050 kept aside for the pitching minigame
+    int mPitchCursorSetting;        // 0x050 kept aside for the pitching minigame
     int mUnk54;                     // 0x054
     int mRumble[NUM_CONTROLLERS];   // 0x058 1 when the controller shakes
     int mUnk68;                     // 0x068
@@ -219,18 +219,18 @@ public:
     int mUnk11C;                    // 0x11C
     int mIsDemo;                    // 0x120 the game plays by itself: scripts skip themselves when
                                     //       their time runs out
-    int mUnk124;                    // 0x124 to 0x150, each a choice of the options menus
-    int mUnk128;                    // 0x128
-    int mUnk12C;                    // 0x12C
-    int mUnk130;                    // 0x130
-    int mUnk134;                    // 0x134
-    int mUnk138;                    // 0x138
+    int mBattingView;               // 0x124 to 0x150, each a choice of the options menus
+    int mFieldingView;              // 0x128
+    int mHitLineShown;              // 0x12C
+    int mThrowMeterShown;           // 0x130
+    int mPlayerNamesShown;          // 0x134
+    int mPlayerIconsShown;          // 0x138
     int mReplaySetting;             // 0x13C how often plays are replayed, 0 for never
-    int mUnk140;                    // 0x140
-    int mUnk144;                    // 0x144 1 turns off the replay of a missed swing
+    int mCheckedSwingErrors;        // 0x140
+    int mNoMissedSwingReplay;       // 0x144 1 turns off the replay of a missed swing
     int mUnk148;                    // 0x148
     int mUnk14C;                    // 0x14C
-    int mUnk150;                    // 0x150
+    int mOldFilmShown;              // 0x150
     int mShowdownGoal[2];           // 0x154 which of four distances wins the home run showdown
     int mUnk15C[2];                 // 0x15C to 0x17C, each a choice that both sides have
     int mUnk164[2];                 // 0x164

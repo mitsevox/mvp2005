@@ -519,7 +519,7 @@ void ShiftNumbers(SpeechRequest* request)
     SPEECH_LINE(ptcom_no_stuff_cc, *request, )
     SPEECH_LINE(pitcherInningsandAverages, *request,
         InningsToRecording(&parms[1]);
-        Unk80046760(&parms[2]);)
+        NumberFromNineToRecording(&parms[2]);)
     SPEECH_LINE(pitcherKinSeason, *request, StrikeoutsToRecording(&parms[1]);)
     }
 }
@@ -642,8 +642,8 @@ void PlaySpeechRequest(const SpeechRequest* request)
     }
 }
 
-// Empty in this build. What it filled in is unknown.
-void Unk8005695C(SpeechRequest* request)
+// Empty in this build. It gets the request of an unused line about the batter and the pitcher.
+void FillMatchupRequest(SpeechRequest* request)
 {
 }
 

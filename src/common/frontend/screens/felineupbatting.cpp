@@ -64,8 +64,8 @@ void cFELineupBatting::OnEnter() {
     mTeamName->Clear();
     mTeamLogo->AddTeams(true);
     mTeamName->AddTeams(true);
-    mTeamLogo->SetUnk20(1);
-    mTeamName->SetUnk20(1);
+    mTeamLogo->SetFollowsOrganization(1);
+    mTeamName->SetFollowsOrganization(1);
     mLineupList = Get("LINEUPTL", true)->AsTextList();
     mLeagueList = Get("LEAGUE", true)->AsTextList();
     mNavBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");

@@ -18,7 +18,7 @@ void cFETeamDialog::Init()
 }
 
 // Lists the clubs of the majors in order, and starts with the first.
-void cFETeamDialog::Unk270()
+void cFETeamDialog::OnBeforeEnterAnim()
 {
     ListTeams(&mTeams, 0x2000003F);
     SortTeamsByName(&mTeams, 0);
@@ -47,7 +47,7 @@ bool cFETeamDialog::OnDown(int pad)
         if (mTeams.IsLast())
             mTeams.Rewind();
         else
-            (&mTeams)->Unk30();
+            (&mTeams)->GoToNext();
         ShowTeam();
         Get("TEAMDOWN", true)->SetPressed(true);
         return true;
@@ -72,7 +72,7 @@ bool cFETeamDialog::OnUp(int pad)
         if (mTeams.IsFirst())
             mTeams.Last();
         else
-            (&mTeams)->Unk38();
+            (&mTeams)->GoToPrevious();
         ShowTeam();
         Get("TEAMUP", true)->SetPressed(true);
         return true;
@@ -91,7 +91,7 @@ bool cFETeamDialog::OnUpReleased(int pad)
 }
 
 // Nothing to do.
-void cFETeamDialog::Unk2B8()
+void cFETeamDialog::UnusedDialogHook()
 {
 }
 

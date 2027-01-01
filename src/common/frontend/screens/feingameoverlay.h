@@ -63,7 +63,7 @@ public:
     virtual void GetNextScreen(char* name);
 
     // Does nothing.
-    virtual void Unk2A0();
+    virtual void UnusedOverlayHook1();
     // The pitches the pitcher can throw, while they are picked from.
     virtual void SetPitchTypesShown(cTPScene* scene, bool shown);
     // The batter's last pitches.
@@ -76,7 +76,7 @@ public:
     virtual void GetReplayView(float* left, float* top, float* right, float* bottom);
     virtual void OnReplayStarted();
     // Does nothing.
-    virtual void Unk2E0() {}
+    virtual void UnusedOverlayHook2() {}
 
     // Shows a change of players, or goes on to the screen that an event leads to.
     void OnEvent(int event, cGameEvent* payload);

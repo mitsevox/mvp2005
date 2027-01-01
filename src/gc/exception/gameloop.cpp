@@ -19,7 +19,7 @@
 #include "common/animation/animclientregistry.h"
 #include "common/audio/audio.h"
 #include "common/clamp.h"
-#include "common/debug/unk_80329908.h"
+#include "common/debug/unusedobject.h"
 #include "common/geomlib/geomlib.h"
 #include "common/render/debugtext.h"
 #include "common/render/movieplayer.h"
@@ -74,7 +74,7 @@ bool gPBMetersVisible = true;
 int gDisableSkew = 0;
 int gSkewLow = 35;
 int gSkewHigh = 40;
-int gUnk8061B8AC = 0; // nothing reads this one either
+int gUnusedLoopWord1 = 0; // nothing reads this one either
 
 // Figures for programmers. Only mvp.ini could set the first two.
 int gCaptureFreeMemory = 0; // cFreeMemoryCapture works
@@ -85,9 +85,9 @@ int gBigFilesOverLimit = 0;
 cGameLoop* gFirstGameLoop = 0;
 int gInputUpdatesStarted = 0;
 bool gSmoothReplayAnims = false; // a setting that nothing reads
-int gUnk8061B8CC[5] = {0, 0, 0, 0, 0}; // nothing reads these
+int gUnusedLoopWords1[5] = {0, 0, 0, 0, 0}; // nothing reads these
 int gPrintMemoryUse = 0; // print what is allocated once, after this frame. Nothing sets it
-int gUnk8061B8E4 = 0;    // nothing reads this one
+int gUnusedLoopWord2 = 0; // nothing reads this one
 int gSceneTickCount = 0;
 int gScriptTickCount = 0;
 int gInputUpdatesFinished = 0;
@@ -105,7 +105,7 @@ int gFramesInWindow = 0;
 int gTicksPerSecond = 0;
 float gUnspentTime = 0.0f;
 int gFirstFrame = 1;
-int gUnk8061B920 = 0;           // nothing reads this one
+int gUnusedLoopWord3 = 0;       // nothing reads this one
 int gMostAnimationPoolUsed = 0; // the most the animation library's pool has held, in bytes
 
 int gIsShowdown = 0;
@@ -124,10 +124,10 @@ bool gDebugText;
 unsigned int gIntervalStarts[INTERVAL_COUNT];
 unsigned int gIntervalEnds[INTERVAL_COUNT];
 float gCyclesPerTick;
-int gUnk8068B5F8; // nothing reads this one
+int gUnusedLoopWord4; // nothing reads this one
 MUTEX gControllerMutex;
 cGameLoop* gGameLoop;
-int gUnk8068B61C[56]; // nothing reads these
+int gUnusedLoopWords2[56]; // nothing reads these
 
 // Set from the switch of the whole game when it starts.
 bool gDrawDebugText = gDebugEnabled;
@@ -374,7 +374,7 @@ void cGameLoop::TickScene(cTPScene* scene, int owner, int* timeAdvanced, int* ti
     if (!scene->IsBehind() && !*timeAdvanced) {
         *ticked = 1;
         scene->AdvanceFrame();
-        gPadInputManager->Slot4();
+        gPadInputManager->OnFrameAdvanced();
         gRunningGameUpdate = 1;
         float before = time;
         UpdateAnimOwner(owner);
@@ -556,7 +556,7 @@ void cGameLoop::RunFrame()
         }
     }
     MarkIntervalEnd(INTERVAL_UPDATE);
-    Unk80329908::Get()->Update();
+    cUnusedObjectOwner::Get()->Update();
 
     const float textX = 0.55f;
     const float rateY = 0.94f;
@@ -661,7 +661,7 @@ void cGameLoop::RunFrame()
                        GetArchiveMemoryClass()->GetFramesOverFaultLimit());
         if (gBigFilesOverLimit) {
             PrintDebugText(0.55f, 0.7f, "Big files over limit %d by %dKB", BIG_FILE_LIMIT,
-                           gFrontendBigSize + gFEOnlyBigSize + gSharedBigSize + gBigSizeUnk3
+                           gFrontendBigSize + gFEOnlyBigSize + gSharedBigSize + gUnusedBigSize
                                - BIG_FILE_LIMIT);
         }
         cTPScene* scene = (cTPScene*)GetRegisteredAnimOwner(1);
@@ -698,12 +698,12 @@ void cGameLoop::RunFrame()
 }
 
 // Does nothing in this build.
-void Unk801498B8(cBackend* setup)
+void OnGameLoading(cBackend* setup)
 {
 }
 
 // Does nothing in this build.
-void Unk801498BC()
+void OnGameUnloaded()
 {
 }
 
@@ -744,7 +744,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     FrontendAudio::Get()->Play(0xB3);
     EnsureRenderClientPool(0);
     gRenderManager->ShowGameLoadingScreen();
-    Unk801498B8(setup);
+    OnGameLoading(setup);
     renderManager->mUnk34 = 0;
     renderManager->mDepthOfField.Initialize();
     renderManager->CreateTextureTarget();
@@ -861,8 +861,8 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
     gRenderManager->ShowFrontendLoadingScreen();
     if (gSharingControllers)
         gSharingControllers = false;
-    Unk801498BC();
+    OnGameUnloaded();
 }
 
 // Empty in the release build.
-void cGameLoop::Unk80149F6C() {}
+void cGameLoop::HandleCallback() {}

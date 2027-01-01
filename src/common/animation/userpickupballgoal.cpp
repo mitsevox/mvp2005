@@ -37,7 +37,7 @@ float gFlyBallHelpFeet = 5.5f;
 float gFlyBallHelpFeetOn = 7.5f;
 float gWallHelpFeet = 10.0f;
 float gWallHelpFeetOn = 16.0f;
-float gUnk8061E7B8 = 4.0f;          // nothing reads this one
+float gUnusedWallHelpNumber = 4.0f; // nothing reads this one
 // The help with a ground ball: how far ahead it looks, in seconds, how close the ball must pass, in
 // feet, how much further once it is on, and how high the ball may be.
 float gGroundRunHelpTime = 2.0f;
@@ -52,13 +52,13 @@ float gFaceSpeed = 120.0f;
 int gStopFrames = 2;                // how long the stick rests before the fielder stops
 // Nothing reads these seven. The first three are 18, 10 and a tenth of a mile an hour, in inches a
 // second.
-float gUnk8061E7E0 = 18.0f * 17.6f;
-float gUnk8061E7E4 = 10.0f * 17.6f;
-float gUnk8061E7E8 = 0.1f * 17.6f;
-float gUnk8061E7EC = 15.0f;
-float gUnk8061E7F0 = 720.0f;
-float gUnk8061E7F4 = 0.0f;
-float gUnk8061E7F8 = 720.0f;
+float gUnusedPickupSpeed1 = 18.0f * 17.6f;
+float gUnusedPickupSpeed2 = 10.0f * 17.6f;
+float gUnusedPickupSpeed3 = 0.1f * 17.6f;
+float gUnusedPickupNumber1 = 15.0f;
+float gUnusedPickupNumber2 = 720.0f;
+float gUnusedPickupNumber3 = 0.0f;
+float gUnusedPickupNumber4 = 720.0f;
 // 1 to have every ball that is picked up bobbled or dropped, or none.
 int gAlwaysBobblePickup = 0;
 int gAlwaysDropPickup = 0;
@@ -259,7 +259,7 @@ int cUserPickupBallGoal::Update(cPlayer* player)
         mHasHeading = false;
     if (!IsAnimationCode9Or11(player, 0))
         mStillTime = time;
-    if (mUnk0C <= 1) {
+    if (mStage <= 1) {
         const float rating = player->mFielding;
         const float bobbleMax = 10.0f;
         const float dropMax = 20.0f;
@@ -472,7 +472,7 @@ int cUserPickupBallGoal::UpdateStand(cPlayer* player, float speed)
         player->mChooserValues.SetInUse(kValue36, IsTeammateNear(player, mFieldingPoint));
     }
     if (IsAnimationCode9Or11(player, 0) || IsAnimationCode24(player, 0)) {
-        bool hasBall = mUnk38 != kPaceWalk && mUnk38 != kPaceJog && ball->mAttachedPlayer == player;
+        bool hasBall = mPace != kPaceWalk && mPace != kPaceJog && ball->mAttachedPlayer == player;
         player->mChooserValues.SetInUse(kValue15, hasBall);
         const float turn = AngleBetween(heading, way);
         player->mChooserValues.SetValue(kValue19, turn);
@@ -507,8 +507,8 @@ int cUserPickupBallGoal::UpdateCoverBase(cPlayer* player, float speed)
             COORD3 direction = Subtract(mRunner->mPosition, base);
             mMovement->SetDestination(mBaseCorner);
             mMovement->SetDirection(direction);
-            mMovement->SetUnk38(3);
-            mMovement->SetUnk40(5);
+            mMovement->SetPace(3);
+            mMovement->SetAllowance(5);
         }
         int result = mMovement->Update(player);
         if (result == 0 || result == 2) {
@@ -1537,7 +1537,7 @@ int cUserPickupBallGoal::UpdateChase(cPlayer* player, float speed)
     player->SetRunSpeed(speed);
     node->SetState(0x6A939117, false, 0);
     if (kind == 0x6A939117) {
-        if (mUnk0C <= 3) {
+        if (mStage <= 3) {
             float time = 0.0f;
             COORD3 end;
             MeasureFromStart(player, 0x6A939117, gEndEvent, &time, &end, 0, 0);

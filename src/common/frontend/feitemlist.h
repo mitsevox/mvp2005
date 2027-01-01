@@ -55,7 +55,7 @@ public:
     // the one that showed there last.
     void SetLeague(int league, bool byTable); // 0x800D0074
     int GetLeague() const { return mLeague; }
-    void SetUnk20(int value) { mUnk20 = value; }
+    void SetFollowsOrganization(int value) { mFollowsOrganization = value; }
     // Fills the list once more when the teams outside the league tables come in or go.
     void SetExtraTeams(bool extraTeams)
     {
@@ -77,7 +77,7 @@ private:
     unsigned int mUnkBits : 28;
     int mLeague;
     int mLastValues[4]; // By league.
-    int mUnk20;
+    int mFollowsOrganization;
 };
 
 #endif

@@ -7,10 +7,10 @@
 
 // The looks are given to the button once they are made.
 cFEButton::cFEButton(const char* name, int depth, bool visible, bool enabled, int x, int y,
-                     int width, int height, bool followsPointer, int helpTextId, bool flag8,
-                     bool flag9)
-    : cFEElement(name, FEELEMENT_BUTTON, depth, visible, enabled, x, y, width, height, flag8, flag9,
-                 0, 1.0f)
+                     int width, int height, bool followsPointer, int helpTextId, bool absolute,
+                     bool keepsX)
+    : cFEElement(name, FEELEMENT_BUTTON, depth, visible, enabled, x, y, width, height, absolute,
+                 keepsX, 0, 1.0f)
 {
     mNormalLook = 0;
     mPressedLook = 0;

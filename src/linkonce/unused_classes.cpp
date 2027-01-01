@@ -11,20 +11,20 @@
 #include "gamelib/corelib/ownedarraystorage.h"
 
 // A class of EA's that has left no other trace than its table, in the animation code: a destructor and one
-// function without a body. In progress: what it was for is unknown.
-class Unk8035EC7C {
+// function without a body.
+class cUnusedInterface {
 public:
-    virtual ~Unk8035EC7C() {}
-    virtual void Slot2() = 0;
+    virtual ~cUnusedInterface() {}
+    virtual void UnusedCall() = 0;
 
 private:
     int mUnk0; // 0x0
 };
 
 // Ours: no object of the class above can be made without one like this.
-class UnusedClassStandIn : public Unk8035EC7C {
+class UnusedClassStandIn : public cUnusedInterface {
 public:
-    virtual void Slot2() {}
+    virtual void UnusedCall() {}
 };
 
 void MakeUnusedClasses()

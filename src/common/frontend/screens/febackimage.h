@@ -30,7 +30,7 @@ public:
     virtual void OnExit();
 
     void SetPicture(const char* name);
-    void SetUnk14C(int value) { mUnk14C = value; }
+    void SetKeepsPicture(int value) { mKeepsPicture = value; }
 
 private:
     // Fades to the picture that SetPicture named.
@@ -41,7 +41,7 @@ private:
     cFEShape* mShape1;
     cFEShape* mShape2;
     bool mHasNewPicture;
-    int mUnk14C;                // 0x14C the kind of game does not pick the picture
+    int mKeepsPicture;          // 0x14C the kind of game does not pick the picture
     int mPlaysFirst;            // 0x150 the animation in turn is the first of the two
     int mNextFrame;             // 0x154 when it starts, in frames of the menus
     int mOffFrame;              // 0x158 when the screen was turned off, 0 while it is on

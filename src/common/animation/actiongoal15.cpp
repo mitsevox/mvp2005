@@ -74,11 +74,11 @@ cWaitGoal* cWaitGoal::SetLength(float seconds)
 int cWaitGoal::Update(cPlayer*)
 {
     float now = GetMovementRequestOwner(this)->mScene->GetFrameTime();
-    if (mUnk0C <= 2 && mUnk48 > 0.0f)
+    if (mStage <= 2 && mUnk48 > 0.0f)
         mUnk4C = now + mUnk48;
     if (now > mUnk4C)
         return 0;
-    RaiseUnk0C(4);
+    RaiseStage(4);
     return 1;
 }
 
@@ -102,7 +102,7 @@ bool cWaitGoal::HasSameGoal(const cWaitGoal* other)
 // Starts with no animation asked for.
 void cGestureGoal::Reset()
 {
-    mUnk48 = 0;
+    mGesture = 0;
 }
 
 // Plays the animation for the goal's number. Numbers 3 and 7 play only out of a swing.
@@ -110,7 +110,7 @@ int cGestureGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     unsigned int animation;
-    switch (mUnk48) {
+    switch (mGesture) {
     case 1:
         animation = 0x128EDBC5;
         break;
@@ -143,12 +143,12 @@ int cGestureGoal::Update(cPlayer* player)
     }
     unsigned int kind = node->mKindId;
     if (kind == animation) {
-        mUnk48 = 0;
+        mGesture = 0;
         return player->mScene->mMode == 3 ? 2 : 0;
     }
-    if ((mUnk48 == 3 && kind != 0x53CFCF84)
-        || (mUnk48 == 7 && kind != 0x18AC23C2)) {
-        mUnk48 = 0;
+    if ((mGesture == 3 && kind != 0x53CFCF84)
+        || (mGesture == 7 && kind != 0x18AC23C2)) {
+        mGesture = 0;
         return player->mScene->mMode == 3 ? 2 : 0;
     }
     node->SetState(animation, false, 0);
@@ -164,8 +164,8 @@ bool cGestureGoal::HasSameGoal(const cGestureGoal*)
 // Clears the step the batter is to take.
 void cBatterStepGoal::Reset()
 {
-    mUnk48 = 0;
-    mUnk4C = 0;
+    mStep = 0;
+    mIsStepping = 0;
     mUnk50 = 0;
 }
 
@@ -222,7 +222,7 @@ int cBatterStepGoal::Update(cPlayer* player)
     int moves = 0;
     int stepping;
     player->ShiftBy(gZeroCoord3, 1.0f, 1.0f, 0);
-    switch (mUnk48) {
+    switch (mStep) {
     case 2:
         animation = 0xBF270656;
         moves = 1;
@@ -239,7 +239,7 @@ int cBatterStepGoal::Update(cPlayer* player)
         break;
     }
     if (moves) {
-        if (!mUnk4C) {
+        if (!mIsStepping) {
             if (node->mKindId == 0x94C34DBD) {
                 node->SetState(animation, false, 0);
                 mUnk50 = 1;
@@ -250,12 +250,12 @@ int cBatterStepGoal::Update(cPlayer* player)
                 int current = player->mScene->mUnk700->mUnk3A4->GetBoxPlaceIndex();
                 // The middle place unless the batter is there already; the ends stay in the box.
                 int next = 1;
-                if (mUnk48 == 1) {
+                if (mStep == 1) {
                     if (current == 0)
                         next = 1;
                     else if (current == 1)
                         next = 2;
-                } else if (mUnk48 == 2) {
+                } else if (mStep == 2) {
                     if (current == 2)
                         next = 1;
                     else if (current == 1)
@@ -264,7 +264,7 @@ int cBatterStepGoal::Update(cPlayer* player)
                 COORD3 place = player->mScene->mUnk700->mUnk3A4->GetBoxPlace(next);
                 player->SetVec320(place);
                 node->SetState(0x94C34DBD, false, 0);
-                mUnk4C = 1;
+                mIsStepping = 1;
             }
             stepping = 1;
         } else if (node->mKindId != animation) {
@@ -280,7 +280,7 @@ int cBatterStepGoal::Update(cPlayer* player)
         node->SetState(animation, false, 0);
         stepping = 1;
     } else {
-        mUnk48 = 0;
+        mStep = 0;
         stepping = 0;
     }
     return stepping;

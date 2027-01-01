@@ -36,12 +36,12 @@ unsigned short gTypeSizes[26] = {
 char* gPoolStart = 0;
 char* gPoolNext = 0; // The first byte that was never given out.
 unsigned int gPoolSize = 0;
-unsigned short gUnk80626E14 = 0; // Cleared when the pool is made.
+unsigned short gUnusedPoolCount = 0; // Cleared when the pool is made.
 void* gFreeByType[26] = {0}; // A freed block holds the next one in its first word.
 void* gFreeBySize[256] = {0}; // By steps of 16 bytes.
 
 int gStepsBack = 1;
-char* gUnk80627284 = 0; // A byte that the library allocates when it starts and never uses.
+char* gUnusedByte = 0;  // A byte that the library allocates when it starts and never uses.
 }
 
 namespace EAGLAnim {
@@ -249,7 +249,7 @@ void MemoryPoolManager::ResetPoolAux() {
 void MemoryPoolManager::InitAux(unsigned int size) {
     gPoolSize = size;
     gPoolStart = (char*)EAGLInternal::EAGLMalloc(size, GetPoolName());
-    gUnk80626E14 = 0;
+    gUnusedPoolCount = 0;
     gMemoryPoolManager->ResetPoolAux();
 }
 

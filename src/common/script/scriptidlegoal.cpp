@@ -42,9 +42,9 @@ void cScriptIdleGoal::Begin(cScriptCommandContext* context, int track, float, fl
     if (player) {
         cPlayerAction* action = player->TakePooledActions(1);
         cStandGoal* goal = action->StartStand();
-        goal->SetUnk34(mUrgency);
-        goal->SetUnk38(mIntensity);
-        goal->SetUnk40(mAccuracy);
+        goal->SetStartPace(mUrgency);
+        goal->SetPace(mIntensity);
+        goal->SetAllowance(mAccuracy);
         goal->SetPose(mStyle);
         SubmitScriptAction(player, action);
     }

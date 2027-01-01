@@ -14,7 +14,7 @@ public:
     virtual ~cPadInputManager() {}
     virtual void InitializeDevices();
     virtual void ShutdownDevices();
-    virtual void Slot4() {}
+    virtual void OnFrameAdvanced() {}
     virtual int QueryStatus(int* status);
     virtual void BeginDeviceSamples();
     virtual void FinishDeviceSamples();

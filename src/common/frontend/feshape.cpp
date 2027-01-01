@@ -15,12 +15,12 @@
 // An animation is given as its first and last texture, such as "ab01" and "ab12".
 cFEShape::cFEShape(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                    int height, const char* texture, const char* lastTexture, bool animated,
-                   int framesPerTexture, bool loops, bool flipX, bool flipY, bool flag8, bool flag9,
-                   float alpha, float angle)
-    : cFEElement(name, FEELEMENT_SHAPE, depth, visible, enabled, x, y, width, height, flag8, flag9,
-                 0, 1.0f),
+                   int framesPerTexture, bool loops, bool flipX, bool flipY, bool absolute,
+                   bool keepsX, float alpha, float angle)
+    : cFEElement(name, FEELEMENT_SHAPE, depth, visible, enabled, x, y, width, height, absolute,
+                 keepsX, 0, 1.0f),
       mFramesPerTexture(framesPerTexture), mStartFrame(0), mNumberPosition(0), mAnimated(animated),
-      mLoops(loops), mFlipX(flipX), mFlipY(flipY), mRotated(false), mUnkBit6(false)
+      mLoops(loops), mFlipX(flipX), mFlipY(flipY), mRotated(false), mIsScaled(false)
 {
     mFullAlpha = alpha;
     strcpy(mFirstTexture, texture);
@@ -115,7 +115,7 @@ void cFEShape::Draw()
         float y = mY;
         float width = mWidth;
         float height = mHeight;
-        bool scaled = mUnkBit6;
+        bool scaled = mIsScaled;
         if (mAngle == 0.0f || scaled) {
             float pixelWidth = cFEManager::Get()->GetPixelWidth();
             float pixelHeight = cFEManager::Get()->GetPixelHeight();
@@ -154,10 +154,10 @@ void cFEShape::Draw()
             bool rotated = mRotated;
             if (rotated)
                 gRenderManager->DrawStamp(mImage, &area, mLayer, color, x, y, width, height, mAngle,
-                                        mUnkBit8, mUnkBit9);
+                                        mAbsolute, mKeepsX);
             else
                 gRenderManager->DrawStamp(mImage, &mImageArea, mLayer, color, x, y, width, height,
-                                        0.0f, mUnkBit8, mUnkBit9);
+                                        0.0f, mAbsolute, mKeepsX);
         } else {
             COORD2 corners[4];
             COORD2 textureCorners[4];
@@ -211,8 +211,8 @@ void cFEShape::Draw()
             if (mFound && mInArchive)
                 gAssetManager->StampArchiveGroup(mImage, cFEManager::sFrameCount);
             cFloatColor color(255, 255, 255, (unsigned int)(mAlpha * 255.0f));
-            gRenderManager->DrawStamp(mImage, corners, textureCorners, mLayer, color, mUnkBit8,
-                                    mUnkBit9);
+            gRenderManager->DrawStamp(mImage, corners, textureCorners, mLayer, color, mAbsolute,
+                                    mKeepsX);
         }
     }
 }

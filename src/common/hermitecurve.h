@@ -59,10 +59,10 @@ private:
 };
 
 // Three numbers of a tuning record. No object of the class is made.
-class Unk8033CC0C : public cParsable {
+class cParsedNumbers : public cParsable {
 public:
     virtual void Parse(const char* text, int size);
-    virtual ~Unk8033CC0C() {}
+    virtual ~cParsedNumbers() {}
 
 private:
     float mUnk4;
