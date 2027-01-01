@@ -96,10 +96,10 @@ static cFEButtonAction sButtonActions[] = {
     { 19, &cFELayout::OnPrevious2Released },
     { 20, &cFELayout::OnNext2 },
     { 21, &cFELayout::OnNext2Released },
-    { 22, &cFELayout::Unk1F0 },
-    { 23, &cFELayout::Unk1F8 },
-    { 24, &cFELayout::Unk200 },
-    { 25, &cFELayout::Unk208 }
+    { 22, &cFELayout::OnR3 },
+    { 23, &cFELayout::OnR3Released },
+    { 24, &cFELayout::OnL3Released },
+    { 25, &cFELayout::OnZ }
 };
 enum { FE_NUM_BUTTON_ACTIONS = sizeof(sButtonActions) / sizeof(sButtonActions[0]), FE_NUM_PADS = 4 };
 
@@ -416,7 +416,7 @@ void cFEManager::Init(int gameState)
     mLayout->OnEnter();
     mLayout->Update();
     gRenderManager->FinishLoadingBar(3);
-    mUnkC0 = !mInGame;
+    mUnusedMenuFlag = !mInGame;
     SetTeamPictureSearch(2);
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     if (scene
@@ -536,7 +536,7 @@ void cFEManager::OpenLayout(const char* name)
 // state's layout.
 void cFEManager::ChangeState()
 {
-    mUnkC0 = !mInGame;
+    mUnusedMenuFlag = !mInGame;
     SetTeamPictureSearch(2);
     if (mPreviousState->IsGameState())
         LeaveGameState(mPreviousState->GetGameState());
@@ -674,7 +674,7 @@ void cFEManager::PrepareGame()
         int payload = GetAffiliate(row, level);
         if (cSeason::Get()->IsPlayoffs()) {
             SetGameSeries(game->mConditions->mSeasonGame, level);
-            cFESettings::Get()->SetUnk698(4, payload);
+            cFESettings::Get()->SetPlayoffStatus(4, payload);
         } else {
             cFESeries none;
             none.mRound = -1;
@@ -682,7 +682,7 @@ void cFEManager::PrepareGame()
             none.mWins[1] = 0;
             none.mLength = 0;
             cFESettings::Get()->SetSeries(none);
-            cFESettings::Get()->SetUnk698(GetPlayoffStatus(row, level), payload);
+            cFESettings::Get()->SetPlayoffStatus(GetPlayoffStatus(row, level), payload);
         }
     } else {
         cFESeries none;
@@ -691,7 +691,7 @@ void cFEManager::PrepareGame()
         none.mWins[1] = 0;
         none.mLength = 0;
         cFESettings::Get()->SetSeries(none);
-        cFESettings::Get()->SetUnk698(0, 0);
+        cFESettings::Get()->SetPlayoffStatus(0, 0);
     }
     if (cFESettings::Get()->IsTournament() == true)
         game->Reset();

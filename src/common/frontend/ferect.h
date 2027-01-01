@@ -15,7 +15,7 @@ class cFERect : public cFEElement {
 public:
     cFERect(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
             int height, bool filled, cFloatColor fillColor, bool bordered, cFloatColor borderColor,
-            int borderHeight, int borderWidth, bool flag8, bool flag9, float alpha);
+            int borderHeight, int borderWidth, bool absolute, bool keepsX, float alpha);
 
     virtual void Draw();
     // Fades between nothing and the alpha the rectangle was made with.

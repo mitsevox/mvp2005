@@ -320,7 +320,7 @@ unsigned int cFEHrdPlaySelect::FindPitcher(unsigned int team, cDatabaseTableMana
     }
     bool isFound = false;
     players->First();
-    for (unsigned int i = 1; i < players->GetCount() + 1; i++, players->Unk30()) {
+    for (unsigned int i = 1; i < players->GetCount() + 1; i++, players->GoToNext()) {
         unsigned int player = players->Get();
         if (player == batter || !database->IsPitcher(player)
             || database->ReadAuxiliaryIntByKey(PLAYERATTRIB_THROWS, player) == bats)

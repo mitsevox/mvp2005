@@ -23,7 +23,8 @@ What counts as a placeholder:
   `Class::Name` with its file;
 - a unit in config/<target>/splits.txt named by an address because no map, path or string names its
   file: `snd/Unk803A9450.c`, `unk_800034a0.cpp`, or anything in a folder named `unk`.
-`Unknown` is a word, not a placeholder."""
+`Unknown` is a word, not a placeholder, and the classes in FORMAT_NAMES only look as if they ended in
+an offset."""
 import argparse
 import csv
 import re
@@ -36,6 +37,9 @@ LIST = ROOT / "docs" / "placeholders.tsv"
 HEADER = ["kind", "name", "where"]
 
 UNK = re.compile(r"Unk(?!now)")
+# Names of animation formats: F1 and F3 are the one or three floats of a key, not an offset. The
+# three players have EA's names (refnames/moh3.tsv), and the three maps are named after them.
+FORMAT_NAMES = {"DeltaF1", "DeltaF3", "StatelessF3", "FnDeltaF1", "FnDeltaF3", "FnStatelessF3"}
 OFFSET_CLASS = re.compile(r"[A-Z][a-z]+(?=[0-9A-F]*[0-9])[0-9A-F]{2,}$")
 CLASS_DEF = re.compile(r"^\s*(?:class|struct|union)\s+(\w+)\s*(?::[^;{]*)?\{", re.M)
 # A function declaration or in-class definition: a return type, then the name and its parameters.
@@ -49,7 +53,7 @@ SYMBOL = re.compile(r"^(\S+)\s*=\s*\.?\w+:0x([0-9A-Fa-f]+);")
 
 
 def is_placeholder(name):
-    return bool(UNK.search(name) or OFFSET_CLASS.search(name))
+    return name not in FORMAT_NAMES and bool(UNK.search(name) or OFFSET_CLASS.search(name))
 
 
 def imported_units():

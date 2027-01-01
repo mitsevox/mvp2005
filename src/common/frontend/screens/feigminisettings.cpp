@@ -386,8 +386,8 @@ void cFEIGMiniSettings::StoreVisual() {
             GetLine(mGrid, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
         int value =
             GetLine(mGrid, 1)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->GetIndex();
-        mSettings->mUnk124 = view;
-        mSettings->mUnk50 = value;
+        mSettings->mBattingView = view;
+        mSettings->mPitchCursorSetting = value;
         break;
     }
     case kSceneTypeBattingMinigame:
@@ -396,9 +396,9 @@ void cFEIGMiniSettings::StoreVisual() {
         break;
     case kSceneTypeDuel: {
         int view = GetChoices(mGrid, 0)->GetIndex();
-        mSettings->mUnk124 = view;
+        mSettings->mBattingView = view;
         if (mOtherSettings)
-            mOtherSettings->mUnk124 = view;
+            mOtherSettings->mBattingView = view;
         break;
     }
     }
@@ -468,8 +468,8 @@ void cFEIGMiniSettings::ShowVisual() {
     case kSceneTypePitcherShowdown:
         break;
     case kSceneTypePitchingMinigame: {
-        int view = mSettings->GetUnk124();
-        int value = mSettings->GetUnk50();
+        int view = mSettings->GetBattingView();
+        int value = mSettings->GetPitchCursorSetting();
         GetLine(mGrid, 0)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(view);
         GetLine(mGrid, 1)->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList()->SetIndex(value);
         break;
@@ -480,7 +480,7 @@ void cFEIGMiniSettings::ShowVisual() {
         break;
     }
     case kSceneTypeDuel: {
-        int view = mSettings->GetUnk124();
+        int view = mSettings->GetBattingView();
         GetChoices(mGrid, 0)->SetIndex(view);
         break;
     }
@@ -550,11 +550,11 @@ void cFEIGMiniSettings::RestoreVolumes() {
 // Puts the camera of every scene back where its settings have it.
 void cFEIGMiniSettings::RestoreCamera() {
     cTPScene* scene = GetSceneAt(0);
-    int view = scene->mBackend->mSettings->GetUnk124();
+    int view = scene->mBackend->mSettings->GetBattingView();
     scene->GetLayerCamera(1)->SetBattingView(view, 0);
     if (mOtherSettings) {
         cTPScene* other = GetSceneAt(1);
-        int otherView = other->mBackend->mSettings->GetUnk124();
+        int otherView = other->mBackend->mSettings->GetBattingView();
         other->GetLayerCamera(1)->SetBattingView(otherView, 0);
     }
 }

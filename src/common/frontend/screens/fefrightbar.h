@@ -27,7 +27,7 @@ public:
     virtual void OnTopBarChange(int value, int value2);
     virtual void OnBeginFrame();
 
-    void SetUnk144(int value) { mUnk144 = value; }
+    void SetUnreadState(int value) { mUnreadState = value; }
     bool IsRegularSeason();
     bool IsOwner();
     cFEGroup* GetArt();
@@ -72,7 +72,7 @@ private:
     int mUnk138;       // the page that was on show when the screen closed
     float mMeterWidth; // 0x13C
     int mLevel;        // 0x140 the level of the club on show
-    int mUnk144;
+    int mUnreadState;
     cFEGroup* mArt;
     cFEGroup* mOtherArt;
     cFEGroup* mTop;

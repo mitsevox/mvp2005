@@ -960,7 +960,7 @@ void cCrowdRender::SetSectionVisible(int section, int isVisible)
 }
 
 // Sets up what nothing reads.
-Unk80308C74::Unk80308C74()
+cUnusedRenderPart::cUnusedRenderPart()
 {
     for (int i = 0; i < 6; ++i) {
         mEntries[i].mUnkC.x = 0.0f;
@@ -979,6 +979,6 @@ Unk80308C74::Unk80308C74()
 }
 
 // Holds nothing that needs freeing.
-Unk80308C74::~Unk80308C74()
+cUnusedRenderPart::~cUnusedRenderPart()
 {
 }

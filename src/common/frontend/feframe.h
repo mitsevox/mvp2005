@@ -11,7 +11,7 @@
 class cFEFrame : public cFEGroup {
 public:
     cFEFrame(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
-             int height, bool followsPointer, bool flag8, bool flag9, float alpha);
+             int height, bool followsPointer, bool absolute, bool keepsX, float alpha);
     virtual ~cFEFrame() {}
 
     virtual void Draw();

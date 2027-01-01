@@ -66,10 +66,10 @@ public:
     void DrawDebugText();
     void StartBatterRunning();
     void Restart();
-    void Unk80258E64();
+    void OnPitchReset();
     void SetReferencePlayer(cPlayer* player);
     void ClearReferencePlayer();
-    void Unk802591CC(const void*);
+    void OnThrow(const void*);
     void ClearPlay();
     void GetBasePair(cPlayer* runner, int* current, int* next);
     bool GetBaseProgress(int slot, float* progress, int* current, int* next);

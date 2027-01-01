@@ -13,7 +13,7 @@
 // How far a trigger is pressed before it counts, and where it counts in full.
 static float gScrubTriggerStart = 0.15f;
 static float gScrubTriggerEnd = 1.0f;
-int gUnk8061CA24 = 0; // nothing reads this
+int gUnusedSceneBaseWord = 0; // nothing reads this
 // Whether the main layer's clock is under the replay's control.
 extern int gReplayActive;
 

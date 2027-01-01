@@ -493,7 +493,7 @@ void DerbySounds::SetIntensity(int scene, float intensity)
 }
 
 // Not used.
-void DerbySounds::Slot4(int scene, float value)
+void DerbySounds::UnusedSoundHook(int scene, float value)
 {
 }
 
@@ -1061,7 +1061,7 @@ void BattingSounds::SetIntensity(int scene, float intensity)
 }
 
 // Not used.
-void BattingSounds::Slot4(int scene, float value)
+void BattingSounds::UnusedSoundHook(int scene, float value)
 {
 }
 
@@ -1367,7 +1367,7 @@ void PitchingSounds::SetIntensity(int scene, float intensity)
 }
 
 // Not used.
-void PitchingSounds::Slot4(int scene, float value)
+void PitchingSounds::UnusedSoundHook(int scene, float value)
 {
 }
 
@@ -1553,7 +1553,7 @@ void FieldingSounds::SetIntensity(int scene, float intensity)
 }
 
 // Not used.
-void FieldingSounds::Slot4(int scene, float value)
+void FieldingSounds::UnusedSoundHook(int scene, float value)
 {
 }
 

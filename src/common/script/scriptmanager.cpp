@@ -64,8 +64,8 @@ int gScriptHasSides[SCRIPT_COUNT] = {
 };
 
 // What StopDemo resets with the demo. Nothing reads either.
-int gScriptDemoUnk0 = -1;
-int gScriptDemoUnk4 = 0;
+int gUnusedDemoWord1 = -1;
+int gUnusedDemoWord2 = 0;
 // What the demo writes under DMA USAGE. No code adds to it.
 int gScriptDemoDmaUsage = 0;
 
@@ -425,7 +425,7 @@ void cScriptManager::StartFoulReplay()
 // Replays a swing and a miss in the small view for a batter with a controller.
 bool cScriptManager::StartPitchReplay()
 {
-    if (mScene->mBackend->mSettings->mUnk144 == 1)
+    if (mScene->mBackend->mSettings->mNoMissedSwingReplay == 1)
         return false;
     if (mReplayShown)
         return false;
@@ -553,7 +553,7 @@ void cScriptManager::StartJumbotronScripts()
     cPresentationView* view = mScene->GetLayer(cSceneBase::kJumboLayer);
     view->SetViewport(gFullScreenViewportName);
     view->mVisible = 1;
-    gRenderManager->Unk80316BC0(0);
+    gRenderManager->SetUnusedState(0);
     ScriptDispatchRequest choice = PickReplay(4);
     if (choice.mReason != REPLAY_NONE) {
         cScriptRequestList list;
@@ -2155,8 +2155,8 @@ void cScriptManager::StopDemo()
 {
     mDemo.Reset();
     gScriptDemoLoopOn = false;
-    gScriptDemoUnk0 = -1;
-    gScriptDemoUnk4 = 0;
+    gUnusedDemoWord1 = -1;
+    gUnusedDemoWord2 = 0;
 }
 
 // Would log what the script demo plays. The game leaves it empty.
@@ -2177,7 +2177,7 @@ void cScriptManager::UpdateDemo()
         mDemo.mActive = 1;
         char fileName[50];
         sprintf(fileName, "script_demo_loop_stadium_%02d.csv", mScene->mBackend->mConditions->mStadium);
-        gScriptDemoUnk4 = 0;
+        gUnusedDemoWord2 = 0;
         // EA's buffer is too short: the line needs 62 bytes.
         char header[50];
         strcpy(header, "SCRIPT NAME, SCRIPT NUMBER, LAUNCH NUMBER, DUGOUT, DMA USAGE\n");
@@ -2387,7 +2387,7 @@ void cScriptManager::OnSlide(cSlideEvent* event, float now)
 {
     cTimelineSamples& samples = mScene->mSamples;
     int flags = 0;
-    if (event->mUnkC)
+    if (event->mIsThrown)
         flags = SLIDE_AFTER_THROW;
     samples.Append(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY, now, event->mThrower->mSlot, -1,
                    kNoMargin, flags);

@@ -172,8 +172,8 @@ void cFEPlayerStats::OnEnter() {
     mLeagueList = mLeagueSpin->GetType(FEELEMENT_TEXT_LIST, true)->AsTextList();
     mTeamPlayerInfo = cFEManager::Get()->GetScreen("TBPLAYERINFO");
     mBatPitchStats = (cFEBatPitchStats*)cFEManager::Get()->GetScreen("BATPITCHSTATS");
-    mTeamNames->SetUnk20(1);
-    mTeamLogos->SetUnk20(1);
+    mTeamNames->SetFollowsOrganization(1);
+    mTeamLogos->SetFollowsOrganization(1);
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     navBar->Attach(this);
     mNavBar = navBar;

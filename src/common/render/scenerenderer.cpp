@@ -851,7 +851,7 @@ void cSceneRenderer::DrawLayer(float* unused, int slot, int track, bool isPiP)
         forward.y = 0.0f;
         float cosine = DotProduct(Normalize(direction), Normalize(forward));
         if (cosine > 0.70710677f) {
-            gRenderManager->Unk80316BC0(1);
+            gRenderManager->SetUnusedState(1);
             return;
         }
     }

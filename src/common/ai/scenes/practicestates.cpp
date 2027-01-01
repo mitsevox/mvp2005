@@ -145,7 +145,7 @@ void cPracticeStartOfPlayState::Enter()
     if (mScene->GetMode() == 3 &&
         mScene->GetControllerSlot(!mScene->mBackend->mGame.mState->mState.mBattingSide) == -1)
         mPitchDelay = 60;
-    mScene->mUnk700->mPitcherAI->mUnk7C = 0;
+    mScene->mUnk700->mPitcherAI->mPitchAllowed = 0;
 }
 
 void cPracticeStartOfPlayState::Update()
@@ -159,7 +159,7 @@ void cPracticeStartOfPlayState::Update()
     if (mPitchDelay > 0)
         mPitchDelay -= gFrameStep;
     if (mPitchDelay <= 0)
-        mScene->mUnk700->mPitcherAI->mUnk7C = 1;
+        mScene->mUnk700->mPitcherAI->mPitchAllowed = 1;
 
     cBallActor* ball = mScene->mBall;
     switch (mScene->GetMode()) {

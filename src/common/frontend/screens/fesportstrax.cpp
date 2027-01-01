@@ -81,7 +81,7 @@ void cFESportstrax::Init() {
     if (!IsShowing() || cFEManager::sFrameCount <= sSong.mShowFrame)
         SetVisible(false);
     else
-        Unk801431A4();
+        OnSongShown();
     cGameSettings* settings = gGameStore->mGames[0]->GetSettings();
     int x = settings->mSongBannerPosition[0];
     int y = settings->mSongBannerPosition[1];
@@ -194,7 +194,7 @@ void cFESportstrax::Update() {
                 ->AsTextList()
                 ->SetIndex(sSong.mSong - 1);
             if (mSongChanged) {
-                Unk801431A4();
+                OnSongShown();
                 mSongChanged = 0;
             }
             if (gDatabase->GetSavedGameOptions()->GetVolume(VOLUME_GROUP_MUSIC) > 0.0f) {
@@ -233,7 +233,7 @@ void cFESportstrax::OnExited() {
 }
 
 // Skips to the next song, two seconds after the last one started at the earliest.
-bool cFESportstrax::Unk1F0(int pad) {
+bool cFESportstrax::OnR3(int pad) {
     if (CanSkip() && cFEManager::sFrameCount >= sSong.mHideFrame - 300) {
         cFEScreen* unplugged = cFEManager::Get()->FindScreen("UNPLUGGEDCTRL");
         if (!unplugged || !unplugged->IsVisible()) {
@@ -291,4 +291,4 @@ void cFESportstrax::SetSong(int song) {
 }
 
 // Does nothing in this build.
-void cFESportstrax::Unk801431A4() {}
+void cFESportstrax::OnSongShown() {}

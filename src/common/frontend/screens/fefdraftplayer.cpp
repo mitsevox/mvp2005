@@ -118,8 +118,8 @@ void cFEFDraftPlayer::OnEnter() {
         mLeagueSpin->SetEnabled(false);
         mLeagueSpin->SetVisible(false);
     }
-    mTeamNames->SetUnk20(1);
-    mTeamLogos->SetUnk20(1);
+    mTeamNames->SetFollowsOrganization(1);
+    mTeamLogos->SetFollowsOrganization(1);
     int position = cFESettings::Get()->mData.mUnk574;
     mPositionList->SetIndex(position);
     MarkEntered();
@@ -805,7 +805,7 @@ void cFEFDraftPlayer::UpdateNavBar() {
             Get("AUTOFINISH", true)->SetVisible(false);
             mNavBar->AddAt(0, 4, 4310, COMMAND_FINISH);
         }
-        cFEManager::Get()->SetUnkC0(false);
+        cFEManager::Get()->SetUnusedMenuFlag(false);
     }
     bool usesBudget = cFESettings::Get()->IsOwner() ||
                       gDatabase->GetSavedGameOptions()->mUsesBudget == 1;

@@ -76,42 +76,42 @@ public:
     }
     COORD3 GetDestination() const { return mDestination; }
     COORD3 GetDirection() const { return mDirection; }
-    void PassUnk34(int value);
-    void PassUnk38(int value);
-    void PassUnk40(int value);
+    void PassStartPace(int value);
+    void PassPace(int value);
+    void PassAllowance(int value);
     void PassFlag12(int value);
     void PassFlag13(int value);
-    void PassUseUnk7C(int value);
-    void PassUnk7C(float value);
-    void SetUnk34(int value) { mUnk34 = value; }
+    void PassUseTopSpeed(int value);
+    void PassTopSpeed(float value);
+    void SetStartPace(int value) { mStartPace = value; }
     // The setup value for this goal: the override when there is one.
-    int GetUnk38() const {
-        int value = mUnk38;
-        if (mUnk3C != -1)
-            value = mUnk3C;
+    int GetPace() const {
+        int value = mPace;
+        if (mChosenPace != -1)
+            value = mChosenPace;
         return value;
     }
-    void SetUnk38(int value) { mUnk38 = value; }
-    void SetUnk40(int value) { mUnk40 = value; }
+    void SetPace(int value) { mPace = value; }
+    void SetAllowance(int value) { mAllowance = value; }
     // Records how far the goal has come; it never goes back.
-    void RaiseUnk0C(int stage) {
-        if (stage > mUnk0C)
-            mUnk0C = stage;
+    void RaiseStage(int stage) {
+        if (stage > mStage)
+            mStage = stage;
     }
 
     int mEvent;             // 0x00: the animation event the goal works towards, by number
     cGoalMovement* mMovement; // 0x04: movement request embedded in the action
     cAnimationTimeCache* mTimeCache; // 0x08: the action's
-    int mUnk0C;             // 0x0C: result propagated from the embedded movement request
+    int mStage;             // 0x0C: how far the goal has come, 0 to 5. RaiseStage never lowers it
     COORD3 mDestination;    // 0x10: requested movement point on the field
     COORD3 mDirection;      // 0x1C: direction vector handled by the shared goal code
     int mHasDestination;   // 0x28: whether the movement point was supplied
     int mHasDirection;     // 0x2C: whether the direction was supplied
     int mUnk30;            // 0x30: cleared by Reset, not read here
-    int mUnk34;             // 0x34: an ePace, set with mUnk38; default kPaceRun
-    int mUnk38;             // 0x38: the ePace asked for; default kPaceRun
-    int mUnk3C;             // 0x3C: the ePace the goal chose instead, or -1
-    int mUnk40;             // 0x40: value used to look up the player's movement allowance
+    int mStartPace;         // 0x34: the ePace for starts and stops; default kPaceRun
+    int mPace;              // 0x38: the ePace asked for; default kPaceRun
+    int mChosenPace;        // 0x3C: the ePace the goal chose instead, or -1
+    int mAllowance;         // 0x40: which of the player's movement ranges is near enough
     cPlayerAction* mAction; // 0x44: action that owns this goal
 };
 
@@ -150,11 +150,11 @@ public:
     cGoalMovement* SetBase(int base);
     cGoalMovement* SetDirection(COORD3 direction);
     cGoalMovement* SetTimeToArrive(float value);
-    void SetUnk78(float value) { mUnk78 = value; }
+    void SetLowestSpeed(float value) { mLowestSpeed = value; }
     // The scene time to set off at: 0 for at once, -1 for when the movement works it out.
     void SetSetOffTime(float time) { mSetOffTime = time; }
-    void SetUnk8C(COORD3 direction) {
-        mUnk8C = direction;
+    void SetFinalDirection(COORD3 direction) {
+        mFinalDirection = direction;
         mUnkFlag11 = 1;
     }
     // What was asked for, or -1 when nothing was.
@@ -164,7 +164,7 @@ public:
     void SetFlag13(int value) { mFlag13 = value; }
     cGoalMovement* SetTimeLimit(float value);
     bool IsFinished(cPlayer* player, cChooseTarget* target);
-    bool HasUnkNodeKind();
+    bool IsTurning();
     bool HasSameMovement(cGoalMovement* other, cPlayer* player, cChooseTarget* target);
     int Update(cPlayer* player);
     int UpdateMode64(cPlayer* player);
@@ -197,12 +197,12 @@ public:
     float mStartTime;    // 0x6C: when the movement started, in seconds
     float mSetOffTime;   // 0x70: when to set off to be there on time, -1 when not asked for
     float mTimeToArrive; // 0x74: the scene time to be there, used while mHasTimeToArrive is set
-    float mUnk78;        // 0x78: movement measure copied from the owning player
-    float mUnk7C;        // 0x7C: initially -1
+    float mLowestSpeed;  // 0x78: the slowest it may be when above 0
+    float mTopSpeed;     // 0x7C: the fastest it may be when above 0; initially -1
     float mSpeedScale;   // 0x80: what the running speed is multiplied by, with mHasSpeedScale
     float mTimeLimit;    // 0x84: the seconds the movement may take, -1 for no limit
     float mAnimationSpeed; // 0x88: how fast the mode's animation moves by itself, in inches a second
-    COORD3 mUnk8C;       // 0x8C: a direction, used while mUnkFlag11 is set
+    COORD3 mFinalDirection; // 0x8C: the way to face at the end, used while mUnkFlag11 is set
     cPlayer* mRunnerToTag; // 0x98: the runner a fielder tags on the way, or 0
     VectorHermiteCurve mCurve; // 0x9C: a runner's path
     float mPathPlace;    // 0x158: how far along the path the runner is, by the curve's parameter
@@ -226,7 +226,7 @@ public:
     unsigned int mUnkFlag14 : 1;
     unsigned int mUnkFlag15 : 1;
     unsigned int mUnkFlag17 : 1;
-    unsigned int mUseUnk7C : 1;
+    unsigned int mUseTopSpeed : 1;
     unsigned int mFlag13 : 1; // a runner leaves the field: go round the infield
     unsigned int mFlag12 : 1;
     unsigned int : 12;
@@ -267,13 +267,13 @@ private:
 };
 
 // These hand the goal's own setup on to its movement.
-inline void cMovementRequest::PassUnk34(int value) { mMovement->mUnk34 = value; }
-inline void cMovementRequest::PassUnk38(int value) { mMovement->mUnk38 = value; }
-inline void cMovementRequest::PassUnk40(int value) { mMovement->mUnk40 = value; }
+inline void cMovementRequest::PassStartPace(int value) { mMovement->mStartPace = value; }
+inline void cMovementRequest::PassPace(int value) { mMovement->mPace = value; }
+inline void cMovementRequest::PassAllowance(int value) { mMovement->mAllowance = value; }
 inline void cMovementRequest::PassFlag12(int value) { mMovement->mFlag12 = value; }
 inline void cMovementRequest::PassFlag13(int value) { mMovement->mFlag13 = value; }
-inline void cMovementRequest::PassUseUnk7C(int value) { mMovement->mUseUnk7C = value; }
-inline void cMovementRequest::PassUnk7C(float value) { mMovement->mUnk7C = value; }
+inline void cMovementRequest::PassUseTopSpeed(int value) { mMovement->mUseTopSpeed = value; }
+inline void cMovementRequest::PassTopSpeed(float value) { mMovement->mTopSpeed = value; }
 
 // Action kind 0: the batter swings the bat or checks the swing. In progress.
 class cSwingGoal : public cMovementRequest {
@@ -282,12 +282,12 @@ public:
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
-    void SetUnk48(int value) { mUnk48 = value; }
+    void SetSwingKind(int value) { mSwingKind = value; }
 
 private:
     unsigned int GetEventKey(int event, int* blended);
 
-    int mUnk48;            // 0x48: choice inspected by the update
+    int mSwingKind;        // 0x48: 0 swings, 1 checks the swing, 2 only brings the bat back
     int mUnk4C;            // 0x4C: stage of the selected animation
 };
 
@@ -296,16 +296,16 @@ class cDeliveryGoal : public cMovementRequest {
 public:
     void Reset() {
         mEvent = 3;
-        mUnk48 = 0;
+        mDelivery = 0;
     }
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
     int GetReleaseTime(float* time);
-    void SetUnk48(int value) { mUnk48 = value; }
+    void SetDelivery(int value) { mDelivery = value; }
 
 private:
-    int mUnk48;            // 0x48: 1 or 2 for the two deliveries, 3 to wait; cleared at reset
+    int mDelivery;         // 0x48: 1 or 2 for the two deliveries, 3 to wait; cleared at reset
 };
 
 // Action kind 3: the player is taken out of sight. In progress.
@@ -315,10 +315,10 @@ public:
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);
-    void SetUnk48(int value) { mUnk48 = value; }
+    void SetWaitsForAnimation(int value) { mWaitsForAnimation = value; }
 
 private:
-    int mUnk48;            // 0x48: reset to zero and tested by the goal update
+    int mWaitsForAnimation; // 0x48: 1 to stay until the animation has played to its end
 };
 
 // Action kind 11: the player does one given animation. In progress.
@@ -433,16 +433,16 @@ class cBatterStepGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SetUnk48(int value) { mUnk48 = value; }
-    int GetUnk48() const { return mUnk48; }
-    int GetUnk4C() const { return mUnk4C; }
+    void SetStep(int value) { mStep = value; }
+    int GetStep() const { return mStep; }
+    int IsStepping() const { return mIsStepping; }
 
 private:
     int FitStep(cPlayer* player);
     void Finish();
 
-    int mUnk48;            // 0x48: 1, 2 or 3, supplied by the batter's AI; cleared at reset
-    int mUnk4C;            // 0x4C: cleared at reset
+    int mStep;             // 0x48: 1, 2 or 3, supplied by the batter's AI; cleared at reset
+    int mIsStepping;       // 0x4C: 1 once the step's animation plays
     int mUnk50;            // 0x50: cleared at reset
 };
 
@@ -453,7 +453,7 @@ public:
     int Update(cPlayer* player);
     cFollowGoal* SetAlternatePlayer(cPlayer* player, int enabled);
     cFollowGoal* SetDestination(COORD3 destination);
-    int GetUnk48() const { return mUnk48; }
+    int FollowsPlayer() const { return mFollowsPlayer; }
     COORD3 GetAlternateDestination() const { return mUnk50; }
     cFollowGoal* SetDirection(COORD3 direction);
     int UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
@@ -465,7 +465,7 @@ private:
     int UpdateAtBase(cPlayer* player, cPlayer* otherPlayer);
     int EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
 
-    int mUnk48;            // 0x48: enables the alternate movement path
+    int mFollowsPlayer;    // 0x48: set while the goal goes by where the other player goes
     cPlayer* mOtherPlayer; // 0x4C: player supplying movement to compare
     COORD3 mUnk50;        // 0x50: saved alternate player destination
     char mPad5C[4];       // 0x5C: remaining payload state
@@ -481,10 +481,10 @@ public:
     void Reset();
     int Update(cPlayer* player);
     bool HasSameGoal(const cGestureGoal* other);
-    void SetUnk48(int value) { mUnk48 = value; }
+    void SetGesture(int value) { mGesture = value; }
 
 private:
-    int mUnk48;            // 0x48: 8 or 9, supplied by fielding
+    int mGesture;          // 0x48: 8 or 9, supplied by fielding
 };
 
 // Action kind 7: the player is at the destination at once, with no way to go. In progress.
@@ -510,7 +510,7 @@ public:
     cRunGoal* SetSpeedScale(float value);
     cRunGoal* SetTimeLimit(float value);
     bool IsFinished(cPlayer* player, cChooseTarget* target);
-    bool HasUnkNodeKind();
+    bool IsTurning();
     int Update(cPlayer* player);
     void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
                         COORD3* points, int* selection, int pointCount);

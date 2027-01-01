@@ -29,7 +29,7 @@ private:
 
     char mPad00[4]; // Leading bank metadata outside the lookup and load callback.
     int mNumAnims;
-    int mUnk08; // FnDefaultAnimBank only passes it on. Its meaning is not known yet.
+    int mBankWord; // Only GetBankWord reads it. Nothing calls that.
     char mPad0C[4]; // Bank data outside the animation directory.
     AnimMemoryMap** mAnims;
     char** mAnimNames;
@@ -44,7 +44,7 @@ public:
     virtual char* GetAnimName(int index) = 0;
     virtual AnimMemoryMap* GetAnim(const char* name) = 0;
     virtual int GetAnimIndex(const char* name) = 0;
-    virtual int Unk8035EE7C() = 0;
+    virtual int GetBankWord() = 0;
 };
 
 // Reads a bank that is stored as a plain list.
@@ -58,7 +58,7 @@ public:
     virtual char* GetAnimName(int index) { return mBank->mAnimNames[index]; }
     virtual AnimMemoryMap* GetAnim(const char* name) { return mBank->GetAnim(name); }
     virtual int GetAnimIndex(const char* name) { return mBank->GetAnimIndex(name); }
-    virtual int Unk8035EE7C() { return mBank->mUnk08; }
+    virtual int GetBankWord() { return mBank->mBankWord; }
 
 private:
     AnimBank* mBank;

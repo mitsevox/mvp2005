@@ -162,7 +162,7 @@ struct cHeapRegistryEntry {
 class cHeapRegistryTable {
 public:
     virtual cHeapRegistryEntry* Get(int key);
-    virtual void Slot2();
+    virtual void UnusedTableCall();
     virtual unsigned int GetCount();
     virtual unsigned int GetHeapCount();
 };
@@ -199,10 +199,10 @@ inline int HasHeapRegistry()
     return gHeapRegistry ? 1 : 0;
 }
 
-// An object that owns an array. In progress: only its destructor is left in this build.
-class Unk80377798 {
+// An object that owns an array. Only its destructor is left in this build.
+class cOwnedArray {
 public:
-    virtual ~Unk80377798();
+    virtual ~cOwnedArray();
 
 private:
     char mPad00[0x10];          // 0x00 unresolved

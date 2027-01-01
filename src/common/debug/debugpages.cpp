@@ -70,7 +70,7 @@ bool gForceInjury[NUM_INJURIES];
 bool gDumpGameLogs;
 // The side that the user always plays.
 int gAlwaysPlaySide;
-int gUnk80691DDC; // nothing in the game reads it
+int gUnusedDebugPageWord4; // nothing in the game reads it
 // Two switches of the goals that move the players.
 bool gGoalDebugOptionOne;
 bool gGoalDebugOptionTwo;
@@ -78,7 +78,7 @@ bool gGoalDebugOptionTwo;
 // set, and whether its replays start and end with a transition.
 cScriptManager* gMenuScriptManager;
 cTimelineSamples* gReplaySamples;
-int gUnk80691DF0; // nothing in the game reads it
+int gUnusedDebugPageWord5; // nothing in the game reads it
 int gCurrentScriptEvent;
 bool gUseAutoReplayTransitions;
 
@@ -153,7 +153,7 @@ extern int gUnintentionalMisses;
 extern bool gUseSuperCheapField;
 extern bool gWearingHat;
 
-extern int gUnk8061EDC0;
+extern int gUnusedCameraWord1;
 
 // Starts the instant replay, or ends it.
 void ToggleRealReplay()
@@ -205,7 +205,7 @@ void UpdateMemoryNumbers()
 // Goes to the camera that is flown by hand, or back from it.
 void ToggleDebugCamera()
 {
-    gUnk8061EDC0 = 0;
+    gUnusedCameraWord1 = 0;
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     int on = scene->GetLayerCamera(1)->mDebugCameraOn == 1 ? 0 : 1;
     scene->GetLayerCamera(1)->mAssignmentsCameraOn = 0;
@@ -242,7 +242,7 @@ int gDebugCameraCenterSaved = 0;
 int gDebugCameraRightSaved = 0;
 int gDebugCameraShown = 0;
 // The name of a replay, which nothing reads.
-char gUnk80620504[] = "ARHit1";
+char gUnusedReplayName[] = "ARHit1";
 
 // Remembers where the debug camera is, as the place to the left.
 void SaveDebugCameraLeft()
@@ -338,7 +338,7 @@ void LoadDebugCameraRight()
 // Goes to the camera of the menu's line AssignmentsCamera, or back from it.
 void ToggleAssignmentsCamera()
 {
-    gUnk8061EDC0 = 0;
+    gUnusedCameraWord1 = 0;
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     int on = scene->GetLayerCamera(1)->mAssignmentsCameraOn;
     on = on == 1 ? 0 : 1;
@@ -359,7 +359,7 @@ void ToggleCameraName()
 // Goes back to the game's own camera.
 void UseGameCamera()
 {
-    gUnk8061EDC0 = 0;
+    gUnusedCameraWord1 = 0;
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     scene->GetLayerCamera(1)->mAssignmentsCameraOn = 0;
     scene->GetLayerCamera(1)->mDebugCameraOn = 0;
@@ -372,7 +372,7 @@ static const int kControllers[5] = {-1, 0, 1, 2, 3};
 // Which side the user always plays.
 const char* kPlaySideNames[3] = {"NORMAL", "DEFENSE", "OFFENSE"};
 static const int kPlaySides[3] = {0, 1, 2};
-int gUnk8062052C = 0;
+int gUnusedDebugPageWord1 = 0;
 
 // Lays out the page.
 cControllersPage::cControllersPage(cMenuPages* parent)
@@ -598,9 +598,9 @@ void SetActionStickOptions(bool on)
     gHideLines = on;
     cGameSettings* settings = gFirstGameLoop->GetScene(0)->mBackend->mSettings;
     if (on == true)
-        settings->mUnk128 = 1;
+        settings->mFieldingView = 1;
     else
-        settings->mUnk128 = 0;
+        settings->mFieldingView = 0;
 }
 
 // Goes to a view of the ballpark without players or lettering, or back from it.
@@ -695,8 +695,8 @@ int gReduceStreamBufferSize = 0;
 const char* kCrowdLevelNames[4] = {
     "Full Capacity Crowd", "3 Quarters Crowd", "Half Capacity Crowd", "Quarter Capacity Crowd",
 };
-int gUnk8062055C = 0;
-int gUnk80620560 = 0;
+int gUnusedDebugPageWord2 = 0;
+int gUnusedDebugPageWord3 = 0;
 
 // Lays out the page.
 cDebugAudioPage::cDebugAudioPage(cMenuPages* parent)
@@ -1103,7 +1103,7 @@ void cGameplayTuningPage::Enter()
 void cGameplayTuningPage::Leave()
 {
     WriteSettings();
-    GetSettings()->Unk80087B10();
+    GetSettings()->OnTuningClosed();
     gFirstGameLoop->GetScene(0)->mUnk700->RefreshRunRates();
 }
 
@@ -2868,7 +2868,7 @@ void PlayScript()
     if (gUseJumbotron) {
         view->SetViewport(gFullScreenViewportName);
         view->mVisible = 1;
-        gRenderManager->Unk80316BC0(0);
+        gRenderManager->SetUnusedState(0);
     }
     cScriptRequestList list;
     if (gUseAutoReplayTransitions)

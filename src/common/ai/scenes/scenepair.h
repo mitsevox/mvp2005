@@ -14,8 +14,8 @@ public:
     cScenePair();
     virtual ~cScenePair();
     virtual void Update() {}
-    virtual void PairSlot17() = 0;
-    virtual void PairSlot18() = 0;
+    virtual void UnusedPairCall1() = 0;
+    virtual void UnusedPairCall2() = 0;
 
 private:
     int mUnk34;                        // 0x34 not read by the destructor

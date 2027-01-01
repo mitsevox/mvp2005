@@ -38,7 +38,7 @@ extern const float kPadAngleLeft = M_PI;
 extern const float kPadAngleDownLeft = 3.0f * M_PI / 4.0f;
 extern const float kPadAngleDown = M_PI / 2.0f;
 extern const float kPadAngleDownRight = M_PI / 4.0f;
-extern const float kUnk805E50CC = M_PI; // nothing reads it
+extern const float kUnusedPadAngle = M_PI; // nothing reads it
 
 cPadInputManager* gPadInputManager = 0;
 
@@ -48,7 +48,7 @@ static int gQueuedControlSet = CONTROLS_MENU;
 
 // The way the camera looks from above, for the next sample.
 static float gViewHeading = 0.0f;
-int gUnk8061EE08 = 1; // nothing reads it
+int gUnusedControllerWord = 1; // nothing reads it
 static int gRumbleEnabled = 1;
 static int gControllersReady = 0;
 
@@ -59,7 +59,7 @@ bool gSharingControllers = false;
 // How many controllers were plugged in at the last update, -1 before the first.
 static int gConnectedControllers = -1;
 static int gControllerUpdates = 0;
-int gUnk8061EE20 = -1; // above -1 every update reports a change; nothing sets it
+int gForceControllerChange = -1; // above -1 every update reports a change; nothing sets it
 
 // When each control counts.
 int gControlSets[NUM_ALL_CONTROLS] = {
@@ -283,7 +283,7 @@ void UpdateControllers(const cCameraView* camera) {
             int connected = CountConnectedControllers();
             if (connected != gConnectedControllers && gConnectedControllers != -1)
                 changed = true;
-            if (changed || gUnk8061EE20 > -1) {
+            if (changed || gForceControllerChange > -1) {
                 cControllerInsertedRemovedEvent event;
                 RaiseEvent(&scene->mSceneEventNode, CONTROLLEREVENT_INSERTEDREMOVED, &event, 0, 0);
             }

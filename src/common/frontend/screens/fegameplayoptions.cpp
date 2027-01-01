@@ -16,7 +16,7 @@ static eFEOption sGameplayOptions[] = {
 // Asks before changes are lost.
 cFEGameplayOptions::cFEGameplayOptions(const char* name, bool visible, bool enabled, int x, int y,
                                        int width, int height, int layer)
-    : cFEUnkSmartOptions(name, visible, enabled, x, y, width, height, layer, true, 13156,
+    : cFERuleOptions(name, visible, enabled, x, y, width, height, layer, true, 13156,
                          NUM_OPTIONS(sGameplayOptions), sGameplayOptions),
       cFECardAccess(false) {}
 
@@ -34,7 +34,7 @@ void cFEGameplayOptions::OnEnter() {
                && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_UPDATE_BACKEND)) {
         SetDifficultyOptions(settings);
     }
-    cFEUnkSmartOptions::OnEnter();
+    cFERuleOptions::OnEnter();
     SetTitle(13200);
     mCheckRows = true;
     UpdateRumbleRows();
@@ -44,7 +44,7 @@ void cFEGameplayOptions::OnEnter() {
 
 // Remembers that the player has chosen the options, if they were saved.
 bool cFEGameplayOptions::OnAccept(int pad) {
-    bool used = cFEUnkSmartOptions::OnAccept(pad);
+    bool used = cFERuleOptions::OnAccept(pad);
     if (IsPadAllowed(pad)
         && cFESettings::Get()->HasStampFlags(FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT))
         SetOptionsKept(true);
@@ -53,6 +53,6 @@ bool cFEGameplayOptions::OnAccept(int pad) {
 
 // A controller can be pulled out at any time.
 void cFEGameplayOptions::Update() {
-    cFEUnkSmartOptions::Update();
+    cFERuleOptions::Update();
     UpdateRumbleRows();
 }

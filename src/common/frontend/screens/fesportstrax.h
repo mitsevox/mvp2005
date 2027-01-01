@@ -24,7 +24,7 @@ public:
     virtual void OnEnter();
     virtual void OnExit();
     virtual void OnExited();
-    virtual bool Unk1F0(int pad);
+    virtual bool OnR3(int pad);
     virtual void GetNextScreen(char* name);
     virtual void OnEvent(int event, cGameEvent* payload, int value);
 
@@ -39,7 +39,7 @@ private:
     bool IsShowing();
     static int CanSkip();
     void SetSong(int song);
-    void Unk801431A4();
+    void OnSongShown();
 
     cFEGroup* mAll;   // 0x140
     int mHomeX;       // 0x144 where the layout has the banner

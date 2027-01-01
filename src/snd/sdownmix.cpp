@@ -51,7 +51,7 @@ const unsigned char lbl_806099A0[6][6] = {
 
 // For one to six channels, the place of each speaker in a stream. -128 is a speaker without one. No code
 // reads it.
-signed char gUnk806263F4[6][6] = {
+signed char gUnusedStreamSpeakers[6][6] = {
     {-128, -128, -128, -128, -128, -128},
     {2, 1, -128, -128, -128, -128},
     {-128, -128, -128, -128, -128, -128},

@@ -33,7 +33,7 @@ void cFEEventHandlerGame::Reset() {
     mPitchInfoStart = 0;
     mPitchInfoShown = 0;
     mOuts = 0;
-    Unk10();
+    OnReset();
 }
 
 // The handler shows the pitches as well.
@@ -124,7 +124,7 @@ void cFEEventHandlerGame::HideMessage() {
 }
 
 // Always 0 in this build.
-int cFEEventHandlerGame::Unk800B08B0() {
+int cFEEventHandlerGame::HidesPlayInsets() {
     if (mScreen)
         return 0;
     return 0;

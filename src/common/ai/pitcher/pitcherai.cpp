@@ -54,8 +54,8 @@ float gIneffectiveSpin = 100.0f;
 float gPitchingMiniGameDelay = 0.6f;
 float gBattingMiniGameDelay = 1.2f;
 // Nothing in the game reads these two.
-float gUnk8061D18C = 0.07f;
-float gUnk8061D190 = 0.91f;
+float gUnusedPitcherNumber1 = 0.07f;
+float gUnusedPitcherNumber2 = 0.91f;
 
 // The stock pitches used when the mode does not read the pitcher's own.
 static cPitchTables::PitchEntry gDefaultPitches[3] = {
@@ -92,11 +92,11 @@ void cPitcherAI::Reset()
     mState->Reset();
     mUnk6C = -1.0f;
     mUnk78 = 0;
-    mUnk7C = 0;
+    mPitchAllowed = 0;
     mUnk64 = 0;
     mUnk70 = 0;
     mUnk74 = 0;
-    mUnk60 = 0;
+    mPlayUnderWay = 0;
     mUnk80 = 0;
 }
 
@@ -290,9 +290,9 @@ int cPitcherAI::IsPitchout()
     return mState->mPitchout;
 }
 
-void cPitcherAI::SetUnk60(int value)
+void cPitcherAI::SetPlayUnderWay(int value)
 {
-    mUnk60 = value;
+    mPlayUnderWay = value;
 }
 
 // Builds the state's members, finds the pitcher's tuning record, then resets.
@@ -722,7 +722,7 @@ void cPitchTables::PitchTable::BuildOtherPitchGroup()
     int index = 0;
     for (; index < mPitchCount; ++index) {
         PitchEntry entry = mEntries[index];
-        if (!Unk8018AA44(entry.mPitch)) {
+        if (!IsSlowPitch(entry.mPitch)) {
             mGroup2Score += entry.GetSelectionScore();
             mGroup2[mGroup2Count].mIndex = index;
             mGroup2[mGroup2Count].mWeight = 0.0f;
@@ -743,7 +743,7 @@ void cPitchTables::PitchTable::BuildPitchGroup()
     int index = 0;
     for (; index < mPitchCount; ++index) {
         PitchEntry entry = mEntries[index];
-        if (Unk8018AA44(entry.mPitch)) {
+        if (IsSlowPitch(entry.mPitch)) {
             mGroup1Score += entry.GetSelectionScore();
             mGroup1[mGroup1Count].mIndex = index;
             mGroup1[mGroup1Count].mWeight = 0.0f;
@@ -980,8 +980,8 @@ cPlayerAction* cPitcherAIState::CreateWindupActions()
 
     cPlayerAction* action = first->GetNext();
     action->StartMovement4()->SetDestination(kMoundPosition)->SetDirection(direction);
-    action->SetUnk38(1);
-    action->SetUnk34(1);
+    action->SetPace(1);
+    action->SetStartPace(1);
 
     action = action->GetNext();
     cStandGoal* goal = action->StartStand()->SetPose(kPoseMound);
@@ -992,7 +992,8 @@ cPlayerAction* cPitcherAIState::CreateWindupActions()
 // The CPU picks an aim for an unassigned controller once the pitch is ready.
 void cPitcherAIState::PrepareCPUPitch()
 {
-    if (mScene->GetControllerSlot(4) != -1 || mPitchout != 0 || mThrowAtBatter != 0 || mCPU.mUnk0 != 0)
+    if (mScene->GetControllerSlot(4) != -1 || mPitchout != 0 || mThrowAtBatter != 0
+        || mCPU.mHasRandomAim != 0)
         return;
 
     if (mScene->mMode == 8) {
@@ -1003,7 +1004,7 @@ void cPitcherAIState::PrepareCPUPitch()
     }
     mAim = mChosenAim;
     mCPU.SetDelivery(mPitch);
-    mCPU.mUnk0 = 1;
+    mCPU.mHasRandomAim = 1;
 }
 
 // Whether the CPU pitcher reacts to the runner on third, less often the more balls are in the
@@ -1064,7 +1065,7 @@ int cPitcherAIState::UpdatePitchSelection()
                     mThrowAtBatter = !pitchout && throwAtBatter;
                     selected = 1;
                 } else {
-                    selected = mCPU.CheckUnk7C(&mPitch);
+                    selected = mCPU.IsPitchSelected(&mPitch);
                     if (selected) {
                         RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_PITCH_SELECTED, 0, 0, 0);
                         input.mPitchSelected = 1;
@@ -1128,7 +1129,7 @@ bool cPitcherAIState::HasReleasedPitch()
 // Clears the last delivery and has the pitcher face the plate ready for the next one.
 void cPitcherAIState::PrepareDelivery()
 {
-    mCPU.ClearUnk0();
+    mCPU.ClearAimMark();
     cPlayer* pitcher = mScene->GetPlayer(0);
     if (pitcher) {
         float heading;
@@ -1684,7 +1685,7 @@ cPitchTables* cPitcherAI::GetPitchTables()
 }
 
 // Reports zero in the manager diagnostic record.
-int cPitcherAI::Unk80234E44()
+int cPitcherAI::GetUnusedPitchFlag()
 {
     return 0;
 }
@@ -1725,7 +1726,7 @@ void cPitcherAI::UpdateState1()
         bool userReady = controller != -1 && mDelivery.mUnk0;
         if (ready || userReady) {
             if (mState->UpdatePitchSelection()) {
-                SetUnk60(0);
+                SetPlayUnderWay(0);
                 mState->SetPhase(2);
                 mState->InitiatePitch();
                 cBallActor* ball = GetScene()->mBall;
@@ -1911,17 +1912,17 @@ void cPitcherAI::StartPitchCountdown()
     mDelivery.mDeliveryReady = 0;
     float seconds = GetPitchDelay();
     mState->mCountdown.Start(seconds);
-    mState->mCPU.GetUnkZero();
+    mState->mCPU.GetUnusedCountdownValue();
 }
 
 // Moves the pitcher into the phase after the throw and marks the shared event pending.
 void cPitcherAI::OnPickoffThrow(const cPickoffThrowEvent*)
 {
     mState->SetPhase(3);
-    cAIManagerUnk8& event = mManager->mUnk8;
+    cAIPitchState& event = mManager->mPitchState;
     event.mUnk10 = 0;
     event.mUnkC = 1;
-    SetUnk60(1);
+    SetPlayUnderWay(1);
     mUnk80 = 1;
 }
 
@@ -1958,13 +1959,13 @@ void cPitcherAI::NotifyRosterPitchers(int amount, int value, int skipCurrent)
 // actor's pitch scalar.
 void cPitcherAI::OnEvent8017B5F4(int)
 {
-    SetUnk60(1);
+    SetPlayUnderWay(1);
     if (GetScene()->GetRules()->mUnk14) {
-        cAIManagerUnk8& event = mManager->mUnk8;
+        cAIPitchState& event = mManager->mPitchState;
         event.mUnkC = 1;
         event.mUnk10 = 0;
     } else {
-        mManager->mUnk8.mUnkC = 0;
+        mManager->mPitchState.mUnkC = 0;
     }
     GetScene()->mBall->SetTrailStrength(0.0f);
 }
@@ -1972,19 +1973,19 @@ void cPitcherAI::OnEvent8017B5F4(int)
 // Marks the shared event while setting the pitcher's event flag.
 void cPitcherAI::OnEvent8017B6C0(int, int)
 {
-    cAIManagerUnk8& event = mManager->mUnk8;
+    cAIPitchState& event = mManager->mPitchState;
     event.mUnkC = 1;
     event.mUnk10 = 0;
-    SetUnk60(1);
+    SetPlayUnderWay(1);
 }
 
 // Marks the shared event and clears the ball actor's pitch scalar.
 void cPitcherAI::OnBallPutInPlay()
 {
-    cAIManagerUnk8& event = mManager->mUnk8;
+    cAIPitchState& event = mManager->mPitchState;
     event.mUnkC = 1;
     event.mUnk10 = 0;
-    SetUnk60(1);
+    SetPlayUnderWay(1);
     GetScene()->mBall->SetTrailStrength(0.0f);
 }
 
@@ -1992,7 +1993,7 @@ void cPitcherAI::OnBallPutInPlay()
 // thrown so far for the CPU's selection.
 void cPitcherAI::OnEndOfPlay()
 {
-    SetUnk60(0);
+    SetPlayUnderWay(0);
     mState->SetPhase(0);
     mState->mCountdown.Start(3.0f);
     cPlayer* pitcher = GetScene()->GetPlayer(kSlotPitcher);

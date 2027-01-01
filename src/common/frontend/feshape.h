@@ -16,7 +16,7 @@ public:
     // A last texture that differs from the first makes the picture an animation.
     cFEShape(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
              int height, const char* texture, const char* lastTexture, bool animated,
-             int framesPerTexture, bool loops, bool flipX, bool flipY, bool flag8, bool flag9,
+             int framesPerTexture, bool loops, bool flipX, bool flipY, bool absolute, bool keepsX,
              float alpha, float angle);
 
     virtual void Draw();
@@ -38,7 +38,7 @@ public:
 
     void SetAngle(float angle);
     // The place and size are already parts of the screen and not pixels.
-    void SetUnkBit6(bool value) { mUnkBit6 = value; }
+    void SetIsScaled(bool value) { mIsScaled = value; }
 
 private:
     // Whether the texture is one that has to be drawn without smoothing.
@@ -60,7 +60,7 @@ private:
     unsigned int mFlipX : 1;
     unsigned int mFlipY : 1;
     unsigned int mRotated : 1;
-    unsigned int mUnkBit6 : 1;
+    unsigned int mIsScaled : 1;
     cFloatColor mColor;        // 0x6C
     EAGL::TAR* mImage;         // 0x7C
     COORD4 mImageArea;         // 0x80 the part of the texture that is the picture

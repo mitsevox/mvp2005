@@ -26,13 +26,13 @@ static int sOptionsWithoutRow[] = {
 // Asks before changes are lost.
 cFETuningOptions::cFETuningOptions(const char* name, bool visible, bool enabled, int x, int y,
                                    int width, int height, int layer)
-    : cFEUnkSmartOptions(name, visible, enabled, x, y, width, height, layer, true, 13156,
+    : cFERuleOptions(name, visible, enabled, x, y, width, height, layer, true, 13156,
                          NUM_OPTIONS(sTuningOptions), sTuningOptions),
       cFECardAccess(false) {}
 
 // Starts with the numbers that are saved, at the second difficulty.
 void cFETuningOptions::OnEnter() {
-    cFEUnkSmartOptions::OnEnter();
+    cFERuleOptions::OnEnter();
     SetTitle(1399);
     CopyNumbers(LOAD_NUMBERS);
     cFEOptionRow::sSettings->SetTuningDifficulty(1);
@@ -43,14 +43,14 @@ void cFETuningOptions::OnEnter() {
 
 // Tells the saved settings, which do nothing about it.
 void cFETuningOptions::OnExit() {
-    gDatabase->GetSavedGameOptions()->Unk80087B10();
+    gDatabase->GetSavedGameOptions()->OnTuningClosed();
 }
 
 // Saves the numbers of all difficulties.
 bool cFETuningOptions::OnAccept(int pad) {
     gDatabase->GetSavedGameOptions()->SetTuningDifficulty(
         cFEOptionRow::sSettings->mTuningDifficulty);
-    bool used = cFEUnkSmartOptions::OnAccept(pad);
+    bool used = cFERuleOptions::OnAccept(pad);
     CopyNumbers(SAVE_NUMBERS);
     return used;
 }
@@ -114,6 +114,6 @@ void cFETuningOptions::ShowDifficulty() {
 
 // The choice between the arrows is the difficulty, or the number of a row.
 void cFETuningOptions::OnSpin(cFESpinGroup* spin, bool next) {
-    cFEUnkSmartOptions::OnSpin(spin, next);
+    cFERuleOptions::OnSpin(spin, next);
     ShowDifficulty();
 }

@@ -263,7 +263,7 @@ public:
     void Prepend(const cScriptRequestList& list);
     void Cleanup();
     int IsPlayingPan();
-    int Unk8016AD44();
+    int IsBallPathScriptPlaying();
     int CanControllerSkip(int controllerIndex);
     int IsPlayingBullpen();
     int IsPlayingMoundVisit();

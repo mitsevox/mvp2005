@@ -5,7 +5,7 @@
 // The debug menu's switch. Nothing else reads it.
 bool gEnableFieldZoneLines = false;
 // Nothing in the game reads it.
-int gUnk80616520 = 0;
+int gUnusedAudioWord = 0;
 
 static const char* gAudioAITag = "aai";
 

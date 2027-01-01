@@ -7,7 +7,7 @@
 
 cMVPCsisAllocator* gCsisAllocator = 0;
 // Nothing in the game reads it.
-int gUnk806164EC = 0;
+int gUnusedCsisWord = 0;
 
 // Gives the speech library memory from the sound event system's heap.
 void* AllocCsis(unsigned int size)

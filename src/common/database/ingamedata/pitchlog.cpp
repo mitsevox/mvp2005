@@ -99,7 +99,7 @@ void cAtBatList::Clear()
 }
 
 // Does nothing. A new plate appearance calls it.
-void cAtBatList::Unk80087D08()
+void cAtBatList::OnNewBatter()
 {
 }
 
@@ -124,7 +124,7 @@ void cAtBatList::StartAtBat(int side, int batterID, int firstPitch)
     mAtBats[index].mFirstPitch = firstPitch;
     mAtBats[index].mResult = 0;
     mBatterID = batterID;
-    Unk80087D08();
+    OnNewBatter();
 }
 
 // How many times a batter has come to the plate.
@@ -203,7 +203,7 @@ void cPitchLog::OnStealAttempt(cPlayer* runner, cPlayer* catcher, int base, int 
 }
 
 // Does nothing. The strategy of the club at bat calls it with a choice it has made.
-void cPitchLog::Unk80088020(int unk)
+void cPitchLog::LogStrategy(int unk)
 {
 }
 

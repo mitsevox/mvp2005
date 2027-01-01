@@ -88,6 +88,6 @@ private:
 };
 
 // Set to -1 in every frame in which the play can be stopped, and never read.
-extern int gUnk8061B3DC;
+extern int gUnusedQuickMenuWord;
 
 #endif

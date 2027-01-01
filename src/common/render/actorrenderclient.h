@@ -37,7 +37,7 @@ public:
                        cWarpObject* pose);
     virtual ~cActorRenderClient();
     virtual void UpdatePose();
-    virtual void Slot3();
+    virtual void UnusedPartHook();
     virtual void Draw();
     virtual void DrawHead(int node);
     // Draws the part somewhere else than where the actor is. The second argument is not used.

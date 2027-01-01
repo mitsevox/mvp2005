@@ -1442,16 +1442,16 @@ void ReleaseCreatePlayerBuffer();
 bool ProfileLacksClassFlag08(int sourceKey, int variantKey);
 
 // A list of up to 25 entries, which nothing fills or reads in this build.
-enum { kUnk8061EA00Count = 25 };
-extern int gUnk8061EA00[kUnk8061EA00Count];
-extern int gUnk8061EA64;
+enum { kUnusedListLimit = 25 };
+extern int gUnusedList[kUnusedListLimit];
+extern int gUnusedListCount;
 
 // Forgets the list.
-inline void ClearUnk8061EA00List()
+inline void ResetUnusedList()
 {
-    gUnk8061EA64 = 0;
-    for (int i = 0; i < kUnk8061EA00Count; ++i)
-        gUnk8061EA00[i] = 0;
+    gUnusedListCount = 0;
+    for (int i = 0; i < kUnusedListLimit; ++i)
+        gUnusedList[i] = 0;
 }
 
 #endif

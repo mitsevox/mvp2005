@@ -134,7 +134,7 @@ static COORD2 sBatOffset = gZeroCoord2;
 static cFloatColor sColdColor;
 static cFloatColor sEvenColor;
 static cFloatColor sHotColor;
-static cFloatColor sUnkColor; // nothing reads it
+static cFloatColor sUnusedColor; // nothing reads it
 static cSpline sPitchMeterMotion;
 cSpline gGoodAccuracyXlat;
 static cSpline sBadAccuracyXlat;
@@ -530,7 +530,7 @@ void cPitchMeter::Update()
     }
 
     gSharedRenderClient->mGroup = mGroup;
-    if (mScene->mBackend->mSettings->mUnk12C != 1 || mScene->mReplay->IsActive()
+    if (mScene->mBackend->mSettings->mHitLineShown != 1 || mScene->mReplay->IsActive()
         || mScene->GetLayerPlayback(cTPScene::kMainLayer)->mPlaybackActive
         || ball->mAction != BALL_HIT || mScene->mMode == 7)
         return;
@@ -632,10 +632,10 @@ void cPitchMeter::DrawStrikeZone()
     float size = 2.0f;
     cDepthOfField& depthOfField = gRenderManager->GetDepthOfField();
     cGameSettings* settings = mScene->mBackend->mSettings;
-    int cellsShown = settings->mUnk34;
+    int cellsShown = settings->mZoneCellsSetting;
     int count =
         mScene->mBackend->mGame.mState->GetBalls() + mScene->mBackend->mGame.mState->GetStrikes();
-    if (settings->mUnk30) {
+    if (settings->mStrikeZoneShown) {
         if (mScene->mMode == 3)
             sCornerColor = cFloatColor(1.0f, 1.0f, 1.0f, sStadiumZoneAlpha, 1.0f).PackRgba();
         int shown = 1;
@@ -874,7 +874,7 @@ void cPitchMeter::DrawCursor()
 {
     gSharedRenderClient->mGroup = mGroup;
     cGameSettings* settings = mScene->mBackend->mSettings;
-    int option = settings->mUnk50;
+    int option = settings->mPitchCursorSetting;
     if (!mCursorAllowed || !gPBCursorsVisible)
         return;
     int shown = 1;
@@ -1053,7 +1053,8 @@ static float ShapeStick(float value, float most, float middle, float level)
 void cPitchMeter::UpdateAim(int controller, COORD2* aim, const COORD2* previous)
 {
     COORD2 last = *previous;
-    if (cOverlayManager::sManager->IsGame() && cOverlayManager::sManager->AsGame()->Unk800AC398())
+    if (cOverlayManager::sManager->IsGame() &&
+        cOverlayManager::sManager->AsGame()->HidesPlayInsets())
         return;
     if (mMode != MODE_AIMING)
         return;
@@ -1453,7 +1454,8 @@ void cPitchMeter::ReadOtherPlays(int controller, cPitcherAI::DeliveryInput* inpu
 
 void cPitchMeter::ReadInput(int controller, cPitcherAI::DeliveryInput* input)
 {
-    if (cOverlayManager::sManager->IsGame() && cOverlayManager::sManager->AsGame()->Unk800AC398())
+    if (cOverlayManager::sManager->IsGame() &&
+        cOverlayManager::sManager->AsGame()->HidesPlayInsets())
         return;
     if (mScene && mScene->mMode == 8) {
         cPitchingGrid* grid = cOverlayManager::sManager->AsPMG()->GetGrid(mScene);

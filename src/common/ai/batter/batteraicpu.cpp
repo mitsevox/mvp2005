@@ -1608,15 +1608,15 @@ void cHotColdZones::Reset()
     for (int i = 0; i < 9; i++)
         mRatings[i] = -1;
 
-    SetUnk24(6, 6);
-    SetUnk24(7, 2);
-    SetUnk24(8, 8);
-    SetUnk24(3, 3);
-    SetUnk24(4, 0);
-    SetUnk24(5, 4);
-    SetUnk24(0, 5);
-    SetUnk24(1, 1);
-    SetUnk24(2, 7);
+    SetZoneKey(6, 6);
+    SetZoneKey(7, 2);
+    SetZoneKey(8, 8);
+    SetZoneKey(3, 3);
+    SetZoneKey(4, 0);
+    SetZoneKey(5, 4);
+    SetZoneKey(0, 5);
+    SetZoneKey(1, 1);
+    SetZoneKey(2, 7);
 }
 
 // The key of the zone a pitch at point crosses, or -1 when it misses them all.

@@ -3,8 +3,9 @@
 
 // The parts are given to the bar once they are made.
 cFEScroll::cFEScroll(const char* name, eFEElementType type, int depth, bool visible, bool enabled,
-                     int x, int y, int width, int height, int count, bool flag8, bool flag9)
-    : cFEElement(name, type, depth, visible, enabled, x, y, width, height, flag8, flag9, 0, 1.0f)
+                     int x, int y, int width, int height, int count, bool absolute, bool keepsX)
+    : cFEElement(name, type, depth, visible, enabled, x, y, width, height, absolute, keepsX,
+                 0, 1.0f)
 {
     mCount = count;
     mIndex = 0;

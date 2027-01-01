@@ -25,19 +25,19 @@ inline int ResolveSide(cTPScene* scene, int side) {
 // How freely clubs use their starters in relief, one of eStarterRelief.
 int gStarterRelief = kStartersEmergencyOnly;
 // Nothing reads these three.
-int gUnk8061CB40 = 0;
-int gUnk8061CB44 = 0;
-int gUnk8061CB48 = 0;
+int gUnusedSubstitutionWord1 = 0;
+int gUnusedSubstitutionWord2 = 0;
+int gUnusedSubstitutionWord3 = 0;
 
 // What is left in the arm, and the points for having no more than that.
 extern const float kStaminaLimits[4] = { 0.1f, 0.25f, 0.4f, 0.6f };
 extern const int kStaminaUrgency[4] = { 120, 75, 40, 15 };
 // Nothing reads these three.
-extern const float gUnk805CF708 = 0.2f;
-extern const float gUnk805CF70C = 0.8f;
-extern const float gUnk805CF710 = 0.7f;
+extern const float gUnusedRatingLimit1 = 0.2f;
+extern const float gUnusedRatingLimit2 = 0.8f;
+extern const float gUnusedRatingLimit3 = 0.7f;
 const float kGoodFielderRating = 0.65f;
-extern const float gUnk805CF718 = 0.8f; // nothing reads this
+extern const float gUnusedRatingLimit4 = 0.8f; // nothing reads this
 const float kStandoutRating = 0.75f;
 
 // Starts a substitution role with empty lineup changes.

@@ -34,6 +34,11 @@ class IsPlaceholder(unittest.TestCase):
                      "cLibNode", "cChoice", "GeomVec3", "GeomSphereDef", "cAttributeOverride"):
             self.assertFalse(is_placeholder(name), name)
 
+    def test_format_names_that_end_like_an_offset(self):
+        for name in ("DeltaF1", "DeltaF3", "StatelessF3", "FnDeltaF1", "FnDeltaF3", "FnStatelessF3"):
+            self.assertFalse(is_placeholder(name), name)
+        self.assertTrue(is_placeholder("cDeltaF3"))
+
     def test_slots(self):
         for name in ("Slot8", "ChooserSlot13", "ClipSlot17", "SceneSlot4"):
             self.assertTrue(SLOT_NAME.match(name), name)

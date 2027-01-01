@@ -2996,7 +2996,7 @@ int Speech_AnnounceHitBatter()
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x201B), 0);
 }
 
-int Speech_Unk201C()
+int Speech_AnnounceFoulInStands()
 {
     return gSPCH_AddEvent(SPCH_MakeEventSpec(1, 0, 0x201C), 0);
 }

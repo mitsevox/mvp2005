@@ -38,8 +38,8 @@ public:
     virtual void ShowTradeDeadline();
     virtual void ShowTradeOffer();
     virtual void ShowRosters();
-    virtual void Unk320(int phase);
-    virtual void Unk328(int phase);
+    virtual void ShowPhaseQuestion(int phase);
+    virtual void ShowPhaseMessage(int phase);
     virtual void ShowSavedPopup();
     virtual void ShowRainout();
     virtual void ShowLastDay();

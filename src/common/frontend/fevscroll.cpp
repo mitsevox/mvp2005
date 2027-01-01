@@ -3,9 +3,9 @@
 
 // A scroll bar whose first place is at the top.
 cFEVScroll::cFEVScroll(const char* name, int depth, bool visible, bool enabled, int x, int y,
-                       int width, int height, int count, bool flag8, bool flag9)
-    : cFEScroll(name, FEELEMENT_VSCROLL, depth, visible, enabled, x, y, width, height, count, flag8,
-                flag9)
+                       int width, int height, int count, bool absolute, bool keepsX)
+    : cFEScroll(name, FEELEMENT_VSCROLL, depth, visible, enabled, x, y, width, height, count,
+                absolute, keepsX)
 {
 }
 

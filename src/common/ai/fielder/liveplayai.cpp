@@ -220,31 +220,31 @@ void cLivePlayAI::Reset()
     mRecentFielders.Reset();
     mBaseControls.Reset(mScene);
     mUnkB8 = 0;
-    mUnkBC = 1;
+    mAssignmentResetWanted = 1;
 }
 
 // Starts defensive input tracking with no active fielder or base control.
-cFielderAIUnkC4::cFielderAIUnkC4(cTPScene* scene)
+cThrowControls::cThrowControls(cTPScene* scene)
 {
     Reset(scene);
 }
 
 // Clears the defending side's previous input before processing the next assignment.
-void cFielderAIUnkC4::Reset(cTPScene* scene)
+void cThrowControls::Reset(cTPScene* scene)
 {
     mScene = scene;
     mUnk4 = 0;
-    mUnk8 = 0.0f;
-    mUnkC = 0.0f;
-    mUnk10 = 0.0f;
-    mUnk14 = 0.0f;
-    mUnk18 = 0.0f;
+    mPower = 0.0f;
+    mShowTime = 0.0f;
+    mGoal = 0.0f;
+    mFullTime = 0.0f;
+    mHeldTime = 0.0f;
     mControlledFielder = 0;
     mLastBaseControl = -1;
 }
 
 // Releases the previous base selection once all four defending controls are inactive.
-void cFielderAIUnkC4::ClearReleasedBaseControl()
+void cThrowControls::ClearReleasedBaseControl()
 {
     bool held = false;
     int controller = mScene->GetControllerSlot(4);
@@ -264,7 +264,7 @@ void cFielderAIUnkC4::ClearReleasedBaseControl()
 void cLivePlayAI::ResetForRosterChange()
 {
     ClearUpdateCounts();
-    mUnkBC = 1;
+    mAssignmentResetWanted = 1;
     ResetAssignments();
     mRecentFielders.Reset();
 }
@@ -272,8 +272,8 @@ void cLivePlayAI::ResetForRosterChange()
 // Drops the play in progress once the fielders are to be assigned afresh.
 void cLivePlayAI::ResetAssignments()
 {
-    if (mUnkBC == 1) {
-        mUnkBC = 0;
+    if (mAssignmentResetWanted == 1) {
+        mAssignmentResetWanted = 0;
         mUnkC0 = 0;
         mTaskFielderSlot = 0;
         mTaskFielder = 0;
@@ -293,13 +293,13 @@ void cLivePlayAI::ResetAssignments()
 void cLivePlayAI::ClearRecentFielderSlots()
 {
     mRecentFielders.Reset();
-    mUnkBC = 1;
+    mAssignmentResetWanted = 1;
 }
 
 // Sets the same state flag restored when the recent-fielder slots are cleared.
-void cLivePlayAI::SetUnkBC()
+void cLivePlayAI::RequestAssignmentReset()
 {
-    mUnkBC = 1;
+    mAssignmentResetWanted = 1;
 }
 
 // How many seconds are left until the selected fielder has the ball: 0 when that time is not known
@@ -383,7 +383,7 @@ int cLivePlayAI::UpdateLivePlay(cFielderCommandSet* commands)
         again = false;
         switch (mUnkC0) {
         case 0:
-            mUnkBC = 1;
+            mAssignmentResetWanted = 1;
             again |= PreparePlay(commands);
             CheckPlayStart();
             break;
@@ -479,7 +479,7 @@ void cLivePlayAI::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
 }
 
 // Sends a fielder after a loose ball.
-void cLivePlayAI::Unk801EA36C(cBallActor*, cPlayer* fielder)
+void cLivePlayAI::SendAfterLooseBall(cBallActor*, cPlayer* fielder)
 {
     ChaseLooseBall(fielder->mInt460);
 }
@@ -504,7 +504,7 @@ void cLivePlayAI::ReplaceHurtFielder(cPlayer* fielder, int kind)
 
 // Whether either of the first two marks of the predictions is set, unless a user is in the field and
 // the third one is too.
-bool cLivePlayAI::Unk801EA458()
+bool cLivePlayAI::HasPredictionMark()
 {
     bool set = false;
     if (mPredictions.mUnk0 != 0 || mPredictions.mUnk4 != 0)
@@ -514,16 +514,16 @@ bool cLivePlayAI::Unk801EA458()
     return set;
 }
 
-// Whether the fielder can still make the play on a hit ball. They can when Unk801EA458 says so, or
-// when they reach either of two points, facing the ball, no more than a second after the time
-// noted for it, unless the ball goes over the wall before the earlier of the two times. Failing
+// Whether the fielder can still make the play on a hit ball. They can when HasPredictionMark says
+// so, or when they reach either of two points, facing the ball, no more than a second after the
+// time noted for it, unless the ball goes over the wall before the earlier of the two times. Failing
 // that they can when a fielder has a catch that comes before the ball's next event.
 bool cLivePlayAI::CanReachFieldingPlay(cPlayer* fielder)
 {
     if (!fielder)
         return false;
     const float late = 1.0f;
-    bool reaches = Unk801EA458();
+    bool reaches = HasPredictionMark();
     if (!reaches) {
         float wallTime = mPredictions.mOverWallTime;
         bool overWall = wallTime > 0.0f && mPredictions.mHighCatchTime > wallTime;
@@ -808,15 +808,15 @@ void cLivePlayAI::AssignFirstTasks(cFielderCommandSet* commands)
 void cLivePlayAI::UpdateTasks(cFielderCommandSet* commands)
 {
     float now = mScene->GetFrameTime();
-    Unk801F7EA4();
+    OnTasksUpdating();
     UpdatePlayTimeLimit();
     UpdateFielderOnBall();
     const float interval = 29.0f / 60.0f;
-    float last = mSituation.mOutCandidates.mUnk0;
+    float last = mSituation.mOutCandidates.mWatchTime;
     if (last + interval < now && last > 0.0f) {
         UpdateRunnerWatches();
         FinishRunnerWatches();
-        mSituation.mOutCandidates.SetUnk0(mScene->GetFrameTime());
+        mSituation.mOutCandidates.SetWatchTime(mScene->GetFrameTime());
     }
     if (IsUserFielding() == 1)
         mBaseControls.ClearReleasedBaseControl();
@@ -824,9 +824,9 @@ void cLivePlayAI::UpdateTasks(cFielderCommandSet* commands)
          it.GetPosition() != cPositionIterator::END; ++it) {
         cPlayer* fielder = GetDefender(it.GetPosition());
         FielderTaskRecord* record = GetTasks(it.GetPosition());
-        cFielderAIUnkC4* controls = &mBaseControls;
-        if (fielder == controls->mControlledFielder && controls->mUnkC > 0.0f)
-            controls->mUnkC -= gFrameStep * (1.0f / 60.0f);
+        cThrowControls* controls = &mBaseControls;
+        if (fielder == controls->mControlledFielder && controls->mShowTime > 0.0f)
+            controls->mShowTime -= gFrameStep * (1.0f / 60.0f);
         if (fielder->mFlag71C_1000)
             continue;
         if (mSituation.mHurtFielder == fielder && mSituation.mUnk64 == 0) {
@@ -1009,7 +1009,7 @@ void cLivePlayAI::UpdateTasks(cFielderCommandSet* commands)
         }
     }
     FillCommands(commands);
-    Unk801F1CA0();
+    OnTasksUpdated();
 }
 
 // Works out from scratch who can field a batted ball.
@@ -1089,21 +1089,21 @@ void cLivePlayAI::FillCommands(cFielderCommandSet* commands)
             command->SetCatchPoint(task.mUnk44);
             command->SetVelocity(task.mUnk74);
             command->SetTime(task.mUnk84);
-            command->mUnk08 = task.mUnk8;
-            command->mUnk0C = task.mUnkC;
-            command->mUnk18 = task.mUnk10;
+            command->mStartPace = task.mUnk8;
+            command->mPace = task.mUnkC;
+            command->mAllowance = task.mUnk10;
             command->mBase = task.mTargetBase;
             command->mTargetPlayer = task.mTargetPlayer;
             command->SetArrivalTime(task.mUnk88);
             command->SetRunSpeed(task.mUnk8C);
             command->mAnimation = task.mUnk14;
             command->mMoveMode = task.mUnk18;
-            command->SetUnk4C(task.mUnk5C);
-            command->SetUnk58(task.mUnk68);
+            command->SetWallPoint(task.mUnk5C);
+            command->SetOtherWallPoint(task.mUnk68);
             command->mUnk80 = task.mUnkA0;
             command->mStickPickup = task.mUnkB0;
-            command->mUnk88 = task.mUnk20;
-            command->mUnk24 = task.mUnk24;
+            command->mTaskKind = task.mUnk20;
+            command->mPlayKind = task.mUnk24;
             command->mUnk8C = task.mBobbles;
             command->mUnk90 = task.mDrops;
             command->mUnk94 = task.mFailsToCatch;
@@ -1137,7 +1137,7 @@ bool cLivePlayAI::EndTask(FielderTaskRecord* record, int slot)
         cBallActor* ball = mBall;
         if (fielder->mActions) {
             cCatchGoal* goal = fielder->mActions->GetCatch();
-            if (goal && goal->mUnk0C == 4) {
+            if (goal && goal->mStage == 4) {
                 float left = goal->GetPlayTime();
                 if (left > 0.0f) {
                     const float near = 30.0f * 30.0f;
@@ -1763,8 +1763,8 @@ bool cLivePlayAI::IsFreeToCover(int slot, int base)
 bool cLivePlayAI::ShouldAwaitBall(int slot, int base, cBallActor* ball, cPlayer** player)
 {
     if (mSituation.mInRundown == 1
-        && (mSituation.mUnk654.mEntries[0].mUnk8 == base
-            || mSituation.mUnk654.mEntries[1].mUnk8 == base)) {
+        && (mSituation.mRundown.mEntries[0].mUnk8 == base
+            || mSituation.mRundown.mEntries[1].mUnk8 == base)) {
         *player = GetBallPlayerFor(ball, GetDefender(slot));
         return true;
     }
@@ -1961,18 +1961,18 @@ bool cLivePlayAI::CanTakeBase(int base, int slot)
 // rundown is between the same two.
 void cLivePlayAI::AssignRundownCovers(int from, int to)
 {
-    LivePlayUnk20& rundown = mSituation.mUnk654;
+    LivePlayRundown& rundown = mSituation.mRundown;
     bool same = (from == rundown.mEntries[0].mUnk8 || from == rundown.mEntries[1].mUnk8)
         && (to == rundown.mEntries[0].mUnk8 || to == rundown.mEntries[1].mUnk8);
     if (!same || IsUserFielding() == 1) {
-        mSituation.mUnk654.mEntries[0].mUnk8 = from;
-        mSituation.mUnk654.mEntries[1].mUnk8 = to;
+        mSituation.mRundown.mEntries[0].mUnk8 = from;
+        mSituation.mRundown.mEntries[1].mUnk8 = to;
         AssignBaseCovers(1);
         FindRundownBackups(from, to);
-        mSituation.mUnk654.mEntries[0].mUnk0 = mSituation.mBaseAssignments90.GetSlot(from);
-        mSituation.mUnk654.mEntries[0].mUnk4 = mSituation.mBaseAssignmentsA4.GetSlot(from);
-        mSituation.mUnk654.mEntries[1].mUnk0 = mSituation.mBaseAssignments90.GetSlot(to);
-        mSituation.mUnk654.mEntries[1].mUnk4 = mSituation.mBaseAssignmentsA4.GetSlot(to);
+        mSituation.mRundown.mEntries[0].mUnk0 = mSituation.mBaseAssignments90.GetSlot(from);
+        mSituation.mRundown.mEntries[0].mUnk4 = mSituation.mBaseAssignmentsA4.GetSlot(from);
+        mSituation.mRundown.mEntries[1].mUnk0 = mSituation.mBaseAssignments90.GetSlot(to);
+        mSituation.mRundown.mEntries[1].mUnk4 = mSituation.mBaseAssignmentsA4.GetSlot(to);
     }
     BringOutfieldersIn();
 }
@@ -2321,7 +2321,7 @@ void cLivePlayAI::PlayBall(int slot, int option)
         }
     } else {
         if (slot == INFIELD_PITCHER) {
-            Unk801F174C(0);
+            StartPitcherTasks(0);
             return;
         }
         const float near = FEET_SQUARED(140.0f);
@@ -2362,7 +2362,7 @@ void cLivePlayAI::PlayBall(int slot, int option)
             QueueTask41();
             return;
         }
-    } else if (mSituation.mOutCandidates.GetUnk1C() == 1) {
+    } else if (mSituation.mOutCandidates.GetChancePlay() == 1) {
         SelectTaskFielder(slot);
         ClearAdditionalFielderSlot(slot);
         ClearSelectedTasks(0, 0);
@@ -2687,7 +2687,7 @@ void cLivePlayAI::WindDownPlay(int slot)
 }
 
 // Gives the pitcher their first job of a play in which nobody else has one for them.
-void cLivePlayAI::Unk801F174C(int state)
+void cLivePlayAI::StartPitcherTasks(int state)
 {
     SelectTaskFielder(INFIELD_PITCHER);
     ClearTrackedFielderSlot(INFIELD_PITCHER);
@@ -2769,7 +2769,7 @@ void cLivePlayAI::BringOutfieldersIn()
 }
 
 // Runs after the fielders' tasks have been updated. The game does nothing here.
-void cLivePlayAI::Unk801F1CA0()
+void cLivePlayAI::OnTasksUpdated()
 {
 }
 
@@ -3121,13 +3121,13 @@ void cLivePlayAI::UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ba
         if (ball->mFlightTime < start)
             return;
     }
-    if (fielder->HasUnk94() == true) {
+    if (fielder->HasWildThrower() == true) {
         if (mSituation.mUnk1C == 1) {
             fielder->cRunnerWatch::WatchAllRunners(1);
             return;
         }
-        if (fielder->GetUnk94() != -1)
-            fielder = mScene->GetLineupPlayer(4, fielder->GetUnk94());
+        if (fielder->GetWildThrower() != -1)
+            fielder = mScene->GetLineupPlayer(4, fielder->GetWildThrower());
     }
     mSituation.mOutCandidates.ResetSelection();
     UpdateEstimates(1);
@@ -3550,7 +3550,7 @@ float cLivePlayAI::GetBallDistanceFromHome()
 
 // Whether a throw to a base may put a runner out. The throw from the fielder to the one who covers
 // the base does not count.
-int cLivePlayAI::Unk801F4EF4(int base, int slot)
+int cLivePlayAI::MayRetireRunnerAt(int base, int slot)
 {
     cBallActor* ball = GetScene()->mBall;
     int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
@@ -3796,11 +3796,11 @@ int gThrowErrorBias = 5;
 void cLivePlayAI::RollThrowError(cPlayer* fielder, COORD3 target, float meter, int animation,
                                  int play, int sides, int* bias, int* severity, int* pullsOff)
 {
-    cFielderAIUnkC4* controls = &mBaseControls;
+    cThrowControls* controls = &mBaseControls;
     float mark = 0.0f;
     int direction = -1;
     if (IsUserFielding() == 1) {
-        mark = controls->mUnk10;
+        mark = controls->mGoal;
     } else {
         float worst = fielder->GetThrowMeterTunables()->GetWorstThrowMeter();
         float best = fielder->GetThrowMeterTunables()->GetBestThrowMeter();
@@ -3919,15 +3919,15 @@ bool cLivePlayAI::ShouldCancelThrow(cPlayer* fielder, FielderTask* task)
 void cLivePlayAI::RaiseThrowEvents(cPlayer* thrower, cPlayer* receiver, int severity, int bias)
 {
     if (receiver && severity > THROW_ERROR_MINOR) {
-        receiver->mInt94 = thrower->mInt460;
+        receiver->mWildThrower = thrower->mInt460;
         cWildThrowEvent event(bias, severity);
         RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     }
     bool fieldingGame = mScene->mMode == 9;
     if (fieldingGame == true) {
         cFieldingGameThrowEvent event;
-        float meter = GetBaseControls()->GetUnk8();
-        float release = GetBaseControls()->GetUnk10();
+        float meter = GetBaseControls()->GetPower();
+        float release = GetBaseControls()->GetGoal();
         const float early = 0.1f;
         if (meter < release - early)
             event.SetTiming(1);
@@ -3965,7 +3965,7 @@ void cLivePlayAI::ReleaseThrow(cPlayer* fielder)
     FielderTask* catchTask = 0;
     if (receiver)
         catchTask = &GetTasks(receiver->mInt460)->mList.mTasks[0];
-    cFielderAIUnkC4* controls = &mBaseControls;
+    cThrowControls* controls = &mBaseControls;
     bool user = IsUserFielding();
     bool isSoft = false;
     float catchTime = 0.0f;
@@ -4000,7 +4000,7 @@ void cLivePlayAI::ReleaseThrow(cPlayer* fielder)
     else if (mScene->mBackend->mSettings && mScene->mBackend->mSettings->mFieldingErrors == 0)
         canMiss = false;
     if (canMiss == true) {
-        float meter = user ? controls->mUnk8 : urgency;
+        float meter = user ? controls->mPower : urgency;
         RollThrowError(fielder, task->mUnk44, meter, task->mUnk14, task->mUnk24, task->mUnkC8,
                        &bias, &severity, &pullsOff);
         if (receiver) {
@@ -4098,7 +4098,7 @@ void cLivePlayAI::ReleaseThrow(cPlayer* fielder)
         } else {
             const float over = 0.2f;
             const float under = 0.2f;
-            float meter = controls->mUnk8;
+            float meter = controls->mPower;
             userSpeed = fielder->GetThrowSpeed(meter, distance, throwSpeed);
             float low = userSpeed * (1.0f - under);
             float high = userSpeed * (1.0f + over);
@@ -4225,7 +4225,7 @@ void cLivePlayAI::UpdateAssistTime()
 }
 
 // Runs before the fielders' tasks are updated. The game does nothing here.
-void cLivePlayAI::Unk801F7EA4()
+void cLivePlayAI::OnTasksUpdating()
 {
 }
 
@@ -4435,7 +4435,7 @@ void FieldingAssignmentOptions::StartOptions()
     if (count > 1)
         qsort(mSituation.mOptions.mOptions, count, sizeof(AssignmentOption),
               CompareAssignmentOptions);
-    Unk801FB084();
+    OnOptionsSorted();
     SettleFirstOption();
     SettleNearTies();
     AssignmentOption* option = ChooseOption();
@@ -4928,7 +4928,7 @@ void FieldingAssignmentOptions::AssignWaits()
 }
 
 // Does nothing in this build.
-void FieldingAssignmentOptions::Unk801FB084()
+void FieldingAssignmentOptions::OnOptionsSorted()
 {
 }
 
@@ -6874,7 +6874,7 @@ void cLivePlayAI::CoverCenterFieldPopFly()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    Unk802138AC(480.0f, 3, 4);
+    QueueTask29IfNear(480.0f, 3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
     QueueTask29(3, 4);
@@ -6916,7 +6916,7 @@ void cLivePlayAI::CoverCenterFieldPopFlyAlternate()
     AssignSelectedFielderToBase(2);
 
     SelectTaskFielder(INFIELD_SHORTSTOP);
-    Unk802138AC(480.0f, 3, 4);
+    QueueTask29IfNear(480.0f, 3, 4);
 
     SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
     QueueTask29(3, 4);

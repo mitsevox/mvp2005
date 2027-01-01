@@ -88,7 +88,7 @@ public:
     virtual void Draw() = 0;
     virtual void DrawAxes();
     virtual void DrawLegend();
-    virtual void Unk0C8() {}
+    virtual void UnusedGraphHook() {}
     virtual int GetZeroHeight();
 
 protected:

@@ -33,7 +33,7 @@ public:
     virtual void Begin(int flags);
     virtual void Finish(int flags);
     virtual void ResetPose();
-    virtual void PoseSlot9();
+    virtual void OnModelsReplaced();
     virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat);
     // Moves the eyes and the hat or helmet to where the player's own face has them, before a
     // model of this detail level is drawn. Only level 0, the closest, has eyes.
@@ -99,7 +99,7 @@ private:
     // How many numbers a pose has, and how many groups of four they make.
     static int sPoseSize;
     static int sPoseGroupCount;
-    static int sUnk806EFC24; // nothing reads it
+    static int sUnusedCount; // nothing reads it
 
     // An animation the pose holds on to.
     struct Slot

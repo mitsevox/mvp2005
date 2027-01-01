@@ -30,7 +30,7 @@ cFEStaffInfoBar::cFEStaffInfoBar(const char* name, bool visible, bool enabled, i
     mKeepsMovie = 0;
     mUnk144 = 0;
     mUnk148 = 0;
-    mUnk14C = 0;
+    mUnusedWord = 0;
     mUnk150 = -1;
     mUnk154 = -1;
     mUnk158 = 0;
@@ -42,8 +42,8 @@ cFEStaffInfoBar::cFEStaffInfoBar(const char* name, bool visible, bool enabled, i
     mTeamSide1 = NO_TEAM_SIDE;
     mTeamSide2 = NO_TEAM_SIDE;
     mSelectedSide = 2;
-    mUnk18C[0] = 0;
-    mUnk18C[1] = 0;
+    mSideValues[0] = 0;
+    mSideValues[1] = 0;
     mPad = -1;
     mUnk194 = 1;
     mUnk198 = 1;
@@ -522,7 +522,7 @@ void cFEStaffInfoBar::EnableSide(cFEGroup* side, unsigned int staff) {
 void cFEStaffInfoBar::SelectSide(int side) {
     bool right = false;
     bool left = false;
-    if (HasUnk18C()) {
+    if (HasSideValue()) {
         right = true;
         left = true;
     } else if (side == 0) {
@@ -574,11 +574,11 @@ bool cFEStaffInfoBar::IsPadAllowed(int pad) {
 }
 
 // Keeps a value for a side.
-void cFEStaffInfoBar::Unk2D0(void* value, int side) {
+void cFEStaffInfoBar::SetSideValue(void* value, int side) {
     if (side == 0)
-        mUnk18C[0] = value;
+        mSideValues[0] = value;
     else if (side == 1)
-        mUnk18C[1] = value;
+        mSideValues[1] = value;
 }
 
 // Loads a person's face, from the game's copy of the person while a game is on.

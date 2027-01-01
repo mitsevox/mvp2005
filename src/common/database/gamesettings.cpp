@@ -137,25 +137,25 @@ void cGameSettings::Reset(int first)
     mSuspensions = 1;
     mFieldingErrors = 1;
     mDesignatedHitterRule = 0;
-    mUnk30 = 1;
-    mUnk34 = 1;
+    mStrikeZoneShown = 1;
+    mZoneCellsSetting = 1;
     mLandingSpotShown = 1;
     mUnk3C = 1;
     mUnk40 = 0;
     mBatterCard = BATTER_CARD_EITHER;
     mUnk48 = 0;
     mUnk4C = 0;
-    mUnk50 = 2;
+    mPitchCursorSetting = 2;
     mUnk54 = 1;
-    mUnk124 = 0;
-    mUnk128 = 0;
-    mUnk130 = 1;
-    mUnk134 = 1;
-    mUnk138 = 1;
+    mBattingView = 0;
+    mFieldingView = 0;
+    mThrowMeterShown = 1;
+    mPlayerNamesShown = 1;
+    mPlayerIconsShown = 1;
     mReplaySetting = 2;
-    mUnk140 = 2;
-    mUnk12C = 1;
-    mUnk144 = 0;
+    mCheckedSwingErrors = 2;
+    mHitLineShown = 1;
+    mNoMissedSwingReplay = 0;
     mSongBannerPosition[0] = -1;
     mSongBannerPosition[1] = -1;
     mUnk68 = 0;
@@ -184,7 +184,7 @@ void cGameSettings::Reset(int first)
     mUnk190 = 5;
     mUnk148 = 0;
     mUnk14C = 1;
-    mUnk150 = 1;
+    mOldFilmShown = 1;
     mShowPitchTrail = 1;
     mUnk188 = 1;
 
@@ -381,15 +381,15 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mSuspensions, sizeof(mSuspensions));
     transfer.TransferBytes(cursor, &mFieldingErrors, sizeof(mFieldingErrors));
     transfer.TransferBytes(cursor, &mDesignatedHitterRule, sizeof(mDesignatedHitterRule));
-    transfer.TransferBytes(cursor, &mUnk30, sizeof(mUnk30));
-    transfer.TransferBytes(cursor, &mUnk34, sizeof(mUnk34));
+    transfer.TransferBytes(cursor, &mStrikeZoneShown, sizeof(mStrikeZoneShown));
+    transfer.TransferBytes(cursor, &mZoneCellsSetting, sizeof(mZoneCellsSetting));
     transfer.TransferBytes(cursor, &mLandingSpotShown, sizeof(mLandingSpotShown));
     transfer.TransferBytes(cursor, &mUnk3C, sizeof(mUnk3C));
     transfer.TransferBytes(cursor, &mUnk40, sizeof(mUnk40));
     transfer.TransferBytes(cursor, &mBatterCard, sizeof(mBatterCard));
     transfer.TransferBytes(cursor, &mUnk48, sizeof(mUnk48));
     transfer.TransferBytes(cursor, &mUnk4C, sizeof(mUnk4C));
-    transfer.TransferBytes(cursor, &mUnk50, sizeof(mUnk50));
+    transfer.TransferBytes(cursor, &mPitchCursorSetting, sizeof(mPitchCursorSetting));
     transfer.TransferBytes(cursor, &mUnk54, sizeof(mUnk54));
     transfer.TransferBytes(cursor, &mRumble, sizeof(mRumble));
     transfer.TransferBytes(cursor, &mUnk68, sizeof(mUnk68));
@@ -401,15 +401,15 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mUnk118, sizeof(mUnk118));
     transfer.TransferBytes(cursor, &mUnk11C, sizeof(mUnk11C));
     transfer.TransferBytes(cursor, &mIsDemo, sizeof(mIsDemo));
-    transfer.TransferBytes(cursor, &mUnk124, sizeof(mUnk124));
-    transfer.TransferBytes(cursor, &mUnk128, sizeof(mUnk128));
-    transfer.TransferBytes(cursor, &mUnk12C, sizeof(mUnk12C));
-    transfer.TransferBytes(cursor, &mUnk130, sizeof(mUnk130));
-    transfer.TransferBytes(cursor, &mUnk134, sizeof(mUnk134));
-    transfer.TransferBytes(cursor, &mUnk138, sizeof(mUnk138));
+    transfer.TransferBytes(cursor, &mBattingView, sizeof(mBattingView));
+    transfer.TransferBytes(cursor, &mFieldingView, sizeof(mFieldingView));
+    transfer.TransferBytes(cursor, &mHitLineShown, sizeof(mHitLineShown));
+    transfer.TransferBytes(cursor, &mThrowMeterShown, sizeof(mThrowMeterShown));
+    transfer.TransferBytes(cursor, &mPlayerNamesShown, sizeof(mPlayerNamesShown));
+    transfer.TransferBytes(cursor, &mPlayerIconsShown, sizeof(mPlayerIconsShown));
     transfer.TransferBytes(cursor, &mReplaySetting, sizeof(mReplaySetting));
-    transfer.TransferBytes(cursor, &mUnk140, sizeof(mUnk140));
-    transfer.TransferBytes(cursor, &mUnk144, sizeof(mUnk144));
+    transfer.TransferBytes(cursor, &mCheckedSwingErrors, sizeof(mCheckedSwingErrors));
+    transfer.TransferBytes(cursor, &mNoMissedSwingReplay, sizeof(mNoMissedSwingReplay));
     transfer.TransferBytes(cursor, &mUnk14C, sizeof(mUnk14C));
     transfer.TransferBytes(cursor, &mUnk148, sizeof(mUnk148));
     for (int i = 0; i < 2; ++i) {
@@ -440,7 +440,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mTuningDifficulty, sizeof(mTuningDifficulty));
     transfer.TransferBytes(cursor, &mTuning, sizeof(mTuning));
     transfer.TransferBytes(cursor, &mUnk188, sizeof(mUnk188));
-    transfer.TransferBytes(cursor, &mUnk150, sizeof(mUnk150));
+    transfer.TransferBytes(cursor, &mOldFilmShown, sizeof(mOldFilmShown));
     transfer.TransferBytes(cursor, &mUnk230, sizeof(mUnk230));
 }
 
@@ -487,6 +487,6 @@ float cGameSettings::GetTuningShare(int tuning, int side) const
 }
 
 // Does nothing. The tuning screen of the menus calls it when it closes.
-void cGameSettings::Unk80087B10()
+void cGameSettings::OnTuningClosed()
 {
 }

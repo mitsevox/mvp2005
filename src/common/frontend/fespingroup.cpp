@@ -12,9 +12,9 @@
 
 // The screen is the one that hears of each step.
 cFESpinGroup::cFESpinGroup(const char* name, int depth, bool visible, bool enabled, int x, int y,
-                           int width, int height, cFEScreen* screen, bool flag8, bool flag9,
+                           int width, int height, cFEScreen* screen, bool absolute, bool keepsX,
                            float alpha)
-    : cFEGroup(name, depth, visible, enabled, x, y, width, height, false, flag8, flag9, alpha),
+    : cFEGroup(name, depth, visible, enabled, x, y, width, height, false, absolute, keepsX, alpha),
       mNextArrow(0), mPreviousArrow(0), mScreen(screen)
 {
     mType = FEELEMENT_SPIN_GROUP;

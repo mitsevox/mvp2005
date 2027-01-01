@@ -59,8 +59,8 @@ private:
     static const int sStadiumKnown[];
     static const int sPlayerNames[];
     static const int sPlayerTexts[];
-    static const int sPlayerUnk1698[];
-    static const int sPlayerUnk1794[];
+    static const int sUnusedPlayerTexts1[];
+    static const int sUnusedPlayerTexts2[];
     static const int sPlayerKnown[];
     static const int sLegendNames[];
     static const int sLegendTexts[];

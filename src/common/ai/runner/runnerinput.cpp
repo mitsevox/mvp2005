@@ -5,7 +5,7 @@
 // function ends at 0x8026A10C, to StartUserRetreat at 0x8026A630. The path string lies among the
 // constants of these functions, at 0x805DB704.
 #line 1 "/mvp2004/source/common/ai/runner/runnerinput.cpp"
-cRunnerUnkA10C::cRunnerUnkA10C() {
+cRunnerEmptyPart::cRunnerEmptyPart() {
 }
 
 // Lets the user pick a runner and move the leads, unless the scene has taken control away. The
@@ -95,15 +95,15 @@ void cRunnerAIPrivate::SteerSlide(int phase, cRunnerCommands* commands) {
                     float distance = DistanceSquaredToBase(mSelectedRunner, base);
                     if (distance > sSlideDistances[slide]) {
                         command->Clear(mSelectedRunner, __FILE__, __LINE__);
-                        command->mUnk20 = 5;
+                        command->mArrival = 5;
                         command->mUnk24 = slide;
-                        if (slide != current->mUnk24 || current->mUnk20 != 5 ||
+                        if (slide != current->mUnk24 || current->mArrival != 5 ||
                             current->mBase != next)
                             mCommands.Clear(mSelectedRunner->mSlot);
-                    } else if (current->mUnk20 == 2) {
+                    } else if (current->mArrival == 2) {
                         int nearest = mSelectedRunner->GetNearestBase(0);
                         mBaseCache.SetBase(mSelectedRunner->mSlot, nearest);
-                        command->mUnk20 = 3;
+                        command->mArrival = 3;
                     } else {
                         *command = *current;
                     }

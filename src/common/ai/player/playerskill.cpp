@@ -409,10 +409,10 @@ void cPlayerRunner::SetTagUpBase(int base)
 // The base after the runner's current slot or after its active target.
 int cPlayerRunner::GetNextBase(bool fromSlot)
 {
-    return NextBase(fromSlot ? Unk8035E318() : mTargetBase);
+    return NextBase(fromSlot ? GetOwnBase() : mTargetBase);
 }
 
-inline int cPlayerRunner::Unk8035E318()
+inline int cPlayerRunner::GetOwnBase()
 {
     return RunnerSlotToBase(mPlayer->mSlot);
 }
@@ -606,7 +606,7 @@ int cPlayerRunner::GetAdvanceBase()
 }
 
 // The runner side of the player-to-player movement hook is empty in retail.
-void cPlayerRunner::Unk80255058()
+void cPlayerRunner::OnThrowPassesNear()
 {
 }
 

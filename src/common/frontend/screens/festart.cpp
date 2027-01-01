@@ -52,7 +52,7 @@ void cFEStart::OnEnter() {
     cFEShape* shape = background->Get("SHAPE1", true)->AsShape();
     cFEShape* oldShape = background->Get("SHAPE2", true)->AsShape();
     cFEPictureFader::Get()->ShowBackground(shape, oldShape, "58bd", 1.0f, false);
-    cFEManager::Get()->SetUnkC0(false);
+    cFEManager::Get()->SetUnusedMenuFlag(false);
     cFESaveBase::OnEnter();
     mIsStopped = 0;
     Get("STARTGROUP", true)->SetVisible(false);
@@ -218,7 +218,7 @@ void cFEStart::EnterState(int state) {
         break;
     case STATE_LOADING:
         mDriver->SetIsStart(1);
-        mDriver->SetUnk44(1);
+        mDriver->SetPicksOptionsFile(1);
         mSections = SECTIONS_SETTINGS;
         Prepare();
         fileName = gLocale->GetText(1550);

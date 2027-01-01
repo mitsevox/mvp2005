@@ -15,7 +15,7 @@
 #include "eagl/anim/DeltaQFast.h"
 #include "eagl/anim/DeltaSingleQ.h"
 #include "eagl/anim/FnAnim.h"
-#include "eagl/anim/FnAnimUnkBase.h"
+#include "eagl/anim/FnAnimBase.h"
 #include "eagl/anim/FnAnimWithMap.h"
 #include "eagl/anim/FnCompoundChannel.h"
 #include "eagl/anim/FnCsisEventChannel.h"

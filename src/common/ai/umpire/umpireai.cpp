@@ -345,7 +345,7 @@ void cUmpireDecision::UpdateEndPlayTimer() {
                 if (canCommand == 1 && !ball->mAttachedPlayer)
                     fieldersDone = 0;
             }
-            cAIManagerUnk8& events = manager->mUnk8;
+            cAIPitchState& events = manager->mPitchState;
             if (events.mUnkC && !events.mUnk10 &&
                 !runners->HasRunnerEligibleForBasePlay()) {
                 if (!ball->mAttachedPlayer) {
@@ -661,7 +661,7 @@ void cUmpireAI::RollBlownCall(int stealing, int isStrike) {
         && (pitchCatch == PITCH_CATCH_HELD || pitchCatch == PITCH_CATCH_HARMLESS)) {
         int offer = manager->mUnk3A4->GetOfferKind();
         if (offer == OFFER_CHECKED_TOO_LATE || offer == OFFER_CHECKED) {
-            int setting = mScene->mBackend->mSettings->mUnk140;
+            int setting = mScene->mBackend->mSettings->mCheckedSwingErrors;
             bool lateCount = false;
             if (backend->mGame.mState->GetStrikes() > 1 || backend->mGame.mState->GetBalls() > 2)
                 lateCount = true;
@@ -725,7 +725,7 @@ void cUmpireAI::WalkBatter(int hitByPitch, int) {
     if (hitByPitch) {
         for (runner = first; runner; runner = mManager->mRunnerAI->FindRunnerAhead(runner, true)) {
             cPlayerRunner& movement = *runner;
-            movement.mInt40 = movement.Unk8035E318();
+            movement.mInt40 = movement.GetOwnBase();
         }
         mManager->EndPlay(PLAY_END_HIT_BATTER);
         mDecision->mRulingState = RULING_STATE_HIT_BATTER;
@@ -756,7 +756,7 @@ void cUmpireAI::CallHitByBattedBall(cPlayer* runner) {
                 } else {
                     cPlayerRunner& movement = *other;
                     movement.mInt40 = movement.GetForceBase(0) != -1 ? movement.GetForceBase(0)
-                                                                    : movement.Unk8035E318();
+                                                                    : movement.GetOwnBase();
                 }
                 cPlayerRunner& movement = *other;
                 movement.mInt30 = movement.mInt40;
@@ -1480,7 +1480,7 @@ void cUmpireAI::CallBall(cBallActor* ball) {
         mDecision->UseLiveBallRuling(ball);
         cBallEvent event;
         int pitchout = mManager->mPitcherAI->mDelivery.mPitchout;
-        event.Set(pitchout, mScene->mUnk700->mPitcherAI->Unk80234E44());
+        event.Set(pitchout, mScene->mUnk700->mPitcherAI->GetUnusedPitchFlag());
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         if (mScene->mBackend->mGame.mState->GetBalls() > 3) {
             mManager->WalkBatter(0, 0);

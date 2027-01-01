@@ -370,7 +370,7 @@ void cAnimationNode::ShowSavedPose()
     if (!mBodyPart)
         mPose->Begin(cWarpObject::kAlternateBank);
     if (!mBodyPart || !mContext->GetBestDetailLevel() ||
-        (mContext->IsUnk71CPositive() && mBodyPart == cWarpObject::kFace))
+        (mContext->IsFaceHidden() && mBodyPart == cWarpObject::kFace))
         mPose->Pose(mSavedPlaybacks.mEntries, mSavedPlaybacks.mCount,
                     cWarpObject::kAlternateBank | cWarpObject::kWithHands, mBodyPart);
 }

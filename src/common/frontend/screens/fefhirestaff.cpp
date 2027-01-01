@@ -476,7 +476,7 @@ void cFEFHireStaff::UpdateNavBar() {
     }
     Get("AUTOFINISH", true)->SetHighlighted(MayFinish());
     Get("AUTOFINISH", true)->SetVisible(MayFinish());
-    cFEManager::Get()->SetUnkC0(!MayFinish());
+    cFEManager::Get()->SetUnusedMenuFlag(!MayFinish());
     mNavBar->AddBack(COMMAND_BACK);
 }
 

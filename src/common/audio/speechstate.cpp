@@ -1223,14 +1223,14 @@ int PlayState::GetRepeatedPitchMask()
     return mask;
 }
 
-// Always 0. What the parameter would say is unknown.
-int PlayState::Unk8001F904()
+// Always 0. The lines about a batter have a parameter for it.
+int PlayState::GetUnusedBatterMask()
 {
     return 0;
 }
 
-// Always 0, as the one before.
-int PlayState::Unk8001F90C()
+// Always 0. The line about a double play has a parameter for it.
+int PlayState::GetUnusedRunsMask()
 {
     return 0;
 }

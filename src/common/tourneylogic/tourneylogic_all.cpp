@@ -531,7 +531,7 @@ cDataLookup::cDataLookup()
 #include "common/database/concessionstands.h"
 #include "common/database/souvenirprices.h"
 #include "common/database/souvenirstores.h"
-#include "common/database/unkprices.h"
+#include "common/database/payrollprices.h"
 #include "common/database/financefactors.h"
 #include "realcore/realmath.h"
 #include "realcore/realmem.h"
@@ -14123,11 +14123,11 @@ void cOffseason::Update()
         ChangeBudgets(1);
         SignDraftedPlayers(ORGANIZATIONS_WITHOUT_USERS);
         ResignPlayers(ORGANIZATIONS_WITHOUT_USERS);
-        Unk8055440C();
+        OnFreeAgentRound();
         ++mStage;
         break;
     case OFFSEASON_FREE_AGENTS:
-        Unk8055440C();
+        OnFreeAgentRound();
         ListPlayers(0);
         SignFreeAgents();
         if (!mBidders) {
@@ -14227,7 +14227,7 @@ void cOffseason::SignDraftedPlayers(int which)
 }
 
 // Does nothing.
-void cOffseason::Unk8055440C()
+void cOffseason::OnFreeAgentRound()
 {
 }
 
@@ -30203,8 +30203,9 @@ void cSeatingUpgrade::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 // Opens the club's business. Nothing is booked yet.
 cOwnerFinances::cOwnerFinances()
     : mLedger(0), mStands(0), mStaff(0), mStores(0), mPromotions(0), mTicketPrices(0), mConcessionPrices(0),
-      mSouvenirPrices(0), mUnk20(0), mDay(-1), mNews(0), mAttendance(0), mNextPayrollDay(0), mPayrollRevenue(0.0f),
-      mLastPayrollDay(0), mWasWarned(0), mStarPower(0.0f), mPayroll(0.0f), mHasStartingBalance(0)
+      mSouvenirPrices(0), mPayrollPrices(0), mDay(-1), mNews(0), mAttendance(0), mNextPayrollDay(0),
+      mPayrollRevenue(0.0f), mLastPayrollDay(0), mWasWarned(0), mStarPower(0.0f), mPayroll(0.0f),
+      mHasStartingBalance(0)
 {
     for (int year = 0; year < kMaxOwnerYears; ++year)
         mYearBalances[year] = 0.0f;
@@ -30220,8 +30221,8 @@ cOwnerFinances::cOwnerFinances()
         mStores = new ((cMemHeap*)0) cSouvenirStores(mLedger, 0.3f, 0x583A);
     if (!mSouvenirPrices)
         mSouvenirPrices = new ((cMemHeap*)0) cSouvenirPrices(mStores, mLedger, 0x583B);
-    if (!mUnk20)
-        mUnk20 = new ((cMemHeap*)0) cUnkPrices(mLedger, 0x5C6D);
+    if (!mPayrollPrices)
+        mPayrollPrices = new ((cMemHeap*)0) cPayrollPrices(mLedger, 0x5C6D);
     if (!mTicketPrices)
         mTicketPrices = new ((cMemHeap*)0) cTicketPrices(mLedger, 0x14C9);
     if (!mPromotions)
@@ -30251,9 +30252,9 @@ cOwnerFinances::~cOwnerFinances()
         delete mTicketPrices;
         mTicketPrices = 0;
     }
-    if (mUnk20) {
-        delete mUnk20;
-        mUnk20 = 0;
+    if (mPayrollPrices) {
+        delete mPayrollPrices;
+        mPayrollPrices = 0;
     }
     if (mSouvenirPrices) {
         delete mSouvenirPrices;
@@ -30467,7 +30468,7 @@ void cOwnerFinances::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     mStands->Transfer(cursor, transfer);
     mConcessionPrices->Transfer(cursor, transfer);
     mTicketPrices->Transfer(cursor, transfer);
-    mUnk20->Transfer(cursor, transfer);
+    mPayrollPrices->Transfer(cursor, transfer);
     mStores->Transfer(cursor, transfer);
     mSouvenirPrices->Transfer(cursor, transfer);
     mPromotions->Transfer(cursor, transfer);
@@ -31832,7 +31833,7 @@ int cTicketPrices::GetPriceStep(int section)
 }
 
 // Sets three prices of 1 that nothing uses.
-cUnkPrices::cUnkPrices(cOwnerLedger* ledger, int name) : cOwnerPrices(ledger, 3, name)
+cPayrollPrices::cPayrollPrices(cOwnerLedger* ledger, int name) : cOwnerPrices(ledger, 3, name)
 {
     SetRange(0, 0x5C6E, 1.0f, 1.0f, 1.0f, 1.0f);
     SetRange(1, 0x5C6F, 1.0f, 1.0f, 1.0f, 1.0f);
@@ -31841,7 +31842,7 @@ cUnkPrices::cUnkPrices(cOwnerLedger* ledger, int name) : cOwnerPrices(ledger, 3,
 }
 
 // These prices sell nothing.
-void cUnkPrices::RecordSales() {}
+void cPayrollPrices::RecordSales() {}
 
 // Lists what can be given away. A lot is 1000 pieces and 10 lots is the most.
 cOwnerPromotions::cOwnerPromotions(cOwnerLedger* ledger, int name)

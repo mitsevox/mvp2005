@@ -98,13 +98,13 @@ int cLeadOffGoal::Update(cPlayer* player)
     cAnimationNode* node = player->mNodes618[0];
     COORD3 position = player->GetGroundPosition();
     float now = player->mScene->GetFrameTime();
-    if (mUnk0C <= 2) {
+    if (mStage <= 2) {
         mStart = player->GetGroundPosition();
         mStartHeading = player->mNodes618[0]->GetHeading();
         mStartTime = now;
         mLengthSquared = FlatLengthSquared(Subtract(GetDestination(), mStart));
     }
-    if (mUnk0C <= 1 && mTime > 0.0f) {
+    if (mStage <= 1 && mTime > 0.0f) {
         player->SetPlayRate(-1.0f);
         cChooseTarget target(player);
         SelectMovement(player, &target, 1, -1.0f, 0, 0, 0);
@@ -130,7 +130,7 @@ int cLeadOffGoal::Update(cPlayer* player)
             return 2;
         }
     }
-    if (mUnk0C <= 1)
+    if (mStage <= 1)
         SetChooserValues(player);
     switch (mMove) {
     case kMoveTurn:
@@ -155,13 +155,13 @@ int cLeadOffGoal::Update(cPlayer* player)
 void cLeadOffGoal::UpdateTurn(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
-    if (mUnk0C <= 2 && !mUnk70) {
+    if (mStage <= 2 && !mUnk70) {
         float heading = GetHeading(mDirection);
         player->SetWrappedHeading(heading);
     }
     node->SetState(0x75027FEF, false, 0);
     if (node->mKindId == 0x75027FEF)
-        RaiseUnk0C(4);
+        RaiseStage(4);
 }
 
 // Moves the runner further off the base, facing the goal's direction.
@@ -173,13 +173,13 @@ void cLeadOffGoal::UpdateLead(cPlayer* player)
         player->SetPos93C(GetDestination());
     else
         player->ClearPos93C();
-    if (mUnk0C <= 2) {
+    if (mStage <= 2) {
         float heading = GetHeading(mDirection);
         player->SetWrappedHeading(heading);
     }
     node->SetState(animation, false, 0);
     if (node->mKindId == animation)
-        RaiseUnk0C(4);
+        RaiseStage(4);
 }
 
 // Moves the runner back towards the base, facing the goal's direction.
@@ -191,13 +191,13 @@ void cLeadOffGoal::UpdateStepBack(cPlayer* player)
         player->SetPos93C(GetDestination());
     else
         player->ClearPos93C();
-    if (mUnk0C <= 2) {
+    if (mStage <= 2) {
         float heading = GetHeading(mDirection);
         player->SetWrappedHeading(heading);
     }
     node->SetState(animation, false, 0);
     if (node->mKindId == animation)
-        RaiseUnk0C(4);
+        RaiseStage(4);
 }
 
 // Sends the runner back to the base.
@@ -205,7 +205,7 @@ void cLeadOffGoal::UpdateReturn(cPlayer* player)
 {
     unsigned int animation = GetAnimation(player, 0);
     cAnimationNode* node = player->mNodes618[0];
-    if (mUnk0C <= 2) {
+    if (mStage <= 2) {
         if (mHasDestination)
             player->SetPos93C(GetDestination());
         else
@@ -213,7 +213,7 @@ void cLeadOffGoal::UpdateReturn(cPlayer* player)
     }
     node->SetState(animation, false, 0);
     if (node->mKindId == animation)
-        RaiseUnk0C(4);
+        RaiseStage(4);
 }
 
 // Tells the choosers which move it is: the length of a step off or back, or the way back to the
@@ -409,7 +409,7 @@ float cLeadOffGoal::PlanMove(cPlayer* player, cChooseTarget* target, int event, 
 bool cLeadOffGoal::HasSameGoal(const cLeadOffGoal* other, cPlayer* player)
 {
     if (other && other->mHasDestination && mHasDestination) {
-        float range = player->GetMovementRange(mUnk40, 1);
+        float range = player->GetMovementRange(mAllowance, 1);
         if (FlatDistanceSquared(other->GetDestination(), GetDestination()) < range)
             return true;
     }

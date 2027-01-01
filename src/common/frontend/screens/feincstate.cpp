@@ -17,7 +17,7 @@
 #include "common/database/standings.h"
 #include "common/database/teamrecords.h"
 #include "common/database/ticketprices.h"
-#include "common/database/unkprices.h"
+#include "common/database/payrollprices.h"
 #include "common/frontend/fecareer.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -358,7 +358,7 @@ cOwnerPrices* cFEIncState::GetPrices(int revenue) {
     case kOwnerRevenueSouvenirs:
         return finances->GetSouvenirPrices();
     case kOwnerRevenuePayroll:
-        return finances->GetUnk20();
+        return finances->GetPayrollPrices();
     }
     return 0;
 }

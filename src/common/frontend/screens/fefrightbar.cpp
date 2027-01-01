@@ -45,7 +45,7 @@ cFEFRightBar::cFEFRightBar(const char* name, bool visible, bool enabled, int x, 
     mPage = PAGE_TODAYS_GAME;
     mMeterWidth = 0.0f;
     mLevel = kTeamLevelMajor;
-    mUnk144 = 1;
+    mUnreadState = 1;
     mArt = 0;
     mOtherArt = 0;
     mTop = 0;
@@ -85,7 +85,7 @@ void cFEFRightBar::OnEnter() {
     if (cSeason::Get()->IsSpringTraining()) {
         GetTop()->SetVisible(false);
         Get("RIGHTBARBOTTOM", true)->SetVisible(false);
-        mUnk144 = 0;
+        mUnreadState = 0;
         SetVisible(false);
     } else if (cFESettings::Get()->IsFranchise() &&
                !settings->HasStampFlags(FE_STAMP_FLAG_DISABLE_RIGHTBAR)) {

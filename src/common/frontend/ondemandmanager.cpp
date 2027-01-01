@@ -110,7 +110,7 @@ static const char* sArchivePaths[] = {
 };
 
 // Nothing reads this one.
-static int sUnk8061ABD4 = 0;
+static int sUnusedOnDemandWord = 0;
 
 // Set in the build for the disc of a magazine.
 bool gOdmTest = false;

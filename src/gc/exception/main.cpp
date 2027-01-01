@@ -38,7 +38,7 @@
 #include "common/debug/battingpages.h"
 #include "common/debug/debugpages.h"
 #include "common/debug/debugsettings.h"
-#include "common/debug/unk_80329908.h"
+#include "common/debug/unusedobject.h"
 #include "common/deleteandclear.h"
 #include "common/frontend/fedebugmenu.h"
 #include "common/frontend/femanager.h"
@@ -96,42 +96,42 @@ void FreeTuningMembers();
 void ResetThrowErrorSpline();
 cCollisionResource* GetCollisionResource();
 
-// The game's tables for the library. In progress.
-class Unk8065D448 : public Unk803579C0 {
+// The game's tables for the library.
+class cGameLibraryTables : public cLibraryTables {
 public:
     enum { NUM_ENTRIES = 1 };
 
-    Unk8065D448() : mSet(0) {}
-    virtual ~Unk8065D448() {}
-    virtual Unk80357A80* GetEntry(int index) { return &mEntries[index]; }
-    virtual Unk80357A80* GetEntries() { return mEntries; }
+    cGameLibraryTables() : mSet(0) {}
+    virtual ~cGameLibraryTables() {}
+    virtual cLibraryTableEntry* GetEntry(int index) { return &mEntries[index]; }
+    virtual cLibraryTableEntry* GetEntries() { return mEntries; }
     // Always 4.
-    virtual int Slot3() { return 4; }
+    virtual int GetUnusedNumber1() { return 4; }
     virtual int GetCount() { return NUM_ENTRIES; }
     // Always -1.
-    virtual int Slot5() { return -1; }
+    virtual int GetUnusedNumber2() { return -1; }
     // Which of the two sets the library gets.
     virtual void SetSet(int set) { mSet = set; }
     virtual int GetSet() { return mSet; }
     // Always 1.
-    virtual int Slot8() { return 1; }
-    virtual const Unk805F31CC* Slot9()
+    virtual int GetUnusedNumber3() { return 1; }
+    virtual const cAptSettings* GetAptSettings()
     {
-        return mSet == 0 ? &gUnk805F31CC : &gUnk805F31EC;
+        return mSet == 0 ? &gAptSettings1 : &gAptSettings2;
     }
-    virtual const Unk805F320C* Slot10()
+    virtual const cAptExtraSettings* GetAptExtraSettings()
     {
-        return mSet == 0 ? &gUnk805F320C : &gUnk805F321C;
+        return mSet == 0 ? &gAptExtraSettings1 : &gAptExtraSettings2;
     }
     // Always 1, 1, 1 and 2.
-    virtual int Slot11() { return 1; }
-    virtual int Slot12() { return 1; }
-    virtual int Slot13() { return 1; }
-    virtual int Slot14() { return 2; }
+    virtual int GetUnusedNumber4() { return 1; }
+    virtual int GetUnusedNumber5() { return 1; }
+    virtual int GetUnusedNumber6() { return 1; }
+    virtual int GetUnusedNumber7() { return 2; }
 
 private:
-    Unk80357A80 mEntries[NUM_ENTRIES]; // 0x4
-    int mSet;                          // 0x10
+    cLibraryTableEntry mEntries[NUM_ENTRIES]; // 0x4
+    int mSet;                                 // 0x10
 };
 
 // Reads the tuning files through the game's own file code.
@@ -190,7 +190,7 @@ extern cGameLoop* gLibraryGameLoop;
 cPad* gPad = 0;
 int gSkipFrontend = 0; // mvp.ini's "skip_fe". Nothing reads it
 bool gLogAudio = false;
-int gPitchingMinigameUnk50 = 2; // the setting mUnk50 of the last pitching minigame. Nothing reads it
+int gLastPitchCursorSetting = 2; // the pitch cursor of the last pitching minigame. Nothing reads it
 int gRandomSeed = 0;
 
 // The debug menu of a game, that of the front end, and what shows one of them.
@@ -326,8 +326,8 @@ void InitializeSystem(int argc, char** argv)
     gAllocationHook = RefreshHeapFreeSpaceSamples;
     GetArchiveMemoryClass();
 
-    static Unk8065D448 table;
-    gUnk80624230 = &table;
+    static cGameLibraryTables table;
+    gLibraryTables = &table;
     InitHeapPools();
     static cGameTuningArchiveAccess tuningAccess;
     gTuningArchiveAccess = &tuningAccess;
@@ -502,7 +502,7 @@ void StartUp(int argc, char** argv)
     GetCollisionResource()->Load();
     gRenderManager->GetDefaultView()->SetViewport(gFullScreenViewportName);
     gLevelOfDetail->Initialize();
-    Unk80329908::Get()->Unk80329AA8();
+    cUnusedObjectOwner::Get()->OnObjectGone();
     cOnDemandManager::Get();
     cFEPictureFader::Get();
     ReportDebugMessage("...done.\n");
@@ -590,7 +590,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         break;
     }
     case kSceneTypePitchingMinigame: {
-        gPitchingMinigameUnk50 = setup->mSettings->mUnk50;
+        gLastPitchCursorSetting = setup->mSettings->mPitchCursorSetting;
         ReportDebugMessage("TPGAMETYPE_PITCHINGMINIGAME!\n");
         setup->SetRandomSeed(GetRandomSeed());
         cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 8, kReplayBufferSize, 0);
@@ -782,7 +782,7 @@ void ShutDown()
     gPictureCopier = 0;
     DELETE_AND_CLEAR(gPresentationTransition);
     gPresentationTransition = 0;
-    Unk80329908::Destroy();
+    cUnusedObjectOwner::Destroy();
     if (gGeomLib)
         gGeomLib->Shutdown();
     ResetThrowErrorSpline();

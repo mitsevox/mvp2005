@@ -228,7 +228,7 @@ void cFEFMgrDecision::OnEnter() {
             cFEManager::Get()->GetScreen("TITLESLIDE")->GetType(FEELEMENT_SHAPE, true)->AsShape();
         title->SetText(gLocale->GetText(17101));
         PlaceTitle(title, plate);
-        ((cFEFRightBar*)cFEManager::Get()->FindScreen("FRIGHTBAR"))->SetUnk144(0);
+        ((cFEFRightBar*)cFEManager::Get()->FindScreen("FRIGHTBAR"))->SetUnreadState(0);
         cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
         cFESettings::Get()->mData.SetTeamLevel(0);
         topBar->ShowTeam();
@@ -238,7 +238,7 @@ void cFEFMgrDecision::OnEnter() {
 
 // The bar at the right is left. EA has this function here and not with the rest of its class.
 void cFEFRightBar::OnExit() {
-    ((cFEFRightBar*)cFEManager::Get()->FindScreen("FRIGHTBAR"))->SetUnk144(1);
+    ((cFEFRightBar*)cFEManager::Get()->FindScreen("FRIGHTBAR"))->SetUnreadState(1);
 }
 
 // Has the simulation deal with what the day that is on begins with. Its popup stays hidden.

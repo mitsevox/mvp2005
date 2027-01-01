@@ -53,9 +53,9 @@ public:
     {
         return mCount ? mPosition == mCount - 1 : mPosition == 0;
     }
-    // Step and StepBack under other names; what sets the two pairs apart is unknown.
-    virtual void Unk30() { Step(); }
-    virtual void Unk38() { StepBack(); }
+    // Step and StepBack under other names, for the menus.
+    virtual void GoToNext() { Step(); }
+    virtual void GoToPrevious() { StepBack(); }
     virtual int IsPicked(T value) { return Get() == value; }
     virtual void StepBack()
     {

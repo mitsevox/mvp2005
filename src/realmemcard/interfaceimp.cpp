@@ -4,7 +4,7 @@
 namespace Realmc {
 
 InterfaceImp* gInterface = 0;
-static int sUnk806EEA64 = 0; // Nothing reads it.
+static int sUnusedInterfaceImpWord = 0; // Nothing reads it.
 static char* (*sGetLocaleString)(int) = 0; // The game's function that gives a text of the library.
 
 // Reads one decimal component of a localized version string.

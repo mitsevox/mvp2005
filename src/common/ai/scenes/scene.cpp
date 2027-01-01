@@ -482,7 +482,7 @@ extern bool gIsQuickMenuUp;                     // The quick menu is up: the pla
 }
 // How fast the debug ball is thrown: 75 miles an hour, in inches a second.
 static float gDebugBallSpeed = 75.0f * 17.6f;
-int gUnk8061CA2C = 0; // nothing reads this
+int gUnusedSceneWord = 0; // nothing reads this
 // The ball that is thrown to try something out does not spin.
 static const COORD3 kDebugBallSpin = gZeroCoord3;
 
@@ -856,8 +856,8 @@ void cTPScene::DrawDebugStates()
             sprintf(text, "B (%d,%d)", manager->mUnk3A4->IsReadyForPitch(), manager->mUnk3A4->mState);
             PrintDebugText(x, y, text);
             y -= line;
-            sprintf(text, "P (%d,%d,%.1f)", manager->mPitcherAI->mUnk60, manager->mPitcherAI->GetPhase(),
-                    manager->mPitcherAI->GetCountdownSeconds());
+            sprintf(text, "P (%d,%d,%.1f)", manager->mPitcherAI->mPlayUnderWay,
+                    manager->mPitcherAI->GetPhase(), manager->mPitcherAI->GetCountdownSeconds());
             PrintDebugText(x, y, text);
             y -= line;
             PrintDebugText(x, y, state);
@@ -907,7 +907,7 @@ void cTPScene::ShowInset()
         cPresentationView* layer = GetLayer(kJumboLayer);
         if (layer)
             layer->mVisible = 0;
-        gRenderManager->Unk80316BC0(1);
+        gRenderManager->SetUnusedState(1);
     }
 }
 
@@ -921,7 +921,7 @@ void cTPScene::HideInset()
             cPresentationView* layer = GetLayer(kJumboLayer);
             if (layer)
                 layer->mVisible = 1;
-            gRenderManager->Unk80316BC0(0);
+            gRenderManager->SetUnusedState(0);
         }
     }
 }
@@ -1924,7 +1924,7 @@ void cTPScene::CreateSceneObjects()
     CreateBats();
     CreateBatPhysics();
     CreateStadium();
-    mBackend->mConditions->Unk8006F918(mBackend->GetRandomNumber(100, 0, 0));
+    mBackend->mConditions->RollStadiumChance(mBackend->GetRandomNumber(100, 0, 0));
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side)
         CreateTeam(side);
     CreateTeamManagers();
@@ -2835,7 +2835,7 @@ void cSceneReplay::Draw()
 
     cPresentationView* view = mScene->mDrawnLayer;
     if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(cTPScene::kInsetLayer)
-        && view->mPlayback->Unk8016AD44())
+        && view->mPlayback->IsBallPathScriptPlaying())
         mScene->mBall->DrawPath(0);
 }
 

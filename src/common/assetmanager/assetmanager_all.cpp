@@ -21,7 +21,7 @@ void* gScheduleArchive = 0;
 void* gProgressArchive = 0;
 void* gRookieArchive = 0;
 void* gStadiumArchive = 0;
-void* gUnk8061EAD0 = 0; // Nothing loads it.
+void* gUnloadedArchive = 0; // Nothing loads it.
 char* gFrontendMiscArchive = 0;
 void* gCrowdSoundArchive = 0;
 void* gSpeechArchive = 0;
@@ -257,7 +257,7 @@ extern "C" void PollMediaAfterResourceError(const char* path);
 extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, int flags);
 
 ResourcePoller* gResourcePoller = 0;
-int gUnk8061EAE8 = 0; // Nothing reads it.
+int gUnusedAssetWord2 = 0; // Nothing reads it.
 
 // Reads into the caller's fixed buffer and discards the result after a media error.
 extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length)
@@ -645,7 +645,7 @@ extern "C" void ResolveResourceArchive(int archive, void** image, int* mode)
         *mode = RESOURCE_READ_COPY;
         return;
     case 9:
-        *image = gUnk8061EAD0;
+        *image = gUnloadedArchive;
         *mode = RESOURCE_READ_COPY;
         return;
     case 10:

@@ -46,15 +46,15 @@ void cFETKeyboard::Init() {
 void cFETKeyboard::Finish() {
     if (mHasPausedMovie)
         cFEMoviePlayer::Get()->Pause(0, 0);
-    cFEManager::Get()->SetUnkC0(!mWasOff);
+    cFEManager::Get()->SetUnusedMenuFlag(!mWasOff);
     SetClosed(true);
 }
 
 // Opens the keyboard. The first letter is a capital and takes the place of the text.
 void cFETKeyboard::Start(int allowed, bool withSound, int widthKind) {
-    mWasOff = !cFEManager::Get()->GetUnkC0();
+    mWasOff = !cFEManager::Get()->GetUnusedMenuFlag();
     mIsNew = true;
-    cFEManager::Get()->SetUnkC0(false);
+    cFEManager::Get()->SetUnusedMenuFlag(false);
     mAllowed = allowed;
     mWidthKind = widthKind;
     ShowKeys(true);
@@ -395,7 +395,7 @@ bool cFETKeyboard::OnPointer(cFEElement* element, int row, int column, int value
 }
 
 // Takes no value.
-bool cFETKeyboard::Unk0B8(int value) {
+bool cFETKeyboard::TakesValue(int value) {
     return false;
 }
 

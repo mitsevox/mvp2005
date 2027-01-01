@@ -137,7 +137,7 @@ void cUmpire::EnterGame() {
 // Every half second the umpire looks at the ball again, and turns to it when it has gone more than
 // 4 feet from where it was.
 void cUmpire::TrackBattedBall() {
-    if (mMotion->mTracksPlay && mCallDelay <= 0.0f && mScene->mUnk700->mUnk8.mUnkC) {
+    if (mMotion->mTracksPlay && mCallDelay <= 0.0f && mScene->mUnk700->mPitchState.mUnkC) {
         cBallActor* ball = mScene->mBall;
         if (ball) {
             mTrackingDelay -= 1.0f;
@@ -160,7 +160,7 @@ void cUmpire::TrackBattedBall() {
 // Steps aside when the ball is about to pass within 6 feet of the umpire: 8 feet away from its
 // path, still facing it.
 void cUmpire::TrackFieldUmpireBall() {
-    if (mMotion->mTracksPlay && mCallDelay <= 0.0f && mScene->mUnk700->mUnk8.mUnkC) {
+    if (mMotion->mTracksPlay && mCallDelay <= 0.0f && mScene->mUnk700->mPitchState.mUnkC) {
         cBallActor* ball;
         if (!mScene->GetLayerCamera(cTPScene::kMainLayer)->mDebugCameraOn ||
             !(ball = mScene->GetSelectedBall()))
@@ -222,7 +222,7 @@ inline cPlayer*& GetPlayerEntry(cPlayer** players, int slot) {
 // Looks at one player a frame. When one within 30 feet is running at the umpire for the second
 // time in a row, the umpire hurries 8 feet out of the way.
 void cUmpire::TrackLivePlayActors() {
-    if (mMotion->mTracksPlay && mScene->mUnk700->mUnk8.mUnkC && mCallDelay <= 0.0f) {
+    if (mMotion->mTracksPlay && mScene->mUnk700->mPitchState.mUnkC && mCallDelay <= 0.0f) {
         int slot = mWatchedSlot;
         cPlayer* player = slot >= kSlotPitcher && slot <= kSlotRunnerThird
                               ? GetPlayerEntry(mScene->mPlayers, slot) : 0;
@@ -301,13 +301,13 @@ void cUmpire::MoveTo(COORD3 facing, COORD3 destination, int pace) {
         goal->SetDestination(destination);
         goal->SetDirection(facing);
         if (pace == 1) {
-            first->SetUnk38(3);
-            first->SetUnk34(3);
-            first->SetUnk40(10);
+            first->SetPace(3);
+            first->SetStartPace(3);
+            first->SetAllowance(10);
         } else {
-            first->SetUnk38(2);
-            first->SetUnk34(2);
-            first->SetUnk40(5);
+            first->SetPace(2);
+            first->SetStartPace(2);
+            first->SetAllowance(5);
         }
         action = action->GetNext();
         action->StartStand()->SetPose(kUmpirePoseStand);
@@ -326,9 +326,9 @@ void cUmpire::FaceRunnerNearSecond() {
         cPlayerAction* action = TakePooledActions(1);
         cStandGoal* goal = action->StartStand()->SetPose(kUmpirePoseStand);
         goal->StoreHeading(target);
-        action->SetUnk38(2);
-        action->SetUnk34(2);
-        action->SetUnk40(5);
+        action->SetPace(2);
+        action->SetStartPace(2);
+        action->SetAllowance(5);
         InstallOwnedAction(action);
     }
 }
@@ -625,9 +625,9 @@ void cUmpireMotion::Place(COORD3 position, int) {
     cPlayerAction* action = mUmpire->TakePooledActions(1);
     cStandGoal* goal = action->StartStand()->SetPose(kUmpirePoseStand);
     goal->SetDirection(Subtract(gZeroCoord3, position));
-    action->SetUnk38(2);
-    action->SetUnk34(2);
-    action->SetUnk40(10);
+    action->SetPace(2);
+    action->SetStartPace(2);
+    action->SetAllowance(10);
     InstallOwnedAction(action);
 }
 
@@ -636,9 +636,9 @@ void cUmpireMotion::StartPitchSignal() {
     cPlayerAction* action = mUmpire->TakePooledActions(1);
     cStandGoal* goal = action->StartStand()->SetPose(kUmpirePoseCrouch);
     goal->SetDirection(Subtract(gZeroCoord3, mUmpire->mPosition));
-    action->SetUnk38(2);
-    action->SetUnk34(2);
-    action->SetUnk40(10);
+    action->SetPace(2);
+    action->SetStartPace(2);
+    action->SetAllowance(10);
     InstallOwnedAction(action);
 }
 
@@ -647,9 +647,9 @@ void cUmpireMotion::StartLiveBallSignal() {
     cPlayerAction* action = mUmpire->TakePooledActions(1);
     cStandGoal* goal = action->StartStand()->SetPose(kUmpirePoseStand);
     goal->SetDirection(Subtract(gZeroCoord3, mUmpire->mPosition));
-    action->SetUnk38(2);
-    action->SetUnk34(2);
-    action->SetUnk40(10);
+    action->SetPace(2);
+    action->SetStartPace(2);
+    action->SetAllowance(10);
     InstallOwnedAction(action);
 }
 
@@ -669,9 +669,9 @@ cPlayerAction* CreateUmpireSignal(cPlayer* umpire, int signal, COORD3 facing) {
     goal->SetDirection(direction);
     action = action->GetNext();
     action->StartStand()->SetPose(kUmpirePoseStand);
-    action->SetUnk38(2);
-    action->SetUnk34(2);
-    action->SetUnk40(10);
+    action->SetPace(2);
+    action->SetStartPace(2);
+    action->SetAllowance(10);
     return first;
 }
 

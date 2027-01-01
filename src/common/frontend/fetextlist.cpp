@@ -23,10 +23,10 @@ cFETextList::cFETextList(const char* name, int depth, bool visible, bool enabled
                          const cFloatColor& color, const cFloatColor& pressedColor,
                          const cFloatColor& highlightedColor, const cFloatColor& disabledColor,
                          const cFloatColor& selectedColor, bool wraps, int lineSpacing,
-                         bool startsOver, bool upperCase, bool flag8, bool flag9)
+                         bool startsOver, bool upperCase, bool absolute, bool keepsX)
     : cFETextButton(name, depth, visible, enabled, x, y, width, height, offsetX, offsetY, font,
                     3004, alignment, wraps, lineSpacing, color, pressedColor, highlightedColor,
-                    disabledColor, selectedColor, false, upperCase, flag8, flag9),
+                    disabledColor, selectedColor, false, upperCase, absolute, keepsX),
       cFEItemList(startsOver), mTeamTextKind(FETEAMTEXT_UNKNOWN), mIsNumber(false),
       mFirstNumber(0.0f), mLastNumber(0.0f), mStep(1.0f), mNumber(0.0f)
 {

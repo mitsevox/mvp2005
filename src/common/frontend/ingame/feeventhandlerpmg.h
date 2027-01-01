@@ -42,7 +42,7 @@ public:
     virtual int Show(int view);
     virtual int ShowPart(int part, bool shown, void* data);
 
-    virtual void Unk10() {}
+    virtual void OnReset() {}
     virtual void SetPitchTypesShown(bool shown);
     virtual void SetPitcherMeterShown(int shown);
     virtual void ShowPitchTiming(int early, int late);

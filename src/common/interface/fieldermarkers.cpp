@@ -542,7 +542,7 @@ void cFielderMarkers::HideThrowMeter()
 // Shows the throw meter for the fielder whose throw the user times, and a while after they let go.
 void cFielderMarkers::UpdateThrowMeter()
 {
-    cFielderAIUnkC4* throwing = mFielders.mFielderAI->GetPrivate()->GetBaseControls();
+    cThrowControls* throwing = mFielders.mFielderAI->GetPrivate()->GetBaseControls();
     if (mFielders.mFielderAI->HasLivePlayState() == 1) {
         if (mThrower != -1) {
             cPlayer* thrower = mFielders.mPlayers[mThrower];
@@ -550,21 +550,21 @@ void cFielderMarkers::UpdateThrowMeter()
                 thrower != throwing->mControlledFielder) {
                 thrower = throwing->mControlledFielder;
                 mThrower = thrower->mInt460;
-                throwing->SetUnkC(thrower->GetThrowMeterTunables()->GetUnkD610());
+                throwing->SetShowTime(thrower->GetThrowMeterTunables()->GetMeterShowTime());
             }
             PaintThrowMeter(thrower);
             if (throwing->mUnk4 == 0 &&
-                (!throwing->mControlledFielder || throwing->mUnkC <= 0.0f)) {
+                (!throwing->mControlledFielder || throwing->mShowTime <= 0.0f)) {
                 mThrower = -1;
                 HideThrowMeter();
             }
         } else {
             cPlayer* thrower = throwing->mControlledFielder;
             if (thrower) {
-                float power = throwing->mUnk8;
+                float power = throwing->mPower;
                 if (power > 0.0f && throwing->mUnk4 == 1) {
                     mThrower = thrower->mInt460;
-                    throwing->SetUnkC(thrower->GetThrowMeterTunables()->GetUnkD610());
+                    throwing->SetShowTime(thrower->GetThrowMeterTunables()->GetMeterShowTime());
                     PaintThrowMeter(thrower);
                 }
             }
@@ -579,13 +579,13 @@ void cFielderMarkers::UpdateThrowMeter()
 void cFielderMarkers::PaintThrowMeter(cPlayer* thrower)
 {
     if ((thrower && thrower->mInt460 == 0 && mScene->mUnk700->mFielderAI->HasBothLivePlayFlags())
-        || mScene->mBackend->mSettings->mUnk130 != 1
+        || mScene->mBackend->mSettings->mThrowMeterShown != 1
         || mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive()
         || mScene->mReplay->IsActive()) {
         mMeterShown = 0;
         return;
     }
-    cFielderAIUnkC4* throwing = mFielders.mFielderAI->GetPrivate()->GetBaseControls();
+    cThrowControls* throwing = mFielders.mFielderAI->GetPrivate()->GetBaseControls();
     int isNew = !mMeterShown;
     mMeterShown = 1;
     COORD3 position = thrower->GetPosition();
@@ -605,11 +605,11 @@ void cFielderMarkers::PaintThrowMeter(cPlayer* thrower)
     int i;
     for (i = 1; i < 256; ++i)
         palette[i] = background;
-    float width = 1.0f - throwing->mUnk10;
+    float width = 1.0f - throwing->mGoal;
     const float softness = 0.15f;
     PaintPaletteBand(1.0f, width, softness, start, end, palette, 0.0f);
     cFloatColor line(255, 255, 255, 255);
-    float power = MIN(throwing->GetUnk8(), 0.99f);
+    float power = MIN(throwing->GetPower(), 0.99f);
     int first = (int)((1.0f - power) * 255.0f);
     first = CLAMP(first, 0, 255);
     for (i = 255; i >= first; --i)

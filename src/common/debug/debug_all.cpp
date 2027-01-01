@@ -20,7 +20,7 @@
 #include "gamelib/gamelibhooks.h"
 #include "realcore/realmem.h"
 #include "common/sortbykeys.h"
-#include "common/debug/unk_80329908.h"
+#include "common/debug/unusedobject.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -83,65 +83,65 @@ void SortByKeys(SortRecord* records, unsigned int count, int useSecondKey)
 }
 
 // Starts with nothing to look after.
-Unk80329908::Unk80329908()
+cUnusedObjectOwner::cUnusedObjectOwner()
 {
     mObject = 0;
 }
 
 // Lets go of the object.
-Unk80329908::~Unk80329908()
+cUnusedObjectOwner::~cUnusedObjectOwner()
 {
     DELETE_AND_CLEAR(mObject);
 }
 
-Unk80329908* Unk80329908::sInstance = 0;
+cUnusedObjectOwner* cUnusedObjectOwner::sInstance = 0;
 
 // The only one there is, made the first time that it is asked for.
-Unk80329908* Unk80329908::Get()
+cUnusedObjectOwner* cUnusedObjectOwner::Get()
 {
     if (!sInstance)
-        sInstance = new ((cMemHeap*)0) Unk80329908;
+        sInstance = new ((cMemHeap*)0) cUnusedObjectOwner;
     return sInstance;
 }
 
 // Keeps the object going, or lets go of it once it has finished.
-void Unk80329908::Update()
+void cUnusedObjectOwner::Update()
 {
     if (mObject) {
-        if (mObject->Unk80329AE4() && mObject->mState != 11) {
-            mObject->Unk80329AE0();
+        if (mObject->IsBusy() && mObject->mState != 11) {
+            mObject->Update();
         } else {
             delete mObject;
             mObject = 0;
-            Unk80329AA8();
+            OnObjectGone();
         }
     }
 }
 
 // Lets go of the only one there is.
-void Unk80329908::Destroy()
+void cUnusedObjectOwner::Destroy()
 {
     DELETE_AND_CLEAR(sInstance);
 }
 
 // Nothing is left of what it did.
-void Unk80329908::Unk80329AA8()
+void cUnusedObjectOwner::OnObjectGone()
 {
 }
 
 // Clears one of its numbers. No object of the class is ever made on this console.
-Unk80329AAC::~Unk80329AAC()
+cUnusedObject::~cUnusedObject()
 {
     mUnk23674 = 0;
 }
 
 // Nothing is left of what it did.
-void Unk80329AAC::Unk80329AE0()
+void cUnusedObject::Update()
 {
 }
 
 // Nothing is ever going on.
-int Unk80329AAC::Unk80329AE4()
+int cUnusedObject::IsBusy()
 {
     return 0;
 }
@@ -264,7 +264,7 @@ extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, un
 
 // The options file.
 cIniFile* gIniFile = 0;
-const char* gUnk80621584 = "None";
+const char* gUnusedNoneText = "None";
 // What is free in the default heap, the main heap and the front end's: all of it, the largest block,
 // and the least that each has been. The lows start at 500 MB.
 unsigned int gDefaultHeapFree = 0;
@@ -384,7 +384,7 @@ extern "C" void TraceProgress(const char* text)
 }
 
 // Sizes of blocks, and two sets of numbers that use them (gamelibhooks.h).
-const Unk805F30EC gUnk805F30EC[14] = {
+const cAptBlockSize gAptBlockSizes[14] = {
     {4, 900, 900, 2000},
     {8, 200, 200, 8000},
     {12, 5000, 5000, 1000},
@@ -400,10 +400,11 @@ const Unk805F30EC gUnk805F30EC[14] = {
     {1536, 15, 15, 3},
     {2048, 15, 15, 5},
 };
-const Unk805F31CC gUnk805F31CC = {"Apt", 0x401000, 0x800000, 1024, 0, 1, 0xE0000, gUnk805F30EC};
-const Unk805F31CC gUnk805F31EC = {"Apt", 0x1C0000, 0x400000, 1024, -1, 1, 0xE0000, gUnk805F30EC};
-const Unk805F320C gUnk805F320C = {0, 0, 0, 0};
-const Unk805F320C gUnk805F321C = {0, 0, 0, 0};
+const cAptSettings gAptSettings1 = {"Apt", 0x401000, 0x800000, 1024, 0, 1, 0xE0000, gAptBlockSizes};
+const cAptSettings gAptSettings2 = {"Apt", 0x1C0000, 0x400000, 1024, -1, 1, 0xE0000,
+                                    gAptBlockSizes};
+const cAptExtraSettings gAptExtraSettings1 = {0, 0, 0, 0};
+const cAptExtraSettings gAptExtraSettings2 = {0, 0, 0, 0};
 
 // The age in years on a day of someone born on another.
 extern "C" int GetAgeOnDay(int birthDay, int day)

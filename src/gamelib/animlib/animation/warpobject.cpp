@@ -16,7 +16,7 @@ COORD4 cWarpObject::sLeftEyeTurn;
 COORD4 cWarpObject::sHatTurn;
 int cWarpObject::sPoseSize;
 int cWarpObject::sPoseGroupCount;
-int cWarpObject::sUnk806EFC24;
+int cWarpObject::sUnusedCount;
 
 // The first body also makes what all of them share: the two work poses, the hands' bones and the
 // four masks, which are the body without the face and the hands, the face, the two hands, and the
@@ -93,7 +93,7 @@ void cWarpObject::ResetPose()
 }
 
 // Goes through both sets of slots without a visible effect.
-void cWarpObject::PoseSlot9()
+void cWarpObject::OnModelsReplaced()
 {
     int i;
     for (i = 0; i < kSlotCount; ++i) {
@@ -239,7 +239,7 @@ void cWarpObject::PlaceFace(int level)
         COORD3 scale;
         context->GetHatScale(&scale);
         SetBoneScale(mShownPose, hat, scale);
-        if (!context->IsUnk71CPositive()) {
+        if (!context->IsFaceHidden()) {
             COORD3 position;
             context->GetHatPoint(&position);
             ScaleBy(position, 4.235f);

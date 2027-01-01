@@ -22,8 +22,8 @@
 #include <stdio.h>
 #include <string.h>
 
-int gUnk8061EDC0 = 0; // the debug menu clears it when it changes the camera; nothing reads it
-int gUnk8061EDC4 = 0; // nothing reads it
+int gUnusedCameraWord1 = 0; // the debug menu clears it when it changes the camera; nothing reads it
+int gUnusedCameraWord2 = 0; // nothing reads it
 
 static bool sShowDebugCamera = true; // the debug camera's place is written on the screen
 bool gStadiumViewer = false; // only the ballpark is drawn (the debug menu's line StadiumViewer)
@@ -178,7 +178,7 @@ void cPresentationCamera::OnBaseballEvent(int event, cGameEvent*, int) {
         ChangeState(kCameraBatting);
         break;
     case BALLEVENT_PITCH_RELEASED: {
-        int view = mScene->mBackend->mSettings->mUnk124;
+        int view = mScene->mBackend->mSettings->mBattingView;
         ResolveBattingView(&view);
         break;
     }
@@ -357,7 +357,7 @@ const char* cPresentationCamera::GetBaseballCameraName(int state) {
             } else {
                 spot = ball->mDrawingPlayer->GetPose()->GetPosition();
             }
-            int view = mScene->mBackend->mSettings->mUnk128;
+            int view = mScene->mBackend->mSettings->mFieldingView;
             if (mScene->mMode == 7)
                 view = 0;
 
@@ -424,7 +424,7 @@ const char* cPresentationCamera::GetBaseballCameraName(int state) {
         strcpy(mFieldingCamera, "FieldingView1");
         cPlayer* batter = mScene->GetCurrentBatter();
         cBallActor* ball = mScene->mBall;
-        int view = mScene->mBackend->mSettings->mUnk124;
+        int view = mScene->mBackend->mSettings->mBattingView;
         if (!mPreviewing)
             SetBattingView(view, 0);
         if (ball->mAction != BALL_HIT || !ball->IsPlayable()) {
@@ -483,7 +483,7 @@ const char* cPresentationCamera::GetDuelCameraName(int state) {
     case kCameraBatting:
     case kCameraPlayStarting: {
         cPlayer* batter = mScene->GetCurrentBatter();
-        int view = mScene->mBackend->mSettings->mUnk124;
+        int view = mScene->mBackend->mSettings->mBattingView;
         if (!mPreviewing)
             SetBattingView(view, 0);
         if (batter && batter->IsTrackLeftHanded(1) == 1)
@@ -606,7 +606,7 @@ int cPresentationCamera::UpdateReplayCamera() {
                 left = true;
             height = batter->mAppearance.mHeight;
         }
-        SetBattingView(mScene->mBackend->mSettings->mUnk124, height, mPreviewing);
+        SetBattingView(mScene->mBackend->mSettings->mBattingView, height, mPreviewing);
         camera = cCameraBasic::Find(left ? mLeftBattingCamera : mRightBattingCamera);
         break;
     }
@@ -830,7 +830,7 @@ bool cPresentationCamera::IsBattingView() {
 
 bool cPresentationCamera::IsPitcherView() {
     if (IsBattingView()) {
-        int view = mScene->mBackend->mSettings->mUnk124;
+        int view = mScene->mBackend->mSettings->mBattingView;
         ResolveBattingView(&view);
         if (mPreviewing)
             view = mPreviewView;
@@ -856,7 +856,7 @@ void cPresentationCamera::ResolveBattingView(int* view) {
 }
 
 COORD3 cPresentationCamera::GetPitcherMeterPoint() {
-    int view = mScene->mBackend->mSettings->mUnk124;
+    int view = mScene->mBackend->mSettings->mBattingView;
     COORD3 point = kMoundPosition;
     cStadium* stadium = mScene->mStadium;
     point.y = stadium->GetHeight(point);

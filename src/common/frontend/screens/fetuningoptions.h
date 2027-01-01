@@ -4,10 +4,10 @@
 #define FETUNINGOPTIONS_H
 
 #include "common/frontend/fecardaccess.h"
-#include "common/frontend/screens/feunksmartoptions.h"
+#include "common/frontend/screens/feruleoptions.h"
 
 // The numbers that tune the game, a set of them for each difficulty.
-class cFETuningOptions : public cFEUnkSmartOptions, public cFECardAccess {
+class cFETuningOptions : public cFERuleOptions, public cFECardAccess {
 public:
     cFETuningOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
                      int height, int layer);

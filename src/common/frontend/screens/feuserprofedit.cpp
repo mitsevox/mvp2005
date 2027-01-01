@@ -51,8 +51,8 @@ void cFEUserProfEdit::Init() {
     mTeamShapes = mTeamSpin->Get("TEAMSL", true)->AsShapeList();
     mTeamList->SetExtraTeams(false);
     mTeamShapes->SetExtraTeams(false);
-    mTeamList->SetUnk20(1);
-    mTeamShapes->SetUnk20(1);
+    mTeamList->SetFollowsOrganization(1);
+    mTeamShapes->SetFollowsOrganization(1);
     mLeagueList->SetValueAt(0, 0);
     mLeagueList->SetValueAt(1, 1);
     mLeagueList->SetValueAt(2, 2);

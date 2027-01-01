@@ -102,12 +102,12 @@ public:
     cCatchGoal* EnableFlag18();
     cCatchGoal* SelectCatch26(int mode);
     void SetStanding();
-    cCatchGoal* Unk8027DF88(int index);
-    cCatchGoal* Unk8027DFA8(int index);
-    void Unk8027DFBC(int index, const COORD3& point);
-    cCatchGoal* Unk8027E008(int index);
-    void Unk8027E01C(int index, const COORD3& point);
-    void SetUnkA0(int index);
+    cCatchGoal* CatchForBase(int index);
+    cCatchGoal* CatchForBaseMode0(int index);
+    void CatchForBaseMode0At(int index, const COORD3& point);
+    cCatchGoal* CatchForBaseMode1(int index);
+    void CatchForBaseMode1At(int index, const COORD3& point);
+    void SetBase(int index);
     cCatchGoal* SetFlag23(int enabled);
     // Whether the catch is one of those made standing: 9 to 11, and 14.
     int IsStandingCatch() const {
@@ -122,7 +122,7 @@ public:
     }
     int GetAnimation() const { return mAnimation; }
     int GetCatchMode() const { return mCatchMode; }
-    int GetUnk9C() const { return mUnk9C; }
+    int GetBaseMode() const { return mBaseMode; }
     COORD3 GetWallNormal() const { return mWallNormal; }
     int HasFlag13() const { return mFlag13; }
     int HasFlag17() const { return mFlag17; }
@@ -255,8 +255,8 @@ private:
     float mDriftZ;       // 0x90
     int mUnk94;          // 0x94: 5 at Reset; 10 for a catch without an extra step
     float mStartTime;    // 0x98: the scene time at which the catch has to start playing
-    int mUnk9C;          // 0x9C: secondary request mode
-    int mUnkA0;          // 0xA0: table index selected by fielding
+    int mBaseMode;       // 0x9C: how a play at the base is caught: -1, 0 or 1
+    int mBase;           // 0xA0: the base of the play, an index into kBasePositions
     COORD3 mTargetPoint; // 0xA4: explicit point to aim toward
     COORD3 mWallNormal;  // 0xB0: the way out of the wall beside the catch
     COORD3 mWallPoint;   // 0xBC: a point on the wall

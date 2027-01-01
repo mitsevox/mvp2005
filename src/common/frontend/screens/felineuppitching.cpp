@@ -76,8 +76,8 @@ void cFELineupPitching::OnEnter() {
     mTeamName->Clear();
     mTeamLogo->AddTeams(true);
     mTeamName->AddTeams(true);
-    mTeamLogo->SetUnk20(1);
-    mTeamName->SetUnk20(1);
+    mTeamLogo->SetFollowsOrganization(1);
+    mTeamName->SetFollowsOrganization(1);
     mLineupGroup = Get("LINEUPGROUP", true)->AsGroup();
     mLineupList = Get("LINEUPTL", true)->AsTextList();
     mLeagueList = Get("LEAGUE", true)->AsTextList();

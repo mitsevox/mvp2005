@@ -1363,7 +1363,7 @@ int cSeason::GetFanInterest(int game, unsigned int team)
 }
 
 // Does nothing.
-void cSeason::Unk800A3DF4()
+void cSeason::RunPlayerProgression()
 {
 }
 

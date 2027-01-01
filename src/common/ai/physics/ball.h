@@ -339,8 +339,8 @@ public:
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
 float LevelDistance(int level, float t);
-bool Unk8018AA44(int pitch);
-bool Unk8018AA98(int pitch);
+bool IsSlowPitch(int pitch);
+bool IsHardPitch(int pitch);
 
 // Where the ball was at a moment of the play, kept for its replay.
 struct cBallPlaybackSample {
@@ -400,7 +400,7 @@ public:
     // Called by the player who has it in their hand while they are drawn.
     virtual void Draw(cPlayer* player);
     // Does nothing in this build.
-    virtual void Slot11();
+    virtual void UnusedBallHook();
 
     // Puts the ball back to how it starts a game, in nobody's hands.
     void Init();
@@ -491,7 +491,7 @@ public:
     void SetPitch(int value);
     float GetPlateTime();
     void ClearPlayback();
-    void Unk8018D254();
+    void BeginStep();
     void Advance(int mode, float seconds);
     void MeasureMeeting(float time, const COORD3& point, COORD3* meeting, float* distance);
     float FindNearestTime(const COORD3& point, float from, float to, COORD3* meeting,

@@ -5,7 +5,7 @@
 
 #include "eagl/anim/AnimTypeId.h"
 #include "eagl/anim/AttributeBlock.h"
-#include "eagl/anim/FnAnimUnkBase.h"
+#include "eagl/anim/FnAnimBase.h"
 #include "eagl/anim/PhaseValue.h"
 
 namespace EAGLAnim {
@@ -34,7 +34,7 @@ public:
 
 // Playback interface used by the animation channel tables. In progress.
 // The method order follows the second table at 0x806857C0.
-class FnAnim : public FnAnimUnkBase {
+class FnAnim : public FnAnimBase {
     friend class MemoryPoolManager;
 
 public:

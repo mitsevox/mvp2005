@@ -1599,8 +1599,8 @@ cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0
 // Sets the defaults and makes the log of plays.
 cGameConditions::cGameConditions()
     : mPitchLog(0), mAttendance(1.0f), mFanInterest(0), mVisitorStrength(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
-      mPark(0x38), mClimate(4), mWindSpeed(0x1F), mWindDirection(0x10), mUnk38(0), mDate(kTradeDeadline),
-      mTimeOfDay(0),
+      mPark(0x38), mClimate(4), mWindSpeed(0x1F), mWindDirection(0x10), mStadiumChanceCame(0),
+      mDate(kTradeDeadline), mTimeOfDay(0),
       mLevel(4), mSeasonGame(-1), mHasRivalryJoke(0), mHomeRunFactor(0.0f), mHitFactor(0.0f), mTripleFactor(0.0f),
       mDoubleFactor(0.0f)
 {
@@ -1715,7 +1715,7 @@ cStadiumChances gStadiumChances[NUM_STADIUM_CHANCES] = {
 };
 
 // Draws something about the game by the stadium and the month. roll is from 0 to 99.
-void cGameConditions::Unk8006F918(int roll)
+void cGameConditions::RollStadiumChance(int roll)
 {
     int chance = -1;
     for (unsigned int i = 0; i < NUM_STADIUM_CHANCES; ++i) {
@@ -1736,7 +1736,7 @@ void cGameConditions::Unk8006F918(int roll)
             break;
         }
     }
-    mUnk38 = roll < chance;
+    mStadiumChanceCame = roll < chance;
 }
 
 // The goods that the stands in the owner's park have in stock, and how many kinds there are.

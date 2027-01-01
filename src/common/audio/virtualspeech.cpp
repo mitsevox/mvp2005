@@ -565,11 +565,12 @@ void cSpeechDB::SayBallFocusOnPitcher(SpeechRequest* request, PlayState* play)
 void cSpeechDB::SayBallFocusOnBatter(SpeechRequest* request, PlayState* play)
 {
     Speech_ball_level_1_batter(play->GetCheckedSwingMask(), play->GetCountBit(), play->GetPitchLocationMask(),
-                               play->GetCountMask(), play->GetBatterNameNumber(), play->Unk8001F904(),
-                               play->GetPitchTypeMask(), play->GetAccuracyMask(), play->GetAimMask());
+                               play->GetCountMask(), play->GetBatterNameNumber(),
+                               play->GetUnusedBatterMask(), play->GetPitchTypeMask(),
+                               play->GetAccuracyMask(), play->GetAimMask());
     Speech_ball_level_1(play->GetPitchLocationMask(), play->GetPitchTypeMask(), play->GetAimMask(),
                         play->GetCheckedSwingMask(), play->GetAccuracyMask(), play->GetPitchSpeedMask(),
-                        play->Unk8001F904());
+                        play->GetUnusedBatterMask());
 }
 
 // The short one about the batter.
@@ -623,16 +624,18 @@ void cSpeechDB::SayBallCcFocusOnPitcher(SpeechRequest* request, PlayState* play)
 // More about a strike, seen from the batter.
 void cSpeechDB::SayStrikeCcFocusOnBatter(SpeechRequest* request, PlayState* play)
 {
-    Speech_strike_cc_batter(play->GetAimMask(), play->Unk8001F904(), play->GetGameThirdMask(),
-                            play->GetPitchZoneMask(), play->GetPitchTypeMask(), play->GetAccuracyMask(),
-                            play->GetPitchSpeedMask(), play->GetLeadMask(), play->GetCheckedSwingMask(),
-                            play->GetSwingTimingMask(), play->GetPitchLocationMask(), play->GetBatterStrengthsMask(),
+    Speech_strike_cc_batter(play->GetAimMask(), play->GetUnusedBatterMask(),
+                            play->GetGameThirdMask(), play->GetPitchZoneMask(),
+                            play->GetPitchTypeMask(), play->GetAccuracyMask(),
+                            play->GetPitchSpeedMask(), play->GetLeadMask(),
+                            play->GetCheckedSwingMask(), play->GetSwingTimingMask(),
+                            play->GetPitchLocationMask(), play->GetBatterStrengthsMask(),
                             play->GetCountMask());
     Speech_strike_cc(play->GetPitchLocationMask(), play->GetCheckedSwingMask(), play->GetAimMask(),
                      play->GetAccuracyMask(), play->GetPitchTypeMask(), play->GetGameThirdMask(),
-                     play->GetPitchZoneMask(), play->Unk8001F904(), play->GetPitchQualityMask(),
-                     play->GetLeadMask(), play->GetPitchSpeedMask(), play->GetCountMask(),
-                     play->GetCountBit(), play->GetSwingTimingMask());
+                     play->GetPitchZoneMask(), play->GetUnusedBatterMask(),
+                     play->GetPitchQualityMask(), play->GetLeadMask(), play->GetPitchSpeedMask(),
+                     play->GetCountMask(), play->GetCountBit(), play->GetSwingTimingMask());
 }
 
 // More about a strike, seen from the pitcher. A pitch that missed its target is not called a miss when it

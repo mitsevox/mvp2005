@@ -17,7 +17,7 @@ struct cBigFileEntry {
 int gFrontendBigSize = 0;
 int gFEOnlyBigSize = 0;
 int gSharedBigSize = 0;
-int gBigSizeUnk3 = 0;
+int gUnusedBigSize = 0;
 char gBigFileSizeText[48] = "0";
 
 // Adds up the files of an archive and keeps the total in KB. frontend.big is given as
@@ -32,7 +32,7 @@ void MeasureBigFile(void* archive, int which)
         archive = LoadResourceArchiveHeader((const char*)archive, 0x100);
     case BIGFILE_FEONLY:
     case BIGFILE_SHARED:
-    case BIGFILE_UNK3:
+    case BIGFILE_UNUSED:
         entry.mPacked = 0;
     }
     for (int i = 0; i < BIG_count(archive); ++i) {
@@ -52,8 +52,8 @@ void MeasureBigFile(void* archive, int which)
     case BIGFILE_FEONLY:
         gFEOnlyBigSize = total / 1024;
         break;
-    case BIGFILE_UNK3:
-        gBigSizeUnk3 = total / 1024;
+    case BIGFILE_UNUSED:
+        gUnusedBigSize = total / 1024;
         break;
     case BIGFILE_SHARED:
         gSharedBigSize = total / 1024;
@@ -64,7 +64,7 @@ void MeasureBigFile(void* archive, int which)
 // Notes whether the archives hold more than they may. The debug text then says by how much.
 void CheckBigFileLimit()
 {
-    if (gFrontendBigSize + gFEOnlyBigSize + gSharedBigSize + gBigSizeUnk3 > BIG_FILE_LIMIT)
+    if (gFrontendBigSize + gFEOnlyBigSize + gSharedBigSize + gUnusedBigSize > BIG_FILE_LIMIT)
         gBigFilesOverLimit = 1;
     else
         gBigFilesOverLimit = 0;
@@ -74,7 +74,7 @@ void CheckBigFileLimit()
 const char* GetBigFileSizeText()
 {
     sprintf(gBigFileSizeText, "Size of FE Big Files: %d KB",
-            gFrontendBigSize + gFEOnlyBigSize + gSharedBigSize + gBigSizeUnk3);
+            gFrontendBigSize + gFEOnlyBigSize + gSharedBigSize + gUnusedBigSize);
     if (gBigFileSizeText)
         return gBigFileSizeText;
     return "No Big File Size Stored";

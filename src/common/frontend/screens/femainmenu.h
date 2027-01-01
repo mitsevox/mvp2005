@@ -26,7 +26,7 @@ public:
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
     virtual bool OnPrevious(int pad);
-    virtual bool Unk1F0(int pad);
+    virtual bool OnR3(int pad);
     virtual void OnNavBar(int command, int pad);
     virtual void OnEndFrame();
     virtual bool OnPointer(cFEElement* element, int cell, int row, int column);

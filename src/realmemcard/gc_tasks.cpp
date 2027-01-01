@@ -5,7 +5,7 @@
 
 int WildCardCompare(char* pattern, char* name);
 
-static int sUnk806EEA54 = 0; // Nothing reads it.
+static int sUnusedTasksWord = 0; // Nothing reads it.
 
 namespace Realmc {
 

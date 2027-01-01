@@ -289,7 +289,7 @@ cFECreateaplayer::~cFECreateaplayer() {
     player->SetActions(0, 0);
     player->mNodes618[0]->StartState(0, 0.0f, 0);
     player->mNodes618[0]->SetPosing(0);
-    player->mNodes618[0]->mPose->PoseSlot9();
+    player->mNodes618[0]->mPose->OnModelsReplaced();
     ReleaseAnimations();
     ReleaseCreatePlayerBuffer();
     gAssetManager->ReleaseTextureCaches();
@@ -526,7 +526,7 @@ void cFECreateaplayer::OnEnter() {
     mNavBar->Add(1, 6668);
     mNavBar->AddAt(1, 0, 14600, COMMAND_TYPE_NAME);
     mNavBar->AddAt(3, 4, 14535, COMMAND_SAVE);
-    cFEManager::Get()->SetUnkC0(false);
+    cFEManager::Get()->SetUnusedMenuFlag(false);
     cMoviePlayer::Get()->Close();
     gAssetManager->AllocateTextureCaches(1);
     cTunablesList::Get()->LoadSecondary("script_createaplayer.txt");
@@ -1296,7 +1296,7 @@ void cFECreateaplayer::Update() {
                 for (int i = 0; i < 3; i++) {
                     player->mNodes618[i]->StartState(0, 0.0f, 0);
                     player->mNodes618[i]->SetPosing(0);
-                    player->mNodes618[i]->mPose->PoseSlot9();
+                    player->mNodes618[i]->mPose->OnModelsReplaced();
                     player->mNodes618[i]->SetPosing(1);
                 }
                 if (hasNewAnimations) {

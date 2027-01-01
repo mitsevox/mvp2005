@@ -109,7 +109,7 @@ public:
     DatabaseLinkRow* GetLinkRow();
 
     // A list of up to 25 values; the rest of it is cleared.
-    void SetUnk59C(const int* values, int count);
+    void SetValueList(const int* values, int count);
 
     // Remembers the season's current day as the day to show.
     void SetDayToCurrent();
@@ -236,8 +236,8 @@ public:
     int mStaffDraftOrder;
     int mUnk590;
     int mUnk594;
-    int mUnk598Count;             // 0x598
-    int mUnk59C[25];
+    int mValueListCount;          // 0x598
+    int mValueList[25];
     int mTeamLevel;               // 0x600 which of the user's clubs is shown, from the major leagues down
     int mUnk604;
     int mUnk608;
@@ -333,14 +333,14 @@ public:
     float mForcedManagerShare;    // 0x680 how well the manager does, 0 to 1, while
     bool mIsManagerShareForced;   // 0x684 this is on
     cFESeries mSeries;     // 0x688
-    int mUnk698;
-    int mUnk69C;
+    int mPlayoffStatus;
+    int mPlayoffTeam;
 
     void SetSeries(cFESeries series) { mSeries = series; }
-    void SetUnk698(int a, int b)
+    void SetPlayoffStatus(int a, int b)
     {
-        mUnk698 = a;
-        mUnk69C = b;
+        mPlayoffStatus = a;
+        mPlayoffTeam = b;
     }
 };
 

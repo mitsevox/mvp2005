@@ -36,7 +36,7 @@ public:
     virtual bool OnRight(int pad);
     virtual bool OnButton4(int pad);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
-    virtual bool Unk0B8(int value);
+    virtual bool TakesValue(int value);
 
     // What may be typed.
     enum { ALLOW_LETTERS = 1, ALLOW_DIGITS = 2, ALLOW_SIGNS = 4, ALLOW_SPACE = 8 };

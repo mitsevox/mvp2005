@@ -229,7 +229,8 @@ bool cRunnerInsets::CanShow()
     int state = mScene->GetCurrentID();
     if (mScene->mReplay->IsActive() || gFirstGameLoop->IsPaused())
         return false;
-    if (cOverlayManager::sManager->IsGame() && cOverlayManager::sManager->AsGame()->Unk800AC398())
+    if (cOverlayManager::sManager->IsGame() &&
+        cOverlayManager::sManager->AsGame()->HidesPlayInsets())
         return false;
     if (mScene->GetLayerCamera(cSceneBase::kMainLayer)->mDebugCameraOn)
         return false;
@@ -280,7 +281,8 @@ bool cRunnerInsets::PrepareToDraw()
             break;
         }
     }
-    if (!any || gFirstGameLoop->IsPaused() || cOverlayManager::sManager->AsGame()->Unk800AC398() ||
+    if (!any || gFirstGameLoop->IsPaused() ||
+        cOverlayManager::sManager->AsGame()->HidesPlayInsets() ||
         gFirstGameLoop->GetExitCode() == 1 || !gDrawPiPWindows)
         return false;
     bool onLeft = IsOnLeft();
@@ -367,7 +369,7 @@ void cRunnerInsets::DrawIcons()
             moved = ClampToUnit(moved);
             color.SetAlpha(1.0f - moved);
             COORD2 icon = GetSpeedIconPosition(i);
-            if (fast && mScene->mBackend->mSettings->mUnk138 == 1)
+            if (fast && mScene->mBackend->mSettings->mPlayerIconsShown == 1)
                 render->DrawStamp(sPictures[PICTURE_SPEED],
                                   &sPictureAreas[PICTURE_SPEED], icon, kSpeedIconSize,
                                   gColorWhite.PackRgba(), 0.0f, 0, 1);

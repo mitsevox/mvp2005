@@ -14,7 +14,7 @@ class cOwnerStaff;
 class cSouvenirPrices;
 class cSouvenirStores;
 class cTicketPrices;
-class cUnkPrices;
+class cPayrollPrices;
 
 // How many fans came to the last home game, by seat section.
 class cOwnerAttendance {
@@ -132,7 +132,7 @@ public:
     cSouvenirPrices* GetSouvenirPrices() { return mSouvenirPrices; }
     float GetStarPower() const { return mStarPower; }
     void SetStarPower(float starPower) { mStarPower = starPower; }
-    cUnkPrices* GetUnk20() { return mUnk20; }
+    cPayrollPrices* GetPayrollPrices() { return mPayrollPrices; }
 
 private:
     cOwnerLedger* mLedger;               // 0x00
@@ -143,7 +143,7 @@ private:
     cTicketPrices* mTicketPrices;        // 0x14
     cConcessionPrices* mConcessionPrices; // 0x18
     cSouvenirPrices* mSouvenirPrices;    // 0x1C
-    cUnkPrices* mUnk20;                  // 0x20
+    cPayrollPrices* mPayrollPrices;      // 0x20 the prices of the payroll, which sell nothing
     int mDay;                            // 0x24 the last day that was booked
     cOwnerNews* mNews;                   // 0x28
     cOwnerAttendance* mAttendance;       // 0x2C

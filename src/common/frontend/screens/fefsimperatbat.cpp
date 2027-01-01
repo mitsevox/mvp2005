@@ -273,7 +273,7 @@ void cFEFsimperatbat::Update() {
     if (mIsGameOver == true && mMode != MODE_GAME_OVER && IsStill() == true)
         SetMode(MODE_GAME_OVER);
     FrontendAudio::Get()->Update();
-    Unk804983A8();
+    OnUpdated();
     if (mMode == MODE_ORDERS) {
         UpdateCrowd();
         if (mSidesChanged == true)
@@ -1810,7 +1810,7 @@ void cFEFsimperatbat::MoveRunners(int isUnplayed) {
         }
     }
     mOuts = mState->mState.mOuts;
-    Unk80498580();
+    OnStateRead();
 }
 
 // The runners who may steal: those with a free base in front of them. Two on base may both go.
@@ -2407,7 +2407,7 @@ void cFEFsimperatbat::TellLineup() {
 }
 
 // Nothing is left of what it did.
-void cFEFsimperatbat::Unk804983A8() {}
+void cFEFsimperatbat::OnUpdated() {}
 
 // Takes the text that was kept while another screen was up, or starts a new one.
 void cFEFsimperatbat::TakeText() {
@@ -2456,7 +2456,7 @@ int cFEFsimperatbat::GetSelectedPitcher() {
 }
 
 // Nothing is left of what it did.
-void cFEFsimperatbat::Unk80498580() {}
+void cFEFsimperatbat::OnStateRead() {}
 
 // Puts the game in a situation from the options file: the score, the inning, the count and the
 // runners. The shipping game finds no option, so nothing is ever changed. That the score goes into

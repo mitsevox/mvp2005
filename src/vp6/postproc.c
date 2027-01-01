@@ -45,7 +45,7 @@ void (*FastDeInterlace)(const unsigned char *source, unsigned char *dest, int wi
                         int pitch);
 void (*PlaneAddNoise)(unsigned char *start, unsigned int width, unsigned int height, int pitch,
                       int qIndex);
-int gUnk806EF40C; // nothing sets or reads it
+int gUnusedPostprocWord; // nothing sets or reads it
 
 // Clips a pixel value from -256 to 511 to the range of a byte.
 unsigned char LimitVal_VP31[768];

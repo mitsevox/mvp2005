@@ -44,7 +44,7 @@ void cFECsSetup::Init() {
     mTitle = Get("TITLE", true)->AsText();
     mKeyboard = (cFETKeyboard*)cFEManager::Get()->GetScreen("TKEYBOARD");
     mRename = mSetup->GetCell(0, 0)->Get("RENAME", true)->AsTextButton();
-    mRename->Unk158(9);
+    mRename->SetUnreadNumber(9);
     mRename->SetCursor(20, 4);
     for (int i = 0; i < mSetup->GetRowCount(); i++) {
         mParts[i].mOptions = mCollection->GetOptions(i);

@@ -30,7 +30,7 @@ void cFEEventHandlerPMG::Reset() {
         mTimed = true;
     else
         mTimed = false;
-    Unk10();
+    OnReset();
     if (!settings->mIsDemo)
         mTimeLeft = 30.0f;
     else

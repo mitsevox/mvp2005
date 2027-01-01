@@ -136,7 +136,7 @@ bool gDropHitBallActive = false;
 bool gEverybodyCanAlwaysDive = false;
 
 // Three pairs of a number near a player's weight in pounds and a scale near 1. Nothing reads them.
-float gUnk8061D3C8[3][2][2] = {
+float gUnusedWeightScales[3][2][2] = {
     { { 150.0f, 1.0f }, { 190.0f, 1.08f } },
     { { 190.0f, 0.9f }, { 230.0f, 1.05f } },
     { { 200.0f, 0.95f }, { 260.0f, 1.1f } }
@@ -178,9 +178,9 @@ static cPlayerModelScaleTuning sModelScaleTuning;
 static cThrowMeterTunables sThrowMeterTunables;
 static cPlayerRatingThresholdTuning sRatingThresholdTuning;
 static cPlayerAttributeBlendTuning sAttributeBlendTuning;
-static cPlayerTuningUnkCCF0 sTuningUnkCCF0;
+static cPlayerUnusedTuning sUnusedTuning;
 static cPlayerThrowRatingTuning sThrowRatingTuning;
-static cPlayerTuningUnkCCF8 sPickoffTuning;
+static cPlayerPickoffTuning sPickoffTuning;
 static cPlayerInjuryTuning sInjuryTuning;
 
 // The error a throw picks up along the throw meter.
@@ -583,7 +583,7 @@ cPlayerThrowRatingTuning* cPlayer::GetThrowRatingTuning()
 }
 
 // Supplies the shared settings consulted by the pitching adjustment.
-cPlayerTuningUnkCCF8* cPlayer::GetPitchingAdjustmentTuning()
+cPlayerPickoffTuning* cPlayer::GetPitchingAdjustmentTuning()
 {
     return &sPickoffTuning;
 }
@@ -1120,7 +1120,7 @@ void cPlayer::FillTextureKey(AssetTextureKey* key, int slot)
                     key->mForceOverride) <= 1941)
         key->mLongSleeves = 1;
     else
-        key->mLongSleeves = mScene->mBackend->mConditions->mUnk38;
+        key->mLongSleeves = mScene->mBackend->mConditions->mStadiumChanceCame;
     key->mSocks = mAppearance.mSocks;
     key->mBatGlove = mAppearance.mBatGlove
             && (IsBattingOrOnDeck(slot) || slot == 10 || slot == 11 || slot == 12);
@@ -1264,7 +1264,7 @@ void cPlayer::GetHeadPoint(int index, COORD3* point)
 
 // More of the debug menu's switches.
 int gDisplayAnimationLists;
-int gUnk8068CD10; // nothing reads it
+int gUnusedPlayerWord; // nothing reads it
 bool gDrawFocusRoleFuturePos;
 bool gDrawFocusRoleLookAtInfo;
 
@@ -1433,7 +1433,7 @@ int cPlayer::IsStar()
 }
 
 // This actor hook leaves player state alone.
-void cPlayer::Unk8023F298()
+void cPlayer::UnusedActorHook()
 {
 }
 
@@ -3121,11 +3121,11 @@ void cPlayer::ReturnPooledActions(cPlayerAction* actions)
         cPlayerActionLink* first = FindActionChainFirst(actions, 80);
         if (first) {
             cPlayerActionLink* last = FindActionChainLast(first);
-            Unk80244A60(last);
+            OnActionsFreed(last);
             last->mNext = sFreeActions;
             sFreeActions->mPrev = (cPlayerAction*)last;
             sFreeActions = (cPlayerAction*)first;
-            Unk80244A60(first);
+            OnActionsFreed(first);
         }
     }
 }
@@ -3143,7 +3143,7 @@ void cPlayer::ClearPooledPlayerActions()
 }
 
 // An action-list hook left empty at both points where a list returns to the pool.
-void cPlayer::Unk80244A60(cPlayerActionLink*)
+void cPlayer::OnActionsFreed(cPlayerActionLink*)
 {
 }
 
@@ -3828,7 +3828,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         event.SetIsOverhead(0);
         event.mNearestBase = base;
         event.mOutBase = outBase;
-        event.mUnk24 = HasUnk94();
+        event.mUnk24 = HasWildThrower();
         event.mIsOut = isOut;
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         if (mActions) {
@@ -3867,7 +3867,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         event.mIsBareHand = isBareHand;
         event.mIsOverShoulder = isOverShoulder;
         event.mIsOverhead = isOverhead;
-        event.mUnk24 = HasUnk94();
+        event.mUnk24 = HasWildThrower();
         event.mNearestBase = base;
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         break;
@@ -3969,7 +3969,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         mScene->mUnk700->mFielderAI->ReleaseThrow(this);
     mScene->mUnk700->mFielderAI->ForgetBaseTimes();
     for (cPlayerAction* action = mActions; action; action = action->GetNext()) {
-        if (action->mKind == 5 && ((cThrowGoal*)action->mPayload)->GetUnk54() == 2) {
+        if (action->mKind == 5 && ((cThrowGoal*)action->mPayload)->GetInjuryKind() == 2) {
             RollDoublePlayThrowInjury();
             break;
         }
@@ -4015,7 +4015,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         cThrowEvent event;
         event.mPlayer = this;
         event.mReceiver = receiver;
-        event.SetUnk10(0.0f);
+        event.SetDifficulty(0.0f);
         event.mBall = ball;
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mScene->mUnk700->NotifyBullpenBallEvent(ball);
@@ -4032,7 +4032,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         cThrowEvent event;
         event.mPlayer = this;
         event.mReceiver = receiver;
-        event.SetUnk10(difficulty * 0.25f);
+        event.SetDifficulty(difficulty * 0.25f);
         event.mBall = ball;
         event.mIsLow = isLow;
         event.mIsTracked = isTracked;
@@ -4041,10 +4041,10 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
                      || goal->GetAnimation() == ANIM_THROW_JUMP)) {
             cSlideEvent slide;
             slide.mThrower = this;
-            slide.SetUnkC(1);
+            slide.SetIsThrown(1);
             RaiseEvent(&mScene->mSceneEventNode, slide.mCode, &slide, 0, 0);
         }
-        mScene->mUnk700->mRunnerAI->Unk802591CC(&event);
+        mScene->mUnk700->mRunnerAI->OnThrow(&event);
         mScene->mUnk700->mUmpireAI->OnThrow(&event);
     }
     mThrowKind = kThrowNone;
@@ -4057,8 +4057,8 @@ int cPlayer::TagRunner(const COORD3& point)
     cPlayer* runner = mTagRunner;
     if (runner) {
         if (Length(Subtract(point, runner->mPosition)) < 72.0f) {
-            Unk8024A674(runner);
-            runner->Unk80255058();
+            OnThrowNearRunner(runner);
+            runner->OnThrowPassesNear();
         }
     }
     return 1;
@@ -4079,8 +4079,8 @@ float cPlayer::GetActionTime(const COORD3& point, int value38, int value40)
     float time;
     cPlayerAction* action = TakePooledActions(1);
     action->StartMovement4()->SetDestination(point);
-    action->SetUnk38(value38);
-    action->SetUnk40(value40);
+    action->SetPace(value38);
+    action->SetAllowance(value40);
     if (!action->PredictEvent(&time, 0, 0, 0))
         time = 100000.0f;
     ReturnOwnedActionChain(action);
@@ -4115,10 +4115,10 @@ static inline float GetHeadingBetween(const COORD3& from, const COORD3& to)
 // Whether an infielder with less than three feet to go is not charged for the turn.
 int gInfieldersSkipShortTurns = 1;
 // Seconds the run time below adds for what the player is in the middle of.
-float gUnk8061D4A0 = 3.0f;
-float gUnk8061D4A4 = 0.2f;
-float gUnk8061D4A8 = 0.5f;
-float gUnk8061D4AC = 1.0f;
+float gRunTimeBusy = 3.0f;
+float gRunTimeAnimation1 = 0.2f;
+float gRunTimeAnimation2 = 0.5f;
+float gRunTimeAnimation3 = 1.0f;
 float gOutfieldWaitStartTime = 0.1f;
 
 // How long the player would take to run a distance, in seconds, from the start given or, without
@@ -4202,7 +4202,7 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
         } else if (IsAnimationCode33(this, start) || IsAnimationCode34(this, start)) {
             float done = mNodes618[0]->GetAnimationTime(0);
             float left = 1.0f - done;
-            time += gUnk8061D4A0 * left;
+            time += gRunTimeBusy * left;
         }
         if (distance > range) {
             distance -= range;
@@ -4222,13 +4222,13 @@ float cPlayer::GetRunTime(float distance, cChooseTarget* start, int mode, int al
             } else {
                 unsigned int kind = mNodes618[0]->mKindId;
                 if (kind == 0x52D3659D)
-                    time += gUnk8061D4A4;
+                    time += gRunTimeAnimation1;
                 if (kind == 0xC3FB7E21 || kind == 0x98DC067F)
                     time += 0.1f;
                 else if (kind == 0x7133B4CB)
-                    time += gUnk8061D4A8;
+                    time += gRunTimeAnimation2;
                 else if (kind == 0xF1977099)
-                    time += gUnk8061D4AC;
+                    time += gRunTimeAnimation3;
                 const bool isWaiting = !mFlag71C_4000 && IsOutfieldSlot();
                 if (isWaiting) {
                     float wait = 0.4f;
@@ -4976,7 +4976,7 @@ void cPlayer::SetModelNoPose(int noPose)
 }
 
 // The player-to-player hook during the movement check is empty in retail.
-void cPlayer::Unk8024A674(cPlayer*)
+void cPlayer::OnThrowNearRunner(cPlayer*)
 {
 }
 
@@ -5701,7 +5701,7 @@ bool cPlayer::CanDive(int byUser, const COORD3* target, const float* heading,
         return false;
     cTPScene* scene = mScene;
     if (byUser) {
-        if (scene->mUnk700->mUnk8.mUnkC) {
+        if (scene->mUnk700->mPitchState.mUnkC) {
             if (!mFlag71C_2000)
                 return false;
             if (speedSquared && IsInfieldSlot()) {
@@ -5762,8 +5762,8 @@ int cPlayer::IsStepping(int* closer, float* timeLeft)
     if (action) {
         cBatterStepGoal* step = action->GetStep();
         if (step) {
-            int direction = step->GetUnk48();
-            if ((direction == 1 || direction == 2) && step->GetUnk4C()) {
+            int direction = step->GetStep();
+            if ((direction == 1 || direction == 2) && step->IsStepping()) {
                 isStepping = 1;
                 if (timeLeft) {
                     cChooseTarget start(this);

@@ -71,7 +71,7 @@ inline void cMiniGameHit::Clear() {
 
 // A new game: the first round, with nothing scored.
 void cFEEventHandlerBMG2::Reset() {
-    Unk80();
+    OnReset();
     mRoundIndex = 0;
     mGameTotal = 0;
     mPoints = 0;

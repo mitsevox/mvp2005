@@ -130,7 +130,7 @@ class cAnimation : public cAnimAsset {
 public:
     cAnimation();
     virtual ~cAnimation();
-    virtual cAnimAsset* AssetSlot17() { return this; }
+    virtual cAnimAsset* AsAnimationAsset() { return this; }
     virtual cAnimation* GetAnimation() { return this; }
     // The hash of the animation's name.
     virtual unsigned int GetAnimName() { return mAnimName; }
@@ -226,7 +226,7 @@ public:
     // Asks the container's chooser, in the way the mode names.
     virtual int Choose(cChoice* choice, cChooseContext* context, int mode, int b, int c, int d);
     virtual cSubContainer* GetSubContainer() { return this; }
-    virtual cAnimAsset* AssetSlot21() { return this; }
+    virtual cAnimAsset* AsSubContainerAsset() { return this; }
     virtual void Register();
     // Supplies the name used by the tuning registry.
     virtual const char* GetName() { return GetTypeName(); }

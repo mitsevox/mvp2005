@@ -143,10 +143,10 @@ struct cSceneBallSlot {
     cBallActor* mBall;
 };
 
-// Event state constructed within the AI manager. In progress: the other fields are unmodeled.
-struct cAIManagerUnk8 {
-    cAIManagerUnk8(cTPScene* scene, cAIManager* manager);
-    virtual ~cAIManagerUnk8();
+// The strikes before the pitch and what the pitch has come to so far, kept by the AI manager.
+struct cAIPitchState {
+    cAIPitchState(cTPScene* scene, cAIManager* manager);
+    virtual ~cAIPitchState();
 
     void Reset();
     void Init();
@@ -289,7 +289,7 @@ public:
     int GetLineupProblem(int side, int* playerID);
 
     cTPScene* mScene;           // 0x004 the scene that owns this manager
-    cAIManagerUnk8 mUnk8;        // 0x008 event state
+    cAIPitchState mPitchState;   // 0x008
     cAIEmotionState mEmotions;   // 0x024 how tense the game is
     cAIInjuryState mInjuryState; // 0x228 tracks eligibility and counts by injury event
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI

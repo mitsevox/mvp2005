@@ -408,7 +408,7 @@ void cFESeasonOverlay::ShowSavedPopup()
 
 // Shows a text of its own for the regular season and one for spring training. If the user may quit, it
 // asks whether to go on; otherwise there is nothing to do but to read it.
-void cFESeasonOverlay::Unk320(int phase)
+void cFESeasonOverlay::ShowPhaseQuestion(int phase)
 {
     int textId = 0;
     switch (phase) {
@@ -429,7 +429,7 @@ void cFESeasonOverlay::Unk320(int phase)
 
 // Shows another text for each of the two phases, with nothing to do but to read it, and notes in the
 // settings that the phase has had it.
-void cFESeasonOverlay::Unk328(int phase)
+void cFESeasonOverlay::ShowPhaseMessage(int phase)
 {
     int textId = 0;
     switch (phase) {

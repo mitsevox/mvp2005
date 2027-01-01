@@ -183,11 +183,11 @@ private:
     void TellInjury(int rosterIndex);
     void TellEjection(int rosterIndex);
     void TellLineup();
-    void Unk804983A8();
+    void OnUpdated();
     void TakeText();
     void FreeText();
     int GetSelectedPitcher();
-    void Unk80498580();
+    void OnStateRead();
     void ReadManagerModeOptions();
 
     int mMode;         // 0x134 an eMode

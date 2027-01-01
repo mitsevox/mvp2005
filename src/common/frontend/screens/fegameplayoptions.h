@@ -4,10 +4,10 @@
 #define FEGAMEPLAYOPTIONS_H
 
 #include "common/frontend/fecardaccess.h"
-#include "common/frontend/screens/feunksmartoptions.h"
+#include "common/frontend/screens/feruleoptions.h"
 
 // How a single game is played.
-class cFEGameplayOptions : public cFEUnkSmartOptions, public cFECardAccess {
+class cFEGameplayOptions : public cFERuleOptions, public cFECardAccess {
 public:
     cFEGameplayOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
                        int height, int layer);

@@ -39,7 +39,7 @@ public:
     void ResetForPlay();
     void ClearWindupState();
     void PreparePitch();
-    void Unk801DBB08();
+    void RefreshDefaultAssignments();
     void BeginMode4();
     void EnterMode7();
     void StartWindup();
@@ -47,14 +47,14 @@ public:
     void EnterMode8UnlessRestricted(int event);
     void EnterMode8IfRequested(int first, int second);
     void StartBallInPlay(int);
-    void Unk801DBC48();
-    void Unk801DBC6C();
+    void OnBatterStartsRunning();
+    void OnBallPutInPlay();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallDeflected(int event, cBallActor* ball, cPlayer* player);
-    void Unk801DBD14();
+    void OnEndOfPlay();
     void RestoreRecentFielderFlag();
-    void Unk801DBD5C();
-    void Unk801DBD80();
+    void EndHalfInning();
+    void EndGame();
     void RefreshFielder(cPlayer* player);
     void RefreshRunnerChecksForPlayerEvent(cPlayer*, int, int);
     void OnFielderRosterChange(cPlayer*, cPlayer*);
@@ -78,7 +78,7 @@ public:
     float GetFielderTimeLeft();
     int GetPitchCatch();
     bool KnowsFielderTime();
-    bool Unk801DC160();
+    bool PassesRunnerLivePlayCheck();
     float GetSelectedFielderTime();
     int GetTrackedFielderSlot();
     bool HasSceneFieldingSlot();

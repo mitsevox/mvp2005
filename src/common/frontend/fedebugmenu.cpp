@@ -66,7 +66,7 @@ void AddMvpPoints()
 // Does nothing: the function of the season that it calls is empty.
 void RunPlayerProgression()
 {
-    cSeason::Get()->Unk800A3DF4();
+    cSeason::Get()->RunPlayerProgression();
 }
 
 // Writes the rosters to a file, packed.

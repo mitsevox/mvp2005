@@ -17,8 +17,8 @@ void cThrowGoal::Reset()
     mAnimation = ANIM_THROW_UNKNOWN;
     mReceiver = 0;
     mRunner = 0;
-    mUnk54 = 0;
-    mUnk60 = 0;
+    mInjuryKind = 0;
+    mPlaysOnlyAnimation = 0;
 }
 
 // Supplies the fielding point for the animation selection.
@@ -45,7 +45,7 @@ cThrowGoal* cThrowGoal::SelectAnimation(int animation)
 // asks for it.
 int cThrowGoal::Update(cPlayer* player)
 {
-    if (player->mInt98 == 1 && mUnk60 == 1)
+    if (player->mInt98 == 1 && mPlaysOnlyAnimation == 1)
         return UpdateAnimationC331A6BF(player);
     return PlayThrow(player, GetThrowAnimation(mAnimation));
 }
@@ -99,7 +99,7 @@ void cThrowGoal::SetPlayRate(cPlayer* player)
             cSlideEvent slide;
             slide.mThrower = player;
             mAnimation = ANIM_THROW_TAKEN_DOWN;
-            slide.SetUnkC(0);
+            slide.SetIsThrown(0);
             RaiseEvent(&GetMovementRequestScene(this)->mSceneEventNode, slide.mCode, &slide, 0, 0);
             float hitTime = 0.0f;
             state.Set(player);
@@ -125,9 +125,9 @@ int cThrowGoal::PlayThrow(cPlayer* player, unsigned int animation)
     cBallActor* ball = scene->mBall;
     if (ball->IsLooseInHand())
         return 1;
-    if (mUnk0C <= 3)
+    if (mStage <= 3)
         SetThrowValues(player, 0, 0);
-    if (mUnk0C <= 2) {
+    if (mStage <= 2) {
         mStartHeading = player->mNodes618[0]->GetHeading();
         SetPlayRate(player);
         // Not used: the throw asked for plays even when the runner takes the thrower down.
@@ -135,7 +135,7 @@ int cThrowGoal::PlayThrow(cPlayer* player, unsigned int animation)
     } else if (mAnimation == ANIM_THROW_TAKEN_DOWN) {
         player->SetThrowReceiver(0);
     }
-    if (mUnk0C <= 1)
+    if (mStage <= 1)
         mStartTime = now;
     if (now > mStartTime + 0.2f && !ball->IsLooseInHand()) {
         if (mReceiver) {
@@ -146,7 +146,7 @@ int cThrowGoal::PlayThrow(cPlayer* player, unsigned int animation)
             player->SetWatchingBall(1);
         }
     }
-    RaiseUnk0C(3);
+    RaiseStage(3);
     unsigned int kind = node->mKindId;
     if (!node->GetPreviousAnimationKind())
         node->SetState(animation, false, 0);
@@ -154,7 +154,7 @@ int cThrowGoal::PlayThrow(cPlayer* player, unsigned int animation)
         mStartHeading = player->mNodes618[0]->GetHeading();
         return 1;
     }
-    RaiseUnk0C(4);
+    RaiseStage(4);
     // The ball is there: it has been used above.
     if (ball && ball->mAttachedPlayer != player)
         return 0;
@@ -248,7 +248,7 @@ void cThrowGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
     SetThrowValues(player, target, 1);
     cAnimationNode* node = player->mNodes618[0];
     float left = 0.0f;
-    if (mUnk0C <= 2 && IsAnimationCode28Or29(player, target)) {
+    if (mStage <= 2 && IsAnimationCode28Or29(player, target)) {
         node->PlayAhead(target, 0xC331A6BF, gStartEvent, &left, pointCount, selection, points, 0,
                         0, cAnimationNode::kMoveState);
         target->AddPlanTime(left);
@@ -501,7 +501,8 @@ bool cThrowGoal::HasSameGoal(const cThrowGoal* other)
     if (other && !(mAnimation == 29 && other->mAnimation != 29)) {
         if ((mAnimation == ANIM_THROW_TAKEN_DOWN && other->mAnimation != ANIM_THROW_JUMP
              && other->mAnimation != ANIM_THROW_PIVOT_JUMP && other->mAnimation != 26)
-            || (mAnimation == 29 && other->mAnimation != 29) || other->mUnk60 == 1 || mUnk60 == 1) {
+            || (mAnimation == 29 && other->mAnimation != 29) || other->mPlaysOnlyAnimation == 1
+            || mPlaysOnlyAnimation == 1) {
             same = false;
         } else {
             cPlayer* receiver = mReceiver;

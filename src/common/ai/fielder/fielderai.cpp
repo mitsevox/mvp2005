@@ -46,7 +46,7 @@ void cFielderAI::ResetForPlay()
 // Clears the fielding state that the manager resets with the runner's windup assignment.
 void cFielderAI::ClearWindupState()
 {
-    mPrivate->ClearUnk120();
+    mPrivate->ClearWindupState();
 }
 
 // Prepares the private fielding state for mode 2.
@@ -56,7 +56,7 @@ void cFielderAI::PreparePitch()
 }
 
 // Refreshes fielding assignments on this manager event.
-void cFielderAI::Unk801DBB08()
+void cFielderAI::RefreshDefaultAssignments()
 {
     mPrivate->RefreshDefaultDefensiveAssignments();
 }
@@ -101,19 +101,19 @@ void cFielderAI::EnterMode8IfRequested(int first, int second)
 // Selects fielding mode 7 as the ball comes into play.
 void cFielderAI::StartBallInPlay(int)
 {
-    mPrivate->Unk801DDDF8();
+    mPrivate->StartBallInPlay();
 }
 
 // Selects fielding mode 7 on this follow-up event.
-void cFielderAI::Unk801DBC48()
+void cFielderAI::OnBatterStartsRunning()
 {
-    mPrivate->Unk801DDE04();
+    mPrivate->OnBatterStartsRunning();
 }
 
 // Sets the transition code for the player in scene slot 1 to 10 when that player is present
 // and the code is 10 through 17.
 // The fielding AI switches to mode 7 in either case.
-void cFielderAI::Unk801DBC6C()
+void cFielderAI::OnBallPutInPlay()
 {
     mPrivate->ResetCatcherWatchForLivePlay();
 }
@@ -134,7 +134,7 @@ void cFielderAI::OnBallDeflected(int event, cBallActor* ball, cPlayer* player)
 }
 
 // Prepares defensive assignments in mode 8.
-void cFielderAI::Unk801DBD14()
+void cFielderAI::OnEndOfPlay()
 {
     mPrivate->ClearPlay();
 }
@@ -146,15 +146,15 @@ void cFielderAI::RestoreRecentFielderFlag()
 }
 
 // Refreshes fielding state after the manager clears the pitcher's transient values.
-void cFielderAI::Unk801DBD5C()
+void cFielderAI::EndHalfInning()
 {
-    mPrivate->Unk801DDF04();
+    mPrivate->EndHalfInning();
 }
 
 // Lets the private AI update its defensive assignments in the manager's final hook.
-void cFielderAI::Unk801DBD80()
+void cFielderAI::EndGame()
 {
-    mPrivate->Unk801DE028();
+    mPrivate->EndGame();
 }
 
 // Refreshes the private assignment for the fielder supplied by the manager.
@@ -178,7 +178,7 @@ void cFielderAI::OnGameEvent(int code, cGameEvent* event, int)
     if (code == PLAYEREVENT_EXTREME_INJURY) {
         cExtremeInjuryEvent* injury = (cExtremeInjuryEvent*)event;
         cPlayer* player = injury->mPlayer;
-        int kind = injury->mUnkC != 0 ? 1 : 2;
+        int kind = injury->mHitHeadOrBody != 0 ? 1 : 2;
         mPrivate->OnFielderHurt(player, kind);
     }
 }
@@ -281,7 +281,7 @@ bool cFielderAI::KnowsFielderTime()
 }
 
 // Supplies the private fielding test used during base-running decisions.
-bool cFielderAI::Unk801DC160()
+bool cFielderAI::PassesRunnerLivePlayCheck()
 {
     return mPrivate->PassesRunnerLivePlayCheck();
 }

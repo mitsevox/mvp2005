@@ -9,13 +9,12 @@
 
 #include <stdlib.h>
 
-// One of the six parts of the object below. In progress: nothing but the object's own start and end
-// uses it.
-class Unk8033CAB4 {
+// One of the six parts of the object below. Only the object's own start and end use it.
+class cUnusedCurvePart {
 public:
-    Unk8033CAB4();
-    virtual ~Unk8033CAB4();
-    void Unk8033CB2C();
+    cUnusedCurvePart();
+    virtual ~cUnusedCurvePart();
+    void Release();
 
 private:
     int mUnk0;
@@ -24,48 +23,48 @@ private:
 };
 
 // The class of a global object that the game starts and ends (0x80691C3C) and does not use.
-class Unk8033CB30 {
+class cUnusedCurveSet {
 public:
-    Unk8033CB30();
-    virtual ~Unk8033CB30();
+    cUnusedCurveSet();
+    virtual ~cUnusedCurveSet();
 
 private:
-    Unk8033CAB4 mParts[6]; // 0x00
+    cUnusedCurvePart mParts[6]; // 0x00
     int mUnk60;            // 0x60 nothing sets it
 };
 
 // Nothing uses it.
-Unk8033CB30 gUnk80691C3C;
+cUnusedCurveSet gUnusedCurveSet;
 
 // Starts empty.
-Unk8033CAB4::Unk8033CAB4() : mUnk0(0), mUnk4(0), mUnk8(0)
+cUnusedCurvePart::cUnusedCurvePart() : mUnk0(0), mUnk4(0), mUnk8(0)
 {
 }
 
 // Lets go of what it holds.
-Unk8033CAB4::~Unk8033CAB4()
+cUnusedCurvePart::~cUnusedCurvePart()
 {
-    Unk8033CB2C();
+    Release();
     mUnk8 = 0;
 }
 
 // Nothing is left of what it did.
-void Unk8033CAB4::Unk8033CB2C()
+void cUnusedCurvePart::Release()
 {
 }
 
 // Its parts start empty.
-Unk8033CB30::Unk8033CB30()
+cUnusedCurveSet::cUnusedCurveSet()
 {
 }
 
 // Its parts let go of what they hold.
-Unk8033CB30::~Unk8033CB30()
+cUnusedCurveSet::~cUnusedCurveSet()
 {
 }
 
 // Reads the three numbers, of which the last member comes first in the text.
-void Unk8033CC0C::Parse(const char* text, int size)
+void cParsedNumbers::Parse(const char* text, int size)
 {
     char token[25];
     int length = 0;

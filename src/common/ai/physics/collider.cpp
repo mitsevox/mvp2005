@@ -27,7 +27,7 @@ bool gDisablePlayerCollisionVolumes = false;
 static float sFarthest = 4800.0f;
 static float sWallMargin = 60.0f;
 static float sFarthestStrip = 4800.0f;
-int gUnk8061CA0C = 0; // nothing reads this
+int gUnusedColliderWord = 0; // nothing reads this
 
 cColliderManager::cColliderManager(cTPScene* scene) : cAnimClient(4, scene), mScene(scene)
 {

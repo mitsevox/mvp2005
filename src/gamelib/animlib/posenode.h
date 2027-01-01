@@ -50,7 +50,7 @@ public:
     virtual void Finish(int flags) = 0;
     // Goes back to the skeleton's own pose.
     virtual void ResetPose() {}
-    virtual void PoseSlot9() {}
+    virtual void OnModelsReplaced() {}
 };
 
 #endif

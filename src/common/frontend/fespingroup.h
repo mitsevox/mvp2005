@@ -11,7 +11,7 @@
 class cFESpinGroup : public cFEGroup {
 public:
     cFESpinGroup(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
-                 int height, cFEScreen* screen, bool flag8, bool flag9, float alpha);
+                 int height, cFEScreen* screen, bool absolute, bool keepsX, float alpha);
 
     virtual void Init();
     virtual void Update();

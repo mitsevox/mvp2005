@@ -13,27 +13,27 @@ public:
                               float fraction) = 0;
 };
 
-// One entry of the table below. In progress.
-struct Unk80357A80 {
-    Unk80357A80() : mUnk0(-1), mUnk4(0), mUnk8(0) {}
+// One entry of the table below. Nothing in this build sets it to anything else.
+struct cLibraryTableEntry {
+    cLibraryTableEntry() : mUnk0(-1), mUnk4(0), mUnk8(0) {}
 
     int mUnk0;
     int mUnk4;
     int mUnk8;
 };
 
-// One size of block, how many of them there are, and how many more are made at a time. In progress:
-// the numbers fit that, but nothing in this build reads them.
-struct Unk805F30EC {
+// One size of block, how many of them there are, and how many more are made at a time. The numbers
+// fit that. Nothing in this build reads them.
+struct cAptBlockSize {
     int mBlockSize;
     int mCount;
     int mUnk8; // the same as mCount in every one
     int mUnkC;
 };
 
-// What Slot9 and Slot10 of the table below give: one set or the other, by the number the table ends
-// with. In progress: nothing in this build calls them.
-struct Unk805F31CC {
+// What GetAptSettings and GetAptExtraSettings of the table below give: one set or the other, by the
+// number the table ends with. Nothing in this build calls them.
+struct cAptSettings {
     const char* mName;
     int mUnk4;
     int mUnk8;
@@ -41,64 +41,64 @@ struct Unk805F31CC {
     int mUnk10;
     int mUnk14;
     int mUnk18;
-    const Unk805F30EC* mUnk1C;
+    const cAptBlockSize* mUnk1C;
 };
 
-struct Unk805F320C {
+struct cAptExtraSettings {
     int mUnk0;
     int mUnk4;
     int mUnk8;
     int mUnkC;
 };
 
-// A set of tables the game gives the library. In progress: nothing in this build reads it, so the
-// names go by the slots, and the comments say what the game's own class returns.
-class Unk803579C0 {
+// A set of tables the game gives the library. Nothing in this build reads it. What the numbers are
+// is in the game's own class (gc/exception/main.cpp).
+class cLibraryTables {
 public:
-    virtual Unk80357A80* GetEntry(int index) = 0;
-    virtual Unk80357A80* GetEntries() = 0;
-    virtual int Slot3() = 0;
+    virtual cLibraryTableEntry* GetEntry(int index) = 0;
+    virtual cLibraryTableEntry* GetEntries() = 0;
+    virtual int GetUnusedNumber1() = 0;
     virtual int GetCount() = 0;
-    virtual int Slot5() = 0;
+    virtual int GetUnusedNumber2() = 0;
     virtual void SetSet(int set) = 0;
     virtual int GetSet() = 0;
-    virtual int Slot8() = 0;
-    virtual const Unk805F31CC* Slot9() = 0;
-    virtual const Unk805F320C* Slot10() = 0;
-    virtual int Slot11() = 0;
-    virtual int Slot12() = 0;
-    virtual int Slot13() = 0;
-    virtual int Slot14() = 0;
+    virtual int GetUnusedNumber3() = 0;
+    virtual const cAptSettings* GetAptSettings() = 0;
+    virtual const cAptExtraSettings* GetAptExtraSettings() = 0;
+    virtual int GetUnusedNumber4() = 0;
+    virtual int GetUnusedNumber5() = 0;
+    virtual int GetUnusedNumber6() = 0;
+    virtual int GetUnusedNumber7() = 0;
 };
 
-extern const Unk805F30EC gUnk805F30EC[14];
-extern const Unk805F31CC gUnk805F31CC;
-extern const Unk805F31CC gUnk805F31EC;
-extern const Unk805F320C gUnk805F320C;
-extern const Unk805F320C gUnk805F321C;
+extern const cAptBlockSize gAptBlockSizes[14];
+extern const cAptSettings gAptSettings1;
+extern const cAptSettings gAptSettings2;
+extern const cAptExtraSettings gAptExtraSettings1;
+extern const cAptExtraSettings gAptExtraSettings2;
 
 extern cRenderManager* gLibraryRenderManager;
-extern Unk803579C0* gUnk80624230;
+extern cLibraryTables* gLibraryTables;
 extern void (*gAllocationHook)();
 extern cTuningArchiveAccess* gTuningArchiveAccess;
 extern cCurveInterpolator* gCurveInterpolator;
 extern int gTuningMemberCapacity; // how many settings one tuning record can have
 
 extern int gPoolMemoryTag;
-extern int gUnk80624238;
-extern int gUnk8062423C;
-extern int gUnk80624240;
-extern int gUnk80624244;
+extern int gUnusedMemoryTag1;
+extern int gUnusedMemoryTag2;
+extern int gUnusedMemoryTag3;
+extern int gUnusedMemoryTag4;
 
-// The numbers the library's memory allocations are tagged with. In progress: only the first is
-// read, by the pooled allocator.
-inline void SetMemoryTags(int pool, int unk38, int unk3C, int unk40, int unk44)
+// The numbers the library's memory allocations are tagged with. Only the first is read, by the
+// pooled allocator.
+inline void SetMemoryTags(int pool, int unused1, int unused2, int unused3, int unused4)
 {
     gPoolMemoryTag = pool;
-    gUnk80624238 = unk38;
-    gUnk8062423C = unk3C;
-    gUnk80624240 = unk40;
-    gUnk80624244 = unk44;
+    gUnusedMemoryTag1 = unused1;
+    gUnusedMemoryTag2 = unused2;
+    gUnusedMemoryTag3 = unused3;
+    gUnusedMemoryTag4 = unused4;
 }
 
 inline void SetCurveInterpolator(cCurveInterpolator* interpolator)

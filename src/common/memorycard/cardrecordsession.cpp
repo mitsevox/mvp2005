@@ -168,6 +168,6 @@ void cCardRecordSessionBase::Answer(int option) {
 }
 
 // No call of it is known, and what the result is for is not either.
-int cCardRecordSessionBase::Slot48() {
+int cCardRecordSessionBase::GetUnusedResult() {
     return 0;
 }

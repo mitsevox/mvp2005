@@ -15,7 +15,7 @@ public:
 
     virtual void OnEvent(int scene, int event, cGameEvent* payload, int value);
     virtual void SetIntensity(int scene, float intensity);
-    virtual void Slot4(int scene, float value);
+    virtual void UnusedSoundHook(int scene, float value);
     virtual void Update();
     virtual void StartGame();
     virtual int AddScene(cTPScene* scene);
@@ -77,7 +77,7 @@ public:
 
     virtual void OnEvent(int scene, int event, cGameEvent* payload, int value);
     virtual void SetIntensity(int scene, float intensity);
-    virtual void Slot4(int scene, float value);
+    virtual void UnusedSoundHook(int scene, float value);
     virtual void Update();
     virtual void StartGame();
     virtual int AddScene(cTPScene* scene);
@@ -143,7 +143,7 @@ public:
 
     virtual void OnEvent(int scene, int event, cGameEvent* payload, int value);
     virtual void SetIntensity(int scene, float intensity);
-    virtual void Slot4(int scene, float value);
+    virtual void UnusedSoundHook(int scene, float value);
     virtual void Update();
     virtual void StartGame();
     virtual int AddScene(cTPScene* scene);
@@ -188,7 +188,7 @@ public:
 
     virtual void OnEvent(int scene, int event, cGameEvent* payload, int value);
     virtual void SetIntensity(int scene, float intensity);
-    virtual void Slot4(int scene, float value);
+    virtual void UnusedSoundHook(int scene, float value);
     virtual void Update();
     virtual void StartGame();
     virtual int AddScene(cTPScene* scene);

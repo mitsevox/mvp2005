@@ -46,40 +46,40 @@ enum GeomType {
 // Copies a material's name (at most 16 characters).
 void GeomCopyMaterialName(char* dest, const char* name);
 
-// The surface a shape is made of. No matched code reads the five numbers yet; the values are the
-// default's, the glass's and the rubber's.
+// The surface a shape is made of. What bounces off it goes by three of its numbers. The values are
+// the default's, the glass's and the rubber's.
 class GeomMaterial {
 public:
-    char mName[16];  // 0x00
-    float mUnk10;    // 0x10 0.5, 0.1, 1.8
-    float mUnk14;    // 0x14 0.5, 0.1, 0.5
-    float mUnk18;    // 0x18 0.001, 0.001, 0.016
-    float mUnk1C;    // 0x1C 0.5, 0.9, 0.25
-    float mUnk20;    // 0x20 0 for all three
+    char mName[16];       // 0x00
+    float mFriction;      // 0x10 slows a slide along the surface: 0.5, 0.1, 1.8
+    float mUnusedNumber1; // 0x14 0.5, 0.1, 0.5. Nothing reads it
+    float mUnusedNumber2; // 0x18 0.001, 0.001, 0.016. Nothing reads it
+    float mBounce;        // 0x1C how much of the speed into it comes back: 0.5, 0.9, 0.25
+    float mSpeedLoss;     // 0x20 the part of the speed that is lost: 0 for all three
 
     GeomMaterial() {}
-    GeomMaterial(const char* name, float unk10, float unk14, float unk18, float unk1C,
-                 float unk20) {
+    GeomMaterial(const char* name, float friction, float unused1, float unused2, float bounce,
+                 float speedLoss) {
         GeomCopyMaterialName(mName, name);
-        Unk10() = unk10;
-        Unk14() = unk14;
-        Unk18() = unk18;
-        Unk1C() = unk1C;
-        Unk20() = unk20;
+        Friction() = friction;
+        UnusedNumber1() = unused1;
+        UnusedNumber2() = unused2;
+        Bounce() = bounce;
+        SpeedLoss() = speedLoss;
     }
 
-    float& Unk10();
-    float& Unk14();
-    float& Unk18();
-    float& Unk1C();
-    float& Unk20();
+    float& Friction();
+    float& UnusedNumber1();
+    float& UnusedNumber2();
+    float& Bounce();
+    float& SpeedLoss();
 };
 
-inline float& GeomMaterial::Unk10() { return mUnk10; }
-inline float& GeomMaterial::Unk14() { return mUnk14; }
-inline float& GeomMaterial::Unk18() { return mUnk18; }
-inline float& GeomMaterial::Unk1C() { return mUnk1C; }
-inline float& GeomMaterial::Unk20() { return mUnk20; }
+inline float& GeomMaterial::Friction() { return mFriction; }
+inline float& GeomMaterial::UnusedNumber1() { return mUnusedNumber1; }
+inline float& GeomMaterial::UnusedNumber2() { return mUnusedNumber2; }
+inline float& GeomMaterial::Bounce() { return mBounce; }
+inline float& GeomMaterial::SpeedLoss() { return mSpeedLoss; }
 
 // The materials a shape can have: the default, glass and rubber.
 extern GeomMaterial gMaterials[3];
@@ -622,9 +622,9 @@ public:
     }
     // Defined in the header, written out of line by the unit (0x8035F53C).
     virtual ~GeomIntersection() {}
-    virtual bool Unk08() { return false; }
-    virtual void Unk10() = 0;
-    virtual void Unk18() = 0;
+    virtual bool HasPlane() { return false; }
+    virtual void UnusedIntersectionHook1() = 0;
+    virtual void UnusedIntersectionHook2() = 0;
 
     float& Distance() { return mDistance; }
     Geom*& ShapeA() { return mShapeA; }
@@ -656,9 +656,9 @@ public:
     }
     // Defined in the header, written out of line by the unit (0x8035F5B8).
     virtual ~GeomIntersectionRecord() {}
-    virtual bool Unk08() { return true; }
-    virtual void Unk10() {}
-    virtual void Unk18() {}
+    virtual bool HasPlane() { return true; }
+    virtual void UnusedIntersectionHook1() {}
+    virtual void UnusedIntersectionHook2() {}
 };
 
 #endif

@@ -171,7 +171,7 @@ public:
     void GetReplayView(float* left, float* top, float* right, float* bottom);
     int IsScreenOpen();
     void OnReplayStarted();
-    int Unk800AC398();
+    int HidesPlayInsets();
 
 private:
     cFEEventHandlerGame* GetGameHandler();

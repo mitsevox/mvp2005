@@ -10,7 +10,7 @@
 class cFEScroll : public cFEElement {
 public:
     cFEScroll(const char* name, eFEElementType type, int depth, bool visible, bool enabled, int x,
-              int y, int width, int height, int count, bool flag8, bool flag9);
+              int y, int width, int height, int count, bool absolute, bool keepsX);
     virtual ~cFEScroll();
 
     virtual void Draw();
@@ -54,7 +54,7 @@ protected:
 class cFEHScroll : public cFEScroll {
 public:
     cFEHScroll(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
-               int height, int count, bool flag8, bool flag9);
+               int height, int count, bool absolute, bool keepsX);
 
     virtual void SetCount(int count);
     virtual void PlaceThumb();
@@ -70,7 +70,7 @@ public:
 class cFEVScroll : public cFEScroll {
 public:
     cFEVScroll(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
-               int height, int count, bool flag8, bool flag9);
+               int height, int count, bool absolute, bool keepsX);
 
     virtual void SetTrack(cFEElement* element);
     virtual void SetCount(int count);

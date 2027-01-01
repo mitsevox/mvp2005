@@ -193,7 +193,7 @@ void cFEMainMenu::OnEndFrame() {
 }
 
 // Any button keeps the demonstration from starting.
-bool cFEMainMenu::Unk1F0(int pad) {
+bool cFEMainMenu::OnR3(int pad) {
     mDemo.ResetIdleTime();
     return true;
 }

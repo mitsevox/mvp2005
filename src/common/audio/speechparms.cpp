@@ -2306,8 +2306,8 @@ int MilestoneMarginToMask(int margin)
     return 0;
 }
 
-// Tells none from some. What it counts is unknown.
-int Unk800465C0(int value)
+// A milestone with the flag set has another mask than one without.
+int MilestoneFlagToMask(int value)
 {
     return value == 0 ? 8 : 1;
 }
@@ -2414,7 +2414,7 @@ void InningsToRecording(int* value)
 }
 
 // The same for recordings that begin at 9.
-void Unk80046760(int* value)
+void NumberFromNineToRecording(int* value)
 {
     *value -= 9;
 }

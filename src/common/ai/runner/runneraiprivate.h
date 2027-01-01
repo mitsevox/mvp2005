@@ -375,15 +375,15 @@ public:
 class cRunnerBaseCache {
 public:
     int mBase[4];      // 0x00 initialized to -1
-    int mUnk10[4];     // 0x10 cleared with the bases
+    int mUserStops[4]; // 0x10 1 for a runner the user has told to stop
 
     cRunnerBaseCache();
     void Clear();
     int GetBase(cPlayer* runner);
     int GetBase(int slot);
     void SetBase(cPlayer* runner, int base);
-    void SetUnk10(int slot, int value);
-    int GetUnk10(int slot);
+    void SetUserStop(int slot, int value);
+    int GetUserStop(int slot);
     void SetBase(int slot, int base);
 };
 
@@ -399,11 +399,11 @@ public:
     cRunnerCommand* Get(int slot);
 };
 
-// An empty object built twice in the private object. The class name is a placeholder: its constructor
-// (0x8026A10C) does nothing.
-class cRunnerUnkA10C {
+// An object with no members that the private object is built from twice. Its constructor does
+// nothing.
+class cRunnerEmptyPart {
 public:
-    cRunnerUnkA10C();
+    cRunnerEmptyPart();
 };
 
 // One of the private object's four coloured records. In progress: only the last word is written by
@@ -418,7 +418,7 @@ struct cRunnerColorRecord {
 // The runner AI's private object (0x548 bytes, its vtable 0x806617E8 holds only the destructor).
 // Its constructor sets the vtable after the first four parts, so those are bases.
 // In progress: only the members reconstructed code reads or builds are declared.
-class cRunnerAIPrivate : public cRunnerUnkA10C,      // 0x000
+class cRunnerAIPrivate : public cRunnerEmptyPart,    // 0x000
                          public cInjuryChecks,       // 0x004
                          public cRunnerFieldContext, // 0x048
                          public cBaseSnapshot {      // 0x09C
@@ -448,7 +448,7 @@ public:
     int mRunnerCount;             // 0x448 how many of mRunners are in use
     unsigned int mPlayFlags;      // 0x44C includes the umpire's ball-put-in-play flag
     int mUnk450[4];               // 0x450 1 when the user has told the runner (slot - 9) to hold
-    cRunnerUnkA10C mUnk460;       // 0x460 an empty object
+    cRunnerEmptyPart mEmptyPart;  // 0x460 an empty object
     int mOuts;                    // 0x464 outs when the play began
     cRunAttrib mRunAttrib;         // 0x468
     int mBallRead;                // 0x4BC how the runners read the ball in play: an eBallRead
@@ -498,9 +498,9 @@ public:
     void Reset();
     void Restart();
     void DrawDebugText();
-    void Unk80265EA4();
-    void Unk80265878(const void*);
-    void Unk8026587C();
+    void DrawUnusedDebugText();
+    void OnCommandsChosen(const void*);
+    void BeginCommands();
     void AddCurrentBatter();
     void ClearPlay();
     void FinishLead(cPlayer* runner);

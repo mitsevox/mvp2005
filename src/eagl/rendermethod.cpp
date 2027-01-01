@@ -15,7 +15,7 @@ int GeoPrim::gLastCompBlockIdx = -1;
 void (*RenderMethod::gCleanUpFunction)() = 0;
 
 // Nine words nothing in the game reads.
-int gUnk806279CC[9] = {0};
+int gUnusedRenderWords[9] = {0};
 
 // What the profiler charges drawing time to.
 InternalProfilerRegion ProfilePolySubmission("Poly Submission", 0);

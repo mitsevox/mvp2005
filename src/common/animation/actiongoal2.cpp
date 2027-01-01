@@ -10,14 +10,14 @@
 void cHideGoal::Reset()
 {
     mEvent = 0;
-    mUnk48 = 0;
+    mWaitsForAnimation = 0;
 }
 
 // Hides the player. A goal told to wait first lets the current animation play to its end.
 int cHideGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
-    if (mUnk48 == 1 && node->GetAnimationTime(0) < 1.0f)
+    if (mWaitsForAnimation == 1 && node->GetAnimationTime(0) < 1.0f)
         return 1;
     player->SetModelNoPose(1);
     return 0;
@@ -165,12 +165,12 @@ void cStandGoal::StandInPose(cPlayer* player)
         }
     }
     bool hasBall = false;
-    if (mUnk38 > kPaceJog)
+    if (mPace > kPaceJog)
         hasBall = player->mScene->mBall->mAttachedPlayer == player;
     player->mChooserValues.SetInUse(kValue15, hasBall);
     player->mChooserValues.SetValue(kValueDiveDirection, facing);
     bool started = false;
-    if (mUnk0C <= 2 && !IsAnimationCode24(player, 0) && !IsAnimationCode22Or25(player, 0)
+    if (mStage <= 2 && !IsAnimationCode24(player, 0) && !IsAnimationCode22Or25(player, 0)
         && !IsAnimationCode23Or26(player, 0) && !IsAnimationCode27(player, 0)
         && player->mScene->mBall->mAttachedPlayer != player) {
         switch (kind) {
@@ -212,7 +212,7 @@ void cStandGoal::StandInPose(cPlayer* player)
         node->SetState(animation, false, 0);
     kind = node->mKindId;
     if (kind == animation) {
-        RaiseUnk0C(4);
+        RaiseStage(4);
         if (mPose == kPoseHoldGlove) {
             player->ClearPos93C();
             float distance = FlatLengthSquared(
@@ -277,7 +277,7 @@ void cStandGoal::TurnToFacing(cPlayer* player)
         player->mChooserValues.SetValue(kValue16, turn);
         player->mChooserValues.SetValue(kValue17, 0.0f);
         bool hasBall = false;
-        if (mUnk38 != kPaceWalk && mUnk38 != kPaceJog)
+        if (mPace != kPaceWalk && mPace != kPaceJog)
             hasBall = player->mScene->mBall->mAttachedPlayer == player;
         player->mChooserValues.SetInUse(kValue15, hasBall);
         player->mChooserValues.SetValue(kValueDiveDirection, facing);
@@ -511,7 +511,7 @@ float cStandGoal::GetTurnTolerance() const
     float tolerance = 3.141593f / 8.0f;
     if (mPose == kPoseHoldGlove)
         tolerance = 3.141593f / 36.0f;
-    if (mUnk38 == kPaceJog)
+    if (mPace == kPaceJog)
         tolerance *= 2.0f;
     return tolerance;
 }
@@ -535,7 +535,7 @@ void cStandGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
             player->mChooserValues.SetValue(kValue16, turn);
             player->mChooserValues.SetValue(kValue17, 0.0f);
             bool hasBall = false;
-            if (mUnk38 != kPaceWalk && mUnk38 != kPaceJog)
+            if (mPace != kPaceWalk && mPace != kPaceJog)
                 hasBall = player->mScene->mBall->mAttachedPlayer == player;
             player->mChooserValues.SetInUse(kValue15, hasBall);
             player->mChooserValues.SetValue(kValueDiveDirection, facing);
@@ -573,7 +573,7 @@ void cStandGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
 // Whether another goal asks for the same pose. The goal then takes over the direction it gives.
 bool cStandGoal::HasSameGoal(const cStandGoal& other)
 {
-    if (GetPose() != other.GetPose() || other.mUnk38 != mUnk38)
+    if (GetPose() != other.GetPose() || other.mPace != mPace)
         return false;
     if (other.mHasDirection)
         SetDirection(other.GetDirection());

@@ -45,7 +45,7 @@ enum eFEElementType {
 class cFEElement {
 public:
     cFEElement(const char* name, eFEElementType type, int depth, bool visible, bool enabled, int x,
-               int y, int width, int height, bool flag8, bool flag9, int layer, float alpha);
+               int y, int width, int height, bool absolute, bool keepsX, int layer, float alpha);
     virtual ~cFEElement() {}
 
     virtual void Draw() = 0;
@@ -76,7 +76,7 @@ public:
     virtual void SetAlpha(float alpha) { mAlpha = alpha; }
     virtual void SetBlendAlpha(float value) {}
     virtual bool CheckPointer(cFEScreen* screen);
-    virtual bool Unk0B8(int value);
+    virtual bool TakesValue(int value);
     virtual void SetPulsing(bool value) { mPulsing = value; }
     virtual bool IsPulsing() { return mPulsing; }
     virtual void SelectColor(int value) {}
@@ -95,7 +95,7 @@ public:
     bool IsVisible() const { return mVisible; }
     bool IsEnabled() const { return mEnabled; }
     bool IsHighlighted() const { return mHighlighted; }
-    void SetUnkBit8(bool value) { mUnkBit8 = value; }
+    void SetAbsolute(bool value) { mAbsolute = value; }
     void SetFollowsPointer(bool follows) { mFollowsPointer = follows; }
     eFEElementType GetElementType() const { return mType; }
 
@@ -134,8 +134,8 @@ public:
     unsigned int mPulsing : 1;
     unsigned int mMoving : 1;
     unsigned int mFollowsPointer : 1; // lit while the pointer is on it
-    unsigned int mUnkBit8 : 1;
-    unsigned int mUnkBit9 : 1;
+    unsigned int mAbsolute : 1;
+    unsigned int mKeepsX : 1;
     unsigned int mUnkBit10 : 1;
     unsigned int mKeepsId : 1; // the id of its group does not reach it
     short mX;
@@ -154,7 +154,7 @@ public:
 class cFEGroup : public cFEElement {
 public:
     cFEGroup(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
-             int height, bool followsPointer, bool flag8, bool flag9, float alpha);
+             int height, bool followsPointer, bool absolute, bool keepsX, float alpha);
 
     virtual void Draw();
     virtual void Init();

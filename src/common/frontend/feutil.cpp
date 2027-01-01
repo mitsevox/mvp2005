@@ -1409,7 +1409,7 @@ void ApplyOwnerStadium()
 
     for (int i = 0; i < 6; i++) {
         cStadiumUpgrade* upgrade = stadium->GetUpgrade(i);
-        if (upgrade->Unk70()) {
+        if (upgrade->HasNumberedLevels()) {
             if (i == 2)
                 tags->mCelebrationLevel = upgrade->GetLevel();
             else

@@ -12,14 +12,14 @@ int cDeliveryGoal::Update(cPlayer* player)
 {
     cAnimationNode* node = player->mNodes618[0];
     player->LookAt((cSceneObject*)0, 0.1f, 0, 0);
-    if (mUnk48 == 3) {
+    if (mDelivery == 3) {
         node->SetState(0xA1183B01, false, 0);
         return player == player->mScene->mBall->mAttachedPlayer;
     }
     unsigned int kind = node->mKindId;
     if (kind == 0xA1183B01) {
-        if (mUnk48 == 1 || mUnk48 == 2) {
-            if (mUnk48 == 1)
+        if (mDelivery == 1 || mDelivery == 2) {
+            if (mDelivery == 1)
                 player->mChooserValues.Set(kValue31, 0.0f);
             else
                 player->mChooserValues.Set(kValue31, 1.0f);

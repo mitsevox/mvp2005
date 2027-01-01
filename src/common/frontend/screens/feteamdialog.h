@@ -18,14 +18,14 @@ public:
     virtual bool OnUpReleased(int pad);
     virtual bool OnDown(int pad);
     virtual bool OnDownReleased(int pad);
-    virtual void Unk270();
+    virtual void OnBeforeEnterAnim();
 
     // Gives the box to a controller.
     virtual int SetPad(int pad);
     // The hash of the short name of the club.
     virtual unsigned int GetTeamHash();
     virtual unsigned int GetTeam() { return mTeams.Get(); }
-    virtual void Unk2B8();
+    virtual void UnusedDialogHook();
 
 private:
     void ShowTeam();

@@ -109,13 +109,13 @@ inline void cFETeamPanel::AttachShared()
     mGradient = mSide->GetPath("TEAMGRADS/GRADIENT")->AsShapeList();
     mWordmark = mLogos->GetPath("WORDMARKGR/WORDMARK")->AsShapeList();
     mLogos->SetVisible(false);
-    mTeamName->SetUnk20(1);
-    mLogo->SetUnk20(1);
-    mOldLogo->SetUnk20(1);
-    mColorBar->SetUnk20(1);
-    mOldColorBar->SetUnk20(1);
-    mGradient->SetUnk20(1);
-    mWordmark->SetUnk20(1);
+    mTeamName->SetFollowsOrganization(1);
+    mLogo->SetFollowsOrganization(1);
+    mOldLogo->SetFollowsOrganization(1);
+    mColorBar->SetFollowsOrganization(1);
+    mOldColorBar->SetFollowsOrganization(1);
+    mGradient->SetFollowsOrganization(1);
+    mWordmark->SetFollowsOrganization(1);
     UpdateRatings();
     mIsAttached = 1;
 }

@@ -847,8 +847,8 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
     int height = 0;
     bool visible = true;
     bool enabled = true;
-    bool flag8 = false;
-    bool flag9 = false;
+    bool absolute = false;
+    bool keepsX = false;
     cFEElement* element = 0;
     int length = 0;
     int textId;
@@ -878,14 +878,14 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         if (mFileVersion > 75) {
             SkipFields(&text, 3);
             MeasureToken(text, ',', &length);
-            flag8 = ReadInt(text) == 1;
+            absolute = ReadInt(text) == 1;
             text += length + 1;
             MeasureToken(text, ',', &length);
-            flag9 = ReadInt(text) == 1;
+            keepsX = ReadInt(text) == 1;
             text += length + 1;
         }
         element = new ((cMemHeap*)mHeap) cFEGroup(name, depth, visible, enabled, x, y, width, height,
-                                                 followsPointer, flag8, flag9, alpha);
+                                                 followsPointer, absolute, keepsX, alpha);
         break;
     }
     case FEELEMENT_FRAME: {
@@ -903,7 +903,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
             text += length + 1;
         }
         element = new ((cMemHeap*)mHeap) cFEFrame(name, depth, visible, enabled, x, y, width, height,
-                                                 followsPointer, flag8, flag9, alpha);
+                                                 followsPointer, absolute, keepsX, alpha);
         break;
     }
     case FEELEMENT_SPIN_GROUP: {
@@ -914,7 +914,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
             text += length + 1;
         }
         element = new ((cMemHeap*)mHeap) cFESpinGroup(name, depth, visible, enabled, x, y, width,
-                                                     height, mScreen, flag8, flag9, alpha);
+                                                     height, mScreen, absolute, keepsX, alpha);
         break;
     }
     case FEELEMENT_GRID_GROUP: {
@@ -963,7 +963,8 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         element = new ((cMemHeap*)mHeap)
             cFEGridGroup(name, depth, visible, enabled, x, y, width, height, rowCount, columnCount,
                          visibleRowCount, visibleColumnCount, row, column, wrapsColumns, wrapsRows,
-                         followsPointer, keepsTexts, (cMemHeap*)mHeap, mScreen, flag8, flag9, alpha);
+                         followsPointer, keepsTexts, (cMemHeap*)mHeap, mScreen, absolute, keepsX,
+                         alpha);
         break;
     }
     case FEELEMENT_BUTTON: {
@@ -976,7 +977,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         int helpTextId = ReadInt(text);
         text += length + 1;
         element = new ((cMemHeap*)mHeap) cFEButton(name, depth, visible, enabled, x, y, width, height,
-                                                  followsPointer, helpTextId, flag8, flag9);
+                                                  followsPointer, helpTextId, absolute, keepsX);
         break;
     }
     case FEELEMENT_SHAPE: {
@@ -1030,15 +1031,16 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         }
         if (mFileVersion > 74) {
             MeasureToken(text, ',', &length);
-            flag8 = ReadInt(text) == 1;
+            absolute = ReadInt(text) == 1;
             text += length + 1;
             MeasureToken(text, ',', &length);
-            flag9 = ReadInt(text) == 1;
+            keepsX = ReadInt(text) == 1;
             text += length + 1;
         }
         element = new ((cMemHeap*)mHeap)
             cFEShape(name, depth, visible, enabled, x, y, width, height, texture, lastTexture,
-                     animated, framesPerTexture, loops, flipX, flipY, flag8, flag9, alpha, angle);
+                     animated, framesPerTexture, loops, flipX, flipY, absolute, keepsX, alpha,
+                     angle);
         break;
     }
     case FEELEMENT_TEXT: {
@@ -1090,7 +1092,8 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         text += length + 1;
         element = new ((cMemHeap*)mHeap)
             cFEText(name, depth, visible, enabled, x, y, width, height, offsetX, offsetY, fontIndex,
-                    textId, alignment, color, editable, wraps, lineSpacing, upperCase, flag8, flag9);
+                    textId, alignment, color, editable, wraps, lineSpacing, upperCase, absolute,
+                    keepsX);
         break;
     }
     case FEELEMENT_TEXT_BUTTON: {
@@ -1187,8 +1190,8 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         element = new ((cMemHeap*)mHeap)
             cFETextButton(name, depth, visible, enabled, x, y, width, height, offsetX, offsetY,
                           fontIndex, textId, alignment, wraps, lineSpacing, color, pressedColor,
-                          highlightedColor, disabledColor, selectedColor, editable, upperCase, flag8,
-                          flag9);
+                          highlightedColor, disabledColor, selectedColor, editable, upperCase,
+                          absolute, keepsX);
         break;
     }
     case FEELEMENT_HSCROLL: {
@@ -1196,7 +1199,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         int count = ReadInt(text);
         text += length + 1;
         element = new ((cMemHeap*)mHeap)
-            cFEHScroll(name, depth, visible, enabled, x, y, width, height, count, flag8, flag9);
+            cFEHScroll(name, depth, visible, enabled, x, y, width, height, count, absolute, keepsX);
         break;
     }
     case FEELEMENT_VSCROLL: {
@@ -1204,7 +1207,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         int count = ReadInt(text);
         text += length + 1;
         element = new ((cMemHeap*)mHeap)
-            cFEVScroll(name, depth, visible, enabled, x, y, width, height, count, flag8, flag9);
+            cFEVScroll(name, depth, visible, enabled, x, y, width, height, count, absolute, keepsX);
         break;
     }
     case FEELEMENT_SKU_SHAPE_LIST: {
@@ -1253,7 +1256,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         }
         element = new ((cMemHeap*)mHeap)
             cFESKUShapeList(name, depth, visible, enabled, x, y, width, height, wraps, flipX, flipY,
-                            flag8, flag9, alpha, angle);
+                            absolute, keepsX, alpha, angle);
         break;
     }
     case FEELEMENT_SHAPE_LIST: {
@@ -1303,7 +1306,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         }
         element = new ((cMemHeap*)mHeap)
             cFEShapeList(name, depth, visible, enabled, x, y, width, height, wraps, flipX, flipY,
-                         flag8, flag9, alpha, angle);
+                         absolute, keepsX, alpha, angle);
         if (hasTeams)
             element->AsShapeList()->SetHasTeams(true);
         break;
@@ -1409,7 +1412,7 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         element = new ((cMemHeap*)mHeap)
             cFETextList(name, depth, visible, enabled, x, y, width, height, offsetX, offsetY,
                         fontIndex, alignment, color, pressedColor, highlightedColor, disabledColor,
-                        selectedColor, wraps, lineSpacing, startsOver, upperCase, flag8, flag9);
+                        selectedColor, wraps, lineSpacing, startsOver, upperCase, absolute, keepsX);
         if (hasTeams)
             element->AsTextList()->SetHasTeams(true);
         break;
@@ -1460,17 +1463,18 @@ cFEElement* cFEScreenFactory::ReadElement(eFEElementType type, char* text, unsig
         text += length + 1;
         if (mFileVersion > 74) {
             MeasureToken(text, ',', &length);
-            flag8 = ReadInt(text) == 1;
+            absolute = ReadInt(text) == 1;
             text += length + 1;
             MeasureToken(text, ',', &length);
-            flag9 = ReadInt(text) == 1;
+            keepsX = ReadInt(text) == 1;
             text += length + 1;
         }
         cFloatColor fillColor(red, green, blue, alpha);
         cFloatColor borderColor(borderRed, borderGreen, borderBlue, alpha);
         element = new ((cMemHeap*)mHeap)
             cFERect(name, depth, visible, enabled, x, y, width, height, filled, fillColor, bordered,
-                    borderColor, borderHeight, borderWidth, flag8, flag9, alpha * (1.0f / 255.0f));
+                    borderColor, borderHeight, borderWidth, absolute, keepsX,
+                    alpha * (1.0f / 255.0f));
         break;
     }
     }

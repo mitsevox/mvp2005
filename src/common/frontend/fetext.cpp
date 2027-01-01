@@ -19,12 +19,12 @@ unsigned short gNoText[] = { 0 };
 cFEText::cFEText(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                  int height, int offsetX, int offsetY, int font, int textId, int alignment,
                  const cFloatColor& color, bool editable, bool wraps, int lineSpacing,
-                 bool upperCase, bool flag8, bool flag9)
-    : cFEElement(name, FEELEMENT_TEXT, depth, visible, enabled, x, y, width, height, flag8, flag9,
-                 0, 1.0f),
+                 bool upperCase, bool absolute, bool keepsX)
+    : cFEElement(name, FEELEMENT_TEXT, depth, visible, enabled, x, y, width, height, absolute,
+                 keepsX, 0, 1.0f),
       mText(0), mTextId(-1), mFont(font), mColor(color), mOffsetX(offsetX), mOffsetY(offsetY),
       mAlignment(alignment), mEditable(editable), mWraps(wraps), mUpperCase(upperCase),
-      mUnkBit3(false), mUnk6C(15)
+      mUnkBit3(false), mUnreadNumber(15)
 {
     mCut = false;
     mHasDrawnLine = false;
@@ -250,7 +250,7 @@ bool cFEText::CheckPointer(cFEScreen* screen)
 }
 
 // No text on the GameCube takes the value.
-bool cFEText::Unk0B8(int value)
+bool cFEText::TakesValue(int value)
 {
     return false;
 }

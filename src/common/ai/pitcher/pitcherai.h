@@ -180,7 +180,7 @@ inline void cPitchSituation::Set(cPlayer* batter, int first, int second, int thi
 // How the computer pitches: which pitch it throws to a batter and where it aims it.
 class cPitcherAICPU {
 public:
-    int mUnk0;                  // 0x000
+    int mHasRandomAim;          // 0x000 set once ChooseRandomAimOffset has given an aim
     cPitchZones mList;          // 0x004
     cPitcherAIState* mState;    // 0x2DC
     cPitcherAI* mAI;            // 0x2E0
@@ -222,10 +222,10 @@ public:
     bool ChooseUniformAim(COORD2* target);
     float SampleStaminaAdjustment(int pitch);
     bool ChooseRandomAimOffset(COORD2* target);
-    int CheckUnk7C(int*);
-    float GetUnkZero();
+    int IsPitchSelected(int*);
+    float GetUnusedCountdownValue();
     int WantsToThrowAtBatter();
-    void ClearUnk0();
+    void ClearAimMark();
 };
 
 // The pitcher's AI, made by the AI manager (0x84 bytes, vtable 0x80660D80). It keeps the
@@ -284,7 +284,7 @@ public:
     cPitcherAIState* mState;    // 0x04
     cAIManager* mManager;       // 0x08
     DeliveryInput mDelivery;   // 0x0C input and available pitches for the current delivery
-    int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
+    int mPlayUnderWay;          // 0x60 1 from a pickoff throw or a ball in play to the play's end
     int mUnk64;                    // 0x64 cleared when the countdown is started
     unsigned short mDeliveryCount; // 0x68 advanced by the pitch delivery hook
     char mPad6A[2];                // 0x6A layout not yet read
@@ -292,7 +292,7 @@ public:
     int mUnk70;                    // 0x70 cleared when the AI is reset
     int mUnk74;                    // 0x74 cleared when the AI is reset
     int mUnk78;                    // 0x78 cleared when the countdown is started
-    int mUnk7C;                    // 0x7C
+    int mPitchAllowed;             // 0x7C in scene mode 3 the computer chooses no pitch at 0
     int mUnk80;                    // 0x80 set once the pitcher has thrown to a base
 
     cPitcherAI(cAIManager* manager, cTPScene* scene);
@@ -320,7 +320,7 @@ public:
     bool IsExtremeTargetIn();
     bool IsNotGoodAccuracy();
     int IsPitchout();
-    void SetUnk60(int value);
+    void SetPlayUnderWay(int value);
     int HasPitcherControl();
     void TakePitcherControl();
     void ReleasePitcherControl();
@@ -338,7 +338,7 @@ public:
     void OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing);
     void SetSelectionEffectiveness(float value);
     bool IsBatterTransitionReady();
-    int Unk80234E44();
+    int GetUnusedPitchFlag();
     void UpdateState0();
     void UpdateState1();
     void UpdateState2();

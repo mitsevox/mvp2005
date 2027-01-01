@@ -58,8 +58,8 @@ private:
 class cTokenizedCommandFactory {
 public:
     virtual ~cTokenizedCommandFactory();
-    virtual void Slot2() {}
-    virtual void Slot3() {}
+    virtual void UnusedFactoryHook1() {}
+    virtual void UnusedFactoryHook2() {}
 
 private:
     char* mBuffer;                // 0x0
