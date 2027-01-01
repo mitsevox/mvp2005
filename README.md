@@ -79,7 +79,7 @@ The project owner is **[mitsevox](https://github.com/mitsevox)**, who decides wh
 | `src/common/`, `src/gamelib/`, `src/gc/` | The game: AI and player code (`ai/`), animation, audio and commentary, cameras, the season and franchise code (`database/`, `tourneylogic/`), menus (`frontend/`), rendering, scripted scenes, the shared support code (`src/gamelib/`) and the GameCube-specific parts (`src/gc/`). A file ending in `_all.cpp` builds its folder as one object, as EA did |
 | `src/eagl/`, `src/rendermethods/`, `src/realcore/`, `src/realgraph/`, `src/realmemcard/`, `src/snd/`, `src/csis/`, `src/spch/`, `src/rcmp/`, `src/vp6/` | EA's libraries: graphics and animation, system, memory card, sound, speech and movie playback |
 | `src/dolphin/`, `src/libc/`, `src/libm/`, `src/libgcc/`, `src/libsn/` | The Nintendo SDK, the C and math libraries, and the GCC and SN runtimes |
-| `src/linkonce/`, `src/ngcld/` | The stand-ins for unused classes, and the lists of start-up and exit functions that the linker writes |
+| `src/linkonce/`, `src/ngcld/` | The stand-ins for unused classes, and the words SN's link script puts in front of the lists of start-up and exit functions |
 | `include/` | Headers shared between units |
 | `config/<id>/` | One target's toolkit inputs, `build.sha1`, `filemap.tsv` and `evidence.tsv`, the evidence behind the game's names and source forms |
 | `orig/<id>/` | Where the original goes locally; ignored by Git |
